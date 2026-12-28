@@ -1,0 +1,12 @@
+{
+  "V6_BO/src/core/review-case-contract.js": {
+    "archive": "8806c7b694d83dcd5f8ff6f3abd30fcb3f8524c1b31b87323f5ea36151c885bb",
+    "audits": [
+      "a67ca30f35bd41d749957a809d79ee6b3d93123ffa9bb40820ba233c915d3c78",
+      "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5"
+    ],
+    "base": "cd7ba0271433b0f58bc7de2ff1bf1ebe58e03757580818f4a4cd33ac55bafac8",
+    "candidate": "538b6b2f911c5de66fb8ace1e34bb73a9e2f01da7b03c825152b721bc00d7725",
+    "source": "7b30a02ad046ec3361b21680e548c22ad793abe3"
+  }
+}

@@ -7,12 +7,13 @@ const {createMarketRequestGovernor}=require('../src/core/market-request-governor
 const time=Date.parse('2026-11-20T10:00:00+08:00');
 function fixture(readIfind) {
   let now=time, openDay=true, prices={tencent:10,eastmoney:10}, limited=false, release;
-  const reads=[];
+  const reads=[], cacheModes=[];
   const governor=createMarketRequestGovernor({now:()=>now,minIntervalMs:0});
   const check=createQuoteCrossCheck({clock:()=>now,isOpenDay:()=>openDay,governor,readIfind,fetchImpl:async(url,options)=>{
     assert.equal(options.redirect,'manual');
     const provider=governor.state(url).provider;
-    reads.push(provider);
+    assert.deepEqual(options.headers,provider==='sina'?{Referer:'https://finance.sina.com.cn/'}:undefined);
+    reads.push(provider);cacheModes.push(options.cache);
     if(limited&&provider==='eastmoney')return new Response(null,{status:429,headers:{'retry-after':'120'}});
     if(provider==='sina')return new Response(null,{status:403});
     if(provider==='eastmoney')return new Response(JSON.stringify({rc:0,data:{f43:prices.eastmoney,f47:12,f57:'600001',f60:9.9,f86:now/1000}}));
@@ -21,7 +22,7 @@ function fixture(readIfind) {
     if(release)await release;
     return new Response(`v_sh600001="${fields.join('~')}";`);
   }});
-  return {check,governor,reads,setTime:value=>{now=value;},halt:()=>{openDay=false;},prices,restrict:()=>{limited=true;},
+  return {check,governor,reads,cacheModes,setTime:value=>{now=value;},halt:()=>{openDay=false;},prices,restrict:()=>{limited=true;},
    delay:()=>{let done;release=new Promise(resolve=>{done=resolve;});return done;}};
 }
 
@@ -32,6 +33,11 @@ test('three sources share a per-process request budget, same-stock callers and o
   const [left,right]=await Promise.all([first,second]);
   assert.equal(left.status,'sources-agree-unverified');
   assert.deepEqual(left.supportingProviders,['eastmoney','tencent']);
+  const refused=left.sourceStatuses.find(s=>s.provider==='sina');
+  assert.equal(refused.failureKind,'access-denied');
+  assert.equal(refused.httpStatus,403);
+  assert.equal(refused.inConsensus,false);
+  assert.ok(left.sourceStatuses.filter(s=>s.inConsensus).every(s=>!Object.hasOwn(s,'failureKind')));
   assert.equal(left.quoteAt,time);assert.equal(left.referencePrice,10);assert.equal(left.comparisonStartedAt,time);
   assert.equal(left.canTrade,false);assert.equal(left.canNotify,false);
   assert.deepEqual(left,right);assert.deepEqual(f.reads.sort(),['eastmoney','sina','tencent']);
@@ -41,6 +47,9 @@ test('three sources share a per-process request budget, same-stock callers and o
   f.setTime(time+30000);f.prices.eastmoney=12;
   const conflict=await f.check('600001');
   assert.equal(conflict.status,'source-price-or-time-conflict');assert.equal(conflict.referencePrice,null);assert.equal(conflict.comparisonStartedAt,time+30000);
+  const held=conflict.sourceStatuses.find(s=>s.provider==='sina');
+  assert.equal(held.failureKind,'cooldown');
+  assert.equal(held.httpStatus,null);
   assert.equal(f.reads.filter(id=>id==='sina').length,1,'supplier cooldown prevents a second blocked request');
 });
 
@@ -128,4 +137,67 @@ test('optional provider failure preserves original public consensus',async()=>{
 });
 test('closed market makes no optional calls',async()=>{
  let calls=0;const f=fixture(async()=>{calls++;throw Error('should not call');});f.halt();assert.equal((await f.check('600001')).status,'session-closed');assert.equal(calls,0);
+});
+
+test('explicit single-stock reads cannot join a prior request or borrow its still-fresh cache',async()=>{
+ const f=fixture(),release=f.delay();
+ const first=f.check('600001');
+ const blocked=f.check('600001',{freshOnly:true});
+ release();
+ const [prior,join]=await Promise.all([first,blocked]);
+ assert.equal(prior.referencePrice,10);
+ for(const wait of [0,1,15000,15001,29999]){
+  f.setTime(time+wait);
+  const result=await f.check('600001',{freshOnly:true});
+  assert.equal(result.status,'rate-limited');
+  assert.equal(result.referencePrice,null);
+  assert.deepEqual(result.sourceStatuses,[]);
+  assert.equal(result.canNotify,false);
+ }
+ assert.equal(join.status,'rate-limited');
+ assert.equal(f.reads.length,3);
+ f.prices.eastmoney=10.5;f.prices.tencent=10.5;
+ f.setTime(time+30000);
+ const fresh=await f.check('600001',{freshOnly:true});
+ assert.equal(fresh.referencePrice,10.5);
+ assert.equal(fresh.comparisonStartedAt,time+30000);
+ assert.equal(fresh.quoteAt,time+30000);
+ assert.equal(fresh.canTrade,false);
+ assert.equal(fresh.canNotify,false);
+ // Sina's first 403 keeps its original provider cooldown in force.
+ assert.deepEqual(f.reads.slice(3).sort(),['eastmoney','tencent']);
+ assert.deepEqual(f.cacheModes.slice(3),['no-store','no-store']);
+});
+
+test('a new request is not proof of freshness when the provider wait exhausts fifteen seconds',async()=>{
+ const f=fixture(),release=f.delay(),read=f.check('600001',{freshOnly:true});
+ await new Promise(setImmediate);
+ f.setTime(time+15001);release();
+ const r=await read;
+ assert.equal(r.referencePrice,null);
+ assert.equal(r.canNotify,false);
+ assert.equal(r.canTrade,false);
+ assert.equal(f.reads.length,3);
+});
+
+test('the original editor POST rejects duplicate symbols, asks for a new read, and rechecks editor after waiting',async()=>{
+ const server=require('node:fs').readFileSync(require.resolve('../server.js'),'utf8');
+ const start=server.indexOf("  if (p === '/api/quote-cross-check') {");
+ const end=server.indexOf("  if (p === '/api/smallyang'",start);
+ assert.ok(start>0&&end>start);
+ const calls=[];
+ let editor=true;
+ const dispatch=new Function('p','req','res','u','requireEditor','supportsQuoteCheck','json','checkStockQuote',server.slice(start,end));
+ const route=(query,read)=>dispatch('/api/quote-cross-check',{method:'POST'},{setHeader(){}},
+  new URL('http://localhost/?'+query),()=>editor,require('../src/core/quote-cross-check').supportsQuoteCheck,
+  (_res,body)=>body,read);
+ assert.equal((await route('code=600001&code=600000',async()=>{calls.push('wrong');})).ok,false);
+ assert.equal(calls.length,0);
+ const samplerStart=server.indexOf('const checkStockQuote=async (code,automatic=null)=>');
+ const samplerEnd=server.indexOf('let _quoteAnomalyIntake',samplerStart);
+ const check=new Function('readStockCrossCheck','decisionCrossChecks',server.slice(samplerStart,samplerEnd)+';return checkStockQuote;')(
+  async(code,options)=>{calls.push([code,options]);return {code,status:'rate-limited'};},new Map());
+ assert.equal((await route('code=600001',check)).status,'rate-limited');
+ assert.deepEqual(calls,[['600001',{freshOnly:true}]]);
+ assert.equal(await route('code=600001',async()=>{editor=false;return {code:'600001',referencePrice:10};}),undefined);
 });

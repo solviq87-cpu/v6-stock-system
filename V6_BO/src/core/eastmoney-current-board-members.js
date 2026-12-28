@@ -106,7 +106,7 @@ async function fetchEastmoneyCurrentBoards(options = {}, dependencies = {}) {
     }
   }
   async function pages(base, category, code = null) {
-    const rows = [], seen = new Set(), proofs = [];
+    const rows = [], rowTimes = [], seen = new Set(), proofs = [];
     let total = null, observedAt = null, complete = false;
     try {
       for (let pn = 1; pn <= 10; pn++) {
@@ -126,7 +126,7 @@ async function fetchEastmoneyCurrentBoards(options = {}, dependencies = {}) {
           const key = row?.f12;
           if (typeof key !== 'string' || !(code ? /^\d{6}$/ : /^BK\d{4}$/).test(key) || seen.has(key) ||
             (code ? !memberMarketMatches(key,row.f13) : !nameOK(row.f14))) throw Error('分页身份、名称、市场或唯一性无效');
-          seen.add(key); rows.push(row);
+          seen.add(key); rows.push(row); rowTimes.push(result.observedAt);
         }
         if (rows.length === total) {
           if(code&&total===0)throw Error('选定板块成员为空，不能认定完整成员清单');
@@ -135,7 +135,7 @@ async function fetchEastmoneyCurrentBoards(options = {}, dependencies = {}) {
       }
       if (!complete) throw Error('成员或分类目录超过1000条有界上限');
     } catch (error) { captureError(code ? 'members' : 'catalogue', code || category, error); }
-    return { rows, total, observedAt, complete, pages: proofs.length, rawHashes: proofs };
+    return { rows, rowTimes, total, observedAt, complete, pages: proofs.length, rawHashes: proofs };
   }
   const catalogueParts = await Promise.all([pages(INDUSTRY, 'industry'), pages(CONCEPT, 'concept')]);
   const catalogue = { status: catalogueParts.every(p => p.complete) ? 'observed-unverified' : 'partial-evidence',
@@ -144,8 +144,8 @@ async function fetchEastmoneyCurrentBoards(options = {}, dependencies = {}) {
     const category = i ? 'concept' : 'industry';
     catalogue.categories[category] = { complete: p.complete, declaredTotal: p.total, fetchedCount: p.rows.length,
       observedAt: p.observedAt, pages: p.pages, rawHashes: p.rawHashes };
-    catalogue.records.push(...p.rows.map(row => ({ category, code: row.f12, name: row.f14,
-      quoteAt: sourceQuoteTimeSeconds(row.f124), raw: row, observedAt: p.observedAt })));
+    catalogue.records.push(...p.rows.map((row, index) => ({ category, code: row.f12, name: row.f14,
+      quoteAt: sourceQuoteTimeSeconds(row.f124), raw: row, observedAt: p.rowTimes[index] })));
   });
   catalogue.records.sort((a, b) => boardID(a).localeCompare(boardID(b)));
   if (catalogue.complete) catalogue.fingerprint = hash(JSON.stringify(catalogue.records.map(b => [b.category, b.code, b.name])));
@@ -177,7 +177,9 @@ async function fetchEastmoneyCurrentBoards(options = {}, dependencies = {}) {
     } catch (error) { captureError('flow', code, error); return { status: 'unknown', records: [], lastTradeDate: null, sourceTimestamp: null, historicalMembershipVerified: false, unit: 'CNY' }; }
   }
   const boards = await Promise.all(selection.map(async selected => {
-    const found = byID.get(boardID(selected));
+    // A partial category can include duplicate or conflicting identities.
+    // Keep its directory and raw evidence but do not freeze its daily return.
+    const found = catalogue.categories[selected.category].complete ? byID.get(boardID(selected)) : null;
     const [members, flowHistory] = await Promise.all([pages(MEMBERS, selected.category, selected.code), flow(selected.code)]);
     const raw = found?.raw, quoteAt = found?.quoteAt ?? null;
     const validQuote = quoteAt !== null && quoteAt <= found.observedAt;

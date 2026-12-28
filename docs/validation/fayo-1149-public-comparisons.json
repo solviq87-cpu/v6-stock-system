@@ -1,0 +1,17 @@
+{
+  "summary": {
+    "scope": "retained-public-comparisons",
+    "retained": 0,
+    "compared": 0,
+    "agreement": 0,
+    "partial": 0,
+    "conflict": 0,
+    "ambiguous": 0,
+    "unknown": 0,
+    "conflictPct": null,
+    "firstAt": null,
+    "lastAt": null
+  },
+  "display": "多源核价 · 每只证券保留一次原判定\n留存证券\n0\n无法比较\n0\n有效比较\n0\n全部一致\n0\n部分一致\n0\n分组有歧义\n0\n价格或时间冲突\n0\n核价冲突率\n未知\n\n没有可比较的核价样本。\n\n仅统计本进程留存的公共来源核价，可能跨交易日。冲突率以有效比较为分母，部分一致和分组歧义单列。来源独立性未认证。",
+  "live": false
+}

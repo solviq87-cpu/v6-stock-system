@@ -393,3 +393,26 @@ test('A37/B25/L34/L35 re-sealed stock memory rejects changed source identity and
  }
  fs.writeFileSync(file,original);assert.equal(readStockMemory(root,'600001').totalRevisions,1);
 }));
+
+test('late outcomes enter the rolling baseline only at their first eligible cutoff',()=>{
+ const f=fixture(130),bars=f.stock.bars;
+ const cut=i=>Date.parse(bars[i].date+'T23:59:59.999+08:00');
+ const labels=[];
+ for(let i=0;i<bars.length;i++){
+  const b=bars[i];b.open=10+i;b.close=b.open+1;b.high=b.close;b.low=b.open;
+  if(i===55||i===93)b.statusKnownAt=cut(i+3);
+ }
+ // Monotone prices imply one state. Compute the slow reference by signal order.
+ const errors=[];
+ for(let i=20;i<bars.length-1;i++){
+  if(bars.slice(i-20,i+1).some(b=>typeof b.statusKnownAt==='number'&&b.statusKnownAt>cut(i)))continue;
+  const n=labels.filter(at=>at<=cut(i)).length;
+  if(n>=20)errors.push(((n+1)/(n+2)-1)**2);
+  labels.push(Math.max(...[bars[i],bars[i+1]].map(b=>typeof b.statusKnownAt==='number'?b.statusKnownAt:b.knownAt)));
+ }
+ const {direction}=analyze(f);
+ assert.equal(direction.samples,labels.length);
+ assert.equal(direction.outOfSample.evaluated,errors.length);
+ assert.equal(direction.outOfSample.brier,errors.reduce((a,b)=>a+b,0)/errors.length);
+ assert.equal(direction.outOfSample.baselineBrier,direction.outOfSample.brier);
+});

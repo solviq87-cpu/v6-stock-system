@@ -1,0 +1,158 @@
+{
+  "commit": "df83537ed943a36e0ff6f234bfa183a85b9fed10",
+  "checks": [
+    {
+      "name": "Compile and safely install real Windows EXE",
+      "id": 159551015169,
+      "conclusion": "success"
+    },
+    {
+      "name": "cloud-records-ledger-anchor-audit",
+      "id": 159550329486,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-records-cas",
+      "id": 159550329222,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-records-http-auth",
+      "id": 159550328959,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-ledger-failclosed",
+      "id": 159550328665,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-records-backup-preflight",
+      "id": 159550328582,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "workbuddy-readonly-audit",
+      "id": 159550328573,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "multi-source-data-lineage",
+      "id": 159550328557,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-records-cas-client",
+      "id": 159550328481,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "a-share-session-data-quality",
+      "id": 159550328324,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "cloud-records-real-login",
+      "id": 159550328298,
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "name": "verify",
+      "id": 159550325490,
+      "conclusion": "success"
+    },
+    {
+      "name": "windows-verify",
+      "id": 159550286256,
+      "conclusion": "success"
+    },
+    {
+      "name": "per-commit-evidence",
+      "id": 159550181520,
+      "conclusion": "success"
+    },
+    {
+      "name": "merge-history",
+      "id": 159549992240,
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "name": "per-sha-df83537ed943a36e0ff6f234bfa183a85b9fed10",
+      "id": 159549988425,
+      "conclusion": "success"
+    },
+    {
+      "name": "visual-geometry",
+      "id": 159549931943,
+      "conclusion": "success"
+    },
+    {
+      "name": "commit-status-coverage",
+      "id": 159549931532,
+      "conclusion": "success"
+    },
+    {
+      "name": "verify-web",
+      "id": 159549931436,
+      "conclusion": "success"
+    },
+    {
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "id": 159549931350,
+      "conclusion": "success"
+    },
+    {
+      "name": "build-offline-bundle",
+      "id": 159549931347,
+      "conclusion": "success"
+    },
+    {
+      "name": "release-gate static invariants",
+      "id": 159549930908,
+      "conclusion": "success"
+    },
+    {
+      "name": "select",
+      "id": 159549904389,
+      "conclusion": "success"
+    },
+    {
+      "name": "release-gate static invariants",
+      "id": 159549903335,
+      "conclusion": "success"
+    },
+    {
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "id": 159549902875,
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "TianShuV6-Native-Setup-EXE",
+      "id": 17780829536,
+      "digest": "sha256:28873546a60c62c236f72968aa4d6d191b7837faed2bbb0affc01456d5e70f05",
+      "expires_at": "2027-01-23T15:57:19Z",
+      "size_in_bytes": 9177616
+    },
+    {
+      "name": "TianShuV6-Windows-OneClick",
+      "id": 17780818937,
+      "digest": "sha256:74cb364b3688e0f91de5f10468cccbda91dedab82e46d0b8221aa3043d950044",
+      "expires_at": "2027-01-23T15:53:46Z",
+      "size_in_bytes": 12922374
+    }
+  ],
+  "run": 51619029212
+}

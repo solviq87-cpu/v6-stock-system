@@ -1,0 +1,96 @@
+{
+  "day": "2026-12-22",
+  "sourceHash": "1312f4778bcd6010de5ba460bd754616291ff945f7eb08faf918520b18d23dd5",
+  "records": 694,
+  "publicRoots": 17,
+  "anchors": [
+    "000795",
+    "000796",
+    "603069",
+    "603712",
+    "603777",
+    "603955",
+    "605118"
+  ],
+  "views": [
+    {
+      "width": 1440,
+      "counts": {
+        "samples": 17,
+        "observed": 0,
+        "pending": 7,
+        "unknown": 10,
+        "positive": 0,
+        "negative": 0,
+        "flat": 0,
+        "unknownByReason": {
+          "original-anchor-unknown": 10
+        },
+        "observedDays": 0,
+        "coverage": 0,
+        "averagePriceChangePct": null,
+        "positiveRatePct": null,
+        "ambiguousRoots": 0,
+        "unattributedRoots": 10,
+        "discardedDuplicateOccurrences": 0
+      },
+      "cleared": true,
+      "recovered": true,
+      "pending": {
+        "schemaVersion": 1,
+        "scope": "public-first-confirmed-discovery",
+        "rootSignalId": "5c8ed6b4149bbfb806db7528868f3060cf1982ce0324497b95d101314c1d218a",
+        "code": "000795",
+        "day": "2026-12-22",
+        "discoveredAt": 1797921634623,
+        "quoteAt": 1797921621000,
+        "receivedAt": 1797921625321,
+        "price": 9.17,
+        "source": "tencent",
+        "priceBasis": "unadjusted"
+      },
+      "targetDay": "2026-12-23"
+    },
+    {
+      "width": 390,
+      "counts": {
+        "samples": 17,
+        "observed": 0,
+        "pending": 7,
+        "unknown": 10,
+        "positive": 0,
+        "negative": 0,
+        "flat": 0,
+        "unknownByReason": {
+          "original-anchor-unknown": 10
+        },
+        "observedDays": 0,
+        "coverage": 0,
+        "averagePriceChangePct": null,
+        "positiveRatePct": null,
+        "ambiguousRoots": 0,
+        "unattributedRoots": 10,
+        "discardedDuplicateOccurrences": 0
+      },
+      "cleared": true,
+      "recovered": true,
+      "pending": {
+        "schemaVersion": 1,
+        "scope": "public-first-confirmed-discovery",
+        "rootSignalId": "5c8ed6b4149bbfb806db7528868f3060cf1982ce0324497b95d101314c1d218a",
+        "code": "000795",
+        "day": "2026-12-22",
+        "discoveredAt": 1797921634623,
+        "quoteAt": 1797921621000,
+        "receivedAt": 1797921625321,
+        "price": 9.17,
+        "source": "tencent",
+        "priceBasis": "unadjusted"
+      },
+      "targetDay": "2026-12-23"
+    }
+  ],
+  "notifications": 0,
+  "anonymousAndViewerDenied": true,
+  "scope": "frozen public discovery only, neither delivery nor realized performance"
+}

@@ -1,0 +1,277 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "originalHashSource": "0b0101d3e756af9c49a4e67f50ea1e54328adb11",
+  "checks": {
+    "read": 931,
+    "commit": 80,
+    "sameDigest": 215,
+    "historical": 19
+  },
+  "marketInput": {
+    "path": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+    "hash": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "symbols": 24,
+    "dates": 389,
+    "bars": 9336,
+    "ohlcvExceptions": [],
+    "exactCloseTimestampBoth": 9336,
+    "scope": "Close timestamps are not acquisition receipts. No proof of point-in-time availability."
+  },
+  "mapped": {
+    "FD155": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "FD156": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "FD157": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "FD158": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "REVIEW09": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "REVIEW10": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "REVIEW11": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "REVIEW13": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "STR02": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "FN083": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "RT082": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json"
+    ],
+    "09.a": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json",
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "41.c": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json",
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR09": [
+      "docs/validation/fayo-wb122-original-archive-restoration-20261225.json",
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "09.o": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "09.p": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "09.r": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "41.d": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "42.b": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "44.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "45.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "45.b": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "48.c": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "48.e": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "49.b": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "49.e": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "49.g": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "21.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "21.b": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "25.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "27.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "28.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "31.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "31.b": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "32.j": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "40.a": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR03": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR04": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR05": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR06": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR10": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ],
+    "STR13": [
+      "docs/validation/fayo-wb122-real-market-effect-20261225.json"
+    ]
+  },
+  "changedReferences": {
+    "FN093": {
+      "route": "/api/research/public-factors",
+      "archiveLines": [
+        30063
+      ],
+      "candidateLines": [
+        30082
+      ],
+      "sameLiteralLines": true
+    },
+    "FN096": {
+      "route": "/api/research/complete-run",
+      "archiveLines": [
+        30088,
+        30112
+      ],
+      "candidateLines": [
+        30107,
+        30131
+      ],
+      "sameLiteralLines": true
+    },
+    "FN099": {
+      "route": "/api/learn-status",
+      "archiveLines": [
+        27417
+      ],
+      "candidateLines": [
+        27436
+      ],
+      "sameLiteralLines": true
+    },
+    "FN103": {
+      "route": "/api/research/scan",
+      "archiveLines": [
+        30370
+      ],
+      "candidateLines": [
+        30389
+      ],
+      "sameLiteralLines": true
+    },
+    "FN104": {
+      "route": "/api/research/ledger",
+      "archiveLines": [
+        30370
+      ],
+      "candidateLines": [
+        30389
+      ],
+      "sameLiteralLines": true
+    },
+    "FN106": {
+      "route": "/api/research/cache-ledger",
+      "archiveLines": [
+        30335
+      ],
+      "candidateLines": [
+        30354
+      ],
+      "sameLiteralLines": true
+    },
+    "FN109": {
+      "route": "/api/research/disk-ledger",
+      "archiveLines": [
+        30193
+      ],
+      "candidateLines": [
+        30212
+      ],
+      "sameLiteralLines": true
+    },
+    "FN115": {
+      "route": "/api/research/rule-comparison",
+      "archiveLines": [
+        30840
+      ],
+      "candidateLines": [
+        30859
+      ],
+      "sameLiteralLines": true
+    },
+    "FN116": {
+      "route": "/api/reference-strategy-research",
+      "archiveLines": [
+        30899
+      ],
+      "candidateLines": [
+        30918
+      ],
+      "sameLiteralLines": true
+    }
+  },
+  "limit": "Server route literal text only. No assertion of unchanged logic or of successful POST.",
+  "calendar": {
+    "2026": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "2027": "77ca32214799ea31689ce6fc2e24fadec3176b7f8ac702785ea999f1c425da1b"
+  },
+  "researchDatesOnly": {
+    "2026-12-22": {
+      "1": "2026-12-23",
+      "3": "2026-12-25",
+      "5": "2026-12-29",
+      "10": "2027-01-06",
+      "20": "2027-01-20",
+      "60": "2027-03-25"
+    },
+    "2026-12-23": {
+      "1": "2026-12-24",
+      "3": "2026-12-28",
+      "5": "2026-12-30",
+      "10": "2027-01-07",
+      "20": "2027-01-21",
+      "60": "2027-03-26"
+    },
+    "2026-12-25": {
+      "1": "2026-12-28",
+      "3": "2026-12-30",
+      "5": "2027-01-04",
+      "10": "2027-01-11",
+      "20": "2027-01-25",
+      "60": "2027-03-30"
+    }
+  },
+  "calendarLimit": "Projected dates only for eligible Shanghai/Shenzhen research measured from each named session. Not an as-of registration, approval or outcome. Calendar unknown tasks remain unchanged."
+}

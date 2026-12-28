@@ -1,0 +1,370 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #2 · 第一亲链逐提交真实冒烟证据补齐",
+  "date": "2026-12-25",
+  "head": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 2 条",
+  "range": {
+    "from": "29f1d797387e15aa84e196357ae75f5411fe2a27",
+    "to": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1",
+    "parentChain": "first-parent",
+    "mergeNode": "a77917d4ee4f60018a28093a2923e0d0fb450243"
+  },
+  "commitCount": 11,
+  "executedSmokeCount": 4,
+  "method": "逐提交读取 diff-tree 改动文件，仅用该提交实际触达且当前存在的测试文件在当前 HEAD 执行 node --test；生产 js/mjs 做 node --check，JSON 做 JSON.parse，.py 做 ast.parse；同一测试组合结果缓存复用，不重复跑无关测试。",
+  "totals": {
+    "pass": 421,
+    "fail": 6,
+    "skipped": 0,
+    "syntaxChecked": 8,
+    "jsonParsed": 21
+  },
+  "linuxReceipts": {
+    "workflow": "V6 Per-Commit Smoke",
+    "runIds": [
+      51753891527,
+      51748862947
+    ],
+    "headReceipt": "per-sha-cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1 = success",
+    "evidenceJob": "per-commit-evidence = success",
+    "v6CI": {
+      "runId": 51753896924,
+      "verify": "success",
+      "verifyWeb": "success"
+    },
+    "uiGeometry": {
+      "runId": 51753896969,
+      "conclusion": "success"
+    },
+    "releaseGate": {
+      "runId": 51753897027,
+      "conclusion": "success"
+    }
+  },
+  "commits": [
+    {
+      "sha": "a77917d4ee4f60018a28093a2923e0d0fb450243",
+      "type": "merge",
+      "subject": "merge(1149-core): 无损整合 PR #1149 最新候选 4baad166（91 提交/200 文件）与 #1150 WB117",
+      "changedFiles": 0,
+      "evidenceFiles": [],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 0,
+        "pyAstChecked": 0,
+        "note": "双亲合并节点，无新增改动文件；合并完整性由双亲 SHA 与 merge-base 核实"
+      }
+    },
+    {
+      "sha": "07e070a53965be5602d7e20cafbafd06c6adbe7a",
+      "type": "test",
+      "subject": "test(1149-core): WB-118 整合后一次同步 22 个闭包指纹常量、signal 常量与 5 处自指基线钉死",
+      "changedFiles": 22,
+      "evidenceFiles": [],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [
+          "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+          "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+          "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+          "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+          "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+          "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+          "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+          "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+          "V6_BO/tests/final-evaluation-80de-projections.test.js",
+          "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+          "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+          "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+          "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+          "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+          "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+          "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+          "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+          "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+          "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+          "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+          "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+          "V6_BO/tests/total-market-cap-wiring.test.mjs"
+        ],
+        "pass": 193,
+        "fail": 3,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 0,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟",
+        "tests": 196,
+        "fromCache": false
+      }
+    },
+    {
+      "sha": "a66f84379f0a1a01fd9b071c99976e6158a7a950",
+      "type": "docs",
+      "subject": "docs(1149-core): WB-118 台账核实/62-121闭合判定/链接修正/逐提交冒烟/UNIFIED-18 证据",
+      "changedFiles": 5,
+      "evidenceFiles": [
+        "docs/validation/wb118-evidence-links-20261225.json",
+        "docs/validation/wb118-integration-development-closure-20261225.json",
+        "docs/validation/wb118-per-commit-smoke-20261225.json",
+        "docs/validation/wb118-taskbook-reconciliation-20261225.json",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 5,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "7e47716acc817805af8bf9b6979ad8cb88d815a3",
+      "type": "docs",
+      "subject": "docs(1149-core): 同步 WB-118 四处交接与凤凰索引（新指纹、六类核实、链接与剩余阻塞）",
+      "changedFiles": 4,
+      "evidenceFiles": [
+        "docs/validation/fayo-1149-handoff-latest.md",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 0,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "016c9536db18f05a47d82370450a6542add77c7a",
+      "type": "feat",
+      "subject": "feat(1149-core): WB-119 筑底启动两观察信号、独立次日低开风险评价与 veto 门、样本外编排与展示投影",
+      "changedFiles": 8,
+      "evidenceFiles": [],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 8,
+        "jsonParsed": 0,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "e9bbf7d92602ce0ed216f380f5e7c48a75f05610",
+      "type": "test",
+      "subject": "test(1149-core): WB-119 一次同步 22 个闭包常量 + 1 个 signal 常量、加严 5 处 runner 合同断言、新增 4 份针对性测试",
+      "changedFiles": 26,
+      "evidenceFiles": [],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [
+          "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+          "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+          "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+          "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+          "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+          "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+          "V6_BO/tests/early-opportunity-ma-macd-gates.test.mjs",
+          "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+          "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+          "V6_BO/tests/final-evaluation-80de-projections.test.js",
+          "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+          "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+          "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+          "V6_BO/tests/launch-gap-holdout-validation.test.mjs",
+          "V6_BO/tests/opportunity-radar-overnight-projection.test.mjs",
+          "V6_BO/tests/overnight-gap-risk-evaluation.test.js",
+          "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+          "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+          "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+          "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+          "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+          "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+          "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+          "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+          "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+          "V6_BO/tests/total-market-cap-wiring.test.mjs"
+        ],
+        "pass": 218,
+        "fail": 3,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 0,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟",
+        "tests": 221,
+        "fromCache": false
+      }
+    },
+    {
+      "sha": "7aea0622695fde34504dca477453191195d0e26c",
+      "type": "docs",
+      "subject": "docs(1149-core): WB-119 三份侦察、UNIFIED-19 收口证据与四处交接同步",
+      "changedFiles": 8,
+      "evidenceFiles": [
+        "docs/validation/fayo-1149-handoff-latest.md",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md",
+        "docs/validation/wb119-backtest-ci-display-recon-20261225.json",
+        "docs/validation/wb119-launch-breakout-recon-20261225.json",
+        "docs/validation/wb119-overnight-gap-recon-20261225.json",
+        "docs/validation/workbuddy-wb119-core-closure-20261225.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 4,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "8cd536e569af30cea1b1488447ae1695971efe74",
+      "type": "fix",
+      "subject": "fix(ci): WB-120 修复 changedDocs 的 CRLF 根因（两文件行尾 CRLF→LF，内容逐字等价，不降低门禁）",
+      "changedFiles": 2,
+      "evidenceFiles": [
+        "V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [
+          "V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs"
+        ],
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 1,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟",
+        "tests": 5,
+        "fromCache": false
+      }
+    },
+    {
+      "sha": "9d2e293b1bd747fef36c00af5da61ac0f3811703",
+      "type": "docs",
+      "subject": "docs(1149-core): WB-120 统一裁决落地证据（47/42/8/C26/C39/CI 根因）与四处交接同步",
+      "changedFiles": 10,
+      "evidenceFiles": [
+        "docs/validation/fayo-1149-handoff-latest.md",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md",
+        "docs/validation/fayo-unified-ruling-20261225.json",
+        "docs/validation/fayo-unified-ruling-c39-c26-20261225.json",
+        "docs/validation/fayo-unified-ruling-candidate-recheck-20261225.json",
+        "docs/validation/fayo-unified-ruling-ci-rootcause-20261225.json",
+        "docs/validation/fayo-unified-ruling-external-blockers-20261225.json",
+        "docs/validation/fayo-unified-ruling-intraday-20261225.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 6,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "99e976b57337212eb444d5a27ec73365771e7a84",
+      "type": "docs",
+      "subject": "docs(1149-core): WB-120 补齐合法免费历史行情与 2027 官方节假日原文核实（不生成/不回填交易日历）",
+      "changedFiles": 6,
+      "evidenceFiles": [
+        "docs/validation/fayo-1149-handoff-latest.md",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md",
+        "docs/validation/fayo-unified-ruling-c39-c26-20261225.json",
+        "docs/validation/fayo-unified-ruling-free-data-20261225.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [],
+        "pass": 0,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 2,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟"
+      }
+    },
+    {
+      "sha": "cb64f4ca0d2ad2cfd54139a63e4e23787c69eba1",
+      "type": "feat",
+      "subject": "feat(1149-core): WB-120 裁决#3 补齐 2027 沪深休市日历并验证跨年切换；裁决#1 47 项候选按原条件复核",
+      "changedFiles": 4,
+      "evidenceFiles": [
+        "docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+        "docs/validation/fayo-wb120-final-candidate-recheck-20261225.json"
+      ],
+      "evidenceExists": true,
+      "smoke": {
+        "tested": true,
+        "testFiles": [
+          "V6_BO/tests/research-calendar-2027-crossyear.test.js"
+        ],
+        "pass": 5,
+        "fail": 0,
+        "skipped": 0,
+        "syntaxChecked": 0,
+        "jsonParsed": 3,
+        "pyAstChecked": 0,
+        "note": "按该提交实际改动文件在当前 HEAD 上执行定向冒烟；无现存 node 测试文件时仅做语法/JSON/AST 冒烟",
+        "tests": 5,
+        "fromCache": false
+      }
+    }
+  ],
+  "boundary": "本地真实执行证据，不发布/不伪造 GitHub 提交状态，不降低门禁，不重复跑无关测试；失败如实登记并由 Linux 回归分类；PR Commit Coverage 结构性缺状态仍交阿音裁定。 本证据基于生成时 HEAD cb64f4ca 真实执行；后续最小加严修正由 overnight-gap-final-acceptance.test.js 与 Linux per-sha 收据独立覆盖。",
+  "failureClassification": {
+    "07e070a5": {
+      "pass": 193,
+      "fail": 3,
+      "category": "known-self-reference-baseline-gates",
+      "note": "冻结常量组合 196/193/3；3 项为 #1149 侧独立修改 operations.js/research.js/tianshu.html 导致的 git show HEAD 自指基线漂移门，已在 WB-118/UNIFIED-18 集中登记，不降低门禁、不虚假签收"
+    },
+    "e9bbf7d9": {
+      "pass": 218,
+      "fail": 3,
+      "category": "known-self-reference-baseline-gates",
+      "note": "WB-119 常量同步组合；同一 3 项自指基线门，经不可变批前 SHA 核实，非本批代码修正引入"
+    },
+    "totalFail": 6,
+    "environmentGates": "本地 Windows 0700/0600、flock、symlink/EPERM 环境门在 Linux CI 上由 verify/verify-web success 复验；失败一律不计通过"
+  }
+}

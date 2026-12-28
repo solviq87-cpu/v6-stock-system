@@ -1,5 +1,8 @@
 import binaryTile from './treemap-binary.mjs';
 import {h,button,format,money,dateTime,updateReadout,table} from './ui.js';
+import {industryHorizonReadoutView} from './industry-horizon-readout.mjs';
+import {attemptCoverageReadoutView} from './attempt-coverage-readout.mjs';
+import {modelHistoryReadoutView} from './model-history-readout.mjs';
 
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const list=value=>Array.isArray(value)?value:[];
@@ -218,6 +221,282 @@ function probabilityResearchPanel(value){
     evidenceDetails('排除、覆盖与敏感性原始统计',row.metrics))):null))),
   paragraph('当前无已认证的生产概率。独立来源、训练截止和真实成熟效果尚需原实例验证；净盈利标签须能唯一关联原成交及费用。'));
 }
+// Read-only projection of the paired drift diagnostics already computed by
+// buildGovernance. Any mismatch in the original receipt contract keeps the whole
+// block unknown with a checkable reason: no metric, zero fill, new threshold,
+// new status or actionable control. verifiedDecay:false is never upgraded.
+const driftDay=value=>{
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+ const at=Date.parse(value);
+ return Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===value;
+};
+const driftRange=value=>value&&typeof value==='object'&&driftDay(value.start)&&driftDay(value.end)&&value.start<=value.end;
+const driftMetric=value=>value===null||finite(value);
+const driftWindow=value=>value&&typeof value==='object'&&
+ ['meanIC','mean','sd'].every(key=>Object.hasOwn(value,key)&&driftMetric(value[key]))&&
+ ['days','observations'].every(key=>Number.isSafeInteger(value[key])&&value[key]>=0);
+function driftRejection(report){
+ const g=report?.governance,d=g?.decay?.drift;
+ if(!g||typeof g!=='object')return '缺少原治理回执';
+ if(g.mode!=='fayo-research-governance-readonly')return '治理模式不符合原只读合同';
+ if(g.schemaVersion!==1)return 'schemaVersion 不符合原只读合同';
+ for(const [key,value] of Object.entries({canTrade:g.canTrade,canApprove:g.canApprove,canNotify:g.canNotify,
+  productionWeightsChanged:g.productionWeightsChanged,verifiedDecay:g.decay?.verifiedDecay,
+  driftCanTrade:d?.canTrade,driftVerifiedDecay:d?.verifiedDecay}))
+  if(value!==false)return key+' 不是 false';
+ if(!d||typeof d!=='object')return '缺少原配对漂移回执';
+ if(d.status!=='matched-window-diagnostics')return '诊断状态为 '+(typeof d.status==='string'?d.status:'未知')+'，不展示指标';
+ if(!driftRange(d.previous)||!driftRange(d.recent)||d.previous.end>=d.recent.start)
+  return '前序 / 近期测试窗口不是合法且不相交的日期区间';
+ const p=d.policy;
+ if(!p||typeof p!=='object'||!['minDays','minRows'].every(key=>Number.isSafeInteger(p[key])&&p[key]>0)||
+  !['minCoverage','icDecline','standardizedShift'].every(key=>finite(p[key])&&p[key]>=0)||p.minCoverage>1)
+  return 'policy 字段缺失或非有限值';
+ if(!Array.isArray(d.markets)||!d.markets.length||d.markets.some(m=>typeof m!=='string'||!m))
+  return 'markets 不是非空字符串数组';
+ if(!Number.isSafeInteger(d.matchedSymbols)||d.matchedSymbols<0)return 'matchedSymbols 结构不合法';
+ if(!d.matchedRows||typeof d.matchedRows!=='object'||!['previous','recent'].every(key=>Number.isSafeInteger(d.matchedRows[key])&&d.matchedRows[key]>=0))
+  return 'matchedRows 结构不合法';
+ if(!d.matchedDayCoverage||typeof d.matchedDayCoverage!=='object'||
+  !['previous','recent'].every(key=>finite(d.matchedDayCoverage[key])&&d.matchedDayCoverage[key]>=0&&d.matchedDayCoverage[key]<=1))
+  return 'matchedDayCoverage 结构不合法';
+ if(!Array.isArray(d.factors)||!d.factors.length)return 'factors 为空或不是数组';
+ for(const [index,row] of d.factors.entries()){
+  const at='factors['+index+']';
+  if(!row||typeof row!=='object'||typeof row.factorId!=='string'||!row.factorId)return at+'.factorId 缺失';
+  if(typeof row.definitionCompatible!=='boolean')return at+'.definitionCompatible 类型不合法';
+  if(typeof row.status!=='string'||!row.status)return at+'.status 类型不合法';
+  if(!Object.hasOwn(row,'icChange')||!driftMetric(row.icChange)||
+   !Object.hasOwn(row,'standardizedMeanShift')||!driftMetric(row.standardizedMeanShift))
+   return at+' 的 IC 变化或标准化位移缺失 / 非有限值';
+  if(typeof row.performanceWarning!=='boolean'||typeof row.distributionWarning!=='boolean')return at+' 的提示标志类型不合法';
+  if(!driftWindow(row.previous)||!driftWindow(row.recent))return at+' 的前序 / 近期窗口字段类型不合法';
+ }
+ return null;
+}
+const driftValue=value=>finite(value)?format(value,3):'未知';
+const driftCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const driftPercent=value=>finite(value)?format(value*100,1)+'%':'未知';
+const driftBool=value=>value===true?'是':value===false?'否':'未知';
+// WB-112: strict, independently testable gate over the original
+// governance.decay.reasons receipt (fayo-research-governance.js:377-388).
+// The five frozen codes, scopes and field shapes are read back verbatim; any
+// mismatch keeps the whole readout unknown with a checkable reason. No zero
+// fill, no illegal reason printed as copy, and verifiedDecay:false is never
+// upgraded to a certified decay, causal attribution or promotion verdict.
+const DECAY_REASON_CODES={
+ DATA_QUALITY_GAP:'current-research-input',
+ INSUFFICIENT_MATCHED_SAMPLES:'same-symbol-disjoint-holdout',
+ FACTOR_DISTRIBUTION_SHIFT:'matched-factor-definition',
+ FACTOR_IC_DETERIORATION:'same-definition-hfq-label-effect-not-certified',
+ COST_PRESSURE:'verified-settlements'
+};
+const DECAY_REASON_FIELDS={
+ DATA_QUALITY_GAP:['code','evidence','meaning','scope'],
+ INSUFFICIENT_MATCHED_SAMPLES:['code','meaning','scope'],
+ FACTOR_DISTRIBUTION_SHIFT:['code','factorIds','meaning','scope'],
+ FACTOR_IC_DETERIORATION:['code','factorIds','meaning','scope'],
+ COST_PRESSURE:['code','meaning','scope']
+};
+const DECAY_REASON_MAX=Object.keys(DECAY_REASON_CODES).length;
+const DECAY_REASON_NOTE='衰减未验证；不等于因果归因、权重认证或晋级结论';
+const decayReasonIds=value=>Array.isArray(value)&&value.length>0&&value.every(id=>typeof id==='string'&&!!id);
+const decayReasonEvidence=value=>Array.isArray(value)&&value.length>0&&value.every(row=>row&&typeof row==='object'&&
+ !Array.isArray(row)&&Object.keys(row).sort().join(',')==='label,value'&&typeof row.label==='string'&&!!row.label&&finite(row.value));
+function decayReasonRejection(report){
+ const g=report?.governance,d=g?.decay;
+ if(!g||typeof g!=='object')return '缺少原治理回执';
+ if(g.mode!=='fayo-research-governance-readonly')return '治理模式不符合原只读合同';
+ if(g.schemaVersion!==1)return 'schemaVersion 不符合原只读合同';
+ for(const [key,value] of Object.entries({canTrade:g.canTrade,canApprove:g.canApprove,canNotify:g.canNotify,
+  productionWeightsChanged:g.productionWeightsChanged,verifiedDecay:d?.verifiedDecay}))
+  if(value!==false)return key+' 不是 false';
+ if(!d||typeof d!=='object')return '缺少原衰减回执';
+ if(d.status!=='unverified')return '衰减状态为 '+(typeof d.status==='string'?d.status:'未知')+'，不展示原因明细';
+ if(!Array.isArray(d.reasons))return 'reasons 不是数组';
+ if(d.reasons.length>DECAY_REASON_MAX)return 'reasons 超过 '+DECAY_REASON_MAX+' 项上限';
+ const seen=new Set();
+ for(const [index,row] of d.reasons.entries()){
+  const at='reasons['+index+']';
+  if(!row||typeof row!=='object'||Array.isArray(row))return at+' 不是对象';
+  const code=row.code;
+  if(typeof code!=='string'||!Object.hasOwn(DECAY_REASON_CODES,code))return at+'.code 不在五类白名单';
+  if(seen.has(code))return at+'.code 重复';
+  seen.add(code);
+  if(row.scope!==DECAY_REASON_CODES[code])return at+'.scope 不符合原只读合同';
+  if(Object.keys(row).sort().join(',')!==DECAY_REASON_FIELDS[code].join(','))return at+' 字段集合不符合原只读合同';
+  if(typeof row.meaning!=='string'||!row.meaning)return at+'.meaning 缺失或非字符串';
+  if(code==='DATA_QUALITY_GAP'&&!decayReasonEvidence(row.evidence))return at+'.evidence 结构不合法';
+  if((code==='FACTOR_DISTRIBUTION_SHIFT'||code==='FACTOR_IC_DETERIORATION')&&!decayReasonIds(row.factorIds))
+   return at+'.factorIds 结构不合法';
+ }
+ return null;
+}
+export function decayReasonsReadout(report){
+ const reason=decayReasonRejection(report);
+ if(reason)return {status:'unknown',reason,reasons:[],note:DECAY_REASON_NOTE};
+ return {status:'readout',reason:null,reasons:report.governance.decay.reasons.map(row=>({...row})),note:DECAY_REASON_NOTE};
+}
+const decayReasonLine=row=>{
+ const evidence=Object.hasOwn(row,'evidence')?row.evidence.map(item=>item.label+' '+driftValue(item.value)).join(' / '):'原回执未登记逐项 evidence';
+ const factorIds=Object.hasOwn(row,'factorIds')?row.factorIds.join('、'):'原回执未登记逐项 factorIds';
+ return row.meaning+' · 依据 '+evidence+' · 因子 '+factorIds;
+};
+export function decayReasonsView(report){
+ const readout=decayReasonsReadout(report);
+ if(readout.status==='unknown')return h('div',{},
+  paragraph('治理衰减原因未知 · 可核原因：'+readout.reason+'。'),
+  paragraph('不逐项展示、不补零，也不把非法 reasons 当文案输出；'+readout.note+'。'));
+ return h('div',{},
+  paragraph('治理衰减原因逐项只读明细：'+readout.reasons.length+' 项 · status:unverified（衰减未验证） · verifiedDecay:false。按原回执逐项回显 code、scope、evidence、factorIds 与 meaning；不补造缺项，也不改变原风险阈值、生产权重或审批与交易权限。'),
+  h('dl',{},readout.reasons.flatMap(row=>[h('dt',{},row.code+' · '+row.scope),h('dd',{},decayReasonLine(row))])),
+  paragraph(readout.note+'。'));
+}
+export function governanceDriftReadout(report){
+ const title='配对漂移诊断（只读）',reason=driftRejection(report);
+ if(reason)return detail(title,h('div',{},
+  paragraph('配对漂移诊断未知：原治理回执或配对字段不满足只读合同。'),
+  paragraph('可核原因：'+reason+'。'),
+  paragraph('不生成指标、不补零，也不提供可操作入口；衰减保持未验证，交易权限与生产权重不变。'),
+  decayReasonsReadout(report).status==='readout'?decayReasonsView(report):null));
+ const d=report.governance.decay.drift,p=d.policy;
+ return detail(title,h('div',{},
+  paragraph('前序测试窗口 '+d.previous.start+' 至 '+d.previous.end+' · 近期测试窗口 '+d.recent.start+' 至 '+d.recent.end+'。两窗口不相交；诊断状态 '+d.status+' · verifiedDecay:false（衰减未验证） · canTrade:false（不授予交易权限）。'),
+  paragraph('政策门槛：最少 '+driftCount(p.minDays)+' 个有效交易日 / 每市场最少 '+driftCount(p.minRows)+' 只证券 · 日覆盖门槛 '+driftPercent(p.minCoverage)+' · IC 下滑阈值 '+driftValue(p.icDecline)+' · 标准化位移阈值 '+driftValue(p.standardizedShift)+'。'),
+  paragraph('市场：'+d.markets.join('、')+' · 配对证券数 '+driftCount(d.matchedSymbols)+' · 配对样本行 前序 '+driftCount(d.matchedRows.previous)+' / 近期 '+driftCount(d.matchedRows.recent)+' · 配对日覆盖 前序 '+driftPercent(d.matchedDayCoverage.previous)+' / 近期 '+driftPercent(d.matchedDayCoverage.recent)+'。'),
+  table([
+   {label:'因子',value:r=>r.factorId},{label:'定义相容',value:r=>driftBool(r.definitionCompatible)},
+   {label:'诊断状态',value:r=>r.status},{label:'IC 变化（描述性）',value:r=>driftValue(r.icChange)},
+   {label:'标准化位移',value:r=>driftValue(r.standardizedMeanShift)},
+   {label:'IC 下滑提示',value:r=>driftBool(r.performanceWarning)},{label:'分布变化提示',value:r=>driftBool(r.distributionWarning)},
+   {label:'前序平均 IC',value:r=>driftValue(r.previous.meanIC)},{label:'近期平均 IC',value:r=>driftValue(r.recent.meanIC)},
+   {label:'前序均值',value:r=>driftValue(r.previous.mean)},{label:'近期均值',value:r=>driftValue(r.recent.mean)},
+   {label:'前序标准差',value:r=>driftValue(r.previous.sd)},{label:'近期标准差',value:r=>driftValue(r.recent.sd)},
+   {label:'前序有效日',value:r=>driftCount(r.previous.days)},{label:'近期有效日',value:r=>driftCount(r.recent.days)},
+   {label:'前序样本数',value:r=>driftCount(r.previous.observations)},{label:'近期样本数',value:r=>driftCount(r.recent.observations)}
+  ],d.factors),
+  paragraph('两独立测试窗、同一因子定义与覆盖门槛下的描述性未验证配对诊断；IC 变化与标准化位移只是复核线索，不构成因果归因、衰减认证或策略晋级。'),
+  paragraph('独立样本、同定义、日覆盖与有效交易日门槛只用于界定可比口径；缺项一律未知，不补零、不推算，也不改变原风险阈值、生产权重或审批与交易权限。'),
+  decayReasonsReadout(report).status==='readout'?decayReasonsView(report):null));
+}
+// Read-only display of the frozen industry/size-neutral multi-horizon IC
+// receipt. It only consumes the pure projection; no request, control, gate,
+// threshold, weight, probability or approval/trade authority is introduced.
+const horizonValue=value=>finite(value)?format(value,3):'未知';
+const horizonCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const horizonUnit=value=>finite(value)?format(value*100,1)+'%':'未知';
+function industryHorizonDetail(report){
+ const readout=industryHorizonReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?horizonCount(fact.value):fact.kind==='unit'?horizonUnit(fact.value):
+  fact.kind==='ic'?ic(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'期限（交易日）',value:r=>horizonCount(r.horizon)},{label:'因子',value:r=>r.factorId},
+   {label:'信号日',value:r=>horizonCount(r.signalDays)},
+   {label:'观察信号',value:r=>horizonCount(r.observedSignals)},
+   {label:'待到期信号',value:r=>horizonCount(r.pendingSignals)},
+   {label:'缺失或公司行动',value:r=>horizonCount(r.missingOrCorporateAction)},
+   {label:'日覆盖比例',value:r=>horizonUnit(r.observedFraction)},
+   {label:'原始 IC 天数',value:r=>horizonCount(r.rawICDays)},
+   {label:'原始 IC 均值',value:r=>ic(r.meanRawIC)},
+   {label:'行业内中性 IC 天数',value:r=>horizonCount(r.industryNeutralICDays)},
+   {label:'行业内中性 IC 均值',value:r=>ic(r.meanIndustryNeutralIC)},
+   {label:'行业样本不足天数',value:r=>horizonCount(r.insufficientIndustryDays)},
+   {label:'行业分类冲突天数',value:r=>horizonCount(r.taxonomyMismatchDays)},
+   {label:'行业内配对天数',value:r=>horizonCount(r.matchedIndustryDays)},
+   {label:'配对原始 IC 均值',value:r=>ic(r.meanMatchedRawIC)},
+   {label:'配对中性 IC 均值',value:r=>ic(r.meanMatchedNeutralIC)},
+   {label:'行业内选择天数',value:r=>horizonCount(r.withinIndustrySelectionDays)},
+   {label:'行业内选择价差均值',value:r=>finite(r.meanWithinIndustrySelectionSpreadPct)?format(r.meanWithinIndustrySelectionSpreadPct,3)+'%':horizonValue(r.meanWithinIndustrySelectionSpreadPct)},
+   {label:'行业中性状态',value:r=>r.industryNeutralStatus},
+   {label:'一致性',value:r=>r.consistency}
+  ],readout.rows),
+  paragraph('四个冻结期限的行业内双侧去均值 IC、行业内中性 IC 天数与均值、观察 / 待到期 / 缺失或公司行动信号与日覆盖比例均为描述性观察；跨期价格样本有重叠，不按零收益填补。'),
+  evidenceDetails('一致性、批次数、指纹与限制原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
+// Read-only display of the descriptive research attempt coverage receipt. It
+// only consumes the pure projection; no request, control, gate, threshold,
+// weight, probability or approval/trade authority is introduced.
+const attemptCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const attemptUnit=value=>finite(value)?format(value*100,1)+'%':'未知';
+function attemptCoverageDetail(report){
+ const readout=attemptCoverageReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?attemptCount(fact.value):fact.kind==='unit'?attemptUnit(fact.value):
+  fact.kind==='ic'?ic(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'因子',value:r=>r.factorId},
+   {label:'尝试数',value:r=>attemptCount(r.attempts)},
+   {label:'已观察',value:r=>attemptCount(r.observed)},
+   {label:'未知',value:r=>attemptCount(r.unknown)},
+   {label:'观察为零',value:r=>attemptCount(r.observedZero)},
+   {label:'已对齐',value:r=>attemptCount(r.aligned)},
+   {label:'未对齐或未知',value:r=>attemptCount(r.notAlignedOrUnknown)},
+   {label:'对齐覆盖比例',value:r=>attemptUnit(r.coverage)}
+  ],readout.rows),
+  paragraph('逐因子尝试、观察、未知、观察为零、对齐与未对齐计数及覆盖比例均为已有研究尝试的描述性观察；未观测不写成失败或零，不补造逐因子记录。'),
+  evidenceDetails('尝试、对齐、排除原因与限制原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
+// Read-only display of the original approved-version archive and archived
+// candidates. It only consumes the pure projection; no request, control,
+// gate, threshold, weight, probability or approval/trade authority is added.
+const historyCount=value=>Number.isSafeInteger(value)&&value>=0?String(value):'未知';
+const historyNumber=value=>finite(value)?String(value):'未知';
+function modelHistoryDetail(report){
+ const readout=modelHistoryReadoutView(report);
+ const factText=fact=>fact.kind==='time'?dateTime(fact.value):
+  fact.kind==='count'?historyCount(fact.value):String(fact.value??'未知');
+ const facts=h('dl',{},readout.facts.map(f=>h('div',{},h('dt',{},f.label),h('dd',{},factText(f)))));
+ // WB-100 C4: the pure gate already projects the per-candidate array
+ // (model-history-readout.mjs:95-114). Read back at most 20 of those rows
+ // verbatim; no new import, request, timer, control, verdict or authority.
+ const candidateRows=list(readout.candidates).slice(0,20);
+ if(readout.status==='unknown')return detail(readout.title,h('div',{},
+  paragraph(readout.description),paragraph('可核原因：'+readout.reason+'。'),facts,
+  paragraph('不生成指标、不补零，也不提供可操作入口；原只读权限、生产权重与交易权限不变。'),
+  ...readout.limits.map(paragraph)));
+ return detail(readout.title,h('div',{},
+  paragraph(readout.description),facts,
+  table([
+   {label:'版本',value:r=>historyNumber(r.number)},
+   {label:'候选标识',value:r=>r.candidateId},
+   {label:'批准时点',value:r=>dateTime(r.approvedAt)},
+   {label:'前序版本',value:r=>historyNumber(r.previousVersion)},
+   {label:'模型指纹',value:r=>r.modelFingerprint??'未知'},
+   {label:'训练指纹',value:r=>r.trainingFingerprint??'未知'},
+   {label:'原批准原因',value:r=>r.reason??'未知'}
+  ],readout.rows),
+  paragraph('归档候选 '+historyCount(readout.candidateCount)+' 条；归档候选仅计入只读对照条数，不写成已批准版本、不生成已认证权重或可升级结论。'),
+  candidateRows.length?detail('原批准版本与归档候选原始回执',h('div',{},
+   paragraph('归档候选逐项只读对照（不超过 20 项）：按原回执逐项回显候选标识、创建时点、状态串、基准版本与计数；不补零、不写成已批准版本、不列收益排名、不产出晋级建议，也不生成审批或交易入口。'),
+   h('dl',{},candidateRows.flatMap(row=>{
+    const counts=row.counts;
+    const countText=counts!==null&&typeof counts==='object'&&!Array.isArray(counts)?
+     Object.entries(counts).map(([key,value])=>key+' '+historyCount(value)).join(' / ')||'计数项目未知':'计数回执未知';
+    return [h('dt',{},'归档候选 '+String(row.id??'未知')),
+     h('dd',{},'创建时点 '+dateTime(row.createdAt)+' · 状态 '+String(row.status??'未知')+
+      ' · 基准版本 '+historyNumber(row.baseVersion)+' · 计数 '+countText)];
+   })),
+   paragraph('逐候选仍按原状态串只读对照，不改变权重、不代表可安装运行或可晋级。'))):null,
+  evidenceDetails('原批准版本与归档候选原始回执',{facts:readout.facts,limits:readout.limits}),
+  ...readout.limits.map(paragraph)));
+}
 function researchPanels(report,ctx){
  const q=report.quality||{},f=report.factors||{},w=report.walkforward||{},feedback=report.feedback||{},templates=report.templates||{};
  const intake=report.historyIntake||{},execution=report.executionValidation||{},overall=execution.overall||{};
@@ -289,6 +568,10 @@ function researchPanels(report,ctx){
   panel('L2 · 策略健康与模型治理',
    paragraph('研究诊断不改变原生产参数。独立样本、连续权益或执行依据不足时保持未验证。'),
    paragraph('衰减线索：'+((report.governance?.decay?.reasons||[]).map(r=>r.meaning).join('；')||'尚无可用衰减诊断')),
+   governanceDriftReadout(report),
+   report.governance?.industryHorizonReadout?industryHorizonDetail(report):null,
+   report.governance?.factorAttemptCoverageReadout?attemptCoverageDetail(report):null,
+   report.governance?.modelHistory?modelHistoryDetail(report):null,
    detail('模型资料库：源码、权重与数据许可分列',h('div',{},paragraph('源码固定版本 '+(report.governance?.modelLibraryRights?.codeVersionPinned??'未知')+' 项；权重及训练数据许可尚未独立认证，不代表可安装或运行。'),evidenceDetails('原目录及逐项许可声明',report.governance?.modelLibraryRights||{}))),
    list(report.governance?.factors).length?detail('同口径因子体检',table([
     {label:'因子',value:r=>r.factorId},{label:'训练 IC',value:r=>ic(r.trainingIC)},

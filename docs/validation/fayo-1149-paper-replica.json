@@ -1,0 +1,96 @@
+{
+  "rows": [
+    {
+      "replica": true,
+      "width": 1440,
+      "actions": {
+        "repairPositions": {
+          "legacyAndVersionedRefused": true,
+          "controlsDisabled": true
+        },
+        "archivePhantomTrades": {
+          "legacyAndVersionedRefused": true,
+          "controlsDisabled": true
+        }
+      },
+      "bothBooksUnchanged": true,
+      "pagePosts": []
+    },
+    {
+      "replica": true,
+      "width": 390,
+      "actions": {
+        "repairPositions": {
+          "legacyAndVersionedRefused": true,
+          "controlsDisabled": true
+        },
+        "archivePhantomTrades": {
+          "legacyAndVersionedRefused": true,
+          "controlsDisabled": true
+        }
+      },
+      "bothBooksUnchanged": true,
+      "pagePosts": []
+    },
+    {
+      "replica": false,
+      "width": 1440,
+      "actions": {
+        "repairPositions": {
+          "legacyNoChange": true,
+          "staleOrForeignRejected": true,
+          "lostReplyPosts": 1,
+          "retryAfterFreshConfirmation": true,
+          "changed": 0,
+          "revision": 1
+        },
+        "archivePhantomTrades": {
+          "legacyNoChange": true,
+          "staleOrForeignRejected": true,
+          "lostReplyPosts": 1,
+          "retryAfterFreshConfirmation": true,
+          "changed": 0,
+          "revision": 1
+        }
+      },
+      "bothBooksUnchanged": true,
+      "pagePosts": [
+        "repairPositions",
+        "repairPositions",
+        "archivePhantomTrades",
+        "archivePhantomTrades"
+      ]
+    },
+    {
+      "replica": false,
+      "width": 390,
+      "actions": {
+        "repairPositions": {
+          "legacyNoChange": true,
+          "staleOrForeignRejected": true,
+          "lostReplyPosts": 1,
+          "retryAfterFreshConfirmation": true,
+          "changed": 0,
+          "revision": 1
+        },
+        "archivePhantomTrades": {
+          "legacyNoChange": true,
+          "staleOrForeignRejected": true,
+          "lostReplyPosts": 1,
+          "retryAfterFreshConfirmation": true,
+          "changed": 0,
+          "revision": 1
+        }
+      },
+      "bothBooksUnchanged": true,
+      "pagePosts": [
+        "repairPositions",
+        "repairPositions",
+        "archivePhantomTrades",
+        "archivePhantomTrades"
+      ]
+    }
+  ],
+  "upstreamConnections": 0,
+  "nonemptyAnomaliesVerified": false
+}

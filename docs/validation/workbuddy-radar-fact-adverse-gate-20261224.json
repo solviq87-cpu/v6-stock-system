@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-60",
+  "workItem": "情报雷达九维 fact 分支复用既有 marketEvidenceAdverse 不利证据门，阻断撤回/冲突/失效/模拟事实进入 observed 轴",
+  "capturedAt": "2026-12-24T16:13:34+08:00",
+  "baselineHead": "b252e43",
+  "scope": "V6_BO/src/core/intelligence-visuals.js 的 fact 分支仅追加一个 fail-closed 判断（复用 market-evidence-quality.js:44-52 的 marketEvidenceAdverse，默认参数），并在 V6_BO/tests/intelligence-visuals.test.js 追加离线反例与正例；不新增第二套引擎/依赖/接口/阈值/枚举，不改 :71 的 attributedTimes 合同（WB-51/53）、不改 :78 的 chinaDay(fact.knownAt)<=day 跨日合同、不删除 factTimes 为空时回退 [{source:fact.source,sourceAt:fact.knownAt}] 的分支。",
+  "rootCause": "V6_BO/src/core/intelligence-visuals.js:6-7 的 real() 只查 6 个 flag 与 source 正则；原 :77 的 fact 分支条件为 real(fact)&&fact.code===code&&dayOf(fact.day)===day&&time(fact.knownAt)&&fact.knownAt<=now&&chinaDay(fact.knownAt)<=day&&fact.source，未复用 market-evidence-quality.js:44-52 的 marketEvidenceAdverse，而相邻 scan-market-scores.js:19,26,35,40 与 strategy-evidence-replay.js:57 已复用（decision-evidence.js:11-14 的 real 与 market-display-snapshot.js:201 的 adverseEnvelope 为同源不利证据枚举）。故带 retractedAt/superseded/evidenceStatus:'conflict'/sourceConflict/quoteSourceConflict/expiredAt/withdrawn 的 factorScores 事实仍可进入 :82-85 的 observed 雷达轴。离线反例实测 7 例 marketEvidenceAdverse(fact)===true 而 fundamental 轴仍 value=70、source='原财务回执'、sourceTimes 保留。",
+  "consumer": "server.js:31252-31262 /api/decision-center/visuals → decision-center.js:280-281 evidenceByCode（factorScores 来自 decision-evidence.js:254-260 enrichDecisionEvidence）→ intelligence-visuals.js:60,77-85 → public/nova/intelligence-view.mjs:14,113；另有 scripts/fayo-intelligence-browser-check.js:31 直调 buildIntelligenceVisuals。facts 亦由 selected?.factorScores 合并，两条来源路径均已覆盖。",
+  "modules": [
+    {
+      "id": "WB-60-A",
+      "workItem": "fact 分支复用共享不利证据门",
+      "implementation": "V6_BO/src/core/intelligence-visuals.js:2 增加 const {marketEvidenceAdverse}=require('./market-evidence-quality')；:78-81 加说明注释；:82 条件在 real(fact) 后追加 &&!marketEvidenceAdverse(fact)，其余条件逐字不变。选择默认参数（historical=false），与 scan-market-scores.js、strategy-evidence-replay.js:57 的调用一致。",
+      "before": "7 类不利标记逐例使 fundamental 轴 value=70、source='原财务回执'、sourceTimes 保留；两类供给路径（原 factorScores 与 decision-center evidenceByCode）均可绕过",
+      "after": "7 类不利标记 × 2 条供给路径共 14 例，轴 value=null、source=null、knownAt=null、sourceTimes=[]、formula=null、inputs=null、reason='缺少同日、带来源的基本面评分'，且 state/decision/fact 均只读不变"
+    },
+    {
+      "id": "WB-60-B",
+      "workItem": "离线反例与正例",
+      "implementation": "V6_BO/tests/intelligence-visuals.test.js:132-195 追加 2 个用例：参数化 7 类不利标记 × 2 条供给路径的反例；以 parseFinancials → fundamentalEvidence 构造真实跨日财报回执对象、并构造干净 fact 的正例。既有 12 个用例与断言语义未改。",
+      "test": "V6_BO/tests/intelligence-visuals.test.js 共 14 用例（原 12 + 新 2）：反例断言 marketEvidenceAdverse(fact)===true 及轴全部 observed 字段为空，正例断言真实 fundamentalEvidence 的 marketEvidenceAdverse 默认与 {historical:true} 均为 false、跨日 knownAt 仍进入九维、factTimes 为空时原回退分支仍生效、干净 fact value=70 与 sourceTimes 保留"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD:V6_BO/src/core/intelligence-visuals.js 覆盖工作区跑红，再恢复修复版跑绿；恢复后 grep 确认 :2 与 :82 的 marketEvidenceAdverse 均在工作区",
+      "before": "node --test tests/intelligence-visuals.test.js：14 项 13 通过 1 失败，失败编号 not ok 13（withdrawn, conflicting, expired or superseded factor-score receipts cannot become an observed radar axis），首例错误 70 !== null，标签 {\"retractedAt\":1795571999999} / original-factorScores",
+      "after": "同一命令：14 项 14 通过 0 失败 0 skipped；工作区已确认为修复版",
+      "note": "运行期间并行代理产生了 022d26c/4ffae9c/cd2fb65 等提交；git diff b252e43 HEAD -- V6_BO/src/core/intelligence-visuals.js V6_BO/tests/intelligence-visuals.test.js 为空，且 git show HEAD 与 git show b252e43 的生产文件字节一致，故红→绿对照仍以 b252e43 为有效基线"
+    },
+    "adjacent": "必复验 V6_BO/tests/decision-evidence.test.js 第 #9「real receipt bridge reaches all four council views and all nine radar axes through the decision center」仍通过（断言 radar.known===9 且 fundamental.knownAt===receivedAt+1000）。两文件组合：HEAD 28/26/2（not ok 7、8），修复后 30/28/2（not ok 7、8）；该组合 #9 为 ok 9。决策中心定向组合 7 文件（intelligence-visuals、decision-evidence、decision-center-background、decision-evidence-integration、decision-evidence-server-contract、decision-evidence-runtime、decision-identity-version）：HEAD 90/73/17，修复后 92/75/17，17 个失败编号逐条一致（28,29,44,45,46,47,48,49,50,51,53,55,56,57,58,65,66），均为既有 Windows 0700/0600 私有目录与生产契约环境门；该组合 #9 对应 ok 67 亦通过。条件跳过 0，不计通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过（failures=[]）；git diff --check 退出码 0；node --check V6_BO/src/core/intelligence-visuals.js 与 V6_BO/tests/intelligence-visuals.test.js 均通过",
+    "fullRegression": "未执行；完整原生回归与 Linux CI 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "不误伤财报历史回执：decision-evidence.js:132-169 fundamentalEvidence 的 knownAt/sourceAt/sourceTimes 均取 inputs[].availableAt（财报回执 receivedAt+1000），决策 day 比该时点晚 5 天；因此 :82 的 chinaDay(fact.knownAt)<=day 保持 <=day 未收紧为 ===day，:71 的 attributedTimes 与 factTimes 为空时回退分支亦未改。实测用 parseFinancials→fundamentalEvidence 构造的真实对象：marketEvidenceAdverse(fact)===false 且 marketEvidenceAdverse(fact,{historical:true})===false（liquidityEvidence、riskEvidence 同样两种参数均 false），其键集合不含共享门检查的不利 flag/时间戳/status/readOnlyBackup/complete/closed/isClosed/final；修复后该对象仍以 value=100、source='eastmoney-financials'、knownAt=2026-11-20T10:00:01+08:00 进入九维，且回退 sourceTimes=[{source:'eastmoney-financials',sourceAt:knownAt}]。decision-evidence.test.js #9 的真实决策中心链 radar.known===9 通过是端到端不误伤的证据。",
+    "选择默认参数而非 {historical:true}：7 类目标不利标记在默认参数下已全部覆盖（既有时戳键、布尔键、evidenceStatus 枚举），与相邻 scan-market-scores.js:19,26,35,40 和 strategy-evidence-replay.js:57 的调用口径一致，避免把历史模式额外的 feedStatus/complete/closed/isClosed/final 语义引入当前雷达投影。",
+    "仅阻断 fact 分支的 observed 赋值；:90 既有 fact?.reason||'缺少同日、带来源的'+label+'评分' 的解释回退未改（新反例夹具不含 reason，故断言缺证文案），不新增任何阈值或评分规则",
+    "反例只覆盖侦察已核验的 7 类标记，未扩大到共享门的全部枚举；共享门自身的枚举语义由 market-evidence-quality.js 原文件负责，本批未改"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600 私有目录与既有生产契约门按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；7 文件定向组合修前 17 个失败、修后同编号 17 个失败逐条一致，条件跳过 0 不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不改动 :71 attributedTimes 合同（WB-51/53）、:82 chinaDay(fact.knownAt)<=day 跨日合同、:83-85 factTimes 回退与九维输出结构",
+      "不改正式策略权重、风险门、试验预算、预注册、历史冻结档、C03/C37 签收状态或总账；不触碰并行代理独占文件"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/core/intelligence-visuals.js 的 require 与 :82 的 !marketEvidenceAdverse(fact) 判断、删除 V6_BO/tests/intelligence-visuals.test.js 追加的 2 个用例即可恢复旧行为；不涉及历史档案、账户、通知或远端操作。"
+}

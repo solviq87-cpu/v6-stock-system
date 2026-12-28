@@ -1,0 +1,24 @@
+[
+  {
+    "event": "devices-menu",
+    "at": 1798440923409,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "ready",
+    "at": 1798440924694,
+    "width": 390,
+    "paused": true
+  },
+  {
+    "event": "stopped",
+    "at": 1798440925953,
+    "type": "AssertionError",
+    "reason": null,
+    "loc": [
+      115,
+      75
+    ]
+  }
+]

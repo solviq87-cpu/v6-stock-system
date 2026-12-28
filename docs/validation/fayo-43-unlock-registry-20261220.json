@@ -1,0 +1,1177 @@
+{
+  "remaining": 307,
+  "candidateCount": 43,
+  "unlockable": 0,
+  "writeoff": 0,
+  "signoff": "453/1229",
+  "signoffDelta": 0,
+  "countsAsReal": false,
+  "source": "fayo-central-43candidate-ruling-20261220.md",
+  "items": [
+    {
+      "id": "FN022",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN023",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN024",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN025",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN026",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN027",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN028",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN029",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN030",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN031",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN032",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN035",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN036",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN037",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN038",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN039",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN040",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN042",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN043",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN044",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN045",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN046",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN097",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "conditions": [
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "RT041",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "conditions": [
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "RT042",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "conditions": [
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "RT011",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "conditions": [
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "RT065",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "conditions": [
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "RT071",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "conditions": [
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN077",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN078",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN082",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FN083",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD054",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD055",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD056",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD058",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD088",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD089",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD264",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD265",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD266",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD267",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    },
+    {
+      "id": "FD268",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "provider": "中央裁决",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "identity-truth",
+          "provider": "服务端session/主工程真源",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "contract-truth",
+          "provider": "主工程/后端定版",
+          "status": "blocked",
+          "evidence": null
+        },
+        {
+          "condition": "real-write-readback",
+          "provider": "本人登录正式入口实跑",
+          "status": "blocked",
+          "evidence": null
+        }
+      ],
+      "unlockable": false,
+      "writeoff": false
+    }
+  ],
+  "evidenceContract": "新契约2026-12-20：逐号四条件全采 {id,每条件:{condition,status:provided,source,at,ref,hash}}；本登记逐号条件子集不作放宽依据，校验器恒四条件。见 fayo-evidence-collector-adaptation-20261220.md",
+  "remainingNote": "台账§13 FD025销账309->308、§15 C31销账308->307；43号构成不受影响",
+  "conditionsRuling": "A:四条件为唯一解锁口径(fayo-central-43-four-conditions-ruling-20261220)",
+  "conditionsNote": "items[].conditions为登记子集(子组重点提示),非条件集;每号恒须persistence-ruling+identity-truth+contract-truth+real-write-readback四条件全齐才unlockable,子集齐备不算证据齐备"
+}

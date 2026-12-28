@@ -1,0 +1,62 @@
+{
+  "symbol": "002077",
+  "mode": "disposable-process-crash",
+  "powerLossTested": false,
+  "rows": [
+    {
+      "phase": "io-error",
+      "childStopped": false,
+      "before": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "recovered": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "resolvedAfter": 2,
+      "count": 2,
+      "repeatResolved": 0,
+      "matured": 0,
+      "pushCalls": 0
+    },
+    {
+      "phase": "staged",
+      "childStopped": true,
+      "before": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "recovered": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "resolvedAfter": 2,
+      "count": 2,
+      "repeatResolved": 0,
+      "matured": 0,
+      "pushCalls": 0
+    },
+    {
+      "phase": "file-sync",
+      "childStopped": true,
+      "before": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "recovered": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "resolvedAfter": 2,
+      "count": 2,
+      "repeatResolved": 0,
+      "matured": 0,
+      "pushCalls": 0
+    },
+    {
+      "phase": "rename",
+      "childStopped": true,
+      "before": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "recovered": "4fc91577d79d51f359c1ee0f2e4f5778264db0ab3addb892e7959e18a04ec1a5",
+      "resolvedAfter": 0,
+      "count": 2,
+      "repeatResolved": 0,
+      "matured": 0,
+      "pushCalls": 0
+    },
+    {
+      "phase": "directory-sync",
+      "childStopped": true,
+      "before": "ec1af03398220943852272c39a6bc93aecc68bfdca24a9e1d7c1357747f0df94",
+      "recovered": "4fc91577d79d51f359c1ee0f2e4f5778264db0ab3addb892e7959e18a04ec1a5",
+      "resolvedAfter": 0,
+      "count": 2,
+      "repeatResolved": 0,
+      "matured": 0,
+      "pushCalls": 0
+    }
+  ]
+}

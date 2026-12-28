@@ -1,0 +1,80 @@
+{
+  "id": "STATE07",
+  "criterion": "权限受限 · 全链路异常传播与恢复验证",
+  "base": "45c6423380898e64d533f9f7177a744337b342b5",
+  "originalInventorySha256": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+  "bundle": "1d56e33a12525fd6dc810f596a19b55dbf462f6432502c1a38ee697072cf3f83",
+  "routeIds": 105,
+  "methodPairs": 126,
+  "protectedIds": 99,
+  "protectedMethods": 120,
+  "protectedByMethod": {
+    "GET": 71,
+    "POST": 49
+  },
+  "oldCredentialDenied": {
+    "denied": 120,
+    "restart": 120,
+    "still-denied": 120
+  },
+  "serverBodyBytesAndSHA256": [
+    253,
+    "47eb5ad9a2aa7d0abaf98a51fef8563a53fd28397b50d4947d31e37607ab1a1f"
+  ],
+  "authenticatedReadsBeforeAndAfter": 15,
+  "bootstrapNoGrant": [
+    "RT030",
+    "RT031",
+    "RT036",
+    "RT037",
+    "RT038",
+    "RT039"
+  ],
+  "bootstrapErrorBytesAndSHA256": [
+    155,
+    "8c334e122441503ea75f04d5a44b91d2729f12e452d583903b82c2dd88fab306"
+  ],
+  "previousPaused1440": {
+    "elapsedMs": 17524,
+    "oldSession": true,
+    "privateRows": 2
+  },
+  "previousRunning390Ms": 1920,
+  "fixedViewports": {
+    "1440": {
+      "paused": true,
+      "elapsedMs": 5737,
+      "remainingSession": false,
+      "privateRows": 0,
+      "login": 1,
+      "statusReads": 2,
+      "abortedAfter403": 8,
+      "lateDelivered": 0,
+      "readsAfterNewOwnerGrant": 8
+    },
+    "390": {
+      "paused": true,
+      "elapsedMs": 5607,
+      "remainingSession": false,
+      "privateRows": 0,
+      "login": 1,
+      "statusReads": 2,
+      "abortedAfter403": 8,
+      "lateDelivered": 0,
+      "readsAfterNewOwnerGrant": 8
+    }
+  },
+  "contract": {
+    "originalContract": "p2bContract(STATE07)",
+    "structuralOnly": 120,
+    "states": "partial",
+    "acceptance": "not-formally-accepted",
+    "negativeCasesRejected": 11,
+    "retiredOrMissingRoleChecks": 480
+  },
+  "tests": {
+    "boundary.tap": 11,
+    "owner-only.tap": 10,
+    "session.tap": 40
+  }
+}

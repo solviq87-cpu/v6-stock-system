@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-72",
+ "workItem": "第五章内部自主学习与净化 / 反过拟合配对漂移诊断接进智能中心 L2 · 策略健康与模型治理面板",
+ "capturedAt": "2026-12-24T18:39:48+08:00",
+ "baselineHead": "fcd69aa",
+ "scope": "V6_BO/public/nova/intelligence-view.mjs（独占改，+83 行）、新增 tests/intelligence-view-governance-drift-readout.test.mjs（219 行）、新增本证据。纯前端只读投影：不新增接口、请求、阈值、状态枚举或可操作控件，不新增第二套引擎/依赖，不改缓存投影合同或正式签收状态。",
+ "rootCause": "V6_BO/src/core/fayo-research-governance.js:39-94 pairedFactorDiagnostics 产出 governance.decay.drift（status/policy、previous/recent 测试窗、markets、matchedSymbols、matchedRows、matchedDayCoverage、factors[] 的 factorId/previous/recent/definitionCompatible/status/icChange/standardizedMeanShift/performanceWarning/distributionWarning），由 buildGovernance(:305,:324) 计算并随 report.governance 输出。但 public/nova/intelligence-view.mjs:289-310 的「L2 · 策略健康与模型治理」面板只取 decay.reasons(:291) 文本与 governance.factors(:293-297) 表，全 public 目录对 standardizedMeanShift / icChange / matchedDayCoverage 命中 0，属「后端已算出、原用户路径拿不到」，与 WB-66 defense 明细同型。",
+ "modules": [
+  {
+   "id": "WB-72-A",
+   "workItem": "新增纯只读投影 governanceDriftReadout 并插入 L2 面板",
+   "consumer": "GET /api/decision-center/research（server.js:31270-31280）→ runWorkspaceJob({action:'intelligence-research'}) → src/server/research-workspace-job.js:260-272 → buildIntelligenceResearch → report.governance → research-governance-cache.js#remember → public/nova/intelligence-view.mjs#createIntelligenceCenter(:412/:427) → researchPanels(:304) → L2 面板。缓存投影只基于 sourceFingerprint/day/status/reasons，新增展示不影响其合同（WB-69 已验）。",
+   "implementation": "intelligence-view.mjs:221-310 新增 driftDay/driftRange/driftMetric/driftWindow 与 driftRejection(:235) 严格合同校验、导出 governanceDriftReadout(:278)；:374 在「衰减线索」段之后、模型资料库 detail 之前插入唯一只读 detail。仅当 governance.mode==='fayo-research-governance-readonly'、schemaVersion===1、decay.verifiedDecay/canTrade/canApprove/canNotify/productionWeightsChanged 与 drift.canTrade/drift.verifiedDecay 全 false、drift.status==='matched-window-diagnostics'、previous/recent 合法且不相交日期区间、policy 五项、markets 非空字符串数组、matchedSymbols/matchedRows/matchedDayCoverage 结构合法、factors[] 每项字段类型合法（icChange/standardizedMeanShift 须 null 或有限、窗口 meanIC/mean/sd/days/observations 齐备）全通过才展示：窗口与政策、市场/配对证券数/配对样本行/配对日覆盖、17 列逐因子表（factorId/定义相容/状态/IC 变化/标准化位移/两个提示标志/前后窗口 meanIC/mean/sd/days/observations）与固定限制文案。任何不符（含 insufficient-disjoint-windows / insufficient-factor-coverage / duplicate-or-invalid-symbol-day、verifiedDecay:true、canTrade:true、NaN/Infinity/缺字段）整块「未知」+ 可核原因，不产指标、不填零、不渲染成可操作入口；描述性未验证、独立样本/同定义/覆盖门槛、不构成因果归因或策略晋级，verifiedDecay:false 语义保持。沿用文件内既有 panel/detail/table/facts/evidence/professionalDetails/paragraph/list/finite/format/dateTime/ic/reviewLabel helper。",
+   "before": "git show HEAD 覆盖原版：4 tests / 0 pass / 4 fail；外部整树对比脚本确认 HEAD 原版 L2 文本与修复版剔除新增 detail 后 IDENTICAL（682 字符），测试内固化为 HEAD_L2_TEXT 常量逐字断言。",
+   "after": "恢复修复版 4 tests / 4 pass / 0 fail。",
+   "test": "tests/intelligence-view-governance-drift-readout.test.mjs 四个用例（:96 合法渲染、:126 33 种反例整块未知、:179 整树文本与 detail 顺序、:208 纯投影）：夹具由 pairedFactorDiagnostics 实造（2 个不相交测试窗/2 市场/10 证券/10 日，status matched-window-diagnostics，icChange=-2、standardizedMeanShift=2.121），经 createIntelligenceCenter → load → ctx.api → researchPanels → L2 真实切片渲染；fetch 置为抛错且 api 调用恒为 visuals? + research 两次，确证无额外请求。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 intelligence-view.mjs 全文 diff（仅 +83 行、单一 detail 插入），确认漂移拒绝合同覆盖全部标志与窗口、无「已认证衰减」措辞、无按钮/链接/表单/交易或通知入口、既有 L2 段落顺序逐字不变。",
+  "adjacent": "实现代理 5 文件组合（新测试 + intelligence-research / research-governance-cache / fayo-research-governance / -integration）55 tests / 53 pass / 2 fail；既有 4 文件组合 HEAD 基线与修复版均 51/49/2，失败编号逐条一致（#1「original background consumers…」、#2「原研究治理 HTTP…」，均为 Windows「研究目录须为0700」夹具门，fayo-research-governance-integration.test.js:24/:86），不计通过、未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-05；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check 通过（failures=[]）、git diff --check=0、两个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "tradeoffs": [
+  "整块 fail-closed 而非逐字段降级：任一原回执合同不符即全块 unknown + 可核原因，避免用局部合法字段拼出看似完整的配对诊断。",
+  "IC 变化与标准化位移只作描述性复核线索，不写成已认证衰减、因果归因或策略晋级；verifiedDecay:false 与 canTrade:false 语义在校验与文案两处同时保持。",
+  "纯前端只读消费既有缓存投影，不改 fayo-research-governance.js、intelligence-research.js、research-governance-cache.js 或 public/nova/research.js（WB-68 已改文件）。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "public/nova 文件不在 policyFiles(16)/SEEDS(26)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 四份名单内，也不在 diagnosticImplementationManifest 的 455 文件闭包内，零指纹风险。",
+  "unchanged": [
+   "不新增接口/请求/阈值/状态枚举/第二套引擎，不改原风险阈值、生产权重、审批与交易权限、预注册或历史冻结档",
+   "research-governance-cache.js 的 sourceFingerprint/day/status/reasons 投影合同未动"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 intelligence-view.mjs 的 +83 行与 :374 一处插入，删除新增测试与本文档即可恢复旧 L2 面板；不涉及历史档案、账户文件、通知或部署。"
+}

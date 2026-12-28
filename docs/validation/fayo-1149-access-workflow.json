@@ -1,0 +1,48 @@
+{
+  "C13": {
+    "roleRestore": true,
+    "revokedBrowserCleared": true,
+    "logoutCleared": true,
+    "widths": [
+      1440,
+      390
+    ]
+  },
+  "C14": {
+    "bothOriginalForms": true,
+    "viewerStatusReadback": true,
+    "oldEditorRejected": true,
+    "newEditorRestored": true
+  },
+  "FN057": "browser revoke and HTTP absence",
+  "FN058": "browser issued and redeemed",
+  "FN059": "browser editor change and new login",
+  "FN060": "browser viewer change and unchanged",
+  "FN067": "anonymous/editor/viewer status",
+  "FN068": "browser viewer password login",
+  "FN069": "browser trust and reload",
+  "FN070": "browser authorized setup and HTTP denial",
+  "FN071": "browser redemption and HTTP replay denied",
+  "FN072": "pending, approved, consumed",
+  "FD054": true,
+  "FD055": [
+    "view",
+    "edit"
+  ],
+  "FD056": [
+    false,
+    true
+  ],
+  "FD057": "editor receipt authorized an independent status read, viewer receipt omitted credential",
+  "FD058": "change-password",
+  "FD086": 1,
+  "FD088": "view",
+  "FD089": 5,
+  "viewerWriteDenials": [
+    "/api/auth/code",
+    "/api/lock/revoke",
+    "/api/lock/change"
+  ],
+  "externalDeliveryConfigured": false,
+  "scope": "disposable loopback server, empty initial account"
+}

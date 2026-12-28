@@ -196,3 +196,31 @@ test('the original nextplan entry actually projects the complete plan and legacy
   assert.ok(!/null~null|止损 null|无条件走/.test(N.formatPlan({picked:[legacy],count:1})));
 });
 
+
+test('next plan separates missing sector data, real zero, signed flows and invalid counts',()=>{
+ const x=fixture(),stock={...x.quote,name:x.signal.name,pct:3,turnover:9,mainInflow:0};
+ const run=sector=>N.evaluate({stock,rows:x.history.rows,sector:{name:'核验',...sector}});
+ const why=r=>r.reasons.join('；');
+ for(const missing of [null,undefined,'',false,NaN,'3']){
+  const result=run({ztCount:missing,pct:missing,mainInflow:missing});
+  assert.equal(result.dims.板块,0);
+  assert.match(why(result),/涨停家数缺失、涨跌幅缺失、主力资金缺失/);
+  assert.doesNotMatch(why(result),/净流出|净流入|当日0只/);
+ }
+ const zero=run({ztCount:0,pct:0,mainInflow:0});
+ assert.match(why(zero),/当日0只涨停、涨跌幅0%、主力净额为0/);
+ assert.doesNotMatch(why(zero),/净流出|净流入|主力净流入/);
+ assert.equal(run({ztCount:3,pct:2,mainInflow:1e7}).dims.板块,24);
+ assert.match(why(run({ztCount:1,pct:-1,mainInflow:-1e7})),/净流出 1000万/);
+});
+
+test('expired frozen levels remain historical evidence and are not current instructions',()=>{
+ const x=fixture(),p=P.createParticipationPlan(x);
+ const r=N.evaluate({stock:{...x.quote,name:x.signal.name,pct:3,turnover:9},rows:x.history.rows,now:p.expiresAt,
+  quote:x.quote,frozenParticipationPlan:p},{});
+ assert.equal(r.participationPlan.state,'invalid');
+ assert.deepEqual(r.entry,[p.entry.low,p.entry.high]);
+ const text=N.formatPlan({picked:[r],count:1});
+ assert.match(text,/暂停参与提示，计划已到期/);
+ assert.doesNotMatch(text,/条件计划：参考区间/);
+});

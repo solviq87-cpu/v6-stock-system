@@ -1,0 +1,3980 @@
+{
+  "remaining": 307,
+  "candidateCount": 43,
+  "trulyComplete": 0,
+  "candidateForCentral": 0,
+  "oneStepAway": 0,
+  "writeoff": 0,
+  "signoff": "453/1229",
+  "signoffDelta": 0,
+  "countsAsReal": false,
+  "ruling": "A:四条件为唯一解锁口径(fayo-central-43-four-conditions-ruling-20261220.md)",
+  "subsetNote": "登记子集仅子组重点提示，非条件集；子集齐备不计证据齐备、不送中央，四条件全齐才送中央逐号复裁",
+  "slotTotals": {
+    "total": 172,
+    "provided": 0,
+    "missing": 172,
+    "subsetHighlight": 129,
+    "beyondSubset": 43,
+    "localDraftReady": 86,
+    "externalOnly": 86
+  },
+  "rows": [
+    {
+      "id": "FN022",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN023",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN024",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN025",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN026",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN027",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN028",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN029",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN030",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN031",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN032",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（与C5b分开裁，逐号点名本组11号）；本地待裁材料=账本写链落盘/重启恢复证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状（只登记形状/状态，不登记敏感值）；持仓逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版，与本地账本契约逐项diff，冲突以定版为准",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→真实回读一致→幂等重放/冲突反例→单链实跑记录，写回读哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN035",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（模拟盘五操作逐号点名）；本地待裁材料=五操作落盘/重启证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状；模拟盘逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版（reset/setInitial/keep/repair/archive各自形状），与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→幂等/冲突反例→单链记录，哈希逐号独立；仅授权范围模拟账户，不操作真实账户",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN036",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（模拟盘五操作逐号点名）；本地待裁材料=五操作落盘/重启证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状；模拟盘逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版（reset/setInitial/keep/repair/archive各自形状），与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→幂等/冲突反例→单链记录，哈希逐号独立；仅授权范围模拟账户，不操作真实账户",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN037",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（模拟盘五操作逐号点名）；本地待裁材料=五操作落盘/重启证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状；模拟盘逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版（reset/setInitial/keep/repair/archive各自形状），与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→幂等/冲突反例→单链记录，哈希逐号独立；仅授权范围模拟账户，不操作真实账户",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN038",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（模拟盘五操作逐号点名）；本地待裁材料=五操作落盘/重启证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状；模拟盘逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版（reset/setInitial/keep/repair/archive各自形状），与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→幂等/冲突反例→单链记录，哈希逐号独立；仅授权范围模拟账户，不操作真实账户",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN039",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "localModules": [
+        "muse-p1b-ledger-isolation.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C2d账本写链落库定性裁决（模拟盘五操作逐号点名）；本地待裁材料=五操作落盘/重启证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份字段与角色定版+本人登录真实回包形状；模拟盘逐用户写链不得省",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "主工程/后端逐号载荷形状定版（reset/setInitial/keep/repair/archive各自形状），与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→幂等/冲突反例→单链记录，哈希逐号独立；仅授权范围模拟账户，不操作真实账户",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN040",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN042",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN043",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN044",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN045",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN046",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN097",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定权限守卫变更是否落库及落库形态（登记子集省略此项无豁免依据，必采）；本地待裁材料=守卫审计与fail-closed证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份/角色真源定版+本人登录真实回包形状，守卫判定以服务端身份为准",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端载荷形状+守卫白名单/字母语义定版；FN043/FN046空载荷missing须定版说明，不得本地填补",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→越权/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "RT041",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定路由白名单写操作是否落库（子集只剩两项无豁免依据，必采）；本地待裁材料=守卫审计14项引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份真源+白名单写操作执行者身份范围定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "RT042 V冲突裁决+M/字母语义+10项POST白名单定版清单，与本地契约表diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→白名单外拒绝反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "RT042",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定路由白名单写操作是否落库（子集只剩两项无豁免依据，必采）；本地待裁材料=守卫审计14项引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份真源+白名单写操作执行者身份范围定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "RT042 V冲突裁决+M/字母语义+10项POST白名单定版清单，与本地契约表diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→白名单外拒绝反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "RT011",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定路由白名单写操作是否落库（子集只剩两项无豁免依据，必采）；本地待裁材料=守卫审计14项引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份真源+白名单写操作执行者身份范围定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "RT042 V冲突裁决+M/字母语义+10项POST白名单定版清单，与本地契约表diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→白名单外拒绝反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "RT065",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定路由白名单写操作是否落库（子集只剩两项无豁免依据，必采）；本地待裁材料=守卫审计14项引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份真源+白名单写操作执行者身份范围定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "RT042 V冲突裁决+M/字母语义+10项POST白名单定版清单，与本地契约表diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→白名单外拒绝反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "RT071",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "localModules": [
+        "muse-p1b-authority-route-contract.mjs"
+      ],
+      "subsetHighlight": [
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央裁定路由白名单写操作是否落库（子集只剩两项无豁免依据，必采）；本地待裁材料=守卫审计14项引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份真源+白名单写操作执行者身份范围定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "RT042 V冲突裁决+M/字母语义+10项POST白名单定版清单，与本地契约表diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→白名单外拒绝反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN077",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（与C2d分开裁，封存语义逐号点名）；本地待裁材料=封存不可改证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份+封存归属绑定真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端封存载荷形状定版（子集省略无豁免依据，必采；无定版则写回读无从判定对错）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→封存后改写拒绝/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN078",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（与C2d分开裁，封存语义逐号点名）；本地待裁材料=封存不可改证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份+封存归属绑定真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端封存载荷形状定版（子集省略无豁免依据，必采；无定版则写回读无从判定对错）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→封存后改写拒绝/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN082",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（与C2d分开裁，封存语义逐号点名）；本地待裁材料=封存不可改证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份+封存归属绑定真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端封存载荷形状定版（子集省略无豁免依据，必采；无定版则写回读无从判定对错）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→封存后改写拒绝/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FN083",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（与C2d分开裁，封存语义逐号点名）；本地待裁材料=封存不可改证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "服务端session身份+封存归属绑定真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端封存载荷形状定版（子集省略无豁免依据，必采；无定版则写回读无从判定对错）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→封存后改写拒绝/串actor反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD054",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（改锁语义逐号点名）；本地待裁材料=错主拒/明文不回显证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "锁主绑定真源+找回策略定版，服务端session身份真实回包形状；不索取密码/验证码",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端改锁载荷形状定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→错主拒绝反例→单链记录，哈希逐号独立；敏感值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD055",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（改锁语义逐号点名）；本地待裁材料=错主拒/明文不回显证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "锁主绑定真源+找回策略定版，服务端session身份真实回包形状；不索取密码/验证码",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端改锁载荷形状定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→错主拒绝反例→单链记录，哈希逐号独立；敏感值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD056",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（改锁语义逐号点名）；本地待裁材料=错主拒/明文不回显证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "锁主绑定真源+找回策略定版，服务端session身份真实回包形状；不索取密码/验证码",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端改锁载荷形状定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→错主拒绝反例→单链记录，哈希逐号独立；敏感值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD058",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（改锁语义逐号点名）；本地待裁材料=错主拒/明文不回显证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "锁主绑定真源+找回策略定版，服务端session身份真实回包形状；不索取密码/验证码",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端改锁载荷形状定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→错主拒绝反例→单链记录，哈希逐号独立；敏感值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD088",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（授权码签发/核销逐号点名）；本地待裁材料=重放核销/expMin值域证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "签发权限身份真源+服务端session定版，本人登录真实回包形状；不索取授权码明文",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端签发载荷形状+投递通道契约定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→过期/重放核销反例→单链记录，哈希逐号独立；码值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD089",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（授权码签发/核销逐号点名）；本地待裁材料=重放核销/expMin值域证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "签发权限身份真源+服务端session定版，本人登录真实回包形状；不索取授权码明文",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": false,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端签发载荷形状+投递通道契约定版（子集省略无豁免依据，必采）",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→过期/重放核销反例→单链记录，哈希逐号独立；码值不进证据包",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD264",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（配置写逐号点名）；本地待裁材料=CAS/越界不落库证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "配置写者身份范围裁决+服务端session真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端配置内键契约+逐号载荷形状定版，与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→CAS冲突/越界反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD265",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（配置写逐号点名）；本地待裁材料=CAS/越界不落库证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "配置写者身份范围裁决+服务端session真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端配置内键契约+逐号载荷形状定版，与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→CAS冲突/越界反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD266",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（配置写逐号点名）；本地待裁材料=CAS/越界不落库证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "配置写者身份范围裁决+服务端session真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端配置内键契约+逐号载荷形状定版，与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→CAS冲突/越界反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD267",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（配置写逐号点名）；本地待裁材料=CAS/越界不落库证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "配置写者身份范围裁决+服务端session真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端配置内键契约+逐号载荷形状定版，与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→CAS冲突/越界反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    },
+    {
+      "id": "FD268",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "localModules": [
+        "muse-p3a58-sensitive-isolated.mjs"
+      ],
+      "subsetHighlight": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "conditions": [
+        {
+          "condition": "persistence-ruling",
+          "label": "落库定性",
+          "provider": "中央裁决（C2d/C5b分开裁）",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-central-ruling",
+          "collectMethod": "中央对C5b sensitive落库定性裁决（配置写逐号点名）；本地待裁材料=CAS/越界不落库证据引用",
+          "evidenceSlot": {
+            "condition": "persistence-ruling",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "identity-truth",
+          "label": "身份真值",
+          "provider": "服务端session/主工程真源",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "配置写者身份范围裁决+服务端session真源，本人登录真实回包形状",
+          "evidenceSlot": {
+            "condition": "identity-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "contract-truth",
+          "label": "契约真值",
+          "provider": "主工程/后端定版",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "local-draft-ready-pending-backend-finalization",
+          "collectMethod": "后端配置内键契约+逐号载荷形状定版，与本地契约diff",
+          "evidenceSlot": {
+            "condition": "contract-truth",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        },
+        {
+          "condition": "real-write-readback",
+          "label": "真实写回读",
+          "provider": "本人登录正式入口实跑",
+          "status": "missing",
+          "subsetHighlight": true,
+          "localMaterial": "external-only-no-local-substitute",
+          "collectMethod": "本人登录正式入口逐号真实写→回读一致→CAS冲突/越界反例→单链记录，哈希逐号独立",
+          "evidenceSlot": {
+            "condition": "real-write-readback",
+            "status": null,
+            "source": null,
+            "at": null,
+            "ref": null,
+            "hash": null
+          }
+        }
+      ],
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ],
+      "missingCount": 4,
+      "evidenceComplete": false,
+      "candidateForCentral": false
+    }
+  ]
+}

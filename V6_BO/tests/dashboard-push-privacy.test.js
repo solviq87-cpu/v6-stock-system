@@ -19,7 +19,7 @@ function request(port,url,token=''){
  });
 }
 
-test('real state and mobile routes hide private push history from viewers and preserve it for editors',{timeout:20000},async()=>{
+test('real state and mobile routes deny retired viewers and preserve push history and snapshots for the owner',{timeout:20000},async()=>{
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v6-dashboard-privacy-'));
  let child,logs='';
  try{
@@ -75,17 +75,15 @@ test('real state and mobile routes hide private push history from viewers and pr
    assert.ok(item,route+' must preserve the editor history-only stock');
    assert.equal(item.pushHistory[0].deliveryStatus,receipt.deliveryStatus);assert.equal(item.pushHistory[0].sent,false);
    assert.equal(item.stage,'history');assert.equal(item.pushHistory[0].title,privateTitle);assert.equal(item.pushHistory[0].note,privateNote);
-   const restricted=await request(port,route,viewer);assert.equal(restricted.status,200);
-   assert.ok(restricted.body.dashboard,'viewer retains the market dashboard');
-   assert.equal(restricted.body.dashboard.rows[0].code,'600001',route+' restores public pool after restart');
-   assert.equal(restricted.body.dashboard.indices[0].price,3200);
-   assert.equal(restricted.body.dashboard.snapshotDay,snapshotDay);
-   assert.equal(restricted.body.dashboard.rows[0].quoteAt,snapshotAt);
-   assert.equal(restricted.body.dashboard.isSnapshot,true);
+   assert.equal(allowed.body.dashboard.rows[0].code,'600001',route+' restores pool after restart');
+   assert.equal(allowed.body.dashboard.indices[0].price,3200);
+   assert.equal(allowed.body.dashboard.snapshotDay,snapshotDay);
+   assert.equal(allowed.body.dashboard.rows[0].quoteAt,snapshotAt);
+   assert.equal(allowed.body.dashboard.isSnapshot,true);
+   const restricted=await request(port,route,viewer);assert.equal(restricted.status,403);
+   assert.equal(restricted.body.dashboard,undefined,'retired viewers cannot read the dashboard');
    const serialized=JSON.stringify(restricted.body);
    for(const privateValue of [privateCode,privateTitle,privateNote])assert.ok(!serialized.includes(privateValue),route+' leaked '+privateValue);
-   assert.equal(restricted.body.dashboard.pushes.channels.lastDispatch,null);
-   assert.ok(restricted.body.dashboard.pushes.items.every(item=>!item.pushHistory.length));
   }
  }finally{
   if(child&&child.exitCode===null&&child.signalCode===null){const stopped=new Promise(resolve=>child.once('exit',resolve));child.kill('SIGKILL');await stopped;}
@@ -93,39 +91,30 @@ test('real state and mobile routes hide private push history from viewers and pr
  }
 });
 
-test('real public push callbacks retain QQ outcomes with exact signal identity without external sends',async()=>{
+test('obsolete public options cannot reach QQ or a group and preserve each private signal identity',async()=>{
  const src=fs.readFileSync(path.join(source,'server.js'),'utf8');
  const start=src.indexOf('function pushAll('),end=src.indexOf('\n}\n',start)+2;
  const deliveryStart=src.indexOf('function prepareRecommendationDelivery('),deliveryEnd=src.indexOf('\n}\n',deliveryStart)+2;
  assert.ok(start>=0&&end>start);
  assert.ok(deliveryStart>=0&&deliveryEnd>deliveryStart);
  const reference={code:'000001',type:'趋势票',ts:Date.now()-1000};
- for(const [feishu,mail] of [['rejected','accepted'],['rejected','rejected'],['rejected','timeout'],['timeout','rejected'],['timeout','timeout'],['accepted','timeout']]){
-  const mailSucceeds=mail==='accepted';
-  const logs=[];
-  const context={feishuProbeAuthority:()=>({revision:0,epoch:0}),S:{config:{qqMail:{}}},redactSecrets:value=>value,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,
-   msgGate:()=>({ok:true}),inQuietHours:()=>false,sseSend(){},mailReady:()=>true,feishuReady:()=>true,
-   feishuSend:(_text,callback)=>callback(feishu==='accepted',feishu),sendResultUnknown:value=>value==='timeout',
-   sendQQMail:()=>mailSucceeds?Promise.resolve():Promise.reject(Error(mail)),
+ for(const outcome of ['accepted','rejected','timeout']){
+  const logs=[],privateSends=[],forbidden=[];
+  const context={S:{config:{qqMail:{}}},redactSecrets:value=>value,extractStockCodes:()=>['000001'],inManualPush:()=>false,isReplica:()=>false,
+   msgGate:()=>({ok:true}),inQuietHours:()=>false,sseSend:()=>forbidden.push('public SSE'),sseSendEdit(){},privReady:()=>true,feishuSecMask:()=> 'masked',
+   feishuSendPrivate:async text=>{privateSends.push(text);return {ok:outcome==='accepted',msg:outcome==='accepted'?'ok':outcome};},
+   feishuSend:()=>forbidden.push('public'),sendResultUnknown:value=>value==='timeout',
+   sendQQMail:()=>forbidden.push('mail'),mailReady:()=>true,feishuReady:()=>true,
    pushLog:(status,title,extra)=>logs.push({status,title,...extra}),_pushLast:null,console:{log(){},error(){}}};
   require('./helpers/notice-archive-fixture').createContext(context);vm.runInContext(src.slice(deliveryStart,deliveryEnd)+'\n'+src.slice(start,end),context);
   context.pushAll('000001 fixture market signal',false,{public:true,signalRefs:[reference]});
   await delay(0);
-  const attempts=logs.filter(log=>['邮箱','飞书'].includes(log.channel));
-  assert.equal(attempts.length,2,'one receipt per channel attempt, without a synthetic aggregate submission');
-  for(const [channel,outcome] of [['邮箱',mail],['飞书',feishu]]){
-   const receipt=attempts.find(log=>log.channel===channel);
-   const projected=require('../src/core/notification-delivery-view').projectPushLogDelivery(receipt);
-   assert.deepEqual(JSON.parse(JSON.stringify(receipt.extra.signalRefs)),[reference]);
-   assert.equal(receipt.status,outcome==='accepted'?'✅ 网关已受理':outcome==='timeout'?'⚠️ 送达结果未知':'❌ 发送失败');
-   assert.equal(projected.gatewayAccepted,outcome==='accepted'?true:null);
-   assert.equal(projected.receiverConfirmed,false);
-  }
-  assert.equal(context._pushLast.sent,mailSucceeds||feishu==='accepted');
-  if(!context._pushLast.sent&&[mail,feishu].includes('timeout')){
-   assert.match(context._pushLast.why,/送达结果未知/);
-   assert.equal(context._pushLast.why.includes('邮箱'),mail==='timeout');
-   assert.equal(context._pushLast.why.includes('飞书'),feishu==='timeout');
-  }
+  assert.deepEqual(forbidden,[]);assert.equal(privateSends.length,1);assert.equal(logs.length,1);
+  const [receipt]=logs;assert.equal(receipt.channel,'飞书·私密');
+  assert.deepEqual(JSON.parse(JSON.stringify(receipt.extra.signalRefs)),[reference]);
+  const projected=require('../src/core/notification-delivery-view').projectPushLogDelivery(receipt);
+  assert.equal(projected.gatewayAccepted,outcome==='accepted'?true:outcome==='timeout'?null:false);
+  assert.equal(projected.receiverConfirmed,false);
+  assert.equal(context._pushLast.sent,projected.gatewayAccepted);
  }
 });

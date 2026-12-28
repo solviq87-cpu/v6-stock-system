@@ -1,0 +1,85 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-13",
+ "workItem": "WB-100～104（五项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T23:30:00+08:00",
+ "head": "e143864（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求每批开始前核对最新远端版本、原任务台账和本地未推送成果；自动识别下一项依赖满足的任务直接开发；发现上下游接口缺口或相邻消费者门禁强度不一致时沿完整业务链追踪根因；合理并行、主代理统一整合验证；本批达适用验收标准后正常提交并上传 PR #1150 原候选分支并核对远端 SHA。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "preflight": {
+  "remotePull": "批前 git ls-remote origin workbuddy/fayo-lineage-coverage-20261223 与本地 HEAD 同为 e143864e1b19cff2b990bf7f82cb4373258b2804，工作树干净、无未推送提交；上一批正常快进推送 df63e2e..e143864 后网络稳定恢复。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+  "localUnpushed": "批前无未推送提交；六个历史保底 bundle 仅作无损接续保底保留，不再作为待办。",
+  "nextItemSelection": "UNIFIED-12 登记的下一批备料清零，重新派两路只读侦察 recon-wb100-ui / recon-wb100-core：前端链 5 候选、后端/core 链 5 候选（统一前缀 core-C* 消歧）。按依赖已满足、文件所有权两两不相交、零指纹代价筛 5 项直接开发为 WB-100～104；建 .baseline-wb100 HEAD 独立基线工作树（e143864）用于统一红态与相邻组合比对。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/terminal-workbench-market-publication-readout.test.mjs V6_BO/tests/readiness-worker-admission-frontend-readout.test.mjs V6_BO/tests/research-strategy-registry-readout.test.mjs V6_BO/tests/intelligence-view-model-history-candidates-detail.test.mjs V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+   "result": {"tests": 36, "pass": 36, "fail": 0, "skipped": 0},
+   "note": "5 个本批新增测试（5+10+5+7+9 项）；各代理以 git show HEAD:<生产文件> 覆盖做红→绿：WB-100 0/5→5/5、WB-101 4/10→10/10、WB-102 1/5→5/5、WB-103 2/7→7/7、WB-104 1/9→9/9，恢复后 cmp 逐字一致。主代理另以 HEAD 覆盖 6 个生产文件做统一红态 36/8/28（28 项失败），恢复后 36/36/0，证明新断言依赖本批生产改动而非恒绿。"
+  },
+  {
+   "id": "adjacent-combination",
+   "result": "WB-100 8 文件相邻组合与 HEAD 基线同为 87/87/0，加新测试 92/92/0；WB-101 7 文件组合 44/35/9 两态失败名称逐条一致（7 项 learning-runtime-preflight 环境门、readiness-dtl-registry-gaps-readout.test.mjs:270 前缀失败、system-readiness-dtl-rerun-registry.test.js:108 既有键名列表）；WB-102 8 文件组合 50/47/3 两态失败编号 #4/#48/#49 一致（#48/#49 为 Windows 0700 门、#4 为 HEAD 基线文本长度断言）；WB-103 8 文件组合 79/74/5，独立 HEAD 基线 7 文件 72/67/5，失败编号 6/7/9/12/13 逐条一致，WB-98 19/19/0 复跑不变；WB-104 7 文件组合 29/20/9 与 .baseline-wb100 基线编号 [1,8,9,10,11,13,15,16,18] 逐条一致，含新测试 8 文件 38/29/9，最终 5 文件定向组合 26/26/0。",
+   "classification": "既有失败为 Windows 0700/0600、util-linux flock 缺失、symlink、目录 fsync、私有配置与锁、隔离 HTTP/私有夹具超时、studio fixture、HEAD 基线断言 bug 与陈旧基线长度断言等环境门或既有缺陷；业务断言未执行或基线陈旧，均不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+   "baseline": "与 .baseline-wb100 HEAD 独立基线工作树同为 86/62/24；24 项『研究目录须为0700』/flock 派生，失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+   "baseline": "同 .baseline-wb100 HEAD 基线 40/33/7；6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生，失败编号 13,14,16,22,27,29,38 逐条一致",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check / node --input-type=module --check 本批全部改动与新增代码文件",
+   "result": "npm run check ok=true、failures=[]；git diff --check=0；12 个代码文件（7 已跟踪 + 5 未跟踪）语法检查全通过；git diff --stat 为 7 个已跟踪文件共 393 insertions / 9 deletions",
+   "note": "9 行删除/替换主要来自 WB-100 的 stamp 拼接、WB-104 的 require 扩展与投影追加，以及 tests/research-interaction-reverse-evidence-wiring.test.js 三处精确键断言同步（『一个→两个』只读字段，rest 严格 deepEqual 与 detail/before 断言全部保留），属真实测试合同变更而非环境门。"
+  },
+  {
+   "id": "baseline-method",
+   "command": "各实现代理以 git show HEAD:<生产文件> 覆盖做红态、cmp 逐字恢复做绿态；主代理以 .baseline-wb100 HEAD 独立基线工作树与失败编号集比对 C37/C03/相邻组合，并独立做一次 6 生产文件统一红态→绿态",
+   "result": "C37/C03 与相邻组合失败编号集与 HEAD 基线逐条一致；WB-100 保留 WB-97 的 ...evicted,schedule] 字面子串、WB-101 投影挂在 resources 内不新增顶层键、WB-102 :989/:990 调用与渲染顺序逐字不动、WB-103 复用已过滤标题并以 detail+dl 结构避免新增 table/标题破坏 WB-98 逐字断言、WB-104 正式门八行逐字断言通过；新测试均不依赖 cwd（import.meta.url / __dirname 或显式 V6_BO 根路径）；指纹与闭包两态实测一致"
+  }
+ ],
+ "batches": [
+  "WB-100 runtimeTrace.marketPublicationTiming 接进 public/nova/terminal-workbench.js（+56/-3，stamp 追加 publication 与 publicationGate 12/13 键严格门、三态、算术/两 hook 对账/百分位、只读 publicationBlock）",
+  "WB-101 worker-budget extra 八项门控回执接进 public/nova/readiness-diagnostics.mjs（+88）与 public/nova/operations.js（+24），投影挂 resources.workerAdmission 保持顶层 15 键不变",
+  "WB-102 strategies 五键纯投影接进 public/nova/research.js（+151，strategyRegistryEvidenceReadout 于 :991-1141）",
+  "WB-103 governance.modelHistory.candidates 逐候选只读明细接进 public/nova/intelligence-view.mjs（+15，detail+dl 结构、切片<=20）",
+  "WB-104 I03 createResearchTaskSchema 只读回执接进 src/server/research-interaction-http.js（+55/-3，TASK_SCHEMA_CONFIG 硬编码声明式配置 + taskSchemaReceiptFor），同步 1 个既有测试三处精确键断言"
+ ],
+ "implementationFingerprint": {
+  "detail": "主代理与实现代理多次独立实测 diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，闭包内 public 文件 0；五个实现落点均 OUT 闭包且不在四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）；未改 runtime-trace.js、strategy-registry-coverage.js、fayo-research-governance.js、worker-admission-budget.js、research-task-contract.js 等 IN 闭包/生产者文件，也未改 server.js；buildSignalRuleSourceManifest 25 文件 / complete / 367a8d1b918c20032f3f61733e2393db45498946c11234d97a9ebaadbcad3a43 未变；旧诊断不需重跑。UNIFIED-09 登记的 WB-87 指纹变化保持原状、未绕过。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "reconDecisions": [
+  "两路侦察共 10 候选（前端链 5 + 后端/core 链 5，后者编号统一前缀 core-C* 消歧）。本批执行 5 项：UI-C1 marketPublicationTiming、UI-C2 worker-budget 门控、UI-C3 strategies 五键、UI-C4 modelHistory.candidates、core-C1 I03 createResearchTaskSchema。",
+  "下批首项备料：core-C2 80 台账差集回执（remainingLedgerDiff / readLedgerProjection 接进 src/core/complete-workbench.js:291-294，OUT 闭包零指纹，需同步 tests/final-evaluation-80de-projections.test.js 的 EXISTING_KEYS/ALL_KEYS 与 Object.keys 精确断言、tests/dtl-final-evaluation-consumer.test.js:9-17；pure 版用 remainingLedgerDiff 不新增读取，目录版 readLedgerProjection 会新增两文件读取须先裁决）。",
+  "UI-C5（runtimeTrace.timingBreakdown / diagnosticIssues 明细在 tianshu.html:2668-2680 第三条前端链缺失）为次级候选：只做只读文本依赖已满足，若做 groups/rows 明细须先扩 readiness-diagnostics.mjs，与 WB-101 同文件所有权需串行。",
+  "须先裁决名单/指纹代价而暂缓：core-C3 classifyFrozenReview（落点 src/core/daily-pick-review.js:700-711 为 IN 闭包，implementationFingerprint 必变、旧诊断按 WB-87 先例 fail-closed 需重跑）；core-C4 identityReconciliation（落点 server.js:14569-14580 在 signal-rule-manifest.js:5 FILES(25) 名单首位，会改 buildSignalRuleSourceManifest fingerprint 并影响 3 个既有测试）；core-C5 reviewEvidenceTransition（scripts/audit-data-source-readiness.js 需追加只读截点参数，依赖部分满足）。",
+  "保留的已知阻塞如实登记：80.e 上游口径差异（final-evaluation-evidence.js:226-235 的 leafEvaluations 状态串与 projectAllStrategyEvaluation 的 evaluated+64hex/scope 合同不同，真实链恒 unknown，修复需改 IN 闭包或归属方裁定）；既有三项名单/指纹代价候选（public-stock-history.js:230-242 外层 receipt、research-explanation-contract 接 validateResearchOutput、quoteSsot 第五健康族落点 server.js）；既有排除项按原条件保留。",
+  "WB-100 设计取舍如实登记：按严格口径（clockBasis 仅 observed、不可用时计数与百分位全 null），后端『原始回执合法但零配对样本』投影（status=not-observed 且带 clockBasis 与计数）不匹配该形状，前端 fail-closed 显示为『未知 · 可核原因』，不补零不认证，已在单项证据 gate.strictnessNote 登记。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失（22 项）、目录 fsync/fsync EPERM、私有配置与锁、隔离 HTTP/私有夹具超时、studio fixture、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批五项均闭合了两路侦察识别的真实断链、零字面消费者或同链相邻消费者门禁强度不一致：marketPublicationTiming 池采集至发布时点回执、worker-budget 八项门控回执、strategies 五键纯投影、modelHistory.candidates 逐候选明细、I03 结构化任务模式只读回执分别进入原终端工作台、系统就绪前端投影与面板、原研究页、智能中心 L2 与原研究交互 HTTP 回执链。每项各带严格合同门与红→绿对照，WB-104 并同步了一处既有精确键断言。最终五新测试组合 36/36/0、统一红态 36/8/28→绿态 36/36/0、C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致，npm run check failures=[]、闭包 456 文件与指纹 8ed5dc7b… 不变、四份名单与正式签收状态不变。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

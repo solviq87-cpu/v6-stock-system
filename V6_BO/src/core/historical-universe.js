@@ -195,3 +195,42 @@ function auditHistoricalRosterCompleteness(rows,calendarDates,{asOf=null}={}){
   note:'仅核对所给名册对授权日历的覆盖与生命周期解释；不认证名册即全市场历史成分，缺日/未解释进出保持未知。'};
 }
 module.exports={validateUniverseHistory,universeObservation,historicalUniverseCoverage,auditHistoricalRosterCompleteness};
+
+// A retrospective master label is not an as-of name or known-at evidence.
+// Keep this lookup out of universeObservation and every scoring path.
+function describeHistoricalIdentities(snapshot,asOf){
+ if(snapshot?.historicalOnly!==true||!Array.isArray(snapshot.identities))return null;
+ const {aShareCalendarDate}=require('./a-share-calendar');
+ const {boardOf}=require('./a-share-price-limit');
+ const markets={'sh-main':'SSE',star:'SSE','sz-main':'SZSE',chinext:'SZSE',bse:'BSE'};
+ const {dailySecurityIdentity}=require('./kline-source-continuity');
+ const matches=(row,exchange)=>exchange&&dailySecurityIdentity(row,row.code,[])==='matched'&&
+  (row.exchange==null||row.exchange===exchange)&&(row.securityId==null||row.securityId==='CN:'+exchange+':'+row.code);
+ const {date,stocks,identities,source}=snapshot;
+ if(!validDate(date)||date>aShareCalendarDate(asOf)||!label(source)||!Array.isArray(stocks)||
+    !identities.length||identities.length>6000)return null;
+ const seen=new Set(),duplicates=new Set(),observed=new Set();
+ for(const r of stocks){
+  if(!symbolOK(r?.code))continue;
+  if(observed.has(r.code)||r.tradeDate!==date||!matches(r,markets[boardOf(r.code)]))duplicates.add(r.code);
+  observed.add(r.code);
+ }
+ for(const r of identities){
+  if(seen.has(r?.code))duplicates.add(r.code);
+  seen.add(r?.code);
+ }
+ const rows=[],names=new Map();
+ for(const r of identities){
+  if(!symbolOK(r?.code)||duplicates.has(r.code)||!observed.has(r.code)||!label(r.masterName)||
+     !validDate(r.listedOn)||r.listedOn>date||r.delistedOn!==null&&(!validDate(r.delistedOn)||r.delistedOn<=date))continue;
+  const board=boardOf(r.code);
+  const exchange=markets[board];
+  if(!matches(r,exchange)||!r.securityId)continue;
+  const industry=r.industryDate===date&&label(r.industry)?r.industry:null;
+  rows.push({code:r.code,securityId:r.securityId,masterName:r.masterName,board,industry});
+  names.set(r.masterName,(names.get(r.masterName)||0)+1);
+ }
+ for(const row of rows)row.sameName=names.get(row.masterName)>1;
+ return {date,source,rows,excluded:identities.length-rows.length};
+}
+module.exports.describeHistoricalIdentities=describeHistoricalIdentities;

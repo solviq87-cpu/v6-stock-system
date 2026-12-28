@@ -1,0 +1,34 @@
+{
+  "batch": "1149-33",
+  "reviewedCommit": "deb96d02b44274b81c6ef65b51d6a79688866cdf",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-chart-learning.py": "2d988156639cae066c5472f1c681fa7399a99df22b19ae14ed375dcce8fa1f28",
+    "V6_BO/public/nova/market.js": "058205a1a20d2fdc175ca08a97317e7a59259094e5f6e9db4b02ecf341de3ca5",
+    "V6_BO/public/nova/stock-chart-periods.mjs": "3d3c4a513de679cf809de5dd36d93630fda4481fc0a1013f5b4302b31f62f5d9",
+    "V6_BO/test/stock-chart-periods.test.mjs": "9030a5080a7b38c5aa07694285193f875db836b6a028244152eca7b2b2e089bb"
+  },
+  "reviewedAt": "2026-12-22T03:05:53+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签 FD030 的诊断显示。未签整卡、手机实机、分页、成交额口径或训练效果。恢复档为已留证的隔离历史回放。",
+  "impactReview": "沿用服务端学习资格与既有数据校验，展示不能触发或放宽训练。两份日线档案哈希均与既有证据一致。",
+  "evidenceSHA256": {
+    "fayo-1149-chart-learning.json": "2db116ddab22c8360956804c2b4ae3b2c7799dfa9a24ca6f2a2c107e59ad5432",
+    "fayo-1149-settle-recovery.json": "6ed6ca954ea4178d3f477bed2691af559a891b5a98d35eeee51ffc32378f135e",
+    "fayo-1149-close-partial.json": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603"
+  },
+  "items": [
+    {
+      "id": "FD030",
+      "subject": "C06 GET /api/kline dataQuality.learningEligible",
+      "group": "C06 日线学习资格",
+      "decision": "正式验收",
+      "finding": "原生个股搜索进入股票研究面板。1440 编辑、390 只读触控各核对两只股票。原始 000586 腾讯前复权 101 根，资格 true。600036 同花顺历史与腾讯收盘恢复档 140 根，末根校正，资格 false。逐根开高低收和日期、原始接收时点与本地档案相符。页面保留不代表训练及校正限制，缺值、错股、未来时点另有边界测试。",
+      "evidence": [
+        "fayo-1149-chart-learning.json",
+        "fayo-1149-settle-recovery.json",
+        "fayo-1149-close-partial.json"
+      ]
+    }
+  ]
+}

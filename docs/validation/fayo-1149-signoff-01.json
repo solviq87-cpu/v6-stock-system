@@ -1,0 +1,475 @@
+{
+  "batch": "1149-01",
+  "reviewedCommit": "38768e4a9743c2ce9a3b88f45847180e6bc1cf26",
+  "reviewedAt": "2026-12-21T21:47:03+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条，仅签满足原条件的单项，非用户亲签。",
+  "scope": "A–F 为原36项，G 为四项权限及恢复边界，H 为两融字段。隔离实例实际操作仅证明对应业务，不证明实体设备、真实投递、收益或交易能力。",
+  "impactReview": {
+    "A–D": "核对 36fb97c7 至本批产品版本。设备时间展示、模拟盘维护和研究入口变更不改变所签登录、备份、参数、模板、拒单分页和只读隔离路径。",
+    "E–F": "设备与申请字段依据调整后的页面回执。FD083 自然到期未签。",
+    "G": "be68f97f 后未改变四项接口请求校验及权限。风险未知与研究条件未齐仍未通过业务核验。",
+    "H": "4ffba568 后未变更两融时间口径和四卡展示契约。"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-recovery-access.json": "2a5cd2e231252565a910145f13d2e88cfffd1e5e2ca2dc7fac161477917fd3a6",
+    "fayo-1149-device-isolation.json": "cfcace6cdaa1a4c66339d7f49f32ed608091530e8560ad68c5e17447663f6969",
+    "fayo-1149-settings-readback.json": "39b9888a78531333230e247698b3f88e692894cec3172380b8a46907b3a063da",
+    "fayo-1149-diagnostic-journal.json": "8d94927db57c684e87223a56a8ca0c3bbaf9460f2e948534b394d4ee0dc870f0",
+    "fayo-1149-restored-devices.json": "b6248a45f23345da2b202f6174d3e364d12fb2d0a5371b859df9df6510dc76b1",
+    "fayo-1149-parameters.json": "8175020e5c9ab9307e2734e277d8c36efc5a594c915c7d85b5a2aeab01c90f27",
+    "fayo-1149-workbook-import.json": "233a74ed9d16ac116de91c7e172bbe9ba9b984974d9fcf9748aaffaaa4fd459d",
+    "fayo-1149-paper-audit-pages.json": "783c50d7a165f6a68ff37d5a046db5ad3aa7ce010f3cd2c68db1200d3456f8d8",
+    "fayo-1149-template-roundtrip.json": "f99895a656a987fa97801e035204896b36e952a91a4d2da9aae4b505efea4f8b",
+    "fayo-1149-dtl-continuity.json": "bc078bd369cf02c8c03e430a3ec3aa69457a4730d2e8c64e1f648477e1c46c7c",
+    "fayo-1149-pool-actions.json": "1282f964d1fceee5bc4c3f35b5f3ebaa6f2ff7a03be7f590d38587437e35900c",
+    "fayo-1149-pool-receipts.json": "3a61206be3defbe8b9a2a0d8d387c8f1bb15e0271cb02f10a6657abed9ffe6b5",
+    "fayo-1149-appearance.json": "0bdbe7f4192891e7ec5b46c7aa7d03839e3623cd06e0062f19706c56d6673843",
+    "fayo-1149-devices.json": "492a9cb7a8cdcd3bbc52528c3ecb23be5936900941ba63df9a540fc48a79e35e",
+    "fayo-1149-device-fields.json": "5d0576b3591d8e49fd50afcda6f39ea44f92e6c095a04c398063264cd5fb65dd",
+    "fayo-1149-pending-fields.json": "f58905c6bd9988b37d74022c8eeb1aaf7e75da10830888150a47d45fa39f0576",
+    "fayo-1149-read-recovery.json": "b53de9e26dfa8637abc593d0e92f044f10e5178da4e35186904c8fe8baaa3dea",
+    "fayo-1149-fusion217.json": "f033e6b6e9cae332b528946d2a4501d59a95dcfe1579632ded8aa8711aec6dad",
+    "fayo-1149-rule215.json": "661b44e362b4971053b2ab13b833cd7ff4a628dfb5c950dd68fa5f04d626f9cc",
+    "fayo-1149-runtime218.json": "a0d7f2b90b1d83e293a51c71ec0963dcf4a774bbbcda68f7c4d22976ebd8bf5f",
+    "fayo-1149-reader219.json": "49f3e963eacfd8da233fd7bf863ec66c604a16f281286b16701a556d0cebc3ad",
+    "fayo-1149-margin-entry.json": "3c7bc736058d104e9a8b068eb8bf593a2e98e905e2223757bfcf5fdfacfab731",
+    "fayo-1149-margin175.json": "a47dc655c1273ab3022c6d772307dfdaebcdb072bb5f3180f4b948700fbb710f"
+  },
+  "items": [
+    {
+      "id": "FN057",
+      "group": "A",
+      "subject": "revoke · 撤销设备 POST /api/lock/revoke",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN058",
+      "group": "A",
+      "subject": "authCode · 生成设备授权码 POST /api/auth/code",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN059",
+      "group": "A",
+      "subject": "password · 修改密码 POST /api/lock/change",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN060",
+      "group": "A",
+      "subject": "viewPassword · 设置观看密码 POST /api/lock/change",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN067",
+      "group": "A",
+      "subject": "authStatus · 身份状态 GET /api/lock/status",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN068",
+      "group": "A",
+      "subject": "unlock · 密码登录 POST /api/lock/unlock",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN069",
+      "group": "A",
+      "subject": "trust · 信任本设备 POST /api/lock/trust",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "FN071",
+      "group": "A",
+      "subject": "redeem · 授权码登录 POST /api/auth/redeem",
+      "decision": "正式验收",
+      "finding": "隔离账户原页面登录、信任、签码、改密及撤权。改动原生布尔回执后重跑 verify_access49.py，结果与存档逐字节相同。只确认所列动作。",
+      "evidence": [
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "RT005",
+      "group": "A",
+      "subject": "/api/auth/code 路由权限及异常边界 POST E",
+      "decision": "正式验收",
+      "finding": "仅签码及撤权接口边界。原匿名与只读拒绝、拒绝后签发、重放拒绝及独立回读，结合本版同出口复验。",
+      "evidence": [
+        "fayo-1149-recovery-access.json",
+        "fayo-1149-device-isolation.json",
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "RT035",
+      "group": "A",
+      "subject": "/api/lock/revoke 路由权限及异常边界 POST E",
+      "decision": "正式验收",
+      "finding": "仅签码及撤权接口边界。原匿名与只读拒绝、拒绝后签发、重放拒绝及独立回读，结合本版同出口复验。",
+      "evidence": [
+        "fayo-1149-recovery-access.json",
+        "fayo-1149-device-isolation.json",
+        "fayo-1149-access-workflow.json"
+      ]
+    },
+    {
+      "id": "SYS25",
+      "group": "A",
+      "subject": "编辑与只读角色隔离及失效会话",
+      "decision": "正式验收",
+      "finding": "三会话同出口，双申请独立批准，非法角色与短前缀均拒绝，撤销一台后另两台有效。回执调整后 --isolation 复验一致。",
+      "evidence": [
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "SYS26",
+      "group": "A",
+      "subject": "同出口设备隔离及审批缺决策拒绝",
+      "decision": "正式验收",
+      "finding": "三会话同出口，双申请独立批准，非法角色与短前缀均拒绝，撤销一台后另两台有效。回执调整后 --isolation 复验一致。",
+      "evidence": [
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "SYS27",
+      "group": "A",
+      "subject": "禁止短前缀跨设备撤销、异常身份签码",
+      "decision": "正式验收",
+      "finding": "三会话同出口，双申请独立批准，非法角色与短前缀均拒绝，撤销一台后另两台有效。回执调整后 --isolation 复验一致。",
+      "evidence": [
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FN048",
+      "group": "B",
+      "subject": "online · 在线设备 GET /api/devices",
+      "decision": "正式验收",
+      "finding": "编辑双宽原设置页读取在线设备及手机未绑定状态，查看者未取私有数据。仅确认状态读取，不含绑定或投递。",
+      "evidence": [
+        "fayo-1149-settings-readback.json"
+      ]
+    },
+    {
+      "id": "FN049",
+      "group": "B",
+      "subject": "phone · 找回手机状态 GET /api/lock/phone",
+      "decision": "正式验收",
+      "finding": "编辑双宽原设置页读取在线设备及手机未绑定状态，查看者未取私有数据。仅确认状态读取，不含绑定或投递。",
+      "evidence": [
+        "fayo-1149-settings-readback.json"
+      ]
+    },
+    {
+      "id": "SYS15",
+      "group": "B",
+      "subject": "日志脱敏、留存及故障上下文",
+      "decision": "正式验收",
+      "finding": "故障位置保留、写入失败后恢复、容量轮换与30天清理，脱敏未保留凭据。日志落盘及留存处理未改。",
+      "evidence": [
+        "fayo-1149-diagnostic-journal.json"
+      ]
+    },
+    {
+      "id": "SYS18",
+      "group": "B",
+      "subject": "自动备份加密、校验及轮换",
+      "decision": "正式验收",
+      "finding": "加密轮换三次留二，空目录恢复四文件、两设备与两角色，拒绝覆盖及私有读取。备份脚本与设备恢复逻辑未变。",
+      "evidence": [
+        "fayo-1149-restored-devices.json"
+      ]
+    },
+    {
+      "id": "SYS19",
+      "group": "B",
+      "subject": "空目录实际恢复账户配置、权限和设备",
+      "decision": "正式验收",
+      "finding": "加密轮换三次留二，空目录恢复四文件、两设备与两角色，拒绝覆盖及私有读取。备份脚本与设备恢复逻辑未变。",
+      "evidence": [
+        "fayo-1149-restored-devices.json"
+      ]
+    },
+    {
+      "id": "SYS05",
+      "group": "C",
+      "subject": "策略参数及版本绑定，同输入复现",
+      "decision": "正式验收",
+      "finding": "腾讯两股同输入两次封存，五策略及十四规则参数散列相同，改配置并重启后原版本可导出。只核版本复现。",
+      "evidence": [
+        "fayo-1149-parameters.json"
+      ]
+    },
+    {
+      "id": "RT074",
+      "group": "C",
+      "subject": "/api/research/import-workbook 路由权限及异常边界 POST E",
+      "decision": "正式验收",
+      "finding": "真实两股工作簿、错误方法和格式、越权拒绝、断线恢复及手动重试。仅核导入接口权限与异常边界。",
+      "evidence": [
+        "fayo-1149-workbook-import.json"
+      ]
+    },
+    {
+      "id": "UI07",
+      "group": "C",
+      "subject": "C27/C28模拟盘账本与拒单分页",
+      "decision": "正式验收",
+      "finding": "模拟账本拒单102笔，100加2分页，跨页漂移与断链拦截，双账指纹不变、查看者403。只核分页。",
+      "evidence": [
+        "fayo-1149-paper-audit-pages.json"
+      ]
+    },
+    {
+      "id": "UI10",
+      "group": "C",
+      "subject": "C24/C40模板读回、版本冲突与删除重放",
+      "decision": "正式验收",
+      "finding": "双宽度档案及模板版本1至3回读、冲突拒绝、删除重放未增加版本。相关模板读写与恢复路径未变。",
+      "evidence": [
+        "fayo-1149-template-roundtrip.json"
+      ]
+    },
+    {
+      "id": "SYS35",
+      "group": "C",
+      "subject": "恢复DTL历史绑定及模板回读边界",
+      "decision": "正式验收",
+      "finding": "原 DTL 绑定、资产引用及原台账摘要复核，模板版本冲突和删除重放均有回执。仅核历史绑定及回读。",
+      "evidence": [
+        "fayo-1149-dtl-continuity.json",
+        "fayo-1149-template-roundtrip.json"
+      ]
+    },
+    {
+      "id": "SYS37",
+      "group": "D",
+      "subject": "只读洗盘路径禁止触发扫描或通知",
+      "decision": "正式验收",
+      "finding": "只读洗盘查档、切板、错误请求恢复，生产扫描和通知计数均为零。新版本双端复核无越权请求。只核只读保护。",
+      "evidence": [
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-pool-receipts.json"
+      ]
+    },
+    {
+      "id": "ACT12",
+      "group": "D",
+      "subject": "模式切换 · 双端真实操作与状态校验",
+      "decision": "正式验收",
+      "finding": "C36 两身份在 1440 桌面及 390 触控模拟宽度切换主题，刷新回读，核对普通和专业模式按钮、页面状态及零业务写入。实体手机未实测。",
+      "evidence": [
+        "fayo-1149-appearance.json"
+      ],
+      "exception": "用户单独授权 ACT12 缺实体手机实测可验收通过，后续发现问题再修。仅此项，不能作为已完成真机测试的声明。"
+    },
+    {
+      "id": "FD080",
+      "group": "E",
+      "subject": "C15 GET /api/lock/devices items[].id",
+      "decision": "正式验收",
+      "finding": "逐格对比本次 GET 返回的设备短标识，两个身份标识唯一，缺失或重复时不显示撤销入口。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json"
+      ]
+    },
+    {
+      "id": "FD081",
+      "group": "E",
+      "subject": "C15 GET /api/lock/devices items[].role",
+      "decision": "正式验收",
+      "finding": "编辑与只读逐行对应，身份缺失时显示待核对。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json"
+      ]
+    },
+    {
+      "id": "FD082",
+      "group": "E",
+      "subject": "C15 GET /api/lock/devices items[].ts",
+      "decision": "正式验收",
+      "finding": "原始毫秒时间按北京时间换算到秒，对照最近活跃列。缺失、晚于服务器取样时点时显示时间未知。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json"
+      ]
+    },
+    {
+      "id": "FD084",
+      "group": "E",
+      "subject": "C15 GET /api/lock/devices viewIdleHours",
+      "decision": "正式验收",
+      "finding": "当前有效期限为 24 小时，缺少期限不以默认值补齐。",
+      "evidence": [
+        "fayo-1149-devices.json",
+        "fayo-1149-device-fields.json"
+      ]
+    },
+    {
+      "id": "FD059",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-list list[].req",
+      "decision": "正式验收",
+      "finding": "页面按钮绑定的申请编号与实际审批请求、待处理列表消失项逐笔一致。编号可用于取回授权，不展示或存档原值。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD060",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-list list[].name",
+      "decision": "正式验收",
+      "finding": "逐条核对原申请设备名、审批确认框、处理记录。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD061",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-list list[].ts",
+      "decision": "正式验收",
+      "finding": "按原毫秒时间独立转换北京时间至秒，重新申请后旧确认被拒绝，刷新后可处理。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD062",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-list stats.pending",
+      "decision": "正式验收",
+      "finding": "清单长度、统计与页面对应，2、1、0 均实测，缺统计时不显示零。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD063",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-list recent[]",
+      "decision": "正式验收",
+      "finding": "空历史到两条处理记录，对照设备、状态和处理时间，逐格滚入视口。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD064",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-approve state",
+      "decision": "正式验收",
+      "finding": "桌面允许、窄屏拒绝。核实两种状态、原页面回读提示和后续记录。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "FD065",
+      "group": "F",
+      "subject": "C15 POST /api/lock/pending-approve name",
+      "decision": "正式验收",
+      "finding": "审批回执设备名与选中申请、回读记录相同，缺失时不确认成功。",
+      "evidence": [
+        "fayo-1149-pending-fields.json",
+        "fayo-1149-device-isolation.json"
+      ]
+    },
+    {
+      "id": "RT024",
+      "group": "G",
+      "subject": "/api/learn-fused 路由权限及异常边界 GET E",
+      "decision": "正式验收",
+      "finding": "原路由核对身份、非法请求、断网重试、恢复及受监测文件未变。空库恢复后样本仍不足。",
+      "evidence": [
+        "fayo-1149-read-recovery.json",
+        "fayo-1149-fusion217.json"
+      ]
+    },
+    {
+      "id": "RT052",
+      "group": "G",
+      "subject": "/api/reference-strategy-stats 路由权限及异常边界 GET V",
+      "decision": "正式验收",
+      "finding": "原路由核对身份、非法请求、断网重试、恢复及受监测文件未变。观看端无私有复核，空批次四项计数为空。",
+      "evidence": [
+        "fayo-1149-read-recovery.json",
+        "fayo-1149-rule215.json"
+      ]
+    },
+    {
+      "id": "RT075",
+      "group": "G",
+      "subject": "/api/research/learning-runtime 路由权限及异常边界 GET E、POST E",
+      "decision": "正式验收",
+      "finding": "原路由核对身份、非法请求、断网重试、恢复及受监测文件未变。运行条件仍缺数据，本地模型未启用。",
+      "evidence": [
+        "fayo-1149-read-recovery.json",
+        "fayo-1149-runtime218.json"
+      ]
+    },
+    {
+      "id": "RT091",
+      "group": "G",
+      "subject": "/api/risk-workbench 路由权限及异常边界 GET E",
+      "decision": "正式验收",
+      "finding": "原路由核对身份、非法请求、断网重试、恢复及受监测文件未变。未知风险保留，未认定持仓安全或恢复。",
+      "evidence": [
+        "fayo-1149-read-recovery.json",
+        "fayo-1149-reader219.json"
+      ]
+    },
+    {
+      "id": "FD148",
+      "group": "H",
+      "subject": "C01、C02、C17、C38 GET /api/state external.items.margin.sourceQuoteAt",
+      "decision": "正式验收",
+      "finding": "原表 L151 明确要求 null。沪深两融披露日期和金额独立复算，在 / 及 /m 的 C01、C02、C17、C38 核对原报价时点为空，拒绝用接收时间、零或实时声明代替。仅签空值语义，严格实值覆盖数不增加。",
+      "evidence": [
+        "fayo-1149-margin-entry.json",
+        "fayo-1149-margin175.json"
+      ]
+    }
+  ]
+}

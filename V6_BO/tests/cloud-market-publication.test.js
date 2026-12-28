@@ -144,3 +144,96 @@ test('a partial universe cannot advance the prior collection or saved generation
  assert.equal(after.consumerVersion,before.consumerVersion);assert.equal(h.ingested.length,1);
  assert.equal(after.status,'missing-data');assert.equal(after.consecutiveFailures,1);
 });
+test('listing supplement honors the current Tencent denial without blocking later clean rounds',async t=>{
+ const h=harness(t);let supplements=0,source='tencent';
+ h.c.supplementMarketListings=async(_roster,input)=>{supplements++;return input;};
+ h.c.em.fetchAllStocks=async options=>{
+  if(source)await options.onBatch([],{provider:source,outcome:'restricted',attemptEndedAt:now});
+  return rows();
+ };
+ await h.c.refreshAllStocks();
+ assert.equal(supplements,0);
+ source='eastmoney';await h.c.refreshAllStocks();
+ assert.equal(supplements,1);
+ source=null;await h.c.refreshAllStocks();
+ assert.equal(supplements,2);
+});
+
+test('panel and scheduled reads share one completed continuous market slot without acquiring or renewing an old observation',async t=>{
+ const h=harness(t);let n=0,current=now;
+ h.c.abMoveCandidate=()=>false;
+ h.c.marketDisplaySession=()=>({day:'20261130',openDay:true,minute:600});
+ h.c.Date=class extends Date{static now(){return current;}};
+ h.c.em.fetchAllStocks=async()=>{n++;return rows(10+n)};
+ const first=await h.c.refreshAllStocks();
+ const version=h.S.stocksVersion;
+ current+=590000;
+ const next=await h.c.refreshAllStocks();
+ assert.equal(n,1);assert.equal(next,first);assert.equal(h.S.stocksVersion,version);assert.equal(h.S.stocksAt,now);
+ assert.equal(h.c.marketSnapshotRuntime().status().lastAttemptAt,now);
+ current+=10000;
+ await h.c.refreshAllStocks();assert.equal(n,2);
+ current=Date.parse('2026-11-30T11:30:08+08:00');
+ h.c.marketDisplaySession=()=>({openDay:true,minute:690});
+ await assert.rejects(h.c.refreshAllStocks(),/MARKET_BASE_LUNCH/);assert.equal(n,2);
+ current=Date.parse('2026-11-30T13:00:00+08:00');
+ h.c.marketDisplaySession=()=>({openDay:true,minute:780});
+ await h.c.refreshAllStocks();assert.equal(n,3);
+});
+
+test('sweep priority only inherits covered identities from the same committed exchange roster',async t=>{
+ const h=harness(t);
+ const roster={identity:{verifiedMembership:true},codes:new Set([...h.original.map(r=>r.code),'600101']),
+  receivedAt:now-5000000,sha256:'a'.repeat(64)};
+ h.c.exchangeRoster={forDay:()=>roster};
+ h.c.supplementMarketListings=async(_,r)=>r;
+ const prior={snapshotVersion:'b'.repeat(64),stockSnapshotAt:h.S.stocksAt,rosterSha256:roster.sha256,
+  listings:{day:'2026-11-30',receivedAt:roster.receivedAt,expected:101,covered:100,missing:1}};
+ let requested;
+ h.c.em.fetchAllStocks=async o=>{requested=o.priorCovered;return rows();};
+ for(const patch of [{},{rosterSha256:'x'},{stockSnapshotAt:now},{snapshotVersion:'x'},
+  {listings:{...prior.listings,day:'2026-11-29'}}]){
+  Object.assign(h.S,{marketAcquisition:{...prior,...patch},stocks:h.original,stocksAt:prior.stockSnapshotAt,stocksVersion:prior.snapshotVersion});
+  await h.c.refreshAllStocks();
+  if(Object.keys(patch).length)assert.equal(requested,undefined);
+  else assert.deepEqual([...requested],h.original.map(r=>r.code));
+ }
+});
+
+test('sweep uses codes only from current public C03 caches and skips partial or cross-window batches',async t=>{
+ const {c,S}=harness(t),day='2026-11-30';
+ const roster={identity:{verifiedMembership:true},sha256:'b'.repeat(64),codes:new Set(S.stocks.map(r=>r.code))};
+ S.stocksVersion='a'.repeat(64);
+ S.stocksAt=now-600000;
+ const window=require('../src/core/market-snapshot-quote-time').chinaMarketWindowHint(now).window;
+ S.marketAcquisition={listings:{day,missing:0,covered:100},rosterSha256:roster.sha256,
+  captureSession:{status:'continuous',endWindow:window},snapshotVersion:S.stocksVersion,stockSnapshotAt:S.stocksAt};
+ S.candidatePool=[S.stocks[1]];
+ const cache=i=>({batch:S.stocks,batchAt:S.stocksAt,batchVersion:S.stocksVersion,
+  data:{stockSnapshotAt:S.stocksAt,stockSnapshotVersion:S.stocksVersion,board:'all',items:[S.stocks[i],S.stocks[1],{code:'999999'}]}});
+ c.isContinuousTrading=()=>true;c.isReplica=()=>false;
+ c._quantPicksCache=cache(2);
+ c._auctionResonanceCache=new Map([['all',cache(3)]]);
+ c._intradayStrongCache=new Map([['all:50',cache(4)]]);
+ const read=()=>Array.from(c.marketSweepFocus(day,roster,now).poolFocus);
+ const original=JSON.stringify(S.stocks);
+ assert.deepEqual(read(),['600002','600003','600004']);
+ S.marketAcquisition.captureSession.endWindow='other';
+ assert.deepEqual(read(),[]);
+ S.marketAcquisition.captureSession.endWindow=window;
+ S.marketAcquisition.listings.missing=1;
+ assert.deepEqual(read(),[]);
+ S.marketAcquisition.listings.missing=0;
+ c._quantPicksCache.batch=S.stocks.slice();
+ c._auctionResonanceCache.get('all').data.stockSnapshotVersion='f'.repeat(64);
+ c._intradayStrongCache.get('all:50').data.marketFrozen=true;
+ assert.deepEqual(read(),[]);
+ assert.equal(JSON.stringify(S.stocks),original);
+ c._quantPicksCache=cache(2);
+ c.exchangeRoster={forDay:()=>roster};
+ let sent;
+ c.em.fetchAllStocks=async opts=>{sent=opts;return rows();};
+ await c.refreshAllStocks();
+ assert.deepEqual(Array.from(sent.focus),['600001']);
+ assert.deepEqual(Array.from(sent.poolFocus),['600002']);
+});

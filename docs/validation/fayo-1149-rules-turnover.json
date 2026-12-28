@@ -1,0 +1,434 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "code": "600292",
+      "history": {
+        "provider": "tencent",
+        "hash": "7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4",
+        "receivedAt": 1797787227891,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "7c822d4acc18f314e05c6a4e1c7b02b77dbf563f16088eca822662474c02db66",
+      "quoteRecordId": "9eba2a111c5778dd1b2a862598e6a677f4542ae1c96e5ae845b3e10715a24596",
+      "availableAt": 1797745001933,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "600292 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "601128",
+      "history": {
+        "provider": "tencent",
+        "hash": "ac93317ab35a172617d4fd212d8a198a96a8ef60b16aa5912225c5ad09e559f0",
+        "receivedAt": 1797787239187,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "f921abdd5d495b3663cc126f885f2a3e2ba46f92cc59323158dd6cefa12e028d",
+      "quoteRecordId": "493b2c441b321a3e4113c78d452bb01c501628ffee707a0192fd2780fb308cfc",
+      "availableAt": 1797745004609,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "601128 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "688293",
+      "history": {
+        "provider": "sina",
+        "hash": "39a6cdeae8844b4c5e993cc0cecc3c265fd4d6577d35f76ff133e6a879bf3306",
+        "receivedAt": 1797787289106,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "87a819e53baa7f01f5eeb056d601a653f024a7b21038e954f1d4940ff2bd83f3",
+      "quoteRecordId": "d1ad540e99dca509cd5d59768b0e5e5b7e87eb84aa7cdc29444c850dd6b14652",
+      "availableAt": 1797745008537,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 10,
+        "insufficient_data": 25,
+        "research_candidate": 1
+      },
+      "card": "688293 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "002361",
+      "history": {
+        "provider": "tencent",
+        "hash": "db25d1dec73bc22f8c33f63c35b04e3d6c0c32358f33bf294bea5d55f12dbc0b",
+        "receivedAt": 1797787241162,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "97d739d04e2c64ae6002c26988bb5bb48d568d2d2ac271ccdddb06dd6426a1a3",
+      "quoteRecordId": "73c9ab910052412609fbe3df6548508b7e6152350bdc636a1cbc76374b97f942",
+      "availableAt": 1797744996432,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 10,
+        "research_candidate": 1,
+        "insufficient_data": 25
+      },
+      "card": "002361 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "002530",
+      "history": {
+        "provider": "tencent",
+        "hash": "63f385c927fe9487c17d7c03e30aac255cf75e3f30d4d4f492b5eb118e72c576",
+        "receivedAt": 1797787242317,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "024f8994c57dbea38d3df410e2e0798776b5b8174a7c4e80a35ffb576c88012f",
+      "quoteRecordId": "aafc2da31412449e5d70582af22c2d384a066b5c0352fd8c34384c44302cf159",
+      "availableAt": 1797745011524,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "002530 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "002739",
+      "history": {
+        "provider": "tencent",
+        "hash": "11d3817c06ac1c18ae589fac038634d4719b4d78f121cb4a6636f5f1d56eda2b",
+        "receivedAt": 1797787243223,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "d27eb10c6c9acd5e9d8988935aa2a0f87c11046100b7bd62b08fd300ba28372c",
+      "quoteRecordId": "6b5127f172990fa7548d4b175f990c4b99cb32049591a7da54b69401e2c83604",
+      "availableAt": 1797745013232,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "002739 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "002870",
+      "history": {
+        "provider": "tencent",
+        "hash": "c8ac5e5fcdcab8082f6c8a220af72792e0ad149572c4a28224f4f4a2cd943599",
+        "receivedAt": 1797787245049,
+        "bars": 63,
+        "reviewWindow": {
+          "start": "2026-09-15",
+          "end": "2026-12-18",
+          "excluded": 57,
+          "lastMissing": "2026-09-14"
+        },
+        "priceBasis": "unadjusted"
+      },
+      "hash": "28ca7c3631de7a26cc9077e524c75399761607cb5764b29f5f77d2371a53a4e4",
+      "quoteRecordId": "d74a81c1ac619c36654c9e4a0fdabfd0841476fdc31508b7b69a7b53cbbfbc05",
+      "availableAt": 1797745014699,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 1,
+        "not_matched": 10,
+        "insufficient_data": 25
+      },
+      "card": "002870 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "002931",
+      "history": {
+        "provider": "tencent",
+        "hash": "f5a3c3537bcc84fc9e02cdff57b9a81be1cddb365b796b2e12ae3c7f8b4b5893",
+        "receivedAt": 1797787245693,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "28ca7c3631de7a26cc9077e524c75399761607cb5764b29f5f77d2371a53a4e4",
+      "quoteRecordId": "62f57be343149294b369f15afbbde2b1c9fd12700329c51b336eab495701ee8e",
+      "availableAt": 1797745014699,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "002931 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300222",
+      "history": {
+        "provider": "tencent",
+        "hash": "a08795cd73a538ce8bac78051abecbb8a6a219e365774d1c91d58feb7b0457a2",
+        "receivedAt": 1797787246648,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "13c802c701b8d6653da997a83bc8c49c9c5d648a22c3d12838fd4501da645a47",
+      "quoteRecordId": "7fd5dd41816e234a04f38426ad86371711aa94a3b376390dc977485256a24d8b",
+      "availableAt": 1797745016213,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 1,
+        "not_matched": 10,
+        "insufficient_data": 25
+      },
+      "card": "300222 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300357",
+      "history": {
+        "provider": "tencent",
+        "hash": "82aff762d5450375976cf8cd915450c62111acaed68d2ed75818265f3b867912",
+        "receivedAt": 1797787248056,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "4ad8d2e23eb4da9fc09a53d0024b23b81022e541ff45e641e1b5a9174233a8ff",
+      "quoteRecordId": "03495d27a240a1d0ce24f7343df3f60989169d509b5675f02f879c6f826e3c50",
+      "availableAt": 1797745018537,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "300357 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300418",
+      "history": {
+        "provider": "tencent",
+        "hash": "c919c1b8b54a33e1b1290efc767fb647323658bffe5180b16f7d5f5fccc54f0d",
+        "receivedAt": 1797787248580,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "d9e735812822af6164d0ee3b0b614ba66228e870a1a515ce44647c7afb58146e",
+      "quoteRecordId": "5dd2b5976409b2a061dc055c449a4add4974c8a0511f5ecf92c9fd3af1052673",
+      "availableAt": 1797745020034,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "300418 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300467",
+      "history": {
+        "provider": "tencent",
+        "hash": "26c1fe6f5ade59f0e3a56bba095e553cdb580db53b0a3c30799a841a3e542377",
+        "receivedAt": 1797787250024,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "d9e735812822af6164d0ee3b0b614ba66228e870a1a515ce44647c7afb58146e",
+      "quoteRecordId": "cc632aef547f7ff2b4af723ac9ee8a9df7c1e5c228bbe07d2c5b7020958b4491",
+      "availableAt": 1797745020034,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 11,
+        "insufficient_data": 25
+      },
+      "card": "300467 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300652",
+      "history": {
+        "provider": "tencent",
+        "hash": "8b24a1ffd2b4ce278410d8dfc3f29d8b241d23d58060ba43b2319602ecd11f98",
+        "receivedAt": 1797787251148,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "962549f5a5aaf232204687dc2a19e72a6391d25c6a13733856dfd0d1cdda8d09",
+      "quoteRecordId": "d4a1e3fb93c83a2882dc6ab2323e2999cd3854ea460e346e0f56119147bce403",
+      "availableAt": 1797745022990,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "300652 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300708",
+      "history": {
+        "provider": "tencent",
+        "hash": "1aee9ed6d0aadebfadbfa777e1c104d641e7340de633e64eb52ae142346ed7cd",
+        "receivedAt": 1797787252358,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "b167bc4c892c09db54a3af90626f5e396c6fbe832d81d22d58197088a167f1c4",
+      "quoteRecordId": "bd74de69381b604f8e9e586a922ddf6235cbe55901c99cd20f54449ef2b03d32",
+      "availableAt": 1797745025138,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "300708 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "300829",
+      "history": {
+        "provider": "tencent",
+        "hash": "bcf948c6789198bdb536bb6623cef9a58fb4ca952d2060e77667e99357a9d63c",
+        "receivedAt": 1797787253016,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "f97acb6a4e4427f5e6e08e4f4414df242b2e436ac254c75a447f7ed8a149a4bc",
+      "quoteRecordId": "af77cab409d9c891c127fb9914a1682881a63c51e173f61146de540b701e385e",
+      "availableAt": 1797745026687,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 10,
+        "insufficient_data": 25,
+        "research_candidate": 1
+      },
+      "card": "300829 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301029",
+      "history": {
+        "provider": "tencent",
+        "hash": "1af6c6215295bd2faf4cec731a2215f18946852df2061bcd18b1170817942282",
+        "receivedAt": 1797787253995,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "d0317f2817fa24d56ca693351089a37b9badd8876eb925fcf04df7abe2a12bd2",
+      "quoteRecordId": "8844b94733e000f16ec9b625cecd1059889b9058f8fc111a72da1578259df9f0",
+      "availableAt": 1797745028182,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 3,
+        "not_matched": 8,
+        "insufficient_data": 25
+      },
+      "card": "301029 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 3 · 未命中 8 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301285",
+      "history": {
+        "provider": "tencent",
+        "hash": "4e2cff794aee40c304b4094fc4860fad208ac367ef8ffc11b7963e4a9545e223",
+        "receivedAt": 1797787255789,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "6e072f1a1872d2cbf41460be6c0a018a063b5acca924ab8bccc3e4a17bbe4ea6",
+      "quoteRecordId": "81d713ec4d0c37cd4c39bae646dd16e8ca1b0056c2b9c92fc4371653d9951ece",
+      "availableAt": 1797745029858,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 10,
+        "insufficient_data": 25,
+        "research_candidate": 1
+      },
+      "card": "301285 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301313",
+      "history": {
+        "provider": "tencent",
+        "hash": "05f830ec5835fb588bb371129e1c05bc58841023e4e7a6a4777510d82385c9de",
+        "receivedAt": 1797787257499,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "6e072f1a1872d2cbf41460be6c0a018a063b5acca924ab8bccc3e4a17bbe4ea6",
+      "quoteRecordId": "86f3d5e1577905fcfc1677098931553000e94d08931b5e807177d33fdd568f48",
+      "availableAt": 1797745029858,
+      "turnoverPct": null,
+      "states": {
+        "not_matched": 10,
+        "insufficient_data": 25,
+        "research_candidate": 1
+      },
+      "card": "301313 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301368",
+      "history": {
+        "provider": "tencent",
+        "hash": "c694105970ab601b642dd662e9cfc3badf90ed8778ccd358107cc8987d9de905",
+        "receivedAt": 1797787258456,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+      "quoteRecordId": "d4c4da867696cdd17a7d0579a37989377d4d7b44f9d6de9c332903dcbaca3299",
+      "availableAt": 1797745031991,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "301368 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301369",
+      "history": {
+        "provider": "tencent",
+        "hash": "7646494094e7bab3fdda94d2079c2cbcbaf0a9ac60a1dfce62187a0f164ca9a1",
+        "receivedAt": 1797787259587,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+      "quoteRecordId": "f7b93a296a98740fddaca001273aa4c8d4ee800cbde54a95407c981ae6868914",
+      "availableAt": 1797745031991,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 1,
+        "not_matched": 10,
+        "insufficient_data": 25
+      },
+      "card": "301369 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 1 · 未命中 10 · 证据不足 25 · 停用 0 · 仅供复盘"
+    },
+    {
+      "code": "301510",
+      "history": {
+        "provider": "tencent",
+        "hash": "7cd6311c130e1bb504061c5de07f98b2bfc7c06b159ec72598bb6da3408ea83f",
+        "receivedAt": 1797787260660,
+        "bars": 120,
+        "priceBasis": "unadjusted"
+      },
+      "hash": "2e28cbf0f7d3a2207cbdd96271acdc40ca55b2299098e4d24f481dd1e5120588",
+      "quoteRecordId": "9a368ace4a40223a7f445c4436473931fe8e1f0f10f7b7975651ce4906078987",
+      "availableAt": 1797745031991,
+      "turnoverPct": null,
+      "states": {
+        "research_candidate": 2,
+        "not_matched": 9,
+        "insufficient_data": 25
+      },
+      "card": "301510 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 2 · 未命中 9 · 证据不足 25 · 停用 0 · 仅供复盘"
+    }
+  ],
+  "audit": [
+    "600292 · 2026-12-18 · 36 策略可判 11/36 · 研究候选 0 · 未命中 11 · 证据不足 25 · 停用 0 · 仅供复盘",
+    "换手率核对 · 腾讯 0.3% · 同花顺 0.364% · 新浪 0.36407% · 扫描取同花顺 0.364% · 策略换手率未判定 · 新浪接收 2026/12/20 13:36:41 · 7c822d4acc18f314e05c6a4e1c7b02b77dbf563f16088eca822662474c02db66",
+    "未复权日线 · tencent · 120 根 · 接收 2026/12/21 01:20:27 · 7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4"
+  ],
+  "historicalOnly": true,
+  "rejectedCrossCode": 21,
+  "pushCalls": 0
+}

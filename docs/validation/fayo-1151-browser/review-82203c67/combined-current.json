@@ -1,0 +1,2319 @@
+{
+  "scope": "isolated-original-browser-archive",
+  "code": "600884",
+  "day": "2026-12-25",
+  "snapshot": "8205d7e80f220bf7511f446f",
+  "baseVersion": "82203c67b4e1b54c928e968d3b60ff10d089a8cb",
+  "changes": {
+    "src/server/repair-pattern-observation-reader.js": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3",
+    "tests/repair-pattern-observation-reader.test.js": "931ceb3e8ab3223f2e48d98ef5302d21af8f2f0b07d48435c02cbec6a13f0f24"
+  },
+  "paper": {
+    "day": "2026-12-25",
+    "version": 1,
+    "hash": "163ae0f9adb897e9768aee1b33aecd33a55f8d1988c23cde5bd134f534292825",
+    "cards": [
+      "C10",
+      "C27"
+    ],
+    "negativeControls": 5,
+    "accountMutated": false,
+    "score": null,
+    "status": "无冻结计划",
+    "requests": {
+      "/api/paper": 1,
+      "/api/paper/execution-score": 1,
+      "/api/paper/execution-report": 1
+    }
+  },
+  "cards": 40,
+  "pushCalls": 0,
+  "totals": {
+    "read": 59,
+    "exactFields": 210
+  },
+  "routes": {
+    "/api/state": "已读取",
+    "/api/diag": "已读取",
+    "/api/mobile-digest": "已读取",
+    "/api/quant-picks": "已读取",
+    "/api/auction-resonance": "已读取",
+    "/api/intraday-strong": "已读取",
+    "/api/wash-trend": "已读取",
+    "/api/preseal": "已读取",
+    "/api/shortline": "已读取",
+    "/api/v6/matches": "已读取",
+    "/api/auction-log": "已读取",
+    "/api/auction-review": "业务条件未满足",
+    "/api/review-detail": "已读取",
+    "/api/search": "已读取",
+    "/api/analyze": "已读取",
+    "/api/kline": "已读取",
+    "/api/kline-marks": "已读取",
+    "/api/stock-news-risk": "业务条件未满足",
+    "/api/config": "已读取",
+    "/api/holdings": "已读取",
+    "/api/fast-stock-moves/watch": "已读取",
+    "/api/investment-assistant": "已读取",
+    "/api/holdings/ops": "已读取",
+    "/api/risk-workbench": "业务条件未满足",
+    "/api/paper": "已读取",
+    "/api/paper/ledger": "已读取",
+    "/api/paper/execution-score": "已读取",
+    "/api/paper/execution-report": "已读取",
+    "/api/push-log": "已读取",
+    "/api/investment-assistant/history": "已读取",
+    "/api/lock/status": "已读取",
+    "/api/lock/devices": "已读取",
+    "/api/lock/pending-list": "已读取",
+    "/api/lock/phone": "已读取",
+    "/api/decision-sector-context": "已读取",
+    "/api/reference-indexes": "业务条件未满足",
+    "/api/research/deep/capital-policy": "数据异常",
+    "/api/research/news-evidence": "已读取",
+    "/api/strategy/dashboard": "已读取",
+    "/api/reference-strategy-stats": "业务条件未满足",
+    "/api/research/agent-status": "已读取",
+    "/api/research/learning-runtime": "业务条件未满足",
+    "/api/backtest/result": "已读取",
+    "/api/decision-center/pick-review": "已读取",
+    "/api/learn-status": "已读取",
+    "/api/learnall-status": "已读取",
+    "/api/learn-fused": "业务条件未满足",
+    "/api/research/workspace": "已读取",
+    "/api/research/shortline": "已读取",
+    "/api/research/evidence-workbench": "已读取",
+    "/api/research/stock-observation-status": "已读取",
+    "/api/research/stock-observations": "已读取",
+    "/api/research/stock-memory": "已读取",
+    "/api/research/public-sectors": "已读取",
+    "/api/research/strategy36": "已读取",
+    "/api/research/adaptive-latest": "已读取",
+    "/api/research/capabilities": "已读取",
+    "/api/system/readiness": "已读取",
+    "/api/release/requests": "已读取",
+    "/api/decision-center": "已读取",
+    "/api/decision-center/account-summary": "已读取",
+    "/api/opportunity-radar": "已读取",
+    "/api/opportunity-radar/receiver": "已读取",
+    "/api/fast-stock-moves": "业务条件未满足",
+    "/api/signals/evidence": "已读取",
+    "/api/close-review-evidence": "已读取",
+    "/api/research/automatic-evidence": "已读取",
+    "/api/research/deep": "已读取"
+  },
+  "routeReasons": {
+    "/api/state": "已读取 · 未采用 dashboard.mood(rejected)、dashboard(stale)、needRule(unverified)、learn(unverified)、mood(rejected)、taskState(rejected)、remedy(rejected)、doneRule(rejected)、staleState(stale)、staleRule(stale)、ztPreProg(rejected)、trendScanProg(rejected)、badNews(rejected)、goodNews(rejected)、systemReadiness(rejected)、closeSession(rejected)、closeTrendBoards(rejected)",
+    "/api/diag": "已读取 · 有 3 个行情源记录过请求失败，详见检测中心",
+    "/api/mobile-digest": "已读取 · 历史收盘复算",
+    "/api/quant-picks": "已读取 · 历史收盘复算",
+    "/api/auction-resonance": "已读取",
+    "/api/intraday-strong": "已读取",
+    "/api/wash-trend": "已读取",
+    "/api/preseal": "已读取",
+    "/api/shortline": "已读取",
+    "/api/v6/matches": "已读取 · 历史收盘复算",
+    "/api/auction-log": "已读取",
+    "/api/auction-review": "业务条件未满足 · 600884 在 2026-12-25 缺少竞价信号留档，不能判定是否入选",
+    "/api/review-detail": "已读取",
+    "/api/search": "已读取",
+    "/api/analyze": "已读取",
+    "/api/kline": "已读取",
+    "/api/kline-marks": "已读取",
+    "/api/stock-news-risk": "业务条件未满足 · 未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐",
+    "/api/config": "已读取",
+    "/api/holdings": "已读取",
+    "/api/fast-stock-moves/watch": "已读取",
+    "/api/investment-assistant": "已读取",
+    "/api/holdings/ops": "已读取",
+    "/api/risk-workbench": "业务条件未满足 · 账户风险证据不完整，含共享约束的标的范围有 16 项无法评估 · 数据缺失 15 项",
+    "/api/paper": "已读取",
+    "/api/paper/ledger": "已读取",
+    "/api/paper/execution-score": "已读取 · 模拟账户无冻结计划，不计算评分",
+    "/api/paper/execution-report": "已读取 · 模拟账户无冻结计划，不计算评分",
+    "/api/push-log": "已读取",
+    "/api/investment-assistant/history": "已读取",
+    "/api/lock/status": "已读取",
+    "/api/lock/devices": "已读取",
+    "/api/lock/pending-list": "已读取",
+    "/api/lock/phone": "已读取",
+    "/api/decision-sector-context": "已读取",
+    "/api/reference-indexes": "业务条件未满足",
+    "/api/research/deep/capital-policy": "数据异常 · rejected",
+    "/api/research/news-evidence": "已读取",
+    "/api/strategy/dashboard": "已读取 · 历史收盘复算",
+    "/api/reference-strategy-stats": "业务条件未满足 · 暂无可确认的策略统计",
+    "/api/research/agent-status": "已读取",
+    "/api/research/learning-runtime": "业务条件未满足 · 私有研究任务未配置",
+    "/api/backtest/result": "已读取",
+    "/api/decision-center/pick-review": "已读取",
+    "/api/learn-status": "已读取",
+    "/api/learnall-status": "已读取 · 历史收盘复算",
+    "/api/learn-fused": "业务条件未满足 · 尚无历史学习样本，未计算命中率",
+    "/api/research/workspace": "已读取 · 暂无该证券的历史研究记录",
+    "/api/research/shortline": "已读取",
+    "/api/research/evidence-workbench": "已读取",
+    "/api/research/stock-observation-status": "已读取",
+    "/api/research/stock-observations": "已读取",
+    "/api/research/stock-memory": "已读取",
+    "/api/research/public-sectors": "已读取 · 历史收盘复算",
+    "/api/research/strategy36": "已读取",
+    "/api/research/adaptive-latest": "已读取",
+    "/api/research/capabilities": "已读取",
+    "/api/system/readiness": "已读取",
+    "/api/release/requests": "已读取",
+    "/api/decision-center": "已读取",
+    "/api/decision-center/account-summary": "已读取",
+    "/api/opportunity-radar": "已读取",
+    "/api/opportunity-radar/receiver": "已读取",
+    "/api/fast-stock-moves": "业务条件未满足 · 非交易时段，暂无异动快照",
+    "/api/signals/evidence": "已读取",
+    "/api/close-review-evidence": "已读取 · 收盘两池逐股核对",
+    "/api/research/automatic-evidence": "已读取 · 收盘量价与规则覆盖，不含知识库",
+    "/api/research/deep": "已读取"
+  },
+  "fields": [
+    [
+      "C01",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.note",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.date",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.partial",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "ok",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "at",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "ts",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "backoff",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "dayGuard",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "financial",
+      "ok-null"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "notificationArchive.receiverDeliveryCertified",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.note",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.date",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.partial",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "count",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "boardFallback",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "note",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "items[].currentCardObservation.quote",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/quant-picks",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "items[]",
+      "ok-empty"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "count",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "boardFallback",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "note",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "items[].currentCardObservation.quote",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/auction-resonance",
+      "snapshotDay",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "items[]",
+      "ok-empty"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "count",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "boardFallback",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "note",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "items[].currentCardObservation.quote",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/intraday-strong",
+      "snapshotDay",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "items[]",
+      "ok-empty"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "count",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "boardFallback",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "note",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/wash-trend",
+      "snapshotDay",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "day",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "sealedN",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "preN",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "preRate",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "items[].code",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "items[].via",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "items[].result",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/preseal",
+      "snapshotDay",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "candidates[]",
+      "ok-empty"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "generatedAt",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "timing",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "cycle",
+      "missing"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "marketFrozen",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "freezeUnavailable",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "snapshotRetained",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/shortline",
+      "snapshotDay",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "snapshotId",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalScanned",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalStocks",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalSignals",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "hasMore",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "nextCursor",
+      "ok-null"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[].hit[].id",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[].hit[].text",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "completeForScope",
+      "invalid"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "liveCertified",
+      "ok"
+    ],
+    [
+      "C05",
+      "/api/search",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C05",
+      "/api/search",
+      "items[].code",
+      "ok"
+    ],
+    [
+      "C05",
+      "/api/search",
+      "items[].name",
+      "ok"
+    ],
+    [
+      "C05",
+      "/api/search",
+      "items[].price",
+      "ok"
+    ],
+    [
+      "C05",
+      "/api/search",
+      "items[].pct",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "code",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "name",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "price",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "pct",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "asOf",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma5",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma10",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma20",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "flowWhy",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "paperHidden",
+      "missing"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "code",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].date",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].open",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].close",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].high",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].low",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].volume",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "rows[].amount",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "n",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "hasMore",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "nextEnd",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "dataQuality.priceBasis",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "dataQuality.learningEligible",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "dataQuality.quoteAt",
+      "ok-null"
+    ],
+    [
+      "C06",
+      "/api/kline",
+      "dataQuality.amountMethod",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/config",
+      "revision",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/config",
+      "writable",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/config",
+      "investmentAssistant",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/config",
+      "cfgSet",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/config",
+      "cfgRange",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "valuationStatus",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "summary.capital",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "summary.positionPct",
+      "ok-null"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "summary.market",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "summary.profit",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "cfg.maxPosPct",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "cfg.stopPct",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "cfg.reducePct",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "cfg.takePct",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "brokerVerified",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/holdings",
+      "canTrade",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].code",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].name",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "items[].condition",
+      "ok"
+    ],
+    [
+      "C07",
+      "/api/fast-stock-moves/watch",
+      "limit",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "valuationStatus",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "summary.capital",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "summary.positionPct",
+      "ok-null"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "summary.market",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "summary.profit",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "cfg.maxPosPct",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "cfg.stopPct",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "cfg.reducePct",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "cfg.takePct",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "brokerVerified",
+      "ok"
+    ],
+    [
+      "C08",
+      "/api/holdings",
+      "canTrade",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "valuationStatus",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "summary.capital",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "summary.positionPct",
+      "ok-null"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "summary.market",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "summary.profit",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "cfg.maxPosPct",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "cfg.stopPct",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "cfg.reducePct",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "cfg.takePct",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "brokerVerified",
+      "ok"
+    ],
+    [
+      "C09",
+      "/api/holdings",
+      "canTrade",
+      "ok"
+    ],
+    [
+      "C11",
+      "/api/push-log",
+      "log[]",
+      "ok"
+    ],
+    [
+      "C11",
+      "/api/push-log",
+      "count",
+      "ok"
+    ],
+    [
+      "C11",
+      "/api/push-log",
+      "shown",
+      "ok"
+    ],
+    [
+      "C11",
+      "/api/push-log",
+      "sentToday",
+      "ok"
+    ],
+    [
+      "C11",
+      "/api/push-log",
+      "result",
+      "missing"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "ok",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "at",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "ts",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "backoff",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "dayGuard",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "financial",
+      "ok-null"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "notificationArchive.receiverDeliveryCertified",
+      "ok"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "role",
+      "ok"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "hasPassword",
+      "ok"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "hasViewPassword",
+      "ok"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "hasBoundPhone",
+      "ok"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "boundPhone",
+      "ok-null"
+    ],
+    [
+      "C13",
+      "/api/lock/status",
+      "appVer",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].id",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].role",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].ts",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "items[].idleLeftHours",
+      "ok"
+    ],
+    [
+      "C15",
+      "/api/lock/devices",
+      "viewIdleHours",
+      "ok"
+    ],
+    [
+      "C16",
+      "/api/lock/phone",
+      "bound",
+      "ok"
+    ],
+    [
+      "C16",
+      "/api/lock/phone",
+      "masked",
+      "ok-null"
+    ],
+    [
+      "C16",
+      "/api/lock/phone",
+      "ownershipVerified",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.note",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.date",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.partial",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C18",
+      "/api/research/deep/capital-policy",
+      "result",
+      "missing"
+    ],
+    [
+      "C18",
+      "/api/research/deep/capital-policy",
+      "result.mode",
+      "missing"
+    ],
+    [
+      "C18",
+      "/api/research/deep/capital-policy",
+      "result.researchOnly",
+      "missing"
+    ],
+    [
+      "C18",
+      "/api/research/deep/capital-policy",
+      "result.canNotify",
+      "missing"
+    ],
+    [
+      "C18",
+      "/api/research/deep/capital-policy",
+      "result.canTrade",
+      "missing"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.day",
+      "ok"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.status",
+      "ok"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.asOf",
+      "ok"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.rows[].code",
+      "missing"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.rows[].freezeHash",
+      "missing"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.rows[].price",
+      "missing"
+    ],
+    [
+      "C23",
+      "/api/decision-center/pick-review",
+      "result.rows[].windows[]",
+      "missing"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "ok",
+      "ok"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "result",
+      "ok"
+    ],
+    [
+      "C24",
+      "/api/research/evidence-workbench",
+      "result.templates[]",
+      "ok"
+    ],
+    [
+      "C25",
+      "/api/config",
+      "revision",
+      "ok"
+    ],
+    [
+      "C25",
+      "/api/config",
+      "writable",
+      "ok"
+    ],
+    [
+      "C25",
+      "/api/config",
+      "investmentAssistant",
+      "ok"
+    ],
+    [
+      "C25",
+      "/api/config",
+      "cfgSet",
+      "ok"
+    ],
+    [
+      "C25",
+      "/api/config",
+      "cfgRange",
+      "ok"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "role",
+      "ok"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "hasPassword",
+      "ok"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "hasViewPassword",
+      "ok"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "hasBoundPhone",
+      "ok"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "boundPhone",
+      "ok-null"
+    ],
+    [
+      "C33",
+      "/api/lock/status",
+      "appVer",
+      "ok"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.day",
+      "ok"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.status",
+      "ok"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.asOf",
+      "ok"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.rows[].code",
+      "missing"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.rows[].freezeHash",
+      "missing"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.rows[].price",
+      "missing"
+    ],
+    [
+      "C37",
+      "/api/decision-center/pick-review",
+      "result.rows[].windows[]",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.note",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.date",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.partial",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/opportunity-radar/receiver",
+      "result.receiver.status",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/opportunity-radar/receiver",
+      "result.receiver.revision",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/opportunity-radar/receiver",
+      "result.receiver.focus",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/opportunity-radar/receiver",
+      "result.receiver.preferences.minimumPriority",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].code",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].name",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "items[].condition",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/fast-stock-moves/watch",
+      "limit",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "ok",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "result",
+      "ok"
+    ],
+    [
+      "C40",
+      "/api/research/evidence-workbench",
+      "result.templates[]",
+      "ok"
+    ]
+  ],
+  "receipts": [
+    {
+      "path": "/api/state",
+      "status": 200,
+      "sha256": "2775a29e5603eb070d10abb0e03475bfc33c344876401e7e20c426779ea115cf",
+      "indexCount": 0,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "info": null,
+      "items": null
+    },
+    {
+      "path": "/api/state",
+      "status": 200,
+      "sha256": "fd665991b1c0feae94e8ceda1b71593bd1a0323c1cf67bb008c6de7866822c61",
+      "indexCount": 0,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "info": null,
+      "items": null
+    },
+    {
+      "path": "/api/state",
+      "status": 200,
+      "sha256": "09319c8167d2dcd710d16064fca325735e5bbb75bda03821ecb5b5e58a30217d",
+      "indexCount": 0,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "info": null,
+      "items": null
+    },
+    {
+      "path": "/api/reference-indexes",
+      "status": 200,
+      "sha256": "3c9b8ee3ec8f7b00b8ceccaf00a5980c036e926d0bcf4a968c958732367a25a9",
+      "indexCount": 0,
+      "snapshot": null,
+      "info": null,
+      "items": {}
+    },
+    {
+      "path": "/api/close-review-evidence?view=paired&retained=1&date=2026-12-25",
+      "status": 200,
+      "sha256": "0eee42284ac618abf487a61f22f14b5b6cc9e4ac72f6e09608cdddccb205b65a",
+      "indexCount": 0,
+      "snapshot": null,
+      "info": null,
+      "items": null
+    },
+    {
+      "path": "/api/research/deep/capital-policy",
+      "status": 200,
+      "sha256": "fed2c1c00c0cec0775cff480572ee8b764bfe9ed0f906d1dc539e191ef05df0e",
+      "indexCount": 0,
+      "snapshot": null,
+      "info": {
+        "mode": "capital-policy-readout-v1",
+        "asOf": 1798271318261,
+        "reportAt": null,
+        "archiveStatus": "unavailable",
+        "monthly": [],
+        "windows": [],
+        "stages": [],
+        "researchOnly": true,
+        "canNotify": false,
+        "canTrade": false
+      },
+      "items": null
+    },
+    {
+      "path": "/api/research/automatic-evidence?symbol=600884&view=measurements&date=2026-12-25",
+      "status": 200,
+      "sha256": "d1d1d2bbc80b592de86bbe5186b038d0c6ba8bac9631635f2a84c33e9ef2e688",
+      "indexCount": 0,
+      "snapshot": null,
+      "info": {
+        "symbol": "600884",
+        "day": "2026-12-25",
+        "asOf": 1798271322416,
+        "provider": "sina",
+        "priceBasis": "unadjusted",
+        "barCount": 124,
+        "through": "2026-12-25",
+        "observedAt": 1798271118018,
+        "observations": [
+          {
+            "name": "收盘价",
+            "value": 9.69,
+            "unit": "元"
+          },
+          {
+            "name": "相对上一根收盘涨跌",
+            "value": -0.1,
+            "unit": "%"
+          },
+          {
+            "name": "较前五根日均量",
+            "value": 1.04,
+            "unit": "倍"
+          },
+          {
+            "name": "最近20根收盘均价",
+            "value": 9.57,
+            "unit": "元"
+          }
+        ],
+        "byRule": {
+          "matched": [],
+          "research_candidate": [
+            "ma_trend"
+          ],
+          "not_matched": [
+            "platform",
+            "pullback",
+            "new_high",
+            "macd",
+            "bollinger",
+            "restart",
+            "price_volume",
+            "engulfing",
+            "oversold"
+          ],
+          "insufficient_data": [
+            "sector_resonance",
+            "relative_strength",
+            "turnover",
+            "fund_persistence",
+            "chip_breakout",
+            "first_board",
+            "first_pullback",
+            "one_to_two",
+            "weak_to_strong",
+            "leader_divergence",
+            "auction",
+            "late_confirm",
+            "roe",
+            "cashflow",
+            "value_growth",
+            "dividend_lowvol",
+            "earnings_accel",
+            "industry_leader",
+            "earnings_event",
+            "repurchase",
+            "news",
+            "dragon_tiger",
+            "rotation",
+            "etf",
+            "multifactor",
+            "adaptive"
+          ]
+        },
+        "inputHash": "f62d17e44bddcc4cc47ff1819371145f9f707162449ed723c4b640a4ffe8e3b5",
+        "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+        "knowledgeIncluded": false,
+        "scope": "closing-measurements",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "canTrain": false
+      },
+      "items": null
+    },
+    {
+      "path": "/api/state",
+      "status": 200,
+      "sha256": "a7e6e1248dff25e0cfe67867dace541a755f6c3b234e028b89867aac10ae4f5b",
+      "indexCount": 0,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "info": null,
+      "items": null
+    },
+    {
+      "path": "/api/state",
+      "status": 200,
+      "sha256": "6f0cac88026a616391dbe07dddaf0d6db435e6b7aeeb3293c1610fe4a9d157a0",
+      "indexCount": 0,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "info": null,
+      "items": null
+    }
+  ],
+  "recovery": {
+    "scope": "historical rows converted for isolated native recovery",
+    "rawRows": 5575,
+    "snapshotDay": "20261225",
+    "stocksAt": 1798269176616,
+    "roles": [
+      "edit",
+      "view"
+    ],
+    "reads": {
+      "/api/kline": {
+        "reads": 1,
+        "otherHttp": [],
+        "scopedHashes": [
+          "36d6cd96c0a1c38973e0ed12deb0ec734a648bc89084c355cf834a9a724de2e1"
+        ],
+        "http": 200,
+        "snapshot": "8205d7e80f220bf7511f446f",
+        "code": "600884",
+        "sha256": "36d6cd96c0a1c38973e0ed12deb0ec734a648bc89084c355cf834a9a724de2e1"
+      },
+      "/api/analyze": {
+        "reads": 2,
+        "otherHttp": [
+          200
+        ],
+        "scopedHashes": [
+          "30456d2c0ed6f1cb2418701157f7d54b43c534094583929506c653255b595ece"
+        ],
+        "http": 200,
+        "snapshot": "8205d7e80f220bf7511f446f",
+        "code": "600884",
+        "sha256": "30456d2c0ed6f1cb2418701157f7d54b43c534094583929506c653255b595ece"
+      },
+      "/api/kline-marks": {
+        "reads": 1,
+        "otherHttp": [],
+        "scopedHashes": [
+          "7660b212f9408d0412bd1941713fb2e40055b9553abdc4526847997db28613dc"
+        ],
+        "http": 200,
+        "snapshot": "8205d7e80f220bf7511f446f",
+        "code": "600884",
+        "sha256": "7660b212f9408d0412bd1941713fb2e40055b9553abdc4526847997db28613dc"
+      },
+      "/api/research/strategy36": {
+        "reads": 1,
+        "otherHttp": [],
+        "scopedHashes": [
+          "4849ab85ff7aaf4ddac3b16679be7995d9c74d351ce88ea4fd4cad299c65d544"
+        ],
+        "http": 200,
+        "snapshot": "8205d7e80f220bf7511f446f",
+        "code": null,
+        "sha256": "4849ab85ff7aaf4ddac3b16679be7995d9c74d351ce88ea4fd4cad299c65d544"
+      }
+    }
+  },
+  "preflight": {
+    "status": "unconfigured",
+    "model": "disabled",
+    "missing": null,
+    "trainingExecuted": false
+  },
+  "diagnoses": [
+    {
+      "failures": {
+        "eastmoney": 3,
+        "tencent": 2,
+        "ths": 3
+      },
+      "at": 1798271311294,
+      "sha256": "34ab77830b8e752e2b4f18d9d7a741b1122239b76686e6c5f07c13206b91eb9c"
+    },
+    {
+      "failures": {
+        "eastmoney": 3,
+        "tencent": 2,
+        "ths": 3
+      },
+      "at": 1798271314048,
+      "sha256": "3204aaf2f17b582d4bd292e9f9096478875b40eebe6aee2bc7dd548f04a3e4f5"
+    }
+  ],
+  "declaration": {
+    "scope": "FD101 manual input only, disposable storage, never a broker position",
+    "revision": "f6b11ab4e0cc14f13ff710419c10a73e40410eea2af18f014d15e4195f456d6a",
+    "item": {
+      "code": "600276",
+      "name": "恒瑞医药",
+      "cost": 43.22,
+      "shares": 100,
+      "locked": true,
+      "mute": false
+    },
+    "sourceAt": 1798186478000,
+    "tradeDate": "2026-12-25",
+    "brokerVerified": false,
+    "canTrade": false,
+    "valuation": {
+      "quality": {
+        "quoteAt": 1798186478000,
+        "quoteSource": "tencent",
+        "source": "tencent",
+        "receivedAt": 1798269169723,
+        "tradeDate": "2026-12-25",
+        "mode": "public-live-unverified",
+        "quoteAgeMs": 84837407,
+        "quoteStatus": "unknown",
+        "freshness": "unknown",
+        "missingReason": "observation-only-source",
+        "canTrade": false,
+        "canNotify": false,
+        "verifiedLive": false
+      },
+      "price": 43.22,
+      "market": 4322,
+      "profit": 0,
+      "positionPct": null
+    },
+    "readHashes": [
+      "3bd98dc779bf580598110ca96752e2c2c7abffe09ac558d31436a215631bbb45"
+    ]
+  },
+  "provenance": {
+    "/api/diag": [
+      {
+        "status": 200,
+        "sha256": "34ab77830b8e752e2b4f18d9d7a741b1122239b76686e6c5f07c13206b91eb9c"
+      },
+      {
+        "status": 200,
+        "sha256": "3204aaf2f17b582d4bd292e9f9096478875b40eebe6aee2bc7dd548f04a3e4f5"
+      }
+    ],
+    "/api/research/deep/capital-policy": [
+      {
+        "status": 200,
+        "sha256": "fed2c1c00c0cec0775cff480572ee8b764bfe9ed0f906d1dc539e191ef05df0e"
+      }
+    ],
+    "/api/research/learning-runtime": [
+      {
+        "status": 200,
+        "sha256": "a5a1ce4e975b61f350c5d1d41568bba29e1ae288393fa815b591d49542b5231e"
+      }
+    ]
+  },
+  "archiveDay": "2026-12-25",
+  "clock": "natural",
+  "observedAt": 1798271328458,
+  "live": false,
+  "physicalDevice": false,
+  "radar": {
+    "day": "2026-12-25",
+    "status": "observed",
+    "total": 12
+  },
+  "preferences": {
+    "scope": "isolated editor actions, not a clean initial installation",
+    "writes": [
+      "/api/fast-stock-moves/watch",
+      "/api/research/evidence-workbench"
+    ],
+    "watch": {
+      "code": "002235",
+      "name": "安妮股份",
+      "condition": {
+        "price": 7.26,
+        "direction": "below",
+        "approachDistance": 0.01,
+        "expiresAt": 1798357680000
+      }
+    },
+    "template": "精选评分前3且涨幅小于5%",
+    "revision": 1,
+    "sourceSha256": "28aae83b1811fa7b7f7fc7afa4760d5dbaf5affd5b29187058956f2b9c48b93f",
+    "getSha256": {
+      "/api/fast-stock-moves/watch": "9a134a9bb82070b206a36a6505bd37143fc8a8a3b61d9dc77c5566f5f28f4f62",
+      "/api/research/evidence-workbench": "c42195c878f58bd2e8ba2ec675881efe27b46372214af29536f86be4ad51d150"
+    }
+  }
+}

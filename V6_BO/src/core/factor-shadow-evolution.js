@@ -72,6 +72,12 @@ function normalizeFactorObservation(ev,{feed,symbol,cutoff,observedAt=ev?.observ
   if(!Number.isSafeInteger(at)||at<=0||at>cutoff||field!=='revisedAt'&&at<observedAt)return null;
   normalized[field]=at;
  }
+ // Publication and first observation can legitimately precede a refreshed snapshot.
+ for(const field of ['firstObservedAt','priceKnownAt','amountKnownAt','publishedAt','retrievedAt','factorsPublishedAt']){
+  if(ev[field]===undefined)continue;
+  if(!Number.isSafeInteger(ev[field])||ev[field]<=0||ev[field]>cutoff)return null;
+  normalized[field]=ev[field];
+ }
  if(normalized.receivedAt!==undefined&&normalized.recordedAt<normalized.receivedAt)return null;
  return normalized;
 }
@@ -173,7 +179,7 @@ function verifyEpisode(frozen,now){
  for(const row of data.features){
   if(!row||!text(row.signalId)||ids.has(row.signalId)||
     !/^\d{6}$/.test(row.symbol)||row.signalDate!==data.signalDay||
-    !Number.isSafeInteger(row.signalAt)||row.signalAt>data.capturedAt||
+    !Number.isSafeInteger(row.signalAt)||row.signalAt<=0||row.signalAt>data.originalCohortFrozenAt||
     !finite(row.baselineClose)||row.baselineClose<=0)throw Error('因子冻结样本无效');
   ids.add(row.signalId);
   if(row.industry!==undefined){
@@ -372,28 +378,121 @@ function historicalMonitoringTest(sorted,observed,through,acceptedDay){
  const days=new Set(sorted.slice(testStart,n).map(e=>e.day));
  return observed.filter(e=>days.has(e.day)&&e.day>acceptedDay);
 }
-function cooldownEvidenceMatches(report,gate,previous,sorted,observed,ids,officialWeights,acceptedWeights){
- if(!gate||!['active','recovered'].includes(gate.phase))return false;
- if(report.status==='paused-shadow-decay'&&
-    (gate.phase!=='active'||gate.alertDay!==report.lastObservationDay))return false;
- if(report.status==='shadow-recovered'&&
-    (gate.phase!=='recovered'||gate.recoveryDay!==report.lastObservationDay))return false;
- if(gate.phase==='active'&&gate.recoveryDay!==null)return false;
- const alert=assessShadowDecay(historicalMonitoringTest(sorted,observed,gate.alertDay,previous.lastObservationDay),
-  ids,officialWeights,acceptedWeights,dailyIC);
- if(!alert.alert)return false;
- if(gate.phase==='recovered'){
-  const evidence=historicalMonitoringTest(sorted,observed,gate.recoveryDay,previous.lastObservationDay)
-   .filter(row=>row.day>gate.alertDay);
-  const recovery=assessShadowRecovery(evidence,ids,officialWeights,acceptedWeights,dailyIC);
-  // An archive hash or a claimed boolean alone is not recovery evidence.
-  // Older reports need not carry today's additive diagnostics, but both
-  // complete five-day blocks must still pass the original arithmetic.
-  if(gate.recovery?.recovered!==true||!recovery.recovered)return false;
+// A matching archive fingerprint alone cannot establish research authority.
+// The historical report predating review timestamps may be inspected, but
+// never supply an invented reviewedAt or authorization to the rollback path.
+function shadowArchiveConsistent(report,now,sorted){
+ const {researchBoundary}=require('./factor-research-boundary');
+ const {historicalReceiptOK}=require('./historical-market-receipt');
+ const review=report.factorPromotionReview,audit=report.trialAudit;
+ const when=review?.reviewedAt??now;
+ const recovery=report.cooldown?.recovery;
+ const research=layer=>researchBoundary(layer)&&(when==null||historicalReceiptOK(layer,when))&&
+  ['productionStrategyChanged','verifiedLive','prospectiveCertified','causalEffectProven',
+   'independentEconomicValueVerified'].every(k=>!Object.hasOwn(layer,k)||layer[k]===false)&&
+  (!Object.hasOwn(layer,'shadowOnly')||layer.shadowOnly===true);
+ if(!research(report)||[review,audit,report.preregistration,report.globalTrialBudget,
+   report.cooldown,recovery,recovery?.firstBlock,recovery?.secondBlock,report.shadowDecay,report.holdout]
+   .some(v=>v!=null&&!research(v)))return false;
+ if(audit&&Object.hasOwn(audit,'previousAcceptedFingerprint')&&
+    audit.previousAcceptedFingerprint!==report.previousFingerprint)return false;
+ if(!Object.hasOwn(report,'factorPromotionReview'))return true;
+ if(!review||!audit||review.requiresOriginalHumanApproval!==true||
+    !Array.isArray(review.approvedUses)||review.approvedUses.length||
+    review.candidateFingerprint!==audit.candidateFingerprint||review.packFingerprint!==report.packFingerprint||
+    review.trialStatus!==audit.status||review.preregistrationStatus!==report.preregistration?.status||
+    review.holdoutFirstDay!==audit.firstHoldoutDay||review.holdoutLastDay!==audit.lastHoldoutDay||
+    review.originalShadowOutcome!==(report.status==='shadow-updated'?'shadow-updated':'shadow-unchanged'))return false;
+ if(!['inputsObservedAt','reviewedAt','rollbackReviewSuggested'].some(k=>Object.hasOwn(review,k)))return true;
+ try{require('./shadow-rollback-executor').validateArchivedShadowReview(report);}
+ catch{return false;}
+ if(now!=null&&review.reviewedAt>now)return false;
+ if(sorted){
+  const prefix=sorted.slice(0,report.observedFingerprints?.length);
+  if(review.inputsObservedAt!==Math.max(...prefix.map(x=>x.marketObservedAt)))return false;
  }
  return true;
 }
-function verifyPreviousTrial(previousTrial,previous,sorted,ids,feed){
+
+// Coverage fields were added later. Compare every original statistic,
+// including both five-day blocks, without editing a legacy report.
+function monitoringResultMatches(saved,actual){
+ if(!saved||typeof saved!=='object'||Array.isArray(saved))return false;
+ return Object.entries(actual).every(([key,value])=>{
+  if(!Object.hasOwn(saved,key)&&['missingDays','coverageComplete'].includes(key))return true;
+  if(key==='windowDays'&&!Object.hasOwn(saved,key)&&Object.hasOwn(actual,'recovered'))return true;
+  return value!==null&&typeof value==='object'?
+   monitoringResultMatches(saved[key],value):saved[key]===value;
+ });
+}
+// Legacy recovery receipts contained only assessedDays. Later summaries
+// also declare window length, missing observations and coverage.
+function observationCountsMatch(row,recovery){
+ const {windowDays,assessedDays}=row;
+ if(!Number.isSafeInteger(assessedDays)||assessedDays<0||assessedDays>10)return false;
+ if(!Object.hasOwn(row,'windowDays'))return recovery&&
+  !Object.hasOwn(row,'missingDays')&&!Object.hasOwn(row,'coverageComplete');
+ return Number.isSafeInteger(windowDays)&&windowDays>=assessedDays&&windowDays<=10&&
+  (!Object.hasOwn(row,'missingDays')||row.missingDays===windowDays-assessedDays)&&
+  (!Object.hasOwn(row,'coverageComplete')||row.coverageComplete===(assessedDays===(recovery?10:windowDays)));
+}
+// Restart and health reads have only the sealed summary. Check the
+// declarations before a preregistration/budget skip. The full episode
+// consumer below independently recomputes both observation windows.
+function monitoringArchiveConsistent(report,previous,now,sorted){
+ if(!shadowArchiveConsistent(report,now,sorted))return false;
+ const gate=report.cooldown,recovery=gate?.recovery;
+ const recovered=report.status==='shadow-recovered';
+ if(report.shadowDecay&&!observationCountsMatch(report.shadowDecay,false))return false;
+ if(gate&&(!['active','recovered'].includes(gate.phase)||
+    gate.sourceAcceptedFingerprint!==previous.fingerprint||
+    !day(gate.alertDay)||gate.alertDay<=previous.lastObservationDay||
+    gate.alertDay>report.lastObservationDay||
+    (gate.phase==='active'?gate.recoveryDay!==null:
+     !day(gate.recoveryDay)||gate.recoveryDay<=gate.alertDay||gate.recoveryDay>report.lastObservationDay)))return false;
+ // A second alert after a recovery is emitted as paused-shadow-cooldown,
+ // with a fresh alert day and no recovery observations yet.
+ const newAlert=gate?.phase==='active'&&gate.alertDay===report.lastObservationDay;
+ if(newAlert&&recovered)return false;
+ if(report.status==='paused-shadow-decay'||newAlert){
+  if(gate&&(gate.phase!=='active'||gate.alertDay!==report.lastObservationDay||recovery!=null))return false;
+  if(report.shadowDecay&&report.shadowDecay.alert!==true)return false;
+ }else if(!gate||recovered!==(gate.phase==='recovered'&&gate.recoveryDay===report.lastObservationDay))return false;
+ if(recovery){
+  if(recovery.recovered!==(gate.phase==='recovered')||recovery.requiredDays!==10||
+     !observationCountsMatch(recovery,true))return false;
+  if(recovery.recovered&&(recovery.assessedDays!==10||recovery.coverageComplete===false||
+     ![recovery.firstBlock,recovery.secondBlock].every(b=>b?.days===5&&b.passed===true)))return false;
+ }
+ // Reduced historical summaries can still describe the latest gate. They
+ // cannot authorize evolution without the full observation prefix.
+ if(!Object.hasOwn(report,'observedFingerprints')&&!report.trialAudit&&!report.shadowWeights)return true;
+ const ids=previous.factorIds;
+ return Array.isArray(ids)&&report.version===previous.version&&report.shadowWeightsChanged===false&&
+  !!report.shadowWeights&&Object.keys(report.shadowWeights).length===ids.length&&
+  ids.every(id=>report.shadowWeights[id]===previous.shadowWeights?.[id])&&
+  report.pausedForShadowDecay===!recovered&&report.rollbackReviewSuggested===!recovered&&
+  report.holdout?.candidateEvaluated!==true&&
+  (!report.globalTrialBudget||report.globalTrialBudget.consumedThisRun===false)&&
+  (!report.trialAudit||report.trialAudit.status==='not-evaluated')&&
+  (report.status==='paused-shadow-decay'||newAlert||!!recovery);
+}
+function cooldownEvidenceMatches(report,gate,previous,sorted,observed,ids,officialWeights,acceptedWeights,now){
+ if(!gate||!monitoringArchiveConsistent(report,previous,now,sorted))return false;
+ const at=when=>historicalMonitoringTest(sorted,observed,when,previous.lastObservationDay);
+ const current=assessShadowDecay(at(report.lastObservationDay),ids,officialWeights,acceptedWeights,dailyIC);
+ if(!monitoringResultMatches(report.shadowDecay,current))return false;
+ const alert=gate.alertDay===report.lastObservationDay?current:
+  assessShadowDecay(at(gate.alertDay),ids,officialWeights,acceptedWeights,dailyIC);
+ if(!alert.alert)return false;
+ if(gate.alertDay===report.lastObservationDay)return gate.recovery==null;
+ const through=gate.phase==='recovered'?gate.recoveryDay:report.lastObservationDay;
+ const recovery=assessShadowRecovery(at(through).filter(row=>row.day>gate.alertDay),
+  ids,officialWeights,acceptedWeights,dailyIC);
+ return recovery.recovered===(gate.phase==='recovered')&&
+  monitoringResultMatches(gate.recovery,recovery);
+}
+function verifyPreviousTrial(previousTrial,previous,sorted,ids,feed,now){
  if(previousTrial===null)return {cutoff:previous?.lastObservationDay||null,
   count:0,priorFingerprint:null};
  const {fingerprint,...contents}=previousTrial||{};
@@ -408,7 +507,7 @@ function verifyPreviousTrial(previousTrial,previous,sorted,ids,feed){
     contents.packFingerprint!==PACK_HASH||
     hash(contents.factorIds)!==hash(ids)||hash(contents.feed)!==hash(feed)||
     contents.canTrade!==false||contents.productionWeightsChanged!==false||
-    !sameEvidence||!day(cutoff)||
+    !sameEvidence||!shadowArchiveConsistent(contents,now,sorted)||!day(cutoff)||
     cutoff<= (previous?.lastObservationDay||'0000-00-00')||
     cutoff>contents.lastObservationDay||
     contents.lastObservationDay>sorted.at(-1).day||
@@ -445,7 +544,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   const data=verifyEpisode(e?.features,now);
   return {day:data.signalDay,features:data,rows:verifyAndJoin(e.features,e.report,now),
    featureFingerprint:e.features.fingerprint,featureCapturedAt:data.capturedAt,
-   marketFingerprint:e.report.marketFingerprint};
+   marketFingerprint:e.report.marketFingerprint,marketObservedAt:e.report.observedAt};
  }).sort((a,b)=>a.day.localeCompare(b.day));
  const days=new Set(sorted.map(x=>x.day));
  if(days.size!==sorted.length)throw Error('同一天只能有一个不可变训练批次');
@@ -457,13 +556,14 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
      hash(e.features.priceFeed)!==hash(sorted[0].features.priceFeed))
    throw Error('跨批次因子定义或供应商数据集不一致');
  }
- const {used,observed,excludedOverlappingRows,excludedDuplicateSameDayRows}=
+ const {observed,excludedOverlappingRows,excludedDuplicateSameDayRows}=
   selectNonOverlappingMaturedCrossSections(sorted);
  const n=sorted.length,trainEnd=Math.floor(n*.56),validStart=trainEnd+5,
    validEnd=validStart+Math.floor(n*.16),testStart=validEnd+5;
- const train=sorted.slice(0,trainEnd).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
- const valid=sorted.slice(validStart,validEnd).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
- const test=sorted.slice(testStart).filter(e=>used.has(e.day)).map(e=>observed.find(x=>x.day===e.day));
+ // Cut on original trading sessions, including days without a mature cohort.
+ const byDay=new Map(observed.map(row=>[row.day,row]));
+ const segment=(start,end)=>sorted.slice(start,end).map(e=>byDay.get(e.day)).filter(Boolean);
+ const train=segment(0,trainEnd),valid=segment(validStart,validEnd),test=segment(testStart,n);
  if(testStart>=n||train.length<15||valid.length<5||test.length<5||
     train.some(x=>x.targetDate>=valid[0].day)||
     valid.some(x=>x.targetDate>=test[0].day))
@@ -490,6 +590,8 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   // Earlier data used to accept a shadow version must remain unchanged.
   if(!sealedObservationPrefixMatches(contents,sorted))
    throw Error('已有因子模型的历史冻结证据被替换或回写');
+  if(!shadowArchiveConsistent(contents,now,sorted))
+   throw Error('上一个沙盒模型的审阅或研究权限无效');
   // Audit every sealed historical observation before a no-op same-day
   // skip; otherwise rewritten evidence could hide behind the skip path.
   // Preserve the no-op state, but authenticate any previous rejected
@@ -502,7 +604,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   version=previous.version+1;previousFingerprint=previous.fingerprint;
  }
  // Audit the entire spent-holdout lineage before even a harmless no-op.
- const trialLineage=verifyPreviousTrial(previousTrial,previous,sorted,ids,feed);
+ const trialLineage=verifyPreviousTrial(previousTrial,previous,sorted,ids,feed,now);
  // The newest immutable cooldown report is as important as the latest
  // accepted model. Check its complete historical evidence lineage before
  // trusting a cooldown release or using a previously seen test window.
@@ -524,16 +626,9 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
      hash(previousCooldown.feed)!==hash(feed)||
      previousCooldown.canTrade!==false||
      previousCooldown.productionWeightsChanged!==false||
-     !gate||gate.sourceAcceptedFingerprint!==previous.fingerprint||
-     !['active','recovered'].includes(gate.phase)||
-     !day(gate.alertDay)||gate.alertDay<=previous.lastObservationDay||
-     gate.alertDay>previousCooldown.lastObservationDay||
-     (gate.phase==='recovered'&&
-      (!day(gate.recoveryDay)||gate.recoveryDay<=gate.alertDay||
-       gate.recoveryDay>previousCooldown.lastObservationDay))||
      !sealedObservationPrefixMatches(previousCooldown,sorted)||
      !cooldownEvidenceMatches(previousCooldown,gate,previous,sorted,observed,ids,
-      Object.fromEntries(defs.map(f=>[f.id,f.baseWeight])),oldWeights))
+      Object.fromEntries(defs.map(f=>[f.id,f.baseWeight])),oldWeights,now))
    throw Error('历史衰减冷却证据或血缘无效，拒绝恢复学习');
   // Identical evidence must never manufacture a new cooldown transition.
   if(previousCooldown.lastObservationDay===sorted.at(-1).day){
@@ -614,19 +709,8 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
    canTrade:false,productionWeightsChanged:false};
  }
  // Recovery observations are monitoring evidence, never candidate holdout evidence.
- const postRecoveryTest=previousCooldown?.cooldown?.phase==='recovered'?
+ const observedAfterRecovery=previousCooldown?.cooldown?.phase==='recovered'?
   freshTest.filter(d=>d.day>previousCooldown.cooldown.recoveryDay):freshTest;
- const baselineValidation=dailyIC(valid,ids,oldWeights),
-   evolvedValidation=dailyIC(valid,ids,proposal),
-   baselineTest=dailyIC(postRecoveryTest,ids,oldWeights),
-   evolvedTest=dailyIC(postRecoveryTest,ids,proposal);
- const validStability=pairedStability(valid,ids,oldWeights,proposal,dailyIC),
-   testStability=postRecoveryTest.length>=5?
-    pairedStability(postRecoveryTest,ids,oldWeights,proposal,dailyIC):
-    {comparableDays:baselineTest.days,earlyDeltaIC:null,recentDeltaIC:null,
-     positiveDayFractionPct:null,halfPeriodsConsistent:false};
- const validationDelta=finite(evolvedValidation.meanIC)&&finite(baselineValidation.meanIC)?evolvedValidation.meanIC-baselineValidation.meanIC:null,
-   testDelta=finite(evolvedTest.meanIC)&&finite(baselineTest.meanIC)?evolvedTest.meanIC-baselineTest.meanIC:null;
  // Compare the already-accepted research weights against the immutable
  // original factor-pack baseline on NEW observations only. A persistent loss
  // pauses further research promotion and emits a rollback-review alert.
@@ -671,6 +755,41 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
  const shock=marketContext===undefined?null:assessMarketShock(marketContext,{asOf:now});
  const paused=shock?.deferLearningUpdate===true;
  const candidateChanged=ids.some(id=>proposal[id]!==oldWeights[id]);
+ // Even a rejected or unchanged candidate has inspected the whole paired
+ // holdout once. Persist its last used trading day and candidate identity in
+ // an immutable model report; later trials must see five strictly NEW days.
+ // Market-shock deferral does not erase already INSPECTED holdout scores:
+ // changing only the market flag cannot buy a free second candidate trial.
+ const consumed=!activeCooldown&&!recoveredNow;
+ if(trialBudget!==null&&(
+   !Number.isSafeInteger(trialBudget.maxTrials)||trialBudget.maxTrials!==6||
+   !Number.isSafeInteger(trialBudget.windowTradingDays)||trialBudget.windowTradingDays!==90||
+   !Number.isSafeInteger(trialBudget.usedTrials)||trialBudget.usedTrials<0||
+   !Number.isSafeInteger(trialBudget.remainingTrials)||
+   trialBudget.remainingTrials!==Math.max(0,6-trialBudget.usedTrials)||
+   !day(trialBudget.windowStartDay)||
+   trialBudget.asOfDay!==sorted.at(-1).day||
+   trialBudget.status!==(trialBudget.remainingTrials?'budget-available':'budget-exhausted')))
+  throw Error('全局研究预算协议或交易日不一致');
+ // A pause-only audit may still record new mature observations even when
+ // all trial slots are exhausted. Do not silently expend a new slot.
+ if(consumed&&trialBudget&&trialBudget.remainingTrials===0)
+  throw Error('全局研究试验预算已耗尽，候选不可再次查看样本外数据');
+ // Monitoring may compare only the accepted and official baselines. An
+ // uncharged challenger must not see per-day, style or ablation results.
+ // Keep the number of available days separate from scored holdout days.
+ const postRecoveryTest=consumed?observedAfterRecovery:[];
+ const baselineValidation=dailyIC(valid,ids,oldWeights),
+   evolvedValidation=dailyIC(valid,ids,proposal),
+   baselineTest=dailyIC(postRecoveryTest,ids,oldWeights),
+   evolvedTest=dailyIC(postRecoveryTest,ids,proposal);
+ const validStability=pairedStability(valid,ids,oldWeights,proposal,dailyIC),
+   testStability=postRecoveryTest.length>=5?
+    pairedStability(postRecoveryTest,ids,oldWeights,proposal,dailyIC):
+    {comparableDays:baselineTest.days,earlyDeltaIC:null,recentDeltaIC:null,
+     positiveDayFractionPct:null,halfPeriodsConsistent:false};
+ const validationDelta=finite(evolvedValidation.meanIC)&&finite(baselineValidation.meanIC)?evolvedValidation.meanIC-baselineValidation.meanIC:null,
+   testDelta=finite(evolvedTest.meanIC)&&finite(baselineTest.meanIC)?evolvedTest.meanIC-baselineTest.meanIC:null;
  // Neither the recovery decision day nor a previous accepted model's holdout
  // can become "new" evidence for the next promotion.
  // Each immutable report retains the paired fixed-baseline / accepted /
@@ -708,26 +827,6 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
     (postRecoveryGain>.002&&postRecoveryStability.halfPeriodsConsistent&&
      postRecoveryEvolved.meanIC>0));
  const weights=accepted?proposal:oldWeights;
- // Even a rejected or unchanged candidate has inspected the whole paired
- // holdout once. Persist its last used trading day and candidate identity in
- // an immutable model report; later trials must see five strictly NEW days.
- // Market-shock deferral does not erase already INSPECTED holdout scores:
- // changing only the market flag cannot buy a free second candidate trial.
- const consumed=!activeCooldown&&!recoveredNow;
- if(trialBudget!==null&&(
-   !Number.isSafeInteger(trialBudget.maxTrials)||trialBudget.maxTrials!==6||
-   !Number.isSafeInteger(trialBudget.windowTradingDays)||trialBudget.windowTradingDays!==90||
-   !Number.isSafeInteger(trialBudget.usedTrials)||trialBudget.usedTrials<0||
-   !Number.isSafeInteger(trialBudget.remainingTrials)||
-   trialBudget.remainingTrials!==Math.max(0,6-trialBudget.usedTrials)||
-   !day(trialBudget.windowStartDay)||
-   trialBudget.asOfDay!==sorted.at(-1).day||
-   !['budget-available','budget-exhausted'].includes(trialBudget.status)))
-  throw Error('全局研究预算协议或交易日不一致');
- // A pause-only audit may still record new mature observations even when
- // all trial slots are exhausted. Do not silently expend a new slot.
- if(consumed&&trialBudget&&trialBudget.remainingTrials===0)
-  throw Error('全局研究试验预算已耗尽，候选不可再次查看样本外数据');
  const globalTrialBudget=trialBudget?
   {...trialBudget,consumedThisRun:consumed,
    remainingAfterRun:Math.max(0,trialBudget.remainingTrials-(consumed?1:0))}:
@@ -751,7 +850,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   packFingerprint:PACK_HASH,factorIds:ids,feed,trainingEnd,
   lastObservationDay:sorted.at(-1).day,previousFingerprint:accepted?previousFingerprint:
    previous?.fingerprint||null,
-  trainDays:train.length,validationDays:valid.length,testDays:postRecoveryTest.length,
+  trainDays:train.length,validationDays:valid.length,testDays:observedAfterRecovery.length,
   freshHoldoutOnly:previous!==null,
   marketRegimeDays:Object.fromEntries(['systemic-selloff','not-systemic-selloff','unknown']
    .map(label=>[label,train.filter(x=>x.regime===label).length])),
@@ -764,7 +863,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   factorLearning:icByFactor,factorRedundancy,
   validation:{baseline:baselineValidation,evolved:evolvedValidation,
    deltaIC:validationDelta,stability:validStability},
-  holdout:{baseline:baselineTest,evolved:evolvedTest,deltaIC:testDelta,
+  holdout:{candidateEvaluated:consumed,baseline:baselineTest,evolved:evolvedTest,deltaIC:testDelta,
    stability:testStability,firstFreshDay:postRecoveryTest[0]?.day??null},
   shadowWeights:weights,proposedShadowWeights:proposal,
   shadowWeightsChanged:accepted,pausedForMarketShock:paused,
@@ -772,6 +871,9 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
   shadowDecay,cooldown,modelComparison,sizeStyleComparison,factorMarginalContribution,trialAudit,
   factorPromotionReview:{candidateFingerprint:trialAudit.candidateFingerprint,packFingerprint:PACK_HASH,
+   // lastObservationDay belongs to the signal and budget, not to a mature review.
+   inputsObservedAt:Math.max(...episodes.map(e=>e.report.observedAt)),reviewedAt:now,
+   rollbackReviewSuggested:activeCooldown||shadowDecay.rollbackReviewSuggested,
    preregistrationStatus:preregistration.status,trialStatus:trialAudit.status,
    holdoutFirstDay:trialAudit.firstHoldoutDay,holdoutLastDay:trialAudit.lastHoldoutDay,
    originalShadowOutcome:accepted?'shadow-updated':'shadow-unchanged',
@@ -800,7 +902,7 @@ function evolveShadowFactors(episodes,{now=Date.now(),previous=null,
  });
 }
 module.exports={normalizeFactorObservation,freezeFeatureEpisode,evolveShadowFactors,verifyAndJoin,verifyEpisode,
- selectNonOverlappingMaturedCrossSections};
+ selectNonOverlappingMaturedCrossSections,shadowArchiveConsistent,monitoringArchiveConsistent};
 
 // DTL 49.a/49.f consumer, wired into the original ablation experiment
 // entry: paired with/without data-kind contribution. Caller-reported
@@ -865,7 +967,7 @@ function projectDataKindContribution({arms=[],qs=null,asOf=Date.now()}={}){
     &&(pair.claimedDifferencePct==null
       ||(fin(pair.claimedDifferencePct)
         &&Math.abs(pair.claimedDifferencePct-(pair.withValuePct-pair.withoutValuePct))<=1e-9));
-   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases)){invalid++;continue;}
+   if(!ok||(Object.hasOwn(sourceIds,a.dataKind)||Object.hasOwn(pair,'quality'))&&!validSourcePair(a,pair,seenBases,asOf)){invalid++;continue;}
    pairIds.add(pair.pairId);sampleIds.add(sampleKey);
    diffs.push(pair.withValuePct-pair.withoutValuePct);}
   if(invalid||!diffs.length)

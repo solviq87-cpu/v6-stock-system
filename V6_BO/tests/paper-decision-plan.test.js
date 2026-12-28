@@ -19,10 +19,10 @@ async function setup(t,{quote=wire()}={}){
   const file=path.join(dir,'pool.json'),app=createPaperApplicationService({file,clock:()=>now,calendar:{isOpen:d=>d===day}});
   app.adoptLegacy({initial:10000,cash:10000,realized:0,enabled:true,positions:{},trades:[]});
   const notices=[],skips=[];
-  const context={S:{lastPx:new Map(),stocks:[],stocksAt:now,candidatePool:[],trendPool:[],ztCodes:new Set()},PAPER:{pool:app.legacy()},PAPER_CFG:{pool:{name:'fixture',initial:10000,maxPos:5}},_paperAuthority:{pool:app},_paperAuthorityRevision:{pool:app.read().revision},PAPER_FILE:path.join(dir,'paper.json'),Date:Clock,Map,require:serverRequire,console:{error(){}},
+  const context={S:{lastPx:new Map(),stocks:[],stocksAt:now,candidatePool:[],trendPool:[],ztCodes:new Set()},PAPER:{pool:app.legacy()},PAPER_CFG:{pool:{name:'fixture',initial:10000,maxPos:5}},_paperAuthority:{pool:app},_paperAuthorityRevision:{pool:app.read().revision},_paperAuthorityFingerprint:{pool:app.read().fingerprint},PAPER_FILE:path.join(dir,'paper.json'),Date:Clock,Map,require:serverRequire,console:{error(){}},
     isReplica:()=>false,isContinuousTrading:()=>true,limitPctOfCode:()=>.1,paperFeeAmount:()=>5,paperT1Locked:()=>false,paperLotOf:()=>100,paperEquity:()=>10000,
     A:{isLimitUp:()=>false},skipAdd:k=>skips.push(k),numNeutral:()=>0,dataCapOf:()=>100,pushPaperDigest:m=>notices.push(m),atomicWrite:(p,s)=>{fs.writeFileSync(p,s);return true;},_diskFail:()=>false};
-  context.refreshPaperAuthority=force=>{if(force){context.PAPER.pool=app.legacy();context._paperAuthorityRevision.pool=app.read().revision;}};
+  context.refreshPaperAuthority=force=>{if(force){context.PAPER.pool=app.legacy();context._paperAuthorityRevision.pool=app.read().revision;context._paperAuthorityFingerprint.pool=app.read().fingerprint;}};
   vm.createContext(context);
   vm.runInContext([section('function paperAuthorityQuotes(){','refreshPaperAuthority();'),section("function savePaper(action=",'// ---------------- 模拟盘对账'),section('function ingestPx(rows)','function paperEquity(key, pm)'),section('function paperBuy(key, cands, pm, reasonOf)','// ---------------- A股 T+1')].join('\n'),context);
   if(quote)context.ingestPx([quote]);
@@ -115,7 +115,7 @@ test('C20 bound plan refuses a newer original account revision after plan valida
  const x=await setup(t);let changed=null;
  x.context.refreshPaperAuthority=force=>{
   if(!force&&!changed){x.app.configure({expectedRevision:x.app.read().revision,riskPolicy:{version:'c20-original-policy',maxPositionPct:50}});changed=fs.readFileSync(x.file);}
-  x.context.PAPER.pool=x.app.legacy();x.context._paperAuthorityRevision.pool=x.app.read().revision;
+  x.context.PAPER.pool=x.app.legacy();x.context._paperAuthorityRevision.pool=x.app.read().revision;x.context._paperAuthorityFingerprint.pool=x.app.read().fingerprint;
  };
  assert.throws(()=>x.run(),/重新确认/);assert.ok(changed);assert.deepEqual(fs.readFileSync(x.file),changed);
  assert.equal(x.app.read().account.events.length,0);assert.equal(x.notices.length,0);

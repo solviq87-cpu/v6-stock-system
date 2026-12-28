@@ -1,0 +1,40 @@
+{
+  "batch": "1149-103",
+  "reviewedCommit": "70bcdbfbec20a6fe7b1e521525015a5a0aecc6a1",
+  "reviewedAt": "2026-12-22T19:01:26+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "FD025 日线成交额真零与估算口径",
+  "impactReview": "沿用同花顺实报、腾讯估算、故障隔离回执。对相同 UI、原 K 线接口补真实停牌日来源成交额双宽逐根核查，无生产数据写入。",
+  "testedSHA256": {
+    "V6_BO/public/nova/market.js": "b9148ae3323e823e8554a42795bb536ee6ddab87d93889d77b7949013267b94b",
+    "V6_BO/public/nova/daily-candle-chart.mjs": "798b0e9f1bb8a4bd1327ad72d5d4fbf76f268db39c38c947550549a43ecf413e",
+    "V6_BO/public/nova/stock-chart-periods.mjs": "749cf9f15cb792924de5ed48acc14a077a952a15ff09b6386c7ace82cb8dbe3b",
+    "V6_BO/server.js": "e81df57bda1b9d805c634ad5619a849e3884868b5a98f948ca258b4bf62f744c",
+    "V6_BO/src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/scripts/verify-daily-cursor.py": "f0b026f3bbf9ecaf9c2f49c6baed4783d2e75537fca98cb509d8677cd198c0de",
+    "V6_BO/scripts/verify-daily-zero.py": "06490f2a8f80123ed544edfb414d3a1d7cd95140e577a2fd76dc8c3945e52e3b"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-daily-cursor.json": "68d720e31df5af1ebc94c1973ac2c1c62aab2a3d87c88d79ce6d32021b64e68d",
+    "fayo-1149-daily-rejections.json": "86a6e7a8d727a22a5ed3e9a0f3bca4317036707e5a45432d5341fe702462e1b7",
+    "fayo-1149-daily-zero.json": "80209efa116787de3d9e0ab455c23fe00b3a36079275b8ee7561ecfccb259f15"
+  },
+  "items": [
+    {
+      "id": "FD025",
+      "subject": "C06 GET /api/kline rows[].amount",
+      "group": "个股日线",
+      "decision": "正式验收",
+      "finding": "凯赛生物 CN:SSE:688065 的 82 根真实日线逐根核对，2023 年 6 月 16、19、20、21 日四条档案量额同为零且原状态 0，双宽原页均为原报 0 股、供应商成交额 0 元。对照 6 月 15、26 日非零实报和此前估算、缺值分支。",
+      "evidence": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json",
+        "fayo-1149-daily-zero.json"
+      ],
+      "exception": "只签日线成交额。离线档案以窗口末日为前复权锚点，期间复权因子一致，量额未变。文件时间为本地副本时间，不证明历史可知时间、实时成交或逐笔精度。"
+    }
+  ]
+}

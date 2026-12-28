@@ -1,0 +1,75 @@
+{
+  "controlledReplay": true,
+  "live": false,
+  "triggerCertified": false,
+  "viewerDenied": true,
+  "widths": [
+    390,
+    1440
+  ],
+  "checkpoints": [
+    {
+      "phase": "interrupted",
+      "done": 1,
+      "pending": 1,
+      "due": 1
+    },
+    {
+      "phase": "restored",
+      "done": 1,
+      "pending": 1,
+      "due": 1
+    },
+    {
+      "phase": "resumed",
+      "done": 2,
+      "pending": 0,
+      "due": 0
+    },
+    {
+      "phase": "reopened",
+      "done": 2,
+      "pending": 0,
+      "due": 0
+    }
+  ],
+  "resumed": {
+    "calls": 1,
+    "rows": [
+      {
+        "id": "2deabab52eee3d942594baf4e43ae5748fb7835ef34617ee719d5b2ae40b6c66",
+        "symbol": "600884",
+        "attempts": 1,
+        "bars": 120,
+        "history": {
+          "observedAt": 1797854507253,
+          "provider": "sina",
+          "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61"
+        },
+        "observation": {
+          "observationHash": "3ca7001fb1c0a0b5737c5b647f9f08c30668db613fc3fc135f3e96d97ae945fd",
+          "revision": 1
+        },
+        "status": "captured"
+      },
+      {
+        "id": "27fa5c58a73aac2cb644517e30ad2d2dac1df082b1dbd6b573791947bd6364d8",
+        "symbol": "600884",
+        "attempts": 1,
+        "bars": 120,
+        "history": {
+          "observedAt": 1797933137845,
+          "provider": "tencent",
+          "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087"
+        },
+        "observation": {
+          "observationHash": "e2ac6ae9ba5370ce114afb66378f29bbee924107ae984f262fd7a68dcbf6d4a2",
+          "revision": 1
+        },
+        "status": "captured"
+      }
+    ]
+  },
+  "reopenCalls": 0,
+  "interrupt": "SIGKILL before second attempt link"
+}

@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "endpoint": "live-market",
+      "denied": [
+        "anonymous",
+        "view"
+      ],
+      "wrongMethod": 405,
+      "rejected": [
+        400,
+        400,
+        400,
+        422,
+        400,
+        400,
+        400,
+        422,
+        422,
+        422,
+        413
+      ]
+    },
+    {
+      "endpoint": "decision-pipeline",
+      "denied": [
+        "anonymous",
+        "view"
+      ],
+      "wrongMethod": 405,
+      "rejected": [
+        400,
+        400,
+        400,
+        422,
+        400,
+        400,
+        400,
+        422,
+        422,
+        422,
+        413
+      ]
+    }
+  ],
+  "pushCalls": 0,
+  "aborted": true,
+  "retry": 503,
+  "ok": false,
+  "keys": [
+    "error",
+    "ok",
+    "sourceFailed",
+    "upstreamStatus",
+    "verifiedLive"
+  ],
+  "sourceFailed": "eastmoney-market-snapshot",
+  "upstreamStatus": null,
+  "scope": null,
+  "live": false
+}

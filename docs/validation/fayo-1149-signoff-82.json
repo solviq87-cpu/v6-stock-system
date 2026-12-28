@@ -1,0 +1,56 @@
+{
+  "batch": "1149-82",
+  "reviewedCommit": "463d55e0e9b7a9ec866d46516225d2cc03ce8d9d",
+  "reviewedAt": "2026-12-22T15:14:04+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "临时服务与真实浏览器，路由权限和失败恢复。",
+  "impactReview": "见 V6_BO/scripts/verify-1149-bind-recovery.py，运行原服务和页面，隔离外发与持久化故障。",
+  "evidenceSHA256": {
+    "fayo-1149-bind-recovery.json": "f40e6b337725c70be6c0bc7b4ce8d371af7ee09acb571038b0d588248c248b89",
+    "fayo-1149-recovery-ui.json": "a392944cf0e9d7779615f3b4e07f313c7dae9cacfa3174ed01ca3433daaa624b",
+    "fayo-1149-external-conditions.json": "fd7ce60e39d262e6df63bd9ce4bdec5ef5afea9bfb767411689668dd68d65925"
+  },
+  "items": [
+    {
+      "id": "RT027",
+      "subject": "/api/lock/bind-phone 路由权限及异常边界 POST T",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "原找回设置页面三独立编辑会话。异会话不能借用核验结果，撤权后拒绝继续换绑，旧绑定未改变。有效用户重试后确认保存，页面及另一编辑设备读回同一掩码，重启后保留，未认定号码归属。复用匿名、只读、保存失败和并发单写证据。",
+      "evidence": [
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    },
+    {
+      "id": "RT031",
+      "subject": "/api/lock/otp-delivery 路由权限及异常边界 POST A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "原页面分别查询私密传输拒绝、断连、受理和重发后的受理。回执明确区分失败、未知和终端待确认，不含验证码。每次跨会话查询均拒绝，复用原用途和浏览器来源隔离证据。",
+      "evidence": [
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    },
+    {
+      "id": "RT039",
+      "subject": "/api/lock/verify-code 路由权限及异常边界 POST A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "原页面核验拒收通道的验证码失败。原时钟冷却后同票据重发，未延长截止时间。拒绝旧码，新码完成确认，保存后重复使用拒绝。复用异设备、错误输入和并发单次核验记录。",
+      "evidence": [
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    }
+  ]
+}

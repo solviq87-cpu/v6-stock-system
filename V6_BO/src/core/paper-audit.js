@@ -67,7 +67,8 @@ function auditAuthority(filename,input,{checkBackup=true}={}){
  const failures=[],warnings=[],flags={format:'authoritative-paper-snapshot-v1',mode:'authoritative-paper-snapshot-audit',readOnly:true,accountMutated:false,independentReplay:false,canTrade:false,verifiedLive:false};
  let current;
  try{current=readAuthority(filename,input);}catch(e){return {ok:false,...flags,failures:['权威账户原生校验失败: '+e.message],warnings};}
- const reconciliation=require('./account-safety-state').reconcileAccountSnapshot(current,{tradeDate:require('./a-share-calendar').aShareCalendarDate(Date.now())});
+ const checkedAt=Date.now();
+ const reconciliation=require('./account-safety-state').reconcileAccountSnapshot(current,{tradeDate:require('./a-share-calendar').aShareCalendarDate(checkedAt),checkedAt});
  if(reconciliation.corporateAmountEvidence?.requiresProtection||reconciliation.openingAmountEvidence?.requiresProtection){
   failures.push('权威账户金额证据处于只读保护：'+reconciliation.reasonCodes.filter(code=>['CORPORATE_SETTLEMENT_AMOUNT_CONFLICT','CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED','OPENING_CASH_PRECISION_CONFLICT'].includes(code)).join(','));
  }
@@ -79,7 +80,7 @@ function auditAuthority(filename,input,{checkBackup=true}={}){
    const previousInput=readAuditInput(filename+'.bak');
    if(inputFormat(previousInput)!==flags.format)throw Error('备份不是同格式权威账户');
    const previous=readAuthority(filename+'.bak',previousInput);
-   const previousCheck=require('./account-safety-state').reconcileAccountSnapshot(previous,{tradeDate:require('./a-share-calendar').aShareCalendarDate(Date.now())});
+   const previousCheck=require('./account-safety-state').reconcileAccountSnapshot(previous,{tradeDate:require('./a-share-calendar').aShareCalendarDate(checkedAt),checkedAt});
    if(previousCheck.corporateAmountEvidence?.requiresProtection||previousCheck.openingAmountEvidence?.requiresProtection)
     throw Error('备份金额证据处于只读保护：'+previousCheck.reasonCodes.filter(code=>['CORPORATE_SETTLEMENT_AMOUNT_CONFLICT','CORPORATE_SETTLEMENT_AMOUNT_UNVERIFIED','OPENING_CASH_PRECISION_CONFLICT'].includes(code)).join(','));
    Object.assign(backup,{status:'validated-authoritative-snapshot',checked:true,revision:previous.revision,consecutiveRevision:current.revision===previous.revision+1});

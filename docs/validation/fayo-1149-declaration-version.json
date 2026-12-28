@@ -1,0 +1,19 @@
+{
+  "scope": "isolated manual declaration",
+  "code": "600519",
+  "cost": 1516.44,
+  "quoteAt": 1797581693000,
+  "shares": 100,
+  "capital": 320000,
+  "valuation": "incomplete",
+  "viewerDenied": true,
+  "stale": "DECLARATION_CHANGED",
+  "muted": true,
+  "fired": 0,
+  "time": "03:15:29",
+  "unchangedPaper": [
+    "pool",
+    "pre"
+  ],
+  "notifications": 0
+}

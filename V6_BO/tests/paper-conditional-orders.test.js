@@ -18,10 +18,13 @@ function setup(t,{shares=100}={}){
  const p=plan(),book={account:{events:[],positions:{}}},auth={principal:'device-digest',gen:3,issuedAt:now};
  const readBook=()=>structuredClone(book),store=createConditionalOrderStore({root,clock:()=>now});
  const wire=()=>{
+  // The wire and its v2 receipt both use shares. Inject missing or altered
+  // volume fields only after capture to exercise the consumer's own gate.
+  const {volume,volumeUnit,...sourcePatch}=quotePatch;
   const q={symbol:p.code,tradeDate:new Date(now+28800000).toISOString().slice(0,10),price:10,
    quoteAt:now-100,timestamp:now-100,receivedAt:now-50,quoteSource:'tencent',provider:'tencent',mode:'public-live-unverified',volume:100000,volumeUnit:'shares',
-   lowerLimit:8,upperLimit:13,suspended:false,tradable:true,...quotePatch};
-  const row={...q,code:q.symbol,preClose:10.5,volume:q.volume/100};
+   lowerLimit:8,upperLimit:13,suspended:false,tradable:true,...sourcePatch};
+  const row={...q,code:q.symbol,preClose:10.5};
   return {...q,inputProvenance:createAutomaticInputProvenance({stock:row,observation:row,stockOrigin:'S.lastPx.wireQuote',priceOrigin:'S.lastPx.wireQuote',limitPct:2.5/10.5}),...quotePatch};
  };
  const execute=()=>{executions++;if(executeError)throw Error(executeError);
@@ -51,8 +54,12 @@ test('empty reads create no files; explicit intents persist without disclosing a
 });
 test('missing, stale, future, wrong-day, suspended, partial and sealed quotes never invoke execution; original gate rejection stays pending',t=>{
  const x=setup(t);x.create();
+ const wire=x.wire(),measurement=wire.inputProvenance.volume;
+ assert.equal(wire.inputProvenance.schemaVersion,2);
+ assert.deepEqual([wire.volume,measurement.rawValue,measurement.value,measurement.rawUnit,measurement.unit],
+  [100000,100000,100000,'shares','shares']);
  for(const patch of [{quoteAt:open-15001,timestamp:open-15001},{quoteAt:open+1,timestamp:open+1},{tradeDate:'2026-11-05'},
-  {quoteAt:null,timestamp:null},{quoteSource:null},{receivedAt:open+1},{volume:null},{volumeUnit:null},{suspended:true},
+  {quoteAt:null,timestamp:null},{quoteSource:null},{receivedAt:open+1},{volume:null},{volumeUnit:null},{volume:1000},{volumeUnit:'lots'},{suspended:true},
   {tradable:false},{price:13},{price:8},{price:11},{quoteSource:'mock-feed'}]){x.setQuote(patch);x.tick();assert.equal(x.executions,0);}
  x.setQuote({});x.setError('候选已经撤销');assert.equal(x.tick().orders[0].status,'pending');assert.equal(x.executions,1);
  assert.match(x.store.read().orders[0].lastReason,/候选已经撤销/);assert.equal(x.book.account.events.length,0);

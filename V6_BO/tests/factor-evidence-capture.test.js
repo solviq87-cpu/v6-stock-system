@@ -197,6 +197,15 @@ test('F29 capture retains explicit same-source size evidence known at snapshot c
  assert.deepEqual(a.features.features[0].sizeEvidence,a.features.features[1].sizeEvidence);
  const report=evaluateForward(a.cohort,input.market,{now});
  assert.equal(verifyAndJoin(a.features,report,now)[0].sizeEvidence.valueYuan,1e9);
+ for(const change of [{code:'000999'},{canTrade:true},{revisedAt:input.factorSnapshot.asOf+1},
+    {receivedAt:input.factorSnapshot.asOf+1},{recordedAt:input.factorSnapshot.asOf-1,receivedAt:input.factorSnapshot.asOf}]){
+   const mutated=structuredClone(input);
+   Object.assign(mutated.factorSnapshot.rows[0].sizeEvidence,change);
+   const frozen=captureFactorEpisode({...mutated,now});
+   assert.deepEqual(frozen.sizeCoverage,{expected:5,observed:4,missing:0,invalid:1});
+   assert.equal(frozen.features.features[0].sizeEvidence,undefined);
+   assert.notEqual(frozen.features.fingerprint,a.features.fingerprint);
+ }
  const bad=structuredClone(input);bad.factorSnapshot.rows[0].sizeEvidence.knownAt=at(day,'16:02:30');
  delete bad.factorSnapshot.rows[1].sizeEvidence;bad.factorSnapshot.rows[1].marketCap=99;
  bad.factorSnapshot.rows[2].sizeEvidence.source='wrong-provider';
@@ -209,7 +218,7 @@ test('F29 capture retains explicit same-source size evidence known at snapshot c
 });
 test('declared late availability, wrong dataset or retracted evidence cannot enter the actual frozen learning cohort',()=>{
  for(const mutation of [{knownAt:now},{receivedAt:now},{recordedAt:now},{firstKnownAt:now},
-  {datasetId:'unrelated'},{sourceConflict:true},{retracted:true},{status:'withdrawn'}]){
+  {firstObservedAt:now},{publishedAt:now},{priceKnownAt:now},{retrievedAt:now},{datasetId:'unrelated'},{sourceConflict:true},{retracted:true},{status:'withdrawn'}]){
   const input=inputs();
   Object.assign(input.factorSnapshot.rows[0].factorEvidence.sectorHeatScore,mutation);
   assert.throws(()=>captureFactorEpisode({...input,now}),undefined,JSON.stringify(mutation));
@@ -217,9 +226,11 @@ test('declared late availability, wrong dataset or retracted evidence cannot ent
 });
 test('eligible per-factor clocks survive freezing and the normal forward observation join',()=>{
  const input=inputs(),proof=input.factorSnapshot.rows[0].factorEvidence.sectorHeatScore;
- Object.assign(proof,{knownAt:proof.timestamp,datasetId:input.factorSnapshot.feed.datasetId,evidenceId:'fixture-proof-1',unusedPrivateField:'never-store-me'});
+ Object.assign(proof,{firstObservedAt:proof.timestamp-1,publishedAt:proof.timestamp-2,knownAt:proof.timestamp,datasetId:input.factorSnapshot.feed.datasetId,evidenceId:'fixture-proof-1',unusedPrivateField:'never-store-me'});
  const r=captureFactorEpisode({...input,now}),joined=verifyAndJoin(r.features,evaluateForward(r.cohort,input.market,{now}),now);
  const row=joined.find(s=>s.symbol===input.factorSnapshot.rows[0].code);
+ assert.equal(row.factorEvidence.sector_heat.firstObservedAt,proof.timestamp-1);
+ assert.equal(row.factorEvidence.sector_heat.publishedAt,proof.timestamp-2);
  assert.equal(row.factorEvidence.sector_heat.knownAt,proof.timestamp);
  assert.equal(row.factorEvidence.sector_heat.observedAt,proof.timestamp);
  assert.equal(row.factorEvidence.sector_heat.evidenceId,'fixture-proof-1');

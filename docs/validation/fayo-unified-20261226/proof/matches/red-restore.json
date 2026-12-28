@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4",
+    "utc": "2026-12-26T13:29:14.819599+00:00",
+    "phase": "restore"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "snapshotId": "b8f4a488e05cd031464c1118",
+        "totalStocks": 51,
+        "nextCursor": "YjhmNGE0ODhlMDVjZDAzMTQ2NGMxMTE4OjUw",
+        "offset": 0,
+        "archiveStatus": "restored"
+      },
+      "stamp": "历史快照",
+      "hint": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%",
+      "errors": [],
+      "pageTwo": {
+        "injected": "clean",
+        "stamp": "读取失败",
+        "content": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%\n观察\n入选 全部命中池\n量比 未知\n证据分 40\n证据 未",
+        "nextButton": 1,
+        "stockRemains": true
+      }
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "snapshotId": "b8f4a488e05cd031464c1118",
+        "totalStocks": 51,
+        "nextCursor": "YjhmNGE0ODhlMDVjZDAzMTQ2NGMxMTE4OjUw",
+        "offset": 0,
+        "archiveStatus": "restored"
+      },
+      "stamp": "历史快照",
+      "hint": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%",
+      "errors": [],
+      "pageTwo": {
+        "injected": "corrupt",
+        "stamp": "读取失败",
+        "content": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%\n观察\n入选 全部命中池\n量比 未知\n证据分 40\n证据 未",
+        "nextButton": 1,
+        "stockRemains": true
+      }
+    }
+  }
+}

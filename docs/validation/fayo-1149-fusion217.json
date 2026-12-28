@@ -1,0 +1,101 @@
+{
+  "inputSha256": "82d1c1962e20d9944b1e27af4a4f934176325f7825fb011c338103f3e6e95ffe",
+  "counts": {
+    "total": 125,
+    "pending": 27,
+    "matured": 0,
+    "live": 27,
+    "backtest": 32,
+    "posthoc": 66,
+    "void": 0,
+    "invalid": 0,
+    "malformed": 0
+  },
+  "byType": {
+    "auczt": 27,
+    "histzt": 32,
+    "ztsent": 42,
+    "zt": 24
+  },
+  "report": {
+    "rows": [
+      {
+        "bucket": "<45",
+        "rawN": 0,
+        "rawRate": null,
+        "fusedN": 0,
+        "fusedRate": null,
+        "fusedLu": null,
+        "lift": null
+      },
+      {
+        "bucket": "45-54",
+        "rawN": 0,
+        "rawRate": null,
+        "fusedN": 0,
+        "fusedRate": null,
+        "fusedLu": null,
+        "lift": null
+      },
+      {
+        "bucket": "55-64",
+        "rawN": 0,
+        "rawRate": null,
+        "fusedN": 0,
+        "fusedRate": null,
+        "fusedLu": null,
+        "lift": null
+      },
+      {
+        "bucket": "65-74",
+        "rawN": 0,
+        "rawRate": null,
+        "fusedN": 0,
+        "fusedRate": null,
+        "fusedLu": null,
+        "lift": null
+      },
+      {
+        "bucket": "75+",
+        "rawN": 0,
+        "rawRate": null,
+        "fusedN": 0,
+        "fusedRate": null,
+        "fusedLu": null,
+        "lift": null
+      }
+    ],
+    "fusedN": 0,
+    "ready": false,
+    "target": "up3Next",
+    "asOf": 1797830299828,
+    "audit": {
+      "total": 125,
+      "invalid": 0,
+      "voided": 0,
+      "historical": 32,
+      "posthoc": 66,
+      "otherTarget": 27,
+      "pending": 0,
+      "retired": 0,
+      "noFusion": 0,
+      "included": 0
+    },
+    "kind": "historical-event-frequency",
+    "calibrationCertified": false,
+    "independentHoldout": false
+  },
+  "rendered": [
+    "登记记录",
+    "历史回测",
+    "事后记录",
+    "其他目标或未归属",
+    "进入融合统计"
+  ],
+  "denied": [
+    "anonymous",
+    "view"
+  ],
+  "pushCalls": 0,
+  "live": false
+}

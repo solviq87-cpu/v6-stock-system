@@ -1,0 +1,182 @@
+{
+  "batch": "1149-21",
+  "reviewedCommit": "6aef03cafabdb1fecc0656fbf5527b2634d8eed7",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-preseal-fields.mjs": "a1dd90d0511a8c0d03dc3e98e91efb1e154e28a025e22d18742d28ecfd5aad49"
+  },
+  "reviewedAt": "2026-12-22T00:08:16+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "三项原读操作、封板前哨池及八项原字段。未签实时策略、后续收益、供应商认证或整卡。",
+  "impactReview": "沿用实际产品原件。当前封板渲染函数重放八条原件并比较两宽可见文案。最新观看身份在发出私有请求前拦截，真实访问复查见 shortline-access。竞价使用增加跟踪后的 followup201。动量以 62d15346 留档回放核对过期撤回。",
+  "evidenceSHA256": {
+    "fayo-1149-auction199.json": "917034c90f796d46f3f403df542ce59161df3331b8a3f0faf777ca20f8955042",
+    "fayo-1149-followup201.json": "42d37597f52f11a91ed55f7801bf12ca72dc0839aa4faa610c4ea83f6790565d",
+    "fayo-1149-momentum193.json": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+    "fayo-1149-momentum200.json": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+    "fayo-1149-native-momentum.json": "24e3853c0fcb485c4c2d20143590d2a1fe12961c7612d4e4e5da237f87675795",
+    "fayo-1149-paths188.json": "0e36dd801f9ab39742a3a14804b25a2effce35a2de9ebc346b5022e79113ada4",
+    "fayo-1149-preseal-fields.json": "3d8ea705df6bdd7e00365495a5b8303c9c26668cc0d2a844ea219393aa64a2b9",
+    "fayo-1149-preseal182.json": "c01d06d4a83b65d469ae4b3891c192cf6dadabf67d8789be4ac84bb76605b73b",
+    "fayo-1149-review181.json": "f51b4e31824e6332ebb72f837f7f3442309d06bfd8208c445c1f85b8a35ba8af",
+    "fayo-1149-scope221.json": "b30ab8adaa07f63ea71b0949a1552700984e59d9e965db73aa020777450dee64",
+    "fayo-1149-shortline-access.json": "b21fa3b8b4ca3384982c16b4c96e79e8d0494d98213eae020f166e9d63165952"
+  },
+  "items": [
+    {
+      "id": "FN005",
+      "subject": "intraday · 盘中强势 GET /api/intraday-strong",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "原盘中强势 GET，查看和编辑实读，5582 行中范围内 4423 只，条件排除 4259，余 164 缺原生涨速。按原档重放双宽逐条核对未判及过期隐藏，查看无重算。只签读取，不签实际命中或涨速字段。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-scope221.json",
+        "fayo-1149-native-momentum.json"
+      ]
+    },
+    {
+      "id": "FN007",
+      "subject": "preseal · 封板前哨 GET /api/preseal",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "编辑双宽在原封板前哨页与冻结入口核对 8 张明细和全池统计。查看端禁止，最新移动页拦截私有请求。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FN016",
+      "subject": "auctionLog · 竞价复盘列表 GET /api/auction-log",
+      "group": "C04",
+      "decision": "正式验收",
+      "finding": "竞价复盘原入口查看与编辑实读。25 条中撮合前 7 条、开盘 18 条，后续 43 条按三批原时钟核回，000888 从列表进入详情，与开盘逐笔记录对应。未核次日表现。",
+      "evidence": [
+        "fayo-1149-review181.json",
+        "fayo-1149-auction199.json",
+        "fayo-1149-followup201.json"
+      ]
+    },
+    {
+      "id": "POOL21",
+      "subject": "21 封板前哨 · 智能选股→22池目录→封板前哨详情（七大聚合亦可达）",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "两入口及两身份，归档限定在观察用途。09:55 批全池 36 只，21 条明细中 6 条提前，15 条未确认，逐条展示非可成交风险。查看拒绝，保留待复核标记。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD214",
+      "subject": "C03 GET /api/preseal day",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "两批 day 均为 20261221，与回执北京时间交易日、两宽度页面日期一致。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD215",
+      "subject": "C03 GET /api/preseal sealedN",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "原 11 只去重封板与首封表逐码核对。后批 36 只。分母不受 8 或 21 条可见数影响。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD216",
+      "subject": "C03 GET /api/preseal preN",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "逐笔检查发现时间早于首封，第一批 5 只，第二批 6 只。缺原记录不计提前。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD217",
+      "subject": "C03 GET /api/preseal preRate",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "分别复算 5/11 为 45.5%、6/36 为 16.7%。第一批核双宽摘要和冻结页，另核无分母、缺值及真实零值显示区别。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD218",
+      "subject": "C03 GET /api/preseal items[].code",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "原批八个六位代码对应首封及竞价或哨兵记录，两宽逐卡核对。后批 21 条原文按代码检查。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD219",
+      "subject": "C03 GET /api/preseal items[].via",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "八条原途径与逐卡文本一致，区分触发途径和可确认的提前发现途径，未用结果反推。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD220",
+      "subject": "C03 GET /api/preseal items[].result",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "首批 8 条封板状态回查对应首封时间，原接口与页面逐条一致，未把封板当成提前发现或成交。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    },
+    {
+      "id": "FD224",
+      "subject": "C03 GET /api/preseal snapshotDay",
+      "group": "C03",
+      "decision": "正式验收",
+      "finding": "两批 snapshotDay 均为 2026-12-21，对照来源交易日和原时钟，双宽冻结页核对，不认定为实时。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-paths188.json",
+        "fayo-1149-preseal-fields.json",
+        "fayo-1149-shortline-access.json"
+      ]
+    }
+  ]
+}

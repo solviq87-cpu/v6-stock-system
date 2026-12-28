@@ -1,0 +1,177 @@
+{
+  "id": "WB-20261224-36",
+  "phase": "①基线与P0修复",
+  "scope": "修复six-photo-sources.py的不可覆盖publish与原子替换activate在Windows目录open/fsync边界失败的问题；保留普通文件fsync、安全路径、原子发布及清理合同，并新增不依赖符号链接权限的永久回归",
+  "baseline": {
+    "head": "363e6a57f3dffa34be1ef2b4fccaa1d687f4bbba",
+    "headId": "WB-20261224-35",
+    "parent": "32acc711fceecfc89c001927f2e0d35822bf78b9",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "pythonRuntime": "3.13.14",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/six-photo-backups.test.js",
+    "tests": 27,
+    "pass": 23,
+    "fail": 4,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 1586.4361,
+    "failures": [
+      {
+        "test": "fixed-file fallback validates symbols/time and does not expose raw fields or synthesize missing cashflow",
+        "reason": "fs.symlinkSync EPERM，属于既有原生符号链接权限边界"
+      },
+      {
+        "test": "existing batch quote chain uses photo backup only after original sources fail",
+        "reason": "nonMarketQuote is not a function，属于独立测试夹具依赖缺口，本批未改"
+      },
+      {
+        "test": "Python input and no-overwrite/symlink protection reject before any network operation",
+        "reason": "publish在os.link后的os.open(dest.parent,O_RDONLY)得到PermissionError errno=13"
+      },
+      {
+        "test": "quote refresh atomically updates a separate active file, removes old successful quote on failure and keeps history/base unchanged",
+        "reason": "activate在os.replace后的os.open(dest.parent,O_RDONLY)得到PermissionError errno=13"
+      }
+    ]
+  },
+  "rootCause": {
+    "classification": "两个生产发布入口共享同一Windows目录同步可移植性缺口，不是safe_path、普通文件fsync、os.link或os.replace合同失效",
+    "mechanism": "publish和activate均在普通文件flush/fsync及原子发布后，直接以POSIX目录描述符方式执行os.open/os.fsync；当前Windows宿主在目录打开处以errno=13拒绝",
+    "safetyConstraint": "不能删除或跳过原符号链接反例，也不能吞掉EIO、非Windows错误、普通文件fsync错误或改变不可覆盖/原子替换语义",
+    "scopeLimit": "本批只修改six-photo-sources.py两个真实失败入口，没有批量改写其他Python发布器或重构WB-35"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/scripts/six-photo-sources.py",
+      "V6_BO/tests/six-photo-backups.test.js"
+    ],
+    "productionBlobBefore": "1b285eeb52758b56ad132afd001e45a0fbdc2f4d",
+    "productionBlobAfter": "209e7b268c384dd3c980e508c7fe55bff7b6f916",
+    "testBlobBefore": "8b595b2c9d84f1758e044abab2c24a7a654045a2",
+    "testBlobAfter": "90ad611052aedd20c4c0fa98438bc1399e18a5fe",
+    "syncDirectory": {
+      "normalContract": "打开目录、fsync、关闭描述符并返回true",
+      "windowsOnlyCompatibility": "仅当sys.platform=win32且错误为EACCES、EPERM、EINVAL或EISDIR时返回false；覆盖os.open及os.fsync两个阶段",
+      "descriptorCleanup": "目录描述符一旦打开，无论成功或抛错均在finally关闭",
+      "otherErrors": "win32的EIO及linux下所有列入矩阵的错误均原样抛出"
+    },
+    "publishRetained": "safe_path、同目录临时文件、普通文件flush/fsync、os.link不可覆盖及finally删除临时链接均保持；仅把直接目录open/fsync替换为受限辅助函数",
+    "activateRetained": "safe_path、目标类型检查、普通文件flush/fsync、os.replace原子替换及条件清理均保持；仅把直接目录open/fsync替换为受限辅助函数",
+    "safePathChanged": false,
+    "ordinaryFileFsyncChanged": false,
+    "atomicPublicationChanged": false,
+    "originalSymlinkCasesRemoved": 0,
+    "expectationsRelaxed": 0,
+    "conditionalSkipsAdded": 0
+  },
+  "verification": {
+    "combinedFileAfter": {
+      "command": "node --test V6_BO/tests/six-photo-backups.test.js",
+      "tests": 29,
+      "pass": 25,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 3127.0196,
+      "fullFilePassed": false
+    },
+    "originalCasesAfter": {
+      "tests": 27,
+      "pass": 23,
+      "fail": 4,
+      "unchangedFailures": [
+        "fixed-file fallback仍在fs.symlinkSync得到EPERM",
+        "existing batch quote chain仍缺nonMarketQuote夹具依赖",
+        "Python input用例已越过publish目录同步，随后在link.symlink_to得到WinError 1314，safe_path符号链接断言尚未执行",
+        "quote refresh用例已越过activate目录同步及更新读回，随后在link.symlink_to得到WinError 1314，activate符号链接拒绝断言尚未执行"
+      ],
+      "classification": "两个目录同步首因已消失，但原四项仍因两个独立前置边界及两个原生符号链接权限失败而未转绿；没有将失败搬家描述为完整通过"
+    },
+    "addedRegressionCases": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "directorySyncFaultMatrix": {
+        "platforms": ["win32", "linux"],
+        "stages": ["os.open", "os.fsync"],
+        "errors": ["EACCES", "EPERM", "EINVAL", "EISDIR", "EIO"],
+        "simulatedCases": 20,
+        "windowsBoundedCompatibilityCases": 8,
+        "mandatoryRethrowCases": 12,
+        "normalLinuxSuccessAndCloseCase": 1,
+        "note": "故障矩阵为真实辅助函数的mock边界测试，不冒充Linux实机运行"
+      },
+      "realNonSymlinkPublication": [
+        "publish首次写入成功，第二次得到FileExistsError且原字节不变",
+        "publish失败后无临时链接残留",
+        "activate连续两个revision原子更新且最终字节精确匹配",
+        "两个入口结束后目录仅保留report.json及active.json"
+      ],
+      "relationship": "新增两项是额外永久回归，不替代、删除或跳过原符号链接断言；29项由27项原用例和2项新增用例组成"
+    },
+    "adjacentContracts": {
+      "command": "node --test V6_BO/tests/six-photo-akshare-compatibility.test.js V6_BO/tests/optional-evidence-read-boundaries.test.js V6_BO/tests/data-source-catalog.test.js",
+      "tests": 32,
+      "pass": 32,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 10303.8456
+    },
+    "syntax": {
+      "pythonCompile": "pass",
+      "modifiedJavaScriptNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-36后重跑完整npm test；29项与32项定向结果不改写WB-18完整Windows失败汇总，原27项与新增2项分开记录",
+    "platformScope": "当前Windows真实非链接publish/activate已验证；Linux只执行辅助函数故障矩阵，没有取得Linux实机目录fsync或完整适用回归结果",
+    "externalEffects": "没有连接真实行情供应商、安装SDK、使用付费服务、发送通知、交易或写入真实账户；仅使用临时目录和合成数据"
+  },
+  "unchanged": {
+    "safePathSymlinkRejectionImplementation": true,
+    "ordinaryFileFlushAndFsync": true,
+    "publishNoOverwriteHardLink": true,
+    "activateAtomicReplace": true,
+    "temporaryFileCleanup": true,
+    "providerPermissionsAndCatalog": true,
+    "authenticationLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "sixPhotoBackupFilePassed": false,
+    "originalSymlinkAssertionsVerified": false,
+    "nonMarketQuoteFixtureFixed": false,
+    "realProviderCollection": false,
+    "windowsDirectoryEntryDurabilityClaimed": false
+  },
+  "rollback": "回退WB-36独立提交恢复WB-35的直接目录open/fsync两个入口及原27项测试；先逆序回退后续依赖，保留修前23/27、修后25/29、新增两项通过及原符号链接/夹具失败证据"
+}

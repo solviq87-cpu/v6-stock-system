@@ -1,8 +1,4 @@
-# 原B40：可选预览固定安全版本；Python 3.9 不满足发布方 Requires-Python，安装必须失败，禁止回退旧漏洞版本。
-# CVE-2026-10804 修复于1.53.1，CVE-2026-33682修复于1.54.0；仅对此两项已审查公告作版本处置。
-# 不升级主服务或托管运行时；没有现成免费Python>=3.10时保持可选预览待启用。
-# PyPI 1.54.0 wheel SHA256 a7b67d6293a9f5f6b4d4c7acdbc4980d7d9f049e78e404125022ecb1712f79fc（发布方记录，尚未本地验证下载）。
-streamlit==1.54.0
+# 仅保留独立分析与数据适配器依赖。
 akshare==1.18.84; python_version < "3.11"
 akshare==1.20.65; python_version >= "3.11"
 pandas>=1.5,<2.1; python_version < "3.11"

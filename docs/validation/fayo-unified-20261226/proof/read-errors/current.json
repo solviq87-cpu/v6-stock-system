@@ -1,0 +1,1002 @@
+{
+  "sha": "40186199c07e7bcc1f327a894e38e01da410d8e5",
+  "pageSHA": "dc90d1d3299ca504eb30c026cd59c89d7b5bf0e3b0412c3250c1af5373ef0963",
+  "now": 1794808800000,
+  "start": "2026-12-26T12:59:07.673023+00:00",
+  "scope": "Isolated trading-day clock. 600519 from repo five-bar chart, fixture search and synthetic state breadth only. Native adapter readouts, no real trading. Only GET and local pool risk status POST enabled. Requests may include overlapping state reads.",
+  "roles": {
+    "edit": {
+      "requestsPrevented": [],
+      "clientErrors": [],
+      "read": {
+        "C03": {
+          "status": "error",
+          "code": "NOT_READY",
+          "summary": "收到 1 行，已评估 0 只，扫描范围未齐，条件5未参与判定，无效报价 1 行。命中数未知",
+          "hasRows": false,
+          "unknown": true
+        },
+        "C08": {
+          "status": "ok",
+          "code": null,
+          "summary": null,
+          "hasRows": true,
+          "unknown": false
+        },
+        "C18": {
+          "status": "ok",
+          "code": null,
+          "summary": null,
+          "hasRows": true,
+          "unknown": false
+        },
+        "C24": {
+          "status": "empty",
+          "code": "EMPTY",
+          "summary": null,
+          "hasRows": true,
+          "unknown": false
+        },
+        "C27": {
+          "status": "ok",
+          "code": null,
+          "summary": null,
+          "hasRows": true,
+          "unknown": false
+        }
+      },
+      "width": 1440,
+      "errors": {
+        "business": {
+          "status": "error",
+          "code": "REJECTED",
+          "echo": false,
+          "digest": 0
+        },
+        "forged": {
+          "status": "error",
+          "code": "REJECTED",
+          "echo": false,
+          "digest": 0
+        },
+        "403": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "echo": false,
+          "digest": 0
+        },
+        "405": {
+          "status": "error",
+          "code": "METHOD_NOT_ALLOWED",
+          "echo": false,
+          "digest": 0
+        },
+        "429": {
+          "status": "error",
+          "code": "RATE_LIMITED",
+          "echo": false,
+          "digest": 0
+        },
+        "503": {
+          "status": "error",
+          "code": "SHAPE_TODO",
+          "echo": false,
+          "digest": 1
+        },
+        "parse": {
+          "status": "error",
+          "code": "INVALID_RESPONSE",
+          "echo": false,
+          "digest": 0
+        },
+        "offline": {
+          "status": "error",
+          "code": "SHAPE_TODO",
+          "echo": false,
+          "digest": 1
+        }
+      },
+      "protocol": [
+        {
+          "route": "/api/holdings",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        },
+        {
+          "route": "/api/quant-picks",
+          "http": 200,
+          "fields": {
+            "ok": false,
+            "status": "unavailable",
+            "count": null,
+            "totalScanned": 0,
+            "completeForScope": false
+          },
+          "size": 0
+        },
+        {
+          "route": "/api/paper/ledger",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        },
+        {
+          "route": "/api/quant-picks",
+          "http": 200,
+          "fields": {
+            "ok": false,
+            "status": "unavailable",
+            "count": null,
+            "totalScanned": 0,
+            "completeForScope": false
+          },
+          "size": 0
+        },
+        {
+          "route": "/api/holdings",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        },
+        {
+          "route": "/api/research/deep/capital-policy",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        },
+        {
+          "route": "/api/research/workspace",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        },
+        {
+          "route": "/api/paper/ledger",
+          "http": 200,
+          "fields": {
+            "ok": true
+          }
+        }
+      ],
+      "digest": 1,
+      "entry": "/",
+      "directory": [
+        {
+          "id": "C01",
+          "target": "home",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C02",
+          "target": "home",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C03",
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C04",
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C05",
+          "target": "stock",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C06",
+          "target": "stock",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C07",
+          "target": "push",
+          "anchor": "catalog-C07",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C08",
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C09",
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C10",
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C11",
+          "target": "push",
+          "anchor": "catalog-C11",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C12",
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C13",
+          "target": "account",
+          "anchor": "catalog-C13",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C14",
+          "target": "account",
+          "anchor": "catalog-C14",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C15",
+          "target": "account",
+          "anchor": "catalog-C15",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C16",
+          "target": "account",
+          "anchor": "catalog-C16",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C17",
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C18",
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C19",
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C20",
+          "target": "research",
+          "anchor": "catalog-C20",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C21",
+          "target": "research",
+          "anchor": "catalog-C21",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C22",
+          "target": "research",
+          "anchor": "catalog-C22",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C23",
+          "target": "research",
+          "anchor": "catalog-C23",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C24",
+          "target": "research",
+          "anchor": "catalog-C24",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C25",
+          "target": "push",
+          "anchor": "catalog-C25",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C26",
+          "target": "research",
+          "anchor": "catalog-C26",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C27",
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C28",
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C29",
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C30",
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C31",
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C32",
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C33",
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C34",
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C35",
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C36",
+          "target": "account",
+          "anchor": "catalog-C36",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C37",
+          "target": "home",
+          "anchor": "catalog-C37",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C38",
+          "target": "home",
+          "anchor": "catalog-C38",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C39",
+          "target": "research",
+          "anchor": "catalog-C39",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C40",
+          "target": "research",
+          "anchor": "catalog-C40",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        }
+      ],
+      "hub": [
+        "home",
+        "opp",
+        "stock",
+        "push",
+        "assets",
+        "detect",
+        "account",
+        "research",
+        "advanced"
+      ],
+      "withoutStock": "CONTEXT_MISSING",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "identityRetained": true
+    },
+    "view": {
+      "requestsPrevented": [],
+      "clientErrors": [],
+      "read": {
+        "C03": {
+          "status": "error",
+          "code": "NOT_READY",
+          "summary": "收到 1 行，已评估 0 只，扫描范围未齐，条件5未参与判定，无效报价 1 行。命中数未知",
+          "hasRows": false,
+          "unknown": true
+        },
+        "C08": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "summary": null,
+          "hasRows": false,
+          "unknown": false
+        },
+        "C18": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "summary": null,
+          "hasRows": false,
+          "unknown": false
+        },
+        "C24": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "summary": null,
+          "hasRows": false,
+          "unknown": false
+        },
+        "C27": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "summary": null,
+          "hasRows": false,
+          "unknown": false
+        }
+      },
+      "width": 390,
+      "errors": {
+        "business": {
+          "status": "error",
+          "code": "REJECTED",
+          "echo": false,
+          "digest": 0
+        },
+        "forged": {
+          "status": "error",
+          "code": "REJECTED",
+          "echo": false,
+          "digest": 0
+        },
+        "403": {
+          "status": "error",
+          "code": "READ_ONLY",
+          "echo": false,
+          "digest": 0
+        },
+        "405": {
+          "status": "error",
+          "code": "METHOD_NOT_ALLOWED",
+          "echo": false,
+          "digest": 0
+        },
+        "429": {
+          "status": "error",
+          "code": "RATE_LIMITED",
+          "echo": false,
+          "digest": 0
+        },
+        "503": {
+          "status": "error",
+          "code": "SHAPE_TODO",
+          "echo": false,
+          "digest": 1
+        },
+        "parse": {
+          "status": "error",
+          "code": "INVALID_RESPONSE",
+          "echo": false,
+          "digest": 0
+        },
+        "offline": {
+          "status": "error",
+          "code": "SHAPE_TODO",
+          "echo": false,
+          "digest": 1
+        }
+      },
+      "protocol": [
+        {
+          "route": "/api/quant-picks",
+          "http": 200,
+          "fields": {
+            "ok": false,
+            "status": "unavailable",
+            "count": null,
+            "totalScanned": 0,
+            "completeForScope": false
+          },
+          "size": 0
+        },
+        {
+          "route": "/api/quant-picks",
+          "http": 200,
+          "fields": {
+            "ok": false,
+            "status": "unavailable",
+            "count": null,
+            "totalScanned": 0,
+            "completeForScope": false
+          },
+          "size": 0
+        },
+        {
+          "route": "/api/holdings",
+          "http": 200,
+          "fields": {
+            "ok": false,
+            "hidden": true
+          }
+        },
+        {
+          "route": "/api/research/deep/capital-policy",
+          "http": 403,
+          "fields": {
+            "ok": false
+          }
+        },
+        {
+          "route": "/api/research/workspace",
+          "http": 403,
+          "fields": {
+            "ok": false
+          }
+        },
+        {
+          "route": "/api/paper/ledger",
+          "http": 200,
+          "fields": {
+            "ok": false
+          }
+        }
+      ],
+      "digest": 1,
+      "entry": "/m",
+      "directory": [
+        {
+          "id": "C01",
+          "target": "home",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C02",
+          "target": "home",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C03",
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C04",
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C05",
+          "target": "stock",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C06",
+          "target": "stock",
+          "anchor": null,
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C07",
+          "target": "push",
+          "anchor": "catalog-C07",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C08",
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C09",
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C10",
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C11",
+          "target": "push",
+          "anchor": "catalog-C11",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C12",
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C13",
+          "target": "account",
+          "anchor": "catalog-C13",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C14",
+          "target": "account",
+          "anchor": "catalog-C14",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C15",
+          "target": "account",
+          "anchor": "catalog-C15",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C16",
+          "target": "account",
+          "anchor": "catalog-C16",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C17",
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C18",
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C19",
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C20",
+          "target": "research",
+          "anchor": "catalog-C20",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C21",
+          "target": "research",
+          "anchor": "catalog-C21",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C22",
+          "target": "research",
+          "anchor": "catalog-C22",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C23",
+          "target": "research",
+          "anchor": "catalog-C23",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C24",
+          "target": "research",
+          "anchor": "catalog-C24",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C25",
+          "target": "push",
+          "anchor": "catalog-C25",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C26",
+          "target": "research",
+          "anchor": "catalog-C26",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C27",
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C28",
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C29",
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C30",
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C31",
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C32",
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C33",
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C34",
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C35",
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C36",
+          "target": "account",
+          "anchor": "catalog-C36",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C37",
+          "target": "home",
+          "anchor": "catalog-C37",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C38",
+          "target": "home",
+          "anchor": "catalog-C38",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C39",
+          "target": "research",
+          "anchor": "catalog-C39",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        },
+        {
+          "id": "C40",
+          "target": "research",
+          "anchor": "catalog-C40",
+          "hasTarget": true,
+          "anchorValid": true,
+          "disabled": false
+        }
+      ],
+      "hub": [
+        "home",
+        "opp",
+        "stock",
+        "push",
+        "assets",
+        "detect",
+        "account",
+        "research",
+        "advanced"
+      ],
+      "withoutStock": "CONTEXT_MISSING",
+      "selection": {
+        "status": 200,
+        "code": "600519",
+        "bars": 5
+      },
+      "identityRetained": true
+    }
+  },
+  "browser": "156.0.8078.79",
+  "end": "2026-12-26T12:59:22.832506+00:00"
+}

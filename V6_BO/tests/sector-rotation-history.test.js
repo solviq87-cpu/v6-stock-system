@@ -121,7 +121,9 @@ test('immutable archive runner creates idempotent private daily output, conflict
   const saved=JSON.parse(fs.readFileSync(file,'utf8'));
   assert.equal(saved.report.canTrade,false);
   assert.match(saved.integrity,/^[a-f0-9]{64}$/);
-  assert.equal(fs.statSync(file).mode&0o777,0o600);
+  // POSIX private-mode bits are not an ACL representation on Windows.
+  if(process.platform!=='win32')assert.equal(fs.statSync(file).mode&0o777,0o600);
+  else assert.equal(fs.statSync(file).isFile(),true);
   const corrupted=all()[0];corrupted.data.study.sectors[0].score-=10;
   fs.writeFileSync(path.join(archive,dates[0],String(corrupted.observedAt)+'.json'),
    JSON.stringify(corrupted));
@@ -137,7 +139,9 @@ test('CLI refuses symlink path and future calendar; no source files means no pub
   fs.writeFileSync(cal,JSON.stringify({source:'imported',tradeDates:dates}));
   const conf=parse(['once',archive,cal,out]);
   assert.equal(runOnce(conf,{now:end}).status,'latest-session-archive-missing');
-  const link=path.join(dir,'alias');fs.symlinkSync(archive,link);
+  // Windows directory junctions exercise the same symbolic-link rejection
+  // without requiring the developer-mode privilege needed by 'dir' links.
+  const link=path.join(dir,'alias');fs.symlinkSync(archive,link,process.platform==='win32'?'junction':'dir');
   assert.throws(()=>parse(['once',link,cal,out]),/符号链接/);
   fs.writeFileSync(cal,JSON.stringify({source:'imported',tradeDates:[...dates,'2026-11-11']}));
   assert.throws(()=>runOnce(conf,{now:end}),/之后/);

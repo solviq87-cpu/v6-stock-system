@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {createPublishedMarketFixture}=require('../../tests/helpers/published-market-fixture');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 module.exports=async function committedMarketBrowser(browser){
- const f=await createPublishedMarketFixture(),readers=[],cases=[],requests={};
+ const f=await createPublishedMarketFixture({enrolled:['l38-browser-second']}),readers=[],cases=[],requests={};
  const origin='http://127.0.0.1:'+f.port,assets=new Map(),assetReads=[];
  const out=process.env.V6_UI_QA_DIR;
  async function openReader(width,token){
@@ -30,7 +30,7 @@ module.exports=async function committedMarketBrowser(browser){
   await reader.page.evaluate(now=>{globalThis.__publishedMarketClock=now;},f.now);
   await reader.page.getByRole('button',{name:'刷新云端数据',exact:true}).click();
  }
- async function verify(reader,current){
+ async function verify(reader,current,retained=null){
   await reader.card.locator('[data-price-role="current"] strong').filter({hasText:current}).waitFor();
   assert.equal(await reader.card.locator('[data-price-role="current"] strong').innerText(),current);
   assert.equal(await reader.card.locator('[data-price-role="record"] strong').innerText(),'8.25');
@@ -39,13 +39,30 @@ module.exports=async function committedMarketBrowser(browser){
    const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+localStorage.getItem('qd_device')},cache:'no-store'});
    if(!response.ok)throw Error('actual authority read failed');return response.json();
   },reader.width===390?'/api/mobile-digest':'/api/state');
-  const commit=f.commit();assert.equal(state.dashboard.snapshotVersion,commit.snapshotVersion);
-  assert.equal(state.stocksAt,commit.at);
+  const commit=f.commit();
+  // A fully unusable market batch advances durable acquisition, but only
+  // the last good display generation may be served, explicitly frozen.
+  if(retained){
+   assert.equal(f.receipt().saved,true);
+   assert.equal(f.receipt().status.consumerVersion,commit.snapshotVersion);
+   assert.notEqual(commit.snapshotVersion,retained.snapshotVersion);
+   assert.ok(commit.at>retained.at);
+   assert.equal(state.isSnapshot,true);
+   assert.equal(state.dashboard.snapshotRetained,true);
+   assert.equal(state.dashboard.marketFrozen,true);
+  }
+  const expected=retained||commit;
+  assert.equal(state.dashboard.snapshotVersion,expected.snapshotVersion);
+  assert.equal(state.stocksAt,expected.at);
   assert.deepEqual(reader.errors,[]);
   return {version:state.dashboard.snapshotVersion,stocksAt:state.stocksAt,row:state.dashboard.rows.find(r=>r.code==='600000')};
  }
  try{
-  const second=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-browser-second',name:'isolated-second'},'');
+  const unconfirmed=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'l38-browser-second',name:'isolated-second'},'');
+  assert.equal(unconfirmed.body.ok,false);
+  assert.equal(unconfirmed.body.code,'OTP_CHANNEL_UNAVAILABLE');
+  assert.equal(unconfirmed.body.token,undefined);
+  const second=await f.relogin('l38-browser-second','isolated-second');
   assert.equal(second.body?.ok,true);assert.notEqual(second.body.token,f.token);
   const mobile=await openReader(390,f.token),desktop=await openReader(1440,second.body.token);
   const first=await Promise.all(readers.map(r=>verify(r,'14.56')));assert.deepEqual(first[0],first[1]);
@@ -58,9 +75,10 @@ module.exports=async function committedMarketBrowser(browser){
   for(const r of readers){await refresh(r);await verify(r,'15.67');}
   assert.notEqual(f.commit().snapshotVersion,initial);
   cases.push({kind:'original durable publisher to two authenticated HTTP readers and real DOM',widths:[390,1440],sameCommittedFields:true,failedWriteRetainedPrevious:true,updatedPrice:15.67,recordPrice:8.25});
+  const lastValid=f.commit();
   for(const mode of ['withdrawn','future','missing']){
    await f.publish({mode});
-   for(const r of readers){await refresh(r);const value=await verify(r,'待核验');assert.equal(value.row.currentQuote,null);}
+   for(const r of readers){await refresh(r);const value=await verify(r,'待核验',lastValid);assert.equal(value.row.currentQuote,null);}
   }
   await mobile.context.close();readers.splice(readers.indexOf(mobile),1);
   await f.publish({price:16.78});await refresh(desktop);await verify(desktop,'16.78');

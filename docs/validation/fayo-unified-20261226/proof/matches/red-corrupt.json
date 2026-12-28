@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4",
+    "utc": "2026-12-26T13:29:04.249760+00:00",
+    "phase": "corrupt"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "读取失败",
+      "hint": "服务未接受本次读取，请核对查询条件",
+      "errors": []
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "archiveStatus": "read-failed",
+        "status": "not-ready",
+        "error": "命中库原档未通过校验，须先核对原件",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "读取失败",
+      "hint": "服务未接受本次读取，请核对查询条件",
+      "errors": []
+    }
+  }
+}

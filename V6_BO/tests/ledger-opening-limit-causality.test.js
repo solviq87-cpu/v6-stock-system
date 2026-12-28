@@ -39,3 +39,29 @@ test('opening below limit still accepts an otherwise valid simulated order',()=>
  const r=ledgerBacktest({...options,end:30});
  assert.ok(r.orders.some(o=>o.day===28&&o.side==='buy'&&o.status==='filled'));
 });
+
+test('archive opening limits and ex-rights reference cannot be lost in simulated trades',()=>{
+ for(const [day,side,fields] of [
+  [28,'buy',{limitUpPrice:10,limitReferencePrice:9.09}],
+  [29,'sell',{limitReferencePrice:11.11}],
+  [28,'buy',{limitUpPrice:10,upperLimit:11}],
+  [29,'sell',{limitDownPrice:10}]
+ ]){
+  const {stock,options}=fixture(),bar=stock.bars[day];
+  Object.assign(bar,fields,{limitKnownAt:Date.parse(bar.date+'T09:30:00+08:00')});
+  const r=ledgerBacktest(options);
+  assert.ok(r.orders.some(o=>o.day===day&&o.side===side&&o.status==='blocked'),JSON.stringify(fields));
+  assert.ok(!r.orders.some(o=>o.day===day&&o.side===side&&o.status==='filled'));
+ }
+});
+
+test('declared reference conflicts and missing original clocks cannot trigger fallback matching',()=>{
+ const {atLockedLimit}=require('../src/strategy/historical-session');
+ const {stock}=fixture(),bar=stock.bars[28],prior=stock.bars[27];
+ const limitKnownAt=Date.parse(bar.date+'T09:30:00+08:00');
+ const check=fields=>atLockedLimit({...bar,...fields},prior,stock,'buy');
+ assert.match(check({limitKnownAt,limitReferencePrice:11.11,corporateAction:{referenceClose:10}}).reason,/冲突/);
+ assert.equal(check({limitUpPrice:11}).blocked,true);
+ assert.equal(check({limitKnownAt,limitUpPrice:11,upperLimit:11}).blocked,false);
+ assert.equal(check({limitKnownAt:limitKnownAt+1,limitUpPrice:11}).blocked,true);
+});

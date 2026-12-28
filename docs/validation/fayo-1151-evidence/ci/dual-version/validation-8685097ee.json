@@ -1,0 +1,1331 @@
+{
+  "issue": 168,
+  "signed": 0,
+  "sourceCommit": "8685097ee6db6863888415368648e860ce4c50ad",
+  "checkCommit": "46c78bbac039c0d4032aa83ea9168b2cc7bc72b4",
+  "updatedDTLReaderSha256": "597d1073b116db2fbf639babfefdfce3f0832739b9d6df25efe324409f4589d7",
+  "serverSha256": "8034041e73b6c943adf48ab2a4edebdb7b7d4a55c91211706f52fb116a9c2347",
+  "sourceReviews": [
+    "review-213fc5a57.json",
+    "review-8685097ee.json"
+  ],
+  "priorRemote": {
+    "head": "a628854fbd9c4b06a0e1733a47354db061d516ec",
+    "ci": 52321315745,
+    "verifyWeb": "success",
+    "backend": {
+      "tests": 19969,
+      "pass": 19963,
+      "fail": 6,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "9d8ab6f98846e67486d6de892dffd1d47127f214b0908aa28cd935e973cff584"
+    },
+    "failures": [
+      "stock-tagged history binds every declared code and exchange before indicators, on server and browser",
+      "explicitly late bars neither define a formation environment nor complete an H5 observation",
+      "shared source stays byte-identical: V6_WEB/src/vendor/kline-bar-validation.js",
+      "actual legacy audit accepts the combined current dispatch interfaces without dropping its checks",
+      "real original CLI never normalizes invalid civil evidence dates or 24:00 into usable observations",
+      "original model CLI retains incomplete raw bars as unavailable rather than training or latest candidates"
+    ],
+    "success": {
+      "ui": 52321315715,
+      "windows": 52321315681,
+      "coverage": 52321315879,
+      "quiescence": 52321315742
+    }
+  },
+  "pairedRestore": [
+    "../8034041e/devices.json",
+    "../8034041e/notifications.json"
+  ],
+  "isolated": {
+    "node": "22.23.4",
+    "noExternalTraffic": true,
+    "frozen": {
+      "tests": 327,
+      "pass": 327,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "641045b5ed2a1717131ee62296e116a7856545d0d078e8d666566761ac05dfb8"
+    },
+    "frozenFiles": [
+      "V6_BO/tests/auction-resonance-read-isolation.test.js",
+      "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+      "V6_BO/tests/backend-shared-model-boundary.test.js",
+      "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+      "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+      "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+      "V6_BO/tests/dtl-evidence-integrity.test.js",
+      "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+      "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+      "V6_BO/tests/fayo-1151-preseal-source.test.js",
+      "V6_BO/tests/fayo-1151-shortline-receipt.test.js",
+      "V6_BO/tests/fayo-integration-http-1229.test.js",
+      "V6_BO/tests/final-evaluation-80de-projections.test.js",
+      "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+      "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+      "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+      "V6_BO/tests/intraday-quote-runtime-1229.test.mjs",
+      "V6_BO/tests/per-item-acceptance-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-interface-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-runtime-1229.test.mjs",
+      "V6_BO/tests/pool-trend-float-origin.test.js",
+      "V6_BO/tests/private-send-audit-consistency.test.js",
+      "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+      "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+      "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+      "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+      "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+      "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+      "V6_BO/tests/source-version-integrity.test.js",
+      "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+      "V6_BO/tests/total-market-cap-wiring.test.mjs",
+      "V6_BO/tests/wb125-final-closure-1229.test.mjs",
+      "V6_BO/tests/wb129-architecture-audit.test.mjs",
+      "V6_BO/tests/wb129-baseline-p0-audit.test.mjs",
+      "V6_BO/tests/wb129-c03-c37-closure.test.mjs",
+      "V6_BO/tests/wb129-closure-substance.test.mjs",
+      "V6_BO/tests/wb129-intraday-consumers.test.mjs",
+      "V6_BO/tests/wb129-strategy-pools.test.mjs",
+      "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs"
+    ],
+    "sixFailures": {
+      "files": [
+        "tests/browser-contract-parity.test.js",
+        "tests/engineering-source-mirrors.test.js",
+        "tests/optimization-legacy-audit-compatibility.test.js",
+        "tests/fayo-historical-receipt.test.js",
+        "tests/quant-model-clock-cli.test.js",
+        "tests/quant-model-identity-cli.test.js",
+        "tests/dtl-strategy-history-boundaries.test.js"
+      ],
+      "originalAndRelated": {
+        "tests": 64,
+        "pass": 64,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "eac86c761c25d6706fab638acd46b440819e8bd6534e635f424889e10fac75f3"
+      },
+      "expanded": {
+        "tests": 65,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "1a364794ba1ac7e3bd3c6a27761792fc8353d0368841cc4252e1f406b120661e"
+      }
+    },
+    "related": {
+      "tests": 115,
+      "pass": 115,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "78cd0d697d0e82b360b5064eedd3d45b8e5dd278053244e2f2a9917e8bb17cd9"
+    },
+    "files": [
+      "tests/fayo-1151-analysis-matches.test.js",
+      "tests/fayo-1151-card-read-scope.test.mjs",
+      "tests/strategy-match-history.test.js",
+      "tests/quant-scan-coverage-http.test.js",
+      "tests/fayo-1151-c03-published-scopes.test.mjs",
+      "tests/fayo-1151-c03-wash-publication.test.js",
+      "tests/strategy-registry-coverage.test.js",
+      "tests/native-strategy-experiment.test.js",
+      "tests/windows-installer-slots.test.js",
+      "tests/windows-visible-entry-safety.test.js"
+    ],
+    "probes": {
+      "matches_analysis": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 2,
+        "denials": 44,
+        "missed": [],
+        "hits": []
+      },
+      "matches_four": {
+        "synthetic": true,
+        "dispatch": false,
+        "allMarket": false,
+        "sectors": 7,
+        "boards": 4,
+        "checks": [
+          {
+            "day": "2025-03-10",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 264,
+            "core": 4,
+            "children": 5,
+            "quant": 255,
+            "coreStock": 15
+          },
+          {
+            "day": "2025-03-11",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 264,
+            "core": 4,
+            "children": 5,
+            "quant": 255,
+            "coreStock": 15
+          },
+          {
+            "day": "2025-03-11",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 282,
+            "core": 4,
+            "children": 5,
+            "quant": 273,
+            "coreStock": 21
+          }
+        ],
+        "deniedCrossDay": true,
+        "deniedCrossIdentity": true,
+        "deniedCrossSnapshot": true,
+        "unaffectedPreviousDay": true
+      },
+      "matches_all": {
+        "controlled": true,
+        "dispatch": false,
+        "requests": 19,
+        "days": 2,
+        "sources": 6,
+        "kinds": 8,
+        "stocks": [
+          104,
+          104
+        ],
+        "originalMatches": [
+          255,
+          254
+        ],
+        "damagedLane": 253,
+        "recovered": 255,
+        "independentDate": true,
+        "priorCursorRejected": true,
+        "latePageRejected": true,
+        "revoked": 2,
+        "fullMarketCertified": false
+      },
+      "matches_quant": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 2,
+        "denials": 18,
+        "missed": [],
+        "hits": []
+      },
+      "matches_screen": {
+        "historicalOnly": true,
+        "service": false,
+        "dispatch": false,
+        "controls": 2,
+        "raw": 24,
+        "returned": 14,
+        "signals": 22,
+        "groups": {
+          "pattern": 9,
+          "playbook": 6,
+          "early": 7
+        },
+        "pages": 5,
+        "missingQuoteTimes": 22,
+        "trades": 0,
+        "denials": 16,
+        "hits": []
+      },
+      "matches_decision": {
+        "controlled": true,
+        "external": false,
+        "controls": 2,
+        "denials": 30,
+        "missed": [],
+        "hits": []
+      },
+      "matches_signal": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 4,
+        "denials": 18,
+        "sourceStatus": "partial",
+        "gaps": 18,
+        "missed": [],
+        "hits": []
+      }
+    },
+    "browser": {
+      "matches_browser": {
+        "isolated": true,
+        "synthetic": true,
+        "reads": 93,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "surfaces": [
+          {
+            "route": "studio",
+            "width": 1440,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 1440,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 1440,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "studio",
+            "width": 390,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 390,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 390,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "studio",
+            "width": 320,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 320,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 320,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          }
+        ],
+        "passed": true
+      },
+      "matches_revoked": {
+        "isolated": true,
+        "synthetic": true,
+        "reads": 12,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "denied": 6,
+        "surfaces": [
+          {
+            "route": "studio",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "home",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "evidence",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "studio",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "home",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "evidence",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          }
+        ],
+        "passed": true
+      },
+      "attribution_revoke": {
+        "isolated": true,
+        "synthetic": true,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "controls": 7,
+        "adverse": 46,
+        "denied": 1,
+        "hits": [],
+        "surfaces": [
+          {
+            "width": 1440,
+            "controls": 2,
+            "adverse": 4,
+            "hits": []
+          },
+          {
+            "width": 390,
+            "controls": 2,
+            "adverse": 4,
+            "hits": []
+          }
+        ]
+      }
+    },
+    "dailyFirst": {
+      "result": "timeout-2500ms",
+      "last": {
+        "width": 390,
+        "route": "/nova/index.html#/opportunities/scan",
+        "id": "scan",
+        "hidden": false,
+        "errors": 0,
+        "writes": 0,
+        "offOrigin": 0,
+        "before": true
+      },
+      "previousCompleted": 9,
+      "logSha256": "5f0da766466a6243f3397607390f6133240b3bc537c46afe5426309403c6550e"
+    },
+    "dailyRetry": {
+      "controlled": true,
+      "natural": false,
+      "views": [
+        {
+          "width": 1440,
+          "route": "/",
+          "id": "scan",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "route": "/",
+          "id": "steady",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "route": "/",
+          "id": "ztpre",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "route": "/nova/index.html#/opportunities/ztpre",
+          "id": "ztpre",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "route": "/nova/muse-live.html",
+          "id": "steady",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "route": "/nova/muse-candidate.html",
+          "id": "scan",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/m",
+          "id": "scan",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/m",
+          "id": "steady",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/m",
+          "id": "ztpre",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/nova/index.html#/opportunities/scan",
+          "id": "scan",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/nova/muse-live.html",
+          "id": "scan",
+          "hidden": true,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "route": "/nova/muse-candidate.html",
+          "id": "ztpre",
+          "hidden": false,
+          "errors": 0,
+          "writes": 0,
+          "offOrigin": 0,
+          "before": true,
+          "after": false,
+          "overflow": false
+        }
+      ],
+      "held": 3
+    }
+  },
+  "prior": {
+    "120a9466117d99ad128112a32f11d7c1dfadd398": {
+      "comparison_archive": {
+        "changedCodeSinceOriginal": [
+          "src/strategy/research36.js",
+          "src/strategy/research-playbook-engine.js"
+        ],
+        "commonDays": 50,
+        "commonFullBasketDays": 0,
+        "commonLosses": 18045,
+        "commonOver1pct": 98,
+        "commonPricedHits": 28207,
+        "eligible": 57777,
+        "fails": 598511,
+        "formalSignoff": false,
+        "original": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+        "passes": 37036,
+        "priceEligible": 51602,
+        "priceRejectedOrImmature": {
+          "closing_limit_down": 538,
+          "ex_memo": 384,
+          "opening_limit_up": 406,
+          "suspended_or_no_amount": 30,
+          "unmatured": 4232
+        },
+        "privateDecisionsReplayed": false,
+        "productionRanking": false,
+        "rankChecks": 44,
+        "referencesBp": {
+          "0": -84.148927,
+          "5": -94.117526,
+          "25": -133.9916,
+          "50": -183.834007
+        },
+        "registry": 54,
+        "signalDays": 60,
+        "symbolDays": 70020,
+        "unknown": 3145533,
+        "unsupported": 43,
+        "usable": 11
+      },
+      "comparison_current": {
+        "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+        "planDigest": "f1444462e08b7b18cc5eb43a18dbbecb5e22e6485be6a9adf6698fa4cf865d63",
+        "decisions": "6d7865fc0f7aa164cad775fe94003adcf964fc277852b3208ca563cd466b0883",
+        "registered": 54,
+        "eligible": 1440,
+        "late": 1440,
+        "missingStatus": 1440,
+        "days": 60,
+        "passes": 637,
+        "fails": 4403,
+        "unknown": 72720,
+        "comparable": [
+          "playbook:platform_breakout",
+          "playbook:trend_pullback",
+          "playbook:momentum_acceleration"
+        ],
+        "unranked": 51,
+        "groupCounts": {
+          "native": {
+            "passes": 0,
+            "fails": 0,
+            "unknown": 4320
+          },
+          "gpt": {
+            "passes": 0,
+            "fails": 0,
+            "unknown": 7200
+          },
+          "research36": {
+            "passes": 29,
+            "fails": 691,
+            "unknown": 51120
+          },
+          "playbook": {
+            "passes": 608,
+            "fails": 3712,
+            "unknown": 10080
+          }
+        },
+        "staleChecks": 45286,
+        "sharedSignalDays": 19,
+        "exactExecutionDays": 0,
+        "productionRanking": false,
+        "historicalStudyOnly": true,
+        "dispatch": false,
+        "formalSignoff": false
+      },
+      "comparison_legacy": {
+        "synthetic": true,
+        "dispatch": false,
+        "records": [
+          {
+            "source": 0,
+            "scenario": "basic",
+            "prior": true,
+            "accepted": true,
+            "current": true,
+            "match": true,
+            "holdout": 0,
+            "closed": 0
+          },
+          {
+            "source": 0,
+            "scenario": "funded",
+            "prior": true,
+            "accepted": true,
+            "current": true,
+            "match": true,
+            "holdout": 36,
+            "closed": 38
+          },
+          {
+            "source": 0,
+            "scenario": "fees",
+            "prior": false,
+            "reason": "old-writer-rejected-terms"
+          },
+          {
+            "source": 1,
+            "scenario": "basic",
+            "prior": true,
+            "accepted": true,
+            "current": true,
+            "match": true,
+            "holdout": 0,
+            "closed": 0
+          },
+          {
+            "source": 1,
+            "scenario": "funded",
+            "prior": true,
+            "accepted": true,
+            "current": true,
+            "match": true,
+            "holdout": 36,
+            "closed": 38
+          },
+          {
+            "source": 1,
+            "scenario": "fees",
+            "prior": true,
+            "accepted": true,
+            "current": true,
+            "match": true,
+            "holdout": 36,
+            "closed": 38
+          }
+        ]
+      },
+      "comparison_protocol": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 2,
+        "denials": 32,
+        "misses": [],
+        "hits": {
+          "direct": [],
+          "read": [],
+          "retry": []
+        }
+      },
+      "diagnosis_archive": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 4,
+        "denials": 98,
+        "misses": [],
+        "hits": {
+          "direct": [],
+          "read": [],
+          "retry": []
+        }
+      },
+      "shadow_review": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 2,
+        "denials": 20,
+        "acceptedByValidator": [],
+        "applied": [],
+        "missed": []
+      },
+      "decay_alerts": {
+        "days": 109,
+        "dailyCells": 545,
+        "rankPairs": 62784,
+        "known": 436,
+        "unknown": 109,
+        "active": 195,
+        "starts": 4,
+        "continuations": 191,
+        "clears": 1,
+        "paused": 195,
+        "secondary": 49,
+        "secondaryAtTrigger": 0,
+        "matured": 15696,
+        "duplicateObservations": 7848,
+        "activeLast": 3,
+        "changedWeights": false,
+        "costScope": "gross close-to-close labels only",
+        "productionApproval": false,
+        "formalSignoff": false
+      },
+      "matches_four": {
+        "synthetic": true,
+        "dispatch": false,
+        "allMarket": false,
+        "sectors": 7,
+        "boards": 4,
+        "checks": [
+          {
+            "day": "2025-03-10",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 264,
+            "core": 4,
+            "children": 5,
+            "quant": 255,
+            "coreStock": 15
+          },
+          {
+            "day": "2025-03-11",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 264,
+            "core": 4,
+            "children": 5,
+            "quant": 255,
+            "coreStock": 15
+          },
+          {
+            "day": "2025-03-11",
+            "pages": 5,
+            "stocks": 250,
+            "signals": 282,
+            "core": 4,
+            "children": 5,
+            "quant": 273,
+            "coreStock": 21
+          }
+        ],
+        "deniedCrossDay": true,
+        "deniedCrossIdentity": true,
+        "deniedCrossSnapshot": true,
+        "unaffectedPreviousDay": true
+      }
+    },
+    "3c8da466a2bada75932d017be86fb5fdfc1394e0": {
+      "costs": {
+        "days": 109,
+        "monitor": {
+          "active": 71,
+          "watch": 38,
+          "inspection": 5,
+          "inspectionWhilePaused": 4
+        },
+        "results": {
+          "candidate": {
+            "trades": 128,
+            "feeChecks": 261,
+            "unsettled": 5,
+            "byExitDay": {
+              "decay": {
+                "closed": 87,
+                "grossLoss": 50,
+                "netLoss": 51,
+                "feeReversal": 1
+              },
+              "monitor": {
+                "closed": 41,
+                "grossLoss": 18,
+                "netLoss": 18,
+                "feeReversal": 0
+              }
+            }
+          },
+          "baseline": {
+            "trades": 103,
+            "feeChecks": 209,
+            "unsettled": 3,
+            "byExitDay": {
+              "decay": {
+                "closed": 68,
+                "grossLoss": 40,
+                "netLoss": 40,
+                "feeReversal": 0
+              },
+              "monitor": {
+                "closed": 35,
+                "grossLoss": 21,
+                "netLoss": 21,
+                "feeReversal": 0
+              }
+            }
+          }
+        },
+        "realTrades": false,
+        "originalHorizon": 3,
+        "causalEffect": false,
+        "canTrade": false,
+        "productionChanges": false,
+        "formalSignoff": false
+      },
+      "windows": {
+        "tests": 142,
+        "pass": 142,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "4a036d6476cf9a5acea89ac3e1791d2fd437048aeef6ba1fc8f0d1b8ff0923c1"
+      }
+    },
+    "462901e887f558f96fd14da6eefc3026f1ea97f3": {
+      "wash": {
+        "tests": 155,
+        "pass": 152,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "45d6586d7174c4fecb0c7dc5f7c9f088d9da61f82847039cbe81f08f7c7493c8"
+      },
+      "legacy": {
+        "historicalRef": "6b2adaff3a7d23e443736005b6b5898e3f4dd55d",
+        "testSha256": {
+          "test/muse-326-wave19-extractor63.test.mjs": "08352480d4a870fe1996347474edd935fb7cefc1c00b33175f4b2672f3937660",
+          "test/muse-batch69-radar-p2a.test.mjs": "0c47e6dd9d5b5579f6c0eb8f46ee7182f12588193fb47db7b8a38c658b6a24f8",
+          "test/muse-batch72-wire07.test.mjs": "c19200b724f56a228dc3abe518b00ad052f870e9ec3e5c36da68bf3db38b69cd",
+          "test/muse-c03-pool-board.test.mjs": "0daef1f5d03da5a13e4ba9b523018fbdf81b6c5c93ab34b22607defa6acece4e",
+          "test/muse-c03-receipts.test.mjs": "4fb5aa0690c5ab5b14028a610c355ef7f24e4de8728c99355f7f31385aafdd8f",
+          "test/muse-closure-batch23a.test.mjs": "70f3883792ddec0c68626302ebcdc4afd7e2d0cb33f01a067ae14fd8e8311305",
+          "test/muse-wiring-shell.test.mjs": "348f1a2ca7716ae578727144372f26fc038e9d70e7a32847919b72691ade8900"
+        },
+        "historical": {
+          "tests": 47,
+          "passed": 47,
+          "failed": 0,
+          "failedTitles": [],
+          "exitCode": 0
+        },
+        "currentOriginalTests": {
+          "tests": 47,
+          "passed": 40,
+          "failed": 7,
+          "failedTitles": [
+            "W19-2 池分母供数：meta/state源对象/宿主同日供，标注来源",
+            "P2A poolBoard元字段透传",
+            "adaptPoolBoard07保留C03分母元数据，缺池不计零",
+            "C03 keeps delivered rows separate from publisher count and hides contradictory counts",
+            "C03 top-list counts cannot override unavailable, duplicate or partial rows",
+            "H6 poolBoard ranked/focused/limits/shortline 过滤拒绝行",
+            "22池：state派生/编辑池权限/缺档不计0"
+          ],
+          "exitCode": 1
+        },
+        "legacyCaseNumbers": [
+          7,
+          10,
+          11,
+          12,
+          13,
+          18,
+          20
+        ],
+        "currentPublicationTests": {
+          "tests": 5,
+          "passed": 5,
+          "failed": 0,
+          "failedTitles": [],
+          "exitCode": 0
+        }
+      },
+      "decision": {
+        "tests": 257,
+        "pass": 257,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "e14cb992675cd0500b6ab5d232d2e3b873204cbd795b936e16848fc6f89e8508"
+      }
+    },
+    "0095e9fcc92c4cdbf5900523c683f7486e1acca1": {
+      "washRetry": {
+        "tests": 4,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "bf94ac7eb559ab1f61ce49108c416430b4efca25dfbd153cc7fedf0c0c6d0402"
+      }
+    },
+    "b78dc76dfd59bb378a0a263459a6449e3653f7c2": {
+      "related": {
+        "tests": 114,
+        "pass": 114,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "c31e37ac175745f25f938441b27f45c323689d6b53b5c99d84c9d9fab4e3791a"
+      },
+      "unresolvedAtTest": [
+        "六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复盘引擎并保留原版本"
+      ],
+      "frozen": {
+        "tests": 327,
+        "pass": 326,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "a02d1878395aa75dc8927c6f855e51e2703b25f0031629e9a0beb9ff629b28a4"
+      },
+      "signals": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 4,
+        "denials": 18,
+        "sourceStatus": "recorded",
+        "gaps": 0,
+        "missed": [],
+        "hits": [
+          "retracted",
+          "withdrawn",
+          "revoked",
+          "invalidated",
+          "superseded",
+          "stale",
+          "expired",
+          "conflict",
+          "quoteSourceConflict",
+          "sourceConflict",
+          "simulated",
+          "synthetic",
+          "quality-conflict",
+          "future-quote",
+          "received-late",
+          "received-before-quote",
+          "too-old",
+          "no-price"
+        ]
+      }
+    },
+    "ea5e250e7797b50ba37835de87fa05c2c7f30b67": {
+      "originalFills": {
+        "tests": 11,
+        "pass": 11,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "5b7d3383fa784a1353a7095e8f75659749e9a47a02328822e5e0ba6bb69724c5"
+      }
+    },
+    "46c78bbac039c0d4032aa83ea9168b2cc7bc72b4": {
+      "frozen": {
+        "tests": 327,
+        "pass": 326,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "b7fc3db489381dc2d31da8a3d7a3f47c93d4dc5155b6212f01f4146a04843a70"
+      },
+      "failed": [
+        "the integrated DTL source checkpoint rejects swapped audits, older files, modified archives and wrong unpacked bytes"
+      ]
+    },
+    "07045a39754e0060dd69cedfaabb34dc5039cac2": {
+      "passed": false,
+      "platform": "linux-chromium-2-tabs-windows-host-payload",
+      "end": {
+        "elapsed": 11700.399,
+        "events": [],
+        "revision": 24,
+        "digest": "1fadea8135bff1562d41f5d0cd5ac625b94f450ed219f259f308f1cee2fa61d2",
+        "db": {
+          "files": 24,
+          "bytes": 47409,
+          "revision": 24,
+          "tip": "27b52f684d8c9817ddd7c0c79ab5a3dd632475b2b790a437cc0bd0b8e8ecb8af"
+        }
+      },
+      "readsSha256": "1fadea8135bff1562d41f5d0cd5ac625b94f450ed219f259f308f1cee2fa61d2",
+      "queueSha256": "bb5afff2f727178fe05d608ccf90be41fb544a667143ff87ff8f7be43606095b",
+      "cycles": 391,
+      "closedCycles": 130,
+      "ordinary": 1566,
+      "burst200": 136,
+      "burstBusy503": 8,
+      "archiveAt193Minutes": {
+        "base": "07045a39754e0060dd69cedfaabb34dc5039cac2",
+        "bundle": "93aad3e36bfb317cde8e8e758fe789d8dd982fedb1bd364e07bccd8b7daf0e7c",
+        "indexHash": "6db5b024b11f05ec8150cd248f4bc347f7f2037344f54f74798966452183c094",
+        "archiveEventCount": 51,
+        "readLimit": 4096,
+        "archiveReadBytes": 41444,
+        "elapsed": 11580.008,
+        "healthCategories": 8,
+        "totals": {
+          "records": 86,
+          "privateDisabled": 14,
+          "localRelease": 20,
+          "healthRelease": 20,
+          "deliveryReservation": 0
+        },
+        "phases": {
+          "interactive": {
+            "records": 86,
+            "privateDisabled": 14,
+            "localRelease": 20,
+            "healthRelease": 20,
+            "deliveryReservation": 0
+          },
+          "closed": {
+            "records": 0,
+            "privateDisabled": 0,
+            "localRelease": 0,
+            "healthRelease": 0,
+            "deliveryReservation": 0
+          },
+          "resumed": {
+            "records": 0,
+            "privateDisabled": 0,
+            "localRelease": 0,
+            "healthRelease": 0,
+            "deliveryReservation": 0
+          }
+        },
+        "completedMinutes": 193,
+        "healthReleasesPerMinute": {
+          "0": 187,
+          "1": 2,
+          "2": 2,
+          "6": 1,
+          "8": 1
+        },
+        "all": {
+          "seconds": 11580,
+          "writeBytes": 1059328000,
+          "treeGrowth": 977140,
+          "rx": 168969758,
+          "tx": 168969758
+        },
+        "closedScheduleSeconds": 3900,
+        "fullyClosedSamples": {
+          "seconds": 3870,
+          "writeBytes": 353918976,
+          "treeGrowth": 279094,
+          "rx": 9128,
+          "tx": 9128
+        },
+        "reopeningSample": {
+          "seconds": 30,
+          "writeBytes": 4108288,
+          "treeGrowth": 6825,
+          "rx": 7376286,
+          "tx": 7376286
+        }
+      }
+    }
+  },
+  "open": {
+    "producer": {
+      "matches_producer": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 3,
+        "denials": 30,
+        "withdrawals": 12,
+        "missed": [],
+        "hits": [
+          "origin",
+          "price",
+          "risk",
+          "condition-value",
+          "condition-label",
+          "condition-id",
+          "condition-threshold",
+          "source",
+          "receipt",
+          "withdrawn",
+          "revoked",
+          "unavailable",
+          "incomplete",
+          "provenance",
+          "wrong-day",
+          "wrong-declared",
+          "not-published",
+          "context",
+          "fingerprint",
+          "empty-publication",
+          "ordinal",
+          "key",
+          "understated-selected"
+        ],
+        "falseWithdrawals": [
+          "code",
+          "wrong-day",
+          "reason",
+          "partial",
+          "undeclared",
+          "different-source",
+          "before-publish",
+          "inactive",
+          "contradicted",
+          "wrong-signal",
+          "duplicate"
+        ]
+      },
+      "producer_review": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 3,
+        "denials": 30,
+        "withdrawals": 12,
+        "missed": [
+          {
+            "name": "wrong-producer",
+            "type": "TypeError"
+          }
+        ],
+        "hits": [
+          "origin",
+          "signal",
+          "price",
+          "risk",
+          "condition-value",
+          "condition-label",
+          "condition-id",
+          "condition-threshold",
+          "source",
+          "receipt",
+          "withdrawn",
+          "revoked",
+          "unavailable",
+          "incomplete",
+          "provenance",
+          "record-after-write",
+          "wrong-day",
+          "wrong-declared",
+          "not-published",
+          "context",
+          "fingerprint",
+          "empty-publication",
+          "ordinal",
+          "key",
+          "understated-selected",
+          "miscounted"
+        ],
+        "counted": [
+          "origin",
+          "signal",
+          "price",
+          "risk",
+          "condition-value",
+          "condition-label",
+          "condition-id",
+          "condition-threshold",
+          "source",
+          "receipt",
+          "withdrawn",
+          "revoked",
+          "unavailable",
+          "incomplete",
+          "provenance",
+          "record-after-write",
+          "wrong-day",
+          "wrong-declared",
+          "not-published",
+          "context",
+          "fingerprint",
+          "empty-publication",
+          "ordinal",
+          "key",
+          "understated-selected",
+          "miscounted"
+        ],
+        "falseWithdrawals": [
+          "code",
+          "reason",
+          "partial",
+          "undeclared",
+          "different-source",
+          "before-publish",
+          "inactive",
+          "contradicted",
+          "wrong-signal",
+          "duplicate"
+        ],
+        "invalidCurrent": [
+          "code",
+          "duplicate"
+        ]
+      }
+    },
+    "scope": "原始发布、撤回与预登记任务的矛盾待独立复核。旧包长时测试存在突发读取拒绝，后续包另验。51.d、STR13、自然盘中和本人设备未签。"
+  },
+  "scope": "按提交独立复核，不叠加重合用例。对照含历史归档与合成数据，不认证全市场、正式策略排名或真实通知。"
+}

@@ -1,0 +1,32 @@
+[
+  [
+    2922,
+    2,
+    "  const pnl = v => `<span class=\"${v > 0 ? 'up' : v < 0 ? 'down' : ''}\">${v > 0 ? '+' : ''}${v}</span>`;\n"
+  ],
+  [
+    2925,
+    2,
+    "    `<span class=\"tag\">总资产 <b>${Math.round(p.equity).toLocaleString()}</b></span>` +\n    `<span class=\"tag\">总收益 ${pnl(p.totalPnl)}（<b class=\"${p.totalPct > 0 ? 'up' : p.totalPct < 0 ? 'down' : ''}\">${p.totalPct > 0 ? '+' : ''}${p.totalPct}%</b>）</span>` +\n"
+  ],
+  [
+    2928,
+    4,
+    "    `<span class=\"tag\">现金 <b>${Math.round(p.cash).toLocaleString()}</b></span>` +\n    `<span class=\"tag\">持仓市值 ${Math.round(p.marketValue).toLocaleString()}</span>` +\n"
+  ],
+  [
+    2960,
+    1,
+    "    if(q.valuationKind==='cost-basis')return '按成本估值 · 无报价';\n"
+  ],
+  [
+    2964,
+    1,
+    "    return `${source} · ${status} · 仅估值`;\n"
+  ],
+  [
+    2967,
+    1,
+    "    (pos.length ? pos.map(x => `<tr${x.bad ? ' style=\"background:#fff5f5\"' : ''}><td><b class=\"kl-link\" onclick=\"openKline('${x.code}')\" title=\"点开看K线：成本/止损/止盈线、买卖点、做T/锁仓、量能/大单资金/洗盘出货判定\">${x.name}</b> <span class=\"muted\">${x.code}</span>${x.bad ? ' <span class=\"tag\" style=\"background:#ffe3e3;color:#c92a2a\">⚠️利空</span>' : ''}</td><td>${x.buyPrice}</td><td>${x.lastPrice}<div class=\"muted\" style=\"font-size:11px\">${esc(valuationLabel(x))}</div></td><td>${pnl(x.pnl)}</td><td class=\"${x.pnlPct > 0 ? 'up' : x.pnlPct < 0 ? 'down' : ''}\">${x.pnlPct > 0 ? '+' : ''}${x.pnlPct}%</td><td>${x.shares}</td><td>${x.days==null?'日期未知':x.days+'交易日'}</td><td class=\"muted\">${x.reason || ''}</td></tr>`).join('') : '<tr><td colspan=\"8\" class=\"muted\">暂无持仓（等待新信号触发自动买入）</td></tr>');\n"
+  ]
+]

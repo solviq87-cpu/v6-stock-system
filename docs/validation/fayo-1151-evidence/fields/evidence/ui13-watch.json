@@ -1,0 +1,117 @@
+{
+  "id": "UI13",
+  "source": "f5b480362109473f4b0a815bc43c57cdbfdabebb",
+  "scope": "disposable owner-only store. Test watch values only, no alert or delivery. Both browsers use same store.",
+  "views": [
+    {
+      "width": 1440,
+      "symbol": "600884",
+      "initialRevision": 0,
+      "watchedPrice": "9.85",
+      "writes": [
+        {
+          "path": "/api/opportunity-radar/receiver?day=2026-12-25",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 409
+        },
+        {
+          "path": "/api/fast-stock-moves/watch",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        },
+        {
+          "path": "/api/fast-stock-moves/watch",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        }
+      ],
+      "finalSettings": {
+        "status": "available",
+        "revision": 1,
+        "preferences": {
+          "popup": false,
+          "sound": false,
+          "desktop": false,
+          "minimumPriority": 1
+        },
+        "focus": []
+      },
+      "crossDeviceEqual": true,
+      "fileEqual": true,
+      "retainedOnceWithoutCondition": true
+    },
+    {
+      "width": 390,
+      "symbol": "600797",
+      "initialRevision": 1,
+      "watchedPrice": "8.51",
+      "writes": [
+        {
+          "path": "/api/opportunity-radar/receiver?day=2026-12-25",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 409
+        },
+        {
+          "path": "/api/fast-stock-moves/watch",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        },
+        {
+          "path": "/api/fast-stock-moves/watch",
+          "oldRole": 403,
+          "doubleActivationPOST": 1,
+          "receiptDropped": true,
+          "status": 200,
+          "replayStatus": 200
+        }
+      ],
+      "finalSettings": {
+        "status": "available",
+        "revision": 2,
+        "preferences": {
+          "popup": false,
+          "sound": false,
+          "desktop": false,
+          "minimumPriority": 2
+        },
+        "focus": []
+      },
+      "crossDeviceEqual": true,
+      "fileEqual": true,
+      "retainedOnceWithoutCondition": true
+    }
+  ],
+  "afterRestart": [
+    {
+      "width": 1440,
+      "watch": [
+        "600884",
+        "600797"
+      ],
+      "receiverRevision": 2
+    },
+    {
+      "width": 390,
+      "watch": [
+        "600884",
+        "600797"
+      ],
+      "receiverRevision": 2
+    }
+  ]
+}

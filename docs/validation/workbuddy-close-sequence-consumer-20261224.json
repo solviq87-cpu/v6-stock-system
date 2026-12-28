@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-12",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "5d455b12a5fded94dae365363662fe4468056bce",
+  "workItem": "第4段closeSequenceResearch真实历史消费者与统一决策时钟",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "rootCause": {
+    "initialObservedStatus": "not-evaluated",
+    "initialObservedReason": "日收盘或可用时点无法核验",
+    "directFinalityStatus": "intraday-unfinished",
+    "finding": "历史投影固定以末柱当日15:00为评估时点，而序列模块要求当日收盘回执不早于15:10；在原输入合同下序列描述不可达",
+    "unsafeAlternativesRejected": [
+      "未把序列单独改到15:10而让评分停在15:00，避免同一响应混用信息截止",
+      "未放宽closeSequenceResearch的15:10最终性、交易日历、回执、身份或公司行为门",
+      "未把旧请求的默认15:00改为15:10"
+    ]
+  },
+  "scope": [
+    "复用ohlcVolatilityResearch已经计算但被投影丢弃的closeSequenceResearch，不新增第二套序列算法",
+    "以显式白名单仅投影当期描述字段，包含连续收涨/收跌、翻转、序列相关、方差比、排列熵、收益分布、回撤恢复和剔除最大单日收益等",
+    "responseReplay及其1/3/5期后验标签、positiveRun3等不进入sequenceResearch、volatilityResearch、训练输入或当期规则",
+    "history.decisionAt复用既有研究决策时点命名；未提供时仍使用末柱当日15:00，提供时扫描、评分、RPS、OHLC和序列共用一个时点",
+    "显式decisionAt仅允许末柱当日15:00至23:59:59.999（北京时间），接受等价合法时区表示，拒绝跨日、非法值及未来时点",
+    "输出新增evidenceAsOf用于追溯实际统一截止；sequenceResearch保持researchOnly、canTrain=false、canTrade=false、canNotify=false",
+    "上游OHLC提前拒绝时，sequenceResearch继承带前缀的门禁原因，不再只有无原因的not-evaluated"
+  ],
+  "realConsumers": [
+    "V6_BO/src/core/research-explanation-projection.js historicalExplanations",
+    "V6_BO/src/core/complete-workbench.js runCompleteWorkbench",
+    "POST /api/research/complete-run经既有research worker消费runCompleteWorkbench"
+  ],
+  "unchanged": [
+    "未提供decisionAt的旧调用仍以15:00为截止",
+    "独立旧版内存对照剔除新增evidenceAsOf和sequenceResearch后，历史解释逐字段一致",
+    "同一显式decisionAt下序列可用/不可用探针的score、early/sector、RPS、volatility、reviewPriority、watchEligible、watchlist和eightPoint watch一致",
+    "runCompleteWorkbench的backtest、paper、reconciliation和strategies与旧版一致",
+    "原策略阈值、正式权重、账户权限、通知权限、部署入口和正式签收不变",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "redCounterexamples": {
+    "beforeWiring": {
+      "tests": 23,
+      "pass": 20,
+      "fail": 3,
+      "observed": "sequenceResearch尚不存在"
+    },
+    "afterInitialWhitelist": {
+      "tests": 36,
+      "pass": 34,
+      "fail": 2,
+      "observed": "主历史消费者和完整workbench合法样本均为not-evaluated"
+    },
+    "duringBoundaryCorrection": {
+      "tests": 37,
+      "pass": 36,
+      "fail": 1,
+      "observed": "旧默认请求由上游OHLC先拒绝，测试原假设的序列模块reason不存在；改核实际volatilityResearch上游原因"
+    }
+  },
+  "independentAudit": {
+    "agent": "sequence-final-auditor",
+    "modifiedFiles": false,
+    "p0P1Blocking": false,
+    "defaultCompatibility": "使用git show HEAD与内存Module._compile对照WB-11；无decisionAt时，剔除新增字段后historicalExplanations深比较相等，backtest/paper/reconciliation/strategies深比较相等",
+    "clockProbes": [
+      "14:59:59.999拒绝；15:00和15:09:59.999可运行但15:10收据仍使score=null、watch=false、序列未评估",
+      "15:10合法descriptive-only；等价Z时间接受；23:59:59.999在now置于次日时接受",
+      "跨日、非法日期、同刻未来+1ms、null、布尔值和小数时间均拒绝"
+    ],
+    "gateProbes": "迟到quoteAt、final=false、complete=false、迟到修订和retracted均score=null、watch=false、sequence=not-evaluated；合法修订receipt覆盖对照可用",
+    "leakProbes": "递归枚举实际sequenceResearch，不含responseReplay、positiveRun3、priorHigh20、horizons或outcome；volatilityResearch也通过rest解构排除整棵sequence原对象",
+    "tests": {
+      "projection": "24/24",
+      "closeSequenceAndOhlc": "13/13",
+      "dtlFinalEvaluationConsumers": "15/15"
+    },
+    "auditedBeforeOptionalReasonProjection": true,
+    "postAuditDelta": "仅补上游诊断reason及固化15:09:59.999、23:59:59.999和未来+1ms边界；最终本地定向及联合回归重跑通过",
+    "nonBlockingEnvironmentSignals": [
+      "ohlc-volatility-http隔离fixture启动fatal-runtime",
+      "complete-development多源fallback夹具actual=unavailable、expected=fallback",
+      "eight-point-flow CLI在Windows目录fsync返回EPERM"
+    ]
+  },
+  "finalValidation": {
+    "targeted": {
+      "files": [
+        "V6_BO/tests/research-explanation-projection.test.js",
+        "V6_BO/tests/close-sequence-research.test.js",
+        "V6_BO/tests/ohlc-volatility-research.test.js"
+      ],
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 2567.5963
+    },
+    "combined": {
+      "command": "node --test <WB-11证据所列19个策略、行情身份和真实消费者测试文件>",
+      "tests": 153,
+      "pass": 153,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 5039.7222
+    },
+    "syntaxAndDiffCheck": true,
+    "newBoundariesCodified": [
+      "15:09:59.999未完成日线拒绝",
+      "15:10合法成功",
+      "23:59:59.999同日末端合法成功",
+      "显式决策时点比当前时刻晚1ms拒绝",
+      "上游OHLC拒绝原因进入序列诊断且不暴露后验replay"
+    ]
+  },
+  "effectivenessBoundary": {
+    "syntheticFixturesOnly": true,
+    "naturalMarketSample": false,
+    "icIrValidated": false,
+    "layeredBacktestValidated": false,
+    "outOfSampleValidated": false,
+    "costAndCapacityValidated": false,
+    "formalStrategyEnabled": false,
+    "note": "本批只证明序列描述公式、统一时钟和真实消费者工程合同；连续收涨不是完整阳线语义，描述字段不证明预测能力、IC/IR、样本外有效性、成本后收益或可交易性"
+  },
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationStorageOrPermissions": false,
+    "localWindowsFullCompatibilityPassed": false,
+    "requiredFollowup": "本批准确SHA仍须Linux Node 22适用CI、完整回归和发布兼容核验；条件跳过不计通过"
+  },
+  "nextBatchCandidates": [
+    "复用public-factor-features和factorHistory隔离接入publicFactorResearch，保持未复权执行价与调整后因子输入分离",
+    "评估A08下行偏差和MAD稳健波动的计算预算、显式日历与真实风险消费者",
+    "把Qlib、RQAlpha、VeighNa固定源码、LICENSE、依赖和复用/放弃原因写入机器可读证据"
+  ],
+  "evidenceLimits": [
+    "未合并、未部署、未发送真实通知、未交易、未新增费用",
+    "不签收任何原编号，不修改Issue #168正式状态",
+    "16个策略族、64项候选和26项补充候选仍未全部完成，本批不是第4段或原1229项终点"
+  ],
+  "rollback": "回退WB-12提交恢复WB-11行为；保留全部私有档案和原始数据，后续依赖提交须先逆序回退"
+}

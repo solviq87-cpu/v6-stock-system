@@ -1,0 +1,229 @@
+{
+  "live": false,
+  "localNegativeControls": [
+    {
+      "role": "edit",
+      "case": "duplicate",
+      "retained": [
+        "深证成指\n10,722.55　-0.84%\n昨收 10,813.23\n源端 2026/12/18 16:14:06 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考",
+        "创业板指\n2,338.39　-1.19%\n昨收 2,366.47\n源端 2026/12/18 16:14:21 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考",
+        "科创50\n1,343.90　+0.28%\n昨收 1,340.12\n源端 2026/12/18 16:14:09 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考"
+      ]
+    },
+    {
+      "role": "view",
+      "case": "wrong-exchange",
+      "retained": [
+        "深证成指\n10,722.55　-0.84%\n昨收 10,813.23\n源端 2026/12/18 16:14:06 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考",
+        "创业板指\n2,338.39　-1.19%\n昨收 2,366.47\n源端 2026/12/18 16:14:21 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考",
+        "科创50\n1,343.90　+0.28%\n昨收 1,340.12\n源端 2026/12/18 16:14:09 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考"
+      ]
+    }
+  ],
+  "edit": {
+    "response": {
+      "ok": true,
+      "source": "tencent-qt",
+      "asOf": "2026-12-20T16:06:17.175Z",
+      "asOfKind": "retrieved-at-not-quote-time",
+      "crossValidated": false,
+      "items": {
+        "sh": {
+          "quoteAt": 1797581667000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782777175,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201110175,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 3619.74,
+          "changePct": 0.1,
+          "previousClose": 3616.04,
+          "code": "sh000001",
+          "name": "上证指数"
+        },
+        "sz": {
+          "quoteAt": 1797581646000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782777175,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201131175,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 10722.55,
+          "changePct": -0.84,
+          "previousClose": 10813.23,
+          "code": "sz399001",
+          "name": "深证成指"
+        },
+        "cyb": {
+          "quoteAt": 1797581661000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782777175,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201116175,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 2338.39,
+          "changePct": -1.19,
+          "previousClose": 2366.47,
+          "code": "sz399006",
+          "name": "创业板指"
+        },
+        "kc50": {
+          "quoteAt": 1797581649000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782777175,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201128175,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 1343.9,
+          "changePct": 0.28,
+          "previousClose": 1340.12,
+          "code": "sh000688",
+          "name": "科创50"
+        }
+      },
+      "rejected": {},
+      "closeDay": "2026-12-18",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false,
+      "missing": []
+    },
+    "lines": [
+      "上证指数\n3,619.74　+0.10%\n昨收 3,616.04\n源端 2026/12/18 16:14:27 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考",
+      "深证成指\n10,722.55　-0.84%\n昨收 10,813.23\n源端 2026/12/18 16:14:06 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考",
+      "创业板指\n2,338.39　-1.19%\n昨收 2,366.47\n源端 2026/12/18 16:14:21 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考",
+      "科创50\n1,343.90　+0.28%\n昨收 1,340.12\n源端 2026/12/18 16:14:09 · 接收 2026/12/21 00:06:17\n到达时已过期，仅作历史参考"
+    ]
+  },
+  "view": {
+    "response": {
+      "ok": true,
+      "source": "tencent-qt",
+      "asOf": "2026-12-20T16:06:24.625Z",
+      "asOfKind": "retrieved-at-not-quote-time",
+      "crossValidated": false,
+      "items": {
+        "sh": {
+          "quoteAt": 1797581667000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782784625,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201117625,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 3619.74,
+          "changePct": 0.1,
+          "previousClose": 3616.04,
+          "code": "sh000001",
+          "name": "上证指数"
+        },
+        "sz": {
+          "quoteAt": 1797581646000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782784625,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201138625,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 10722.55,
+          "changePct": -0.84,
+          "previousClose": 10813.23,
+          "code": "sz399001",
+          "name": "深证成指"
+        },
+        "cyb": {
+          "quoteAt": 1797581661000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782784625,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201123625,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 2338.39,
+          "changePct": -1.19,
+          "previousClose": 2366.47,
+          "code": "sz399006",
+          "name": "创业板指"
+        },
+        "kc50": {
+          "quoteAt": 1797581649000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797782784625,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 201135625,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 1343.9,
+          "changePct": 0.28,
+          "previousClose": 1340.12,
+          "code": "sh000688",
+          "name": "科创50"
+        }
+      },
+      "rejected": {},
+      "closeDay": "2026-12-18",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false,
+      "missing": []
+    },
+    "lines": [
+      "上证指数\n3,619.74　+0.10%\n昨收 3,616.04\n源端 2026/12/18 16:14:27 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考",
+      "深证成指\n10,722.55　-0.84%\n昨收 10,813.23\n源端 2026/12/18 16:14:06 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考",
+      "创业板指\n2,338.39　-1.19%\n昨收 2,366.47\n源端 2026/12/18 16:14:21 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考",
+      "科创50\n1,343.90　+0.28%\n昨收 1,340.12\n源端 2026/12/18 16:14:09 · 接收 2026/12/21 00:06:24\n到达时已过期，仅作历史参考"
+    ]
+  }
+}

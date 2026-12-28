@@ -78,3 +78,28 @@ test('wall-clock expiration remains earlier than a valid monotonic deadline',()=
  const h=fixture(),issued=h.issue();h.state.wall+=300000;
  assert.equal(h.otp.status(h.scope,issued.ticket).ok,false);assert.equal(h.guards[0].isCurrent(),false);
 });
+test('expired scoped lookups retire both ticket indexes or the exchanged grant without clearing send limits',()=>{
+ const h=fixture(),first=h.issue();
+ h.state.mono=300000;
+ assert.equal(h.otp.status(h.scope,first.ticket).ok,false);
+ assert.equal(h.records.size,0);
+ const next=h.issue(),grant=h.otp.verify(h.scope,next.ticket,h.codes.at(-1));
+ assert.equal(grant.ok,true);
+ assert.equal(h.otp.grant({...h.scope,client:'other'},grant.otpToken,true),false);
+ assert.equal(h.records.size,1);
+ h.state.wall+=300000;
+ assert.equal(h.otp.grant(h.scope,grant.otpToken,false),false);
+ assert.equal(h.records.size,0);
+ assert.equal(h.hits.size,1);
+});
+test('at capacity an expired budget can be reused before the next sweep, but a renewed budget stays protected',()=>{
+ const h=fixture(),take=i=>h.otp.takeBudget('synthetic',i,1);
+ for(let i=0;i<5000;i++)assert.equal(take(i),true);
+ h.state.wall+=599999;
+ assert.equal(take(5000),false);
+ h.state.wall++;
+ assert.equal(take(0),true);
+ assert.equal(take(5000),true);
+ assert.equal(take(0),false);
+ assert.equal(h.hits.size,5000);
+});

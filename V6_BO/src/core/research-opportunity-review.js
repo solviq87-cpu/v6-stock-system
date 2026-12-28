@@ -1,6 +1,7 @@
 'use strict';
 // Read-only views of the original candidate intersection and frozen plan
 // observations. No new orders, notification, execution or approval rights.
+const {QUOTE_NOTIFY_MAX_AGE_MS}=require('./quote-observation-view');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
 const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -22,7 +23,9 @@ function candidateOpportunityReview(candidate,risk,intersection,asOf){
  if(!code(id)||!time(asOf)||candidate.code!=null&&candidate.symbol!=null&&String(candidate.code)!==String(candidate.symbol))return base;
  const blocked=candidate.isST===true||candidate.suspended===true||candidate.tradable===false||finite(candidate.riskScore)&&candidate.riskScore>=85||risk?.code===id&&risk.riskStatus==='blocked';
  const riskStatus=blocked?'blocked':currentEvidence(candidate,asOf)&&currentEvidence(risk,asOf)&&risk?.code===id&&risk.riskStatus==='research-only'&&risk.evidenceReady===true?'research-evidence-only':'unknown';
- const q=Array.isArray(intersection?.items)?intersection.items.filter(r=>r?.code===id):[];
+ const rejected=intersection?.usable===false&&intersection.items?.length===0;
+ const rows=rejected?intersection.expiredObservations:intersection?.items;
+ const q=Array.isArray(rows)?rows.filter(r=>r?.code===id):[];
  let quote=null,quoteStatus='unknown';
  if(q.length===1){
   const r=q[0],source=r.source;
@@ -36,10 +39,10 @@ function candidateOpportunityReview(candidate,risk,intersection,asOf){
   const causal=age>=0&&(r.receivedAt==null||r.receivedAt>=r.quoteAt)&&
     (r.quoteAgeMs===undefined||Number.isSafeInteger(r.quoteAgeMs)&&r.quoteAgeMs>=0&&r.quoteAgeMs<=age);
   if(identity&&matchingDay&&causal&&currentEvidence(candidate,asOf)&&currentEvidence(intersection,asOf)&&
-     currentEvidence(r,asOf)&&intersection.usable===true&&r.canTrade===false&&
-     finite(r.observedLatestPrice)&&r.observedLatestPrice>0&&r.quoteTimeStatus==='recent-source-unverified'){
+     currentEvidence(r,asOf)&&(intersection.usable===true||rejected&&age>QUOTE_NOTIFY_MAX_AGE_MS&&r.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS)&&r.canTrade===false&&
+     finite(r.observedLatestPrice)&&r.observedLatestPrice>0&&(r.quoteTimeStatus==='recent-source-unverified'||rejected&&r.quoteTimeStatus==='stale-source-time')){
    quote={price:r.observedLatestPrice,quoteAt:r.quoteAt,source,ageMs:age};
-   quoteStatus=age<=15000?'recent-source-unverified':'stale-for-15s-gate';
+   quoteStatus=age<=QUOTE_NOTIFY_MAX_AGE_MS?'recent-source-unverified':'stale-for-15s-gate';
   }
  }
  return {...base,riskStatus,quoteStatus,quote,executionStatus:blocked?'blocked-by-original-risk':'not-certified'};

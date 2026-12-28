@@ -1,0 +1,33 @@
+{
+  "viewerDenied": true,
+  "invalidBody": 400,
+  "method": 405,
+  "provider": {
+    "ok": false,
+    "verifiedLive": false,
+    "sourceFailed": "eastmoney-breadth",
+    "error": "东方财富市场宽度未取得"
+  },
+  "notifications": 0,
+  "anonymousDenied": true,
+  "invalidScope": 400,
+  "interruption": "browser injected before transport",
+  "retryHttp": 200,
+  "cacheControl": "no-store",
+  "providerAvailable": false,
+  "isolatedTest": {
+    "file": "V6_BO/tests/eastmoney-breadth-route.test.js",
+    "injected": "held failure followed by fixture response",
+    "editors": 2,
+    "upstreamCallsBeforeRetry": 1,
+    "revokedHttp": 403,
+    "retryCalls": 1,
+    "providerSuccessVerified": false
+  },
+  "independentProbe": {
+    "adapter": "fetchEastmoneyBreadth",
+    "http": 502,
+    "responseOrigin": "gateway",
+    "date": "2026-12-21"
+  }
+}

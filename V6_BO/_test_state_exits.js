@@ -12,7 +12,8 @@ const ok = (n, c) => { if (c) { pass++; console.log('  ✅ ' + n); } else { fail
 
 const SV = fs.readFileSync('./server.js', 'utf8');
 const NOC = stripNoise(SV, { keepStrings: true });
-const HTML = fs.readFileSync('./public/index.html', 'utf8');
+const nova = fs.readFileSync('./public/nova/muse-live.js', 'utf8');
+const HTML = fs.readFileSync('./public/assets/app.js', 'utf8');
 
 function fnBody(src, sig) {
   const i = src.indexOf(sig);
@@ -81,6 +82,9 @@ ok('★ 前端趋势扫描区块同样会提示', /_tsp\.ok === false/.test(HTML
 ok('★ 提示里带出原因（不是干巴巴一句"失败"）', /zpg\.error \|\| '未知原因'/.test(HTML));
 ok('★ 提示仍保留基准日标注（旧数据是哪天的照样说得清）', /basisTxt\(s\.ztPreBasis\)/.test(HTML));
 
+ok('Nova 两池失败回执保留上次基准与本轮错误', nova.includes('pre?state.ztPreProg:state.trendScanProg') &&
+  nova.includes('pre?state.ztPreBasis:state.trendScanBasis') && nova.includes('本轮未完成') &&
+  nova.includes('旧榜不能当成本轮结果') && nova.includes('text(p?.error'));
 console.log('\n【五】反证：把失败出口的写入删掉，就应该被判为"不留痕"');
 const noFail = ts.replace(/tsProgSet\(\{ ok: false[^}]*\}\);\s*/g, '');
 ok('[自检] 反证确实改了代码', noFail !== ts);

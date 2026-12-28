@@ -1,0 +1,141 @@
+{
+  "commit": "55faece906d27bd0313b2b1d9f9b44c54424bb7b",
+  "checks": [
+    {
+      "id": 159523672968,
+      "name": "Compile and safely install real Windows EXE",
+      "conclusion": "success"
+    },
+    {
+      "id": 159523078525,
+      "name": "multi-source-data-lineage",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523078481,
+      "name": "cloud-records-cas",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523078444,
+      "name": "cloud-records-cas-client",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523078191,
+      "name": "cloud-records-http-auth",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523078026,
+      "name": "a-share-session-data-quality",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523077975,
+      "name": "workbuddy-readonly-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523077936,
+      "name": "cloud-ledger-failclosed",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523077859,
+      "name": "cloud-records-backup-preflight",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523077628,
+      "name": "cloud-records-ledger-anchor-audit",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523077401,
+      "name": "cloud-records-real-login",
+      "conclusion": "skipped",
+      "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+    },
+    {
+      "id": 159523074980,
+      "name": "verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159523037277,
+      "name": "windows-verify",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522883844,
+      "name": "per-commit-evidence",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522661312,
+      "name": "merge-history",
+      "conclusion": "skipped",
+      "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+    },
+    {
+      "id": 159522658371,
+      "name": "per-sha-55faece906d27bd0313b2b1d9f9b44c54424bb7b",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522635110,
+      "name": "verify-web",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522605954,
+      "name": "visual-geometry",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522605790,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522605409,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522604821,
+      "name": "commit-status-coverage",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522604709,
+      "name": "build-offline-bundle",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522569351,
+      "name": "live quiescence regression (only when runtime deps are supplied)",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522568762,
+      "name": "release-gate static invariants",
+      "conclusion": "success"
+    },
+    {
+      "id": 159522568007,
+      "name": "select",
+      "conclusion": "success"
+    }
+  ]
+}

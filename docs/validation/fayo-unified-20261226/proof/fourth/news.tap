@@ -1,0 +1,376 @@
+TAP version 13
+# Subtest: C19 declaration linkage is local to the current Beijing day and to a complete declaration
+ok 1 - C19 declaration linkage is local to the current Beijing day and to a complete declaration
+  ---
+  duration_ms: 13.945811
+  type: 'test'
+  ...
+# Subtest: C19 uses each /api/holdings declared read even when no market quote is available
+ok 2 - C19 uses each /api/holdings declared read even when no market quote is available
+  ---
+  duration_ms: 2162.723762
+  type: 'test'
+  ...
+# Subtest: C19 current-stock association uses the recorded code, never title text, suffix or index identity
+ok 3 - C19 current-stock association uses the recorded code, never title text, suffix or index identity
+  ---
+  duration_ms: 40.757596
+  type: 'test'
+  ...
+# Subtest: C19 same Beijing day applies to the archive cut, never backdating newly received evidence
+ok 4 - C19 same Beijing day applies to the archive cut, never backdating newly received evidence
+  ---
+  duration_ms: 4.909703
+  type: 'test'
+  ...
+# Subtest: C19 follows the frozen page chain and the effective revision, without resurrecting removed securities
+ok 5 - C19 follows the frozen page chain and the effective revision, without resurrecting removed securities
+  ---
+  duration_ms: 13.695614
+  type: 'test'
+  ...
+# Subtest: C19 rejects malformed securities, permission drift and invalid publication clocks
+ok 6 - C19 rejects malformed securities, permission drift and invalid publication clocks
+  ---
+  duration_ms: 5.79106
+  type: 'test'
+  ...
+# Subtest: A reused list row cannot override an index or historical analysis receipt
+ok 7 - A reused list row cannot override an index or historical analysis receipt
+  ---
+  duration_ms: 9.509671
+  type: 'test'
+  ...
+# Subtest: Show the most recent eligible bounded provider attempt, never a later successful request
+ok 8 - Show the most recent eligible bounded provider attempt, never a later successful request
+  ---
+  duration_ms: 5.762238
+  type: 'test'
+  ...
+# Subtest: C19 首次接收只能来自同一来源公告的已读首版，不得用修订时间填补
+ok 9 - C19 首次接收只能来自同一来源公告的已读首版，不得用修订时间填补
+  ---
+  duration_ms: 41.120652
+  type: 'test'
+  ...
+# Subtest: negated contracts and awards cannot become positive news
+ok 10 - negated contracts and awards cannot become positive news
+  ---
+  duration_ms: 6.639863
+  type: 'test'
+  ...
+# Subtest: denied positive statement also blocks promotion from its separately worded title
+ok 11 - denied positive statement also blocks promotion from its separately worded title
+  ---
+  duration_ms: 0.249225
+  type: 'test'
+  ...
+# Subtest: negated positive does not erase explicit separately stated adverse event
+ok 12 - negated positive does not erase explicit separately stated adverse event
+  ---
+  duration_ms: 0.322605
+  type: 'test'
+  ...
+# Subtest: blank and invisible-only news input stays unknown
+ok 13 - blank and invisible-only news input stays unknown
+  ---
+  duration_ms: 0.209155
+  type: 'test'
+  ...
+# Subtest: whitespace-only original body cannot be a complete journal reference
+ok 14 - whitespace-only original body cannot be a complete journal reference
+  ---
+  duration_ms: 11.467644
+  type: 'test'
+  ...
+# Subtest: whitespace-only title cannot be a complete journal reference
+ok 15 - whitespace-only title cannot be a complete journal reference
+  ---
+  duration_ms: 8.648564
+  type: 'test'
+  ...
+# Subtest: out-of-domain publication or decision clocks cannot make a current news item
+ok 16 - out-of-domain publication or decision clocks cannot make a current news item
+  ---
+  duration_ms: 0.542387
+  type: 'test'
+  ...
+# Subtest: valid China calendar expiry and same-second receipt remain unchanged
+ok 17 - valid China calendar expiry and same-second receipt remain unchanged
+  ---
+  duration_ms: 0.234744
+  type: 'test'
+  ...
+# Subtest: rollback in the actual verification clock is not an eligible cached reference
+ok 18 - rollback in the actual verification clock is not an eligible cached reference
+  ---
+  duration_ms: 17.409065
+  type: 'test'
+  ...
+# Subtest: later cached metadata checks preserve the most recent verification clock
+ok 19 - later cached metadata checks preserve the most recent verification clock
+  ---
+  duration_ms: 6.292947
+  type: 'test'
+  ...
+# Subtest: removing a previously observed retraction cannot revive old news
+ok 20 - removing a previously observed retraction cannot revive old news
+  ---
+  duration_ms: 26.73212
+  type: 'test'
+  ...
+# Subtest: an observed nonempty archive cannot vanish and then reappear with different history
+ok 21 - an observed nonempty archive cannot vanish and then reappear with different history
+  ---
+  duration_ms: 8.253249
+  type: 'test'
+  ...
+# Subtest: a same-length valid but rewritten chain cannot substitute its verified prefix
+ok 22 - a same-length valid but rewritten chain cannot substitute its verified prefix
+  ---
+  duration_ms: 7.889741
+  type: 'test'
+  ...
+# Subtest: legitimate append preserves prefix and an earlier trigger sees only earlier evidence
+ok 23 - legitimate append preserves prefix and an earlier trigger sees only earlier evidence
+  ---
+  duration_ms: 16.846188
+  type: 'test'
+  ...
+# Subtest: current security lookup keeps the newest revision when its association is removed
+ok 24 - current security lookup keeps the newest revision when its association is removed
+  ---
+  duration_ms: 12.956891
+  type: 'test'
+  ...
+# Subtest: existing CLI list includes terminal withdrawal without security codes
+ok 25 - existing CLI list includes terminal withdrawal without security codes
+  ---
+  duration_ms: 77.189718
+  type: 'test'
+  ...
+# Subtest: historical cutoff retains original association until the actual revision is recorded
+ok 26 - historical cutoff retains original association until the actual revision is recorded
+  ---
+  duration_ms: 12.559063
+  type: 'test'
+  ...
+# Subtest: later re-association restores only the newly current research row
+ok 27 - later re-association restores only the newly current research row
+  ---
+  duration_ms: 10.048913
+  type: 'test'
+  ...
+# Subtest: same event ID from an unrelated source does not join a security history
+ok 28 - same event ID from an unrelated source does not join a security history
+  ---
+  duration_ms: 19.736525
+  type: 'test'
+  ...
+# Subtest: current and point-in-time views share full summary before limiting results
+ok 29 - current and point-in-time views share full summary before limiting results
+  ---
+  duration_ms: 21.917149
+  type: 'test'
+  ...
+# Subtest: unfiltered queries and unrelated symbols preserve original flags and empty results
+ok 30 - unfiltered queries and unrelated symbols preserve original flags and empty results
+  ---
+  duration_ms: 11.134757
+  type: 'test'
+  ...
+# Subtest: query refactoring still validates a corrupted later journal record at any cutoff
+ok 31 - query refactoring still validates a corrupted later journal record at any cutoff
+  ---
+  duration_ms: 20.267399
+  type: 'test'
+  ...
+# Subtest: exact title and body on different source IDs count as one text, not independent corroboration
+ok 32 - exact title and body on different source IDs count as one text, not independent corroboration
+  ---
+  duration_ms: 25.276643
+  type: 'test'
+  ...
+# Subtest: same title with different body is not deduped
+ok 33 - same title with different body is not deduped
+  ---
+  duration_ms: 9.885386
+  type: 'test'
+  ...
+# Subtest: provider summary, missing source time and missing links do not count as complete text
+ok 34 - provider summary, missing source time and missing links do not count as complete text
+  ---
+  duration_ms: 18.612378
+  type: 'test'
+  ...
+# Subtest: historical replay never incorporates a later copy; full coverage precedes pagination
+ok 35 - historical replay never incorporates a later copy; full coverage precedes pagination
+  ---
+  duration_ms: 6.341499
+  type: 'test'
+  ...
+# Subtest: withdrawal removes only that active statement; copies are not certified or erased
+ok 36 - withdrawal removes only that active statement; copies are not certified or erased
+  ---
+  duration_ms: 29.549259
+  type: 'test'
+  ...
+# Subtest: symbol filter cannot count unrelated statements and CLI current read exposes same coverage
+ok 37 - symbol filter cannot count unrelated statements and CLI current read exposes same coverage
+  ---
+  duration_ms: 79.076058
+  type: 'test'
+  ...
+# Subtest: real server editor-only reads, explicit CLI writes, unknown failure and persistent restart
+ok 38 - real server editor-only reads, explicit CLI writes, unknown failure and persistent restart
+  ---
+  duration_ms: 2056.787082
+  type: 'test'
+  ...
+# Subtest: persisted original, two revisions and terminal retraction survive a separate process restart
+ok 39 - persisted original, two revisions and terminal retraction survive a separate process restart
+  ---
+  duration_ms: 136.489258
+  type: 'test'
+  ...
+# Subtest: revision identity dedupes repeated intake but conflicts never overwrite
+ok 40 - revision identity dedupes repeated intake but conflicts never overwrite
+  ---
+  duration_ms: 27.637927
+  type: 'test'
+  ...
+# Subtest: wrong supersedes, event/source, original clock and post-retraction edits fail closed
+ok 41 - wrong supersedes, event/source, original clock and post-retraction edits fail closed
+  ---
+  duration_ms: 31.711414
+  type: 'test'
+  ...
+# Subtest: future clocks are rejected and missing source time/link stays unknown rather than received time
+ok 42 - future clocks are rejected and missing source time/link stays unknown rather than received time
+  ---
+  duration_ms: 28.041714
+  type: 'test'
+  ...
+# Subtest: invalid batch validates before any publish; read-only empty query creates no directory
+ok 43 - invalid batch validates before any publish; read-only empty query creates no directory
+  ---
+  duration_ms: 9.519689
+  type: 'test'
+  ...
+# Subtest: mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+ok 44 - mutation, chain gaps, symlinks, exposed output and active writers are observable failures
+  ---
+  duration_ms: 5.103164
+  type: 'test'
+  ...
+# Subtest: provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+ok 45 - provider batches preserve source clocks, dedupe columns and mark un-timed revisions unknown
+  ---
+  duration_ms: 27.011323
+  type: 'test'
+  ...
+# Subtest: provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+ok 46 - provider time parsing uses explicit China zone, rejects ambiguity and invalid civil dates
+  ---
+  duration_ms: 0.248805
+  type: 'test'
+  ...
+# Subtest: actual server producer metadata does not replace absent, invalid or future publication with receipt time
+ok 47 - actual server producer metadata does not replace absent, invalid or future publication with receipt time
+  ---
+  duration_ms: 18.547929
+  type: 'test'
+  ...
+# Subtest: existing server consumers refresh retractions after CLI append without process restart
+ok 48 - existing server consumers refresh retractions after CLI append without process restart
+  ---
+  duration_ms: 85.889504
+  type: 'test'
+  ...
+# Subtest: full provider seed batches over 200 rows are preserved rather than silently truncated
+ok 49 - full provider seed batches over 200 rows are preserved rather than silently truncated
+  ---
+  duration_ms: 461.52564
+  type: 'test'
+  ...
+# Subtest: read-only UI uses text nodes for titles/body and rejects script and credential links
+ok 50 - read-only UI uses text nodes for titles/body and rejects script and credential links
+  ---
+  duration_ms: 1.154028
+  type: 'test'
+  ...
+# Subtest: D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+ok 51 - D65/D40 sparse securities are rejected before append and cannot poison journal recovery
+  ---
+  duration_ms: 5.85025
+  type: 'test'
+  ...
+# Subtest: D65 current and point-in-time news queries reject coerced security identities
+ok 52 - D65 current and point-in-time news queries reject coerced security identities
+  ---
+  duration_ms: 2.979977
+  type: 'test'
+  ...
+# Subtest: H05/H12 first news receipt timing uses the visible original records only
+ok 53 - H05/H12 first news receipt timing uses the visible original records only
+  ---
+  duration_ms: 12.149213
+  type: 'test'
+  ...
+# Subtest: H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+ok 54 - H08 indexed news revision lookup retains source partition, replay idempotence and terminal history
+  ---
+  duration_ms: 483.991593
+  type: 'test'
+  ...
+# Subtest: M integration keeps F point-in-time content groups and H receipt timing together after a source retraction
+ok 55 - M integration keeps F point-in-time content groups and H receipt timing together after a source retraction
+  ---
+  duration_ms: 8.000881
+  type: 'test'
+  ...
+# Subtest: a nonregular news archive entry cannot block its synchronous original reader
+ok 56 - a nonregular news archive entry cannot block its synchronous original reader
+  ---
+  duration_ms: 60.584601
+  type: 'test'
+  ...
+# Subtest: a news file growing after stat cannot cause an unbounded descriptor read
+ok 57 - a news file growing after stat cannot cause an unbounded descriptor read
+  ---
+  duration_ms: 12.580514
+  type: 'test'
+  ...
+# Subtest: original news HTTP rejects an abnormal retained file and the full backend remains responsive
+ok 58 - original news HTTP rejects an abnormal retained file and the full backend remains responsive
+  ---
+  duration_ms: 1199.12834
+  type: 'test'
+  ...
+# Subtest: news private results clear on hiding and delayed responses cannot restore them
+ok 59 - news private results clear on hiding and delayed responses cannot restore them
+  ---
+  duration_ms: 3.924922
+  type: 'test'
+  ...
+# Subtest: credential and symbol changes invalidate old news requests without enabling a newer pending request
+ok 60 - credential and symbol changes invalidate old news requests without enabling a newer pending request
+  ---
+  duration_ms: 1.203132
+  type: 'test'
+  ...
+# Subtest: news permission failure and offline transition remove already displayed private evidence
+ok 61 - news permission failure and offline transition remove already displayed private evidence
+  ---
+  duration_ms: 2.322788
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 61
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4501.756124

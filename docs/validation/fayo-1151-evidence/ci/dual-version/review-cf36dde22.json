@@ -1,0 +1,5 @@
+[
+  ["src/core/factor-research-agent.js", "e8c3b92f0da9b3b050fa3b3105b127dca0e569872ccf20b58f3345132180407f", "abd29c633d4f09d684f2443c4a3d0c82f09621df9136715e415d368070b10d2f", "SYS46 周期内核验沿用研究时钟，线上状态读取仍逐次核对本机时间、未来检查和时钟回拨。"],
+  ["src/core/paper-application-service.js", "065539b2f0816ee204f405a3591756ee49505f80b9eb0c68798a48cc785894b5", "42b7dbd9536e1a6fbec80bb5a60c1df496b36d3b13cf3753f377b793f1ff926d", "SYS22 FN043 持久化失败保留故障类型和受限操作描述，不回传路径，恢复结果不明独立标识，原报价拒绝不变。"],
+  ["src/core/segmented-audit-store.js", "457b1dd2040382f5f22c6bd240953d7af33746109025cecdcf85c6cf027976ed", "22707f1e82be4b5a6387dc1837fe1e11cea098e0e30f2b75cf250f410d32f85c", "归档扫描和首次追加共用同一锁及核验结果，写前复核索引和各分段身份，保持读取上限、完整历史校验及轮转保护。"]
+]

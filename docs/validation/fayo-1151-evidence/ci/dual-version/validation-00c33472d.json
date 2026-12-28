@@ -1,0 +1,255 @@
+{
+  "issue": 168,
+  "signed": 0,
+  "sourceCommit": "00c33472deaaf732dfc0cdec05ee3b09c6e453cd",
+  "prior": {
+    "source": "caed97e70dc5d2bdf9b8668de20f0ac29060bb6a",
+    "windowsRun": 52328299433,
+    "compileJob": 161841736852,
+    "bundle": true,
+    "powershellVerify": true,
+    "compile": false,
+    "install": "not-run",
+    "compiler": "Inno Setup 6.7.1",
+    "error": "TianShuV6.iss:45 Icons Name must include a path",
+    "inputs": {
+      "V6_BO/deploy/windows-installer/TianShuV6.iss": "1363c7cb687930b262547a83bbe59b7e18dc431666bd6d64062e3594d3fd932c",
+      "V6_BO/tests/windows-installer-slots.test.js": "3115a021a60afaddcb9a97a24749d9c319052f195d004a116996bb8f5eb55ed6"
+    }
+  },
+  "installer": {
+    "fix": "f290101251223307c6c3ab13bab6dcc4fdaa84c1",
+    "verifiedSourceFiles": {
+      "V6_BO/deploy/windows-installer/TianShuV6.iss": "68f3e74a4027bd73ed2554761f8bdc9e02f132a3fd3da3c6c11b278481f5fe7c",
+      "V6_BO/tests/windows-installer-slots.test.js": "5be05154bbcede00393c24007bcc9bb71c7f4f2363da987d17243963ed97eb8c"
+    },
+    "compilerSourceBlob": "39ce4f5d8f4025c28a34282bc183a08c895d8710",
+    "rule": "ISCC checks a literal directory separator in the icon name before expanding any code constants. The checked leaf is shared with the menu entry.",
+    "windowsLocal": {
+      "tests": 140,
+      "pass": 140,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "f972b96b984462e67884bb15c5128de61221dbe5fae7135f6213965b0b34d657"
+    },
+    "nativeWindowsAcceptance": "see the Windows workflow for the matching package SHA"
+  },
+  "review": [
+    "review-f29010125.json",
+    "review-bed5d0a20.json"
+  ],
+  "sameVersionLocal": {
+    "isolated": true,
+    "node": "22.23.4",
+    "tests": {
+      "tests": 488,
+      "pass": 488,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "e3fdfd36c79050ec448c7a0c63c84bcec4ffb342f7420cb3aad9278c75a5cb7c"
+    },
+    "files": [
+      "V6_BO/tests/auction-resonance-read-isolation.test.js",
+      "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+      "V6_BO/tests/backend-shared-model-boundary.test.js",
+      "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+      "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+      "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+      "V6_BO/tests/dtl-evidence-integrity.test.js",
+      "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+      "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+      "V6_BO/tests/fayo-1151-preseal-source.test.js",
+      "V6_BO/tests/fayo-1151-shortline-receipt.test.js",
+      "V6_BO/tests/fayo-integration-http-1229.test.js",
+      "V6_BO/tests/final-evaluation-80de-projections.test.js",
+      "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+      "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+      "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+      "V6_BO/tests/intraday-quote-runtime-1229.test.mjs",
+      "V6_BO/tests/per-item-acceptance-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-interface-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-runtime-1229.test.mjs",
+      "V6_BO/tests/pool-trend-float-origin.test.js",
+      "V6_BO/tests/private-send-audit-consistency.test.js",
+      "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+      "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+      "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+      "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+      "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+      "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+      "V6_BO/tests/settings-paths-windows.test.js",
+      "V6_BO/tests/shortline-learning-engine.test.js",
+      "V6_BO/tests/shortline-learning-quality.test.js",
+      "V6_BO/tests/source-version-integrity.test.js",
+      "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+      "V6_BO/tests/total-market-cap-wiring.test.mjs",
+      "V6_BO/tests/wb125-final-closure-1229.test.mjs",
+      "V6_BO/tests/wb129-architecture-audit.test.mjs",
+      "V6_BO/tests/wb129-baseline-p0-audit.test.mjs",
+      "V6_BO/tests/wb129-c03-c37-closure.test.mjs",
+      "V6_BO/tests/wb129-closure-substance.test.mjs",
+      "V6_BO/tests/wb129-intraday-consumers.test.mjs",
+      "V6_BO/tests/wb129-strategy-pools.test.mjs",
+      "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs",
+      "V6_BO/tests/windows-*.test.js"
+    ],
+    "diagnosticFiles": 484,
+    "signalFiles": 25,
+    "unchangedServer": "8034041e73b6c943adf48ab2a4edebdb7b7d4a55c91211706f52fb116a9c2347"
+  },
+  "priorLocal": {
+    "retiredUiSource": "f59c2de2e5afa57a110556742dd1f3f339f25fe6",
+    "before": {
+      "tests": 228,
+      "pass": 228,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "5ae208a10fe058db8c3a2428ca0798c69cdd6431cd41fc4fb16ddf59a28783d8"
+    },
+    "after": {
+      "tests": 228,
+      "pass": 228,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "a3e7fcf0aedd69cbc2a11b914173ce7f6467035ea462ba277a2f21e7d2f80bf9"
+    },
+    "cleanup": "9519254c1d51b90d6b11645953f6963446c47600",
+    "interruptedBySourceChange": {
+      "tests": 327,
+      "pass": 323,
+      "fail": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "5b8c3e7b18f2869befbb2209e9b9e02e21cb81e12041f1d98b13b58ec7dfe226"
+    },
+    "failures": [
+      "shortline calculations retain reviewed source parity without importing UI renderers",
+      "WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除、42契约回包、盘中运行时、门禁不削弱）",
+      "both trees keep the 456-file diagnostic closure and the original fingerprint",
+      "456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged"
+    ],
+    "cause": "One unused local remained in the backend copy. The intermediate run was invalidated by the source repair during three later fingerprint checks. The fixed tree was verified in a complete separate run.",
+    "sourceParity": "bed5d0a207e6342a656b0a6bceb461a20a1d4de0",
+    "projectionCount": 20
+  },
+  "inputChecks": {
+    "source": "eab83abfaa0d7a8a6366701fa4fb0a96a9a11143",
+    "checks": {
+      "tests": 226,
+      "pass": 226,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "908f749b21591a7df3d085ddf738e3a3dd03d2040c3e6b28277e90a3df38ecab"
+    },
+    "originalReceiptDenials": {
+      "matches_producer": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 3,
+        "denials": 30,
+        "withdrawals": 12,
+        "missed": [],
+        "hits": [],
+        "falseWithdrawals": []
+      },
+      "producer_review": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 3,
+        "denials": 30,
+        "withdrawals": 12,
+        "missed": [],
+        "hits": [],
+        "counted": [],
+        "falseWithdrawals": [],
+        "invalidCurrent": []
+      },
+      "producer_windows": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": [
+          "original",
+          "restored"
+        ],
+        "denials": 23,
+        "hits": [],
+        "realized": [],
+        "workerHits": [],
+        "errors": []
+      },
+      "prediction_cutoff": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 4,
+        "denials": 48,
+        "hits": []
+      },
+      "matches_signal": {
+        "controlled": true,
+        "dispatch": false,
+        "controls": 4,
+        "denials": 18,
+        "sourceStatus": "partial",
+        "gaps": 18,
+        "missed": [],
+        "hits": []
+      }
+    },
+    "delayedRetryFix": "05448fc49c778388ef1fac8fa3d7db95067e8aea",
+    "retry": {
+      "tests": 34,
+      "pass": 34,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "4781e0be3bceaad271cb71966906d82a32bb0e5f0d874164b5e92e96e2bd2038"
+    },
+    "late": {
+      "controlled": true,
+      "dispatch": false,
+      "groups": [
+        {
+          "producer": "yier",
+          "control": true,
+          "checks": 10,
+          "failed": []
+        },
+        {
+          "producer": "lianban",
+          "control": true,
+          "checks": 10,
+          "failed": []
+        },
+        {
+          "producer": "yier",
+          "control": false,
+          "checks": 10,
+          "failed": []
+        },
+        {
+          "producer": "lianban",
+          "control": false,
+          "checks": 10,
+          "failed": []
+        }
+      ]
+    }
+  },
+  "scope": "合成反例和历史复核各归原版本，交叉测试不累加。本人设备、自然交易日、真实收件确认和生产投放均未签收。"
+}

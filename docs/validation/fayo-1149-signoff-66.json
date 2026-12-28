@@ -1,0 +1,42 @@
+{
+  "batch": "1149-66",
+  "reviewedCommit": "0016214e2c628745f8d44e81e2fa40e77eb9b6d1",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "a9aabb08d7c366fbc266eba2fe7bef3f9fe08b954b2eb6d89cfbbcc5c415e8be",
+    "V6_BO/public/nova/focus-receipt.mjs": "9dcc1e33b052ae4349776c3eea2d1aacb771970910019b051d14107de76f5c2c",
+    "V6_BO/src/core/public-market.js": "171f017b0316588d0ce436b3dd4cdac4402763a4e75c9464772f5a51b8428f90",
+    "V6_BO/src/core/quote-cross-check.js": "85e6e9e0fe55c9e1b63235468236ed7f8c75f85bc0392ca03ad98e0fe6d85503",
+    "V6_BO/scripts/verify-focus-comparison.py": "ea5b122b902fc8c487a113c4d10e5bbb05fc10e18a1ce647e41cd1ab2bf426b6",
+    "V6_BO/scripts/verify-focus-page.py": "1480fcda4df54caade16b12b22e99aef86d41f876e438b099646a1726c0d437c"
+  },
+  "reviewedAt": "2026-12-22T09:42:19+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "MD05 仅统计口径。按来源请求股次统计过期与争议拦下，多源核价以有效比较作分母。单样本不推断全市场，不认证独立上游。",
+  "impactReview": "原 Nova 过期 3/3 与无样本记录仍适用。冻结 C12 双端使用相同计算器，盘中手动请求，隔离后台调度关闭。实测东财 302 未跟随，新增 403/429 与冷却区分不改变该样本，已另验限制路径。",
+  "evidenceSHA256": {
+    "fayo-1149-focus-page.json": "807665d5cd7054400923e182fa1514234eaf45729989d1694644e2c8ac2dca50",
+    "fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "fayo-1149-focus-single.json": "122605b7e64f31ebeee125c0c816c5e1163e65053861e48ace532ce7210ad53a",
+    "fayo-1149-focus-quality.json": "dba0b20a5ad13952672d318af1c8a579e0a198e02c6450354e209c345e13be75",
+    "fayo-1149-public-comparisons.json": "da773846d128cfaf66dd55061b13d517b03ddecabdfc96572be8a270aacf2ed8"
+  },
+  "items": [
+    {
+      "id": "MD05",
+      "subject": "统计过期率及冲突率",
+      "group": "行情质量",
+      "decision": "正式验收",
+      "finding": "09:38 腾讯三笔时窗内，过期率 0%，东财三笔不可用，显示未知。600519 单源核价时有效比较 0，冲突率未知。09:40:50 腾讯、新浪同刻同价 1500，双端展示有效比较 1、冲突 0、冲突率 0%。不可交易、不可通知。",
+      "evidence": [
+        "fayo-1149-focus-page.json",
+        "fayo-1149-focus-comparison.json",
+        "fayo-1149-focus-single.json",
+        "fayo-1149-focus-quality.json",
+        "fayo-1149-public-comparisons.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

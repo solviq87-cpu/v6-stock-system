@@ -1,0 +1,43 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 215,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "historicalOnly": true,
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "original": 50,
+      "retry": 100,
+      "staleIgnored": true,
+      "quant": 50
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "original": 50,
+      "retry": 100,
+      "staleIgnored": true,
+      "quant": 50
+    }
+  ],
+  "pushCalls": 0,
+  "previousNavigation": "fayo-1149-scan-navigation.json",
+  "physicalDevice": false
+}

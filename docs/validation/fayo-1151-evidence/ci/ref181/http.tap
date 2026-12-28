@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除、42契约回包、盘中运行时、门禁不削弱）
+ok 1 - WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除、42契约回包、盘中运行时、门禁不削弱）
+  ---
+  duration_ms: 44752.178625
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 46087.783921

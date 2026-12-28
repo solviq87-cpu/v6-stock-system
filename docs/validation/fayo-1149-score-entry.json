@@ -1,0 +1,72 @@
+{
+  "code": "600884",
+  "day": "2026-12-18",
+  "observedAt": 1797840620114,
+  "source": "ths",
+  "basis": "qfq",
+  "historyHash": "873fa47941bde6fc019a9ac02f8b09d4fd62f5d378dc6a2889922c4ae879e3c9",
+  "eventsChecked": 1,
+  "detailsChecked": 30,
+  "runId": "1d5ed136-b69e-4a9c-8f65-cfb8afbb8071",
+  "scoreVersion": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+  "stocks": 1,
+  "samples": 39,
+  "unknown": 0,
+  "bands": {
+    "80-100": {
+      "样本数": 0,
+      "事件数": 0,
+      "历史事件频率": "-",
+      "frequencyPct": null,
+      "次日涨停或涨5pct概率": "-"
+    },
+    "60-79": {
+      "样本数": 0,
+      "事件数": 0,
+      "历史事件频率": "-",
+      "frequencyPct": null,
+      "次日涨停或涨5pct概率": "-"
+    },
+    "40-59": {
+      "样本数": 0,
+      "事件数": 0,
+      "历史事件频率": "-",
+      "frequencyPct": null,
+      "次日涨停或涨5pct概率": "-"
+    },
+    "0-39": {
+      "样本数": 39,
+      "事件数": 1,
+      "历史事件频率": "2.6%",
+      "frequencyPct": 2.6,
+      "次日涨停或涨5pct概率": "2.6%"
+    }
+  },
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "route": "/",
+      "runId": "1d5ed136-b69e-4a9c-8f65-cfb8afbb8071",
+      "samples": 39,
+      "posts": 1,
+      "viewerPrivateReads": null,
+      "waitStopped": true,
+      "fits": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "route": "/m",
+      "runId": "1d5ed136-b69e-4a9c-8f65-cfb8afbb8071",
+      "samples": 39,
+      "posts": 0,
+      "viewerPrivateReads": 0,
+      "waitStopped": false,
+      "fits": true
+    }
+  ],
+  "legacyStopStatus": 400,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

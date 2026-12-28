@@ -1,7 +1,7 @@
 'use strict';
 /** Research projections only. This module never writes an account, parameter pack or trial ledger. */
 const crypto = require('node:crypto');
-const { scorecards } = require('./research-workspace-analytics');
+const { scorecards, decisionReceiptUsable, decisionSignalUsable, decisionInputUsable } = require('./research-workspace-analytics');
 const { SYSTEMS } = require('./independent-strategy-attribution');
 const { assessGlobalTrialBudget } = require('./factor-global-trial-budget');
 const { validateDataset, validateBacktestConfig } = require('./historical-validation');
@@ -175,7 +175,8 @@ function validatedRegimeEvidence(evidence, { regime, tradeDate, signalAt, asOf }
       clockOk && sourceOk &&
       (regime === 'unknown'
         ? evidence.status === 'unknown' && evidence.shanghaiChangePct === null
-        : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate);
+        : evidence.status === 'observed-unverified' && direction === regime && evidence.marketTradeDate === tradeDate &&
+          decisionReceiptUsable(evidence, evidence.indexCode, evidence.frozenAt, tradeDate));
     if (!ok) throw Error('regime evidence');
     return { ...evidence };
   } catch {
@@ -260,10 +261,14 @@ function commonCohorts(rows, { asOf = Date.now(), horizon = 5 } = {}) {
     // Broken clocks, however, do not prove that a record was not yet visible.
     if (stamp(r.recordedAt) && r.recordedAt > asOf) { skipRow('not-yet-known'); continue; }
     const key = candidateKey(r);
+    // recordedAt belongs to the archive and can be later than signalAt.
+    // All other declared signal receipts must already have been available.
+    const { recordedAt: archivedAt, ...signalReceipt } = r;
     if (typeof r.symbol !== 'string' || !/^\d{6}$/.test(r.symbol) || !date(r.signalDate) || !date(r.entryDate) || !date(r.exitDate) || r.entryDate <= r.signalDate || r.exitDate <= r.entryDate ||
         !['eastmoney', 'tencent', 'native-replay'].includes(r.provider) || r.priceBasis !== 'unadjusted' || !validIdentityLabel(r.version, 256) ||
         !validIdentityLabel(r.regime, 80) || !fingerprint(r.costFingerprint) || !fingerprint(r.scopeFingerprint) ||
-        !stamp(r.signalAt) || !stamp(r.recordedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > r.recordedAt ||
+        !stamp(r.signalAt) || !stamp(archivedAt) || !stamp(r.outcomeKnownAt) || r.signalAt > archivedAt ||
+        !decisionReceiptUsable(signalReceipt, r.symbol, r.signalAt, r.signalDate) ||
         new Date(r.signalAt + 28800000).toISOString().slice(0, 10) !== r.signalDate || r.signalAt < Date.parse(r.signalDate + 'T15:00:00+08:00') ||
         r.recordedAt >= Date.parse(r.entryDate + 'T09:30:00+08:00') || r.outcomeKnownAt < Date.parse(r.exitDate + 'T15:10:00+08:00')) {
       if (key !== null) malformedMembers.add(key);
@@ -372,7 +377,10 @@ function workspaceStatisticalRows(events, { asOf = Date.now(), ...feeOptions } =
   }
   // Use the existing scorecard's next-open, status, corporate-action and price-limit gates.
   // This projection asks what the candidate exposure would return; it does not alter the signal.
-  const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s => ({ ...s, verdict: 'pass' })) } }));
+  // Keep the original member in the temporary projection. Counterfactual
+  // pass must not erase disagreement between two original verdicts.
+  const projected = valid.map(e => ({ ...e, data: { ...e.data, systems: e.data.systems.map(s =>
+    ({ ...s, originalSystem: s, verdict: 'pass' })) } }));
   const card = scorecards(projected, { asOf, ...fee });
   const scopeFingerprint = hash(['workspace-first-receipt', ...[...new Set(valid.map(e => e.data.symbol))].sort()]);
   const result = card.observations.map(o => {
@@ -415,7 +423,7 @@ function researchSignalDays(events, { asOf = Date.now() } = {}) {
     const closed = Date.parse(d.tradeDate + 'T15:10:00+08:00'), dayEnd = Date.parse(d.tradeDate + 'T23:59:59.999+08:00');
     // A later/holiday recalculation is not another research session. A late
     // first receipt cannot backfill the global trial budget's historical clock.
-    if (e.recordedAt > dayEnd || d.asOf < closed) continue;
+    if (e.recordedAt > dayEnd || d.asOf < closed || !decisionSignalUsable(d, { requireDaily: true })) continue;
     if (d.bars.some(b => b?.date === d.tradeDate && !testObservation(b) && stamp(b.knownAt) && b.knownAt >= closed && b.knownAt <= d.asOf &&
         ['open', 'high', 'low', 'close'].every(k => finite(b[k]) && b[k] > 0) && b.high >= Math.max(b.open, b.close, b.low) &&
         b.low <= Math.min(b.open, b.close, b.high) && finite(b.volume) && b.volume >= 0)) days.add(d.tradeDate);
@@ -535,7 +543,7 @@ function strategyCompetition(rows, options = {}) {
         nonOverlappingPeriods: nonOverlapping(series).length, independentObservations: false,
         rankingScope: coverage.rankingScope, singleEnvironment: coverage.singleEnvironment,
         longTermAdvantageClaim: false };
-      return { system, commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
+      return { system, version: group.versions[system], commonSamples: group.rows.length, passed: selected.length, rejected: rejected.length,
         exposurePct, commonDateCount: series.length,
         meanNetReturnPct: mean(series.map(x => x.value)), selectedOutcome, rejectedOutcome, outcomeReview,
         series, nonOverlappingPeriods: nonOverlapping(series).length, pathStatistics: path,
@@ -1072,10 +1080,14 @@ function diagnosticInputsFromEvents(events, history, { asOf = Date.now() } = {})
     const d = e.data, key = d.symbol + '/' + d.tradeDate;
     if (!allowed.has(key) || seen.has(key) || (history.provider && d.provider !== history.provider) || d.priceBasis !== 'unadjusted') continue;
     seen.add(key);
+    // Keep the slot reserved when the first ordinary receipt is withdrawn
+    // or late. A later correction is not evidence known at the decision.
+    if (!decisionSignalUsable(d) || Array.isArray(d.bars) && d.bars.some(b => b?.date === d.tradeDate && testObservation(b))) continue;
     const input = d.nativeInputs || {}, context = { symbol: d.symbol, observedThrough: d.tradeDate, knownAt: e.recordedAt };
     const valid = x => {
       if (testObservation(x)) { exclusions.testNativeEvidence++; return false; }
-      return x && x.symbol === d.symbol && x.date === d.tradeDate && stamp(x.knownAt) && x.knownAt <= Math.min(asOf, e.recordedAt, d.asOf);
+      return x && x.symbol === d.symbol && x.date === d.tradeDate && stamp(x.knownAt) && x.knownAt <= Math.min(asOf, e.recordedAt, d.asOf) &&
+        decisionInputUsable(x, d);
     };
     if (valid(input.fourteen)) {
       // Preserve the original frozen child, not a reconstructed streak or
@@ -1358,7 +1370,7 @@ module.exports.projectStrategyDegradationEvidence=projectStrategyDegradationEvid
 // anomaly-caused missed (09.r) is only a candidate subset (missed-scan /
 // missing-data / late-signal reasons) — market-anomaly causation is never
 // claimed without a QS definition.
-function projectRecentStrategyCaseEvidence({classification=null,period=null,declaredDenominator=null,thresholds=null,qs=null}={}){
+function projectRecentStrategyCaseEvidence({classification=null,period=null,declaredDenominator=null,thresholds=null,qs=null,asOf=null,evidenceIndex=null}={}){
  const cases=Array.isArray(classification?.cases)?classification.cases:[];
  const base=report({kind:'dtl-recent-strategy-case-evidence',
   originalConditions:['09.j','09.l','09.m','09.n','09.o','09.r'],
@@ -1372,7 +1384,7 @@ function projectRecentStrategyCaseEvidence({classification=null,period=null,decl
  for(const c of cases){
   const k=JSON.stringify([c?.freezeHash,c?.code,c?.role,c?.horizonDays??null]);
   if(dup.has(k)){duplicateExcluded++;continue;}
-  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined).reason){unverified++;continue;}
+  if(!c||!CASE_TYPES.includes(c.type)||verifyCaseClassification(c,thresholds??undefined,{asOf,evidenceIndex}).reason){unverified++;continue;}
   if(!periodOk||!date(c.target)){periodUnknown++;continue;}
   if(c.target<period.from||c.target>period.to){outOfPeriod++;continue;}
   verified.push(c);}
@@ -1421,8 +1433,8 @@ function projectRecentStrategyCaseEvidence({classification=null,period=null,decl
 // original case-feature consumer, disclosing missing types and denominator
 // gaps. Forming the study does not establish that real four-type samples
 // exist or are independently verified.
-function projectFourTypeSampleStudy({classification=null,thresholds=null,minSamples=null}={}){
- const evidence=projectCaseFeatureEvidence({classification,thresholds,minSamples});
+function projectFourTypeSampleStudy({classification=null,thresholds=null,minSamples=null,asOf=null,evidenceIndex=null}={}){
+ const evidence=projectCaseFeatureEvidence({classification,thresholds,minSamples,asOf,evidenceIndex});
  const four=['success','failure','missed','correct-rejection'];
  const types=Object.fromEntries(four.map(t=>[t,{
   samples:evidence.classes?.[t]?.samples??0,

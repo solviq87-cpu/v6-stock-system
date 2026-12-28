@@ -12,7 +12,7 @@ function payload(target){
  if(u.hostname==='qt.gtimg.cn'){const f=Array(50).fill('');f[2]='600000';f[30]='20261112150000';f[47]='11';f[48]='9';return Buffer.from('v_sh600000="'+f.join('~')+'";');}
  if(u.hostname==='datacenter-web.eastmoney.com')return {success:true,result:{data:[],count:0,pages:0}};
  if(u.pathname.includes('Topic'))return {rc:0,data:{qdate:20261112,tc:0,pool:[]}};
- if(u.pathname.includes('daykline'))return {rc:0,data:{klines:['2026-11-12,100,1,2,3,4,5,6,7,8,9,10,11,12,13']}};
+ if(u.pathname.includes('daykline'))return {rc:0,data:{market:1,code:u.searchParams.get('secid')?.split('.')[1],klines:['2026-11-12,100,1,2,3,4,5,6,7,8,9,10,11,12,13']}};
  const members=u.searchParams.get('fs')?.startsWith('b:');
  return {rc:0,data:{total:1,diff:[members?{f12:'600000',f13:1}:{f12:u.searchParams.get('fs')?.includes('t:2')?'BK1034':'BK1234',f14:'样本板块',f3:1,f6:100,f62:0,f124:(NOW-60000)/1000}]}};
 }

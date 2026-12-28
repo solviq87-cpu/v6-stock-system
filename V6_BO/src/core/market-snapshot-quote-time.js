@@ -14,6 +14,15 @@ function captureTime(raw){
  * A weekday holiday can fall in a nominal continuous trading window.
  * Market-window hints never certify live data or authorize orders.
  */
+const MORNING_END=11*60+30,AFTERNOON_END=14*60+57;
+// Inclusive deadline for a continuous-session result. This clock bound
+// cannot grant trading eligibility or replace the original per-quote TTL.
+function continuousDeadline(now){
+ const hint=chinaMarketWindowHint(now);
+ if(!hint.continuousTradingWindowHint)return null;
+ const minute=hint.window==='morning-continuous-window'?MORNING_END:AFTERNOON_END;
+ return now-(now+CHINA_OFFSET_MS)%86400000+minute*60000-1;
+}
 function chinaMarketWindowHint(now){
  if(!validClock(now))
   throw Error('行情交易时段提示时钟无效');
@@ -24,9 +33,9 @@ function chinaMarketWindowHint(now){
  if(weekday===0||weekday===6)window='weekend';
  else if(minute<9*60+15)window='pre-market';
  else if(minute<9*60+30)window='pre-open-or-auction-window';
- else if(minute<11*60+30)window='morning-continuous-window';
+ else if(minute<MORNING_END)window='morning-continuous-window';
  else if(minute<13*60)window='lunch-break';
- else if(minute<14*60+57)window='afternoon-continuous-window';
+ else if(minute<AFTERNOON_END)window='afternoon-continuous-window';
  else if(minute<15*60)window='closing-auction-window';
  else window='post-market';
  return {window,
@@ -96,4 +105,4 @@ function auditSnapshotQuoteTimes(snapshot,{asOf,maxAgeMs=90000}={}){
   quoteTimeVerified:false,exchangeVerified:false,canTrade:false,
   warning:'f124是供应商自报的报价时点，未经交易所认证；请求日期不等于逐股报价日期。交易时段仅为北京时间工作日时间窗提示，不识别法定休市日。'};
 }
-module.exports={sourceQuoteTimeSeconds,classifyQuoteTime,auditSnapshotQuoteTimes,chinaMarketWindowHint,snapshotCaptureWindow};
+module.exports={continuousDeadline,sourceQuoteTimeSeconds,classifyQuoteTime,auditSnapshotQuoteTimes,chinaMarketWindowHint,snapshotCaptureWindow};

@@ -91,3 +91,20 @@ test('49.a/f original binary quality packets cannot bypass time and score checks
   assert.equal(legacy(p=>p.quality.observed=false).status,'unknown');
  }
 });
+
+test('49 legitimate receipts cannot relabel the same outcome as another trading horizon',()=>{
+ for(const kind of Object.keys(kinds)){
+  for(const horizon of [2,5,20]){
+   const result=project(make(kind,(_,arm)=>{arm.horizonDays=horizon;}));
+   assert.equal(result.invalidPairs,1,kind);
+   assert.equal(result.status,'unknown');
+  }
+  const monday=Date.parse('2026-12-21T16:00:00+08:00');
+  const adjusted=make(kind,(p,arm)=>{
+   arm.horizonDays=5;
+   p.targetDate='2026-12-21';p.outcomeKnownAt=monday;
+  });
+  const result=projectDataKindContribution({arms:[adjusted],asOf:monday}).results[0];
+  assert.equal(result.pairedSamples,1,kind);
+ }
+});

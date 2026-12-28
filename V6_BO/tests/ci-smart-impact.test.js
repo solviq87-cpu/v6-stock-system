@@ -77,3 +77,23 @@ test('full acceptance cannot reuse an environment without a complete transitive 
 test('browser parallelism remains opt-in and cannot exceed the proven resource budget',()=>{assert.equal(browserWorkerCount(undefined,8,16*1024**3),1);assert.equal(browserWorkerCount('2',2,7*1024**3),1);assert.equal(browserWorkerCount('2',4,16*1024**3),2);assert.equal(browserWorkerCount('99',8,16*1024**3),1);});
 
 test('unfrozen clock input forbids result reuse without forcing unrelated full tests',()=>{const p=fixture({'V6_BO/tests/ordinary.test.js':['assert(Date.now()>0)','assert(Date.now()>1)']});assert.equal(p.level,'L2');assert.equal(p.clockSensitive,true);const {expected,receipt,run,job}=receiptFixture(),current={...expected,clockSensitive:true};assert.equal(validateReceipt({...receipt,identity:current},current,run,job,hash(current)),false);});
+
+test('automatic semicolon insertion changes the return value and must run the affected test',()=>{
+ const file='V6_BO/tests/line-break.test.js';
+ for(const newline of ['\n','/*\n*/']){
+  const p=fixture({[file]:['function value(){return 1}', 'function value(){return'+newline+'1}']});
+  assert.equal(p.level,'L2');
+  assert.deepEqual(p.tests,[file]);
+ }
+});
+
+test('trace unchanged consumers once and retain the removed edge of a changed consumer',()=>{
+ const dep='V6_BO/src/core/trend.js',caller='V6_BO/src/core/screen.js',suite='V6_BO/tests/screen.test.js';
+ const base={[dep]:'exports.x=1',[caller]:'require("./trend")',[suite]:'require("../src/core/screen")'};
+ const next={...base,[dep]:'exports.x=2',[caller]:'exports.y=2'};
+ const oldReads=[];
+ const plan=impact({changed:[dep,caller],files:new Set(Object.keys(next)),before:f=>base[f],after:f=>next[f],
+  readBefore:f=>{oldReads.push(f);return base[f];},readAfter:f=>next[f]});
+ assert.ok(plan.tests.includes(suite));
+ assert.ok(!oldReads.includes(suite));
+});

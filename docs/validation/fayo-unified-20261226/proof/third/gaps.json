@@ -1,0 +1,1438 @@
+{
+ "sha": "6558cf64476b0060df24d421dd6221dc8f04096e",
+ "at": "2026-12-26T10:19:03.685Z",
+ "inputUnchanged": true,
+ "dailyChecks": 109,
+ "nonEmptyGaps": 0,
+ "originalEngineStatus": {
+  "no-real-frozen-signal-window": 459,
+  "invalid-bar": 86
+ },
+ "firstRefused": {
+  "engine": "V6_BO/src/core/daily-pick-review.js",
+  "target": "2026-07-21",
+  "status": "invalid-bar",
+  "changePct": null,
+  "rawChangePct": null,
+  "corporateActionEvidence": null
+ },
+ "daily": [
+  {
+   "day": "2026-07-20",
+   "gapCount": 0,
+   "eligible": 0,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-21",
+   "gapCount": 0,
+   "eligible": 24,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-22",
+   "gapCount": 0,
+   "eligible": 24,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-23",
+   "gapCount": 0,
+   "eligible": 24,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-24",
+   "gapCount": 0,
+   "eligible": 24,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-27",
+   "gapCount": 0,
+   "eligible": 48,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-28",
+   "gapCount": 0,
+   "eligible": 48,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-29",
+   "gapCount": 0,
+   "eligible": 72,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-30",
+   "gapCount": 0,
+   "eligible": 72,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-07-31",
+   "gapCount": 0,
+   "eligible": 72,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-03",
+   "gapCount": 0,
+   "eligible": 72,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-04",
+   "gapCount": 0,
+   "eligible": 96,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-05",
+   "gapCount": 0,
+   "eligible": 96,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-06",
+   "gapCount": 0,
+   "eligible": 120,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-07",
+   "gapCount": 0,
+   "eligible": 120,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-10",
+   "gapCount": 0,
+   "eligible": 120,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-11",
+   "gapCount": 0,
+   "eligible": 120,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-12",
+   "gapCount": 0,
+   "eligible": 144,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-13",
+   "gapCount": 0,
+   "eligible": 144,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-14",
+   "gapCount": 0,
+   "eligible": 168,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-17",
+   "gapCount": 0,
+   "eligible": 192,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-08-18",
+   "gapCount": 0,
+   "eligible": 192,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-19",
+   "gapCount": 0,
+   "eligible": 192,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-20",
+   "gapCount": 0,
+   "eligible": 216,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-21",
+   "gapCount": 0,
+   "eligible": 216,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-24",
+   "gapCount": 0,
+   "eligible": 240,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-25",
+   "gapCount": 0,
+   "eligible": 264,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-08-26",
+   "gapCount": 0,
+   "eligible": 264,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-27",
+   "gapCount": 0,
+   "eligible": 264,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-28",
+   "gapCount": 0,
+   "eligible": 288,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-08-31",
+   "gapCount": 0,
+   "eligible": 288,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-01",
+   "gapCount": 0,
+   "eligible": 312,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-02",
+   "gapCount": 0,
+   "eligible": 336,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-09-03",
+   "gapCount": 0,
+   "eligible": 336,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-04",
+   "gapCount": 0,
+   "eligible": 336,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-07",
+   "gapCount": 0,
+   "eligible": 360,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-08",
+   "gapCount": 0,
+   "eligible": 360,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-09",
+   "gapCount": 0,
+   "eligible": 384,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-10",
+   "gapCount": 0,
+   "eligible": 408,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-09-11",
+   "gapCount": 0,
+   "eligible": 408,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-14",
+   "gapCount": 0,
+   "eligible": 408,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-15",
+   "gapCount": 0,
+   "eligible": 432,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-16",
+   "gapCount": 0,
+   "eligible": 432,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-17",
+   "gapCount": 0,
+   "eligible": 456,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-18",
+   "gapCount": 0,
+   "eligible": 480,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-09-21",
+   "gapCount": 0,
+   "eligible": 480,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-22",
+   "gapCount": 0,
+   "eligible": 480,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-23",
+   "gapCount": 0,
+   "eligible": 504,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-24",
+   "gapCount": 0,
+   "eligible": 504,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-28",
+   "gapCount": 0,
+   "eligible": 528,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-09-29",
+   "gapCount": 0,
+   "eligible": 552,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-09-30",
+   "gapCount": 0,
+   "eligible": 552,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-08",
+   "gapCount": 0,
+   "eligible": 552,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-09",
+   "gapCount": 0,
+   "eligible": 576,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-12",
+   "gapCount": 0,
+   "eligible": 576,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-13",
+   "gapCount": 0,
+   "eligible": 600,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-14",
+   "gapCount": 0,
+   "eligible": 624,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-10-15",
+   "gapCount": 0,
+   "eligible": 624,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-16",
+   "gapCount": 0,
+   "eligible": 624,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-19",
+   "gapCount": 0,
+   "eligible": 648,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-20",
+   "gapCount": 0,
+   "eligible": 672,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-21",
+   "gapCount": 0,
+   "eligible": 696,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-22",
+   "gapCount": 0,
+   "eligible": 720,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-10-23",
+   "gapCount": 0,
+   "eligible": 720,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-26",
+   "gapCount": 0,
+   "eligible": 720,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-27",
+   "gapCount": 0,
+   "eligible": 744,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-28",
+   "gapCount": 0,
+   "eligible": 768,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-29",
+   "gapCount": 0,
+   "eligible": 792,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-10-30",
+   "gapCount": 0,
+   "eligible": 816,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-11-02",
+   "gapCount": 0,
+   "eligible": 816,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-03",
+   "gapCount": 0,
+   "eligible": 816,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-04",
+   "gapCount": 0,
+   "eligible": 840,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-05",
+   "gapCount": 0,
+   "eligible": 864,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-06",
+   "gapCount": 0,
+   "eligible": 888,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-09",
+   "gapCount": 0,
+   "eligible": 912,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-11-10",
+   "gapCount": 0,
+   "eligible": 912,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-11",
+   "gapCount": 0,
+   "eligible": 912,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-12",
+   "gapCount": 0,
+   "eligible": 936,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-13",
+   "gapCount": 0,
+   "eligible": 960,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-16",
+   "gapCount": 0,
+   "eligible": 984,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-17",
+   "gapCount": 0,
+   "eligible": 1008,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-11-18",
+   "gapCount": 0,
+   "eligible": 1008,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-19",
+   "gapCount": 0,
+   "eligible": 1008,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-20",
+   "gapCount": 0,
+   "eligible": 1032,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-23",
+   "gapCount": 0,
+   "eligible": 1056,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-24",
+   "gapCount": 0,
+   "eligible": 1080,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-25",
+   "gapCount": 0,
+   "eligible": 1104,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-11-26",
+   "gapCount": 0,
+   "eligible": 1104,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-27",
+   "gapCount": 0,
+   "eligible": 1104,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-11-30",
+   "gapCount": 0,
+   "eligible": 1128,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-01",
+   "gapCount": 0,
+   "eligible": 1152,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-02",
+   "gapCount": 0,
+   "eligible": 1176,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-03",
+   "gapCount": 0,
+   "eligible": 1200,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-12-04",
+   "gapCount": 0,
+   "eligible": 1200,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-07",
+   "gapCount": 0,
+   "eligible": 1200,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-08",
+   "gapCount": 0,
+   "eligible": 1224,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-09",
+   "gapCount": 0,
+   "eligible": 1248,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-10",
+   "gapCount": 0,
+   "eligible": 1272,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-11",
+   "gapCount": 0,
+   "eligible": 1296,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-12-14",
+   "gapCount": 0,
+   "eligible": 1296,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-15",
+   "gapCount": 0,
+   "eligible": 1296,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-16",
+   "gapCount": 0,
+   "eligible": 1320,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-17",
+   "gapCount": 0,
+   "eligible": 1344,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-18",
+   "gapCount": 0,
+   "eligible": 1368,
+   "fresh": 24,
+   "receiptStatus": [
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-21",
+   "gapCount": 0,
+   "eligible": 1392,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar"
+   ]
+  },
+  {
+   "day": "2026-12-22",
+   "gapCount": 0,
+   "eligible": 1392,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-23",
+   "gapCount": 0,
+   "eligible": 1392,
+   "fresh": 0,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-24",
+   "gapCount": 0,
+   "eligible": 1416,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "invalid-bar",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  },
+  {
+   "day": "2026-12-25",
+   "gapCount": 0,
+   "eligible": 1440,
+   "fresh": 24,
+   "receiptStatus": [
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window",
+    "no-real-frozen-signal-window"
+   ]
+  }
+ ]
+}

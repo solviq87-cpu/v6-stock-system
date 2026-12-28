@@ -1,0 +1,19 @@
+{
+  "symbol": "600000",
+  "rawSha256": "2ce5cfad9814314fd90645e54a722dc262308bfabff2c734720a6702b1e40d67",
+  "engineSha256": "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+  "prefixes": 114,
+  "exactChecks": 228,
+  "disagreements": 0,
+  "oldDifferences": 39,
+  "oldPredicateDifferences": [
+    {
+      "type": "predicate-state",
+      "date": "2026-11-18",
+      "id": "pattern/shooting-star",
+      "expected": "matched",
+      "actual": "not_matched"
+    }
+  ],
+  "scope": "仅重核两个研究谓词。保留旧统计和失败，未重跑五期限分组，未验证盘中竞价或收益。"
+}

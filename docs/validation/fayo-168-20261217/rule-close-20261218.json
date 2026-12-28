@@ -1,0 +1,1318 @@
+{
+ "base": "cd8a7f30a294b2a5f8c05512f0c66187578363c8",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "qaParent": "29fd23cbe90b9cf88ec95ab019386995f78b6006",
+ "files": {
+  "server.js": "ff95c13786d7b5f94567354e598d5849864b735759d3cce7a42170c9b80d0e3a",
+  "public/nova/research.js": "42a57a411edf2d28248c3b564b54cadfb27ddc6b258608e2307b41669f600c8c",
+  "strategies/research36.json": "e7d837f69d9e8a8c2a230cd78ce90fc42796c4567ec5d16925d49ac52963d8b2",
+  "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba"
+ },
+ "entry": "隔离服务 /nova/muse-live.html 搜索 C29 → 打开对应工作区 → 战法实验台 → 载入规则目录，选 600000 与 2026-12-18 后核对收盘规则。C12 从检测中心进入。",
+ "accepted": {
+  "FN088": "在原隔离 C29 的战法实验台，编辑两宽实点载入目录，逐项展开 36 条规则、核对 100 个判断条件的原字段、单位、方向、阈值和失效条件。查看身份没有私密请求。",
+  "RT014": "匿名拒绝。编辑和查看均可读只读诊断，财务异常仍为失败。错方法 405，凭证混用 400，压缩中撤权不返回资料。原档未改，重启及重试成功。"
+ },
+ "open": {
+  "C29": "原隔离工作台编辑可点核对收盘规则。600000 的 36 项与 100 个条件逐项显示。35 项输入不足，不能当成未命中。真机和完整证据仍待核。",
+  "C12": "真实诊断部分异常已在原隔离入口核对。新试接表与财务正例待核。",
+  "C40": "冲突参数拒绝，尚缺完整个股原始信号、当日公开复盘回执。",
+  "RT096": "混用身份、重复代码或交易日拒绝；本次仅同日空档，非空证据仍待。",
+  "RT008": "列表与日期混传、重复参数拒绝。公开目录可读，缺真实复盘结果。",
+  "RT021": "混用凭证已拒绝，原始历史不可核，保留 503。",
+  "FD001": "四个上下文均已核对 ok=false 与页面部分异常。缺同版本实际正常样本。",
+  "FD002": "原时间戳与 UTC 标识一致，缺失和异常边界另核。"
+ },
+ "method": "时间为 Unix 毫秒。Chromium 1440 鼠标实点全部条件，390 触摸模拟展开 36 条并核对换手承接的三个实值，两宽独立对照原始目录全部 100 项。其余宽度检查同一工作台几何。来源证据沿用 muse-integration-20261218.json，不计盘中或真机。第一次检查将“原始分组”多算为判断项，布尔门槛按英文比较也不符页面，修正检查后只重跑受影响的检查。单测补入原数值格式化和折叠容器。",
+ "uiRuns": [
+  [
+   1797592501871,
+   1797592532911
+  ],
+  [
+   1797592557799,
+   1797592591861
+  ]
+ ],
+ "screens": [
+  {
+   "role": "edit",
+   "width": 390,
+   "writes": 0,
+   "external": 0,
+   "errors": 0,
+   "ruleCalls": 3,
+   "diagnostic": {
+    "utcMatches": true,
+    "financial": "financial-source-unavailable",
+    "negative": true,
+    "certified": false,
+    "shownUnconfirmed": true
+   },
+   "claim": {
+    "code": "600000",
+    "tradeDate": "2026-12-18",
+    "sourceAt": 1797578086000,
+    "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+    "count": 36,
+    "opened": 36,
+    "checked": 3,
+    "decisions": [
+     [
+      "turnover",
+      "not_matched"
+     ]
+    ],
+    "missing": 35
+   },
+   "geometry": [
+    {
+     "screen": 390,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 320,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 375,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 393,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 430,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 1024,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 390,
+     "pageOverflow": 0,
+     "panels": 0
+    }
+   ],
+   "refusedStale": true,
+   "dayMismatch": true
+  },
+  {
+   "role": "view",
+   "width": 390,
+   "writes": 0,
+   "external": 0,
+   "errors": 0,
+   "ruleCalls": 0,
+   "diagnostic": {
+    "utcMatches": true,
+    "financial": "financial-source-unavailable",
+    "negative": true,
+    "certified": false,
+    "shownUnconfirmed": true
+   },
+   "denied": true
+  },
+  {
+   "role": "view",
+   "width": 1440,
+   "writes": 0,
+   "external": 0,
+   "errors": 0,
+   "ruleCalls": 0,
+   "diagnostic": {
+    "utcMatches": true,
+    "financial": "financial-source-unavailable",
+    "negative": true,
+    "certified": false,
+    "shownUnconfirmed": true
+   },
+   "denied": true
+  },
+  {
+   "role": "edit",
+   "width": 1440,
+   "writes": 0,
+   "external": 0,
+   "errors": 0,
+   "ruleCalls": 4,
+   "diagnostic": {
+    "utcMatches": true,
+    "financial": "financial-source-unavailable",
+    "negative": true,
+    "certified": false,
+    "shownUnconfirmed": true
+   },
+   "claim": {
+    "code": "600000",
+    "tradeDate": "2026-12-18",
+    "sourceAt": 1797578086000,
+    "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+    "count": 36,
+    "opened": 36,
+    "checked": 100,
+    "decisions": [
+     [
+      "turnover",
+      "not_matched"
+     ]
+    ],
+    "missing": 35
+   },
+   "geometry": [
+    {
+     "screen": 1440,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 1366,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 1536,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 1920,
+     "pageOverflow": 0,
+     "panels": 0
+    },
+    {
+     "screen": 1440,
+     "pageOverflow": 0,
+     "panels": 0
+    }
+   ],
+   "refusedStale": true,
+   "dayMismatch": true,
+   "lateCleared": true
+  }
+ ],
+ "catalogColumns": [
+  "id",
+  "conditionCount",
+  "numericInputs",
+  "rulesSha256"
+ ],
+ "catalog": {
+  "start": 1797592615842,
+  "screens": [
+   {
+    "width": 390,
+    "entries": [
+     [
+      "ma_trend",
+      3,
+      3,
+      "3f7258ef780667f805494e6b70ab69c87cd680e7e54484b07b626493e440ab26"
+     ],
+     [
+      "platform",
+      2,
+      2,
+      "9cb71ab93cdd5ff63bd6459b2c475146ae23699174adeb4109bd6279bdb6a8b4"
+     ],
+     [
+      "pullback",
+      4,
+      5,
+      "8c5791957544c7b74531ac1b93900f779c5dc4a34cae76ed49d4899afa66c96e"
+     ],
+     [
+      "new_high",
+      2,
+      2,
+      "126e4a3e01f2bdbf3404ab1d107bf6013451e15bb05c19c21d178f59e6e4a3a5"
+     ],
+     [
+      "macd",
+      3,
+      3,
+      "87f7123aff3e4b6a3183eef8287b15ce27caabedea37bf05e11ce7de28e29c2b"
+     ],
+     [
+      "bollinger",
+      2,
+      2,
+      "281c531f245d2f3641a803d4224859b8299d361f22f05312d7f2887ebc19ca28"
+     ],
+     [
+      "restart",
+      3,
+      2,
+      "e08370865aae6804d4a4386636b5aefe22e4a65ea3d1b828b48aed2358aef12b"
+     ],
+     [
+      "price_volume",
+      2,
+      2,
+      "0273835384729b8b0dba31be24bfa275bc0ee46cd7275317abc3860b2ba58ec1"
+     ],
+     [
+      "sector_resonance",
+      3,
+      3,
+      "9b5661e1873ac1b48ab52a4637285239b651773c269096ad19d80ef1a12ac9cd"
+     ],
+     [
+      "relative_strength",
+      2,
+      2,
+      "749f3190bbe935bb804b57243373d99ef07632c4c2afdf60088505433f56a3c5"
+     ],
+     [
+      "turnover",
+      3,
+      4,
+      "af29a9d3c399fbfffd77626f54b92bac9a1a45ba53676f3fd93356166e60c86d"
+     ],
+     [
+      "fund_persistence",
+      3,
+      3,
+      "359f0b5edd5db99512c09ffe41d86c17e23cd45be87fc6b40eecb79c41aae942"
+     ],
+     [
+      "chip_breakout",
+      2,
+      1,
+      "a9628fa5860ecfd57d209da354800ab26101e219858b3fee13bf20c062ecdc5c"
+     ],
+     [
+      "first_board",
+      3,
+      2,
+      "75ac02a839a165d2fbd5f3f769a33bf46878fbd349c033e772d489d8a21fda67"
+     ],
+     [
+      "first_pullback",
+      3,
+      3,
+      "ed88e485a3b43194638036dcb5ab74a498798475247d2fcfdbd14060f2d13cd0"
+     ],
+     [
+      "one_to_two",
+      3,
+      4,
+      "ea4dff8ab5f1ecff74103ec8f44515edefa5733efaa2a7f6e81ae806e243f460"
+     ],
+     [
+      "weak_to_strong",
+      3,
+      2,
+      "461b333f6b00e36a90d0585127484cf0d625b3904d8ecd9fa14c68dd1448a9ca"
+     ],
+     [
+      "engulfing",
+      3,
+      3,
+      "9a5e242b00bb9f3270a1f31bbb927492ef27c933011bdac4beb0c3660dda1aae"
+     ],
+     [
+      "leader_divergence",
+      3,
+      2,
+      "a2edcdabed989c2e1122f457bec30802045c15156aa4e3a56dc301bf9f6a22ed"
+     ],
+     [
+      "auction",
+      3,
+      3,
+      "25bbd7d98fa78e92035ddbd01d765fcda20a59b9f018e5f43bf895471f25105c"
+     ],
+     [
+      "late_confirm",
+      3,
+      4,
+      "462a08f12a0dffa8bc6ce234efd6a33022420c52066ae54fd3c290fb49bb9f40"
+     ],
+     [
+      "roe",
+      3,
+      3,
+      "38aecb798a555615394c39259e41fa9ba2a69dd0fb5dd973361516f319fe6f31"
+     ],
+     [
+      "cashflow",
+      2,
+      2,
+      "04200c24f85826041b48739ba0309ca042ada32d23e13dfe7be4c1746acd7858"
+     ],
+     [
+      "value_growth",
+      3,
+      5,
+      "d28a3681eeac87968fdc6f4e6fe1b943aaa020830741b86cac9354e54f9330fd"
+     ],
+     [
+      "dividend_lowvol",
+      3,
+      4,
+      "65e3b58c7eb9f921841afd143d8a69b7038f6dcd779ab104510ee590ca7a5b2b"
+     ],
+     [
+      "earnings_accel",
+      3,
+      3,
+      "b79177ff79b97b8e36f0d396d99a5193680a925a8373023a60d54ab02cf51a60"
+     ],
+     [
+      "industry_leader",
+      3,
+      4,
+      "ec016ceed5bedaadf3dbd2e3b19441a852ed63f480b0e0fdf10bd6b896cf727d"
+     ],
+     [
+      "earnings_event",
+      3,
+      2,
+      "ab60c074f76dbb89b2dba76b1108fa871daa1410aa4ad549b0af73bd1b448a94"
+     ],
+     [
+      "repurchase",
+      2,
+      1,
+      "4981783296e2a1c50a5a41538b4fa111238a401c49c2c4e4be3911ef9c312f8d"
+     ],
+     [
+      "news",
+      3,
+      1,
+      "e22032f80d7d42939d59850d1043ee8d35ae9a56eba660b6220f100d585b13c4"
+     ],
+     [
+      "dragon_tiger",
+      2,
+      2,
+      "44935bd0ce5752c4b745cc9a34827f427d6c853b4174469943292910b7188c0b"
+     ],
+     [
+      "rotation",
+      3,
+      3,
+      "54e63e17504b4247394eee3f264f0ae9f5abefad81bab2e11c91130bcda788e6"
+     ],
+     [
+      "etf",
+      3,
+      2,
+      "d12c863a62f145d3a5d6da20e39fd9c3f01ac1c6fbf627ad74130f8f77ef5316"
+     ],
+     [
+      "oversold",
+      3,
+      4,
+      "647558bcf7c0489282f8a27a2934cad58e92b9571c2a9d4ad099b6450ae537dd"
+     ],
+     [
+      "multifactor",
+      3,
+      3,
+      "d0e3444bcd1326882d9ef74b3b4580fcf8b1c951ea312db5fbad4020528ee498"
+     ],
+     [
+      "adaptive",
+      3,
+      1,
+      "abd15b4a00616a606946050d2a68d49a675ce89551eacd1d1a61a068a0d69227"
+     ]
+    ],
+    "writes": 0,
+    "outside": 0,
+    "errors": 0,
+    "version": "research36-20261113-v1-data1",
+    "overflow": 0
+   },
+   {
+    "width": 1440,
+    "entries": [
+     [
+      "ma_trend",
+      3,
+      3,
+      "3f7258ef780667f805494e6b70ab69c87cd680e7e54484b07b626493e440ab26"
+     ],
+     [
+      "platform",
+      2,
+      2,
+      "9cb71ab93cdd5ff63bd6459b2c475146ae23699174adeb4109bd6279bdb6a8b4"
+     ],
+     [
+      "pullback",
+      4,
+      5,
+      "8c5791957544c7b74531ac1b93900f779c5dc4a34cae76ed49d4899afa66c96e"
+     ],
+     [
+      "new_high",
+      2,
+      2,
+      "126e4a3e01f2bdbf3404ab1d107bf6013451e15bb05c19c21d178f59e6e4a3a5"
+     ],
+     [
+      "macd",
+      3,
+      3,
+      "87f7123aff3e4b6a3183eef8287b15ce27caabedea37bf05e11ce7de28e29c2b"
+     ],
+     [
+      "bollinger",
+      2,
+      2,
+      "281c531f245d2f3641a803d4224859b8299d361f22f05312d7f2887ebc19ca28"
+     ],
+     [
+      "restart",
+      3,
+      2,
+      "e08370865aae6804d4a4386636b5aefe22e4a65ea3d1b828b48aed2358aef12b"
+     ],
+     [
+      "price_volume",
+      2,
+      2,
+      "0273835384729b8b0dba31be24bfa275bc0ee46cd7275317abc3860b2ba58ec1"
+     ],
+     [
+      "sector_resonance",
+      3,
+      3,
+      "9b5661e1873ac1b48ab52a4637285239b651773c269096ad19d80ef1a12ac9cd"
+     ],
+     [
+      "relative_strength",
+      2,
+      2,
+      "749f3190bbe935bb804b57243373d99ef07632c4c2afdf60088505433f56a3c5"
+     ],
+     [
+      "turnover",
+      3,
+      4,
+      "af29a9d3c399fbfffd77626f54b92bac9a1a45ba53676f3fd93356166e60c86d"
+     ],
+     [
+      "fund_persistence",
+      3,
+      3,
+      "359f0b5edd5db99512c09ffe41d86c17e23cd45be87fc6b40eecb79c41aae942"
+     ],
+     [
+      "chip_breakout",
+      2,
+      1,
+      "a9628fa5860ecfd57d209da354800ab26101e219858b3fee13bf20c062ecdc5c"
+     ],
+     [
+      "first_board",
+      3,
+      2,
+      "75ac02a839a165d2fbd5f3f769a33bf46878fbd349c033e772d489d8a21fda67"
+     ],
+     [
+      "first_pullback",
+      3,
+      3,
+      "ed88e485a3b43194638036dcb5ab74a498798475247d2fcfdbd14060f2d13cd0"
+     ],
+     [
+      "one_to_two",
+      3,
+      4,
+      "ea4dff8ab5f1ecff74103ec8f44515edefa5733efaa2a7f6e81ae806e243f460"
+     ],
+     [
+      "weak_to_strong",
+      3,
+      2,
+      "461b333f6b00e36a90d0585127484cf0d625b3904d8ecd9fa14c68dd1448a9ca"
+     ],
+     [
+      "engulfing",
+      3,
+      3,
+      "9a5e242b00bb9f3270a1f31bbb927492ef27c933011bdac4beb0c3660dda1aae"
+     ],
+     [
+      "leader_divergence",
+      3,
+      2,
+      "a2edcdabed989c2e1122f457bec30802045c15156aa4e3a56dc301bf9f6a22ed"
+     ],
+     [
+      "auction",
+      3,
+      3,
+      "25bbd7d98fa78e92035ddbd01d765fcda20a59b9f018e5f43bf895471f25105c"
+     ],
+     [
+      "late_confirm",
+      3,
+      4,
+      "462a08f12a0dffa8bc6ce234efd6a33022420c52066ae54fd3c290fb49bb9f40"
+     ],
+     [
+      "roe",
+      3,
+      3,
+      "38aecb798a555615394c39259e41fa9ba2a69dd0fb5dd973361516f319fe6f31"
+     ],
+     [
+      "cashflow",
+      2,
+      2,
+      "04200c24f85826041b48739ba0309ca042ada32d23e13dfe7be4c1746acd7858"
+     ],
+     [
+      "value_growth",
+      3,
+      5,
+      "d28a3681eeac87968fdc6f4e6fe1b943aaa020830741b86cac9354e54f9330fd"
+     ],
+     [
+      "dividend_lowvol",
+      3,
+      4,
+      "65e3b58c7eb9f921841afd143d8a69b7038f6dcd779ab104510ee590ca7a5b2b"
+     ],
+     [
+      "earnings_accel",
+      3,
+      3,
+      "b79177ff79b97b8e36f0d396d99a5193680a925a8373023a60d54ab02cf51a60"
+     ],
+     [
+      "industry_leader",
+      3,
+      4,
+      "ec016ceed5bedaadf3dbd2e3b19441a852ed63f480b0e0fdf10bd6b896cf727d"
+     ],
+     [
+      "earnings_event",
+      3,
+      2,
+      "ab60c074f76dbb89b2dba76b1108fa871daa1410aa4ad549b0af73bd1b448a94"
+     ],
+     [
+      "repurchase",
+      2,
+      1,
+      "4981783296e2a1c50a5a41538b4fa111238a401c49c2c4e4be3911ef9c312f8d"
+     ],
+     [
+      "news",
+      3,
+      1,
+      "e22032f80d7d42939d59850d1043ee8d35ae9a56eba660b6220f100d585b13c4"
+     ],
+     [
+      "dragon_tiger",
+      2,
+      2,
+      "44935bd0ce5752c4b745cc9a34827f427d6c853b4174469943292910b7188c0b"
+     ],
+     [
+      "rotation",
+      3,
+      3,
+      "54e63e17504b4247394eee3f264f0ae9f5abefad81bab2e11c91130bcda788e6"
+     ],
+     [
+      "etf",
+      3,
+      2,
+      "d12c863a62f145d3a5d6da20e39fd9c3f01ac1c6fbf627ad74130f8f77ef5316"
+     ],
+     [
+      "oversold",
+      3,
+      4,
+      "647558bcf7c0489282f8a27a2934cad58e92b9571c2a9d4ad099b6450ae537dd"
+     ],
+     [
+      "multifactor",
+      3,
+      3,
+      "d0e3444bcd1326882d9ef74b3b4580fcf8b1c951ea312db5fbad4020528ee498"
+     ],
+     [
+      "adaptive",
+      3,
+      1,
+      "abd15b4a00616a606946050d2a68d49a675ce89551eacd1d1a61a068a0d69227"
+     ]
+    ],
+    "writes": 0,
+    "outside": 0,
+    "errors": 0,
+    "version": "research36-20261113-v1-data1",
+    "overflow": 0
+   }
+  ],
+  "fileDigest": "678f8d11948b8ac45572103d2132e8268582c018d2430b6202e7c8c446497c09",
+  "anon": [
+   {
+    "path": "/api/diag",
+    "locked": true,
+    "returned": false
+   },
+   {
+    "path": "/api/signals/evidence",
+    "locked": true,
+    "returned": false
+   },
+   {
+    "path": "/api/close-review-evidence",
+    "locked": true,
+    "returned": false
+   }
+  ],
+  "end": 1797592633084
+ },
+ "before": {
+  "start": 1797592349030,
+  "rows": [
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/diag",
+    "method": "POST",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/diag",
+    "method": "PUT",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/close-review-evidence?list=1&list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1&date=2026-12-18",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586&code=600000",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586&date=2026-12-17",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "error": "当前是只读（观看）权限，不能执行修改操作",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error",
+     "locked",
+     "readOnly"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/investment-assistant/history",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 503,
+    "ok": false,
+    "error": "历史存储无法核验，未将读取失败当作空历史。",
+    "code": "ASSISTANT_HISTORY_QUERY_UNAVAILABLE",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "code",
+     "error",
+     "wholeHistoryComplete"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/investment-assistant/history",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 503,
+    "ok": false,
+    "error": "历史存储无法核验，未将读取失败当作空历史。",
+    "code": "ASSISTANT_HISTORY_QUERY_UNAVAILABLE",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "code",
+     "error",
+     "wholeHistoryComplete"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "view",
+    "step": "restart",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "edit",
+    "step": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   }
+  ],
+  "noMutation": true,
+  "end": 1797592351251
+ },
+ "after": {
+  "start": 1797592401765,
+  "rows": [
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/diag",
+    "method": "POST",
+    "role": "edit",
+    "step": "",
+    "http": 405,
+    "ok": false,
+    "error": "请使用 GET 读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/diag",
+    "method": "PUT",
+    "role": "view",
+    "step": "",
+    "http": 405,
+    "ok": false,
+    "error": "请使用 GET 读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请使用同一会话读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1&list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请分别查询复盘日期列表和指定交易日的证据",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1&date=2026-12-18",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请分别查询复盘日期列表和指定交易日的证据",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请使用同一会话读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586&code=600000",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "同一次读取只能指定一组证券及信号证据",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586&date=2026-12-17",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "同一次读取只能指定一组证券及信号证据",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请使用同一会话读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "view",
+    "step": "",
+    "http": 200,
+    "ok": false,
+    "error": "当前是只读（观看）权限，不能执行修改操作",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error",
+     "locked",
+     "readOnly"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/investment-assistant/history",
+    "method": "GET",
+    "role": "mixed",
+    "step": "",
+    "http": 400,
+    "ok": false,
+    "error": "请使用同一会话读取原始记录",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "error"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/investment-assistant/history",
+    "method": "GET",
+    "role": "edit",
+    "step": "",
+    "http": 503,
+    "ok": false,
+    "error": "历史存储无法核验，未将读取失败当作空历史。",
+    "code": "ASSISTANT_HISTORY_QUERY_UNAVAILABLE",
+    "noStore": true,
+    "keys": [
+     "ok",
+     "code",
+     "error",
+     "wholeHistoryComplete"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/diag",
+    "method": "GET",
+    "role": "view",
+    "step": "restart",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "at",
+     "ts",
+     "backoff",
+     "dayGuard",
+     "financial",
+     "focusRuntime",
+     "notificationArchive"
+    ],
+    "hasDiagnostic": true,
+    "financial": "financial-source-unavailable"
+   },
+   {
+    "path": "/api/close-review-evidence?list=1",
+    "method": "GET",
+    "role": "view",
+    "step": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "latestDay",
+     "recentDays",
+     "archivedDays"
+    ],
+    "hasDiagnostic": false
+   },
+   {
+    "path": "/api/signals/evidence?date=2026-12-18&code=000586",
+    "method": "GET",
+    "role": "edit",
+    "step": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "keys": [
+     "ok",
+     "schemaVersion",
+     "canTrade",
+     "records",
+     "total"
+    ],
+    "hasDiagnostic": false
+   }
+  ],
+  "noMutation": true,
+  "end": 1797592404901
+ },
+ "checks": [
+  "诊断、投递历史、信号日志、复盘列表、双端会话、压缩撤权专项",
+  "工作台输入失效、报告呈现、交互与产品契约、发布兼容性专项均通过。未执行最终候选全量。"
+ ]
+}

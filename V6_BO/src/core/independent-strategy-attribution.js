@@ -2,13 +2,14 @@
 /** Independently supplied, date-stamped strategy decisions -> next-session paper outcomes.
  * No native strategy inputs means NOT EVALUATED, never an invented signal. */
 const crypto=require('node:crypto');
-const {validateDataset}=require('./historical-validation');
+const {validateDataset,assertAdmissibleHistoricalEvidence}=require('./historical-validation');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {atLockedLimit}=require('../strategy/historical-session');
 const {universeObservation}=require('./historical-universe');
 const SYSTEMS=['fourteen','bazi','gpt','python'];
 
 const {researchInstant}=require('./observed-market-timing');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
 const validVersion=x=>typeof x==='string'&&x.length>0&&x.length<=256&&x.trim()===x&&!/[\x00-\x1f\x7f]/.test(x);
@@ -122,6 +123,10 @@ function compareMatchedStrategies(records){
 
 function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBps=10,sellTaxBps=5}={}){
  const dataset=validateDataset(history);
+ // Same historical admission gate as runValidatedBacktest: the offline closure
+ // and unified projection entrances must not publish an attribution report
+ // built on evidence that quality auditing already blocks.
+ assertAdmissibleHistoricalEvidence(history);
  const priceBasis=assertUnadjustedExecutionPriceBasis(history);
  if(!Array.isArray(evidence)||evidence.length>dataset.stocks*dataset.barsPerStock*4)throw Error('策略证据数量无效');
  if(![feeBps,slippageBps,sellTaxBps].every(x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1000))throw Error('交易成本参数无效');
@@ -132,6 +137,9 @@ function attributeIndependentStrategies(history,{evidence=[],feeBps=8,slippageBp
  const seen=new Set(),records=[];
  for(const e of evidence){
   if(!e||typeof e!=='object'||!SYSTEMS.includes(e.system)||!stocks.has(e.symbol)||!index.has(e.date))throw Error('策略证据的体系、股票或日期无效');
+  // Same adverse-origin gate as the replay admission; kept on the original
+  // evidence row so the offline closure entry point cannot bypass it.
+  if(marketEvidenceAdverse(e))throw Error('策略证据来源含不利标记');
   const key=`${e.system}/${e.symbol}/${e.date}`;
   if(seen.has(key))throw Error('重复策略证据: '+key);seen.add(key);
   if(!['pass','fail','unknown'].includes(e.verdict))throw Error('策略结论必须为 pass/fail/unknown');

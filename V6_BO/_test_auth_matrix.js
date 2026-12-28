@@ -1,15 +1,4 @@
-// 路由鉴权矩阵守门测试（本轮角度：只读身份能不能执行写操作）。
-//
-// 故障形态：门禁（8117）只验「令牌是否有效」，【不区分 view / edit】；
-// 敏感接口的开发者校验分散在各路由内部（requireEditor / isEditorReq）。
-// 于是「路由里忘了加身份校验」= 只拿着观看密码的人也能改数据，
-// 而且这类越权不会报错、不会告警，只会在账本上留下一条没人认领的成交。
-//
-// 实测发现的真漏洞：/api/refresh 以前完全没有身份校验，
-//   而 mod==='paper' 跑的是 paperCheckAll —— 模拟盘【自动买入/卖出】，写 paper.json；
-//   review / news 分别写 review.json / news.json；holdings/nextplan/myrules/pre 重算+落盘。
-//   看盘的人点一下面板🔄就能改开发者的模拟盘账本。
-// 另一处：/api/backtest 是 GET 且无鉴权，会遍历全市场 K 线跑回测（占满一轮 CPU）。
+// 单一所有者主门禁与各业务路由二次校验。
 const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
@@ -40,7 +29,7 @@ function segOf(routeName) {
 const AUTH_RE = /requireEditor\s*\(|isEditorReq\s*\(|roleOf\s*\([^)]*\)\s*(?:===?\s*'edit'|!==?\s*'view')/;
 
 group('[1] 会改数据的接口必须拦住只读身份');
-// ⚠️ 同一路由常有多段（GET 读 / POST 写），只有「写」那段需要鉴权；
+// ⚠️ 同一路由常有多段（GET 读 / POST 写），共享门禁同时保护读取和写入，写入另有校验；
 //    一律取带 POST 判定的那段（没有 POST 段的取首段，如 GET 触发的 /api/backtest）。
 for (const r of ['/api/config', '/api/source', '/api/sync/export', '/api/paper', '/api/holdings', '/api/backtest']) {
   let hit = null, s = segOf(r);
@@ -49,7 +38,7 @@ for (const r of ['/api/config', '/api/source', '/api/sync/export', '/api/paper',
   for (const seg of [s]) {
     // 逐段扫描：找到相邻两段中的 POST 段
     let all = [];
-    for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) all.push(i);
+    for (let i = 0; i < lines.length; i++) if (re.test(lines[i]) && !lines[i].includes('req.__replicaRoute')) all.push(i);
     for (const st of all) {
       let en = lines.length;
       for (let i = st + 1; i < lines.length; i++) {
@@ -58,75 +47,52 @@ for (const r of ['/api/config', '/api/source', '/api/sync/export', '/api/paper',
       const body = lines.slice(st, en).join('\n');
       if (/req\.method\s*===?\s*'POST'/.test(body)) { hit = { code: body, raw: SV.split('\n').slice(st, en).join('\n'), start: st + 1 }; break; }
     }
+    if (!hit && r === '/api/sync/export') {
+      const start = all.find(i => lines[i].includes("if (p === '/api/sync/export')"));
+      if (start !== undefined) hit = {code:lines.slice(start,start+4).join('\n'),start:start+1};
+    }
     if (!hit) hit = seg;
   }
-  ok(`${r} 的写操作段里有开发者身份判据`, AUTH_RE.test(hit.code), '段起始行 ' + hit.start);
+  ok(`${r} 的写操作段里有权限校验`, AUTH_RE.test(hit.code), '段起始行 ' + hit.start);
 }
 
-group('[2] /api/refresh：只读只许刷行情，不许碰写类模块');
+group('[2] 所有刷新模块使用本人会话，撤销后不回退到行情刷新');
 const RF = segOf('/api/refresh');
-ok('/api/refresh 有身份判据（isEditorReq）', /isEditorReq\s*\(/.test(RF.code));
-ok('定义了只读白名单 RO_MODS', /const RO_MODS\s*=\s*\[/.test(RF.code));
-ok('定义了写类名单 ED_MODS', /const ED_MODS\s*=\s*\[/.test(RF.code));
-ok('ED_MODS 含 paper（模拟盘巡检会下单）', /ED_MODS\s*=\s*\[[^\]]*'paper'/.test(RF.code));
-ok('ED_MODS 含 review（写 review.json）', /ED_MODS\s*=\s*\[[^\]]*'review'/.test(RF.code));
-ok('ED_MODS 含 news（写 news.json）', /ED_MODS\s*=\s*\[[^\]]*'news'/.test(RF.code));
-ok('ED_MODS 含 holdings / nextplan / myrules / pre',
-  ["'holdings'", "'nextplan'", "'myrules'", "'pre'"].every(k => new RegExp('ED_MODS\\s*=\\s*\\[[^\\]]*' + k).test(RF.code)));
-ok('只读请求写类模块时直接 return 并带 readOnly:true',
-  /if\s*\(!_rfEdit\s*&&\s*ED_MODS\.indexOf\(mod\)\s*>=\s*0\)\s*\{/.test(RF.code) && /readOnly:\s*true/.test(RF.code));
-ok('RO_MODS 与 ED_MODS 无交集（一个模块不能既是只读可刷又是写类）', (() => {
-  const ro = (RF.code.match(/const RO_MODS\s*=\s*\[([^\]]*)\]/) || [, ''])[1].match(/'([^']+)'/g) || [];
-  const ed = (RF.code.match(/const ED_MODS\s*=\s*\[([^\]]*)\]/) || [, ''])[1].match(/'([^']+)'/g) || [];
-  return ro.length > 0 && ed.length > 0 && !ro.some(x => ed.indexOf(x) >= 0);
-})());
+const entry=RF.code.indexOf('if (!requireEditor(res, refreshToken, req)) return;');
+const endGate=RF.code.lastIndexOf('if (!requireEditor(res, refreshToken, req)) return;');
+const before=RF.code.indexOf("const frozenCards=");
+ok('会话来自主门禁',/const refreshToken\s*=\s*req\.__tok;/.test(RF.code));
+ok('本人身份校验位于冻结判断和任务创建之前',entry>=0&&entry<before&&before<RF.code.indexOf('const tasks ='));
+ok('撤销旧凭据与只读降级路径',!/RO_MODS|ED_MODS|_rfEdit|_rfTok|searchParams\.get\(['"]token/.test(RF.code));
+ok('行情发布引用请求绑定的本人身份',RF.code.includes('authorize:()=>isEditorReq(req,refreshToken)'));
+ok('缺少身份时不得用任何模块名跳过门禁',entry<RF.code.indexOf("if (mod === 'paper')")&&entry<RF.code.indexOf("if (mod === 'holdings')"));
 
-group('[3] 真的跑一遍 _want：只读身份下写类模块一律不成立');
-const WANT_SRC = (RF.code.match(/const _want = \(m\) =>[^\n]*/) || [''])[0];
-const RO_SRC = (RF.code.match(/const RO_MODS\s*=\s*\[[^\]]*\]/) || [''])[0];
-const ED_SRC = (RF.code.match(/const ED_MODS\s*=\s*\[[^\]]*\]/) || [''])[0];
-const FROZEN_SRC = (RF.code.match(/const frozenModules\s*=\s*new Set\(\[[^\]]*\]\)/) || [''])[0];
-ok('切到 _want 定义', !!WANT_SRC, WANT_SRC || '未匹配到');
-ok('读取休市冻结名单', !!FROZEN_SRC);
-if (WANT_SRC && RO_SRC && ED_SRC && FROZEN_SRC) {
-  // Execute the production predicate for both open and closed sessions.
-  const mk = (mod, edit, frozen = false) => new Function('mod', '_rfEdit', 'frozenCards',
-    [RO_SRC, ED_SRC, FROZEN_SRC, WANT_SRC, 'return (mm) => _want(mm);'].join('\n'))(mod, edit, frozen);
-  const roNames = (RO_SRC.match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-  const edNames = (ED_SRC.match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-
-  // ① 开发者：每个模块单独点名都能跑
-  ok('开发者身份下，每个写类模块都能跑', edNames.every(m => mk(m, true)(m) === true), edNames.filter(m => mk(m, true)(m) !== true).join(','));
-  ok('开发者身份下，每个只读模块都能跑', roNames.every(m => mk(m, true)(m) === true));
-  // ② 只读：写类一律不成立（这是本轮修的核心）
-  ok('只读身份下，写类模块全部被拒', edNames.every(m => mk(m, false)(m) === false), edNames.filter(m => mk(m, false)(m) !== false).join(','));
-  ok('只读身份下 mod=paper 被拒（模拟盘不会被看盘的人下单）', mk('paper', false)('paper') === false);
-  ok('只读身份下 mod=review 被拒', mk('review', false)('review') === false);
-  ok('只读身份下 mod=news 被拒', mk('news', false)('news') === false);
-  // ③ 只读：行情类照旧能刷（不能把观看者正常刷新也堵死）
-  ok('只读身份下，行情类模块照旧能刷', roNames.every(m => mk(m, false)(m) === true), roNames.filter(m => mk(m, false)(m) !== true).join(','));
-  // ④ 全部刷新：开发者全跑，只读自动降级（pre 属于写类，all 时也必须被剔除）
-  ok('开发者 mod=all 时 pre 参与', mk('all', true)('pre') === true);
-  ok('只读 mod=all 时 pre 被降级剔除', mk('all', false)('pre') === false);
-  ok('只读 mod=all 时 global / sectors / auction 仍在',
-    ['global', 'sectors', 'auction'].every(m => mk('all', false)(m) === true));
-  ok('只读 mod=all 时 paper / review / news 全部剔除',
-    ['paper', 'review', 'news'].every(m => mk('all', false)(m) === false));
-  ok('休市全部刷新跳过冻结的行情计算',
-    ['global', 'auction', 'pool'].every(m => !mk('all', true, true)(m) && !mk('all', false, true)(m)));
-  ok('休市复盘仍受开发者身份限制', mk('review', true, true)('review') && !mk('review', false, true)('review'));
+group('[3] 本人刷新仍遵守原有模块选择和休市冻结');
+const want=RF.code.match(/const _want = \(m\) =>[^\n]*/)?.[0];
+const frozen=RF.code.match(/const frozenModules\s*=\s*new Set\(\[[^\]]*\]\)/)?.[0];
+ok('存在原有模块选择器与冻结列表',!!want&&!!frozen);
+if(want&&frozen){
+ const make=new Function('mod','frozenCards',frozen+';\n'+want+'\nreturn _want');
+ for(const module of ['stocks','global','ext','auction','sectors','review-evidence','pool','bigmoney','abmove','yier','lianban','paper','review','news','holdings','nextplan','myrules','pre']){
+  const dispatched=RF.code.includes("_want('"+module+"')")||RF.code.replace(/\s+/g,'').includes("mod==='"+module+"'");
+  ok('本人刷新保留原模块分派 '+module,
+    dispatched&&make(module,false)(module)&&make('all',false)(module)&&!make('other',false)(module));
+ }
+ const locked=['stocks','global','ext','auction','sectors','pool','bigmoney','abmove','nextplan','myrules','pre'];
+ ok('休市不重算已冻结模块',locked.every(m=>!make('all',true)(m)&&!make(m,true)(m)));
+ ok('本人仍可在休市复盘',make('review',true)('review'));
 }
 
-group('[4] 只读身份不能靠「全部刷新」绕过去：all 分支里的补跑也带身份门');
-ok('mod=all 的复盘补跑带 _rfEdit 判据',
-  /mod === 'all' && _rfEdit && !S\.review/.test(RF.code),
-  (RF.raw.match(/mod === 'all'.*computeReview\(\)/) || ['未找到'])[0]);
+group('[4] 执行期间撤销权限也不得补跑或回显');
+ok('复盘完成行情读取后复核本人身份',/await guardedSectorRefresh\(\)[\s\S]*?if \(!isEditorReq\(req, refreshToken\)\) return;\s*await computeReview\(\)/.test(RF.code));
+ok('持仓事件发出前复核本人身份',/HD\.compute\(true\)[\s\S]*?if \(!isEditorReq\(req, refreshToken\)\) return false;\s*sseSendEdit\('holding'/.test(RF.code));
+ok('全部刷新补跑及返回前必须再次检查本人会话',endGate>entry&&endGate>RF.code.indexOf('Promise.allSettled(tasks)')&&endGate<RF.code.indexOf("if (mod === 'all' && !S.review"));
 
-group('[5] /api/backtest：跑回测归开发者，取结果对只读放行');
+group('[5] /api/backtest 及结果均需所有者会话');
 const BT = segOf('/api/backtest');
 const BTR = segOf('/api/backtest/result');
-ok('跑回测要求开发者身份', /requireEditor\s*\(/.test(BT.code));
-ok('取回测结果不要求开发者（只读也要能看）', !/requireEditor\s*\(/.test(BTR.code));
+ok('跑回测要求本人身份', /requireEditor\s*\(/.test(BT.code));
+ok('取结果仅接受 GET 并复用主门禁', /req\.method!==.GET./.test(BTR.code) && SVK.indexOf('if (!isAsset && !isAuth') < SVK.indexOf("if (p === '/api/backtest/result'"));
 ok('/api/backtest 仍保留防重入（S.backtestPending）', /S\.backtestPending/.test(BT.code));
 
 group('[6] 自证入口必须在门禁白名单里（它们是「手头没令牌」时的唯一通路）');
@@ -136,14 +102,13 @@ group('[6] 自证入口必须在门禁白名单里（它们是「手头没令牌
 const _gi = SVK.indexOf('const isAuth');
 const _ge = _gi < 0 ? -1 : SVK.indexOf('if (!isAsset && !isAuth', _gi);
 const GATE = _gi < 0 ? '' : SVK.slice(_gi, _ge > _gi ? _ge : _gi + 3000);
-for (const r of ['/api/lock/unlock', '/api/lock/forgot', '/api/lock/verify-code', '/api/lock/reset-pwd', '/api/auth/redeem', '/api/lock/pending-status', '/api/heartbeat']) {
+for (const r of ['/api/lock/unlock', '/api/lock/forgot', '/api/lock/verify-code', '/api/lock/reset-pwd', '/api/auth/redeem', '/api/lock/trust', '/api/lock/setup']) {
   ok(`${r} 已在门禁白名单（否则外网永远走不通）`, GATE.indexOf("'" + r + "'") >= 0);
 }
-// mp 轮反证：这条断言必须能抓住"心跳被门禁吞掉"的旧写法 —— 否则它只是装饰。
+for(const route of ['pending-list','pending-status','pending-approve'])
+  ok('已退役设备共享入口 '+route, !SVK.includes('/api/lock/'+route));
+ok('主门禁拒绝匿名心跳、数据和推送订阅', !/heartbeat|\/api\/state|\/api\/stream/.test(GATE));
 {
-  const OLD_GATE = GATE.replace(/\|\|\s*p === '\/api\/heartbeat'\s*/g, '');
-  ok('/api/heartbeat 反证：去掉白名单项后本断言会红（证明它真的在守这条）', OLD_GATE.indexOf("'/api/heartbeat'") < 0);
-  // 语义：心跳只刷存活戳、不读数据 —— 路由体里不许出现落盘/读盘/密钥类调用
   const HB = (SVK.match(/if \(p === '\/api\/heartbeat'\)[\s\S]{0,300}?\}/) || [''])[0];
   ok('/api/heartbeat 路由体只记心跳、不外发数据', /recordReplicaHeartbeat\s*\(/.test(HB) && !/atomicWrite|writeFile|accessSecret/.test(HB), HB.slice(0, 120));
 }
@@ -154,55 +119,30 @@ ok('统一收口含 /api/source + /api/sync/export + /api/config',
   /\/api\/source/.test(COLLECT) && /\/api\/sync\/export/.test(COLLECT) && /\/api\/config/.test(COLLECT));
 ok('统一收口用 isEditorReq 判身份', /isEditorReq\(req, _st\)/.test(COLLECT));
 
-group('[8] token 取值通道：前端有两套传法，路由漏读一套也不能把开发者判成只读');
-// 前端：window.fetch 补丁把 token 拼在 **URL** 上；面板里那些「必须带 token」的调用又各自往
-// **body** 里塞一份（历史写法）。各路由只读其中一套 → 前端那一处漏塞，requireEditor 拿到空串
-// → 非本机一律判只读 → 面板「点了没反应」，且没有任何报错（本项目最难自查的故障形态）。
-const TOKEN_SRC = (SVK.match(/req\.__tok = [\s\S]*?(?=\n\s*let p = u\.pathname;)/) || [''])[0];
-ok('handle 里统一解析凭证并挂在 req 上', !!TOKEN_SRC);
-if (TOKEN_SRC) {
-  const { sessionHeaderToken } = require('./src/server/session-header-token');
-  const readToken = new Function('req', 'u', 'body', 'sessionHeaderToken', TOKEN_SRC + '\nreturn req.__tok;');
-  const token = (headers, query = 'fixture-query') => readToken(
-    { headers }, { searchParams: new URLSearchParams(query ? { token: query } : {}) },
-    JSON.stringify({ token: 'fixture-body' }), sessionHeaderToken
-  );
-  ok('Bearer 优先于应用请求头、query 和 body',
-    token({ authorization: 'Bearer fixture-bearer', 'x-qd-token': 'fixture-app' }) === 'fixture-bearer');
-  ok('托管网关自有 Authorization 时仍读取应用请求头',
-    token({ authorization: 'Basic fixture-gateway', 'x-qd-token': 'fixture-app' }) === 'fixture-app');
-  ok('应用请求头为空时回落到 query，query 为空时回落到 body',
-    token({}) === 'fixture-query' && token({}, '') === 'fixture-body');
+group('[8] 会话只从已校验的请求头或 POST 请求体取得');
+const TOKEN_SRC=SVK.slice(SVK.indexOf('const headerToken = sessionHeaderToken(req);'),SVK.indexOf('  req.__replicaRoute ='));
+ok('handle 统一解析凭证并挂在请求上',TOKEN_SRC.includes('req.__tok = headerToken || bodyToken;'));
+if(TOKEN_SRC){
+ const {sessionHeaderToken}=require('./src/server/session-header-token');
+ const parse=new Function('req','body','sessionHeaderToken',TOKEN_SRC+'\nreturn req.__tok;');
+ const read=(headers,method='GET')=>parse({headers,method},JSON.stringify({token:'fixture-body'}),sessionHeaderToken);
+ ok('优先使用 Bearer',read({authorization:'Bearer fixture-bearer','x-qd-token':'fixture-app'})==='fixture-bearer');
+ ok('网关保留应用会话头',read({authorization:'Basic fixture-gateway','x-qd-token':'fixture-app'})==='fixture-app');
+ ok('读取请求不接收请求体凭证',!read({}));
+ ok('POST 请求保留原请求体凭证',read({},'POST')==='fixture-body');
+ ok('粘贴链接不能登录',!TOKEN_SRC.includes('searchParams')&&SVK.includes("if (u.searchParams.has('token') && (!req.__tok"));
 }
-ok('req.__tok 的赋值在路由分发之前', SVK.indexOf('req.__tok =') >= 0 && SVK.indexOf('const isAsset =') >= 0 && SVK.indexOf('req.__tok =') < SVK.indexOf('const isAsset ='), '否则部分路由读不到');
-
-const ISE_SRC = (SVK.match(/function isEditorReq\(req, tok\) \{[^\n]*\}/) || [''])[0];
-ok('读取 isEditorReq 的实际身份判据', !!ISE_SRC);
-if (ISE_SRC) {
-  const isEd = new Function('roleOf', 'isLocalReq', 'clientIp',
-    ISE_SRC + '\nreturn isEditorReq;'
-  )(
-    (t) => (t === 'EDIT' ? 'edit' : t === 'VIEW' ? 'view' : null),
-    () => false,                 // 强制走 roleOf 分支（模拟线上：非本机直连）
-    () => '1.2.3.4'
-  );
-  ok('路由只读 body 时（实参为空），URL 上的 edit 令牌仍能生效', isEd({ __tok: 'EDIT' }, '') === true);
-  ok('回落后的只读令牌不会被抬成开发者', isEd({ __tok: 'VIEW' }, '') === false);
-  ok('没有凭证就是只读（回落不会凭空放行）', isEd({}, '') === false);
-  ok('路由显式传的实参优先于回落', isEd({ __tok: 'VIEW' }, 'EDIT') === true);
-  ok('实参为空且回落也是只读令牌 → 仍判只读', isEd({ __tok: 'VIEW' }, '') === false);
-}
-
-group('[9] 只读身份的可见性边界：私密数据不能从「一锅端」接口漏出去');
-// 前半轮查的是「写」（只读能不能改），这里查「读」（只读能不能看）。
-// /api/holdings 明写「持仓属私密数据，只读权限不可查看」，而 /api/state 是面板的一锅端数据源，
-// 里面混着模拟盘双账户的现金 / 权益 / 逐票持仓 / 成交记录 —— 同一个私密等级，一个口子挡着、
-// 另一个口子敞开。这类泄露不会报错，只读设备的面板只是"照常显示"，没有任何异常迹象。
-const ST = segOf('/api/state');
-// Both reviewed routes pass the actual role. Unknown projections and literal
-// booleans fail closed; accepting the shared reader must not weaken this check.
+const ISE_SRC=SVK.slice(SVK.indexOf('function isEditorReq('),SVK.indexOf('function confirmAccountSetting('));
+const isEd=new Function('roleOf','authorizedReplica','clientIp',ISE_SRC+'\nreturn isEditorReq;')(
+ t=>t==='EDIT'?'edit':null,()=>false,()=> '127.0.0.1');
+ok('已核验的会话可读取业务数据',isEd({__tok:'EDIT'},''));
+ok('不再认可历史观看令牌',!isEd({__tok:'VIEW'},''));
+ok('本地匿名请求拒绝',!isEd({},''));
+ok('不接受另一个请求体令牌覆盖被拒会话',!isEd({__tok:'VIEW'},'EDIT'));
+group('[9] 仪表盘与持仓的会话边界');
+const ST={code:SVK.slice(SVK.indexOf("if (p === '/api/state') {"),SVK.indexOf("if (p === '/api/state') {")+1200)};
 function dashboardRoleProjection(code) {
-  const calls = [...code.matchAll(/return\s+json\(\s*res\s*,\s*((?:buildDashboardState\(\s*isEditorReq\(\s*req\s*,\s*''\s*\)\s*\)|sharedMarketRead\(\s*'state'\s*,\s*isEditorReq\(\s*req\s*,\s*''\s*\)\s*\)))\s*\)\s*;/g)];
+  const calls = [...code.matchAll(/const\s+state\s*=\s*(sharedMarketRead\(\s*'state'\s*,\s*isEditorReq\(\s*req\s*,\s*''\s*\)\s*\))\s*;/g)];
   return calls.length === 1 ? calls[0][1] : null;
 }
 const dashboardCall = dashboardRoleProjection(ST.code);
@@ -244,36 +184,13 @@ if (paperSource) {
   ok('开发者分支仍返回完整两个账户',
     edit.pool?.lane === 'pool' && edit.pre?.lane === 'pre' && calls.join(',') === 'pool,pre');
 }
-ok('/api/holdings 的 GET 挡住了只读（真实持仓）', (() => {
-  // ⚠️ 别写 roleOf\([^)]*\)：clientIp(req) 里的内层括号会把匹配截断
-  const H = segOf('/api/holdings');
-  return /roleOf\([^;]{0,80}?!==\s*'edit'/.test(H.code) && /hidden:\s*true/.test(H.code);
-})(), (segOf('/api/holdings').code.match(/roleOf[^\n]*/) || ['未找到'])[0]);
-ok('前端对 hidden 有兜底展示（不是空白区块）',
-  /s\.paper\s*&&\s*s\.paper\.hidden/.test(fs.readFileSync(path.join(ROOT, 'public/assets/app.js'), 'utf8')));
-
-group('[10] 私密推送不许广播给只读连接');
-// pushAll 会把文案前 260 字以 alert 事件推给所有 SSE 连接 —— 含只读观看者的面板。
-// 「💰 模拟盘动态」含账户金额与逐笔买卖，以前没打任何私密标记 → 只读端照样弹得出来。
-const BRANCHES = (SVK.match(/if \(opts && \(opts\.private \|\| opts\.sseEdit\)\) sseSendEdit\('alert', evt\); else sseSend\('alert', evt\);/g) || []);
-ok('SSE 分流两处都认 sseEdit', BRANCHES.length === 2, '实际 ' + BRANCHES.length + ' 处');
-// ⛔ 2026-10-27：选项对象后来多了一个键（{ sseEdit: true, private: true }），旧正则要求
-//    「sseEdit 是唯一键、紧跟右括号」，于是这条一直是假红。改为「对象里有 sseEdit:true」。
-ok('模拟盘动态推送打了 sseEdit', /模拟盘动态[\s\S]{0,400}?\{[^}]*sseEdit:\s*true[^}]*\}/.test(SV));
-// go 轮 A10 + lw 轮铁律：模拟盘动态含账户金额，外发必须走私密机器人（私密通道）。
-// 旧断言写的是「不许改成 private」，与后来的用户定调（所有推送默认私密）相反，已按现状改写。
-ok('模拟盘动态走私密通道（含账户金额，不许发群）',
-  /模拟盘动态[\s\S]{0,300}?private:\s*true/.test(SV));
-if (BRANCHES.length) {
-  // 真跑一遍分流：只验证「走哪条通道」这一件事
-  const route = (opts) => new Function('opts', 'sseSendEdit', 'sseSend', 'evt',
-    "if (opts && (opts.private || opts.sseEdit)) { sseSendEdit('alert', evt); return 'edit'; } else { sseSend('alert', evt); return 'all'; }"
-  )(opts, () => {}, () => {}, {});
-  ok('不打标记 → 广播给所有连接（含只读）', route(undefined) === 'all');
-  ok('private → 只发开发者连接', route({ private: true }) === 'edit');
-  ok('sseEdit → 只发开发者连接', route({ sseEdit: true }) === 'edit');
-  ok('空对象不打标记 → 仍是广播（防手滑）', route({}) === 'all');
-}
+const holdings=segOf('/api/holdings').code;
+ok('持仓在请求和回包阶段核对会话', /if \(!isEditorReq\(req,tok\)\)/.test(holdings)&&/createResearchReadReply\(res,\(\)=>isEditorReq\(req,tok\)\)/.test(holdings));
+group('[10] 每一条实时推送都只发给当前已授权所有者设备');
+ok('SSE 登记需所有者会话',SVK.includes("if (_role !== 'edit')")&&SVK.includes('SSE.add(res)'));
+ok('广播前重新核对会话并断开失效连接',SVK.includes("roleOf(meta.authToken, meta.authIp) !== 'edit'")&&SVK.includes('SSE_CLIENTS.delete(res)'));
+ok('通用和敏感事件均通过同一个受保护的订阅集合', (SVK.match(/_write\(SSE, evt, data\)/g)||[]).length===2);
+ok('模拟盘动态走私密通道',/模拟盘动态[\s\S]{0,300}?private:\s*true/.test(SV));
 ok('持仓事件全部走私密通道（sseSendEdit 没有漏到 sseSend）', (() => {
   const all = SVK.split('\n');
   let bad = 0;

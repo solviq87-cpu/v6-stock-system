@@ -14,6 +14,7 @@ function normalizeSizeEvidence(e,{symbol,tradeDate,signalAt,provider,datasetId}=
   e.source!==provider||e.datasetId!==datasetId||!label(provider)||!label(datasetId)||!label(e.evidenceId)||
   e.basis!=='total-market-cap'||e.unit!=='CNY'||!finite(e.valueYuan)||e.valueYuan<=0||e.valueYuan>1e17||
   !stamp(signalAt)||!stamp(e.observedAt)||!stamp(e.knownAt)||e.observedAt>e.knownAt||e.knownAt>signalAt||
+  require('./factor-capture-provenance').contradictory(e,signalAt,symbol)||
   day(signalAt)!==tradeDate||day(e.observedAt)!==tradeDate||
   ['synthetic','simulated','fixture','retracted','sourceConflict'].some(k=>e[k]===true))return null;
  return {symbol,tradeDate,source:provider,datasetId,evidenceId:e.evidenceId,basis:e.basis,unit:e.unit,

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-67",
+  "workItem": "G06 收缩协方差研究接进深研档案证据与 deep-research 既有真实消费链",
+  "capturedAt": "2026-12-24T17:39:35+08:00",
+  "baselineHead": "07134e7",
+  "scope": "V6_BO/src/core/deep-decision-research.js、V6_BO/public/nova/deep-research.js（独占改），新增 V6_BO/tests/deep-decision-shrinkage-consumer.test.js、V6_BO/tests/deep-research-shrinkage-readout.test.mjs，新增本证据。不改 research-covariance-shrinkage.js 或 portfolio-covariance-diagnostics.js、不改正式阈值/权重/预注册/预算/历史冻结档。",
+  "rootCause": "V6_BO/src/core/research-covariance-shrinkage.js 导出 sampleCovariance/shrinkCovariance/researchCovariance/choleskyPSD，全仓只有 V6_BO/tests/research-stage4-covariance-g.test.js 使用，零生产消费者（原编号 F34.4「收缩协方差须通过扰动及不可行测试」，总任务书训练折相关/聚类与共享输入输出合同）。既有链 deep-decision-research.js#derivePortfolioArchiveEvidence:586 已调 portfolio-covariance-diagnostics.fromAlignedArchiveWindows 产出带 sampleFingerprint 与 4 档固定强度 comparisons 的 covarianceDiagnostics，经 deep-research-workspace.js:211,224 → public/nova/deep-research.js:389-391 → covarianceReadout(:58-92) 展示；G06 研究未进入该链。",
+  "modules": [
+    {
+      "id": "WB-67-A",
+      "workItem": "同源成熟窗口上追加只读 shrinkageComparison，并在原 covarianceReadout 内展示",
+      "consumer": "derivePortfolioArchiveEvidence → archiveEvidence.covarianceDiagnostics → deep-research-workspace.js:211,224 → public/nova/deep-research.js:389-391 → covarianceReadout(result,report.generatedAt)；covarianceReadout 原有 usable 判定与 4 档固定强度对照不变。",
+      "implementation": "deep-decision-research.js:546-576 新增 SHRINKAGE_FLAGS / SHRINKAGE_LIMITATIONS / describeArchiveShrinkage；:618 在 fromAlignedArchiveWindows 之后附加 covarianceDiagnostics.shrinkageComparison。用 ids.map((_,i)=>samples.map(s=>s.values[i])) 构造 assets×windows 收益矩阵调 researchCovariance(returns,{minOverlap:10})；仅当 diagnostics.status==='descriptive-aligned-history'、sampleFingerprint 64hex、est.status==='ok'、assets/days 与 ids/samples 相等、shrinkageIntensity 为 [0,1] 有限数、rawPSD/shrunkPSD/smallSample 为布尔且非两者皆不可分解时输出固定 21 个描述性字段（同源 source/knownAt/asOf/priceBasis、estimator:'ledoit-wolf-style-intensity-not-optimal'、est.note、五个只读标志、三条 limitations）；否则 status:'unknown' + reason。不塞入 covariance/shrunk 矩阵、不补零、不用当前报价回填、不拼接不同样本。deep-research.js:58 导出 covarianceReadout 便于前端断言；:81-101 严格校验新增区块（指纹与 result 同源、四同源字段、flags 全 false、assets===result.symbols.length、days===result.sampleCount、estimator/三布尔/强度范围）；:94-101 新增只读 details「G06 收缩协方差研究对照（只读）」，:112 追加在固定收缩强度对照之后；失败显示「未知」并保留「原回执原因」。",
+      "before": "红（git show HEAD 覆盖两个生产文件）：6 项 1 通过 5 失败（前端文件因未导出整文件失败）。",
+      "after": "绿：8 项 8 通过 0 失败 0 skipped（主代理独立复跑同为 8/8）。",
+      "test": "V6_BO/tests/deep-decision-shrinkage-consumer.test.js（5 用例，复用 deep-decision-research.test.js:256-265 同型夹具）+ V6_BO/tests/deep-research-shrinkage-readout.test.mjs（3 用例，Element harness）：断言 shrinkageComparison.sampleFingerprint 与 covarianceDiagnostics.sampleFingerprint 同源 64hex、强度/三项布尔类型与范围、完全共线原始矩阵不被写成 PD、缺窗口/非正定时不填零且不认证权重、archiveEvidence 原标志不变、前端不出现「概率」「最优」误导文案、旧报告无该字段时 covarianceReadout 仍 usable。"
+    }
+  ],
+  "verification": {
+    "mainAgentRecheck": "主代理独立定向复跑两个新增测试文件 8/8 通过 0 skipped；复核 diff 确认 fraction/finite 为文件内既有 helper、未改 usable 判定、未写入矩阵。",
+    "newTestsCombined": "五个本批新增测试文件组合 24/24 通过 0 skipped。",
+    "adjacent": "实现代理：deep-decision-research + stage4-covariance-diagnostics + research-stage4-covariance-g + runtime-acceptance-view 修复版 64/43/21、HEAD 基线 64/43/21，失败编号 12-21,23-29,33,34,40,41 逐条一致（首因『研究目录须为0700』既有 Windows 权限门）。主代理七文件相邻组合 HEAD 64/63/1、修复版 64/63/1，唯一失败同为 not ok 33 的 ENV-WIN-FLOCK。",
+    "uniformRecheck": "C37 8 文件 86/62/24、C03 4 文件 40/33/7，与 HEAD 基线失败编号逐条一致。",
+    "projectCheck": "npm run check（ok=true、failures=[]、433 前端模块）、git diff --check=0、node --check 四文件 + ESM 语法通过；主代理独立复跑 npm run check 退出码 0、failures=[]。",
+    "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+  },
+  "tradeoffs": [
+    "只接进既有 derivePortfolioArchiveEvidence → covarianceReadout 链，不新建立研究 CLI、不修改 policyFiles（避免改 currentResearchCodeFingerprint 使历史预注册 fail-closed 失效）。",
+    "rawPSD=false 但 shrunkPSD=true（完全共线）如实并列展示，仅当两者皆不可分解才 unknown；smallSample=true 作为小样本提示并附 limitations，均不认证权重。",
+    "固定强度与 Ledoit–Wolf 风格强度分开显示：既有 4 档 fixed-before-comparison 不动，新增区块明确 estimator='ledoit-wolf-style-intensity-not-optimal'，不把强度写成最优估计或概率。",
+    "导出 covarianceReadout 仅为让前端测试以既有 ESM 方式独立验证，未改变模块其它导出或页面调用点。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未重试网络、未安装依赖、未跑全量回归。",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "research-covariance-shrinkage.js 与 portfolio-covariance-diagnostics.js 原算法、返回结构与既有 4 档 comparisons 未改",
+      "covarianceReadout 的 usable 判定、原矩阵/下行半协方差/固定强度对照与 limitations 展示未改"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 deep-decision-research.js 的 describeArchiveShrinkage 与 :618 一行附加、deep-research.js 的导出与新增 details、删除两个新增测试与本文档即可恢复旧行为；不涉及历史档案、账户文件、通知或部署。"
+}

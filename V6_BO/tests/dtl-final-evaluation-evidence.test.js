@@ -99,3 +99,53 @@ test('matrix separates evaluated rejections, unknown and an immature positive fr
   assert.equal(cells.up.passH5n, 0);
   assert.equal(cells.up.passMeanH5Pct, null);
 });
+
+test('H5 preserves verdicts but excludes missing, late or affected corporate-action windows', () => {
+  const h=history(),bars=h.stocks[0].bars;
+  h.priceBasis='unadjusted';
+  const i=30;
+  bars[i].volume=200000;
+  for(const b of bars) {
+    b.corporateAction=false;
+    b.corporateActionKnownAt=Date.parse(b.date+'T09:00:00+08:00');
+  }
+  const through=bars[i+5];
+  Object.assign(through,{open:10,close:10,high:10,low:10});
+  const native={details:[],subStrategyDetails:[]};
+  for(const {date} of bars) {
+    native.details.push({date,symbol:'000001'});
+    native.subStrategyDetails.push({date,symbol:'000001',subStrategies:[]});
+  }
+  const measure=()=>buildFinalEvaluationEvidence(h,native).observedMatrix.rows
+    .find(r=>r.declaredKey===breakout).cells.up;
+  const baseline=measure();
+  assert.equal(baseline.passH5n,1);
+  assert.equal(baseline.negativeH5n,1);
+  assert.deepEqual(baseline.worstChange,{symbol:'000001',signalDate:bars[i].date,
+    through:through.date,changePct:(through.close/bars[i].close-1)*100});
+  function unavailable(reason) {
+    const result=measure();
+    assert.equal(result.pass,baseline.pass);
+    assert.equal(result.unavailablePass,1);
+    assert.equal(result.unavailableReasons[reason],1);
+    assert.equal(result.passH5n,0);
+    assert.equal(result.passMeanH5Pct,null);
+    assert.equal(result.worstChange,null);
+  }
+  delete bars[i+1].corporateAction;
+  unavailable('unknownAction');
+  bars[i+2].corporateAction=true;
+  unavailable('corporateAction');
+  bars[i+1].corporateAction=bars[i+2].corporateAction=false;
+  const cutoff=Date.parse(through.date+'T23:59:59.999+08:00');
+  bars[i+1].corporateActionKnownAt=cutoff+1;
+  unavailable('unknownAction');
+  bars[i+1].corporateActionKnownAt=cutoff;
+  assert.deepEqual(measure(),baseline);
+  h.settlements=[{symbol:'000001',effectiveDate:through.date}];
+  unavailable('corporateAction');
+  h.settlements=[{symbol:'000002',effectiveDate:through.date}];
+  assert.deepEqual(measure(),baseline);
+  delete h.priceBasis;
+  unavailable('unknownBasis');
+});

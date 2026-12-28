@@ -1,0 +1,294 @@
+{
+  "priceBasis": "qfq",
+  "liveCertified": false,
+  "files": [
+    {
+      "code": "000521",
+      "provider": "tx",
+      "sha256": "6b9ad48b3966c9c47de363800e57a1e25d39a0f761cae52ae251bd8354a1565b",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000525",
+      "provider": "tx",
+      "sha256": "6397a76ab2b36d8e025ecdaa9e6761e3b5eacbec54b95a448b2f710f2a7dc012",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000530",
+      "provider": "tx",
+      "sha256": "700e43fbbe752abbe6bc7c63699fcc4392595246b6db51fbdc492f398174459f",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000572",
+      "provider": "tx",
+      "sha256": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000586",
+      "provider": "tx",
+      "sha256": "1a00d5c980b641e28e46c3588ead9a178b1369a18c4dc2a523f248a28d121d85",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000678",
+      "provider": "tx",
+      "sha256": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000721",
+      "provider": "tx",
+      "sha256": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "000818",
+      "provider": "tx",
+      "sha256": "524e5410980c0ae9367e71d2ea5c93f7102c8e6fa892c75f2a016ec42051bae2",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002017",
+      "provider": "tx",
+      "sha256": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002031",
+      "provider": "tx",
+      "sha256": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002045",
+      "provider": "tx",
+      "sha256": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002086",
+      "provider": "tx",
+      "sha256": "0e016b7d1e6839e9a297880443f48c29bc159d63b7efac8704f531c52925c33e",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002119",
+      "provider": "tx",
+      "sha256": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002197",
+      "provider": "tx",
+      "sha256": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002242",
+      "provider": "tx",
+      "sha256": "206da5439a6f932009edc4e0bd3cfc70b2fb82465181b7ffc6e1f8e0bf9b9ebb",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002268",
+      "provider": "tx",
+      "sha256": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002467",
+      "provider": "tx",
+      "sha256": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002565",
+      "provider": "tx",
+      "sha256": "7da7e835f22288fbd28c53e31dc82e5fee983a36e01ec492dbcaf063a33f74b1",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002642",
+      "provider": "tx",
+      "sha256": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002685",
+      "provider": "tx",
+      "sha256": "70bc009d9e7992fe4ba2544b257d338a6b80f0e308c41a06b53a0f7bc70226fe",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "002724",
+      "provider": "tx",
+      "sha256": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600276",
+      "provider": "tx",
+      "sha256": "1c2d9a870cf029f56bc19693647212953abb2a142f8fd0f2c9f31b82a5bc8ee3",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600376",
+      "provider": "tx",
+      "sha256": "fa57486748d1559dbeba5ad2c5d20a0ca9013bde3f53e3095076738c9760679e",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600410",
+      "provider": "tx",
+      "sha256": "3a24aec6f2c040978bb549dd915155aa669ba5feea1a092ed1ee4b177fe21bd8",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600797",
+      "provider": "tx",
+      "sha256": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600884",
+      "provider": "tx",
+      "sha256": "6689070defc0de2fb72a4826e704a3e6f1acfef01859c11face3449bb06a4676",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "603690",
+      "provider": "tx",
+      "sha256": "38725ed108e7ebddfb9b0ec4a6babf0c9db10072daa282c354d01deeb894a5e9",
+      "through": "2026-12-21",
+      "comparisons": 100,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600000",
+      "provider": "ths",
+      "sha256": "b9549b8b1f655994d1caefcd1e03816d9f8ebf0280771142d744f8bcda63fc8e",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600036",
+      "provider": "ths",
+      "sha256": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+      "through": "2026-12-21",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600276",
+      "provider": "ths",
+      "sha256": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12",
+      "through": "2026-12-21",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600376",
+      "provider": "ths",
+      "sha256": "03c08fe6af160c5072dd963833815c693038042a82480c8c7d5cba20b0a2140a",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600410",
+      "provider": "ths",
+      "sha256": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89",
+      "through": "2026-12-21",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600519",
+      "provider": "ths",
+      "sha256": "b2f0f4e460ac8c92c55c375d74edfbc114c1ee2169a5a4e4bdc815300d5f71ed",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600797",
+      "provider": "ths",
+      "sha256": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "600884",
+      "provider": "ths",
+      "sha256": "701b96ba8a3e49e3a574fd593a60c006f031c5253ed413afcb9c5da293ac6955",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    },
+    {
+      "code": "601318",
+      "provider": "ths",
+      "sha256": "e96e061d41a56d335e7e99b3cf5fbaa261e96f6f754cb4d35eff71acb12ad164",
+      "through": "2026-12-18",
+      "comparisons": 139,
+      "noAdjacentReference": 1
+    }
+  ]
+}

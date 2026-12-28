@@ -1,0 +1,8 @@
+bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163  V6_BO/public/nova/tianshu.html
+d527230dea6e06caea9540bef2eff46a7da4daf189f49eec2edd07b1159de43e  V6_BO/src/core/fayo-integration-runtime.cjs
+dab95184461d4635a3d6b3eddce4bb552405d5b72ec8f319846511329717a33d  V6_BO/src/core/learning-restore-proof.cjs
+e0ec50b362321bec11aec6fcb8a99358dd9e6a73730b6a034a5b73801f85a482  V6_BO/src/core/shadow-rollback-executor.js
+0a970764dfed9fb2edbc97168327b03b82ccaf5d20f6334230bd649a6d6670d8  V6_BO/src/core/total-taskbook-closure-runtime.cjs
+25b202c1111e9d048d859f89a9bb3e9422571ed96cc0df06d02e0b233d5823f5  V6_BO/src/core/wb129-learning-ledger.cjs
+d41d5977655e8af4d8d476b8d904c0596a586e02633cac2dc52e6b3c7a3e7089  V6_BO/src/server/taskbook-read.js
+8f96af375111dfb6080cccf430772d6331a07d55d92e9e2a81187b8c2b4be5b9  V6_BO/scripts/verify-1151-learning-restore.cjs

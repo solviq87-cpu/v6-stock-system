@@ -1,0 +1,263 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "version": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e",
+  "sealed": 50,
+  "scored": 510,
+  "verified": [
+    "002724",
+    "002031",
+    "000721",
+    "002017",
+    "002045",
+    "600658",
+    "603690",
+    "002368",
+    "000572",
+    "002565",
+    "000881",
+    "002119",
+    "603360",
+    "000888",
+    "600396",
+    "000796",
+    "000566",
+    "002642",
+    "002258",
+    "002255",
+    "002163",
+    "605188",
+    "002617",
+    "600868"
+  ],
+  "sample": {
+    "rank": 336,
+    "code": "002163",
+    "name": "海南发展",
+    "price": 6.75,
+    "score": 31,
+    "quoteRecordId": "f9356661c7eb204bf8fdff02d3b561b07eaf96d5a79f585ff6b08111acbbf755",
+    "status": "available",
+    "board": {
+      "scope": "paired-close-sealed",
+      "source": "eastmoney",
+      "code": "002163",
+      "tradeDate": "2026-12-18",
+      "price": 6.75,
+      "quoteRecordId": "f9356661c7eb204bf8fdff02d3b561b07eaf96d5a79f585ff6b08111acbbf755",
+      "receivedAt": 1797724923428,
+      "limitUpCount": 1,
+      "unit": "CNY",
+      "breakCount": 0,
+      "sealAmount": 81232287,
+      "amount": 233489897,
+      "retrospective": true,
+      "canTrade": false,
+      "canNotify": false,
+      "canTrain": false,
+      "boardVersion": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e"
+    },
+    "verdict": "pass",
+    "hits": 6,
+    "known": 8,
+    "unknown": 6,
+    "excluded": [],
+    "exclusionPending": false,
+    "minHits": 6,
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "historySource": "ths",
+    "historyReceivedAt": 1797728014270,
+    "quoteAt": 1797581682000,
+    "receivedAt": 1797722163531,
+    "inputSource": "tencent",
+    "rules": [
+      {
+        "i": 1,
+        "name": "流通市值50-100亿",
+        "state": "hit",
+        "note": "流通市值 54.24亿（原值判定；阈值 50~100亿）",
+        "source": "tencent",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 2,
+        "name": "股价<40元",
+        "state": "hit",
+        "note": "现价 6.75元",
+        "source": "tencent",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 3,
+        "name": "均线多头/粘合突破/上升通道",
+        "state": "hit",
+        "note": "粘合突破(均线离散3%)",
+        "source": "ths",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 4,
+        "name": "涨停基因+堆量",
+        "state": "miss",
+        "note": "近40日原规则涨停近似 1 次 · 5日均量/20日均量（均不含最后一根）= 0.74",
+        "source": "ths",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 5,
+        "name": "热点题材板块效应",
+        "state": "unknown",
+        "note": "板块涨停数或涨幅证据不足",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 6,
+        "name": "竞价换手0.6-1.5%·涨幅3-6%",
+        "state": "unknown",
+        "note": "竞价成交额、涨幅或流通市值证据不足",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 7,
+        "name": "竞价红柱多绿柱少",
+        "state": "unknown",
+        "note": "缺有效竞价分时或同口径昨收",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 8,
+        "name": "竞流比/封流比/封成比/竞昨比",
+        "state": "unknown",
+        "note": "四项比率需完整原金额；不以成交量代替昨成交额",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 9,
+        "name": "首板·硬板·封单大",
+        "state": "hit",
+        "note": "首板 · 全天未开板（近似\"上板早且流畅\"） · 封单/成交 0.35",
+        "source": "eastmoney",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 10,
+        "name": "筹码密集突破/锁仓",
+        "state": "hit",
+        "note": "突破20日高点 是 · 获利盘 62%",
+        "source": "ths",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 11,
+        "name": "排除4连板以上",
+        "state": "hit",
+        "note": "1板，未超限",
+        "source": "eastmoney",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 12,
+        "name": "大游资介入",
+        "state": "unknown",
+        "note": "缺有效龙虎榜席位判断或净买金额",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 13,
+        "name": "倍量过左峰",
+        "state": "miss",
+        "note": "量比昨日 2.94倍（需≥1.8） · 突破60日高点 否",
+        "source": "ths",
+        "at": 1797728014270,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      },
+      {
+        "i": 14,
+        "name": "竞价尾盘抢筹上翘",
+        "state": "unknown",
+        "note": "缺前后竞价价格/量或前段量为零，不能计算尾量倍数",
+        "source": null,
+        "at": null,
+        "invalidation": "原始证据更正、撤回或交易日不一致时失效"
+      }
+    ]
+  },
+  "analyzeMatched": true,
+  "card": "002163 · 2026-12-18 · 十四条件可判 8/14 · 满足 6 · 未满足 2 · 未判定 6",
+  "states": [
+    {
+      "hit": 216,
+      "miss": 294
+    },
+    {
+      "hit": 428,
+      "miss": 82
+    },
+    {
+      "hit": 223,
+      "miss": 287
+    },
+    {
+      "miss": 444,
+      "hit": 66
+    },
+    {
+      "unknown": 510
+    },
+    {
+      "unknown": 510
+    },
+    {
+      "unknown": 510
+    },
+    {
+      "unknown": 510
+    },
+    {
+      "unknown": 486,
+      "miss": 23,
+      "hit": 1
+    },
+    {
+      "miss": 490,
+      "hit": 20
+    },
+    {
+      "unknown": 486,
+      "hit": 24
+    },
+    {
+      "unknown": 510
+    },
+    {
+      "miss": 504,
+      "hit": 6
+    },
+    {
+      "unknown": 510
+    }
+  ],
+  "verdicts": {
+    "unknown": 509,
+    "pass": 1
+  },
+  "historicalOnly": true,
+  "pushCalls": 0
+}

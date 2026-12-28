@@ -1,0 +1,108 @@
+[
+  {
+    "event": "recovery",
+    "at": 1798440385815,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "event": "allowed",
+    "at": 1798440387943,
+    "states": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "owner": true
+  },
+  {
+    "event": "devices-menu",
+    "at": 1798440390095,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "revoked",
+    "at": 1798440391472,
+    "http": 200,
+    "count": 1
+  },
+  {
+    "event": "denied",
+    "at": 1798440392396,
+    "covered": 99,
+    "methods": 120,
+    "authExceptions": 6,
+    "misses": []
+  },
+  {
+    "event": "retiredUI",
+    "at": 1798440393536,
+    "observedMs": 2063,
+    "noSession": true,
+    "noWorkspace": true,
+    "status": [
+      [
+        403,
+        "/api/state"
+      ]
+    ]
+  },
+  {
+    "event": "restart",
+    "at": 1798440398365,
+    "covered": 99,
+    "methods": 120,
+    "authExceptions": 6,
+    "misses": []
+  },
+  {
+    "event": "restored",
+    "at": 1798440403163,
+    "states": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "owner": true
+  },
+  {
+    "event": "still-denied",
+    "at": 1798440404093,
+    "covered": 99,
+    "methods": 120,
+    "authExceptions": 6,
+    "misses": []
+  },
+  {
+    "event": "complete",
+    "at": 1798440404196,
+    "live": false,
+    "physical": false,
+    "external": false
+  }
+]

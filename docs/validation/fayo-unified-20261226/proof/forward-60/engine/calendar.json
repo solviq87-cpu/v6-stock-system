@@ -1,0 +1,376 @@
+{
+  "type": "isolated-synthetic-test-only",
+  "expected60": "2027-02-17",
+  "results": [
+    {
+      "mode": "holiday",
+      "runs": [
+        {
+          "k": 0,
+          "day": "2026-11-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 0,
+          "revision": 1,
+          "reportAsOf": "2026-11-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 1,
+          "captures": 1,
+          "archives": 1
+        },
+        {
+          "k": 1,
+          "day": "2026-11-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 1,
+          "revision": 2,
+          "reportAsOf": "2026-11-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 2,
+          "captures": 1,
+          "archives": 2
+        },
+        {
+          "k": 5,
+          "day": "2026-11-23",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 5,
+          "revision": 3,
+          "reportAsOf": "2026-11-23",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 3,
+          "captures": 1,
+          "archives": 3
+        },
+        {
+          "k": 59,
+          "day": "2027-02-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 60,
+          "revision": 4,
+          "reportAsOf": "2027-02-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": "2027-02-16",
+            "status": "observed",
+            "priceReturnPct": 5.6513409961685745
+          },
+          "countObserved60": 6,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 4,
+          "captures": 1,
+          "archives": 4
+        },
+        {
+          "k": 60,
+          "day": "2027-02-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 61,
+          "revision": 5,
+          "reportAsOf": "2027-02-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": "2027-02-16",
+            "status": "observed",
+            "priceReturnPct": 5.6513409961685745
+          },
+          "countObserved60": 6,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 5,
+          "captures": 1,
+          "archives": 5
+        }
+      ],
+      "artifactDirectory": "synthetic-y5V3sj"
+    },
+    {
+      "mode": "missing-open",
+      "runs": [
+        {
+          "k": 0,
+          "day": "2026-11-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 0,
+          "revision": 1,
+          "reportAsOf": "2026-11-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 1,
+          "captures": 1,
+          "archives": 1
+        },
+        {
+          "k": 1,
+          "day": "2026-11-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 1,
+          "revision": 2,
+          "reportAsOf": "2026-11-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 2,
+          "captures": 1,
+          "archives": 2
+        },
+        {
+          "k": 5,
+          "day": "2026-11-23",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 5,
+          "revision": 3,
+          "reportAsOf": "2026-11-23",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 3,
+          "captures": 1,
+          "archives": 3
+        },
+        {
+          "k": 59,
+          "day": "2027-02-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 58,
+          "revision": 4,
+          "reportAsOf": "2027-02-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 4,
+          "captures": 1,
+          "archives": 4
+        },
+        {
+          "k": 60,
+          "day": "2027-02-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 59,
+          "revision": 5,
+          "reportAsOf": "2027-02-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 5,
+          "captures": 1,
+          "archives": 5
+        }
+      ],
+      "artifactDirectory": null
+    },
+    {
+      "mode": "sparse",
+      "runs": [
+        {
+          "k": 0,
+          "day": "2026-11-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 0,
+          "revision": 1,
+          "reportAsOf": "2026-11-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 1,
+          "captures": 1,
+          "archives": 1
+        },
+        {
+          "k": 1,
+          "day": "2026-11-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 1,
+          "revision": 2,
+          "reportAsOf": "2026-11-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 2,
+          "captures": 1,
+          "archives": 2
+        },
+        {
+          "k": 5,
+          "day": "2026-11-23",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 2,
+          "revision": 3,
+          "reportAsOf": "2026-11-23",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 3,
+          "captures": 1,
+          "archives": 3
+        },
+        {
+          "k": 59,
+          "day": "2027-02-16",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 3,
+          "revision": 4,
+          "reportAsOf": "2027-02-16",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 4,
+          "captures": 1,
+          "archives": 4
+        },
+        {
+          "k": 60,
+          "day": "2027-02-17",
+          "preview": "preview-ready",
+          "status": "research-cycle-completed-not-certified",
+          "declaredSessionsSinceT": 4,
+          "revision": 5,
+          "reportAsOf": "2027-02-17",
+          "signal": "600001",
+          "h60": {
+            "tradingDays": 60,
+            "targetDate": null,
+            "status": "calendar-incomplete",
+            "priceReturnPct": null
+          },
+          "countObserved60": 0,
+          "canTrade": false,
+          "prospectiveCertified": false,
+          "events": 5,
+          "captures": 1,
+          "archives": 5
+        }
+      ],
+      "artifactDirectory": null
+    },
+    {
+      "mode": "declared-simulated",
+      "runs": [
+        {
+          "k": 0,
+          "day": "2026-11-16",
+          "preview": "needs-data",
+          "status": "needs-data",
+          "declaredSessionsSinceT": 0,
+          "revision": null,
+          "reportAsOf": null,
+          "h60": null,
+          "countObserved60": null,
+          "canTrade": false,
+          "prospectiveCertified": null,
+          "events": 1,
+          "captures": 0,
+          "archives": 0
+        }
+      ],
+      "artifactDirectory": null
+    }
+  ]
+}

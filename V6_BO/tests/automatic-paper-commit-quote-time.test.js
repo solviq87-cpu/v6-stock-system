@@ -110,7 +110,7 @@ test('processing a staged fill cannot publish after its quote expires',t=>{
  rejectWithoutFinancialChange(x,quote);
 });
 
-function delayFinalSnapshotSync(t,x,delay){
+function delayFinalSnapshotSync(t,x,delay,afterSync=()=>{}){
  const open=fs.openSync,sync=fs.fsyncSync;let snapshotFd,delayed=false;
  t.mock.method(fs,'openSync',(file,...args)=>{
   const fd=open(file,...args);
@@ -120,7 +120,7 @@ function delayFinalSnapshotSync(t,x,delay){
  });
  t.mock.method(fs,'fsyncSync',fd=>{
   const result=sync(fd);
-  if(fd===snapshotFd&&!delayed){delayed=true;x.advance(delay);}
+  if(fd===snapshotFd&&!delayed){delayed=true;x.advance(delay);afterSync();}
   return result;
  });
  return ()=>assert.equal(delayed,true,'the delay must occur in the final authoritative snapshot fsync');
@@ -253,4 +253,86 @@ test('an original quote changed to its limit during final snapshot staging canno
  });
  rejectWithoutFinancialChange(x,quote);assert.equal(changed,true);assertNoStagedSnapshot(x);
  assert.deepEqual(x.app.audit().events[0].reasonCodes,['AUTOMATIC_QUOTE_PRICE_LIMIT']);
+});
+
+for(const side of ['buy','sell']){
+ test('automatic '+side+' refuses a quote from before open even when just one second old',t=>{
+  const x=setup(t,{side,at:Date.parse('2026-11-05T09:30:00+08:00')});
+  rejectWithoutFinancialChange(x,{...x.quote(1000),canTrade:true},/连续竞价/);
+ });
+ for(const boundary of ['11:29:59.500','14:56:59.500']){
+  test('automatic '+side+' cannot publish when the account fsync crosses '+boundary,t=>{
+   const x=setup(t,{side,at:Date.parse('2026-11-05T'+boundary+'+08:00')});
+   const check=delayFinalSnapshotSync(t,x,500);
+   rejectWithoutFinancialChange(x,{...x.quote(1000),canTrade:true},/连续竞价/);check();
+   assertNoStagedSnapshot(x);
+   assert.equal(x.make().read().account.events.length,0);
+  });
+ }
+}
+
+test('automatic fills still accept exact openings and the last millisecond of each continuous window',t=>{
+ for(const time of ['09:30:00.000','11:29:59.999','13:00:00.000','14:56:59.999']){
+  const x=setup(t,{at:Date.parse('2026-11-05T'+time+'+08:00')});
+  assert.equal(x.save({...x.quote(0),canTrade:true}).account.events.length,1);
+ }
+});
+for(const [time,age,delay,reason] of [['11:29:59.500',1000,500,/连续竞价/],['10:00:00',180000,1,/过期/]]){
+ test('manual paper refuses stale or out-of-session quotes on the final fsync at '+time,t=>{
+  const x=setup(t,{at:Date.parse('2026-11-05T'+time+'+08:00')});
+  x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+  const quote={...x.quote(age),source:'simulated',mode:'simulated'},raw=fs.readFileSync(x.file);
+  const check=delayFinalSnapshotSync(t,x,delay);
+  assert.throws(()=>x.app.fill('manual','manual-fill',quote),reason);check();
+  assert.deepEqual(fs.readFileSync(x.file),raw);
+  assert.equal(x.make().read().orders.manual.state.status,'pending');
+ });
+}
+
+for(const patch of [{revoked:true},{sourceConflict:true},{tradable:false},{price:10.5},{volume:1},{symbol:'600001'},{priceBasis:'qfq'}]){
+ test('automatic snapshot refuses changed '+Object.keys(patch)[0]+' at final sync',t=>{
+  const x=setup(t),quote=x.quote();
+  const check=delayFinalSnapshotSync(t,x,0,()=>Object.assign(quote,patch));
+  rejectWithoutFinancialChange(x,quote,/报价.*变化/);check();assertNoStagedSnapshot(x);
+ });
+}
+test('manual snapshot checks the original quote again on publish',t=>{
+ const x=setup(t);
+ x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+ const quote={...x.quote(),source:'simulated',mode:'simulated'},before=fs.readFileSync(x.file);
+ const check=delayFinalSnapshotSync(t,x,0,()=>{quote.revoked=true;});
+ assert.throws(()=>x.app.fill('manual','manual-fill',quote),/报价.*变化/);
+ check();assert.deepEqual(fs.readFileSync(x.file),before);assertNoStagedSnapshot(x);
+});
+
+for(const kind of ['manual','buy','sell'])for(const delay of [5,6]){
+ test(kind+' respects the earliest declared expiry at final sync +'+delay+' ms',t=>{
+  const x=setup(t,{side:kind==='sell'?'sell':'buy'});
+  const quote={...x.quote(),validUntil:initialTime+100,quality:{complete:true,expiresAt:initialTime+5}};
+  if(kind==='manual'){
+   Object.assign(quote,{source:'imported',mode:'imported'});
+   x.app.submit({orderId:'manual',symbol:'600000',side:'buy',quantity:100,limitPrice:11,tradeDate:day(initialTime)});
+  }
+  const before=fs.readFileSync(x.file);
+  const check=delayFinalSnapshotSync(t,x,delay);
+  const commit=()=>kind==='manual'?x.app.fill('manual','manual-fill',quote):x.save(quote);
+  if(delay===5)assert.equal(commit().account.events.length,1);
+  else{
+   assert.throws(commit,/过期/);
+   assert.deepEqual(fs.readFileSync(x.file),before);
+  }
+  check();assertNoStagedSnapshot(x);
+  assert.equal(x.make().read().account.events.length,Number(delay===5));
+ });
+}
+test('manual research cannot convert withdrawn, future or incomplete nested observations to stored evidence', t=>{
+ const x=setup(t), at=x.now();
+ const quote={...x.quote(180000),mode:'simulated',source:'simulated'};
+ const create=fields=>createFillEvidence({...quote,...fields},{executionKind:'research-manual',executionAt:at,
+  symbol:quote.symbol,tradeDate:day(at),price:10});
+ assert.equal(create({knownAt:at,feed:{complete:true,validUntil:at}}).quoteAt,at-180000);
+ for(const patch of [{firstKnownAt:at+1},{asOf:at+1},{observedAt:at+1},{feed:{quality:{revoked:true}}},
+   {sourceReceipt:{quality:{knownAt:at+1}}},{sourceReceipt:{expiresAt:at-1}},{feed:{withdrawn:true}},{quality:{complete:false}},
+   {quality:{status:'revoked'}},{feed:{sourceConflict:true}},{quality:{delayed:true}},
+   {quality:{validUntil:new Date(at-1).toISOString()}}])assert.throws(()=>create(patch),/原时点冲突/);
 });

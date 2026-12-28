@@ -1,0 +1,847 @@
+{
+  "sha": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+  "tree": "1ae2b47d7a1e5b67e18bc727478d3ed1364eb7b6",
+  "logsZipSha": "b208574289b5e97bd49716201d7e3c713b5f844e76454c4724135224edabd0f1",
+  "entry": "verify/20_Verify source and run tests.txt",
+  "TAP": {
+    "tests": 19454,
+    "pass": 19410,
+    "fail": 44,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "orderToLedger": [
+    "2026-12-28T06:06:44.1069836Z ok 17733 - G01/G02 actual HTTP order-to-ledger consumer preserves partial-fill evidence and exact weighted price across legacy reads"
+  ],
+  "classification": {
+    "诊断依赖数量": 30,
+    "诊断依赖摘要": 3,
+    "信号源摘要": 5,
+    "服务文件摘要": 3,
+    "SO-01 行情证据绑定": 1,
+    "S3-K3 独立恢复": 1,
+    "官方日K字节": 1
+  },
+  "failures": [
+    {
+      "number": 1012,
+      "file": "audit-archived-funds-dated.test.mjs:261:1",
+      "title": "WB115-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "dd08dd01abd00378896aadf29a293ce2b202b2b3b802ef05cc98419320736002",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 2130,
+      "file": "close-review-seal-float-cap-readout.test.mjs:112:1",
+      "title": "诊断闭包与名单冻结：落点 OUT 闭包，四名单与指纹不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "6416da3f52e0f61013b7f9463cb30d584716d422cb53ddb69ca31c3ae50566d7",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 2482,
+      "file": "complete-workbench-cost-stress-display.test.mjs:407:1",
+      "title": "456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "dd5efbe64668f81602c6e09bc4982a5162467a20f30403c12b849c2ac27fa12f",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 2501,
+      "file": "complete-workbench-cost-stress.test.mjs:108:1",
+      "title": "456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "2d097f9cdbb277173db9d1846bb7585b9a11bcb6b3ead71cc1f8b0d7d26c3ac7",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 2556,
+      "file": "complete-workbench-run-evidence80p-display.test.mjs:271:1",
+      "title": "456 文件诊断闭包、冻结指纹与四份名单保持不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "e439fb8407bef28982ba1bc8686b918ff79040d48d21bd13d93859e04b2d411f",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 3180,
+      "file": "deep-research-acceptance-readout.test.mjs:313:1",
+      "title": "WB112-08 诊断闭包与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "fd74fb6e92e2c7aa73ae94bd197e6571b272b709df2186322308a9dc6da5096a",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 3950,
+      "file": "eight-point-watch-journal-receipt.test.mjs:378:1",
+      "title": "456 文件诊断闭包、冻结指纹与四份名单实测不变（显式 ROOT）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "cacb225164348656c2e500824d2cb834ef7cc87d886518d93bef633503689561",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 4128,
+      "file": "evidence-workbench-task-schema-receipt.test.mjs:306:1",
+      "title": "WB107-09 指纹与四名单冻结（显式 V6_BO 根，不使用 cwd）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "c8879f6938f555da6cf1fe86aaacc792dc262ffd9a155a36cdfc69fafbe36111",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 6730,
+      "file": "fayo-integration-http-1229.test.js:119:1",
+      "title": "WB-126 正式只读入口真实 HTTP 联调（10项NO_SOURCE_ROUTE解除、42契约回包、盘中运行时、门禁不削弱）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "40ef791bb64d8c8c65fce20171e231eea25a4aeafc2249dff059623ae853ecc0",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 8242,
+      "file": "final-evaluation-80de-projections.test.js:243:1",
+      "title": "both trees keep the 456-file diagnostic closure and the original fingerprint",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "e37f5afa7f7dd8d07228abb15fd75a7a7769233df6630e72f80c9a83cccbe383",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 8248,
+      "file": "final-evaluation-ledger-diff-readout.test.js:240:1",
+      "title": "456-file diagnostic closure, frozen fingerprint and the four name lists stay unchanged",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "41f9914430066641a690990d2f16f70e4d6b23dd9a117038a2f5ba5312e5ae0a",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 8632,
+      "file": "history-session-inventory-limit-gate.test.mjs:174:1",
+      "title": "6·闭包与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "7445aa3550e3f92fc39e63da35a6587f7fc24c1ab72a69ae16a473b424099290",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 9049,
+      "file": "intelligence-decay-reasons-readout.test.mjs:315:1",
+      "title": "6·指纹与四名单冻结、buildSignalRuleSourceManifest 25 文件/complete（显式 ROOT）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "75b31afec22673cae69edbfe0847cad87bd547c4f8733091a26eb453c6acf55f",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 9485,
+      "file": "intraday-quote-runtime-1229.test.mjs:153:1",
+      "title": "真实输入档案与冻结接口未变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "6f7a80c4af5926a4e7c56c084baa11396e616e6246f23b41fcf3bf66c827cf37",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 13061,
+      "file": "phoenix-backend-interface-1229.test.mjs:148:1",
+      "title": "WB-124 可自主后台接口缺口 R01/R02/R07 与冻结接口、唯一台账核实",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "0e9431ae7795d33aa8702d74d306b883ad29bd84a55387e91574fa2960e889b3",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 13068,
+      "file": "phoenix-backend-runtime-1229.test.mjs:156:1",
+      "title": "真实分钟行情输入与冻结接口未变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "f7ae3537359ca9d6c363dbb2d7f27fd48032018ae564806884e01834935b3d76",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 14815,
+      "file": "readiness-dtl-data-receipt-rows-display.test.mjs:300:1",
+      "title": "WB109-09 指纹与四份名单冻结（显式 V6_BO 根，不使用 process.cwd()）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "953a5fd7a3eac2ae35e0ae9a7953255a8967921a8a80619e3e766ddcc737b415",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 15760,
+      "file": "research-interaction-task-schema-wiring.test.js:286:1",
+      "title": "WB104-09 指纹与四份名单不变实测（显式 V6_BO 根，不使用 process.cwd()）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "0a6669cd21fd40dfdbc717bb30dc5e3b9fb45db2200a2b0f3235f0900127896e",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 15784,
+      "file": "research-ledger-diff-readout.test.mjs:344:1",
+      "title": "命名导出可独立调用；456 闭包、固定指纹、四份名单与 25 文件源码清单零代价",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "c0f1f010413398a574d8cd5c5fea4d9574d0fe7f3bb8804d15fa126397fc4f0a",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 15933,
+      "file": "research-runner-walk-forward-v2.test.mjs:188:1",
+      "title": "456 文件诊断闭包、冻结指纹、25 文件 complete 与四份名单保持不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "ed84546e7ec7827ffbea725d6ead6eb6d2d42067b331c9c11361282e10615f5c",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 16160,
+      "file": "research-strategy-registry-readout.test.mjs:98:1",
+      "title": "真实业务链产出的五键投影：形状、算术与一致性口径先于接线核实",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "3df8502d25941cc3a2c0ce14450aff2e784a850c4b56ebaa873213515ce80000",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 16164,
+      "file": "research-strategy-registry-readout.test.mjs:253:1",
+      "title": "新增段落为纯投影：不含请求、定时器、可操作控件、innerHTML 或结论派生",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "eb034509e2a118e3cd98340f8a2f8f13393ba62fee7e2128c1c140c5f64e3476",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 16611,
+      "file": "risk-workbench-runtime-readout.test.mjs:289:1",
+      "title": "闭包 456 文件与四份名单冻结，落点在 IN 闭包之外（显式 ROOT）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "2c776b8d78b2688dccb3e83daa0e3eb4f9f793921921d8720c66ea5da3f1c1d8",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18330,
+      "file": "terminal-workbench-timing-breakdown-readout.test.mjs:395:1",
+      "title": "诊断实现指纹 456 文件与四份名单冻结",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "04d180ad9fb66d5399052cfe1aa9a8a0d5de70238db44515af53bb71c919ec64",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18357,
+      "file": "tianshu-readiness-mapping-readout.test.mjs:295:1",
+      "title": "C5-07 闭包与四名单冻结（显式 ROOT，不使用 cwd）",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "3f535fd447efc6d2c3676d2f28e50f24905ae34525740c1d425be3be77515304",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18368,
+      "file": "tianshu-readiness-trace-text.test.mjs:257:1",
+      "title": "WB106-10 诊断实现指纹与 456 文件名单不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "b55c47ddb73077b8b762ce48dc509c2ef7d25132c44e32fae5a9c84d83c4ed29",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18398,
+      "file": "total-market-cap-wiring.test.mjs:148:1",
+      "title": "5·闭包与四名单冻结：456 文件、最终指纹、signal 25 文件/complete",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "67f2977a17fda8f1a2b5b378ce03d62e2b0a71bc40f69916e5d0bfb4f6a5c37d",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18721,
+      "file": "wb125-final-closure-1229.test.mjs:108:1",
+      "title": "冻结接口与本轮边界未变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "28279aedf1b65b6a748e9b0820766a26bd2dc30189e151ccd165a288cc71692f",
+      "wb129": "0",
+      "orig64": "0"
+    },
+    {
+      "number": 18746,
+      "file": "wb129-architecture-audit.test.mjs:294:1",
+      "title": "冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "c26cec5b6ab045b61d9832e58881f3472c93905da8f948846dbc7c6e43e76be6",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18747,
+      "file": "wb129-architecture-audit.test.mjs:330:1",
+      "title": "只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节",
+      "contract": "诊断依赖摘要",
+      "expected": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+      "observed": "6087b2d63ae82bb458a5ac9fadb2d06d94780ffde836345b736d250a104aaaf6",
+      "captured": "4c3b0a985a4fcafefdc35eec36a1568e23429254efcf09ded309b3a3ba1f44ba",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18748,
+      "file": "wb129-architecture-audit.test.mjs:369:1",
+      "title": "the recovery fix leaves all other Phoenix signal dependencies byte-identical",
+      "contract": "信号源摘要",
+      "expected": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+      "observed": "238db3ee62a54dbac3a96d7115d184b5974f3f02112ae5fa117c47f02a8aad95",
+      "captured": "9fd7122a12c0da38a06384a4f5aa4e74195336fbebc89c64b69d8d341104f770",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18749,
+      "file": "wb129-architecture-audit.test.mjs:379:1",
+      "title": "1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要",
+      "contract": "诊断依赖摘要",
+      "expected": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+      "observed": "6087b2d63ae82bb458a5ac9fadb2d06d94780ffde836345b736d250a104aaaf6",
+      "captured": "f3679f8f7f2af8ec660422a6dd02004fed3a921521a9a87221f84f6d3ea97ff4",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18750,
+      "file": "wb129-architecture-audit.test.mjs:409:1",
+      "title": "Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest",
+      "contract": "信号源摘要",
+      "expected": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+      "observed": "238db3ee62a54dbac3a96d7115d184b5974f3f02112ae5fa117c47f02a8aad95",
+      "captured": "1fc26514698dbaa3a15443454cbd9ee58b09fe7dfb6a1097ee30148faeffb7e7",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18751,
+      "file": "wb129-architecture-audit.test.mjs:454:1",
+      "title": "the aligned first callback changes only the timer adapter in the frozen Phoenix server",
+      "contract": "信号源摘要",
+      "expected": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+      "observed": "238db3ee62a54dbac3a96d7115d184b5974f3f02112ae5fa117c47f02a8aad95",
+      "captured": "2e2bade251b71d7210c814906d1c3bea030dfe8232dc163e767c5b52327a0725",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18752,
+      "file": "wb129-architecture-audit.test.mjs:503:1",
+      "title": "reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift",
+      "contract": "信号源摘要",
+      "expected": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+      "observed": "238db3ee62a54dbac3a96d7115d184b5974f3f02112ae5fa117c47f02a8aad95",
+      "captured": "352116e2446aece99a80dfdccf75559c586f2c49392142835d526dc606f24464",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18753,
+      "file": "wb129-architecture-audit.test.mjs:522:1",
+      "title": "paper execution fixes retain the complete df73f623 diagnostic checkpoint",
+      "contract": "诊断依赖摘要",
+      "expected": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+      "observed": "6087b2d63ae82bb458a5ac9fadb2d06d94780ffde836345b736d250a104aaaf6",
+      "captured": "34095ce549066908cbaa0a50f41023fdde07be3b03343454d963ce3835fc8466",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18767,
+      "file": "wb129-baseline-p0-audit.test.mjs:386:1",
+      "title": "冻结指纹 456/25、SEEDS=26 与既有合同未变，新文件未进入闭包",
+      "contract": "诊断依赖数量",
+      "expected": "456",
+      "observed": "460",
+      "captured": "15392d05ea1c90d5ebd8a4139c3d008ee80f2be835856b4be8e85eae36cac2c6",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18783,
+      "file": "wb129-closure-substance.test.mjs:141:1",
+      "title": "四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变",
+      "contract": "服务文件摘要",
+      "expected": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "observed": "bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7",
+      "captured": "b47631d7e8e7b85ffd8afbb6dcea9a3ce75911c67a796226888190d3f2191a58",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18787,
+      "file": "wb129-closure-substance.test.mjs:314:1",
+      "title": "八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变",
+      "contract": "SO-01 行情证据绑定",
+      "expected": "继承",
+      "observed": "部分完成",
+      "captured": "a3f9381b26bb4d46535ff762e3e6438706a076fd9a001792d590340ca8e490f4",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18788,
+      "file": "wb129-closure-substance.test.mjs:389:1",
+      "title": "九、partitionEvidence 真实发现机制、验证依据与未预填边界",
+      "contract": "服务文件摘要",
+      "expected": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "observed": "bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7",
+      "captured": "0055dc0aae56b5f91cae99c19eed0bf6ede9ee9d77b5c7f93e08f6bc128bfb18",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18790,
+      "file": "wb129-closure-substance.test.mjs:495:1",
+      "title": "S3-K3 requires both independent restores, the exact server and private-read denial",
+      "contract": "S3-K3 独立恢复",
+      "expected": "true",
+      "observed": "false",
+      "captured": "e5bde35600c388e00afe6e572798ee8750e49c528bc872a648f04691528f3f86",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18832,
+      "file": "wb129-intraday-consumers.test.mjs:44:1",
+      "title": "一、8 个原编号各自绑定原条件、真实消费者调用与真实档案证据",
+      "contract": "服务文件摘要",
+      "expected": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "observed": "bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7",
+      "captured": "05e6015ef661d51f3985b1f500577a5f5a9bdb395b25e4fb7e076848fafdffdd",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18907,
+      "file": "wb129-strategy-pools.test.mjs:315:1",
+      "title": "十一、附录B A3 组件版本一致：同一冻结信号全组件版本、缺版本/依赖未验证不得放行",
+      "contract": "信号源摘要",
+      "expected": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+      "observed": "238db3ee62a54dbac3a96d7115d184b5974f3f02112ae5fa117c47f02a8aad95",
+      "captured": "e903d7834a521b49bab97589c73af313475ff4d55e4350fc0374c60f8adbc1d6",
+      "wb129": "1",
+      "orig64": "1"
+    },
+    {
+      "number": 18914,
+      "file": "wb129-upstream-license-dailyk.test.mjs:139:1",
+      "title": "三、37c0300e 逐字继承、原实际调用与访问权限；实时未接通不得假绿",
+      "contract": "官方日K字节",
+      "expected": "9869217991b5dc2e9358c7d922bbd038fcc7c5e4",
+      "observed": "a7c045f70cd2443412cc354c6481e8ba97dc643b",
+      "captured": "8fb4720840c74bd18b3975b70cbb85a12190153231a61f383850367fa48c557b",
+      "wb129": "1",
+      "orig64": "0"
+    }
+  ],
+  "reference": "181e14e3e1db80d2a77c1abe603303ed328f5272",
+  "diagnosticChanges": [
+    [
+      "analysis.js",
+      "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+      "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8"
+    ],
+    [
+      "myrules.js",
+      "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+      "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028"
+    ],
+    [
+      "scripts/factor-eod-capture.js",
+      "10c23d5bfa48f93af04f139468391278af01e55b1ab7f577e3b371e22f1f52eb",
+      "9d860859a7650e33e9d8ad30f78f508fa7385dbf6fdca4f4dde6966e793bf789"
+    ],
+    [
+      "scripts/factor-source-preflight.js",
+      "3d90d0d5d6f3ef42c2c750682b542bf9659396837ad25e38eab6d5d30e85cff8",
+      "8a91e120c1b7db00899b866283c9a228ee4fcad6017358e5c74377905871e562"
+    ],
+    [
+      "src/core/a-share-calendar.js",
+      "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+      "b442a8342d573b70e472b7dbfa612b9c93210d4dc87498d4d8751dbeb4cfb2c2"
+    ],
+    [
+      "src/core/a-share-price-limit.js",
+      "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+      "e2d9e13192bed0fa2306ac872acc3e7a8b50ab1f30797b67dccb62d2dbda0616"
+    ],
+    [
+      "src/core/account-equity-evidence.js",
+      "08cf297d211e557eeef646579ed4f997317a14b6ab55116de459b79a7c4191c3",
+      "e64d2e1653c6877653b65404b7e6356ca95fc3eb8a41d54f97087a7716c99e10"
+    ],
+    [
+      "src/core/account-safety-state.js",
+      "0440eaa0da3ee46a6c64f407e902d8b9548e6e6b89fef6cc84e42a08578d2554",
+      "2ba88f56b44482fc2f2ec5819bb53e5573ed092fea587a1df5a80d0c02702166"
+    ],
+    [
+      "src/core/close-market-scan.js",
+      "8ad9c97a68b762fe42dc3c946bb084f63c181c31a88643640d9fc28cc203329a",
+      "90dd02cadc3c4f7302f43a35e3f718dd8431ddd0167521b90a1cbf2a15303fdf"
+    ],
+    [
+      "src/core/close-stock-context.js",
+      "3ce4cc4110ab68d42a0b63e3c9bea47d493f86243f81ea2764aaba5fb6367336",
+      "099064831467d51081e4cb59516e72e81e9466b6072d1cd13e5aa676e3299f73"
+    ],
+    [
+      "src/core/confirmed-position-projection.js",
+      "2d1709e25415bcab7c1e8cf152f138fa057e47257c8c462944f213be8a112560",
+      "e3fb318d3357e30f01fd910cb5f628753690ca5abfe9dfb89ffb8409e25e5ff8"
+    ],
+    [
+      "src/core/data-kind-paired-evidence.js",
+      "e1e88b4280088995670aeae4cfa371cbb27682d2c4e135533d5360968c45d2a0",
+      "b7897dda35b9ce2629eff3462af5149f65ebe290644dc7d138b8d997df97b8c8"
+    ],
+    [
+      "src/core/deep-research-workspace.js",
+      "5c013d4414ad197fad1363af09b2e1bbfe8d55031423cdecaf768843531c4ca1",
+      "6e768f3d8047add60d3146a400d631dc7e78f1d2cf86191783c9a36c7068d0c0"
+    ],
+    [
+      "src/core/eastmoney-current-board-members.js",
+      "04e4c648a263118364d6a710060b5fe23d3a02cf7ecf5e9ce2eb7baf7eb3571a",
+      "89d166a9ce5dc024cafa2ff20bde9907e80dbbfdf5f86f7f3a92d49bcd052731"
+    ],
+    [
+      "src/core/factor-authorized-market-bridge.js",
+      "3c789262bbcc99e8a02b617440ced0f5510c2b729a5ac159b44cc920582d2f57",
+      "8bb48244f761174235591779fd301e11b494dde967c2b913105ccf3541092178"
+    ],
+    [
+      "src/core/factor-evidence-capture.js",
+      "34de258e841f23e9349ef7352ce0d4e2807b76743e92572a00799138368fd228",
+      "d85523e0e3b0c5e155cdd318be217b320e280f02e730b6c1e4c441c7e875e2a4"
+    ],
+    [
+      "src/core/factor-health.js",
+      "5c2dd7904b0ff082ee3c7021ec2bb78e1b1428cc9b08097431794c84fbe2f372",
+      "b4e0ed19158d1ad0b5574d7d29a1ad59068fb1e08e0346c7c54acc88bcee48f8"
+    ],
+    [
+      "src/core/factor-shadow-evolution.js",
+      "9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18",
+      "e33787549abffee7615844c9f22b3cee2a1df77e3ca95e9166278dc599a69132"
+    ],
+    [
+      "src/core/factor-size-style-evidence.js",
+      "3f66f65d980aeeb12fd9c1bcec3865dba1d713a7aa88d6ee295e2829f3623cef",
+      "d1c0f3e18e03e2d21f39401482ecb6a2bc83a21da8c4f42ae69175821c3b601c"
+    ],
+    [
+      "src/core/fund-batch-coverage.js",
+      "ff18dc6d4c9e2ab879ea5227ab9c65a461870d560ce5b12a8b84372bdc414875",
+      "1f17eb5b28071f14a932cca1cf520c96bfc05f9f83d94adcb24a05c53abb53a9"
+    ],
+    [
+      "src/core/learning-profile-registry.js",
+      "c6bb47cd4b3e7411dab6ffe36e017d07473d2c123e95cb4b28c38de9494ec0a6",
+      "bc702f0df9ce61bdbd9ce959778bdb72ab98cc9faef19385697dda3fac06f075"
+    ],
+    [
+      "src/core/linked-market-intelligence.js",
+      "d491ec0ec3381f8062a49864dd8cb44a02164785bb8a038fe32652d40a871a96",
+      "418be58b5357a83f02382ad40c9629469988fdac91ce7ab21335d688c1ae07b1"
+    ],
+    [
+      "src/core/local-close-breadth.js",
+      "3f2e064b0e908a39076c0dd95d63a4f992c543aaeab40e0706b1ba9dd6201179",
+      "b2cddee4ed56180147905d166c4d890f5250b8bc44d36bae82e9469bebedb400"
+    ],
+    [
+      "src/core/market-evidence-quality.js",
+      "1cca78660fc28a6d9e7a99c565619fc66cb07712f105286ab80b815df81cbf73",
+      "46b19a41b71e23dfe22b4b9889221465e255d062e421e11a38f63c4f6de99e16"
+    ],
+    [
+      "src/core/market-request-governor.js",
+      "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49",
+      "c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552"
+    ],
+    [
+      "src/core/market-sector-stock-linkage.js",
+      "dd2703afe74a34fe4279458556a58ae4c47184c0ee47dbf116086372d8ca0cbc",
+      "c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164"
+    ],
+    [
+      "src/core/optional-research-view.js",
+      "72daf964cbba21567759d554e70bf05df651f6666aba66f2b7c87d86ff2d0eed",
+      "573acf0a9e7fa66733ef5e1ee4254171a2a9e03347893cfdbcc180af56dfcd92"
+    ],
+    [
+      "src/core/paper-account-ledger.js",
+      "fab806a206f961fcca2820cb9b79024de9b185390a3c80d3154dff072ded06d4",
+      "27d6045c4a7b081dee4279bf367d2b902e3a13ab395debb63d34cc7fb40dc7a2"
+    ],
+    [
+      "src/core/paper-account-readout.js",
+      "3b04e2d4f1129ff593215b8bda204e38353a1c512e2d5e9243c1a4061aa1214c",
+      "b33f1f53f8887fd555d1651fce0558406bd7f9a7212c27a10c377a428047fcff"
+    ],
+    [
+      "src/core/paper-application-service.js",
+      "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc",
+      "bf294528c5732f409bc347bef67c336c81d43bc85e626ec95fdcff605128f27d"
+    ],
+    [
+      "src/core/paper-fill-evidence.js",
+      "1509e071683f2ed3fdb06a776c4b851dd7ebeac333a74c181e757da1c6f712d0",
+      "c43ae6132e905714009fb4f6549f87fc41cdda1665faa1d564560e198e83471d"
+    ],
+    [
+      "src/core/paper-input-provenance.js",
+      "6d69d429a6e0e08d221bbbc4e2197e54a6d6e58c26b4d6c95df9a5ba034e9195",
+      "1fe74111beb0e80a52283004189797483aeea6fa69b9b1c3c4384fe78af3fa0c"
+    ],
+    [
+      "src/core/paper-plan-observer.js",
+      "cf20821874d16a63d1b6926d43fea3aceff7e7b56b0d98484b2a2d7145824f17",
+      "f7b9975c25bdfa143d893c3ece1a118fdfa88056fab820256aff15a1d6bd0afd"
+    ],
+    [
+      "src/core/pick-review-benchmark.js",
+      "968c52f42e97450b834a5fa866513d547cf1201bc0007010c777350531070268",
+      "1514e0d0f7498f8f837d61f95aade6b46aa5d4ded3216f4834707bb1c3fff6a0"
+    ],
+    [
+      "src/core/public-market-context.js",
+      "a460a3575d1ee66363a6db6f9a1d57edff52dccda22c1e84dcd291b014cbe84d",
+      "b5ac9d007e5d0c1ba08c9da486c6e942ecc34141def76f0fccf480aea2a36b2a"
+    ],
+    [
+      "src/core/public-market.js",
+      "dce94404f58b893b6d5ab54a1f9409b7a6d9f156a924d11752fb3e589c516903",
+      "6f6dd6fe7d953a395e4787d093343a44fa1636105be9c98c13989dd96cd7f70d"
+    ],
+    [
+      "src/core/public-stock-history.js",
+      "a87909250a9795d968148aced11910439d8366bbf022dcd6e9efc2275a211b36",
+      "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91"
+    ],
+    [
+      "src/core/public-stock-status-evidence.js",
+      "32b263f80664a4a30942386f6361057234027430d8aa9af92468e417c321aba8",
+      "483403661646ae77b0ccd846f10087d83839591acc1f35bc92f6606f8341172b"
+    ],
+    [
+      "src/core/quote-observation-view.js",
+      "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+      "98ea0ccd051517cf1155f5b4764f45e3c6bc826766826fd1c79d31140ec807aa"
+    ],
+    [
+      "src/core/research-interaction-workbench.js",
+      "fc9e9bc06cca0b60834ae79b44c2a693a2796c8723ced85595002c654cb2baba",
+      "a33bb05520d1ae6c021a086ef615111a889f5888e125d8bf4c434ff6e50c8f96"
+    ],
+    [
+      "src/core/review-case-contract.js",
+      "cd7ba0271433b0f58bc7de2ff1bf1ebe58e03757580818f4a4cd33ac55bafac8",
+      "538b6b2f911c5de66fb8ace1e34bb73a9e2f01da7b03c825152b721bc00d7725"
+    ],
+    [
+      "src/core/runtime-acceptance.js",
+      "d72d5ba904326d03156fc152f6bf4471f417fb424a12077283f141dacbad99d8",
+      "c150453f48db1905072df7a79b95d14ad13424371e937fe977ed9e6e5ba437aa"
+    ],
+    [
+      "src/core/stock-observation-research.js",
+      "b7df2c2f161d7f2d21a477db38adb5ee0e570537feb911b70afb5f448d05f263",
+      "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1"
+    ],
+    [
+      "src/research/public-history-fallback.js",
+      "ceb0b9f8375419c30b7f9cad59a9e52e6d6e4ee01313d87b39963f3610b96881",
+      "1cb35b1bae9d16245b74571e5c17cbcadeacf8a9d5cc846f704eafeceb589a0e"
+    ],
+    [
+      "src/research/shortline-notice-scheduler.js",
+      "02791b9a7f9886b01a61362bbfab4ee9e742639c1d7d9bff5f6711f07a1aa561",
+      "e8a02d7a728f467aeeb70e6af5b9067bb6e386d777cee5c35d4ebabec4f9f8e4"
+    ],
+    [
+      "src/research/shortline/bark-notice.mjs",
+      "e04974a72683e8118d6cd69f1ae8b6fc9579a3f04d09354b07c150e64a43e1c6",
+      null
+    ],
+    [
+      "src/research/shortline/store.mjs",
+      "6207504743cc5c1b670575056c541316aab0ead62d128dc249c1fe32cd71b84c",
+      "f990b06d903525d0f69628813574303c9b2b8556d11b42d0e52cc5f717b29a57"
+    ],
+    [
+      "src/research/shortline/web-notices.mjs",
+      "29e0b46dcbb2cf7d992218e45a0d4cb5c50f1d323173211b44941a438a3721cb",
+      "a4746588632a4ccbbf0425b25cc863733a97ceffd260539e9bef9c4e27b42376"
+    ],
+    [
+      "src/server/exchange-roster.js",
+      "faf779ab7487e9b7c4593d694e69809f429ac51714d2d43ddf109c641ba3a553",
+      "f0c0ffa09bece0bb291f364285653889b5bbc2110b433b771af71ee22d60efac"
+    ],
+    [
+      "src/server/repair-pattern-observation-reader.js",
+      "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3",
+      "01dfce4d661051d35c4bb62b1ad2fec631561d807c171504530d0c3725c41cc8"
+    ],
+    [
+      "src/server/settings-paths.js",
+      "3fbf1b490f440c243caa5f0379a7247c43c011d42c0c34eb5cc1284971cc6f7a",
+      "b14c9d5a5c8ff5952c53c56eaf86c4f3a98a10042ea9e9ba98fccf10b3042d1f"
+    ],
+    [
+      "src/strategy/a-share-patterns.js",
+      "8e41ffd8970355ca97eb2b117bf69c79e8901119f68f5fd078db525f43dab76c",
+      "6334c76b5f0d228fd5f1cb106d4c6c769e866220fc122f833d995806e387f2ba"
+    ],
+    [
+      "src/strategy/historical-session.js",
+      "faca30a652afde40866e77cd212a71922118550f7a68b912c47c3e06dbf4f8db",
+      "23f9ad183271b788f61191da87eb7710449148bcf815e68a54fbba5f2bf9b865"
+    ],
+    [
+      "src/strategy/research-playbook-engine.js",
+      "3f93a0eba2fc9ae93487296e33fe78af66e12cf064318b4df7006d58a3c057d9",
+      "d4d7746c4646998d2b41f7a47df0d97fc6b39db7713d1e0856ab43c57a61d9fe"
+    ],
+    [
+      "src/strategy/research-v2-limit-ladder-engine.js",
+      "a35841dd906646bf0d97bb2cdf19b064627dda05017a8dcf086314486003d349",
+      "397a5cb80735372d738b00d03de8157eb783f3e1721da523d5f29b60922c199f"
+    ],
+    [
+      "src/strategy/research-v2-research-playbook-engine.js",
+      "6fdcf82d682be835ccb816ea024c2d26d7f677dcd5c81acdafead421fc3d6814",
+      "a2df949d80fbadc2c6dd724cb471d93d091cbb1bdc5bbfad29f62d434e903ddf"
+    ],
+    [
+      "config/close-membership-receipts.json",
+      null,
+      "a698dad94ed44a6da15f5101a50cb0ea227a86392b58f179aac63308b414325e"
+    ],
+    [
+      "src/core/factor-capture-provenance.js",
+      null,
+      "3ef70d8afe5fa4afb57aea2584a7d0de6b8c77a02593ec4751948a9b129eade3"
+    ],
+    [
+      "src/core/notification-delivery-view.js",
+      null,
+      "7e615580b6edd2fba09132cbfdcf41243c18acfe005164cf2e08ef20ede9d05b"
+    ],
+    [
+      "src/core/paper-order-expiry.js",
+      null,
+      "847c043c8dcbe3464128d65aaa3181aa151a6adb049b589a9fe807a4b02d4582"
+    ],
+    [
+      "src/core/paper-record-io.js",
+      null,
+      "7c3500d87dd39d2f8cb15b42ea0e7020b436e7655d63ba9f38db7b487b648e35"
+    ]
+  ],
+  "signalsChanges": [
+    [
+      "analysis.js",
+      "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca",
+      "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8"
+    ],
+    [
+      "myrules.js",
+      "b112968461b20e7976573d4e4ba261283dab9aac5bd0967629c34acb27413255",
+      "d0bee36fd7313e2047b359af50de3730cf1a084da12fb51a7b78e09e1ef4d028"
+    ],
+    [
+      "server.js",
+      "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3",
+      "bd86c8e26b3e5eaac8ecb20eb2365f1fb4570524d6b4b1aecfa8737cee375cf7"
+    ],
+    [
+      "src/core/quote-observation-view.js",
+      "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+      "98ea0ccd051517cf1155f5b4764f45e3c6bc826766826fd1c79d31140ec807aa"
+    ],
+    [
+      "src/server/opportunity-radar.js",
+      "30fa3b353c2f9bdd06a3745a49e740af94fe9df3a54f1a9f9c2bfd4e514daee6",
+      "80225ed59c9024afebca89625067b3cd7ef4af2c15956faf4d6edeb97b0f05ee"
+    ]
+  ]
+}

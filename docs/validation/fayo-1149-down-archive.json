@@ -1,0 +1,219 @@
+{
+  "day": "2026-12-21",
+  "packetHash": "f5bbd7bec20d615b93066a60289c1020cfacc0d355c8ee12227467d8e4bd282c",
+  "knownAt": 1797866565935,
+  "source": "eastmoney",
+  "reasonVerified": false,
+  "rows": [
+    {
+      "source": {
+        "c": "603580",
+        "n": "艾艾精工",
+        "p": 50580,
+        "zdp": -10,
+        "days": 1,
+        "oc": 5,
+        "lbt": 150000,
+        "hybk": "塑料"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840571000,
+        "receivedAt": 1797840574104,
+        "tradeDate": "2026-12-21",
+        "code": "603580",
+        "price": 50.58,
+        "pct": -10
+      }
+    },
+    {
+      "source": {
+        "c": "003010",
+        "n": "若羽臣",
+        "p": 28940,
+        "zdp": -9.984447479248047,
+        "days": 1,
+        "oc": 6,
+        "lbt": 95245,
+        "hybk": "互联网电"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840555000,
+        "receivedAt": 1797840567476,
+        "tradeDate": "2026-12-21",
+        "code": "003010",
+        "price": 28.94,
+        "pct": -9.98
+      }
+    },
+    {
+      "source": {
+        "c": "000926",
+        "n": "福星股份",
+        "p": 770,
+        "zdp": -10.465116500854492,
+        "days": 3,
+        "oc": 0,
+        "lbt": 93112,
+        "hybk": "房地产开"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840510000,
+        "receivedAt": 1797840564483,
+        "tradeDate": "2026-12-21",
+        "code": "000926",
+        "price": 0.77,
+        "pct": -10.47
+      }
+    },
+    {
+      "source": {
+        "c": "002269",
+        "n": "美邦服饰",
+        "p": 840,
+        "zdp": -9.67741870880127,
+        "days": 2,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "服装家纺"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840531000,
+        "receivedAt": 1797840566924,
+        "tradeDate": "2026-12-21",
+        "code": "002269",
+        "price": 0.84,
+        "pct": -9.68
+      }
+    },
+    {
+      "source": {
+        "c": "002289",
+        "n": "宇顺电子",
+        "p": 23180,
+        "zdp": -10.015527725219727,
+        "days": 1,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "通信服务"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840555000,
+        "receivedAt": 1797840566924,
+        "tradeDate": "2026-12-21",
+        "code": "002289",
+        "price": 23.18,
+        "pct": -10.02
+      }
+    },
+    {
+      "source": {
+        "c": "301259",
+        "n": "艾布鲁",
+        "p": 9970,
+        "zdp": -19.983949661254883,
+        "days": 1,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "环境治理"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840555000,
+        "receivedAt": 1797840570163,
+        "tradeDate": "2026-12-21",
+        "code": "301259",
+        "price": 9.97,
+        "pct": -19.98
+      }
+    },
+    {
+      "source": {
+        "c": "002146",
+        "n": "荣盛发展",
+        "p": 610,
+        "zdp": -10.29411792755127,
+        "days": 2,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "房地产开"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840555000,
+        "receivedAt": 1797840566924,
+        "tradeDate": "2026-12-21",
+        "code": "002146",
+        "price": 0.61,
+        "pct": -10.29
+      }
+    },
+    {
+      "source": {
+        "c": "600606",
+        "n": "绿地控股",
+        "p": 880,
+        "zdp": -10.204081535339355,
+        "days": 2,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "房地产开"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840556000,
+        "receivedAt": 1797840570944,
+        "tradeDate": "2026-12-21",
+        "code": "600606",
+        "price": 0.88,
+        "pct": -10.2
+      }
+    },
+    {
+      "source": {
+        "c": "605255",
+        "n": "天普股份",
+        "p": 41720,
+        "zdp": -9.989212036132812,
+        "days": 1,
+        "oc": 0,
+        "lbt": 92502,
+        "hybk": "汽车零部"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840565000,
+        "receivedAt": 1797840574104,
+        "tradeDate": "2026-12-21",
+        "code": "605255",
+        "price": 41.72,
+        "pct": -9.99
+      }
+    },
+    {
+      "source": {
+        "c": "000656",
+        "n": "金科股份",
+        "p": 460,
+        "zdp": -9.803921699523926,
+        "days": 6,
+        "oc": 0,
+        "lbt": 92500,
+        "hybk": "房地产开"
+      },
+      "independent": {
+        "quoteSource": "tencent",
+        "quoteAt": 1797840555000,
+        "receivedAt": 1797840564483,
+        "tradeDate": "2026-12-21",
+        "code": "000656",
+        "price": 0.46,
+        "pct": -9.8
+      }
+    }
+  ]
+}

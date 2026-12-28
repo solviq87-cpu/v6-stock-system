@@ -1,0 +1,98 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-06",
+ "workItem": "WB-74～77（四项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T19:25:00+08:00",
+ "head": "44658d5（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求做阶段性统一复验而非把局部通过当作全系统验收；只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/research-risk-center-governance-readout.test.js V6_BO/tests/research-records-cost-stress-readout.test.mjs V6_BO/tests/complete-workbench-descriptive-research-ui.test.js V6_BO/tests/governance-factor-attempt-coverage-readout.test.mjs",
+   "result": {
+    "tests": 25,
+    "pass": 25,
+    "fail": 0,
+    "skipped": 0
+   },
+   "note": "4 个本批新增测试文件（6+9+5+5 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照：WB-74 6 项 2/4→6/0、WB-75 9 项 2/7→9/0、WB-76 5 项 1/4→5/0、WB-77 5 项 1/4→5/0"
+  },
+  {
+   "id": "adjacent-combination",
+   "command": "node --test V6_BO/tests/research-risk-center-ui.test.js V6_BO/tests/research-risk-center.test.js V6_BO/tests/research-risk-center-http.test.js V6_BO/tests/fayo-r-forecast-coverage-view.test.js V6_BO/tests/research-card-archive.test.mjs V6_BO/tests/stage4-research-lineage-ui.test.mjs V6_BO/tests/research-explanation-ui.test.js V6_BO/tests/research-explanation-projection.test.js V6_BO/tests/complete-workbench-multi-window-display.test.mjs V6_BO/tests/complete-workbench-multi-window-readout.test.js V6_BO/tests/fayo-research-governance.test.js V6_BO/tests/governance-industry-horizon-readout.test.js V6_BO/tests/research-governance-cache.test.js V6_BO/tests/intelligence-research.test.js V6_BO/tests/research-cohort-coverage.test.js",
+   "result": {
+    "tests": 147,
+    "pass": 143,
+    "fail": 4,
+    "skipped": 0
+   },
+   "baseline": "HEAD 44658d5 独立基线工作树跑完全相同命令同为 147/143/4，失败编号逐条一致",
+   "classification": "4 项均为既有 Windows 0700/0600/symlink/HTTP 夹具门，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {
+    "tests": 86,
+    "pass": 62,
+    "fail": 24,
+    "skipped": 0
+   },
+   "baseline": "HEAD 独立基线工作树同为 86/62/24；失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+   "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生 ECONNREFUSED，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {
+    "tests": 40,
+    "pass": 33,
+    "fail": 7,
+    "skipped": 0
+   },
+   "baseline": "HEAD 独立基线工作树同为 40/33/7；失败编号 13,14,16,22,27,29,38 逐条一致",
+   "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check 各新增/改动文件",
+   "result": "ok=true、failures=[]、433 前端模块语法核验通过；git diff --check=0；node --check 全通过"
+  },
+  {
+   "id": "baseline-method",
+   "command": "git -c core.longpaths=true worktree add --detach .baseline-wb74 44658d5 → 在基线树与修复树跑完全相同的相邻组合、C37、C03 命令并逐条比对失败编号 → 本地 .git/info/exclude 排除临时基线目录",
+   "result": "三组数字与失败编号集逐条一致，证实本批四项增量为纯附加、无回归；Windows 长路径日志需 core.longpaths=true 才能展开基线工作树，未改仓库配置"
+  }
+ ],
+ "batches": [
+  "WB-74 风险中心页接回策略衰减治理只读回执与深研渐进风险观察（修复过严状态门导致整页证据丢失）",
+  "WB-75 研究档案页接回成本压力敏感性 / 同口径配对比较 / 检测信号摄入三类既有回执",
+  "WB-76 完整工作台 stockDetail 接回稳健波动 / 收盘序列 / 独立公开因子三类描述性研究",
+  "WB-77 factors.attemptCoverage 接进治理报告只读回执"
+ ],
+ "implementationFingerprint": {
+  "detail": "WB-77 的 fayo-research-governance.js 与 intelligence-research.js 在 diagnosticImplementationManifest 的 455 文件闭包内：改前 541fb4a8b931d4ac111287c0747200bbc8219ef1c310a6f2cd3fd77deb12878c（由 WB-70 接线产生），改后 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356；HEAD 态复测仍为 541fb4…。另三个前端文件不在闭包内，实测修复版与 HEAD 覆盖的指纹一致，变化完全由 WB-77 两个生产文件产生。intelligence-evolution.js:352 旧诊断复用按既有 fail-closed 失效需重跑。",
+  "distinction": "与 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹失效不同；本批未改 policyFiles 名单内任何文件、未改 intelligence-evolution.js 或任何 SEEDS 文件。四个实现代理各自复核了四份名单成员（16/26/24/25）与闭包（455）。"
+ },
+ "reconDecisions": [
+  "recon-fusion-next2 候选1 与 recon-risk-next2 候选A、recon-fusion-next 候选1 已分别由 WB-74、WB-75、WB-76 执行；recon-risk-next2 候选B 由 WB-77 执行。",
+  "recon-fusion-next2 候选2（public/assets/research-workbench.js 的 live-market 扁平回执 + research.html + market-judgment-summary.js）、候选3（public/nova/intelligence-view.mjs 的 industryHorizonReadout 前端回执）与 recon-risk-next2 候选C（public/nova/deep-research.js 深研风险生命周期）已登记为下一批备料。",
+  "任务书/侦察文案称 REASONS 六个白名单码，源码实为 5 个常量，WB-74 按源码逐字落实，不臆造第 6 个。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批四项均为「既有能力/回执接进原真实用户路径或原治理链」的正向增量，各自带主代理式红绿对照、相邻组合与 HEAD 独立基线工作树的失败编号逐条一致；最终定向复验无新增业务失败。WB-77 的 implementationFingerprint 变化按既有 fail-closed 规则如实登记，不绕过。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

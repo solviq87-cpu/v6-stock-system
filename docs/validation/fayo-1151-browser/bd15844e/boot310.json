@@ -1,0 +1,69 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "sha256": "b31c60993cb5489948cffcc4108c8d6883c9d40cef3a9facdaec2ea2b9493f6a",
+  "files": 2728,
+  "controls": 26,
+  "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+  "node": "v22.23.4",
+  "production": false,
+  "signed": false,
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "http": {
+        "state": {
+          "status": 200,
+          "bodySha256": "10157553ce3667fe22ba2f1fe79aa3d45504ad1dac0d2f895ec686975aa51822",
+          "locked": false
+        },
+        "diag": {
+          "status": 200,
+          "bodySha256": "2a97e0c7e3a6d6b53ebd0e6d4c4c4bcd456e5202a605c15606bf85d910e6fe8a",
+          "locked": false
+        }
+      },
+      "catalog": 40,
+      "permissions": {
+        "privateSettingsVisible": true
+      },
+      "restartStateAccount": "edit",
+      "reopened": true
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "http": {
+        "state": {
+          "status": 200,
+          "bodySha256": "69ffbe354165147bb6b3566d0645878cf922ca1fac843ba01d3d59c06007fe97",
+          "locked": false
+        },
+        "diag": {
+          "status": 200,
+          "bodySha256": "233a1dbaf4d643ee2aefc360eab7befc3403323ef8f77855d3e351289321be70",
+          "locked": false
+        }
+      },
+      "catalog": 40,
+      "permissions": {
+        "privateSettingsVisible": false,
+        "deniedRecomputations": [
+          "quant-picks",
+          "auction-resonance",
+          "intraday-strong",
+          "wash-trend"
+        ]
+      },
+      "restartStateAccount": "view",
+      "reopened": true
+    }
+  ],
+  "mode": "temporary Chromium plus Node Linux from unchanged Windows host payload",
+  "expiredShortSessionDenied": true
+}

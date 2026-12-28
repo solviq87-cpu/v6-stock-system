@@ -1,0 +1,54 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "role": "view",
+      "width": 390,
+      "code": "688049",
+      "price": 48.39,
+      "source": "ths",
+      "quoteRecordId": "28dccbc441cd3b9bc089eec4e7dcc97c66f5ef3dca1de03687e9b386bb155284",
+      "candles": {
+        "week": 14,
+        "month": 4,
+        "year": 1,
+        "day": 60
+      },
+      "rawOHLC": true,
+      "repeatReads": 0,
+      "returned": true
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "code": "002017",
+      "price": 18.46,
+      "source": "ths",
+      "quoteRecordId": "b7b19673ae44d831dc9b1acc16005d83dfc9cbe9054b4013a428fd53ed50d65b",
+      "candles": {
+        "week": 14,
+        "month": 4,
+        "year": 1,
+        "day": 60
+      },
+      "rawOHLC": true,
+      "repeatReads": 0,
+      "returned": true
+    }
+  ],
+  "pushCalls": 0,
+  "historicalOnly": true,
+  "adverse": {
+    "snapshot": "d16ddebc0da9cd5a4400d9cf",
+    "codes": [
+      "688049",
+      "002017"
+    ],
+    "controlOnly": true,
+    "blocked": true,
+    "reread": true,
+    "cleared": true,
+    "pushCalls": 0
+  }
+}

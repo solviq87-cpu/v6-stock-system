@@ -1,0 +1,138 @@
+{
+  "fixtureOnly": true,
+  "actualProviderCalls": 0,
+  "sentNotifications": 0,
+  "complete": true,
+  "widths": [
+    {
+      "width": 1366,
+      "errors": [],
+      "localState": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "deniedWrites": 0,
+      "externalAborted": 198,
+      "syntheticSina": 10,
+      "syntheticMoneyFlow": 5,
+      "cspRefusals": 0,
+      "ownerConfirmed": true,
+      "cases": [
+        {
+          "positive": false,
+          "fundText": "fundFlow:主力净-2000000元/占比-2.00%/全部四档净3000000元/2026-12-18日级(新浪主力为超大单，无逐股时刻及收盘终态凭据，不进信号)",
+          "decisionGate": "usableForDecision=false",
+          "singleFetch": true,
+          "wrongTier": false
+        },
+        {
+          "positive": true,
+          "fundText": "fundFlow:主力净2000000元/占比2.00%/全部四档净3000000元/2026-12-18日级(新浪主力为超大单，无逐股时刻及收盘终态凭据，不进信号)",
+          "decisionGate": "usableForDecision=false",
+          "singleFetch": true,
+          "wrongTier": false
+        }
+      ],
+      "flowBounds": {
+        "x": 0,
+        "y": 2406,
+        "width": 1366,
+        "height": 135,
+        "panelOverflow": 0,
+        "rootOverflow": 0
+      },
+      "badCases": [
+        {
+          "case": "withdrawn",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        },
+        {
+          "case": "symbol",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        },
+        {
+          "case": "trade",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "errors": [],
+      "localState": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "deniedWrites": 0,
+      "externalAborted": 205,
+      "syntheticSina": 10,
+      "syntheticMoneyFlow": 5,
+      "cspRefusals": 0,
+      "ownerConfirmed": true,
+      "cases": [
+        {
+          "positive": false,
+          "fundText": "fundFlow:主力净-2000000元/占比-2.00%/全部四档净3000000元/2026-12-18日级(新浪主力为超大单，无逐股时刻及收盘终态凭据，不进信号)",
+          "decisionGate": "usableForDecision=false",
+          "singleFetch": true,
+          "wrongTier": false
+        },
+        {
+          "positive": true,
+          "fundText": "fundFlow:主力净2000000元/占比2.00%/全部四档净3000000元/2026-12-18日级(新浪主力为超大单，无逐股时刻及收盘终态凭据，不进信号)",
+          "decisionGate": "usableForDecision=false",
+          "singleFetch": true,
+          "wrongTier": false
+        }
+      ],
+      "flowBounds": {
+        "x": 0,
+        "y": 4591,
+        "width": 390,
+        "height": 185,
+        "panelOverflow": 0,
+        "rootOverflow": 0
+      },
+      "badCases": [
+        {
+          "case": "withdrawn",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        },
+        {
+          "case": "symbol",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        },
+        {
+          "case": "trade",
+          "singleFetch": true,
+          "showsMain": false,
+          "hasMissing": true,
+          "decisionBlocked": true
+        }
+      ]
+    }
+  ]
+}

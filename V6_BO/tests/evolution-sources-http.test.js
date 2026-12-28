@@ -47,7 +47,7 @@ test('real HTTP connects original quote, plan, execution report and feedback whi
   const closedAt=at('16:30:00');fs.writeFileSync(clockFile,String(closedAt));
   // Advancing the clock must not relax the original session lifetime. Obtain
   // a new legitimate session before reading the post-close private report.
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const login=await f.relogin('studio-fixture-admin','fixture-admin');
   assert.equal(login.body?.ok,true,login.raw);assert.ok(login.body.token);
   const reports=createPaperExecutionReportStore({root:path.join(root,'execution-reports'),clock:()=>at('15:15:00'),canWrite:()=>true});
   const saved=reports.save({day,now:at('15:15:00'),plans:[],book:{revision:1,account:{cash:10000,events:[],positions:{}},orders:{}},observations:[],conditionalOrders:[]});

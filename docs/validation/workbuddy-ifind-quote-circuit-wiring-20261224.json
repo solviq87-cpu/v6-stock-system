@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-58",
+  "workItem": "稳定性：iFinD 预算报价真实消费链接入既有退避门冻结 receipt（ths 族 5xx/传输失败不再绕过退避）",
+  "capturedAt": "2026-12-24T16:08:06+08:00",
+  "baselineHead": "b252e43",
+  "scope": "WB-55/WB-56 已闭合 curl、东财快照、主备切换、公共历史日K等链，但 ifind-stock-quote.js 的 governor.run 任务仍丢弃冻结 receipt，quantapi.51ifind.com 归 ths 且 sharesCircuit=true，持续 5xx / socket 抛错 / Promise.race 超时不计入退避门，与同链 :95（修复后 :97）已复用 429/403 cooldown 门形成精确不一致。本批只在该生产文件、新增测试与新增证据内闭合，不改 governor、阈值、schema、正式签收或历史冻结档。",
+  "rootCause": "HEAD 的 V6_BO/src/core/ifind-stock-quote.js:86 `fetchImpl:(url,options)=>governor.run(url,async()=>{...})` 完全忽略 receipt：market-request-governor.js:609-643 创建冻结 receipt（:628-634 fetchStart 置 fetchStarted，:635-637 fetchStatus 置 wireStatus），:655 以 started=transport!==null||fetchStarted 调 settleCircuit，:392 `if(!started&&!probe)return`，:396-403 仅对 status>=500 或 (!published&&status===null) 累加（failureLimit=3、recoveryDelay=30000）。providerForHost :42 把 quantapi.51ifind.com 归 ths，sharesCircuit :311 对非 other 族生效，:797-819 checkResponse 的 429/403 cooldown 已在 :95 复用。缺 receipt 时 circuit.failures 恒 0、resumeAt 恒 null、反复物理发送。",
+  "consumer": "server.js:28067 /api/quote-cross-check → :28072 checkStockQuote（:15217）→ :15218 readStockCrossCheck（:15215-15216 注入 readIfind）→ src/core/quote-cross-check.js:55 compare → server.js:15214 createBudgetedIfindQuote() → ifind-stock-quote.js:75-97（修复后 :75-99）；另有 server.js:15249 自动决策链与 scripts/multi-source-quote.js:5,21,22 CLI。reserve 由 src/core/ifind-free-budget.js 的 reserveIfindCells 提供，日历沿用 src/core/research-calendar-source.js 的 bundled research calendar。",
+  "modules": [
+    {
+      "id": "WB-58-A",
+      "workItem": "createBudgetedIfindQuote 的 governor.run 任务按 receipt 合同上报真实观测状态",
+      "implementation": "V6_BO/src/core/ifind-stock-quote.js:86 task 改 `async receipt=>`；:94 在 `const response=await fetchImpl(url,options);` 之前 `receipt?.fetchStart?.()`；:96 拿到响应后、:97 `governor.checkResponse` 之前 `receipt?.fetchStatus?.(response?.status)`。与 public-market.js:90-92 / eastmoney-market-snapshot.js:112-114 同型；governor.run(url,task,{signal:options.signal})、:98 的 blockedReason 判定与返回结构不变。",
+      "before": "HEAD 生产文件覆盖后，离线注入 503 连续 3 次：circuit {failures:0,openings:0,resumeAt:null,lastFailureStatus:null}，第 4 次仍物理发送；socket 抛错同样 failures=0；新增测试 9 项 2 通过 7 失败（编号 1,2,3,4,6,7,9，首例错误 0 !== 3）。",
+      "after": "修复版 9 项 9 通过 0 失败 0 skipped：持续 503 三次后 failures=3、lastFailureStatus=503、openings=1、resumeAt=EPOCH+30000，第 4 次由 MARKET_RESTRICTED（restrictionOrigin=transport-circuit、provider=ths）拒绝且 physical calls 保持 3；socket 抛错三次后 failures=3、lastFailureStatus=null、openings=1；退避到期只放行一次探测（openings=2、failures=4、resumeAt 延长）；429/403 仍只有 cooldownUntil 与 restrictionStatus 生效、circuit.openings=0；ths 族隔离，qt.gtimg.cn 仍可经同一 governor 正常发送；200 成功路径返回结构、reserve(file,at) 单次调用与凭证不外泄均不变。",
+      "test": "V6_BO/tests/ifind-quote-circuit-wiring.test.js（9 用例）：持续 503/MARKET_RESTRICTED 拒绝、socket 无状态失败、ths 族隔离、退避到期单次可控探测、429/403 原 cooldown 不回归、成功 200 结构与 reserve 语义、两次 503 后 200 重置、reserve 拒绝不物理发送、unobservedDispatches 既有测量契约。全部离线注入：createMarketRequestGovernor 自建实例（now 假时钟、setTimeout/clearTimeout 注入、minIntervalMs:0、stateFile:null），env 注入 V6_IFIND_ACCESS_TOKEN='fixture' / V6_IFIND_FREE_PLAN_CONFIRMED='1' / V6_IFIND_BUDGET_FILE=临时路径，reserve=()=>true，fetchImpl 注入 503 / socket 抛错 / 200；clock 固定 2026-12-03T09:35:00+08:00（既有 ifind-stock-quote-wiring.test.js 覆盖的日历日与 weekdaySession 时段），isOpenDay:()=>true，readCalendar 用原 bundled research calendar（未覆写）。"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "cp 备份修复版 → git show HEAD:V6_BO/src/core/ifind-stock-quote.js 覆盖生产文件 → node --test V6_BO/tests/ifind-quote-circuit-wiring.test.js → cp 恢复修复版 → git diff 确认工作区为修复版；对照期间未改动任何其它文件",
+      "before": "9 项 2 通过 7 失败（编号 1,2,3,4,6,7,9；首例错误 0 !== 3，即 circuit.failures 为 0）",
+      "after": "9 项 9 通过 0 失败 0 skipped"
+    },
+    "adjacent": "5 文件定向组合 node --test V6_BO/tests/ifind-stock-quote-wiring.test.js V6_BO/tests/ifind-stock-quote.test.js V6_BO/tests/quote-cross-check.test.js V6_BO/tests/public-market.test.js V6_BO/tests/ifind-quote-circuit-wiring.test.js：修复版 63 项 63 通过 0 失败 0 skipped；HEAD 生产文件覆盖基线 63 项 56 通过 7 失败 0 skipped，失败编号恰为本批新增用例 1,2,3,4,6,7,9。两向均无既有 Windows 环境门失败（0 条，编号集合一致为空），条件跳过 0 不计通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过（failures=[]，FAYO 433 原生前端模块语法校验通过）；git diff --check=0；node --check V6_BO/src/core/ifind-stock-quote.js 与 V6_BO/tests/ifind-quote-circuit-wiring.test.js 均通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "只做最小 receipt 接线，与 public-market.js:90-92 / eastmoney-market-snapshot.js:112-114 同型；不改 governor、failureLimit/recoveryDelay 阈值、schema、checkResponse 语义、free-budget reserve 逻辑、hasQuoteRedirect、Promise.race 超时或返回结构。center-history.js 的 providerForHost 归 other 且 sharesCircuit 排除 other，属刻意设计，不是缺口，未改。",
+    "实测吞异常边界：fetchIfindStockQuote 的 catch（:69）把 fetchImpl 抛错吞成 status:'unavailable'（provider-or-contract-failure），但 governor.run 的 task 在外层 catch 之前已拒绝并触发 complete(false)，故 receipt 上报足以让 settleCircuit 累加：503 时 fetchStatus=503、published=true，按 :399 的 status>=500 累加；socket 抛错时 wireStatus=null、published=false，按 :399 的 (!published&&status===null) 累加。两者实测 3 次后 failures=3/openings=1，lastFailureStatus 分别为 503 与 null。未为了让测试变绿而改吞异常语义、未伪造任何 HTTP 状态、未放宽门禁。",
+    "仍不能进门的唯一既有边界：注入传输在 Promise.race 超时（:68 默认 5000ms）后既不响应 options.signal 也不结算，使 governor.run 的 task 永不 complete()，该次失败不计入退避门。实测尊重 signal 并随 abort 拒绝的挂起传输计入 failures=1，忽略 signal 的挂起传输 failures=0（dispatched=1 但 circuit.failures=0）。这是既有吞异常/超时设计的剩余空白，按原样登记，未改 fetchIfindStockQuote。",
+    "unobservedDispatches 依 governor :627-628/:859 既有语义：fetchStart 不是 start(kind) 传输观察，修复版仍等于 dispatched（3 次 503 后为 3，transports node-https/curl 的 attempts/responses 全 0，observedConsumers 仍为 ['em.nodeGetBytes','em.curlGet']），未伪造传输观察；仅退避打开后不再增长。派单括注「有 fetchStart 时不应增长」与代码实际语义不符，以实测与既有代码为准，并在新增测试第 9 条固化。",
+    "429/403 仍只走 checkResponse cooldown：:399 对非 5xx 且非无状态传输失败不累加，实测 openings=0、resumeAt=null、cooldownUntil=EPOCH+60000(429)/EPOCH+900000(403)，未误开传输退避；两次 503 后成功 200 也按 :393 正常清零。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 进程超时与网络 502/schannel 按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；本批定向组合修前修后均无既有 Windows 环境门失败（编号集合一致为空），条件跳过 0 不计通过；未安装依赖、未跑全量回归、未触真实网络、未写真实 ~/.v6-private（stateFile:null、reserve 注入、预算文件仅作 env 字符串）、未提交或推送",
+    "unchanged": [
+      "不改正式策略权重、风险门、试验预算、预注册、历史冻结档、governor 状态 schema 与持久 cooldown 语义",
+      "403/429 cooldown 与 MARKET_RESTRICTED、provider-request-blocked 外层返回、free-budget reserve 与 hasQuoteRedirect、Promise.race 超时与返回结构均未破坏",
+      "V6_BO/src/core/center-history.js 未改（providerForHost 归 other、sharesCircuit 排除 other 属刻意设计）"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/core/ifind-stock-quote.js 并删除 V6_BO/tests/ifind-quote-circuit-wiring.test.js 与本证据文件即可恢复旧行为；不涉及历史档案、账户、通知或已发布内容。"
+}

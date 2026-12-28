@@ -219,12 +219,25 @@ const iApi = SVK.indexOf("p === '/api/push-log'");
 ok(iApi > 0, '推送流水接口存在');
 const API_BLK = SVK.slice(iApi, SVK.indexOf('\n  }', iApi) + 4);
 ok(!/log: PUSH_LOG\.slice\(0, 30\)/.test(API_BLK), '⛔ 不再只返最新 30 条（30 条窗口半小时就被噪音铺满，早上的记录永远翻不到）');
-ok(/sentToday/.test(API_BLK), '直接返回 sentToday（今天真送达条数，一眼回答「到底发了没有」）');
-ok(/_only === 'sent'/.test(API_BLK), '支持 ?only=sent 只看已送达');
+ok(/sentToday/.test(API_BLK), '直接返回 sentToday（今日外发流水，含回执未知）');
+ok(/_only === 'sent'/.test(API_BLK), '支持 ?only=sent 按外发流水筛选');
 ok(/Math\.min\(500/.test(API_BLK), '?n= 可调且封顶 500（不会把整份流水 dump 出去）');
-ok(/n=200/.test(IH), '前端默认取 200 条（面板「推送流水」翻得到早上的记录）');
-ok(/_pushLogSentOnly/.test(IH) && /只看已送达/.test(IH), '面板有「只看已送达」一键过滤（噪音不再挡住要找的那条）');
-ok(/sentToday/.test(IH), '面板显示「今日已送达 N 条」');
+// 保留旧恢复页的功能守门。新版隔离入口与正式 C11 另行验证。
+const recoveryScript = IH.match(/<script\b[^>]*\bsrc=["'](\/assets\/app\.js)(?:\?[^"']*)?["'][^>]*>/i)?.[1];
+const recoveryJs = recoveryScript ? fs.readFileSync(path.join(ROOT, 'public', recoveryScript.slice(1)), 'utf8') : '';
+const recoveryButton = /<button\b[^>]*\bonclick=["']showPushLog\(\)["']/i.test(IH);
+const panelStart = recoveryJs.indexOf('async function showPushLog()');
+const recoveryPanel = panelStart === -1 ? '' : bodyAt(recoveryJs, panelStart);
+ok(recoveryButton && /const _plq = ['"]\/api\/push-log\?[^'"]*['"][^\n]*['"]&n=200['"]/.test(recoveryPanel) &&
+  /\bfetch\(_plq\)/.test(recoveryPanel), '旧恢复页的推送流水按钮默认请求 200 条');
+ok(/_pushLogSentOnly\s*\?\s*['"]&only=sent['"]/.test(recoveryPanel) &&
+  /onclick=["']_pushLogSentOnly=!_pushLogSentOnly;showPushLog\(\)["']/.test(recoveryPanel) &&
+  /_pushLogSentOnly\s*\?\s*['"]看全部['"]\s*:\s*['"]只看已送达['"]/.test(recoveryPanel),
+  '旧恢复页可切换全部与服务端外发流水筛选');
+// 旧文案沿用“已送达”。这里只核对今天的外发数量接线；网关受理和结果未知都无法证明终端签收。
+ok(/el\.innerHTML\s*=[^\n]*今日[^\n]*\br\.sentToday\b/.test(recoveryPanel) &&
+  /dayKeyOf\(ts\) === _ds && pushIsOutStatus\(r\.status\)/.test(API_BLK),
+  '旧恢复页使用服务端今日外发流水计数（含回执未知，终端签收未证）');
 
 // ───────────────────────────────────────────────────────────────────
 group('[5] 大单推送改实时：类别级间隔闸取消（压类别 = 新票憋到下一班）');

@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-95",
+ "workItem": "reverseEvidenceContract 只读 verdict 接进原证据工作台前端真实消费者",
+ "capturedAt": "2026-12-24T22:10:00+08:00",
+ "baselineHead": "f2b5fda",
+ "scope": "V6_BO/public/nova/evidence-workbench.mjs（+63 行纯新增：:259-319 模块级常量/严格门辅助与 export reverseEvidenceContractBlock(contract,counter,counterReady=false)；:358-359 在 researchLayerDetails 既有「四方向反证核验」段之后、return 之前条件 push）、新增 V6_BO/tests/evidence-workbench-reverse-evidence-contract.test.mjs（191 行、6 测试）、新增本证据。未改后端、server.js 或其它代理独占文件。",
+ "rootCause": "WB-94 在 V6_BO/src/server/research-interaction-http.js:79-81 把 reverseEvidenceContractFor(detail.counterEvidence) 结果挂进 result.result.reverseEvidenceContract，public/ 下字面消费者为 0；researchLayerDetails(:259) 只渲染 researchLayers 与 counterEvidence 两段。属「后端已接线但前端零字面消费者」的上下游缺口。",
+ "consumer": "server.js:29369 /api/research/evidence-workbench → research-interaction-http.js:handle（:81 挂字段）→ research-workspace-job → research-interaction-workbench.explain → buildCounterEvidence → 前端 get()（:49 返回 response.result，仅 noWrite 检查、无字段剥离或校验）→ createModelTools 的 r=response.result（:379 POST action:'explain'）→ :411 传 researchLayerDetails → 新增只读块。核实 reverseEvidenceContract 可达，无需改后端。",
+ "implementation": "严格门：ok 键集恰 6 项、unknown 恰 2 项（含 symbol 键检查）、status/verdict 枚举（confidence-downgrade-required|consistent）、risksFound/unverified 为四方向白名单且无重复、note/reason 非空（reason 限合同编号字符集）、ok 态 opportunityId 合法且与 counter.runId 一致（仅 same(counter) 通过时）、按 counter 四方向重算 risksFound/unverified 并要求逐项有序一致（算术门）、consistent 要求四方向 checked-within-scope 且存在正向证据、降级要求发现/未核验/零正向证据自洽；任一不符整块『未知 · <可核原因>』，不补零。固定标注：I05 为离线合同、只给降级提示、不认证置信度、不做当前风险准入或交易放行、不生成通知或交易入口，且 consistent 不写成无风险或已认证高置信。只在 Object.hasOwn(result,'reverseEvidenceContract') 时才加块，旧回执/旧客户端不受影响。只用 details/facts/note/arr/text，无新请求/定时器/控件/innerHTML，入参、same、既有两段文案与顺序、createModelTools 其它逻辑均未动。",
+ "verification": {
+  "redGreen": "绿 6/6/0 → git show HEAD:V6_BO/public/nova/evidence-workbench.mjs 覆盖为 HEAD 原版 0/6（6 用例均因新块/纯函数缺失而红）→ 恢复修复版 6/6/0；skipped 0。主代理独立复跑 6/6/0。",
+  "adjacent": "4 个既有相关测试（stage4-research-layers-client、fayo-evidence-continuation-client、research-interaction-reverse-evidence-wiring、research-records-cost-stress-readout）共 38 pass / 0 fail；既有两段顺序与文案、无新增请求/控件由新测试断言。",
+  "projectCheck": "node --input-type=module --check 两文件通过；git diff --check 通过；按 diff 的 63 个 '+' 行剥离后与 HEAD 逐字/逐字节一致（sha256 前缀 a3181568a64486ec 相同）。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-11；两新测试组合 13/13/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "落点 OUT 456 文件闭包、不在四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）；闭包内 public 文件 0，fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4 不变，旧诊断不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "条件 push（字段存在才渲染）保留旧回执/旧客户端兼容，条件跳过不计通过。",
+  "unknown 只显示可核原因、不补零，不把 consistent 解释为无风险或已认证高置信。"
+ ],
+ "boundaries": {
+  "environmentGates": "本项定向测试无环境门、无条件跳过、无既有失败；项目既有 Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 按统一复验集中登记保留，条件跳过 0、不计通过。",
+  "unchanged": ["不改 src/server/research-interaction-http.js、src/core 生产者或 server.js", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "WB-94 后端接线的前端断链已闭合，I05 只读 verdict 进入原证据工作台用户路径；严格门与负例保证不伪造置信度或风险准入结论，红→绿与相邻回归无新增业务失败，指纹不变。不是全系统验收或正式签收。"
+}

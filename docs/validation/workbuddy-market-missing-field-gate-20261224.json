@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-52",
+  "workItem": "地基一 行情数据底座：真实缺项回补 / 门禁不变量 C（missingFields 接入 complete 证书）",
+  "capturedAt": "2026-12-24T14:39:13+08:00",
+  "baselineHead": "fb0ee46",
+  "scope": "把规范行情视图已记录的真实缺项接入既有同批计账证书与一致性诊断，闭合「空集/未知不能变成有效」与「某字段没有接入既有真实消费者」两处缺口。不改 normalizedQuoteView 的显式缺项设计、不改正式阈值/schema/签收状态或历史冻结档。",
+  "rootCause": "V6_BO/src/core/normalized-quote-view.js#batchConsistency（:84-121）在 :101 累计 missingFields，但 :107-115 的批次 conflicts 只生成 UNIT_MIX/ADJUST_MIX/TRADING_DAY_MIX/INVALID_RECORD/UNRESOLVED_UPSTREAM，:117-118 的 consistent 完全忽略缺项。V6_BO/src/core/market-governance-projection.js（:73/:79-81/:88-91）的 complete 只查 bound/dispatch.known/audited.complete/duplicateRows/consistency.consistent/inconsistentBatches，missingFields 仅作诊断字段透出、未进任何门。因此某股缺 volume/turnover/speed 时同批一致性检查与 complete 证书仍判有效，Muse 显示「本批计账一致」。",
+  "consumerChain": "行情原始发布回执 → V6_BO/src/core/market-batch-evidence.js:613（commit 内 marketQuoteGovernance）→ marketQuoteGovernance → batchConsistency/normalizedQuoteView + auditQuoteCoverage → V6_BO/server.js:4777 / :15140-15146 / :26826-26828 的 /api/state 与 /api/diag → V6_BO/public/nova/muse-live.js:2215-2216 读取 normalized.missingFields 诊断、:2221 用 g.complete===true 显示「本批计账一致」否则「未完整认证」。",
+  "implementation": [
+    "V6_BO/src/core/normalized-quote-view.js：batch group 新增 missing 计数；在 for(view.missing) 处同步累计 observed 行的真实缺项（声明式 absence 态全 null 属既有设计，由 coverage 的 INCOMPLETE_COVERAGE 处理，不计入批次冲突以免改变既有 ADJUST_MIX 精确断言）；批次 conflicts 末尾追加 MISSING_FIELD；冻结返回对象新增 missingFieldCount（NUMERIC_FIELDS 各字段计数之和，有限非负整数），并把它加入整体 consistent 条件。coverage.conflicts 链不动。",
+    "V6_BO/src/core/market-governance-projection.js：由 consistency.missingFields 生成 missingFieldReasons；complete 追加 consistency.missingFieldCount===0；normalized 透出 missingFieldCount 与 missingFieldReasons，consistency 透出 missingFieldCount，使 state/diag → Muse 诊断能读到原因。status='projected'、coverage（含 conflictCount/conflictReasons）、canTrade/canNotify、imputed、verifiedIndependent 全部不变；缺项不是冲突或无效身份，不改写 coverage.reason。",
+    "V6_BO/tests/market-batch-evidence.test.js：:753 WB04 夹具补真实 speed:-0.2（原夹具缺 speed，实测 commit 产出 missingFields.speed=1 却 complete=true），:760 的 complete===true 断言不变；新增 1 条 red 用例：删 volumeUnit 构造真实缺 volume，经 work.onPrimary → work.commit 断言 complete=false、consistency.consistent=false、inconsistentBatches=1、conflicts 含 MISSING_FIELD、missingFields.volume=1、normalized/consistency.missingFieldCount=1、missingFieldReasons={volume:1}，并断言 status='projected'、coverage.covered=1/reason=null/conflictCount=0、finalVolumeCertified=0、imputed/verifiedIndependent/canTrade/canNotify 边界。测试引入既有 src/core/quote-observation-view.js#quoteMeasureFields 证明 volumeShares=null 的真实度量消费者。"
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD 的两份生产文件覆盖工作区、运行三文件组合后再恢复",
+      "before": "69 项 68 通过 1 失败（not ok 46 - WB04 a real missing quote field vetoes the same-batch accounting certificate）",
+      "after": "69 项 69 通过 0 失败",
+      "restored": "git diff --stat 与改动前一致（3 文件 49+/8-）"
+    },
+    "adjacent": "投影+视图 23/23；market-batch-evidence 46/46（修前 45/45 + 新增 1 用例）；source-coverage-audit + data-source-lineage + a-share-calendar-boundary + muse-brief-scope 96/96；全部 # skipped 0、# todo 0、# cancelled 0，无条件跳过计入通过。",
+    "httpFixtureCheck": "node -e 核验 tests/market-governance-http.test.js 的 rows 夹具（含 speed:index?0.2:-0.2）经 marketQuoteGovernance 后 status='projected'、complete=true、consistent=true、missingFields 全 0、missingFieldCount=0、missingFieldReasons={}、conflicts=[[]]、covered=2、reason=null，:43 断言不受影响。",
+    "projectCheck": "npm --prefix V6_BO run check 通过 failures=[]；git diff --check 通过；node --check 三个文件通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "necessaryTradeoff": "tests/market-governance-projection.test.js:79 断言 conflicts 精确等于 ['ADJUST_MIX']，该批含一条 qfq 导致的 unknown 态行（5 个字段全 null）。若对所有 view.missing 都加 MISSING_FIELD，该既有断言必挂（实测 22/23）。因此 g.missing 只累计 observed 行的真实缺项，声明式 unknown/stale/legal-close/true-zero 的全 null 属既有设计；missingFieldCount 仍按 spec 统计全部缺项，complete 门对两类都封死。未改第 4 个文件、未放宽既有断言。",
+  "boundaries": {
+    "unchanged": [
+      "normalizedQuoteView 的真实缺项保持 null + missing 列表、不填 0、不改拒绝语义",
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "缺项不写入 coverage.conflicts，coverage 不改写；canTrade/canNotify/imputed/verifiedIndependent 不变"
+    ],
+    "environmentGates": "tests/market-governance-http.test.js 单跑约 55s 超时属既有隔离 HTTP 进程环境门，未作为通过依据；Windows 0700/0600、symlink、flock、目录 fsync、网络 502/schannel 按既有集中登记保留",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "三个文件分别回退即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

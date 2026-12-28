@@ -1,0 +1,148 @@
+{
+  "base": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "portal": "original server.js in disposable storage",
+  "controls": "no network, no credentials or state imported",
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [],
+  "mode": "temporary Chromium authentication, checkout server.js and genuine archives, no injected API responses",
+  "denied": {
+    "code": 403,
+    "length": 331,
+    "ms": 13,
+    "sha": "bec9e73bb4a457bd76666701b9c752cb4c7d4d2ea10ed65311f8b04772467adb"
+  },
+  "before": {
+    "code": 200,
+    "length": 9158,
+    "ms": 9,
+    "sha": "c5a06d763714b88ebe1c6b313bcbfcdbf608cb0bc38605519586fb94e7b10137"
+  },
+  "during": [
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 4,
+      "sha": "a3cdf89969e80f71cb3e3050c7867be5d6a18f66446bc878b5afd333c8b0969e"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 22,
+      "sha": "ecd2ba62f61ab37af1a5b04e137765fa16302a0edaca168c7809950b1397dd0a"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 5,
+      "sha": "eb541dbb0be98a174244772db00979d1ed0ac0b56f2d1e9d7b67ba0aac59c49c"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 3,
+      "sha": "4fecc4916d56e930315c82d6f2a216f21e9a0b589e31720f17afe448cf270920"
+    },
+    {
+      "code": 200,
+      "length": 9162,
+      "ms": 5363,
+      "sha": "54e55c3c99eb28caa06b5b0d2848f4b2f8c57e7ca3e6b15e96dcf981e33718e7"
+    }
+  ],
+  "http": {
+    "code": 200,
+    "length": 263364,
+    "ms": 6626,
+    "sha": "9bd55e44fb555caa562df4cf1a9bda506fdb505a90c013dc682ed0fff3ee53c2"
+  },
+  "counts": {
+    "继承": 2,
+    "通过": 4,
+    "未通过": 2,
+    "部分完成": 16
+  },
+  "restoration": {
+    "id": "S6-K3",
+    "phase": "S6",
+    "acceptanceObject": "策略动态评价、影子权重与真实回滚（隔离实际恢复并核数据和预算不丢）、正式权重不变、无外部大模型依赖",
+    "source": "《统一最终执行书》第二节第3项「版本链指针存在不证明可回滚，必须隔离实际恢复并核数据和预算不丢」；第三节阶段⑥「只有研究候选自动评估，正式权重/规则/门槛不自行变化」",
+    "predicate": "隔离实际恢复演练并核数据与试验预算不丢；正式权重/阈值真实未改；断外网仍可从已存冻结档运行",
+    "resultSource": "VERIFY.dailyLearning() 版本链真实结果 + learningLoop() 冻结信号/影子权重真实输出 + disaster-recovery 恢复后独立进程复算原日报与试验预算",
+    "status": "通过",
+    "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足",
+    "inheritedFrom": null,
+    "conditionsMet": 2,
+    "conditionsTotal": 2,
+    "conditions": [
+      {
+        "name": "正式权重/阈值真实未改、冻结信号可离线运行",
+        "kind": "runtime-computation",
+        "observed": {
+          "productionWeightsChanged": false,
+          "retiredFormalFactors": 0,
+          "frozenCohortSignals": 24,
+          "externalLlmDependency": false,
+          "proposals": 0,
+          "promoted": 0
+        },
+        "required": "正式权重与正式因子真实未改且离线可用",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-wb128-real-verification-20261226.json",
+            "exists": true,
+            "bytes": 2347622,
+            "sha256": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+          }
+        ]
+      },
+      {
+        "name": "隔离真实恢复演练并核数据与预算不丢",
+        "kind": "real-run-recovery",
+        "observed": {
+          "rollbackAvailable": true,
+          "versionChainHead": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+          "isolatedRestoreReceiptHits": 1,
+          "isolatedRestoreExecuted": true,
+          "dataAndBudgetIntactAfterRestore": true,
+          "restore": {
+            "scope": "isolated-offline-learning-restore-v1",
+            "checkpoint": "2026-10-27",
+            "head": "2026-12-25",
+            "records": 114,
+            "historicalTrials": 3,
+            "retainedTrials": 5,
+            "remainingTrials": 1,
+            "days": 109,
+            "bars": 9336
+          }
+        },
+        "required": "实际隔离恢复而非仅版本链指针存在",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-1151-browser/learning-restore.json",
+            "exists": true,
+            "bytes": 8302,
+            "sha256": "7b5df113924901f167d1c0d7602efdc1fa9d1ef4f536da430244ef25530d6014"
+          },
+          {
+            "file": "fayo-wb122-real-market-input-20261225.json",
+            "exists": true,
+            "bytes": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      "fayo-wb128-real-verification-20261226.json",
+      "fayo-1151-browser/learning-restore.json",
+      "fayo-wb122-real-market-input-20261225.json"
+    ],
+    "method": "真实运行时/原模块实际计算或真实回包结果判定；存在/计数/哈希/状态字段/常量 true/自报 passed 均不单独作通过判据"
+  },
+  "note": "Corrected inherited mode label only. Before worker isolation, one cold taskbook read. Timings unchanged."
+}

@@ -8,6 +8,7 @@
  */
 const fs=require('node:fs'),path=require('node:path');
 const {readJson}=require('./forward-tracking-store');
+const {checkStage}=require('./factor-research-boundary');
 const {adaptAuthorizedHistory}=require('./factor-authorized-market-bridge');
 const {discoverCaptures,hash}=require('./factor-maturity-manifest');
 const {inspectResearchChain}=require('./factor-chain-readiness');
@@ -331,8 +332,13 @@ function runDailyCycleInternal(config,{mode='observe',apply=false,now=Date.now()
  const stages=[];
  const failure=(stage,e)=>{const error=new Error('研究链已停在'+stage+'，需检查部分私有归档并核实后重试: '+e.message);error.stage=stage;error.completedStages=stages;return error;};
  const phase=(stage,call)=>{
-  const success=out=>{checkLock();stages.push({stage,status:out.status||'ok'});return out;};
-  try{checkLock();const out=call();return out&&typeof out.then==='function'?out.then(success,e=>{throw failure(stage,e);}):success(out);}
+  const success=out=>{
+   checkLock();
+   checkStage(stage,out);
+   stages.push({stage,status:out.status||'ok'});
+   return out;
+  };
+  try{checkLock();const out=call();return out&&typeof out.then==='function'?out.then(success).catch(e=>{throw failure(stage,e);}):success(out);}
   catch(e){throw failure(stage,e);}
  };
  let released=false;

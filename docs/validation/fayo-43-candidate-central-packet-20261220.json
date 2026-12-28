@@ -1,0 +1,355 @@
+{
+  "remaining": 309,
+  "candidateCount": 43,
+  "recommendWriteoff": 0,
+  "signoff": "453/1229",
+  "signoffDelta": 0,
+  "countsAsReal": false,
+  "rerun": "39 pass/0 fail/0 cancelled",
+  "items": [
+    {
+      "id": "FN022",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN023",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN024",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN025",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN026",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN027",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN028",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN029",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN030",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN031",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN032",
+      "group": "C2d-holdings11",
+      "localEvidence": "逐条写+幂等重放/冲突+落盘+重启恢复",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN035",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN036",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN037",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN038",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN039",
+      "group": "C2d-paper5",
+      "localEvidence": "reset/setInitial/keep/repair/archive逐条写+幂等+落盘+重启",
+      "lastStep": "后端契约真值+真实回包+正式入口单链",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN040",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN042",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN043",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN044",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN045",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN046",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN097",
+      "group": "C2d-authority7",
+      "localEvidence": "契约表+fail-closed+守卫审计(FN043/046空载荷missing如实)",
+      "lastStep": "后端载荷形状+守卫白名单/字母语义裁决+真实回包",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "RT041",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "lastStep": "RT042 V冲突+M语义+10项POST白名单裁决+后端真值",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "RT042",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "lastStep": "RT042 V冲突+M语义+10项POST白名单裁决+后端真值",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "RT011",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "lastStep": "RT042 V冲突+M语义+10项POST白名单裁决+后端真值",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "RT065",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "lastStep": "RT042 V冲突+M语义+10项POST白名单裁决+后端真值",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "RT071",
+      "group": "C2d-route5",
+      "localEvidence": "契约+守卫审计14项:consistent1/conflict2/M未定义1/白名单缺10",
+      "lastStep": "RT042 V冲突+M语义+10项POST白名单裁决+后端真值",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN077",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "lastStep": "服务端session身份+落库定性+真实写授权",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN078",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "lastStep": "服务端session身份+落库定性+真实写授权",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN082",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "lastStep": "服务端session身份+落库定性+真实写授权",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FN083",
+      "group": "C5b-research4",
+      "localEvidence": "隔离逐条ok、封存不可改/串actor拒、严格门深扫",
+      "lastStep": "服务端session身份+落库定性+真实写授权",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD054",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "lastStep": "锁主绑定真源+找回策略+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD055",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "lastStep": "锁主绑定真源+找回策略+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD056",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "lastStep": "锁主绑定真源+找回策略+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD058",
+      "group": "C5b-lock4",
+      "localEvidence": "错主拒、明文不回显、unchanged、冲突",
+      "lastStep": "锁主绑定真源+找回策略+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD088",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "lastStep": "签发权限+投递通道+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD089",
+      "group": "C5b-authcode2",
+      "localEvidence": "过期/串actor/重放核销/expMin值域",
+      "lastStep": "签发权限+投递通道+身份/落库定性",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD264",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "lastStep": "配置写者身份范围裁决+内键契约",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD265",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "lastStep": "配置写者身份范围裁决+内键契约",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD266",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "lastStep": "配置写者身份范围裁决+内键契约",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD267",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "lastStep": "配置写者身份范围裁决+内键契约",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    },
+    {
+      "id": "FD268",
+      "group": "C5b-config5",
+      "localEvidence": "CAS冲突/越界/只读/范围倒置不落库",
+      "lastStep": "配置写者身份范围裁决+内键契约",
+      "recommendation": "candidate-freeze",
+      "writeoff": false
+    }
+  ]
+}

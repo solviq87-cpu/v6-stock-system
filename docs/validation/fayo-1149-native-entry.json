@@ -1,0 +1,90 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "first": "600000\t2026-01-12\t十四条件\t未判定\t已知 1 项，排除条件待核\tnative-daily/fourteen/f764ac21c18a618e4420",
+      "last": "000586\t2026-05-29\tPython 三轮\t未判定\t缺少原生Python三轮执行证据\tnative-daily/python/6fca19bf8daaa7cd894a",
+      "pages": 36,
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 900
+        }
+      },
+      "barTiming": {
+        "total": 900,
+        "missingReceipt": 900,
+        "visibleWithReceipt": 0,
+        "unavailable": 0
+      },
+      "warning": "有 900 根日线缺少收盘后可知时点，仅供事后研究，不能证明当时可执行",
+      "fingerprint": "13d243d0d4e71310b08cbeacb0f75b6569ebe988d89e9ac09469f494e5268108",
+      "exported": 3600,
+      "rawHash": "6fdf7d6e2ef6d1d88284aa27b85eacc6410f3f9dc3c06cae24c436d214fc0e3f"
+    },
+    {
+      "width": 390,
+      "first": "600000\t2026-01-12\t十四条件\t未判定\t已知 1 项，排除条件待核\tnative-daily/fourteen/f764ac21c18a618e4420",
+      "last": "000586\t2026-05-29\tPython 三轮\t未判定\t缺少原生Python三轮执行证据\tnative-daily/python/6fca19bf8daaa7cd894a",
+      "pages": 36,
+      "coverage": {
+        "fourteen": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "bazi": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "gpt": {
+          "evaluated": 0,
+          "unknown": 900
+        },
+        "python": {
+          "evaluated": 0,
+          "unknown": 900
+        }
+      },
+      "barTiming": {
+        "total": 900,
+        "missingReceipt": 900,
+        "visibleWithReceipt": 0,
+        "unavailable": 0
+      },
+      "warning": "有 900 根日线缺少收盘后可知时点，仅供事后研究，不能证明当时可执行",
+      "fingerprint": "13d243d0d4e71310b08cbeacb0f75b6569ebe988d89e9ac09469f494e5268108",
+      "exported": 3600,
+      "rawHash": "fea78efc8a5cea995ee8888913f1ded783c6032ecb1ec53755bffa9891a1e9ed"
+    }
+  ],
+  "codes": [
+    "600000",
+    "600004",
+    "600006",
+    "600007",
+    "600008",
+    "600009",
+    "600010",
+    "600011",
+    "600884",
+    "000586"
+  ],
+  "source": "noblechang/a-share-data/releases/download/FREE_DATA_v0/ashare_pit.duckdb",
+  "datasetSHA256": "95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778",
+  "panelSHA256": "da718a8444413b4cfbc37dd19d2ee13a0a35343c74b8e545e692c632bec6a6aa",
+  "viewerEntry": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

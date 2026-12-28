@@ -1,0 +1,1877 @@
+{
+  "issue": 168,
+  "signed": 0,
+  "sourceCommit": "5318ecdac9cc1e4bc1e00aa9223a268deaf8574b",
+  "checkCommit": "edfae579ea161eb06c8dccc0ffc8230867be1a54",
+  "serverSha256": "60d54feeac4a62396932b8b4bc20016eb1dd0f1c567533bcedd2d2dc7f0b3b52",
+  "sourceReview": "review-5318ecdac.json",
+  "priorRemote": {
+    "head": "5a2b9085f9251a12849250e1ccd033fc307e3c2a",
+    "failed": {
+      "ci": 52309801484,
+      "ui": 52309801426
+    },
+    "success": {
+      "windows": 52309801461,
+      "coverage": 52309801483,
+      "quiescence": 52309801509
+    },
+    "cause": "离线打包清单未登记 strategy-match-history.css，浅色背景下汇总文字对比度不足。只登记这一份本地资源并修复颜色继承，保留外链拒绝与原检测标准。"
+  },
+  "pairedRestore": [
+    "../60d54fee/devices.json",
+    "../60d54fee/notifications.json"
+  ],
+  "isolated": {
+    "node": "22.23.4",
+    "noExternalTraffic": true,
+    "frozen": {
+      "tests": 327,
+      "pass": 327,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "9c2f776fb1151791b2a91b77d1991ec4c656f50abf85413c6e34e80c2bfe8ec2"
+    },
+    "business": {
+      "tests": 213,
+      "pass": 213,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "a010da96e615cf6204931f89a302d27a9017d9332298f4840879d3fc70391508"
+    },
+    "queue": {
+      "recheck": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": 60,
+        "negative": 84,
+        "retries": 36,
+        "hits": [],
+        "blocked": [],
+        "restoration": [],
+        "disabledTrades": [],
+        "cost": []
+      },
+      "deadline": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": [
+          "quote",
+          "declared",
+          "feed",
+          "receipt"
+        ],
+        "denials": [
+          "secondary",
+          "revision",
+          "disabled",
+          "recipient",
+          "channelRevision",
+          "elapsed",
+          "queued",
+          "reserved",
+          "receipt"
+        ],
+        "timing": [],
+        "errors": []
+      }
+    },
+    "contrastCases": [
+      {
+        "width": 390,
+        "colorScheme": "light",
+        "open": false,
+        "sample": [
+          "rgb(10, 28, 54)",
+          "rgb(255, 255, 255)"
+        ],
+        "pass": 138,
+        "fail": 0
+      },
+      {
+        "width": 390,
+        "colorScheme": "light",
+        "open": true,
+        "sample": [
+          "rgb(10, 28, 54)",
+          "rgb(255, 255, 255)"
+        ],
+        "pass": 138,
+        "fail": 0
+      },
+      {
+        "width": 1366,
+        "colorScheme": "light",
+        "open": false,
+        "sample": [
+          "rgb(10, 28, 54)",
+          "rgb(255, 255, 255)"
+        ],
+        "pass": 191,
+        "fail": 0
+      },
+      {
+        "width": 1366,
+        "colorScheme": "light",
+        "open": true,
+        "sample": [
+          "rgb(10, 28, 54)",
+          "rgb(255, 255, 255)"
+        ],
+        "pass": 191,
+        "fail": 0
+      },
+      {
+        "width": 390,
+        "colorScheme": "dark",
+        "open": false,
+        "sample": [
+          "rgb(238, 245, 255)",
+          "rgb(10, 19, 41)"
+        ],
+        "pass": 138,
+        "fail": 0
+      },
+      {
+        "width": 390,
+        "colorScheme": "dark",
+        "open": true,
+        "sample": [
+          "rgb(238, 245, 255)",
+          "rgb(10, 19, 41)"
+        ],
+        "pass": 138,
+        "fail": 0
+      },
+      {
+        "width": 1366,
+        "colorScheme": "dark",
+        "open": false,
+        "sample": [
+          "rgb(238, 245, 255)",
+          "rgb(10, 19, 41)"
+        ],
+        "pass": 191,
+        "fail": 0
+      },
+      {
+        "width": 1366,
+        "colorScheme": "dark",
+        "open": true,
+        "sample": [
+          "rgb(238, 245, 255)",
+          "rgb(10, 19, 41)"
+        ],
+        "pass": 191,
+        "fail": 0
+      }
+    ],
+    "staticFile": {
+      "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+      "browser": "156.0.8078.79",
+      "artifactSha256": "5f4c323a6a721be6e7e06744865a85217cbfb3b77ec7fefca827e07a21971e16",
+      "sizeBytes": 4675432,
+      "sources": 250,
+      "widths": [
+        390,
+        1440
+      ],
+      "restoredLabel": "模型与方法资料库",
+      "catalogEntries": 53
+    },
+    "browser": {
+      "scenarios": 9,
+      "widths": [
+        320,
+        390,
+        402,
+        768,
+        1366,
+        1920
+      ],
+      "geometryFailures": 0,
+      "reportSHA256": "ad9ec97b9705af3d8fd95cd9bcf58895954ad1528d4654f297080a337fb26477",
+      "solidText": [
+        {
+          "label": "workspace-opportunities/matches-390",
+          "checked": 148,
+          "pass": 138,
+          "fail": 0,
+          "unresolved": 10,
+          "exempt": 0
+        },
+        {
+          "label": "workspace-opportunities/matches-1366",
+          "checked": 192,
+          "pass": 191,
+          "fail": 0,
+          "unresolved": 1,
+          "exempt": 0
+        }
+      ]
+    }
+  },
+  "previous": {
+    "checkCommit": "07dd5cb2879f29578a0c05b9d27cac2d4dd0ba2e",
+    "runtime": "6f2c8d56fb290245df0debb89eacb670701cc746",
+    "frozen": {
+      "tests": 327,
+      "pass": 325,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "79a69c5319f8ae7965340a142da20786b45f3d07871af7d45703481eae6d984a"
+    },
+    "failure": [
+      "二、require 字面量消费者索引真实落回原文件，不是文件存在或计数",
+      "四、十四条件逐项真实消费者与真实输入；unknown 不写成 fail；用户主筛口径不同"
+    ],
+    "business": {
+      "tests": 306,
+      "pass": 306,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "57ac711e4ed24055668fcbfc6428ebd034e67dd9a43c86b42f2687a10f6398d0"
+    },
+    "probes": {
+      "governance_recovery": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "kind": "pool",
+            "failAt": 0,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 1,
+              "trend": 0,
+              "unique": 1,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 1,
+              "trend": 0,
+              "unique": 1,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "pool",
+            "failAt": 1,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 1,
+              "trend": 0,
+              "unique": 1,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "trend",
+            "failAt": 0,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 0,
+              "trend": 1,
+              "unique": 1,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 0,
+              "trend": 1,
+              "unique": 1,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "trend",
+            "failAt": 1,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 1,
+              "offers": 1,
+              "reserved": 1,
+              "pool": 0,
+              "trend": 1,
+              "unique": 1,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "pair",
+            "failAt": 0,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 0,
+              "unique": 2,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 0,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "pair",
+            "failAt": 1,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 0,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "pair",
+            "failAt": 2,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 0,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "mixed",
+            "failAt": 0,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 1,
+              "unique": 2,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 1,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "mixed",
+            "failAt": 1,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 1,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          },
+          {
+            "kind": "mixed",
+            "failAt": 2,
+            "restored": true,
+            "released": true,
+            "stable": true,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "offers": 0,
+              "reserved": 0,
+              "pool": 0,
+              "trend": 0,
+              "unique": 0,
+              "duplicateRejection": false
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "offers": 2,
+              "reserved": 2,
+              "pool": 1,
+              "trend": 1,
+              "unique": 2,
+              "duplicateRejection": false
+            }
+          }
+        ]
+      },
+      "governance_consumers": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "type": "pre",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "pre",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "pre",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "similar",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "similar",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "similar",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "buzhang",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "buzhang",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "buzhang",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 1,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 1
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          }
+        ]
+      },
+      "governance_publication": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "delay": false,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "ticketJoined": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": false,
+            "admitted": false,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "privateDenialJoined": true
+          },
+          {
+            "delay": true,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "ticketJoined": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": true,
+            "admitted": false,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "privateDenialJoined": true
+          }
+        ]
+      },
+      "governance_sector": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "type": "sector1",
+            "failedWrite": 0,
+            "first": {
+              "samples": 1,
+              "prepared": 1,
+              "batches": 1,
+              "reserved": 1,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 1,
+              "prepared": 1,
+              "batches": 1,
+              "reserved": 1,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 1,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector1",
+            "failedWrite": 1,
+            "first": {
+              "samples": 0,
+              "prepared": 1,
+              "batches": 1,
+              "reserved": 1,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 0,
+              "prepared": 1,
+              "batches": 1,
+              "reserved": 1,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 1,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector2",
+            "failedWrite": 0,
+            "first": {
+              "samples": 2,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 2,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 2,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector2",
+            "failedWrite": 1,
+            "first": {
+              "samples": 1,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 1,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 2,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector2",
+            "failedWrite": 2,
+            "first": {
+              "samples": 1,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 1,
+              "prepared": 2,
+              "batches": 1,
+              "reserved": 2,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 2,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector5",
+            "failedWrite": 0,
+            "first": {
+              "samples": 3,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 3,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 5,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector5",
+            "failedWrite": 1,
+            "first": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 5,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector5",
+            "failedWrite": 2,
+            "first": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 5,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "sector5",
+            "failedWrite": 3,
+            "first": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "last": {
+              "samples": 2,
+              "prepared": 5,
+              "batches": 1,
+              "reserved": 5,
+              "used": 1,
+              "marked": true
+            },
+            "tickets": [
+              {
+                "count": 5,
+                "claim": false,
+                "saved": 0
+              }
+            ],
+            "falseClaim": false,
+            "restored": true,
+            "released": true,
+            "stable": true
+          }
+        ]
+      },
+      "governance_bigmoney": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "type": "normal",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "normal",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "normal",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "hot",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "hot",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "hot",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "mixed",
+            "failedWrite": 0,
+            "first": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "mixed",
+            "failedWrite": 1,
+            "first": {
+              "error": true,
+              "samples": 0,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          },
+          {
+            "type": "mixed",
+            "failedWrite": 2,
+            "first": {
+              "error": true,
+              "samples": 1,
+              "prepared": 0,
+              "unique": 0,
+              "used": 0,
+              "marks": 0,
+              "reserved": 0,
+              "batches": 0,
+              "isolated": true
+            },
+            "last": {
+              "error": false,
+              "samples": 2,
+              "prepared": 2,
+              "unique": 2,
+              "used": 2,
+              "marks": 2,
+              "reserved": 2,
+              "batches": 2,
+              "isolated": true
+            },
+            "restored": true,
+            "released": true,
+            "stable": true
+          }
+        ]
+      },
+      "learning_archive": {
+        "controlled": true,
+        "dispatch": false,
+        "cases": [
+          {
+            "kind": "pool",
+            "brokenArchive": true,
+            "changed": false,
+            "replay": false,
+            "live": 0,
+            "matured": 0,
+            "outcome": false,
+            "kept": 0,
+            "successorRecorded": true,
+            "originalUnchanged": true
+          },
+          {
+            "kind": "trend",
+            "brokenArchive": true,
+            "changed": false,
+            "replay": false,
+            "live": 0,
+            "matured": 0,
+            "outcome": false,
+            "kept": 0,
+            "successorRecorded": true,
+            "originalUnchanged": true
+          },
+          {
+            "kind": "pool",
+            "brokenArchive": false,
+            "changed": true,
+            "replay": false,
+            "live": 1,
+            "matured": 1,
+            "outcome": true,
+            "kept": 1,
+            "successorRecorded": true,
+            "originalUnchanged": true
+          },
+          {
+            "kind": "trend",
+            "brokenArchive": false,
+            "changed": true,
+            "replay": false,
+            "live": 1,
+            "matured": 1,
+            "outcome": true,
+            "kept": 1,
+            "successorRecorded": true,
+            "originalUnchanged": true
+          }
+        ]
+      },
+      "governance_join": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "delay": false,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": false,
+            "admitted": false,
+            "riskAndReviewBound": true
+          },
+          {
+            "delay": true,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": true,
+            "admitted": false,
+            "riskAndReviewBound": true
+          }
+        ]
+      },
+      "candidate_receipt_join": {
+        "isolated": true,
+        "controls": 2,
+        "distinctDecisions": 2,
+        "sourceAndReviewJoined": true,
+        "researchWindows": 5,
+        "distinguishable": true
+      },
+      "learning_receipts": {
+        "controlled": true,
+        "positive": {
+          "next": 30,
+          "legacyClass": 8,
+          "auction": 30,
+          "ztpre": 14,
+          "learnall": 14
+        },
+        "cases": {
+          "next-result": 42,
+          "next-integrity": 42,
+          "next-signal": 42,
+          "next-bar": 42,
+          "trainingBar": 42,
+          "next-k": 42,
+          "auction-result": 42,
+          "auction-integrity": 42,
+          "auction-signal": 42,
+          "auction-bar": 42,
+          "auction-k": 42,
+          "ztpre-write": 14,
+          "ztpre-recovery": 14,
+          "learnall-write": 14,
+          "learnall-recovery": 14
+        },
+        "hits": {}
+      },
+      "learning_model_receipt": {
+        "isolated": true,
+        "positive": {
+          "ztpre": 16,
+          "learnall": 16
+        },
+        "probes": {
+          "ztpre": 48,
+          "learnall": 48
+        },
+        "hits": {
+          "ztpre": 0,
+          "learnall": 0
+        }
+      },
+      "learning_cursor": {
+        "controls": 7,
+        "negative": 14,
+        "failures": []
+      },
+      "learning_labels": {
+        "localSeriesPerEngine": 15,
+        "failed": []
+      },
+      "matches_all": {
+        "controlled": true,
+        "dispatch": false,
+        "requests": 19,
+        "days": 2,
+        "sources": 6,
+        "kinds": 8,
+        "stocks": [
+          104,
+          104
+        ],
+        "originalMatches": [
+          255,
+          254
+        ],
+        "damagedLane": 253,
+        "recovered": 255,
+        "independentDate": true,
+        "priorCursorRejected": true,
+        "latePageRejected": true,
+        "revoked": 2,
+        "fullMarketCertified": false
+      },
+      "queue_deadline": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": [
+          "quote",
+          "declared",
+          "feed",
+          "receipt"
+        ],
+        "denials": [
+          "secondary",
+          "revision",
+          "disabled",
+          "recipient",
+          "channelRevision",
+          "elapsed",
+          "queued",
+          "reserved",
+          "receipt"
+        ],
+        "timing": [],
+        "errors": []
+      },
+      "queue_recheck": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": 60,
+        "negative": 84,
+        "retries": 36,
+        "hits": [],
+        "blocked": [],
+        "restoration": [],
+        "disabledTrades": [],
+        "cost": []
+      },
+      "shortline_provenance": {
+        "isolated": true,
+        "controls": 12,
+        "backendNegative": 108,
+        "clientNegative": 144,
+        "simulated": 2,
+        "missing": 142,
+        "hits": {
+          "server": 0,
+          "client": 0,
+          "board": 0
+        },
+        "get": {
+          "qualified": 3,
+          "excluded": 1,
+          "unjudged": 4,
+          "denied": 403
+        }
+      }
+    }
+  },
+  "focusedUI": {
+    "commit": "724e4e2a2b44d99b241be77fd3b71d0f962d3eee",
+    "static": {
+      "tests": 21,
+      "pass": 21,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "471431d90a85817314d6c8ba49e5ddb009077aff9d7af2cee147152e0df57b40"
+    },
+    "zero": {
+      "controlled": true,
+      "naturalMarket": false,
+      "views": [
+        {
+          "width": 1440,
+          "pageKind": "nova",
+          "partial": false,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "零命中",
+          "expired": true
+        },
+        {
+          "width": 1440,
+          "pageKind": "main",
+          "partial": false,
+          "reads": 1,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "零命中",
+          "expired": true
+        },
+        {
+          "width": 390,
+          "pageKind": "nova",
+          "partial": false,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "零命中",
+          "expired": true
+        },
+        {
+          "width": 390,
+          "pageKind": "main",
+          "partial": false,
+          "reads": 1,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "零命中",
+          "expired": true
+        },
+        {
+          "width": 1440,
+          "pageKind": "nova",
+          "partial": true,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "未判定"
+        },
+        {
+          "width": 1440,
+          "pageKind": "main",
+          "partial": true,
+          "reads": 1,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "未判定"
+        },
+        {
+          "width": 390,
+          "pageKind": "nova",
+          "partial": true,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "未判定"
+        },
+        {
+          "width": 390,
+          "pageKind": "main",
+          "partial": true,
+          "reads": 1,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "overflow": false,
+          "state": "未判定"
+        }
+      ]
+    },
+    "shortline": {
+      "controlled": true,
+      "naturalMarket": false,
+      "authorityGranted": false,
+      "views": [
+        {
+          "width": 1440,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "fieldMatches": 3,
+          "overflow": false,
+          "atCutoff": 3,
+          "afterCutoff": 0,
+          "expired": true
+        },
+        {
+          "width": 390,
+          "reads": 2,
+          "writes": 0,
+          "offOrigin": 0,
+          "errors": 0,
+          "fieldMatches": 3,
+          "overflow": false,
+          "atCutoff": 3,
+          "afterCutoff": 0,
+          "expired": true
+        }
+      ]
+    },
+    "pages": {
+      "isolated": true,
+      "synthetic": true,
+      "reads": 93,
+      "external": 0,
+      "writes": 0,
+      "errors": 0,
+      "surfaces": [
+        {
+          "route": "studio",
+          "width": 1440,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 1440,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 1440,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "studio",
+          "width": 390,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 390,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 390,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "studio",
+          "width": 320,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 320,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 320,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        }
+      ],
+      "passed": true
+    }
+  },
+  "publication": {
+    "commit": "53692d028b84526cc60db8f34e245722356412ab",
+    "learning": {
+      "controlled": true,
+      "total": 95,
+      "expected": 21,
+      "desktop": 21,
+      "mobile": 21,
+      "reopened": 21,
+      "rowsKept": true
+    }
+  },
+  "open": {
+    "legacySuite": "test/ 原 21 项中有 3 项已按原断言复验，另 18 项未计入通过。",
+    "publication": "44b36927e 原生产记录重读有 148 处错误放行，待接入修复复验。",
+    "adapter": {
+      "synthetic": true,
+      "transport": "throw-only memory",
+      "controls": [
+        "quote",
+        "until",
+        "expires",
+        "feed",
+        "receipt"
+      ],
+      "within": 16,
+      "denied": 9,
+      "late": [
+        {
+          "name": "quote",
+          "offset": 1,
+          "reads": 2,
+          "over": 1
+        },
+        {
+          "name": "until",
+          "offset": 2,
+          "reads": 2,
+          "over": 0
+        },
+        {
+          "name": "expires",
+          "offset": 2,
+          "reads": 2,
+          "over": 0
+        },
+        {
+          "name": "feed",
+          "offset": 2,
+          "reads": 2,
+          "over": 0
+        },
+        {
+          "name": "receipt",
+          "offset": 2,
+          "reads": 2,
+          "over": 0
+        }
+      ],
+      "localReceipt": [],
+      "errors": []
+    },
+    "adapterProbe": "cd62f8da22f3f86e701030961cc8998d5ba908b2"
+  },
+  "scope": "各组证据归属对应提交，重叠项不累加。采用脱网回环、临时合成数据和内存拦截，未实发、未签盘中或个人设备，未修改正式权重。"
+}

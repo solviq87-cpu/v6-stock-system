@@ -1,0 +1,163 @@
+{
+  "baseline": "03f74756d07101bb918fd288dce752cc3a357b48",
+  "before": {
+    "now": 1797812200000,
+    "node": "v24.22.3",
+    "samples": [
+      {
+        "ms": 1547.86,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ],
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 835.57,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ],
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 672.1,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ],
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 733.49,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ],
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 844.18,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ],
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      }
+    ]
+  },
+  "after": {
+    "now": 1797812200000,
+    "node": "v24.22.3",
+    "samples": [
+      {
+        "ms": 627.64,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 734.72,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 429.42,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 595.35,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      },
+      {
+        "ms": 767.01,
+        "calls": [
+          [
+            "2026-12-18",
+            257
+          ]
+        ],
+        "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5"
+      }
+    ]
+  },
+  "ui": {
+    "widths": [
+      1440,
+      390
+    ],
+    "day": "2026-12-18",
+    "lastHash": "c7d63d5ce223a9fc66e17535bc3b18be5555e2177dcdae4c89cf0cbecc1d1e58",
+    "unchanged": true,
+    "viewerDenied": true,
+    "publications": 183,
+    "counts": {
+      "status": "observed-publications",
+      "publications": 74,
+      "sourceRowCount": 222,
+      "uniqueSignalVersions": 171,
+      "repeatedRows": 51,
+      "selected": 171,
+      "currentSelected": 3,
+      "superseded": 168,
+      "missing": 0,
+      "withdrawn": 0,
+      "incomplete": 0,
+      "contra": 0
+    },
+    "firstRegistrations": 171,
+    "notifications": 0,
+    "central": "no-freeze"
+  }
+}

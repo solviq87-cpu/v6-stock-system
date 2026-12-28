@@ -4,16 +4,16 @@ test('old primary success falls through per symbol to a fresh secondary quote',a
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8'),start=source.indexOf('async function fetchBatchSnapshot(codes)'),end=source.indexOf('async function fetchBatchSnapshotEM',start);
  const now=Date.parse('2026-11-13T10:00:00+08:00');class Clock extends Date{static now(){return now;}}
  const row=(code,quoteAt,quoteSource)=>({code,price:10,quoteAt,quoteSource,receivedAt:now,quoteFreshness:now-quoteAt>15000?'stale':'recent-unverified',canTrade:now-quoteAt<=15000});
- const calls=[];const c={Date:Clock,_srcWarn(){},fetchBatchSnapshotEM:async()=>[row('600519',now-60000,'eastmoney'),row('000001',now-1000,'eastmoney')],fetchBatchSnapshotTx:async codes=>{calls.push(codes);return [row('600519',now-1000,'tencent')]},require:()=>({photoQuoteFallback:()=>[]})};c.require=c.require||require('node:module').createRequire(require.resolve('../server.js'));vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+ const calls=[];const c={Date:Clock,_srcWarn(){},fetchBatchSnapshotEM:async()=>[row('600519',now-60000,'eastmoney'),row('000001',now-1000,'eastmoney')],fetchBatchSnapshotTx:async codes=>{calls.push(codes);return [row('600519',now-1000,'tencent')]}};c.require=require('node:module').createRequire(require.resolve('../server.js'));vm.createContext(c);vm.runInContext(source.slice(start,end),c);
  const rows=await c.fetchBatchSnapshot(['600519','000001']);assert.deepEqual(Array.from(rows,r=>r.code),['600519','000001']);assert.deepEqual(Array.from(calls[0]),['600519']);
 });
 test('Eastmoney batch rows reject unknown or old original timestamps',async()=>{
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8'),start=source.indexOf('async function fetchBatchSnapshotEM(codes)'),end=source.indexOf('// 个股资金流历史',start),now=Date.now();
  const c={EM:'https://example.test',get:async()=>({data:{diff:[{f12:'600519',f2:10,f124:Math.floor((now-60000)/1000)}]}}),Date,require:require('node:module').createRequire(require.resolve('../server.js'))};
  vm.createContext(c);
- vm.runInContext(source.slice(source.indexOf('const _inflight = new Map();'),source.indexOf('const EM = '))+source.slice(source.indexOf('function normalizeStock('),source.indexOf('function observedFlowCount('))+
+ vm.runInContext(source.slice(source.indexOf('const _inflight = new Map();'),source.indexOf('const EM = '))+source.slice(source.indexOf('function eastmoneyQuoteMarketId('),source.indexOf('function observedFlowCount('))+
    source.slice(source.indexOf('function batchQuoteAtPublication('),source.indexOf('function batchQuoteWarn('))+
-   source.slice(start,end),c);
+   source.slice(source.indexOf('function txMarket('),source.indexOf('function txRaw('))+source.slice(start,end),c);
  let rows=await c.fetchBatchSnapshotEM(['600519']);assert.equal(rows[0].quoteFreshness,'stale');assert.equal(rows[0].canTrade,false);
  c.get=async()=>({data:{diff:[{f12:'600519',f2:10}]}});rows=await c.fetchBatchSnapshotEM(['600519']);assert.equal(rows[0].quoteFreshness,'unknown');assert.equal(rows[0].canTrade,false);
  const ts=Math.floor(now/1000);
@@ -41,7 +41,7 @@ test('the original Eastmoney spot adapter preserves the first public radar revie
  const source=fs.readFileSync(require.resolve('../em.js'),'utf8');
  const c={Date,require:require('node:module').createRequire(require.resolve('../em.js'))};
  vm.createContext(c);
- vm.runInContext(source.slice(source.indexOf('function normalizeStock('),source.indexOf('function observedFlowCount('))+
+ vm.runInContext(source.slice(source.indexOf('function eastmoneyQuoteMarketId('),source.indexOf('function observedFlowCount('))+
   source.slice(source.indexOf('function batchQuoteAtPublication('),source.indexOf('function batchQuoteWarn(')),c);
  const day='2026-11-20',code='600519',now=Date.parse(day+'T10:10:00+08:00'),quoteAt=now-1000;
  const quote=c.normalizeStock({f12:code,f14:'样本股份',f2:10,f3:0,f5:100,f6:10000,f124:quoteAt/1000},{receivedAt:now});

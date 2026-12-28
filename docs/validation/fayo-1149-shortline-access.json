@@ -1,0 +1,90 @@
+{
+  "day": "2026-12-21",
+  "observed": 5574,
+  "checks": [
+    {
+      "role": "anonymous",
+      "query": "",
+      "locked": true,
+      "fields": [
+        "locked",
+        "msg",
+        "needPassword",
+        "reason"
+      ]
+    },
+    {
+      "role": "anonymous",
+      "query": "?archiveOnly=1",
+      "locked": true,
+      "fields": [
+        "locked",
+        "msg",
+        "needPassword",
+        "reason"
+      ]
+    },
+    {
+      "role": "anonymous",
+      "query": "?scope=close",
+      "locked": true,
+      "fields": [
+        "locked",
+        "msg",
+        "needPassword",
+        "reason"
+      ]
+    },
+    {
+      "role": "view",
+      "query": "",
+      "locked": true,
+      "fields": [
+        "error",
+        "locked",
+        "ok",
+        "readOnly"
+      ]
+    },
+    {
+      "role": "view",
+      "query": "?archiveOnly=1",
+      "locked": true,
+      "fields": [
+        "error",
+        "locked",
+        "ok",
+        "readOnly"
+      ]
+    },
+    {
+      "role": "view",
+      "query": "?scope=close",
+      "locked": true,
+      "fields": [
+        "error",
+        "locked",
+        "ok",
+        "readOnly"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "role": "edit",
+      "path": "/",
+      "calls": [
+        "GET"
+      ],
+      "text": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "view",
+      "path": "/m",
+      "calls": [],
+      "text": "该池需要编辑权限"
+    }
+  ],
+  "notifications": 0,
+  "positiveCandidatesVerified": false
+}

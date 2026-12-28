@@ -1,0 +1,97 @@
+{
+  "code": "600797",
+  "history": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a",
+  "snapshot": "ac1dc6c660a7eeaabc6a994f",
+  "day": "2026-12-21",
+  "views": [
+    {
+      "width": 1440,
+      "height": 900,
+      "role": "edit",
+      "readouts": [
+        "2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36",
+        "2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9"
+      ],
+      "closed": true,
+      "escape": true,
+      "native": {
+        "width": 1440,
+        "dates": [
+          "2026-12-21 · 收盘 9.45",
+          "2026-12-18 · 收盘 8.59"
+        ],
+        "beyondRejected": true
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "role": "view",
+      "readouts": [
+        "2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36",
+        "2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9"
+      ],
+      "closed": true,
+      "escape": true
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "role": "view",
+      "readouts": [
+        "2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36",
+        "2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9"
+      ],
+      "closed": true,
+      "escape": true
+    },
+    {
+      "width": 375,
+      "height": 845,
+      "role": "view",
+      "readouts": [
+        "2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36",
+        "2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9"
+      ],
+      "closed": true,
+      "escape": true
+    },
+    {
+      "width": 845,
+      "height": 375,
+      "role": "view",
+      "readouts": [
+        "2026-10-19 · 开 6.25 高 6.43 低 6.24 收 6.36",
+        "2026-11-27 · 开 5.39 高 5.9 低 5.39 收 5.9"
+      ],
+      "closed": true,
+      "escape": true,
+      "native": {
+        "width": 390,
+        "dates": [
+          "2026-12-21 · 收盘 9.45",
+          "2026-12-18 · 收盘 8.59"
+        ],
+        "beyondRejected": true
+      }
+    }
+  ],
+  "clock": "2026-12-22T09:05:00+08:00",
+  "live": false,
+  "physicalDevice": false,
+  "packageBase": "671f8aa9d39693de12c9a4edfa896b0053eaa172",
+  "roles": {
+    "edit": {
+      "privateSettingsVisible": true
+    },
+    "view": {
+      "privateSettingsVisible": false,
+      "deniedRecomputations": [
+        "quant-picks",
+        "auction-resonance",
+        "intraday-strong",
+        "wash-trend"
+      ]
+    }
+  }
+}

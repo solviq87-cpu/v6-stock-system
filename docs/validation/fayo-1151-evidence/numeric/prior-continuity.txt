@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/accept28/numeric/tree/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 1372, in <module>
+    main()
+  File "/workspace/accept28/numeric/tree/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 1362, in main
+    count = validate(data, projection_only=args.projection_only)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/accept28/numeric/tree/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 325, in validate
+    raw = previous_generation(artifact['path'], target.read_bytes(), descriptor['sha256'])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/accept28/numeric/tree/V6_BO/docs/validation/digital-twin-20261211/check_acceptance_80.py", line 233, in previous_generation
+    raise ValueError('DTL #1151 candidate or audit changed: ' + path)
+ValueError: DTL #1151 candidate or audit changed: V6_BO/src/core/review-case-contract.js

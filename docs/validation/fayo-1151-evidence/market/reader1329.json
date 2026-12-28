@@ -1,0 +1,58 @@
+{
+  "scope": "Same-day, original exchange archives, current official readers in local temp copy. Old file is historical, not a prior live reading. No original records in this receipt.",
+  "files": {
+    "V6_BO/src/server/exchange-roster.js": "f0c0ffa09bece0bb291f364285653889b5bbc2110b433b771af71ee22d60efac",
+    "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+    "V6_BO/src/core/dated-market-coverage.js": "6ab96f4de11ed8bdc7e01fdd50c3e19dc53dfb0fa1e9615d93452eb6d25c10f2"
+  },
+  "run": "2026-12-28T05:32:15.577Z",
+  "day": "2026-12-28",
+  "receipt": 1798435780913,
+  "membership": "b909b0cada3beb144aa48943407e5b50a0db15e6cdcdae80d2c3ead57d37461f",
+  "rosterFileHash": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62",
+  "total": 5584,
+  "boards": {
+    "创业板": 1413,
+    "沪市主板": 1700,
+    "科创板": 618,
+    "北交所": 360,
+    "深市主板": 1493
+  },
+  "identity": {
+    "st": 111,
+    "starSt": 85,
+    "newListings": 0,
+    "excludedDepositary": 1,
+    "archiveCount": 22,
+    "verifiedMembership": true
+  },
+  "priorReadRejected": true,
+  "emptyQuoteBatchUnclaimed": true,
+  "replacedPageRejected": true,
+  "restoredRead": 5584,
+  "change": {
+    "previousDay": "2026-12-25",
+    "previousDigest": "376c952806ff931aacc97590d967edb3fcc340b6a20f816a2af410f76eac78e8",
+    "common": 5584,
+    "added": 0,
+    "absent": 0,
+    "fields": [
+      [
+        "board",
+        0
+      ],
+      [
+        "name",
+        9
+      ],
+      [
+        "listingDate",
+        0
+      ],
+      [
+        "delistingDate",
+        0
+      ]
+    ]
+  }
+}

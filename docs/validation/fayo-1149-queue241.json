@@ -1,0 +1,64 @@
+{
+  "live": false,
+  "archiveProjection": true,
+  "stamp": {
+    "snapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+    "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+    "day": "2026-12-23",
+    "receivedAt": 1798005030870,
+    "checkedAt": 1798005036036,
+    "counts": {
+      "pending": 0,
+      "evaluated": 5583,
+      "reused": 0,
+      "duplicate": 0,
+      "quote-blocked": 0,
+      "older-quote": 0,
+      "superseded": 0,
+      "abandoned": 0
+    },
+    "listed": 5583,
+    "receivedListed": 5583,
+    "processedListed": 5583,
+    "evaluatedListed": 5583
+  },
+  "panels": [
+    {
+      "width": 1440,
+      "queue": {
+        "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "levels": [
+          [
+            5583,
+            5583
+          ],
+          [
+            5583,
+            5583
+          ]
+        ],
+        "logContainsBatch": true
+      }
+    },
+    {
+      "width": 390,
+      "queue": {
+        "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "levels": [
+          [
+            5583,
+            5583
+          ],
+          [
+            5583,
+            5583
+          ]
+        ],
+        "logContainsBatch": true
+      }
+    }
+  ],
+  "commit": "d3ec0a7f009509e9c5e254bd3d0151b80f13c504",
+  "tests": 22,
+  "scope": "双端读取额外的公开进度字段，独立历史投影。未执行真实盘中签收。"
+}

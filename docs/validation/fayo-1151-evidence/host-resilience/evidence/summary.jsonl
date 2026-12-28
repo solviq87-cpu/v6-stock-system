@@ -1,0 +1,8 @@
+{"SYS11": "partial", "closedAt": 1798437201308, "observedThrough": 1798437621005, "seconds": 419.68615523300105, "tasks": 20, "lastReturned": 18, "lastRejected": ["allstocks", "pool"], "allstocksTick": 1798437600001, "allstocksRejected": 1798437600008, "businessVerified": false, "strictProbeExit": 2}
+{"SYS22": "partial", "cuts": 4, "recovered": true, "physicalPowerLoss": false, "residuals": 5}
+{"case": "first-red", "backupChecks": [false, false, false], "sourceRun": false}
+{"case": "source-red", "backupChecks": [false, false, false], "sourceRun": true}
+{"case": "source-green", "backupChecks": [true, true, true], "sourceRun": true}
+{"test": "old-suite", "passed": 43, "failed": 0}
+{"test": "first-guard-tests", "passed": 6, "failed": 0}
+{"test": "first-guard-red", "passed": 0, "failed": 1}

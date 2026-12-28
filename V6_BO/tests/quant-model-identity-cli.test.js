@@ -25,9 +25,20 @@ test('original model CLI retains incomplete raw bars as unavailable rather than 
  for(const field of ['complete','closed','isClosed','final']){
   const x=input();x.stocks[0].bars[59][field]=false;const r=command(t,x);assert.equal(r.status,0,r.stderr);const result=JSON.parse(r.stdout);
   assert.equal(result.trainingRows,104,field);assert.equal(result.latest.length,4);assert.equal(result.sampleAudit.training.rejected.RAW_WINDOW_NOT_KNOWN,26);
+  assert.equal(result.ledgerStatus,'unavailable');assert.equal(result.summaries,null);assert.equal(result.unavailableRawBars,1);
  }
 });
 test('original model CLI preserves matching explicit stock and exchange identities',{timeout:60000},t=>{
  const x=input();for(const stock of x.stocks)for(const b of stock.bars){b.code=stock.symbol;b.exchange='SSE';b.complete=true;}
- const r=command(t,x);assert.equal(r.status,0,r.stderr);const result=JSON.parse(r.stdout);assert.equal(result.trainingRows,130);assert.equal(result.latest.length,5);assert.equal(result.autoTrade,false);
+  const r=command(t,x);assert.equal(r.status,0,r.stderr);const result=JSON.parse(r.stdout);assert.equal(result.trainingRows,130);assert.equal(result.latest.length,5);assert.equal(result.autoTrade,false);
+  assert.ok(result.summaries.v6Original&&result.summaries.ridge);
+});
+test('an explicitly simulated series without a feed stays simulated in the original ledger and training matrix',{timeout:60000},t=>{
+ const x=input();
+ for(const b of x.stocks[0].bars)Object.assign(b,{source:'simulated',simulated:true,quality:{simulated:true}});
+ const run=command(t,x);assert.equal(run.status,0,run.stderr);
+ const result=JSON.parse(run.stdout);
+ assert.equal(result.source,'simulated');assert.equal(result.verifiedLive,false);assert.equal(result.autoTrade,false);
+ assert.equal(result.trainingRows,130);assert.equal(result.latest.length,5);
+ assert.ok(result.summaries.v6Original&&result.summaries.ridge);
 });

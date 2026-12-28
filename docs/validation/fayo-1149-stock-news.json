@@ -1,0 +1,47 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "source": {
+        "schemaVersion": 1,
+        "status": "available",
+        "source": "eastmoney-fast-news",
+        "checkedAt": 1797931118178,
+        "validUntil": 1797931418178,
+        "columnsComplete": true,
+        "decisionScope": "direct-security-and-explicit-sector",
+        "sourceCoverage": "two-configured-news-columns-only",
+        "verified": false
+      },
+      "code": "603069",
+      "text": "603069 · 东方财富两栏快讯（未经独立认证） · 2026-12-22 17:18:38 北京时间 · 两栏中未匹配到当前利空，不能据此判定安全 · 板块归属未知 · 未观察到公告原件",
+      "offline": "002617",
+      "recovered": true,
+      "expired": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "source": {
+        "schemaVersion": 1,
+        "status": "available",
+        "source": "eastmoney-fast-news",
+        "checkedAt": 1797931118178,
+        "validUntil": 1797931418178,
+        "columnsComplete": true,
+        "decisionScope": "direct-security-and-explicit-sector",
+        "sourceCoverage": "two-configured-news-columns-only",
+        "verified": false
+      },
+      "code": "603069",
+      "text": "603069 · 东方财富两栏快讯（未经独立认证） · 2026-12-22 17:18:38 北京时间 · 两栏中未匹配到当前利空，不能据此判定安全 · 板块归属未知 · 未观察到公告原件",
+      "offline": "002617",
+      "recovered": true,
+      "expired": true
+    }
+  ],
+  "notifications": 0,
+  "physicalDevice": false,
+  "simulatedExpiryClock": true
+}

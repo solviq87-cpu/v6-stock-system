@@ -1,0 +1,62 @@
+{
+  "batch": "1149-105",
+  "reviewedCommit": "eb3f51c00627f518a6de91805bc8419ee4d851e6",
+  "reviewedAt": "2026-12-22T19:13:19+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "MD26 行情数据八态区分",
+  "impactReview": "沿用原盘中及收盘独立业务证据。新增同包公式冲突复验，仅影响字段计数和反查显示。同批 40 卡实值矩阵逐项不变。",
+  "testedSHA256": {
+    "V6_BO/public/nova/card-audit.mjs": "3f07ef30f0f71401b1a5358182e72ec29084b787d872d75b962b57938f66e237",
+    "V6_BO/public/nova/muse-card-tier-verify.mjs": "3f7fffd43efe510b65f40b4970a6a0151add5db8a7823325c057fba2b2f425e0",
+    "V6_BO/public/nova/muse-card-evidence-display.mjs": "e2aa7bb0d38c78662218630c49a14aeb7b27ee99fe11fe42c507da5226efd695",
+    "V6_BO/public/nova/muse-closure-batch3.mjs": "63234d36368b709d62db12363c700d9506efe003abc53df899099d67fa808463",
+    "V6_BO/public/nova/muse-wiring-field-semantics.mjs": "0e9a01028e1b833ebce1b2dc927e25f944ef9e9a0be0fe145cc3ddf9df93046c",
+    "V6_BO/test/muse-card-tier-verify.test.mjs": "57d87e3463925ab6e9ac6577f047c3f46a9783849b94169e9ad4aa478cdb8996",
+    "V6_BO/scripts/verify-formula-conflict.py": "1fa8f1f196c5bb077a86e29d45c9addb5b43e4865f0717954e44c509e7fc09a3",
+    "V6_BO/scripts/verify-1149-core-close.py": "fd2448874d5771d2b693154f7d16f24b0c92bd6494af29e53a806b129df1eb77"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-daily-zero.json": "80209efa116787de3d9e0ab455c23fe00b3a36079275b8ee7561ecfccb259f15",
+    "fayo-1149-flow-reason.json": "7361e5545bb5785a57e2c69a3b2c75d348eb9cc665bf957094fe6c0c5a6ab3e8",
+    "fayo-1149-formula-conflict.json": "1b718b414baf1fc9d1f18177c9a1cba6d296576f163c5e95fc8991bf3d552c7a",
+    "fayo-1149-formula-close.json": "6171969b8ab08d09eda94a97d8f0b0a4a457d6249c7b75341587f5642c342e13",
+    "fayo-1149-rank197.json": "f3f9a3db951d9df09e7483d6195d738fd24460423f8278b9573c76d1103965c6",
+    "fayo-1149-preseal-unavailable.json": "d0dbbe86f05b4e4551340ed5f177da9bc7d220baedefaa413427c115fca9ddb0",
+    "fayo-1149-preseal-retained.json": "8f90e2b2871a531e7a2fa50463bc16a577c515df9f02a7d6b0919cf3a99111a0",
+    "fayo-1149-pools-core.json": "8234528782d24a9435015705e8af1321b2dda8b9a6f8d6c88e716b409321bba2",
+    "fayo-1149-report-coverage.json": "2485957e0e3c53eb0ed26680cbd82d0b8bc6d71ab598335bfc4ce85572374844",
+    "fayo-1149-archive-identity.json": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68",
+    "fayo-1149-research-workspaces.json": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919",
+    "fayo-1149-native-empty-pools.json": "9b8641781a84f3e24f61e0e7af705cab33ab950a5e6024191aae9546dcd1d07f",
+    "fayo-1149-daily-empty.json": "b5f75536ee3d0ce1d57e4dc4669ef756e909aa7c72a077f53edc6ca492719a9f",
+    "fayo-1149-indices.json": "604f71b88a27105259aa240297063a746b4d8e76c4e0d26e5a3b0a03a79a187b"
+  },
+  "items": [
+    {
+      "id": "MD26",
+      "subject": "零值、缺失、冲突、过期、未知、权限、未运行及失败分态",
+      "group": "行情数据契约",
+      "decision": "正式验收",
+      "finding": "日线真实零、资金流缺失、两融冲突、过期退出排名、封板前哨未知、深度研究拒权、机会池未运行和指数读取失败分别核对。12/21 两融原数 2195425122664 + 28736505708 = 2224161628372 元。仅浏览器副本注入矛盾，双宽四卡隔离后恢复，仓位、预封率同层拦截。",
+      "evidence": [
+        "fayo-1149-daily-zero.json",
+        "fayo-1149-flow-reason.json",
+        "fayo-1149-formula-conflict.json",
+        "fayo-1149-formula-close.json",
+        "fayo-1149-rank197.json",
+        "fayo-1149-preseal-unavailable.json",
+        "fayo-1149-preseal-retained.json",
+        "fayo-1149-pools-core.json",
+        "fayo-1149-report-coverage.json",
+        "fayo-1149-archive-identity.json",
+        "fayo-1149-research-workspaces.json",
+        "fayo-1149-native-empty-pools.json",
+        "fayo-1149-daily-empty.json",
+        "fayo-1149-indices.json"
+      ],
+      "exception": "仅签数据状态区分。冲突为受控故障，原始响应未改，非自然源冲突证明。390 为窄屏，不外推全业务异常覆盖或真实盘中验收。"
+    }
+  ]
+}

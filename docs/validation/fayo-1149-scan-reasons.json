@@ -1,0 +1,296 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 215,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "roles": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "verdicts": {
+        "matches": {
+          "miss": 1027,
+          "hit": 227,
+          "unknown": 36
+        },
+        "quant": {
+          "miss": 1027,
+          "hit": 227,
+          "unknown": 36
+        },
+        "scores": {
+          "miss": 2909,
+          "unknown": 82,
+          "hit": 69
+        }
+      },
+      "shared": 61,
+      "codes": "47f9d736242c55573d0a5bbde472e7a7b97e8e04db2cd99c333869f83a6a2db2",
+      "receipts": {
+        "matches": "bdd7655eafbaed58829376e91155809b73dc189efa8045610a932be7a67f3e0d",
+        "quant": "bdd7655eafbaed58829376e91155809b73dc189efa8045610a932be7a67f3e0d",
+        "scores": "b1cb9711aa4547be4d2a5b6eef6b2fae4b0b0e5a8c63425d5bf906feb7d5d256"
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "verdicts": {
+        "matches": {
+          "miss": 1027,
+          "hit": 227,
+          "unknown": 36
+        },
+        "quant": {
+          "miss": 1027,
+          "hit": 227,
+          "unknown": 36
+        },
+        "scores": {
+          "miss": 2909,
+          "unknown": 82,
+          "hit": 69
+        }
+      },
+      "shared": 61,
+      "codes": "47f9d736242c55573d0a5bbde472e7a7b97e8e04db2cd99c333869f83a6a2db2",
+      "receipts": {
+        "matches": "bdd7655eafbaed58829376e91155809b73dc189efa8045610a932be7a67f3e0d",
+        "quant": "bdd7655eafbaed58829376e91155809b73dc189efa8045610a932be7a67f3e0d",
+        "scores": "b1cb9711aa4547be4d2a5b6eef6b2fae4b0b0e5a8c63425d5bf906feb7d5d256"
+      }
+    }
+  ],
+  "live": false,
+  "pushCalls": 0,
+  "sample": {
+    "code": "688049",
+    "name": "炬芯科技",
+    "price": 48.39,
+    "pct": 3.18,
+    "turnover": 9.74,
+    "volumeLots": 171448,
+    "reportedVolume": 17144773,
+    "reportedVolumeUnit": "shares",
+    "quoteSource": "tencent",
+    "quoteAt": 1797581693000,
+    "receivedAt": 1797722173739,
+    "historySource": "ths",
+    "historyThrough": "2026-12-18",
+    "historyReceivedAt": 1797729264461,
+    "barCount": 100,
+    "priceBasis": "unadjusted",
+    "historyBasis": "qfq",
+    "ma5": 44.428,
+    "ma10": 42.632,
+    "ma20": 42.559999999999995,
+    "high20": 48.34,
+    "turnoverRatio": 1.83,
+    "hit": [
+      {
+        "id": "3",
+        "text": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+      },
+      {
+        "id": "4",
+        "text": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+      },
+      {
+        "id": "6",
+        "text": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+      }
+    ],
+    "unknown": [
+      5
+    ],
+    "rawScore": 63.18,
+    "adjustment": 0,
+    "ma60": 42.75416666666668,
+    "profitRatio": 0.8959682336592785,
+    "zt90": 0,
+    "recentVolume": 452306,
+    "priorVolume": 188506,
+    "positiveThree": true,
+    "seasoned": true,
+    "score": 63.18,
+    "basis": {
+      "rows": 100,
+      "avail": 72,
+      "missing": [
+        "换手排名",
+        "主力净占比"
+      ],
+      "partial": [],
+      "zt90Win": 90
+    },
+    "turnoverRank2d": null,
+    "indicators": [
+      {
+        "label": "3日上涨",
+        "value": "3/3·累13.3%"
+      },
+      {
+        "label": "3日最大涨幅",
+        "value": "7.1%"
+      },
+      {
+        "label": "获利筹码",
+        "value": "90%"
+      },
+      {
+        "label": "90日涨停",
+        "value": "0次"
+      },
+      {
+        "label": "今日换手",
+        "value": "9.7%"
+      },
+      {
+        "label": "近5日涨停",
+        "value": "0次"
+      },
+      {
+        "label": "量能比",
+        "value": "1.83倍"
+      }
+    ],
+    "liveCertified": false,
+    "canTrade": false,
+    "canNotify": false,
+    "decisionUsable": false,
+    "historicalOnly": true,
+    "quoteRecordId": "28dccbc441cd3b9bc089eec4e7dcc97c66f5ef3dca1de03687e9b386bb155284",
+    "turnoverEvidence": {
+      "code": "688049",
+      "mean": 9.465,
+      "previousDay": "2026-12-17",
+      "previousTurnover": 9.19,
+      "source": "ths",
+      "receivedAt": 1797729264461
+    },
+    "marketRankRange": [
+      265,
+      266
+    ],
+    "ruleEvidence": {
+      "code": "688049",
+      "quoteRecordId": "28dccbc441cd3b9bc089eec4e7dcc97c66f5ef3dca1de03687e9b386bb155284",
+      "reasons": [
+        {
+          "id": 1,
+          "state": "miss",
+          "reason": "90 日涨停不足两次"
+        },
+        {
+          "id": 2,
+          "state": "miss",
+          "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+        },
+        {
+          "id": 3,
+          "state": "hit",
+          "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+        },
+        {
+          "id": 4,
+          "state": "hit",
+          "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+        },
+        {
+          "id": 5,
+          "state": "unknown",
+          "reason": "未取得同批主线板块归属"
+        },
+        {
+          "id": 6,
+          "state": "hit",
+          "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+        }
+      ],
+      "previousVolume": 161759,
+      "volume5": 93872.8,
+      "cap": 8517000000,
+      "chip": false,
+      "volume": true,
+      "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨5日、下跌3日、平缓2日；上涨日均量/下跌日均量=1.90，当前量能规则未触发风险项；不代表真实资金净流入",
+      "adjustment": 0,
+      "snapshotId": "d16ddebc0da9cd5a4400d9cf"
+    },
+    "tradeDate": "2026-12-18"
+  },
+  "risk": {
+    "code": "000721",
+    "quoteRecordId": "ebc0639f74ec4232ee11fe31e3d32556bbe4a2c562b8e3634b38984f288eef5d",
+    "reasons": [
+      {
+        "id": 1,
+        "state": "miss",
+        "reason": "涨幅不在 (0%,7%]"
+      },
+      {
+        "id": 2,
+        "state": "hit",
+        "reason": "涨幅为正、量低于前日、收盘不低于五日均线的99.5%"
+      },
+      {
+        "id": 3,
+        "state": "miss",
+        "reason": "涨幅(3.1%,7%)、换手率倍数[0.7,1.92]、换手(4.5%,10%)"
+      },
+      {
+        "id": 4,
+        "state": "miss",
+        "reason": "换手率倍数>1.4、换手(5%,10%]、涨幅(3%,5%]"
+      },
+      {
+        "id": 5,
+        "state": "miss",
+        "reason": "酒店餐饮 未进入同批前五主线"
+      },
+      {
+        "id": 6,
+        "state": "miss",
+        "reason": "五日、十日、二十日均线多头，收盘达到前二十日最高价，量超过前五日有量均值1.3倍"
+      }
+    ],
+    "previousVolume": 1997737,
+    "volume5": 1243441.8,
+    "cap": 5344000000,
+    "chip": false,
+    "volume": true,
+    "risk": "历史成交分布近似不可用：外部参考价与历史价格的复权口径缺失或不一致，不能认定现价上方压力；不能推断真实持仓或成本；近10日上涨8日、下跌2日、平缓0日；上涨日均量/下跌日均量=0.67，下跌日量能较大，需核查价格结构及市场冲击",
+    "adjustment": -4,
+    "snapshotId": "d16ddebc0da9cd5a4400d9cf"
+  },
+  "recovery": [
+    {
+      "role": "edit",
+      "kind": "matches",
+      "code": "300759",
+      "retained": 50,
+      "restored": 100
+    },
+    {
+      "role": "view",
+      "kind": "quant",
+      "code": "300759",
+      "retained": 50,
+      "restored": 100
+    }
+  ]
+}

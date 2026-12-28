@@ -228,3 +228,18 @@ test('actual frozen definitions bind ordinary, legacy and model registration che
  const {verifyPendingCandidateRegistration}=require('../src/core/factor-candidate-prereg');
  assert.throws(()=>verifyPendingCandidateRegistration(m.reg,{...m.context,definitions:changed}),/实际冻结因子定义/);
 });
+test('a late feature seal cannot turn a pre-registration signal into a prospective sample',()=>{
+ const frozen=features(42).map(f=>seal({...f,mode:'frozen-factor-feature-episode',
+  originalCohortFrozenAt:f.capturedAt-5,features:[{signalAt:f.capturedAt-10}]}));
+ const registeredAt=frozen[36].capturedAt-20;
+ const reg=preregisterCandidate({features:frozen.slice(0,36),candidateWeights,acceptedWeights:weights,registeredAt,packFingerprint});
+ const sorted=frozen.map(({fingerprint,...body})=>({...project({...body,fingerprint}),features:body}));
+ const context={...ordinary().context,sorted};
+ assert.equal(verify({reg,context}).status,'candidate-committed-before-new-signal');
+ const row=sorted[36];
+ for(const signalAt of [registeredAt-1,registeredAt,row.featureCapturedAt-1]){
+  row.features.features[0].signalAt=signalAt;
+  row.featureFingerprint=hash(row.features);
+  assert.throws(()=>verify({reg,context}),/时点、冻结前缀或模型血缘不一致/);
+ }
+});

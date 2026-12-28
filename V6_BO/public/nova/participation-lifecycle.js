@@ -71,7 +71,7 @@ export function participationView(response){
 export function createParticipationActions({write,read,authorized=()=>true,requestId=()=>('lifecycle_'+crypto.randomUUID())}){
   let pending=null,busy=false;
   return {async submit(input,revision,expected={}){
-    if(authorized()!==true)throw Error('编辑身份已结束，请重新登录');
+    if(authorized()!==true)throw Error('本人会话已结束，请重新登录');
     if(busy)throw Error('上一笔保存仍在处理');
     if(!input||!['freeze','revise','withdraw-plan','preferences','settings','confirm-received'].includes(input.action))throw Error('参与操作无效');
     if(input.action!=='confirm-received'&&(!Number.isSafeInteger(revision)||revision<0))throw Error('保存版本不可用，请重新读取');
@@ -85,9 +85,9 @@ export function createParticipationActions({write,read,authorized=()=>true,reque
         if(reply?.ok!==true)throw Error(reply?.error||'服务端未确认保存');
         pending.written=true;pending.reply=reply;
       }
-      if(authorized()!==true)throw Error('保存期间编辑身份已结束，请重新登录核对');
+      if(authorized()!==true)throw Error('保存期间本人会话已结束，请重新登录核对');
       const snapshot=participationView(await read());
-      if(authorized()!==true)throw Error('读取期间编辑身份已结束，请重新登录核对');
+      if(authorized()!==true)throw Error('读取期间本人会话已结束，请重新登录核对');
       if(input.action==='preferences'){
         const row=list(snapshot.monitor.positions).find(p=>p.positionId===input.positionId);
         if(!row||['muted','locked'].some(name=>Object.hasOwn(input,name)&&row[name]!==input[name]))
@@ -218,13 +218,13 @@ export function renderParticipationLifecycle(ctx,{scope='all'}={}){
   }
   const request=async options=>{
     const reply=await ctx.api(ENDPOINT,{...options,signal:ctx.signal});
-    if(!authorized())throw Error('编辑身份已结束');
+    if(!authorized())throw Error('本人会话已结束');
     if(reply?.ok!==true)throw Error(reply?.error||'参与记录读取失败');
     return reply;
   };
   const actions=createParticipationActions({write:body=>request({method:'POST',body}),read:()=>request(),authorized});
   async function load({explicit=false}={}){
-    if(!authorized()){body.replaceChildren();current=null;observationLabels=[];expiry.watch([]);status.textContent='编辑身份已结束，请重新登录核对私密记录。';return;}
+    if(!authorized()){body.replaceChildren();current=null;observationLabels=[];expiry.watch([]);status.textContent='本人会话已结束，请重新登录核对私密记录。';return;}
     if(loading||actions.busy||dirty&&!explicit)return;
     const turn=++generation;loading=true;
     try{

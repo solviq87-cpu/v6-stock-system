@@ -1,0 +1,122 @@
+[
+  {
+    "width": 1440,
+    "role": "edit",
+    "round": 1,
+    "selectionTitles": {
+      "600276": "恒瑞医药 / 600276",
+      "601777": "千里科技 / 601777"
+    },
+    "released": [
+      {
+        "code": "601777",
+        "kind": "analyze",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": null,
+        "heldMs": 7523,
+        "release": "fulfilled"
+      },
+      {
+        "code": "601777",
+        "kind": "kline",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": 100,
+        "heldMs": 11845,
+        "release": "fulfilled"
+      },
+      {
+        "code": "600276",
+        "kind": "analyze",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": null,
+        "heldMs": 15809,
+        "release": "fulfilled"
+      },
+      {
+        "code": "600276",
+        "kind": "kline",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": 100,
+        "heldMs": 20758,
+        "release": "fulfilled"
+      }
+    ],
+    "final": {
+      "code": "600877",
+      "date": "2026-12-18",
+      "close": "14.16",
+      "count": 100,
+      "provenance": "ths · 前复权 · 原取得 2026/12/20 08:49:58 · 前收取同口径上一交易日收盘"
+    },
+    "renewedAnalysis": {
+      "code": "600877",
+      "through": "2026-12-18"
+    },
+    "marketModuleSha256": "1554dea8e9b4d6102ac15c92587efa0e9dea29832e5803fc614eded93bf96a3e",
+    "environment": "Isolated Chromium and dated original quotes/daily bars. Network holds were deliberate. 390px used touch emulation."
+  },
+  {
+    "width": 390,
+    "role": "view",
+    "round": 1,
+    "selectionTitles": {
+      "600276": "恒瑞医药 / 600276",
+      "601777": "千里科技 / 601777"
+    },
+    "released": [
+      {
+        "code": "601777",
+        "kind": "analyze",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": null,
+        "heldMs": 4404,
+        "release": "fulfilled"
+      },
+      {
+        "code": "601777",
+        "kind": "kline",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": 100,
+        "heldMs": 6454,
+        "release": "fulfilled"
+      },
+      {
+        "code": "600276",
+        "kind": "analyze",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": null,
+        "heldMs": 10585,
+        "release": "fulfilled"
+      },
+      {
+        "code": "600276",
+        "kind": "kline",
+        "status": 200,
+        "date": "2026-12-18",
+        "rows": 100,
+        "heldMs": 12744,
+        "release": "fulfilled"
+      }
+    ],
+    "final": {
+      "code": "600877",
+      "date": "2026-12-18",
+      "close": "14.16",
+      "count": 100,
+      "provenance": "ths · 前复权 · 原取得 2026/12/20 08:49:58 · 前收取同口径上一交易日收盘"
+    },
+    "renewedAnalysis": {
+      "code": "600877",
+      "through": "2026-12-18"
+    },
+    "marketModuleSha256": "1554dea8e9b4d6102ac15c92587efa0e9dea29832e5803fc614eded93bf96a3e",
+    "environment": "Isolated Chromium and dated original quotes/daily bars. Network holds were deliberate. 390px used touch emulation."
+  }
+]

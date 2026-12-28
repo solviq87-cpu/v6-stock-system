@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-91",
+ "workItem": "dtlDataReceiptReadiness / dtlRerunConsumerRegistry / dtlEvidenceStatus 三项只读回执接进系统就绪前端投影与原面板",
+ "capturedAt": "2026-12-24T21:45:00+08:00",
+ "baselineHead": "5939f03",
+ "scope": "V6_BO/public/nova/readiness-diagnostics.mjs（:83-126 插入 43 行严格形状门、:126 返回对象追加 3 字段；44 insertions / 1 deletion）、V6_BO/public/nova/operations.js（:2011、:2025-2038 readinessPanel 追加 dl.fy-facts + details 只读块；15 insertions）、新增 V6_BO/tests/readiness-dtl-frontend-readout.test.mjs（7 测试，含 HEAD 七项投影字面基线）、新增本证据。未改 src/、server.js 或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/system-readiness.js:385-386 已产出 dtlDataReceiptReadiness（:8-11）、dtlRerunConsumerRegistry（:18-45，固定 11 字段白名单）、dtlEvidenceStatus（4 态 allowlist）；WB-84 只接进后端，public/ 下三字段字面消费者均 0。projectReadinessDiagnostics 原仅投影 components/dependencies/gaps/trace/resources/requirementMapping/localWorkflowReceipts 七类。",
+ "consumer": "GET /api/system/readiness → server.js:31038-31050 systemReadinessFor() → public/nova/client.js:287 状态合并 → public/nova/app.js:653 → operations.js:2008 projectReadinessDiagnostics → readinessPanel；另 public/nova/tianshu.html:2670 动态 import 同一投影。",
+ "implementation": "严格形状门：注册表 11 字段白名单 + count 非负整数 + fullyRegistered + gapCount===totalKeys 及 4 项上界算术；数据回执 17 字段白名单、scope/asOf、4 态 allowlist、counts 与 rows.status 逐态对账、64 位 fingerprint、只读标志；dtlEvidenceStatus 4 态枚举。门不符一律 null，不补零、不上私有 rows。面板沿用 el/notice/known/date 追加只读 facts/details，无请求/定时器/控件。逐字验证：去掉新增块后两文件与 git show HEAD 文本完全相同（169748/169748、10572/10572 字节）。",
+ "verification": {
+  "redGreen": "红态（git show HEAD 覆盖两文件）7 tests / 0 pass / 7 fail（编号 1-7 全败）；绿态 7/7/0；cmp 恢复逐字一致。",
+  "adjacent": "相邻五文件红/绿均 48/47/1，唯一失败 #34『WB-84 pre-existing readiness fields equal the HEAD baseline field by field』（以 git show HEAD:src/core/system-readiness.js 为基线，本地 HEAD 已含 WB-84，属既有陈旧基线失败）。含新测试组合红 55/47/8（#31-37 + #41 同一陈旧失败）、绿 55/54/1（仅 #41），两态相邻失败编号逐条一致、skipped 0。",
+  "projectCheck": "npm run check exit 0（failures []）；git diff --check 0；三个改动文件 node --check 通过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-10；六文件组合 40/40/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）均不含两前端文件；diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；两前端文件不在四名单也不在闭包，src/core/system-readiness.js 与 HEAD 字节一致。本批不产生指纹变化。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "不新增引擎/依赖/接口/请求/阈值/状态枚举，不改权重、风险门、预算、预注册、冻结档或签收状态。",
+  "门不符时投影字段为 null 且面板显示『待核验』，不把缺项写成零或已完整注册。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未装依赖、未跑需权限/网络门禁。",
+  "unchanged": ["不改 src/core/system-readiness.js、dtl-rerun-schedule.js 或 server.js", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "WB-84 后端接线后唯一遗留的前端断链已闭合，三项 dtl 回执进入原系统就绪用户路径；红→绿与 HEAD 基线比对无新增业务失败，指纹不变。不是全系统验收或正式签收。"
+}

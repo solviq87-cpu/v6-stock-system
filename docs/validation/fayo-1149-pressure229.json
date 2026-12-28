@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "live": false,
+  "brokerConnected": false,
+  "inputHashes": [
+    "7ae4deee88b2d8159b4d31d4d6a5044517fbdc9565e92b26d890bed19ddc9b3f",
+    "9b0388d8b4bdf46eb12e1c5734d1b0b7b0d4c41bd7b8c9826886e7102f2f845f",
+    "e4a3f1bb230250cbda9944e447a0d9bdcc845ec6546b0a4cc67a30b7dd768506"
+  ],
+  "openingSell": {
+    "locked": 1000,
+    "oneTickInside": 1000
+  },
+  "buy": {
+    "orders": 1004,
+    "blocked": 1003,
+    "filled": 1,
+    "cash": 0,
+    "repeatedFills": 0
+  },
+  "inputsUnchanged": true
+}

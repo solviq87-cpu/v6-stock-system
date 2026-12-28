@@ -52,22 +52,30 @@ const parts = [
 // 造信号：type / prob / 命中与否 / 日期（用来凑"跨交易日数"）
 // ⚠️ 造的是 sig.nd（信号日收盘→次日最高），不是 sig.resolved（当日回验）。
 //    标定只认次日口径，造错字段会让测试全绿但测了个寂寞。
+const integrity = require('./src/core/learning-outcome-integrity');
+function sandbox(state,outputs) {
+  return new Function('S','LearningIntegrity','probabilityContract',parts.join('\n')+'\nreturn {'+outputs+'};')(
+    state,integrity,require('./src/core/probability-contract'));
+}
+const dates=Array.from({length:30},(_,i)=>'202609'+String(i+1).padStart(2,'0')).filter(d=>integrity.nextDay(d));
 function sigs(type, prob, n, hitN, days) {
   const out = [];
   for (let i = 0; i < n; i++) {
     out.push({
       type, prob, void: false,
       // 只造 days 个不同日期：跨交易日数是"证据够不够"的判据，必须能被精确控制
-      date: '202609' + String((i % days) + 1).padStart(2, '0'),
-      nd: { hit: i < hitN, limitUp: false },
+      date: dates[i % days],
+      nd: { hit: i < hitN, limitUp:false, date:integrity.nextDay(dates[i % days]),
+        integrity:{version:'calendar-final-ohlcv-v1',targetDate:integrity.nextDay(dates[i % days])},
+        nextPct:1,maxGain:i<hitN?4:1,closeGain:1,openGap:0 },
     });
   }
   return out;
 }
 // 数据布局（档位互相隔离，避免"全部|档"兜底把用例串味）：
-//   45-54 : histzt 52 / 40条全中 / 跨12日  → 未启动类 100%（常规）
-//   55-64 : histzt 58 / 40条28中 / 跨12日  → 未启动类 70%（常规）
-//   75+   : histzt 80 / 40条8中  / 跨12日  → 未启动类 20%（常规·高分倒挂）
+//   45-54 : trendsig 52 / 40条全中 / 跨12日  → 未启动类 100%（常规）
+//   55-64 : trendsig 58 / 40条28中 / 跨12日  → 未启动类 70%（常规）
+//   75+   : trendsig 80 / 40条8中  / 跨12日  → 未启动类 20%（常规·高分倒挂）
 //   65-74 : pool    70 / 200条60中 / 跨3日 → 未启动类 30%（大样本：够150条）
 //           buzhang 70 / 100条20中 / 跨2日 → 追高类 20%，天数不足但实测比模型低50点 → 强证伪生效
 //                                            （全部|65-74 = 300条80中 = 27%，可用来验证用的是 own 不是 all）
@@ -76,16 +84,16 @@ function sigs(type, prob, n, hitN, days) {
 const S = {
   learn: {
     signals: [
-      ...sigs('histzt', 52, 40, 40, 12),
-      ...sigs('histzt', 58, 40, 28, 12),
-      ...sigs('histzt', 80, 40, 8, 12),
-      ...sigs('histzt', 70, 200, 60, 3),
+      ...sigs('trendsig', 52, 40, 40, 12),
+      ...sigs('trendsig', 58, 40, 28, 12),
+      ...sigs('trendsig', 80, 40, 8, 12),
+      ...sigs('trendsig', 70, 200, 60, 3),
       ...sigs('buzhang', 70, 100, 20, 2),
       ...sigs('buzhang', 44, 60, 60, 2),
     ],
   },
 };
-const api = new Function('S', parts.join('\n') + '\nreturn { empTable, empProb, effProb, empBucketOf, empGroupOf };')(S);
+const api = sandbox(S,'empTable, empProb, effProb, empBucketOf, empGroupOf');
 
 let pass = 0, fail = 0;
 const ok = (n, c, extra) => { if (c) { pass++; console.log('  ✅ ' + n); } else { fail++; console.log('  ❌ ' + n + (extra ? '  → ' + extra : '')); } };
@@ -112,9 +120,9 @@ sec('① 分档与族群划分');
 
 sec('② 证据充足才校准');
 {
-  ok('未启动类 prob52 → 实测 100%', api.empProb(52, 'histzt') === 100, String(api.empProb(52, 'histzt')));
-  ok('未启动类 prob58 → 实测 70%', api.empProb(58, 'histzt') === 70, String(api.empProb(58, 'histzt')));
-  ok('未启动类 prob80 → 实测 20%（高分倒挂）', api.empProb(80, 'histzt') === 20, String(api.empProb(80, 'histzt')));
+  ok('未启动类 prob52 → 实测 100%', api.empProb(52, 'trendsig') === 100, String(api.empProb(52, 'trendsig')));
+  ok('未启动类 prob58 → 实测 70%', api.empProb(58, 'trendsig') === 70, String(api.empProb(58, 'trendsig')));
+  ok('未启动类 prob80 → 实测 20%（高分倒挂）', api.empProb(80, 'trendsig') === 20, String(api.empProb(80, 'trendsig')));
 }
 
 sec('③ 证据不足绝不校准（三五天的噪声不能改系统）');
@@ -137,7 +145,7 @@ sec('④ 大样本放宽：天数少但样本足够大时必须生效');
   // 否则线上 75+ 档 285 条实测 28% 会被"天数不够"卡成永远不校准。
   ok('200条/跨3日 → 判为大样本', t[k].evidence === '大样本', t[k].evidence);
   ok('该档 unlocked', t[k].locked === null, String(t[k].locked));
-  ok('该档实测 30%', api.empProb(70, 'histzt') === 30, String(api.empProb(70, 'histzt')));
+  ok('该档实测 30%', api.empProb(70, 'trendsig') === 30, String(api.empProb(70, 'trendsig')));
   ok('常规档判为常规', t['未启动类|55-64'].evidence === '常规', t['未启动类|55-64'].evidence);
   ok('不足档判为不足', t['追高类|<45'].evidence === '不足', t['追高类|<45'].evidence);
   // 边界：149 条不该够大样本（用另一档不好造，这里直接验常量关系）
@@ -184,14 +192,15 @@ sec('⑧ 只认次日口径（当日回验不能混进标定表）');
   //    会被 isPostHocSample 判成「已封板后登记（物理上没空间）」而排除 —— 那是 2026-10-06
   //    新加的事后样本过滤，不是本节的考点。这里造的是「当天封板且真有 6.5% 空间」的正常样本。
   const S3 = { learn: { signals: [
-    { type: 'histzt', prob: 58, void: false, date: '20260901', resolved: { hit: true, limitUp: true, maxGain: 6.5 } },
+    { type: 'trendsig', prob: 58, void: false, date: '20260901', resolved: { hit: true, limitUp: true, maxGain: 6.5 } },
   ] } };
-  const a3 = new Function('S', parts.join('\n') + '\nreturn { empTable, empProb, effProb };')(S3);
+  const a3 = sandbox(S3,'empTable, empProb, effProb');
   ok('只有 resolved 的信号不进表', Object.keys(a3.empTable()).length === 0, JSON.stringify(Object.keys(a3.empTable())));
-  ok('因此 empProb 为 null', a3.empProb(58, 'histzt') === null);
+  ok('因此 empProb 为 null', a3.empProb(58, 'trendsig') === null);
   // 补上 nd 就应当进表
-  S3.learn.signals[0].nd = { hit: false, limitUp: false };
-  const a4 = new Function('S', parts.join('\n') + '\nreturn { empTable };')(S3);
+  S3.learn.signals[0].nd = sigs('trendsig',58,1,0,1)[0].nd;
+  S3.learn.signals.push(...sigs('histzt',58,40,40,12),...sigs('trendsig',58,40,40,12).map(r=>({...r,hist:true})));
+  const a4 = sandbox(S3,'empTable');
   // 注意：单条样本仍会因证据不足而 locked，这里验的是"进没进表"，不是"校不校准"
   ok('补了 nd 才进表', !!a4.empTable()['未启动类|55-64'] && a4.empTable()['未启动类|55-64'].n === 1,
     JSON.stringify(Object.keys(a4.empTable())));
@@ -210,10 +219,10 @@ sec('⑨ 校准表内容自解释');
 sec('⑩ 空数据不炸');
 {
   const S2 = { learn: { signals: [] } };
-  const a2 = new Function('S', parts.join('\n') + '\nreturn { empTable, empProb, effProb };')(S2);
-  ok('无信号时 empProb 返回 null', a2.empProb(70, 'histzt') === null);
-  ok('无信号时 effProb 回落原值', a2.effProb(70, 'histzt') === 70);
-  ok('无信号时 effProb(非法值) = -1', a2.effProb(NaN, 'histzt') === -1);
+  const a2 = sandbox(S2,'empTable, empProb, effProb');
+  ok('无信号时 empProb 返回 null', a2.empProb(70, 'trendsig') === null);
+  ok('无信号时 effProb 回落原值', a2.effProb(70, 'trendsig') === 70);
+  ok('无信号时 effProb(非法值) = -1', a2.effProb(NaN, 'trendsig') === -1);
 }
 
 sec('⑪ server.js 接线（不接上等于没做）');
@@ -235,32 +244,32 @@ sec('⑪ server.js 接线（不接上等于没做）');
     && /EMP_BIG_N = 150, EMP_BIG_DAYS = 3/.test(SRC) && /EMP_REFU_N = 80/.test(SRC));
   ok('有 resolveNextDay 补次日口径', /function resolveNextDay/.test(SRC));
   ok('resolveSignals 里真的调用了它', /if \(resolveNextDay\(sig/.test(SRC));
-  ok('历史回测那批直接认作 nd', /mode === '历史回测' && !sig\.nd/.test(SRC));
+  ok('历史回测与实盘共享次日回验', /if\(!resolveNextDay\(sample,k\)\)continue/.test(SRC));
 }
 
 sec('⑫ B1 轮：prob 三代刻度断裂 —— 退役样本不进桶、auczt 不借「全部」池');
 {
   // 背景（2026-10-17 实测 stats.json）：auczt 非 void 198 条全是退役刻度（prob 30~56），
   // 诚实刻度（ig 起 9/20）样本 n=0 —— 按 prob 分桶的校准表对新信号完全是另一套尺子。
-  // 布局：auczt 与 histzt 同样造 200 条/跨 3 日/60 中的 prob=70 样本。
-  //   · auczt 造的是 resolved（当日封板口径，hx 例外）；histzt 造的是 nd（次日口径）。
+  // 布局：auczt 与 trendsig 同样造 200 条/跨 3 日/60 中的 prob=70 样本。
+  //   · auczt 造的是 resolved（当日封板口径，hx 例外）；trendsig 造的是 nd（次日口径）。
   //   · 若退役过滤失效 → 未启动类|65-74 会是 400 条；若 auczt 还喂全部池 → 全部|65-74 也是 400 条。
   const aucztSigs = Array.from({ length: 200 }, (_, i) => ({
     type: 'auczt', prob: 70, void: false,
     date: '202609' + String((i % 3) + 1).padStart(2, '0'),
-    resolved: { hit: i < 60, limitUp: i < 60, maxGain: 6.5 },
+    resolved: { date:dates[i%3], nextPct:1, hit: i < 60, limitUp: i < 60, maxGain: 6.5 },
   }));
-  const SB = { learn: { signals: [...aucztSigs, ...sigs('histzt', 70, 200, 60, 3)] } };
-  const aB = new Function('S', parts.join('\n') + '\nreturn { empTable, empProb, _skipTally, empKeysOf };')(SB);
+  const SB = { learn: { signals: [...aucztSigs, ...sigs('trendsig', 70, 200, 60, 3)] } };
+  const aB = sandbox(SB,'empTable, empProb, _skipTally, empKeysOf');
   const tB = aB.empTable();
   ok('auczt 用自有类型键（不共用族群键）', aB.empKeysOf(70, 'auczt')[0] === 'auczt|65-74', aB.empKeysOf(70, 'auczt')[0]);
-  ok('退役刻度 auczt 不进概率桶（未启动类|65-74 只有 histzt 的 200 条）',
+  ok('退役刻度 auczt 不进概率桶（未启动类|65-74 只有 trendsig 的 200 条）',
     tB['未启动类|65-74'] && tB['未启动类|65-74'].n === 200, JSON.stringify(tB['未启动类|65-74'] && tB['未启动类|65-74'].n));
   ok('auczt 不喂「全部」池（全部|65-74 同样只有 200 条）',
     tB['全部|65-74'] && tB['全部|65-74'].n === 200, JSON.stringify(tB['全部|65-74'] && tB['全部|65-74'].n));
   ok('跳过原因已登记且计数可见（未登记会被 skipAdd 丢弃）',
     aB._skipTally.by.empRetiredScale === 200, JSON.stringify(aB._skipTally.by));
-  ok('次日口径类型的校准不受影响（histzt 70 → 实测 30%）', aB.empProb(70, 'histzt') === 30, String(aB.empProb(70, 'histzt')));
+  ok('次日口径类型的校准不受影响（trendsig 70 → 实测 30%）', aB.empProb(70, 'trendsig') === 30, String(aB.empProb(70, 'trendsig')));
   ok('auczt 查档不借「全部」池 → null（诚实刻度样本积累前不校准）',
     aB.empProb(70, 'auczt') === null && aB.empProb(9, 'auczt') === null,
     String(aB.empProb(70, 'auczt')) + '/' + String(aB.empProb(9, 'auczt')));
@@ -272,9 +281,9 @@ sec('⑫ B1 轮：prob 三代刻度断裂 —— 退役样本不进桶、auczt �
   const SC = { learn: { signals: Array.from({ length: 200 }, (_, i) => ({
     type: 'auczt', prob: 20, void: false,
     date: '202609' + String((i % 3) + 1).padStart(2, '0'),
-    resolved: { hit: i < 60, limitUp: i < 60, maxGain: 6.5 },
+    resolved: { date:dates[i%3], nextPct:1, hit: i < 60, limitUp: i < 60, maxGain: 6.5 },
   })) } };
-  const aC = new Function('S', parts.join('\n') + '\nreturn { empTable };')(SC);
+  const aC = sandbox(SC,'empTable');
   ok('prob=20（诚实刻度上限）不算退役，可进 auczt 自己的档', !!aC.empTable()['auczt|<45'] && aC.empTable()['auczt|<45'].n === 200,
     JSON.stringify(aC.empTable()['auczt|<45'] && aC.empTable()['auczt|<45'].n));
   ok('诚实刻度 auczt 也不喂「全部」池', !aC.empTable()['全部|<45'], JSON.stringify(Object.keys(aC.empTable())));

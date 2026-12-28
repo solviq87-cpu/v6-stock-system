@@ -1,0 +1,200 @@
+{
+  "independent": {
+    "differences": [
+      {
+        "code": "920081",
+        "lots": 5172,
+        "floatShares": 17100000,
+        "reported": "3.04",
+        "calculated": "3.02"
+      },
+      {
+        "code": "920145",
+        "lots": 5437,
+        "floatShares": 44544750,
+        "reported": "1.11",
+        "calculated": "1.22"
+      },
+      {
+        "code": "920174",
+        "lots": 14486,
+        "floatShares": 48247237,
+        "reported": "2.59",
+        "calculated": "3.00"
+      },
+      {
+        "code": "920175",
+        "lots": 4973,
+        "floatShares": 66034481,
+        "reported": "0.63",
+        "calculated": "0.75"
+      },
+      {
+        "code": "920179",
+        "lots": 12570,
+        "floatShares": 44242847,
+        "reported": "2.1",
+        "calculated": "2.84"
+      },
+      {
+        "code": "920201",
+        "lots": 8721,
+        "floatShares": 46409648,
+        "reported": "1.85",
+        "calculated": "1.88"
+      },
+      {
+        "code": "920523",
+        "lots": 3877,
+        "floatShares": 77689699,
+        "reported": "0.49",
+        "calculated": "0.50"
+      },
+      {
+        "code": "920527",
+        "lots": 6950,
+        "floatShares": 46382297,
+        "reported": "1.49",
+        "calculated": "1.50"
+      },
+      {
+        "code": "920781",
+        "lots": 59500,
+        "floatShares": 115037795,
+        "reported": "4.94",
+        "calculated": "5.17"
+      },
+      {
+        "code": "920925",
+        "lots": 2525,
+        "floatShares": 54778654,
+        "reported": "0.45",
+        "calculated": "0.46"
+      }
+    ],
+    "batchSha256": "505b7241dcfe36b9f18ca5a846017d9d6494af5f6ce8ea209ac9f45cf643164c",
+    "quoteAtRange": [
+      1797838351000,
+      1797838351000
+    ],
+    "decisionUsable": false,
+    "verifiedLive": false
+  },
+  "views": [
+    {
+      "homeAnchor": "donutLegend",
+      "marketOverviewMatched": true,
+      "role": "edit",
+      "width": 1440,
+      "pageHashes": 18,
+      "batchAt": 1797843057306
+    },
+    {
+      "homeAnchor": "sentJudge",
+      "marketOverviewMatched": true,
+      "role": "view",
+      "width": 390,
+      "pageHashes": 18,
+      "batchAt": 1797843057306
+    }
+  ],
+  "day": "2026-12-21",
+  "roster": "25ec08fbe0624e00d9d1fef7afdf452cd0facc68ed49f008bff97a21b10e235a",
+  "listed": 5582,
+  "boardCounts": {
+    "创业板": 1412,
+    "沪市主板": 1700,
+    "科创板": 617,
+    "北交所": 360,
+    "深市主板": 1493
+  },
+  "bse": {
+    "source": "bse",
+    "scope": "bse-listed-company",
+    "sourceHash": null,
+    "tradeDate": "2026-12-21",
+    "receivedAt": 1797843035066,
+    "availableAt": 1797843057306,
+    "observed": 360,
+    "consistent": 350,
+    "different": 10,
+    "zeroVolume": 0,
+    "unavailable": 0,
+    "pages": [
+      {
+        "sourceHash": "207ec55d676df2c2bce9a2817d3615bbb734a9759d3cb809abebed3a9f47e597",
+        "receivedAt": 1797842984141
+      },
+      {
+        "sourceHash": "0431afed9111eaa867f552daf9d47b70dc44c5d2f1f1c34ea1d00a7c38557f1d",
+        "receivedAt": 1797842986930
+      },
+      {
+        "sourceHash": "3510a1becdab1069cddc6f073603475f536056d9722ef0a3c49a8becf07d2620",
+        "receivedAt": 1797842989447
+      },
+      {
+        "sourceHash": "8b521d99827386c5689fb3e3d2abe28e7372da1f1ca21da4823eeb77fd9a860b",
+        "receivedAt": 1797842991948
+      },
+      {
+        "sourceHash": "5ef86a5e559c751f1231a6e7ef0b725f8a609031f13b68ff9092f9c8d3e9cae6",
+        "receivedAt": 1797842995326
+      },
+      {
+        "sourceHash": "2172dcd493839101876388734df214ef570c1b6d6d5ae71c787f7d54548abbe5",
+        "receivedAt": 1797842999453
+      },
+      {
+        "sourceHash": "932d1854bf69d7f4ceeb470262f45410696b0abda7f91f1f0d68ea40e4495d88",
+        "receivedAt": 1797843002448
+      },
+      {
+        "sourceHash": "171e096dbf0edb9c66064e2def4f31c6c3ee752d48b9a1ed568a07d8472f5bee",
+        "receivedAt": 1797843005221
+      },
+      {
+        "sourceHash": "8f74a8450df73ee80063ea82375af54973f7f106a9cea34f1c0db6b3b77cab0b",
+        "receivedAt": 1797843008770
+      },
+      {
+        "sourceHash": "833b76e53835625fa0a87dc5b59e7333397dcd2c9b7b37219b5181f1941b6657",
+        "receivedAt": 1797843012042
+      },
+      {
+        "sourceHash": "c242a8a8b2078f6b9d129d0218d4b533bc7b119c7d0ae1b244b46a7c469fa726",
+        "receivedAt": 1797843015070
+      },
+      {
+        "sourceHash": "2cd58df00490f7b3e28a220c0a1caad1e02d7b488973673a708db07e95db7c33",
+        "receivedAt": 1797843017362
+      },
+      {
+        "sourceHash": "e0327e739c71d82fdb0f64f651a0e61bd4972c62ae72f0f2862ef3b03df1ef37",
+        "receivedAt": 1797843019780
+      },
+      {
+        "sourceHash": "9b1d030e973b4e3c35930d02b1019c6a3cb0a0b3a61db066b8243be08fad3960",
+        "receivedAt": 1797843022784
+      },
+      {
+        "sourceHash": "79e37deff7917c9d35237d96cae881228b591c2961c3e46d17b8de3a871ba5fd",
+        "receivedAt": 1797843025105
+      },
+      {
+        "sourceHash": "3d2945921ea72989f169e8d5f321185cd1f97f6b55586483b046c80dd7b10a15",
+        "receivedAt": 1797843027315
+      },
+      {
+        "sourceHash": "f63ba0411ef9b14b02949544287a562d29d90ca49b26ff49e87709d3cd2e3b69",
+        "receivedAt": 1797843030265
+      },
+      {
+        "sourceHash": "6a8e89e78220a0498fc1b91a65a39f91db8af63e6bd168e826b93d6a592b5697",
+        "receivedAt": 1797843035066
+      }
+    ]
+  },
+  "scope": "BSE sample only",
+  "pushCalls": 0
+}

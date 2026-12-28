@@ -10,57 +10,21 @@ const stamp=x=>Number.isSafeInteger(x)?x:typeof x==='string'&&/T.*(?:Z|[+-]\d\d:
 const flags={canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
 
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
-const flowClock=x=>Number.isSafeInteger(x)&&x>0&&x<8e15;
-const flowDay=x=>new Date(x+8*3600000).toISOString().slice(0,10);
-const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
-function flowTime(value){
- if(flowClock(value))return value;
- if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||!dateOK(value.slice(0,10)))return null;
- const x=Date.parse(value);return flowClock(x)?x:null;
-}
-function flowMetadataOK(row){
- if(!record(row)||['simulated','synthetic','mock','retracted','fundsConflict','fundsSourceConflict'].some(k=>row[k]===true)||
-    ['unknown','unavailable','not-requested','retracted','simulated','conflict','partial-evidence'].includes(row.status))return false;
- if(['source','provider','upstream','fundsSource'].some(k=>row[k]!=null&&row[k]!=='eastmoney')||
-    ['unit','fundsUnit','amountUnit','currency'].some(k=>row[k]!=null&&row[k]!=='CNY')||
-    row.fundsMethod!=null&&row.fundsMethod!=='vendor-order-size-estimate')return false;
- const aliases=['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'].filter(k=>row[k]!=null).map(k=>row[k]);
- return aliases.length<2||aliases.every(x=>finite(x)&&x===aliases[0]);
-}
-const fundTimes=['sourceTimestamp','firstObservedAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
-function flowClocksOK(row,upper,tradeDate=null){
- if(!flowClock(upper))return false;
- const times={};
- for(const k of fundTimes){
-  if(row[k]==null)continue;
-  const t=flowTime(row[k]);if(t===null||t>upper||tradeDate&&flowDay(t)<tradeDate)return false;
-  times[k]=t;
- }
- for(const [a,b] of [['sourceTimestamp','retrievedAt'],['sourceTimestamp','receivedAt'],['sourceTimestamp','knownAt'],
-  ['sourceTimestamp','availableAt'],['observedAt','knownAt'],['observedAt','availableAt'],
-  ['availableAt','recordedAt'],['firstObservedAt','retrievedAt'],['fundsSourceTimestamp','fundsRetrievedAt']]){
-  if(times[a]!==undefined&&times[b]!==undefined&&times[a]>times[b])return false;
- }
- return !(times.fundsRetrievedAt!==undefined&&times.retrievedAt!==undefined&&times.fundsRetrievedAt!==times.retrievedAt||
-    times.fundsSourceTimestamp!==undefined&&times.sourceTimestamp!==undefined&&times.fundsSourceTimestamp!==times.sourceTimestamp);
-}
+const {flowClock,flowDay,flowTime,flowMetadataOK,flowClocksOK,completeFlowDeclaration,stockFlowIdentity}=require('./market-evidence-quality');
 function flowIdentityOK(row,kind,parent){
  if(kind==='stock')return typeof parent.symbol==='string'&&/^\d{6}$/.test(parent.symbol)&&
-   ['symbol','code'].every(k=>row[k]==null||row[k]===parent.symbol);
+   stockFlowIdentity(row,parent.symbol,row===parent?null:row.tradeDate,row.mainNetInflow);
  if(kind==='sector')return typeof parent.sectorCode==='string'&&/^BK\d{4}$/.test(parent.sectorCode)&&
    ['sectorCode','code'].every(k=>row[k]==null||row[k]===parent.sectorCode);
  return true;
 }
-function closedFlowResearch(row,flow,received){
+function closedFlowResearch(row,flow,received,context){
  const cutoff=Date.parse(row.tradeDate+'T15:10:00+08:00');
  // A batch receipt must not turn an unfinished or older original observation
  // into a completed daily estimate. The cutoff is local, not provider certification.
- if(!flowClock(flowTime(flow.retrievedAt))||received<cutoff||flow.partial===true||row.partial===true||
-    flow.closed===false||flow.isClosed===false||row.closed===false||row.isClosed===false||
-    flow.dailyResearchEligible===false||row.dailyResearchEligible===false)return false;
- return [flow.sourceTimestamp,flow.fundsSourceTimestamp,flow.firstObservedAt,flow.observedAt,
-  row.sourceTimestamp,row.fundsSourceTimestamp,row.observedAt,row.retrievedAt,row.receivedAt,row.firstObservedAt]
-  .every(t=>t==null||flowTime(t)>=cutoff);
+ if(!flowClock(flowTime(flow.retrievedAt))||received<cutoff||![context,flow,row].every(completeFlowDeclaration))return false;
+ return flowClocksOK(context,flowTime(context.retrievedAt),null,cutoff)&&
+  flowClocksOK(flow,received,null,cutoff)&&flowClocksOK(row,received,row.tradeDate,cutoff);
 }
 function publicContextView(context,asOf){
  const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
@@ -71,9 +35,10 @@ function publicContextView(context,asOf){
   indices:null,funds:{market:null,sector:null,stock:null},sentiment:{status:'unknown',reason:'缺少同日完整涨停和炸板未封池'},
   limitation:'接收时间不是原始行情时间；资金为供应商按订单大小估算，不能识别真实账户身份'};
  if(!usable)return out;
+ const fundsAvailable=flowMetadataOK(context)&&flowClocksOK(context,retrievedAt);
  for(const [key,input] of [['market','marketFlow'],['sector','sectorFlow'],['stock','stockFlow']]){
   const flow=context[input];
-  if(!flowMetadataOK(context)||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow))continue;
+  if(!fundsAvailable||!flowMetadataOK(flow)||!flowIdentityOK(flow,key,flow)||key==='stock'&&!stockFlowIdentity(context,flow.symbol))continue;
   const received=flow.retrievedAt===undefined?retrievedAt:flowTime(flow.retrievedAt);
   const sourceAt=flow.sourceTimestamp==null?null:flowTime(flow.sourceTimestamp);
   if(!flowClock(received)||received>retrievedAt||!flowClocksOK(flow,received))continue;
@@ -87,7 +52,7 @@ function publicContextView(context,asOf){
    sectorCode:/^BK\d{4}$/.test(flow.sectorCode||'')?flow.sectorCode:null,rawHash:/^[a-f0-9]{64}$/.test(flow.rawHash||'')?flow.rawHash:null,
    retrievedAt:received,sourceTimestamp:sourceAt,status:'observed-unverified',unit:'CNY',
    partial:flow.partial===true?true:null,finalityBasis:'local-1510-cutoff-not-provider-certified',...flags,
-   records:rows.map(r=>({tradeDate:r.tradeDate,dailyResearchEligible:closedFlowResearch(r,flow,received),...Object.fromEntries(['mainNetInflow','smallNetInflow','midNetInflow','bigNetInflow','superNetInflow'].map(k=>[k,finite(r[k])?r[k]:null]))}))};
+   records:rows.map(r=>({tradeDate:r.tradeDate,dailyResearchEligible:closedFlowResearch(r,flow,received,context),...Object.fromEntries(['mainNetInflow','smallNetInflow','midNetInflow','bigNetInflow','superNetInflow'].map(k=>[k,finite(r[k])?r[k]:null]))}))};
   if(key==='market')out.indices={source:'eastmoney',tradeDate:rows.at(-1)?.tradeDate||null,retrievedAt:received,sourceTimestamp:sourceAt,
    rawHash:out.funds.market.rawHash,records:rows.map(r=>({tradeDate:r.tradeDate,...Object.fromEntries(['shanghaiClose','shanghaiChangePct','shenzhenClose','shenzhenChangePct'].map(k=>[k,finite(r[k])?r[k]:null]))})),...flags};
  }
@@ -114,6 +79,7 @@ function publicContextView(context,asOf){
    (p.kind==null||p.kind===kind)&&(p.poolType==null||p.poolType===kind)&&
    scopeKeys.every(k=>p[k]==null||scopeValue(p,k)!==null)&&symbols.every(s=>typeof s==='string'&&/^\d{6}$/.test(s))&&new Set(symbols).size===symbols.length&&
    rows.every(r=>record(r)&&!adverse(r)&&(r.code==null||r.code===r.symbol)&&(r.tradeDate==null||r.tradeDate===p.tradeDate)&&
+    !(kind==='broken'&&finite(r.price)&&finite(r.limitUpPrice)&&r.limitUpPrice>0&&r.price>r.limitUpPrice)&&
     sourceCompatible(r)&&scopeKeys.every(k=>r[k]==null||scopeValue(r,k)!==null&&scopeValue(r,k)===scopeValue(p,k))&&flowClocksOK(r,received));
   return {tradeDate:p.tradeDate,fetchedCount:rows.length,totalCount:Number.isSafeInteger(p.totalCount)&&p.totalCount>=0?p.totalCount:null,
    complete:valid&&p.complete===true&&p.partial===false&&p.totalCount===rows.length,symbols,sourceTimestamp:null,
@@ -129,7 +95,7 @@ function publicContextView(context,asOf){
    scopeStatus:!sameScope?'conflicting-scope':scopeKeys.some(k=>sealed.scope[k]!==null)?'same-declared-scope-unverified':'scope-not-declared',
    exactSimultaneousSnapshotVerified:false,
    sealRate:complete&&total>0?sealed.fetchedCount/total:null,breakRate:complete&&total>0?broken.fetchedCount/total:null,
-   reason:complete?'当前封板与炸板未封的截面占比；不是所有曾炸板事件比例，也不是赚钱概率':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
+   reason:complete?'封板率和炸板率只反映来源所列封板池与炸板池的截面占比，不是赚钱概率。未核盘口封单和盘中开板次数。':'池不完整、范围/时点/状态矛盾或证券重复，拒绝计算比例',...flags};
  }
  return out;
 }
@@ -177,6 +143,11 @@ function buildLinkedIntelligence(input,{memoryRoot}={}){
    contextConflict:linkage.riskConflict,memory:{status:'not-requested'},...flags};
  });
  // Validate every stock before publishing any archive. A storage failure is explicit.
+ // Reject the whole selection before the first archive write. The supplied
+ // tail may include rows that were unavailable at the requested cutoff.
+ if(input.selectedDay!==undefined&&(typeof input.selectedDay!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(input.selectedDay)||
+   stocks.some(row=>row.forecast.lastBarDate!==input.selectedDay)))
+  throw Error('所选交易日与可知日线截止日不一致');
  if(input.persist)for(let i=0;i<stocks.length;i++){
   const row=stocks[i];
   try{row.memory={status:'saved',...appendSnapshot(memoryRoot,{stock:input.stocks[i],forecast:row.forecast,decisionAt:asOf,

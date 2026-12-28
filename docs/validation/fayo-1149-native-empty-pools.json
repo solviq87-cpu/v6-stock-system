@@ -1,0 +1,114 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "rows": [
+    {
+      "role": "edit",
+      "pool": "quant",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "edit",
+      "pool": "auction",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "edit",
+      "pool": "intraday",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "edit",
+      "pool": "conditions",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "pool": "trend",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "pool": "scan",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "pool": "steady",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "pool": "smallyang",
+      "message": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段"
+    },
+    {
+      "role": "edit",
+      "pool": "pre",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "pool": "buzhang",
+      "message": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段"
+    },
+    {
+      "role": "edit",
+      "pool": "wash",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "view",
+      "pool": "quant",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "view",
+      "pool": "auction",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "view",
+      "pool": "intraday",
+      "message": "未判定 · 尚无该日策略归档 · 本池尚无盘中归档"
+    },
+    {
+      "role": "view",
+      "pool": "conditions",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "pool": "trend",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "pool": "scan",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "pool": "steady",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "pool": "smallyang",
+      "message": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段"
+    },
+    {
+      "role": "view",
+      "pool": "pre",
+      "message": "未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "pool": "buzhang",
+      "message": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段"
+    }
+  ],
+  "pushCalls": 0,
+  "explicitNotRunObserved": false,
+  "verifiedZeroObserved": false
+}

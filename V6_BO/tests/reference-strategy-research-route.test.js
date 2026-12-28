@@ -10,7 +10,7 @@ test('native four-strategy research route is POST-only and editor-gated',()=>{
   assert.ok(start>=0);
   const block=server.slice(start,start+2200);
   assert.match(block,/req\.method !== 'POST'/);
-  assert.match(block,/requireEditor\(res,req\.__tok,req\)/);
+  assert.match(block,/requireEditor\(res,req\.__tok,req,reply\)/);
   assert.match(block,/8 \* 1024 \* 1024/);
   assert.match(block,/runNativeDaily\(payload\.history/);
   assert.match(block,/不代表实时行情、可成交收益或实盘表现/);

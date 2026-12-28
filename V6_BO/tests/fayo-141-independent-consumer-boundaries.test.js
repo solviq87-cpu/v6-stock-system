@@ -86,7 +86,7 @@ test('B11 original fourteen reuse groups cannot be inflated with an orphan group
 });
 test('A27 monitor discovery refuses frozen array accessors before they can poison identity cache',()=>{
  const {batchDiscoveryCodes}=require('../src/core/monitor-capacity');
- const row=Object.freeze({code:'600001',name:'示例科技',price:10,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now,canTrade:true,pct:3,speed:1,turnover:5,amount:3e8,floatCap:40e8});
+ const row=Object.freeze({code:'600001',name:'示例科技',price:10,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteAt:now-1000,receivedAt:now,canTrade:true,pct:3,speed:1,turnover:5,amount:3e8,floatCap:40e8});
  const input=rows=>({rows,receivedAt:now,now});
  assert.deepEqual(batchDiscoveryCodes(input(Object.freeze([row]))),['600001']);
  let reads=0;const rows=[];Object.defineProperty(rows,'0',{get(){reads++;return row;},enumerable:true});Object.freeze(rows);

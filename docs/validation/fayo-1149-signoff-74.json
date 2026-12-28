@@ -1,0 +1,147 @@
+{
+  "batch": "1149-74",
+  "reviewedCommit": "f89e925c20ca3d64cb890d6a88e88ec031b903be",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "a71346cb78165d2d077dddad6c0ae52b5b4d2b6a82f11d95dd2ce6b6f7235398",
+    "V6_BO/scripts/verify-lunch-entry.py": "f05db949b5bba570dfa1eea06ecb247496e0fb0e6ff38d9705a6331a348d716f",
+    "V6_BO/scripts/verify-close-receipt.py": "ce37d0145da965f1af1fba4c68cf0743932ead658aee0402affffefb564608fd",
+    "V6_BO/server.js": "3615f969146905e8ba29cdaeec611829fe87a530fcfe936c8ca2826ebb600798",
+    "V6_BO/scripts/verify-state-entry.py": "98a6adca4ef39d32e9a84137ba92aa5ac5fc71e186d45416d021cd4d018e5c42"
+  },
+  "reviewedAt": "2026-12-22T11:32:14+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅 GET /api/state 原字段四入口读数。自然午休切换没有加载实时行情。归档正值用真实盘中采集输入与隔离时钟复核，不认证收盘行情或策略完整性。",
+  "impactReview": "12 月 22 日自然时钟原页切换，双角色双布局与此前交叉宽度证据合用。核对同一显示函数、授权投影、归档版本及缺值，保留此前单轮 stale 读数。",
+  "evidenceSHA256": {
+    "fayo-1149-lunch-entry.json": "159bdf8b7ad2a09ad07173fe73c57a9b8b77ed2a6f7aeb58f9a4c8ffd68937f6",
+    "fayo-1149-close-receipt.json": "4a4e4468b3d6b884a463f520567b2d91bde1cd70e7c40189eac00cf242f13668",
+    "fayo-1149-state-entry.json": "a725b9b0e04bba6c267b21c752c9a648e521410752ad877ae899cdf2ed389b82",
+    "fayo-1149-clock-fields.json": "75cde07eaed72151da277943d8b7eb7943c4242e5a420b8b054290aeb121b0c3",
+    "fayo-1149-frozen-base.json": "1f96450f5dbf349500bd7fe37495c99f7bd82b16a6f701af968be0242b6046f0",
+    "fayo-1149-live-pressure.json": "64709ac656ed028d82e43abaa4672d4ad9066f39307b9b161742906413e476f0",
+    "fayo-1149-market-close.json": "2d53657750d20087613fa1066a92a62498adeefb17fe2676258e61722767d07e"
+  },
+  "items": [
+    {
+      "id": "FD132",
+      "subject": "C01、C02、C17、C38 GET /api/state snapshotSchemaVersion",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "结构版本 1 在双角色四入口跨午休与收盘回放保持一致。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD133",
+      "subject": "C01、C02、C17、C38 GET /api/state sessionRole",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "编辑与只读原值分别对应编辑和只读。午休前后不串角色，配置提示及三项特权池仅编辑可见。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD134",
+      "subject": "C01、C02、C17、C38 GET /api/state marketClock.day",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "同一交易日 2026-12-22，11:29 和 11:31 四入口北京日期与服务端相符，独立于快照是否存在。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD135",
+      "subject": "C01、C02、C17、C38 GET /api/state marketClock.trading",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "自然交易时段切换，原页编辑 11:31:00.838、只读 11:31:02.040 响应从真变假，四入口从是变否。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD136",
+      "subject": "C01、C02、C17、C38 GET /api/state snapshotDay",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "自然开市与午休快照日为空，四入口未提供。盘中实收快照回放在同四入口与原值 20261222 逐字一致。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD137",
+      "subject": "C01、C02、C17、C38 GET /api/state dashboard.observedAt",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "自然时段前后空采集未用刷新时刻代填。11:00 原始批次版本和采集毫秒与盘中、收盘两个时钟回放双宽四入口一致，11:00:17.315 为面板时间，非单股报价。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    },
+    {
+      "id": "FD149",
+      "subject": "C01、C02、C17、C38 GET /api/state closeSession",
+      "group": "市场时钟与归档",
+      "decision": "正式验收",
+      "finding": "当日收盘会话对象仅显示只读及交易日，双角色四入口与原值一致。自然盘中、午休及回放收盘前为缺值，未当成归档。该对象无数值零语义。",
+      "evidence": [
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-state-entry.json",
+        "fayo-1149-clock-fields.json",
+        "fayo-1149-frozen-base.json",
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "按用户授权豁免手机实机，仅 390 触控浏览器。"
+    }
+  ]
+}

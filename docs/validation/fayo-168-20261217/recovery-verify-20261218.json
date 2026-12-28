@@ -1,0 +1,204 @@
+{
+  "parent": "7e7da01ad6578d7abbb74cad8e270387392f9274",
+  "sha256": {
+    "V6_BO/package.json": "4e13c2f2fd8752d957d1e7272d5aeb19a125e1c79857d9d5fc448c3a5be31561",
+    "V6_BO/scripts/secure-backup.js": "07fce0d72abfa235276e388c96d896fa8fa1d0cb17b26e7dead0fea4045af31c",
+    "V6_BO/tests/secure-backup-integrity.test.js": "14e6274f931e2ef2c0e80ebfb2e0bb67adfd1d1d8252ba636155eaa245bf7910"
+  },
+  "scope": "SYS18、19、20、22。仅本地回环隔离服务，阻断外部访问。使用临时编辑及只读身份、12/18 已有档案，未接触用户账户或真实发送。",
+  "before": {
+    "results": [
+      {
+        "field": "tag",
+        "accepted": true,
+        "written": true
+      },
+      {
+        "field": "salt",
+        "accepted": true,
+        "written": true
+      },
+      {
+        "field": "ciphertext",
+        "accepted": true,
+        "written": true
+      }
+    ]
+  },
+  "after": {
+    "results": [
+      {
+        "field": "tag",
+        "accepted": false,
+        "written": false
+      },
+      {
+        "field": "salt",
+        "accepted": false,
+        "written": false
+      },
+      {
+        "field": "ciphertext",
+        "accepted": false,
+        "written": false
+      }
+    ],
+    "verified": {
+      "verified": true,
+      "files": 4
+    },
+    "recovered": [
+      {
+        "name": "stocks_snapshot.json",
+        "size": 3651319,
+        "sha256": "9e5f1a3d256682644935f5c0bceee0e1dd2718d1d1ca3c1494f5ef96c647c02f"
+      },
+      {
+        "name": "ztPool_snapshot.json",
+        "size": 110767,
+        "sha256": "9881725152e1cc9f658274a8a0bcc81ca9e9f5f97a18ea44f00434b13c07ff8c"
+      },
+      {
+        "name": "market-display-snapshot.json",
+        "size": 124329,
+        "sha256": "e667642720a07244b188034edfca5fe7ee87103db6b2afd210f7cb3338b12dfc"
+      },
+      {
+        "name": "closing-card-snapshots.json",
+        "size": 56619,
+        "sha256": "68d6fd6df5c49f21ff2972277fddb8a72c1e824969a684f9aa1103947a97ae6d"
+      }
+    ]
+  },
+  "meaning": "对同一认证字节改变 Base64 表示。原版会恢复，现拒绝非规范编码。未发现可篡改认证明文。错误口令拒绝，原 v1 格式可读。",
+  "steps": "分四组执行原 backup、encrypt、verifyEncrypted、decrypt 和空目录 restore，逐文件 SHA256 与 0600 核对。仅为本次隔离试验明确指定原路径，不代表全机自动恢复。以恢复文件启动实际服务，强制终止隔离子进程后重启再读，未注入写入中断。",
+  "routes": [
+    "GET /api/state",
+    "GET /api/research/strategy36?symbol=920000&date=2026-12-18&basis=bse-turnover",
+    "GET /api/selection-command/context?view=closed-daily&day=2026-12-18"
+  ],
+  "crosscheck": "与 close-capital-20261218.json 同股原始回执和逐规则状态、检查项、值及回执的 SHA256 一致。未登录及只读拒绝核对响应体。临时凭证与其摘要不提交。",
+  "isolated": {
+    "started": 1797598623614,
+    "groups": [
+      {
+        "group": ".",
+        "empty": true,
+        "encrypted": true,
+        "checked": 3,
+        "matching": 3,
+        "publicSetSha256": "e005c3d7c64056c7080b0a5c7f9df8a8805ef99997e81967e62b6dbd8bcb1020"
+      },
+      {
+        "group": "data",
+        "empty": true,
+        "encrypted": true,
+        "checked": 2,
+        "matching": 2,
+        "publicSetSha256": "f7fbbff9dad83d5bc7beaeeba038ac97124648698532c97b28562fc5c22ea97f"
+      },
+      {
+        "group": "data/exchange-roster/2026-12-18",
+        "empty": true,
+        "encrypted": true,
+        "checked": 25,
+        "matching": 25,
+        "publicSetSha256": "77353b83e2433ceb6cf08735ffc33b77c5217bc7d3c61ccec9610176f2af4a21"
+      },
+      {
+        "group": ".kline_cache",
+        "empty": true,
+        "encrypted": true,
+        "checked": 9,
+        "matching": 9,
+        "publicSetSha256": "b8a2f462386dbbf2936e3d91d9ceb5ed984472527a77052e6ff240c57a436106"
+      }
+    ],
+    "checks": [
+      {
+        "view": {
+          "role": "view",
+          "matched": 5582
+        },
+        "edit": {
+          "role": "edit",
+          "matched": 5582
+        },
+        "noLogin": {
+          "status": 200,
+          "locked": true,
+          "hasResult": false
+        },
+        "viewRefusal": {
+          "status": 200,
+          "locked": true,
+          "readOnly": true,
+          "hasResult": false
+        },
+        "research": {
+          "agreement": "2b162295ef4e7ae78dd555bd5f09f68c2bd975250470c24d323e4e8664fe949a",
+          "receiptHash": "2749b72c87132406525ebeec0df19e6bf18660d32e93b51c0e54fa00857f7fa1",
+          "rules": 36,
+          "day": "2026-12-18"
+        },
+        "historical": [
+          "000586",
+          "600000"
+        ],
+        "canTrade": false
+      },
+      {
+        "view": {
+          "role": "view",
+          "matched": 5582
+        },
+        "edit": {
+          "role": "edit",
+          "matched": 5582
+        },
+        "noLogin": {
+          "status": 200,
+          "locked": true,
+          "hasResult": false
+        },
+        "viewRefusal": {
+          "status": 200,
+          "locked": true,
+          "readOnly": true,
+          "hasResult": false
+        },
+        "research": {
+          "agreement": "2b162295ef4e7ae78dd555bd5f09f68c2bd975250470c24d323e4e8664fe949a",
+          "receiptHash": "2749b72c87132406525ebeec0df19e6bf18660d32e93b51c0e54fa00857f7fa1",
+          "rules": 36,
+          "day": "2026-12-18"
+        },
+        "historical": [
+          "000586",
+          "600000"
+        ],
+        "canTrade": false
+      }
+    ],
+    "end": 1797598629091
+  },
+  "tests": {
+    "first": "首轮 64 项有 1 条新增 IV 样本不等字节。改为固定 IV 的等字节 Base64url 别名，重跑完整受影响文件与恢复字节专项。",
+    "firstLog": "2fa6840cbb89f383c148458b092f4de98d55af75798d6a2406d387ddf7024459",
+    "secureBackupAndRestoreBytes": {
+      "tests": 30,
+      "pass": 30,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "2b45403700e8ef382f0ae2ad1f742938e1a8ed1ae99b6223d610aa719fb47391"
+    },
+    "releaseCompatibility": {
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "060cfc799f412899fa89de446158ca282ba8bf7a252104d00dbea07fb2f6a1c5"
+    }
+  },
+  "pending": "周期轮换、授权设备与账户、完整历史决策和实收流水、写入中断与断电仍未签收。"
+}

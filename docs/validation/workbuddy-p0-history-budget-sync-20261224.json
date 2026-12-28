@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-15",
+  "date": "2026-12-24",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "5cdca48ad22afd9ae95df9ccb2e13ca3342edd14",
+  "executionStage": "①基线与P0修复（包括WB10）",
+  "workItem": "回补历史预算真实消费者Windows目录同步失败",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "baselineEvidence": {
+    "sources": [
+      "docs/validation/workbuddy-windows-directory-sync-20261224.json",
+      "docs/validation/workbuddy-p0-watch-journal-sync-20261224.json"
+    ],
+    "finding": "WB-10和WB-14已统一云快照、板块归档及观察日志的目录同步边界；history-backfill-budget仍在真实历史回补预算保存路径直接对目录句柄fsync",
+    "originalLedgerIdsSigned": [],
+    "note": "本批只关闭一个已复现的前置工程缺陷，不据此把任何原1229编号标记为签收或把第①阶段写成全部完成"
+  },
+  "reproductionBeforeFix": {
+    "file": "V6_BO/tests/history-backfill-budget.test.js",
+    "tests": 16,
+    "pass": 2,
+    "fail": 14,
+    "skipped": 0,
+    "durationMs": 460.1791,
+    "error": "历史预算无法持久化：EPERM: operation not permitted, fsync",
+    "origin": "V6_BO/src/strategy/history-backfill-budget.js保存预算状态后，在rename之后直接对目录句柄调用fs.fsyncSync",
+    "affectedBehavior": [
+      "首次有界预算初始化及冷启动回执",
+      "每日上限、跨中国午夜、轮换和失败退避的持久化",
+      "真实klineBackfill函数在供应商调用前预留预算",
+      "历史回补成功、失败、短历史暂停、重启和副本隔离"
+    ]
+  },
+  "fix": {
+    "productionFile": "V6_BO/src/strategy/history-backfill-budget.js",
+    "change": "目录同步复用settings-paths.js syncDirectory(fs,directory)，不再直接fsync目录",
+    "unsupportedDirectorySync": "仅Windows EPERM、EINVAL、EISDIR按平台不支持处理并返回false",
+    "stillMandatory": [
+      "固定绝对路径、0禁用及每日6000/单批60的上限",
+      "临时文件写入和文件fsync",
+      "非上述目录同步错误和其他I/O故障继续失败关闭",
+      "预算先持久化再允许首次供应商调用",
+      "损坏档案、非目录父路径、不安全临时路径及持久化失败不得消耗供应商调用",
+      "原磁盘schema、任务身份、三次预留上限和副本不采集"
+    ],
+    "newStorageMechanism": false,
+    "schemaChanged": false,
+    "networkOrProviderPolicyChanged": false
+  },
+  "platformTestBoundaries": {
+    "afterProductionFixBeforeFixtureAdjustment": {
+      "tests": 16,
+      "pass": 14,
+      "fail": 2,
+      "skipped": 0,
+      "durationMs": 1835.6226,
+      "classification": [
+        "十四项目录fsync失败已消失，真实历史预算及klineBackfill业务断言开始执行",
+        "两项剩余失败均为Windows创建文件符号链接EPERM，尚未进入对应业务拒绝断言"
+      ]
+    },
+    "testAdjustment": [
+      "支持文件符号链接的环境继续执行原损坏档案链接拒绝及悬空临时路径链接拒绝断言",
+      "Windows仅在EPERM/EACCES时明确诊断权限不可用；损坏档案和非目录父路径反例仍实际执行",
+      "第二项在Windows文件符号链接不可用时，改用临时路径目录冲突制造真实open失败，继续验证两次调用均不进入供应商；这不冒充悬空符号链接子断言已覆盖",
+      "没有把整个测试标记skip，最终skipped=0；未执行的文件符号链接子断言仍留给适用环境"
+    ]
+  },
+  "finalValidation": {
+    "runtime": "Node v22.23.4 win32",
+    "targeted": {
+      "file": "V6_BO/tests/history-backfill-budget.test.js",
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 2119.7431,
+      "diagnostics": [
+        "Windows文件符号链接权限不可用；损坏档案和非目录父路径反例仍执行",
+        "Windows文件符号链接权限不可用；改用临时路径目录冲突验证持久化失败仍先于供应商调用"
+      ]
+    },
+    "wb10Wb14AndCurrentCombined": {
+      "files": 8,
+      "tests": 74,
+      "pass": 74,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 5857.4351,
+      "coverage": "本批16项、WB-10自包含44项及WB-14观察日志/八段流程14项；按文件清单执行，无重复文件"
+    },
+    "wb13CombinedRegression": {
+      "files": 20,
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "skipped": 0,
+      "durationMs": 7003.2834
+    },
+    "syntaxAndDiffCheck": true
+  },
+  "rootCauseRechecksCarriedIntoEvidence": {
+    "completeDevelopmentAndStudio": {
+      "files": [
+        "V6_BO/tests/complete-development.test.js",
+        "V6_BO/tests/ohlc-volatility-http.test.js",
+        "V6_BO/tests/strategy-registry-coverage.test.js"
+      ],
+      "tests": 20,
+      "pass": 16,
+      "fail": 4,
+      "skipped": 0,
+      "durationMs": 16880.6461,
+      "correctedClassification": [
+        "complete-development的fallback到unavailable首因是researchStore.privateRoot要求POSIX 0700，不是旧证据概括的单纯时间夹具",
+        "strategy-registry-coverage两项均在真实策略归档前被研究目录0700拒绝，不能写成策略身份算法已通过或失败",
+        "studio fatal-runtime一次性诊断首因是账户锁需要系统util-linux flock，不是OHLC业务公式回归"
+      ],
+      "deferredStage": "③调度、容错、持久化与权限稳定",
+      "securityGateRelaxed": false
+    },
+    "exploratoryClosingCardProbe": {
+      "before": {
+        "tests": 20,
+        "pass": 14,
+        "fail": 6,
+        "skipped": 0,
+        "durationMs": 879.375
+      },
+      "oneTimeSyncPatchResult": {
+        "tests": 20,
+        "pass": 14,
+        "fail": 6,
+        "skipped": 0,
+        "durationMs": 542.3146
+      },
+      "actualNextBlocker": "一次诊断补丁允许写入后，文件在Windows以stat.mode 438出现；重开时生产st.mode&0o077私有门仍拒绝并回退当前帧。目录同步不是该套件唯一阻断",
+      "oneTimePatchRetained": false,
+      "productionFileChangedInThisBatch": false,
+      "deferredStage": "③调度、容错、持久化与权限稳定",
+      "securityGateRelaxed": false
+    },
+    "adjacentArchiveConsumers": {
+      "files": [
+        "V6_BO/tests/dtl-archive-byte-cache.test.js",
+        "V6_BO/tests/dtl-archive-monitor.test.js"
+      ],
+      "tests": 51,
+      "pass": 1,
+      "fail": 50,
+      "skipped": 0,
+      "durationMs": 893.3102,
+      "observed": "50项失败全部明确为研究目录须为0700；唯一通过为缺少或缩写source commit在启动监视器前拒绝",
+      "notClaimedAsBusinessRegressionPass": true,
+      "requiredFollowup": "第③阶段权限边界满足后重跑相邻消费者，当前不得据此宣称归档消费者业务通过或失败"
+    }
+  },
+  "ciScopeClarification": {
+    "wb14RemoteHead": "5cdca48ad22afd9ae95df9ccb2e13ca3342edd14",
+    "checkRunsSuccess": 11,
+    "checkRunsSkipped": 11,
+    "checkRunsFailure": 0,
+    "draftVerifyActualStep": "node scripts/ci/runner.cjs draft backend",
+    "completeLinuxAcceptanceCondition": "verify-web level=L4、phase=acceptance且reuse.outputs.reused!=true时才执行npm run check与npm test等完整步骤",
+    "notClaimedAsCompleteLinuxNode22Pass": true,
+    "conditionalSkipsCountedAsPass": false
+  },
+  "unchanged": [
+    "行情供应商、预算阈值、策略评分、交易、通知、账户权限、认证和发布入口未改",
+    "WB-13公开因子、A08及其他策略成果继续作为隔离候选，没有因本批重写或提前复验金融有效性",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "residualLimits": [
+    "本批不是完整Windows全量、Linux Node 22全量或发布兼容通过；条件未覆盖的子断言不计通过",
+    "Windows文件符号链接创建仍待适用环境核验；POSIX断言没有被删除或放宽",
+    "0700私有权限、closing-card-snapshot的0600回读门和util-linux flock仍属第③阶段明确依赖",
+    "相邻dtl归档消费者及complete-development、studio、strategy-registry仍未完成适用环境业务复验",
+    "WB-13非零订单/成交隔离对照仍待第④阶段",
+    "没有真实行情、真实账户、通知、部署或自然盘中证据"
+  ],
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationOrAccountPermissions": false,
+    "changedPersistence": "只改变历史预算父目录同步的平台边界；文件内容、预算schema、文件fsync、任务身份和其他错误处理不变",
+    "requiredFollowup": "准确SHA仍须Linux Node 22完整适用回归及发布兼容核验；draft preflight和复用/跳过证据不得冒充完整全量"
+  },
+  "nextAction": "继续第①阶段，对照原台账和剩余反例定位下一个不依赖0700/flock整改、无外部阻断的基线/P0缺口；不得提前进入策略因子扩展",
+  "rollback": "回退WB-15提交恢复WB-14的历史预算目录同步及原测试；保留全部私有档案，后续依赖提交须先逆序回退"
+}

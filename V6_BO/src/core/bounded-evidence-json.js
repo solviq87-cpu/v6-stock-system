@@ -6,7 +6,11 @@ const STAT={bigint:true};
 const directoryId=s=>[s.dev,s.ino,s.mode].join(':');
 const fileId=s=>[s.dev,s.ino,s.mode,s.nlink,s.size,s.mtimeNs,s.ctimeNs].join(':');
 function readBoundedEvidenceBytes(filename,{maxBytes,minBytes=1,rejectPublic=false,localOnly=false,requireMode600=false,limitName,allocationBudgetBytes=64*1024*1024}={}){
- if(typeof filename!=='string'||!filename||filename.includes('\0')||(localOnly&&/^[a-z][a-z0-9+.-]*:/i.test(filename)))throw Error('输入须为本地私有JSON文件');
+ // A Windows drive letter is a local absolute path, not a URI scheme. Keep
+ // rejecting network/file/data URLs without rejecting C:/ or C:\\ evidence.
+ const windowsDrive=typeof filename==='string'&&/^[a-z]:[\\/]/i.test(filename);
+ if(typeof filename!=='string'||!filename||filename.includes('\0')||
+    (localOnly&&!windowsDrive&&/^[a-z][a-z0-9+.-]*:/i.test(filename)))throw Error('输入须为本地私有JSON文件');
  // Existing callers keep their 64MiB ceiling. Only an explicit caller budget
  // may admit larger legacy evidence, capped at 256MiB per payload. Reading
  // reserves one additional byte to detect growth; no input is truncated.

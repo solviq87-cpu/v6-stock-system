@@ -1,0 +1,1460 @@
+[
+  {
+    "cutoff": 1797819946450,
+    "archiveSha256": "3010b1c1421b4512e0e8e333b20edd64a63b3efe82a6df310e9a9fc085e9c5b6",
+    "publicRecords": 167,
+    "unchanged": true,
+    "pushCalls": 0,
+    "paths": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "asOf": 1797820961509,
+        "day": "2026-12-21",
+        "readings": [
+          {
+            "code": "002491",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459271,
+                "quoteAt": 1797819894000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 13.94
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819894000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797818553000,
+            "confirmedAt": 1797818558673,
+            "status": "已失效",
+            "visible": "个人研究反馈\n通鼎互联 002491\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:00:59 · 当时 14.05 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:02:38 · 确认所用报价 2026/12/21 10:02:33\n"
+          },
+          {
+            "code": "600611",
+            "rules": [],
+            "rendered": [],
+            "groups": [],
+            "revision": 31,
+            "sourceAt": 1797819942000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n大众交通 600611\n原确认已过时 · 阶段待重新核验\n涨停 · 铁路公路\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 4.18 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:05 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:42\n"
+          },
+          {
+            "code": "603232",
+            "rules": [],
+            "rendered": [],
+            "groups": [],
+            "revision": 33,
+            "sourceAt": 1797819943000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n格尔软件 603232\n原确认已过时 · 阶段待重新核验\n涨停 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 23.01 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:07 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:43\n"
+          },
+          {
+            "code": "688023",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819938000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              },
+              {
+                "id": "native/涨停",
+                "label": "涨停",
+                "firstSeenAt": 1797819946299,
+                "quoteAt": 1797819938000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:25:38 · tencent · 目标期限未登记",
+              "涨停 · native/涨停 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:25:46 · 此版报价 2026/12/21 10:25:38 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819938000,
+                "ruleCount": 2
+              }
+            ],
+            "revision": 27,
+            "sourceAt": 1797819938000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n安恒信息 688023\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 涨停 · AI安全\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.66 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:11 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:38\n"
+          },
+          {
+            "code": "688489",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819937000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              },
+              {
+                "id": "native/涨停",
+                "label": "涨停",
+                "firstSeenAt": 1797819946299,
+                "quoteAt": 1797819937000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:25:37 · tencent · 目标期限未登记",
+              "涨停 · native/涨停 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:25:46 · 此版报价 2026/12/21 10:25:37 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819937000,
+                "ruleCount": 2
+              }
+            ],
+            "revision": 35,
+            "sourceAt": 1797819937000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n三未信安 688489\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 涨停 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.80 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:10 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:37\n"
+          },
+          {
+            "code": "688225",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459088,
+                "quoteAt": 1797819876000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 17.86
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:36 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819876000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797819876000,
+            "confirmedAt": 1797819881580,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n亚信集团 688225\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 17.82 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:48 · 最近确认 2026/12/21 10:24:41 · 确认所用报价 2026/12/21 10:24:36\n"
+          },
+          {
+            "code": "002099",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459215,
+                "quoteAt": 1797819768000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 6.44
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:22:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819768000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 5,
+            "sourceAt": 1797819768000,
+            "confirmedAt": 1797819771507,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n海翔药业 002099\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 6.44 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:51 · 最近确认 2026/12/21 10:22:51 · 确认所用报价 2026/12/21 10:22:48\n"
+          },
+          {
+            "code": "002439",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819759000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 16.49
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:22:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819759000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 17,
+            "sourceAt": 1797819759000,
+            "confirmedAt": 1797819762666,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n启明星辰 002439\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 软件开发\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 16.49 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:22:42 · 确认所用报价 2026/12/21 10:22:39\n"
+          },
+          {
+            "code": "002724",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819019024,
+                "quoteAt": 1797819012000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 12.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:10:19 · 此版报价 2026/12/21 10:10:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819012000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797819012000,
+            "confirmedAt": 1797819019024,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n海洋王 002724\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:10:19 · 当时 12.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:10:12 · 最近确认 2026/12/21 10:10:19 · 确认所用报价 2026/12/21 10:10:12\n"
+          },
+          {
+            "code": "002368",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459253,
+                "quoteAt": 1797818454000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 15.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:00:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797818454000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797818454000,
+            "confirmedAt": 1797818459253,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n太极股份 002368\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 15.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:00:59 · 确认所用报价 2026/12/21 10:00:54\n"
+          },
+          {
+            "code": "603051",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797817219447,
+                "quoteAt": 1797817626000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 35.39
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 09:40:19 · 此版报价 2026/12/21 09:47:06 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797817626000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797817626000,
+            "confirmedAt": 1797817639938,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n鹿山新材 603051\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 35.39 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:06 · 最近确认 2026/12/21 09:47:19 · 确认所用报价 2026/12/21 09:47:06\n"
+          }
+        ]
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "asOf": 1797820966081,
+        "day": "2026-12-21",
+        "readings": [
+          {
+            "code": "002491",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459271,
+                "quoteAt": 1797819894000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 13.94
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819894000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797818553000,
+            "confirmedAt": 1797818558673,
+            "status": "已失效",
+            "visible": "通鼎互联 002491\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:00:59 · 当时 14.05 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:02:38 · 确认所用报价 2026/12/21 10:02:33\n"
+          },
+          {
+            "code": "600611",
+            "rules": [],
+            "rendered": [],
+            "groups": [],
+            "revision": 31,
+            "sourceAt": 1797819942000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "大众交通 600611\n原确认已过时 · 阶段待重新核验\n涨停 · 铁路公路\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 4.18 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:05 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:42\n"
+          },
+          {
+            "code": "603232",
+            "rules": [],
+            "rendered": [],
+            "groups": [],
+            "revision": 33,
+            "sourceAt": 1797819943000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "格尔软件 603232\n原确认已过时 · 阶段待重新核验\n涨停 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 23.01 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:07 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:43\n"
+          },
+          {
+            "code": "688023",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819938000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              },
+              {
+                "id": "native/涨停",
+                "label": "涨停",
+                "firstSeenAt": 1797819946299,
+                "quoteAt": 1797819938000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:25:38 · tencent · 目标期限未登记",
+              "涨停 · native/涨停 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:25:46 · 此版报价 2026/12/21 10:25:38 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819938000,
+                "ruleCount": 2
+              }
+            ],
+            "revision": 27,
+            "sourceAt": 1797819938000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "安恒信息 688023\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 涨停 · AI安全\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.66 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:11 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:38\n"
+          },
+          {
+            "code": "688489",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819937000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              },
+              {
+                "id": "native/涨停",
+                "label": "涨停",
+                "firstSeenAt": 1797819946299,
+                "quoteAt": 1797819937000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:25:37 · tencent · 目标期限未登记",
+              "涨停 · native/涨停 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:25:46 · 此版报价 2026/12/21 10:25:37 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819937000,
+                "ruleCount": 2
+              }
+            ],
+            "revision": 35,
+            "sourceAt": 1797819937000,
+            "confirmedAt": 1797819946299,
+            "status": "原确认已过时",
+            "visible": "三未信安 688489\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 涨停 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.80 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:10 · 最近确认 2026/12/21 10:25:46 · 确认所用报价 2026/12/21 10:25:37\n"
+          },
+          {
+            "code": "688225",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459088,
+                "quoteAt": 1797819876000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 17.86
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:36 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819876000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797819876000,
+            "confirmedAt": 1797819881580,
+            "status": "原确认已过时",
+            "visible": "亚信集团 688225\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 17.82 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:48 · 最近确认 2026/12/21 10:24:41 · 确认所用报价 2026/12/21 10:24:36\n"
+          },
+          {
+            "code": "002099",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459215,
+                "quoteAt": 1797819768000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 6.44
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:22:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819768000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 5,
+            "sourceAt": 1797819768000,
+            "confirmedAt": 1797819771507,
+            "status": "原确认已过时",
+            "visible": "海翔药业 002099\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 6.44 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:51 · 最近确认 2026/12/21 10:22:51 · 确认所用报价 2026/12/21 10:22:48\n"
+          },
+          {
+            "code": "002439",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819762666,
+                "quoteAt": 1797819759000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 16.49
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:22:42 · 此版报价 2026/12/21 10:22:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819759000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 17,
+            "sourceAt": 1797819759000,
+            "confirmedAt": 1797819762666,
+            "status": "原确认已过时",
+            "visible": "启明星辰 002439\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 软件开发\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 16.49 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:22:42 · 确认所用报价 2026/12/21 10:22:39\n"
+          },
+          {
+            "code": "002724",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819019024,
+                "quoteAt": 1797819012000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 12.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:10:19 · 此版报价 2026/12/21 10:10:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819012000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797819012000,
+            "confirmedAt": 1797819019024,
+            "status": "原确认已过时",
+            "visible": "海洋王 002724\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:10:19 · 当时 12.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:10:12 · 最近确认 2026/12/21 10:10:19 · 确认所用报价 2026/12/21 10:10:12\n"
+          },
+          {
+            "code": "002368",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459253,
+                "quoteAt": 1797818454000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 15.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:00:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797818454000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797818454000,
+            "confirmedAt": 1797818459253,
+            "status": "原确认已过时",
+            "visible": "太极股份 002368\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 15.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:00:59 · 确认所用报价 2026/12/21 10:00:54\n"
+          },
+          {
+            "code": "603051",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797817219447,
+                "quoteAt": 1797817626000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 35.39
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 09:40:19 · 此版报价 2026/12/21 09:47:06 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797817626000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797817626000,
+            "confirmedAt": 1797817639938,
+            "status": "原确认已过时",
+            "visible": "鹿山新材 603051\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 35.39 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:06 · 最近确认 2026/12/21 09:47:19 · 确认所用报价 2026/12/21 09:47:06\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "cutoff": null,
+    "archiveSha256": "87836ecfb15b72a5cbb630b39d93e33c2d8743e4e933c698594a0c63384f355e",
+    "publicRecords": 245,
+    "unchanged": true,
+    "pushCalls": 0,
+    "paths": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "asOf": 1797821006196,
+        "day": "2026-12-21",
+        "readings": [
+          {
+            "code": "002724",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819019024,
+                "quoteAt": 1797820392000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 12.7
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:10:19 · 此版报价 2026/12/21 10:33:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820392000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 2,
+            "sourceAt": 1797819012000,
+            "confirmedAt": 1797819019024,
+            "status": "已失效",
+            "visible": "个人研究反馈\n海洋王 002724\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:10:19 · 当时 12.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:10:12 · 最近确认 2026/12/21 10:10:19 · 确认所用报价 2026/12/21 10:10:12\n"
+          },
+          {
+            "code": "002491",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459271,
+                "quoteAt": 1797819894000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 13.94
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819894000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797818553000,
+            "confirmedAt": 1797818558673,
+            "status": "已失效",
+            "visible": "个人研究反馈\n通鼎互联 002491\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:00:59 · 当时 14.05 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:02:38 · 确认所用报价 2026/12/21 10:02:33\n"
+          },
+          {
+            "code": "002099",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459215,
+                "quoteAt": 1797820539000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 6.44
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:35:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820539000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 9,
+            "sourceAt": 1797820539000,
+            "confirmedAt": 1797820546310,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n海翔药业 002099\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 6.44 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:51 · 最近确认 2026/12/21 10:35:46 · 确认所用报价 2026/12/21 10:35:39\n"
+          },
+          {
+            "code": "688489",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820319538,
+                "quoteAt": 1797820528000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:31:59 · 此版报价 2026/12/21 10:35:28 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820528000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 51,
+            "sourceAt": 1797820528000,
+            "confirmedAt": 1797820531432,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n三未信安 688489\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.80 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:10 · 最近确认 2026/12/21 10:35:31 · 确认所用报价 2026/12/21 10:35:28\n"
+          },
+          {
+            "code": "688023",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820309297,
+                "quoteAt": 1797820499000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:31:49 · 此版报价 2026/12/21 10:34:59 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820499000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 42,
+            "sourceAt": 1797820499000,
+            "confirmedAt": 1797820503006,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n安恒信息 688023\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · AI安全\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.66 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:11 · 最近确认 2026/12/21 10:35:03 · 确认所用报价 2026/12/21 10:34:59\n"
+          },
+          {
+            "code": "002439",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820488000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 16.49
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820488000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 27,
+            "sourceAt": 1797820488000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n启明星辰 002439\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 软件开发\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 16.49 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:48\n"
+          },
+          {
+            "code": "600611",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820488000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 4.18
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820488000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 38,
+            "sourceAt": 1797820488000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n大众交通 600611\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 铁路公路\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 4.18 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:05 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:48\n"
+          },
+          {
+            "code": "603232",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820489000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 23.01
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:49 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820489000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 40,
+            "sourceAt": 1797820489000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n格尔软件 603232\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 23.01 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:07 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:49\n"
+          },
+          {
+            "code": "688225",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459088,
+                "quoteAt": 1797820479000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 17.86
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:34:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820479000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 17,
+            "sourceAt": 1797820479000,
+            "confirmedAt": 1797820482711,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n亚信集团 688225\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 17.82 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:48 · 最近确认 2026/12/21 10:34:42 · 确认所用报价 2026/12/21 10:34:39\n"
+          },
+          {
+            "code": "300674",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820422786,
+                "quoteAt": 1797820419000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 19.52
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:33:42 · 此版报价 2026/12/21 10:33:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820419000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 5,
+            "sourceAt": 1797820419000,
+            "confirmedAt": 1797820422786,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n宇信科技 300674\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · IT服务Ⅱ\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:30:40 · 当时 19.52 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:30:30 · 最近确认 2026/12/21 10:33:42 · 确认所用报价 2026/12/21 10:33:39\n"
+          },
+          {
+            "code": "301047",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820240724,
+                "quoteAt": 1797820272000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 103.57
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:30:40 · 此版报价 2026/12/21 10:31:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820272000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797820272000,
+            "confirmedAt": 1797820278039,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n义翘神州 301047\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:30:40 · 当时 103.57 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:30:30 · 最近确认 2026/12/21 10:31:18 · 确认所用报价 2026/12/21 10:31:12\n"
+          },
+          {
+            "code": "002368",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459253,
+                "quoteAt": 1797818454000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 15.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:00:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797818454000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797818454000,
+            "confirmedAt": 1797818459253,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n太极股份 002368\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 15.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:00:59 · 确认所用报价 2026/12/21 10:00:54\n"
+          },
+          {
+            "code": "603051",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797817219447,
+                "quoteAt": 1797817626000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 35.39
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 09:40:19 · 此版报价 2026/12/21 09:47:06 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797817626000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797817626000,
+            "confirmedAt": 1797817639938,
+            "status": "原确认已过时",
+            "visible": "个人研究反馈\n鹿山新材 603051\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 35.39 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:06 · 最近确认 2026/12/21 09:47:19 · 确认所用报价 2026/12/21 09:47:06\n"
+          }
+        ]
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "asOf": 1797821011506,
+        "day": "2026-12-21",
+        "readings": [
+          {
+            "code": "002724",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797819019024,
+                "quoteAt": 1797820392000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 12.7
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:10:19 · 此版报价 2026/12/21 10:33:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820392000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 2,
+            "sourceAt": 1797819012000,
+            "confirmedAt": 1797819019024,
+            "status": "已失效",
+            "visible": "海洋王 002724\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:10:19 · 当时 12.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:10:12 · 最近确认 2026/12/21 10:10:19 · 确认所用报价 2026/12/21 10:10:12\n"
+          },
+          {
+            "code": "002491",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459271,
+                "quoteAt": 1797819894000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 13.94
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:24:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797819894000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797818553000,
+            "confirmedAt": 1797818558673,
+            "status": "已失效",
+            "visible": "通鼎互联 002491\n已失效 · 失效\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 原风险触发\n\n首次发现 2026/12/21 10:00:59 · 当时 14.05 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:02:38 · 确认所用报价 2026/12/21 10:02:33\n"
+          },
+          {
+            "code": "002099",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459215,
+                "quoteAt": 1797820539000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 6.44
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:35:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820539000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 9,
+            "sourceAt": 1797820539000,
+            "confirmedAt": 1797820546310,
+            "status": "原确认已过时",
+            "visible": "海翔药业 002099\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 6.44 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:51 · 最近确认 2026/12/21 10:35:46 · 确认所用报价 2026/12/21 10:35:39\n"
+          },
+          {
+            "code": "688489",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820319538,
+                "quoteAt": 1797820528000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.8
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:31:59 · 此版报价 2026/12/21 10:35:28 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820528000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 51,
+            "sourceAt": 1797820528000,
+            "confirmedAt": 1797820531432,
+            "status": "原确认已过时",
+            "visible": "三未信安 688489\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.80 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:10 · 最近确认 2026/12/21 10:35:31 · 确认所用报价 2026/12/21 10:35:28\n"
+          },
+          {
+            "code": "688023",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820309297,
+                "quoteAt": 1797820499000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 55.66
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:31:49 · 此版报价 2026/12/21 10:34:59 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820499000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 42,
+            "sourceAt": 1797820499000,
+            "confirmedAt": 1797820503006,
+            "status": "原确认已过时",
+            "visible": "安恒信息 688023\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · AI安全\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 55.66 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:11 · 最近确认 2026/12/21 10:35:03 · 确认所用报价 2026/12/21 10:34:59\n"
+          },
+          {
+            "code": "002439",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820488000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 16.49
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820488000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 27,
+            "sourceAt": 1797820488000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "启明星辰 002439\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 软件开发\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 16.49 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:48\n"
+          },
+          {
+            "code": "600611",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820488000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 4.18
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:48 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820488000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 38,
+            "sourceAt": 1797820488000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "大众交通 600611\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 铁路公路\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 4.18 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:05 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:48\n"
+          },
+          {
+            "code": "603232",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820492780,
+                "quoteAt": 1797820489000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 23.01
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:34:52 · 此版报价 2026/12/21 10:34:49 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820489000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 40,
+            "sourceAt": 1797820489000,
+            "confirmedAt": 1797820492780,
+            "status": "原确认已过时",
+            "visible": "格尔软件 603232\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 抗量子密码\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 23.01 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:07 · 最近确认 2026/12/21 10:34:52 · 确认所用报价 2026/12/21 10:34:49\n"
+          },
+          {
+            "code": "688225",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459088,
+                "quoteAt": 1797820479000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 17.86
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:34:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820479000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 17,
+            "sourceAt": 1797820479000,
+            "confirmedAt": 1797820482711,
+            "status": "原确认已过时",
+            "visible": "亚信集团 688225\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 17.82 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:48 · 最近确认 2026/12/21 10:34:42 · 确认所用报价 2026/12/21 10:34:39\n"
+          },
+          {
+            "code": "300674",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820422786,
+                "quoteAt": 1797820419000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 19.52
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:33:42 · 此版报价 2026/12/21 10:33:39 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820419000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 5,
+            "sourceAt": 1797820419000,
+            "confirmedAt": 1797820422786,
+            "status": "原确认已过时",
+            "visible": "宇信科技 300674\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · IT服务Ⅱ\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:30:40 · 当时 19.52 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:30:30 · 最近确认 2026/12/21 10:33:42 · 确认所用报价 2026/12/21 10:33:39\n"
+          },
+          {
+            "code": "301047",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797820240724,
+                "quoteAt": 1797820272000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 103.57
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:30:40 · 此版报价 2026/12/21 10:31:12 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797820272000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 3,
+            "sourceAt": 1797820272000,
+            "confirmedAt": 1797820278039,
+            "status": "原确认已过时",
+            "visible": "义翘神州 301047\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:30:40 · 当时 103.57 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:30:30 · 最近确认 2026/12/21 10:31:18 · 确认所用报价 2026/12/21 10:31:12\n"
+          },
+          {
+            "code": "002368",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797818459253,
+                "quoteAt": 1797818454000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 15.75
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 10:00:59 · 此版报价 2026/12/21 10:00:54 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797818454000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 1,
+            "sourceAt": 1797818454000,
+            "confirmedAt": 1797818459253,
+            "status": "原确认已过时",
+            "visible": "太极股份 002368\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 10:00:59 · 当时 15.75 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 10:00:54 · 最近确认 2026/12/21 10:00:59 · 确认所用报价 2026/12/21 10:00:54\n"
+          },
+          {
+            "code": "603051",
+            "rules": [
+              {
+                "id": "radar/limit-observation",
+                "label": "涨停及连板观察",
+                "firstSeenAt": 1797817219447,
+                "quoteAt": 1797817626000,
+                "source": "tencent",
+                "version": "live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b",
+                "targetHorizon": null,
+                "price": 35.39
+              }
+            ],
+            "rendered": [
+              "涨停及连板观察 · radar/limit-observation · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 规则首见 2026/12/21 09:40:19 · 此版报价 2026/12/21 09:47:06 · tencent · 目标期限未登记"
+            ],
+            "groups": [
+              {
+                "source": "tencent",
+                "quoteAt": 1797817626000,
+                "ruleCount": 1
+              }
+            ],
+            "revision": 7,
+            "sourceAt": 1797817626000,
+            "confirmedAt": 1797817639938,
+            "status": "原确认已过时",
+            "visible": "鹿山新材 603051\n原确认已过时 · 阶段待重新核验\n涨停及连板观察 · 板块待核验\n\n当日涨跌幅 待核验 · 风险等级 待独立核验\n\n首次发现 2026/12/21 09:40:19 · 当时 35.39 元\n\n当前有效价格 待核验\n\n首次来源 tencent · 首次行情 2026/12/21 09:40:06 · 最近确认 2026/12/21 09:47:19 · 确认所用报价 2026/12/21 09:47:06\n"
+          }
+        ]
+      }
+    ]
+  }
+]

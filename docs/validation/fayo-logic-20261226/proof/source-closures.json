@@ -1,0 +1,111 @@
+{
+ "node": "v22.23.4",
+ "at": "2026-12-26T08:39:45.479Z",
+ "runs": [
+  {
+   "reference": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "compared": "2b95326ef37203ebb36bd76e149c5eee000f1372",
+   "diagnostic": {
+    "before": "d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9",
+    "after": "1b6972955b1ef238784eabff097b681832999b4a50a5d4e49a648dc35e8b06a7",
+    "counts": [
+     456,
+     456
+    ],
+    "changes": [
+     {
+      "path": "src/server/repair-pattern-observation-reader.js",
+      "previous": "e575a30b488231f41ac139321d2a9412de592102e83789e91eefc1510cf9e882",
+      "current": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3"
+     }
+    ]
+   },
+   "signal": {
+    "before": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+    "after": "f1457e432ff72a20fdef770e4fc9d4f4fb6e72421b48d5e3893daf6d50a474fa",
+    "counts": [
+     25,
+     25
+    ],
+    "changes": [
+     {
+      "path": "server.js",
+      "previous": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+      "current": "e9ef2c81545a29ae705a7d003607a39cc3729a959817aeb037c889687b724996"
+     }
+    ]
+   }
+  },
+  {
+   "reference": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "compared": "27cab6b17268b16591bf5d6bfe109f66ca730acd",
+   "diagnostic": {
+    "before": "d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9",
+    "after": "d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9",
+    "counts": [
+     456,
+     456
+    ],
+    "changes": []
+   },
+   "signal": {
+    "before": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+    "after": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+    "counts": [
+     25,
+     25
+    ],
+    "changes": []
+   }
+  },
+  {
+   "reference": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "compared": "90a8143f8b6f196c51759e5e8d18c9c2d2f471c2",
+   "diagnostic": {
+    "before": "d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9",
+    "after": "fc1c0462bb7de9d389eedb1f75fb56080a4f90afebe0e423e07a75aabfc9ff26",
+    "counts": [
+     456,
+     456
+    ],
+    "changes": [
+     {
+      "path": "src/core/corporate-settlements.js",
+      "previous": "8cc22098e0ce7939af9dfea39c81451585545304db250f0524ce2c38d7dad78c",
+      "current": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5"
+     },
+     {
+      "path": "src/core/market-request-governor.js",
+      "previous": "8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7",
+      "current": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49"
+     },
+     {
+      "path": "src/core/paper-application-service.js",
+      "previous": "17f18ce0695946b69a0a127852414b7376bd19dedab75738380bfa8bcd10046d",
+      "current": "60b8df622e58b505da8bc7d66d469dc07af5f16ccb9a55c40b58e7092f020019"
+     },
+     {
+      "path": "src/server/repair-pattern-observation-reader.js",
+      "previous": "e575a30b488231f41ac139321d2a9412de592102e83789e91eefc1510cf9e882",
+      "current": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3"
+     }
+    ]
+   },
+   "signal": {
+    "before": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+    "after": "f1457e432ff72a20fdef770e4fc9d4f4fb6e72421b48d5e3893daf6d50a474fa",
+    "counts": [
+     25,
+     25
+    ],
+    "changes": [
+     {
+      "path": "server.js",
+      "previous": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+      "current": "e9ef2c81545a29ae705a7d003607a39cc3729a959817aeb037c889687b724996"
+     }
+    ]
+   }
+  }
+ ]
+}

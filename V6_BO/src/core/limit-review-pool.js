@@ -28,8 +28,51 @@ function buildLimitReviewPool(input,{providerMeta,tradeDate,isStrategyExcluded=(
   derivedCount:rows.filter(row=>row.src==='derive').length,source:providerRows.length?'eastmoney':'dated-stock-reconstruction',
   readOnly:true,canTrade:false,canNotify:false}};
 }
-module.exports={auditLimitPoolRows,buildLimitReviewPool};
+// A union has no single supplier total. Bind date, count and timestamp
+// to one EM receipt, including when the other supplier could not respond.
+function eastmoneyPoolReceipt(meta,day,now){
+ const {dailyEvidenceAvailable}=require('./kline-source-continuity');
+ if(!day||normalizeDay(meta?.tradeDate)!==day||!dailyEvidenceAvailable(meta,now)||
+    meta.sources!=null&&!Array.isArray(meta.sources))return null;
+ const providers=meta.sources?.filter(s=>s?.source==='eastmoney')||[];
+ const source=meta.sources?.length?(providers.length===1?providers[0]:null):meta.source==='eastmoney'?meta:null;
+ if(!source||source.providerComplete!==true||normalizeDay(source.tradeDate)!==day||
+    source.status!=null&&!['available','retained','ready'].includes(source.status)||
+    !Number.isSafeInteger(source.totalCount)||source.totalCount<1||
+    !Number.isSafeInteger(source.receivedAt)||source.receivedAt>Date.parse(day+'T23:59:59.999+08:00')||
+    source.receivedAt<Date.parse(day+'T15:00:00+08:00')||source.receivedAt>now||
+    !dailyEvidenceAvailable(source,now))return null;
+ if(source!==meta&&(['invalidCount','duplicateCount'].some(k=>source[k]!=null&&source[k]!==0)||
+    ['uniqueCount','fetchedCount'].some(k=>source[k]!=null&&source[k]!==source.totalCount)))return null;
+ return source;
+}
+module.exports={auditLimitPoolRows,buildLimitReviewPool,eastmoneyPoolReceipt};
 
+// A merged display row is not an original supplier observation. Rebuild
+// only the held channel before joining this round's independent responses.
+function heldEastmoney(row){
+ const copy={...row,sources:['eastmoney']};
+ if(row.sources.includes('cls')){
+  delete copy.clsObservation;
+  delete copy.plates;
+  delete copy.isST;
+  if(copy.reasonSource==='cls')for(const key of Object.keys(copy))if(key.startsWith('reason'))delete copy[key];
+ }
+ return copy;
+}
+function heldCls(row,day){
+ const obs=row.clsObservation;
+ if(row.src==='cls'&&!obs)return row;
+ if(!obs||obs.source!=='cls'||normalizeDay(obs.tradeDate)!==day||obs.code!=null&&obs.code!==row.code)return null;
+ const plates=Array.isArray(row.plates)?row.plates:[];
+ const own=row.src==='cls';
+ return {...obs,code:row.code,name:obs.name||(own?row.name:null)||row.code,src:'cls',sources:['cls'],
+  sourceTradeDate:day,sourceDateStatus:'matched',quoteAt:null,quoteMode:'dated-limit-up-pool',
+  sector:obs.sector??plates[0]?.name??'',plates,sectorTags:obs.sectorTags??plates.map(p=>p.name),
+  limitUpCount:obs.limitUpCount??(own?row.limitUpCount:null),isST:obs.isST??(own?row.isST:null),
+  ...(row.reasonSource==='cls'?{reason:row.reason,reasonSource:'cls',reasonTradeDate:row.reasonTradeDate,
+    reasonDateStatus:row.reasonDateStatus}:{})};
+}
 function mergeLimitReviewPools({eastmoneyRows=[],eastmoneyMeta,cls,previousRows=[],previousMeta,tradeDate,
  isStrategyExcluded,isRecommendationExcluded}={}){
  const day=normalizeDay(tradeDate);
@@ -67,15 +110,15 @@ function mergeLimitReviewPools({eastmoneyRows=[],eastmoneyMeta,cls,previousRows=
  const oldEm=oldSource('eastmoney'),oldCls=oldSource('cls');
  const currentEmCodes=new Set(emRows.filter(row=>row.src==='em'&&validCode(row)).map(row=>row.code)),heldEmCodes=new Set();
  if(!currentEmAudit.providerComplete&&oldEm){
-  const missing=previousRows.filter(row=>(row.sources||[]).includes('eastmoney')&&normalizeDay(row.tradeDate)===day&&!currentEmCodes.has(row.code));
+  const missing=previousRows.filter(row=>row.src==='em'&&(row.sources||[]).includes('eastmoney')&&normalizeDay(row.tradeDate)===day&&normalizeDay(row.sourceTradeDate)===day&&!currentEmCodes.has(row.code));
   for(const row of missing)heldEmCodes.add(row.code);
-  emRows=[...emRows,...missing.map(row=>({...row,src:'em',sources:['eastmoney']}))];
+  emRows=[...emRows,...missing.map(heldEastmoney)];
  }
  const emAudit=oldEm&&!currentEmAudit.providerComplete&&!currentEmCodes.size
   ?{...oldEm,status:'retained',lastAttempt:attemptedSources[0]}
   :{...attemptedSources[0],retainedRecordCount:heldEmCodes.size};
- const clsRows=clsAccepted?cls.items:oldCls?previousRows.filter(row=>(row.sources||[]).includes('cls')).map(row=>({...row,
-  ...(row.clsObservation||{}),src:'cls',sources:['cls'],quoteAt:null})):[];
+ const clsRows=clsAccepted?cls.items:oldCls?previousRows.filter(row=>validCode(row)&&(row.sources||[]).includes('cls')&&
+  normalizeDay(row.tradeDate)===day&&normalizeDay(row.sourceTradeDate)===day).map(row=>heldCls(row,day)).filter(Boolean):[];
  const clsMeta=oldCls&&!clsAccepted?{...oldCls,status:'retained',lastAttempt:attemptedSources[1]}:attemptedSources[1];
  const sources=[emAudit,clsMeta],union=new Map();
  for(const row of [...emRows.filter(row=>row.src==='em'),...emRows.filter(row=>row.src==='derive')]){if(!validCode(row)||union.has(row.code))continue;
@@ -84,7 +127,9 @@ function mergeLimitReviewPools({eastmoneyRows=[],eastmoneyMeta,cls,previousRows=
   const old=union.get(row.code),tags=[...(old?.sectorTags||[]),...(row.sectorTags||[]).map(tag=>typeof tag==='string'?tag:tag?.name).filter(Boolean),...(row.sector?[row.sector]:[])];
   const reason=row.reasonDateStatus==='matched'&&row.reasonTradeDate===day&&row.reasonSource==='cls'&&row.reason;
   union.set(row.code,{...(old||row),sources:[...new Set([...(old?.sources||[]),'cls'])],sectorTags:[...new Set(tags)],plates:row.plates||[],
-   clsObservation:{source:'cls',tradeDate:row.tradeDate,price:row.price,pct:row.pct,sourceEventAt:row.sourceEventAt,rawEventTime:row.rawEventTime,receivedAt:row.receivedAt},
+   clsObservation:{source:'cls',code:row.code,name:row.name,sector:row.sector,isST:row.isST,
+    sectorTags:(row.sectorTags||[]).map(tag=>typeof tag==='string'?tag:tag?.name).filter(Boolean),
+    limitUpCount:row.limitUpCount,tradeDate:row.tradeDate,price:row.price,pct:row.pct,sourceEventAt:row.sourceEventAt,rawEventTime:row.rawEventTime,receivedAt:row.receivedAt},
    ...(reason?{reason:row.reason,reasonTradeDate:row.reasonTradeDate,reasonSource:'cls',reasonDateStatus:'matched',
      reasonDateBasis:'provider-pool-event-time',reasonSourceTimestamp:row.sourceEventAt,reasonReceivedAt:row.receivedAt}:{}),
    isST:old?.isST??row.isST??null,reasonSourceStatus:clsMeta.status});
@@ -94,9 +139,12 @@ function mergeLimitReviewPools({eastmoneyRows=[],eastmoneyMeta,cls,previousRows=
   row.sourceStatuses=Object.fromEntries(sources.filter(source=>row.sources.includes(source.source)).map(source=>[source.source,source.status]));
   if(heldEmCodes.has(row.code))row.sourceStatuses.eastmoney='retained';
   row.heldSources=row.sources.filter(source=>row.sourceStatuses[source]==='retained');
-  row.currentSourceConfirmed=row.sources.some(source=>['available','partial'].includes(row.sourceStatuses[source]));
+  // Confirmation of membership on another channel cannot refresh a held
+  // primary price, seal time, classification or consecutive-limit count.
+  const primary=row.src==='em'?'eastmoney':row.src;
+  row.currentSourceConfirmed=['available','partial'].includes(row.sourceStatuses[primary]);
   row.heldRecord=row.heldSources.length>0&&!row.currentSourceConfirmed;
-  if(row.heldRecord)row.reasonSourceStatus='retained';
+  if(row.heldRecord&&row.reasonSource!=='cls')row.reasonSourceStatus='retained';
   row.recordStatus=row.heldRecord?'held-source-observation':row.currentSourceConfirmed?'observed-provider-record':'dated-stock-reconstruction';
  }
  const full=buildLimitReviewPool([...union.values()],{providerMeta:eastmoneyMeta,tradeDate:day,isStrategyExcluded,isRecommendationExcluded});
@@ -125,3 +173,28 @@ function selectLimitReviewDisplay(current,display){
 }
 module.exports.mergeLimitReviewPools=mergeLimitReviewPools;
 module.exports.selectLimitReviewDisplay=selectLimitReviewDisplay;
+
+// A retained pool is an observation. Its file write time is not the EM receipt.
+function limitMapReceipt(state,now=Date.now()){
+ const rows=state?.ztPool,date=normalizeDay(state?.ztDay);
+ if(!Array.isArray(rows)||!rows.length||!date)return null;
+ const batch=rows[0]?.poolEvidence,at=batch?.receivedAt;
+ const {retainedPoolRow,usableBoardReceipt}=require('./live-fourteen-evidence');
+ const excluded=state.ztExcluded;
+ const removed=normalizeDay(excluded?.day)===date&&Array.isArray(excluded.items)&&
+    excluded.items.length===excluded.count?excluded.items:[];
+ const tally=auditLimitPoolRows(rows.concat(removed),{totalCount:batch?.reportedCount,tradeDate:date,receivedAt:at});
+ if(!tally.providerComplete||excluded?.count&&removed.length!==excluded.count)return null;
+ // A code-only exclusion cannot establish membership of the supplier batch.
+ for(const r of rows.concat(removed)){
+   const p=r.poolEvidence;
+   if(!retainedPoolRow(r,date,now)||r.receivedAt!==at||p?.source!=='em'||p.scope!=='eastmoney-limit-up-pool'||
+     p.receivedAt!==at||normalizeDay(p.requestedDay)!==date||normalizeDay(p.tradeDate)!==date||
+     p.reportedCount!==tally.totalCount||p.uniqueCount!==tally.uniqueCount||p.returnedCount!==tally.fetchedCount||
+     !usableBoardReceipt(r,now)||!usableBoardReceipt(p,now))return null;
+ }
+ return {tradeDate:date,source:'eastmoney',receivedAt:at,reported:tally.totalCount,selected:rows.length,
+   excluded:removed.map(r=>r.code),sourceDayProbed:state.ztDayProbed===true,
+   wholeMarketCertified:false,canTrade:false,canNotify:false};
+}
+module.exports.limitMapReceipt=limitMapReceipt;

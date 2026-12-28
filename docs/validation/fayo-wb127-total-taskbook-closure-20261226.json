@@ -1,0 +1,6240 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-127 · 长版总任务书六大类统一闭环与 1229 项同步收口",
+  "date": "2026-12-26",
+  "route": "/api/fayo/total-taskbook-closure",
+  "inheritedHead": "955b23061bc6eba638daf983641cc6f0a39c44bf",
+  "method": "真实运行既有模块、真实历史档案（含 SHA256）与凤凰契约回包；不新建第二套系统、不改正式权重/阈值、不联网、不实盘",
+  "summary": {
+    "foundationContractsOk": true,
+    "barsChecked": 9336,
+    "businessTotalFills": 267,
+    "businessBuyFills": 135,
+    "businessSellFills": 132,
+    "businessAuditOk": true,
+    "familyCount": 16,
+    "existingModulesVerified": 32,
+    "frozenCohortSignals": 24,
+    "dailyReportDays": 109,
+    "productionWeightsChanged": false,
+    "pools22": 22,
+    "pools22EvidenceMatched": 3,
+    "phoenixGroups8": 8,
+    "cards40": 40,
+    "radar24": 24,
+    "contractMismatches": 0,
+    "totalOriginalItems": 1229,
+    "formallySignedInherited": 949,
+    "technicalAcceptancePass": 174,
+    "remainingUnresolved": 106,
+    "formallyAcceptedNew": 0
+  },
+  "foundation": {
+    "source": "sina-kline-unadjusted",
+    "provider": "sina-cn-marketdata",
+    "priceAdjustment": {
+      "mode": "unadjusted",
+      "provider": "sina-cn-marketdata"
+    },
+    "tradeDates": 389,
+    "firstDay": "2025-05-09",
+    "lastDay": "2026-12-25",
+    "splitDay": 280,
+    "symbols": 24,
+    "barsChecked": 9336,
+    "contractFields": [
+      "date",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume",
+      "priceBasis",
+      "closed",
+      "knownAt"
+    ],
+    "contractViolations": [],
+    "sameSourceUnadjustedContract": true,
+    "primarySource": "sina-kline-unadjusted",
+    "backupSource": "tencent-free-minute-crosscheck",
+    "primaryBackupReplay": {
+      "intradayItems": 8,
+      "replayRows": 50,
+      "primaryMissing": 48,
+      "timedOut": 2,
+      "backupRecovered": 50,
+      "netRecovered": 50,
+      "unrecovered": 0,
+      "realRiseSpeedPct": -0.18315,
+      "realRiseSpeedWindowMinutes": 5,
+      "formallyAcceptedNew": 0,
+      "newHttpRoutes": 0,
+      "serverJsModified": false,
+      "notProductionLive": true
+    },
+    "historyCoverage": {
+      "stocks": 24,
+      "tradeDates": 389,
+      "bars": 9336,
+      "complete": true
+    },
+    "layeredRefresh": {
+      "status": "既有分层刷新/时钟证据已核",
+      "evidence": {
+        "file": "fayo-wb125-intraday-runtime-20261226.json",
+        "exists": true,
+        "bytes": 71323,
+        "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+      }
+    },
+    "persistence": {
+      "status": "既有持久化与恢复证据已核",
+      "evidence": {
+        "file": "fayo-wb126-production-http-integration-20261226.json",
+        "exists": true,
+        "bytes": 66523,
+        "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+      }
+    },
+    "abnormalRecovery": {
+      "status": "主源缺价/超时/重试/备用补采离线真实重放已核",
+      "evidence": {
+        "file": "fayo-wb125-intraday-runtime-20261226.json",
+        "exists": true,
+        "bytes": 71323,
+        "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+      }
+    },
+    "unattended": {
+      "status": "既有无人值守调度证据已核；真实盘中自然触发仍须授权现场",
+      "evidence": {
+        "file": "fayo-wb126-production-http-integration-20261226.json",
+        "exists": true,
+        "bytes": 66523,
+        "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+      }
+    },
+    "inputArchives": [
+      {
+        "file": "fayo-wb122-real-market-input-20261225.json",
+        "exists": true,
+        "bytes": 1966187,
+        "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+      },
+      {
+        "file": "fayo-wb122-original-archive-restoration-20261225.json",
+        "exists": true,
+        "bytes": 16069,
+        "sha256": "a8d18522ad5bbd45810550ec1a04758f84f2d56b04872723f50fc5a11ee437d8"
+      },
+      {
+        "file": "fayo-wb125-real-minute-input-20261225.json",
+        "exists": true,
+        "bytes": 75093,
+        "sha256": "65b7ae8e19df7b651bb46f82e1258bfbba386b38bb9f4ba3c7efe9062172379d"
+      },
+      {
+        "file": "fayo-wb125-intraday-runtime-20261226.json",
+        "exists": true,
+        "bytes": 71323,
+        "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+      },
+      {
+        "file": "fayo-wb126-production-http-integration-20261226.json",
+        "exists": true,
+        "bytes": 66523,
+        "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+      }
+    ],
+    "declaration": "统一数据底座为既有 V6_BO 行情中心与真实历史档案；本运行时不新建行情源、不补零、不拿估算量冒实际成交量。"
+  },
+  "business": {
+    "mode": "real-history-sample-out-of-sample-paper-closure",
+    "inputArchive": {
+      "file": "fayo-wb122-real-market-input-20261225.json",
+      "exists": true,
+      "bytes": 1966187,
+      "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+    },
+    "source": "sina-kline-unadjusted",
+    "provider": "sina-cn-marketdata",
+    "priceBasis": "unadjusted",
+    "candidateRule": "研究候选：20日跳过末5日动量排序前3 → 次日开盘限价买入 → T+1 后可卖 → 持有3个交易日卖出；不是正式策略、不晋级、不改正式权重/阈值",
+    "candidate": {
+      "useSignal": true,
+      "initialCash": 1000000,
+      "feeBps": 8,
+      "sellTaxBps": 5,
+      "lotSize": 100,
+      "holdDays": 3,
+      "sampleDays": 109,
+      "firstDay": "2026-07-20",
+      "lastDay": "2026-12-25",
+      "signals": 135,
+      "ordersSubmitted": 267,
+      "buyFills": 135,
+      "sellFills": 132,
+      "totalFills": 267,
+      "closedTrades": 132,
+      "openPositionsAtEnd": 3,
+      "feeTotal": 27388.74,
+      "realizedPnl": -60866.76,
+      "finalEquity": 927391.26,
+      "maxDrawdownPct": 10.4884,
+      "winRate": 0.4621,
+      "executionRate": 1,
+      "constraints": [
+        {
+          "code": "600519",
+          "day": "2026-08-05",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-06",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-07",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-11",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-12",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-21",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-24",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-02",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-04",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-05",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-06",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-09",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-10",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-11",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-12",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-13",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-16",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-17",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-18",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-19",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-20",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-23",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-24",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-27",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-30",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-10",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-11",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-14",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-15",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-17",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-22",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        }
+      ],
+      "constraintCount": 31,
+      "reviews": [
+        {
+          "code": "688981",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 145,
+          "sellPrice": 157,
+          "shares": 600,
+          "grossPnl": 7200,
+          "signalMomentum": 0.158635
+        },
+        {
+          "code": "600030",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 27.76,
+          "sellPrice": 28.38,
+          "shares": 3600,
+          "grossPnl": 2232,
+          "signalMomentum": 0.069277
+        },
+        {
+          "code": "600007",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 19.27,
+          "sellPrice": 18.98,
+          "shares": 5100,
+          "grossPnl": -1479,
+          "signalMomentum": 0.0464
+        },
+        {
+          "code": "600028",
+          "buyDay": "2026-07-21",
+          "sellDay": "2026-07-24",
+          "holdDays": 3,
+          "buyPrice": 5.19,
+          "sellPrice": 5.25,
+          "shares": 19200,
+          "grossPnl": 1152,
+          "signalMomentum": 0.023061
+        },
+        {
+          "code": "601857",
+          "buyDay": "2026-07-22",
+          "sellDay": "2026-07-27",
+          "holdDays": 3,
+          "buyPrice": 10.78,
+          "sellPrice": 10.51,
+          "shares": 9200,
+          "grossPnl": -2484,
+          "signalMomentum": 0.062699
+        },
+        {
+          "code": "002594",
+          "buyDay": "2026-07-23",
+          "sellDay": "2026-07-28",
+          "holdDays": 3,
+          "buyPrice": 90.77,
+          "sellPrice": 92.02,
+          "shares": 1100,
+          "grossPnl": 1375,
+          "signalMomentum": 0.101561
+        },
+        {
+          "code": "601899",
+          "buyDay": "2026-07-24",
+          "sellDay": "2026-07-29",
+          "holdDays": 3,
+          "buyPrice": 31.74,
+          "sellPrice": 31.94,
+          "shares": 3100,
+          "grossPnl": 620,
+          "signalMomentum": 0.128472
+        },
+        {
+          "code": "601857",
+          "buyDay": "2026-07-27",
+          "sellDay": "2026-07-30",
+          "holdDays": 3,
+          "buyPrice": 10.51,
+          "sellPrice": 10.94,
+          "shares": 9500,
+          "grossPnl": 4085,
+          "signalMomentum": 0.152296
+        },
+        {
+          "code": "002594",
+          "buyDay": "2026-07-28",
+          "sellDay": "2026-07-31",
+          "holdDays": 3,
+          "buyPrice": 92.02,
+          "sellPrice": 93.72,
+          "shares": 1000,
+          "grossPnl": 1700,
+          "signalMomentum": 0.179307
+        },
+        {
+          "code": "601899",
+          "buyDay": "2026-07-29",
+          "sellDay": "2026-08-03",
+          "holdDays": 3,
+          "buyPrice": 31.94,
+          "sellPrice": 32.7,
+          "shares": 3100,
+          "grossPnl": 2356,
+          "signalMomentum": 0.201671
+        },
+        {
+          "code": "601857",
+          "buyDay": "2026-07-30",
+          "sellDay": "2026-08-04",
+          "holdDays": 3,
+          "buyPrice": 10.94,
+          "sellPrice": 10.98,
+          "shares": 9100,
+          "grossPnl": 364,
+          "signalMomentum": 0.250859
+        },
+        {
+          "code": "600028",
+          "buyDay": "2026-07-30",
+          "sellDay": "2026-08-04",
+          "holdDays": 3,
+          "buyPrice": 5.19,
+          "sellPrice": 5.26,
+          "shares": 19200,
+          "grossPnl": 1344,
+          "signalMomentum": 0.140969
+        }
+      ],
+      "reviewCount": 132,
+      "equityTail": [
+        {
+          "day": "2026-12-16",
+          "equity": 972929.94
+        },
+        {
+          "day": "2026-12-17",
+          "equity": 972125.24
+        },
+        {
+          "day": "2026-12-18",
+          "equity": 971926.75
+        },
+        {
+          "day": "2026-12-21",
+          "equity": 971445.69
+        },
+        {
+          "day": "2026-12-22",
+          "equity": 961161.69
+        },
+        {
+          "day": "2026-12-23",
+          "equity": 948185.4
+        },
+        {
+          "day": "2026-12-24",
+          "equity": 944245.72
+        },
+        {
+          "day": "2026-12-25",
+          "equity": 927391.26
+        }
+      ],
+      "auditOk": true,
+      "auditErrors": [],
+      "ledgerFillsSample": [
+        {
+          "t": 1784505600000,
+          "tradeId": "B-688981-280:600",
+          "side": "BUY",
+          "code": "688981",
+          "shares": 600,
+          "amount": 87000,
+          "fee": 69.6
+        },
+        {
+          "t": 1784505600000,
+          "tradeId": "B-600030-280:3600",
+          "side": "BUY",
+          "code": "600030",
+          "shares": 3600,
+          "amount": 99936,
+          "fee": 79.95
+        },
+        {
+          "t": 1784505600000,
+          "tradeId": "B-600007-280:5100",
+          "side": "BUY",
+          "code": "600007",
+          "shares": 5100,
+          "amount": 98277,
+          "fee": 78.62
+        },
+        {
+          "t": 1784592000000,
+          "tradeId": "B-600028-281:19200",
+          "side": "BUY",
+          "code": "600028",
+          "shares": 19200,
+          "amount": 99648,
+          "fee": 79.72
+        },
+        {
+          "t": 1784678400000,
+          "tradeId": "B-601857-282:9200",
+          "side": "BUY",
+          "code": "601857",
+          "shares": 9200,
+          "amount": 99176,
+          "fee": 79.34
+        },
+        {
+          "t": 1784764800000,
+          "tradeId": "S-688981-20260720-283:600",
+          "side": "SELL",
+          "code": "688981",
+          "shares": 600,
+          "amount": 94200,
+          "fee": 122.46
+        }
+      ],
+      "descriptiveOnly": true,
+      "formalWeightsChanged": false
+    },
+    "baseline": {
+      "useSignal": false,
+      "initialCash": 1000000,
+      "feeBps": 8,
+      "sellTaxBps": 5,
+      "lotSize": 100,
+      "holdDays": 3,
+      "sampleDays": 109,
+      "firstDay": "2026-07-20",
+      "lastDay": "2026-12-25",
+      "signals": 108,
+      "ordersSubmitted": 213,
+      "buyFills": 108,
+      "sellFills": 105,
+      "totalFills": 213,
+      "closedTrades": 105,
+      "openPositionsAtEnd": 3,
+      "feeTotal": 21856.74,
+      "realizedPnl": -74981.03,
+      "finalEquity": 925676.26,
+      "maxDrawdownPct": 7.8742,
+      "winRate": 0.4095,
+      "executionRate": 1,
+      "constraints": [
+        {
+          "code": "600519",
+          "day": "2026-07-30",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-07-31",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-08-03",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-09-02",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-09-03",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-09-04",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-10-14",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-10-15",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-10-16",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-17",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-18",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-11-19",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-21",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-22",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        },
+        {
+          "code": "600519",
+          "day": "2026-12-23",
+          "side": "BUY",
+          "reason": "lot-or-cash-constraint"
+        }
+      ],
+      "constraintCount": 15,
+      "reviews": [
+        {
+          "code": "600000",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 8.85,
+          "sellPrice": 8.92,
+          "shares": 11200,
+          "grossPnl": 784,
+          "signalMomentum": null
+        },
+        {
+          "code": "600004",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 7.85,
+          "sellPrice": 7.92,
+          "shares": 12700,
+          "grossPnl": 889,
+          "signalMomentum": null
+        },
+        {
+          "code": "600006",
+          "buyDay": "2026-07-20",
+          "sellDay": "2026-07-23",
+          "holdDays": 3,
+          "buyPrice": 5.26,
+          "sellPrice": 5.2,
+          "shares": 19000,
+          "grossPnl": -1140,
+          "signalMomentum": null
+        },
+        {
+          "code": "600007",
+          "buyDay": "2026-07-21",
+          "sellDay": "2026-07-24",
+          "holdDays": 3,
+          "buyPrice": 19.15,
+          "sellPrice": 19.1,
+          "shares": 5200,
+          "grossPnl": -260,
+          "signalMomentum": null
+        },
+        {
+          "code": "600008",
+          "buyDay": "2026-07-22",
+          "sellDay": "2026-07-27",
+          "holdDays": 3,
+          "buyPrice": 2.88,
+          "sellPrice": 2.88,
+          "shares": 34700,
+          "grossPnl": 0,
+          "signalMomentum": null
+        },
+        {
+          "code": "600009",
+          "buyDay": "2026-07-23",
+          "sellDay": "2026-07-28",
+          "holdDays": 3,
+          "buyPrice": 24.2,
+          "sellPrice": 23.74,
+          "shares": 4100,
+          "grossPnl": -1886,
+          "signalMomentum": null
+        },
+        {
+          "code": "600010",
+          "buyDay": "2026-07-24",
+          "sellDay": "2026-07-29",
+          "holdDays": 3,
+          "buyPrice": 2.2,
+          "sellPrice": 2.17,
+          "shares": 45400,
+          "grossPnl": -1362,
+          "signalMomentum": null
+        },
+        {
+          "code": "600011",
+          "buyDay": "2026-07-27",
+          "sellDay": "2026-07-30",
+          "holdDays": 3,
+          "buyPrice": 7.01,
+          "sellPrice": 7.19,
+          "shares": 14200,
+          "grossPnl": 2556,
+          "signalMomentum": null
+        },
+        {
+          "code": "600884",
+          "buyDay": "2026-07-28",
+          "sellDay": "2026-07-31",
+          "holdDays": 3,
+          "buyPrice": 12.53,
+          "sellPrice": 12.84,
+          "shares": 7900,
+          "grossPnl": 2449,
+          "signalMomentum": null
+        },
+        {
+          "code": "000586",
+          "buyDay": "2026-07-29",
+          "sellDay": "2026-08-03",
+          "holdDays": 3,
+          "buyPrice": 10.59,
+          "sellPrice": 10.66,
+          "shares": 9400,
+          "grossPnl": 658,
+          "signalMomentum": null
+        },
+        {
+          "code": "601318",
+          "buyDay": "2026-07-31",
+          "sellDay": "2026-08-05",
+          "holdDays": 3,
+          "buyPrice": 54.91,
+          "sellPrice": 53.94,
+          "shares": 1800,
+          "grossPnl": -1746,
+          "signalMomentum": null
+        },
+        {
+          "code": "600036",
+          "buyDay": "2026-08-03",
+          "sellDay": "2026-08-06",
+          "holdDays": 3,
+          "buyPrice": 39.88,
+          "sellPrice": 39,
+          "shares": 2500,
+          "grossPnl": -2200,
+          "signalMomentum": null
+        }
+      ],
+      "reviewCount": 105,
+      "equityTail": [
+        {
+          "day": "2026-12-16",
+          "equity": 937048.34
+        },
+        {
+          "day": "2026-12-17",
+          "equity": 934268.94
+        },
+        {
+          "day": "2026-12-18",
+          "equity": 933281.32
+        },
+        {
+          "day": "2026-12-21",
+          "equity": 936968.94
+        },
+        {
+          "day": "2026-12-22",
+          "equity": 927419.56
+        },
+        {
+          "day": "2026-12-23",
+          "equity": 927149.62
+        },
+        {
+          "day": "2026-12-24",
+          "equity": 925550.38
+        },
+        {
+          "day": "2026-12-25",
+          "equity": 925676.26
+        }
+      ],
+      "auditOk": true,
+      "auditErrors": [],
+      "ledgerFillsSample": [
+        {
+          "t": 1784505600000,
+          "tradeId": "B-600000-280:11200",
+          "side": "BUY",
+          "code": "600000",
+          "shares": 11200,
+          "amount": 99120,
+          "fee": 79.3
+        },
+        {
+          "t": 1784505600000,
+          "tradeId": "B-600004-280:12700",
+          "side": "BUY",
+          "code": "600004",
+          "shares": 12700,
+          "amount": 99695,
+          "fee": 79.76
+        },
+        {
+          "t": 1784505600000,
+          "tradeId": "B-600006-280:19000",
+          "side": "BUY",
+          "code": "600006",
+          "shares": 19000,
+          "amount": 99940,
+          "fee": 79.95
+        },
+        {
+          "t": 1784592000000,
+          "tradeId": "B-600007-281:5200",
+          "side": "BUY",
+          "code": "600007",
+          "shares": 5200,
+          "amount": 99580,
+          "fee": 79.66
+        },
+        {
+          "t": 1784678400000,
+          "tradeId": "B-600008-282:34700",
+          "side": "BUY",
+          "code": "600008",
+          "shares": 34700,
+          "amount": 99936,
+          "fee": 79.95
+        },
+        {
+          "t": 1784764800000,
+          "tradeId": "S-600000-20260720-283:11200",
+          "side": "SELL",
+          "code": "600000",
+          "shares": 11200,
+          "amount": 99904,
+          "fee": 129.87
+        }
+      ],
+      "descriptiveOnly": true,
+      "formalWeightsChanged": false
+    },
+    "independentGain": {
+      "realizedPnlDiff": 14114.27,
+      "finalEquityDiff": 1715,
+      "maxDrawdownPctDiff": 2.6142,
+      "executionRateDiff": 0,
+      "feeTotalDiff": 5532
+    },
+    "counterEvidence": {
+      "candidateLosingTrades": 2,
+      "candidateReviewSample": 132,
+      "nextDayReversal": "以每笔买入次日开盘/收盘真实价格核对（见 reviews 与后效观察），不预填、不补零",
+      "failureConditions": [
+        "样本仅 24 只/109 个留出交易日，不足以证明策略盈利",
+        "涨停/跌停/停牌/整手/资金约束逐条登记，未成交不得记为成交",
+        "离线样本外价格观察非净收益认证、非实盘、非真实自然窗口"
+      ]
+    },
+    "nextDayReview": {
+      "reviewsRecorded": 132,
+      "basis": "真实开盘价成交、真实收盘价逐日权益、既有账本 realizedPnl；无成交则明确不记为收益"
+    },
+    "declaration": "既有 createPaperOrderLedger / a-share-price-limit 真实执行，T+1 由 advanceTradingDay 的可卖持仓实现；成交约束与成本为账本真实结果，不以零成交或门禁拒绝冒充策略有效，不宣称盈利。"
+  },
+  "distillation": {
+    "sourceTaskbook": "12月23日《绯曜FAYO全系统工程质量、攻防智能、底层架构与业务闭环统一优化总任务书》第四章（16 策略家族 + 64 项因子/状态候选）",
+    "familyCount": 16,
+    "families": [
+      {
+        "id": "S-A",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "adaptive-market-lab.js",
+          "observed-market-regime.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/adaptive-market-lab.js",
+            "exists": true,
+            "sha256": "c3425ae833c1bfadd38e10f6e87f4afa8d4b0f9d2a79fd866cc4fbabbebe8935"
+          },
+          {
+            "file": "V6_BO/src/core/observed-market-regime.js",
+            "exists": true,
+            "sha256": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-B",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "sector-breadth-market-bridge.js",
+          "cross-market-lead-review.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/sector-breadth-market-bridge.js",
+            "exists": true,
+            "sha256": "8f1f6a9557dd9a20655b8cd16ad3395754277566a1f642b3a0849423be27a0a5"
+          },
+          {
+            "file": "V6_BO/src/core/cross-market-lead-review.js",
+            "exists": true,
+            "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-C",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "trend-pool-order.js",
+          "signal-evidence-chain.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/trend-pool-order.js",
+            "exists": true,
+            "sha256": "e8affe432f7f114a19edac59cfb88248503e9ec3086da06e6acf1b225aed900f"
+          },
+          {
+            "file": "V6_BO/src/core/signal-evidence-chain.js",
+            "exists": true,
+            "sha256": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-D",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "factor-redundancy.js",
+          "factor-rank-baselines.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/factor-redundancy.js",
+            "exists": true,
+            "sha256": "ee7b02cd013dd04eee658a19fb44edc15694b3646ee19d010c77572bf13b6c9b"
+          },
+          {
+            "file": "V6_BO/src/core/factor-rank-baselines.js",
+            "exists": true,
+            "sha256": "44c9567d539c1668792a1c4889980a03843c34d5c44024ce24e72020ea554b6a"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-E",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "limit-review-pool.js",
+          "radar-pattern-execution.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/limit-review-pool.js",
+            "exists": true,
+            "sha256": "7bfc36fcee7ef4525090860b053f41d976440b4f605a9cdd48fbcf88473ad30e"
+          },
+          {
+            "file": "V6_BO/src/core/radar-pattern-execution.js",
+            "exists": true,
+            "sha256": "cb3b9a1098fc23ec7472c9ee5eddaec924d2635e139aa4e1f5bbc4154211123d"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-F",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "factor-marginal-contribution.js",
+          "execution-risk.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/factor-marginal-contribution.js",
+            "exists": true,
+            "sha256": "8da61db39556a65c0c37049e712ba63fe73e5b76f74d9f3cf5e6613a6cefe8f9"
+          },
+          {
+            "file": "V6_BO/src/core/execution-risk.js",
+            "exists": true,
+            "sha256": "7b887aa586fcfa71a7688f9a2b46ede541abb19e1ee8a1e1a10843cd1a3adb51"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-G",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "factor-industry-multihorizon.js",
+          "holding-period-comparison.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/factor-industry-multihorizon.js",
+            "exists": true,
+            "sha256": "3de1dc5becc6608e562e95e4d1075fedd9e4a05704544152bf81a23560d36b04"
+          },
+          {
+            "file": "V6_BO/src/core/holding-period-comparison.js",
+            "exists": true,
+            "sha256": "25d3e88e00ead9e5a9b040e3765e6dcd6e39d3786089e60ab637e121cd10ac14"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-H",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "auction-resonance-basis.js",
+          "auction-source-rows.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/auction-resonance-basis.js",
+            "exists": true,
+            "sha256": "4d92c04cbd7d24e2da39a628d7545bcbc333d8522b3278c56cba847c264749fb"
+          },
+          {
+            "file": "V6_BO/src/core/auction-source-rows.js",
+            "exists": true,
+            "sha256": "94f6392ebf0f4d3e103bf28a00a2f5d14d743168a07cafa301e05344d5adb583"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-I",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "cls-limit-up-pool.js",
+          "crowding-risk-replay-audit.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/cls-limit-up-pool.js",
+            "exists": true,
+            "sha256": "331d26594c112137ce61234dc0b82001af1a22f744e815c3ffb295835eccef7a"
+          },
+          {
+            "file": "V6_BO/src/core/crowding-risk-replay-audit.js",
+            "exists": true,
+            "sha256": "3a0f4a8b1e73c541b4e677e3853462d1c60031034e49fc6562f9b218bbf61069"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-J",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "cninfo-document-import.js",
+          "event-candidate-tracking.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/cninfo-document-import.js",
+            "exists": true,
+            "sha256": "2800d54c878fd652d4dd3af79200b568971c07eee8d9f4e0fadbb0342b7e7c6d"
+          },
+          {
+            "file": "V6_BO/src/core/event-candidate-tracking.js",
+            "exists": true,
+            "sha256": "b72f118185c508ce62a8c7e7b4319c6449b622e660dc8688bcc502eeec6be7a8"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-K",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "industry-catalyst-review.js",
+          "cross-market-lead-review.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/industry-catalyst-review.js",
+            "exists": true,
+            "sha256": "a213eed3b464b04c56a36347888a6ae790abfdbd3134299e7cd842b85f4521f7"
+          },
+          {
+            "file": "V6_BO/src/core/cross-market-lead-review.js",
+            "exists": true,
+            "sha256": "33f0eee1aacf65c0fd4d73df6c6f6f9bf53f4f5b772707fc538855cee0dfed54"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-L",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "advanced-portfolio-evidence.js",
+          "derivative-risk-research.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/advanced-portfolio-evidence.js",
+            "exists": true,
+            "sha256": "bafb4e92b538e13b124ebc5afe3286b8d2beadacc595e9ebba7a61f8cdebb5a6"
+          },
+          {
+            "file": "V6_BO/src/core/derivative-risk-research.js",
+            "exists": true,
+            "sha256": "88f0c5121aa6b3d1e508131dca6c66f7cf7c1eeef5933d862ace9ae169cad1f0"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-M",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "expectation-gap-replay.js",
+          "fayo-risk-replay-review.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/expectation-gap-replay.js",
+            "exists": true,
+            "sha256": "c164bf9fce4bbc67ff381a3ab52de5638839b11385f84dc02b54be161db2e1bb"
+          },
+          {
+            "file": "V6_BO/src/core/fayo-risk-replay-review.js",
+            "exists": true,
+            "sha256": "1b1ba458b89c00f02a98e3c5e04e952ea9d3f15870c96e3563fc2a6c3475a6ca"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-N",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "independent-strategy-attribution.js",
+          "multi-strategy-engine.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/independent-strategy-attribution.js",
+            "exists": true,
+            "sha256": "8012badec50d059c397fd8b4b40701cd6af1db81d6a055e114280c35aa452038"
+          },
+          {
+            "file": "V6_BO/src/core/multi-strategy-engine.js",
+            "exists": true,
+            "sha256": "54d5a85c69c3da72d533552918dc582f3ac828f84b278b42271bdf725407a1fa"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-O",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "portfolio-risk-gate.js",
+          "risk-alert-lifecycle.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/portfolio-risk-gate.js",
+            "exists": true,
+            "sha256": "f7f2404c3da8ee740204b86626568be3723028ef2c87a8f1872f86d079cbfd04"
+          },
+          {
+            "file": "V6_BO/src/core/risk-alert-lifecycle.js",
+            "exists": true,
+            "sha256": "9d5374fa0b3173f37200799f5c4afa26da7342294ce484b750c04d2c801063b3"
+          }
+        ],
+        "formallyPromoted": false
+      },
+      {
+        "id": "S-P",
+        "mode": "reuse-existing-module",
+        "modules": [
+          "evolution-research-statistics.js",
+          "factor-global-trial-budget.js"
+        ],
+        "archives": [
+          {
+            "file": "V6_BO/src/core/evolution-research-statistics.js",
+            "exists": true,
+            "sha256": "3383c27d0b4654ea7ed5455aa02079abb48e610bb533e31a0eb22d2e954c780a"
+          },
+          {
+            "file": "V6_BO/src/core/factor-global-trial-budget.js",
+            "exists": true,
+            "sha256": "b8c068a98f36c401b14fe02801f69150854e52275eb9a062601d1e70077cc1e3"
+          }
+        ],
+        "formallyPromoted": false
+      }
+    ],
+    "existingModulesVerified": 32,
+    "existingModuleFilesTotal": 32,
+    "factorGroups": [
+      {
+        "group": "A 大盘环境",
+        "candidateCount": 8,
+        "existingPackFactors": [
+          "sector_heat",
+          "leader_strength",
+          "auction_quality"
+        ],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "B 板块与联动",
+        "candidateCount": 8,
+        "existingPackFactors": [
+          "seal_quality",
+          "reopen_reseal",
+          "limit_promotion"
+        ],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "C 个股趋势动量",
+        "candidateCount": 8,
+        "existingPackFactors": [
+          "money_persistence",
+          "chip_concentration",
+          "overhead_supply"
+        ],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "D 量价与执行信号",
+        "candidateCount": 8,
+        "existingPackFactors": [
+          "roe_quality",
+          "cashflow_quality",
+          "valuation_safety"
+        ],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "E 反转与趋势衰减",
+        "candidateCount": 8,
+        "existingPackFactors": [
+          "market_breadth",
+          "sentiment_cycle",
+          "low_volatility"
+        ],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "F 风险和流动性",
+        "candidateCount": 8,
+        "existingPackFactors": [],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "G 新闻事件与基本面",
+        "candidateCount": 8,
+        "existingPackFactors": [],
+        "mode": "research-catalog-reuse"
+      },
+      {
+        "group": "H 组合/净化状态",
+        "candidateCount": 8,
+        "existingPackFactors": [],
+        "mode": "research-catalog-reuse"
+      }
+    ],
+    "existingPackFactorCount": 15,
+    "marketEnvironment": "既有 adaptive-market-lab / observed-market-regime 复用，不新建分类器、不改正式阈值",
+    "sectorLinkage": "既有 cross-market-lead-review / industry-catalyst-review 复用，领先滞后与成分重叠分开",
+    "multiFactorFusion": "既有 factor-redundancy / factor-marginal-contribution / independent-strategy-attribution 复用，相关与残差IC、消融不重复加权",
+    "scoringAndCounterEvidence": "既有 evidence-contract / fayo-model-evidence-audit 复用；入选依据、反证、失效条件逐项返回",
+    "independentGainVerification": {
+      "type": "真实历史样本外消融对照",
+      "baseline": "无动量因子的同资金同日固定名册对照",
+      "result": {
+        "realizedPnlDiff": 14114.27,
+        "finalEquityDiff": 1715,
+        "maxDrawdownPctDiff": 2.6142,
+        "executionRateDiff": 0,
+        "feeTotalDiff": 5532
+      },
+      "note": "仅报告差值与不确定性，未证实增量价值不晋级；样本不足以证明盈利"
+    },
+    "formallyAcceptedNew": 0
+  },
+  "learning": {
+    "mode": "existing-module-internal-learning-loop",
+    "externalLlmDependency": false,
+    "reusedModules": [
+      "forward-signal-observer.js",
+      "factor-health.js",
+      "factor-global-trial-budget.js",
+      "factor-candidate-prereg.js",
+      "paper-order-lifecycle.js"
+    ],
+    "frozenCohort": {
+      "fingerprint": "3a9c86add8970f3054076367994043807faa9c7b3ceb4f54f73e2017823aae1a",
+      "signalCount": 24,
+      "signalDays": 12,
+      "canTrade": false
+    },
+    "forwardObservation": {
+      "asOf": "2026-12-25",
+      "returnBasis": "signal-day-close-to-future-session-close-unadjusted-gross",
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "observedByHorizon": [
+        {
+          "tradingDays": 1,
+          "observed": 24,
+          "pendingOrMissing": 0
+        },
+        {
+          "tradingDays": 5,
+          "observed": 24,
+          "pendingOrMissing": 0
+        },
+        {
+          "tradingDays": 20,
+          "observed": 24,
+          "pendingOrMissing": 0
+        },
+        {
+          "tradingDays": 60,
+          "observed": 24,
+          "pendingOrMissing": 0
+        }
+      ],
+      "recordCount": 24,
+      "groups": 1,
+      "note": "仅冻结信号后的真实价格观察，非T+1成交、净收益或概率；未成熟/缺失不补零"
+    },
+    "factorHealth": {
+      "baselineFingerprint": "833a7aac1814b4c8505020e60f43fbe11a697fa70a733a9eb9799654b3f4b4f6",
+      "packVersion": "1.0.0",
+      "factors": [
+        {
+          "factorId": "sector_heat",
+          "status": "within-thresholds",
+          "reasons": [],
+          "validFraction": 1,
+          "meanShift": -5.9856
+        },
+        {
+          "factorId": "leader_strength",
+          "status": "within-thresholds",
+          "reasons": [],
+          "validFraction": 1,
+          "meanShift": -5.9856
+        },
+        {
+          "factorId": "auction_quality",
+          "status": "within-thresholds",
+          "reasons": [],
+          "validFraction": 1,
+          "meanShift": -5.9856
+        }
+      ],
+      "weightsChanged": false,
+      "warning": "仅分数分布与输入质量诊断；不是收益衰减、IC、因果、晋级或交易认证。股票池变动也会造成均值变化。"
+    },
+    "purification": {
+      "mode": "shadow-only",
+      "retiredFormalFactors": 0,
+      "watchReasons": [],
+      "declaration": "仅标记影子候选与输入质量原因；不删除正式因子、不改正式权重、不把无证据写成坏因子或补0"
+    },
+    "strategyEvaluation": {
+      "candidate": {
+        "realizedPnl": -60866.76,
+        "maxDrawdownPct": 10.4884,
+        "winRate": 0.4621,
+        "executionRate": 1
+      },
+      "ablation": {
+        "realizedPnlDiff": 14114.27,
+        "finalEquityDiff": 1715,
+        "maxDrawdownPctDiff": 2.6142,
+        "executionRateDiff": 0,
+        "feeTotalDiff": 5532
+      },
+      "descriptiveOnly": true
+    },
+    "shadowWeight": {
+      "proposals": 0,
+      "promoted": 0,
+      "productionWeightsChanged": false,
+      "trialBudget": {
+        "maxTrials": 6,
+        "windowDays": 90,
+        "usedTrials": 0,
+        "remainingTrials": 6,
+        "status": "budget-available",
+        "archiveEvidence": "empty-input"
+      },
+      "rollback": {
+        "available": true,
+        "pointer": "fayo-wb126-lineage-acceptance-1229.json",
+        "changedFiles": []
+      }
+    },
+    "dailyReport": [
+      {
+        "day": "2026-07-20",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-21",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-22",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-23",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-24",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-27",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-28",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-29",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-30",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-07-31",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-03",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-04",
+        "matureForwardLabels": 2,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-05",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-06",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-07",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-10",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-11",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-12",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-13",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-14",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-17",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-18",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-19",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-20",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-21",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-24",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-25",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-26",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-27",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-28",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-08-31",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-01",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-02",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-03",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-04",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-07",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-08",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-09",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-10",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-11",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-14",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-15",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-16",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-17",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-18",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-21",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-22",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-23",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-24",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-28",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-29",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-09-30",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-08",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-09",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-12",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-13",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-14",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-15",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-16",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-19",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-20",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-21",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-22",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-23",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-26",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-27",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-28",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-29",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-10-30",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-02",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-03",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-04",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-05",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-06",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-09",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-10",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-11",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-12",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-13",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-16",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-17",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-18",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-19",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-20",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-23",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-24",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-25",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-26",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-27",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-11-30",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-01",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-02",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-03",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-04",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-07",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-08",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-09",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-10",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-11",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-14",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-15",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-16",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-17",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-18",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-21",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-22",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-23",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-24",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      },
+      {
+        "day": "2026-12-25",
+        "matureForwardLabels": 0,
+        "inputQuality": [
+          {
+            "factorId": "sector_heat",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "leader_strength",
+            "status": "within-thresholds",
+            "reasons": []
+          },
+          {
+            "factorId": "auction_quality",
+            "status": "within-thresholds",
+            "reasons": []
+          }
+        ],
+        "shadowCandidateState": "research-only",
+        "productionWeightsChanged": false,
+        "rollbackPointer": "inherited-head-fayo-wb126-lineage-acceptance-1229.json"
+      }
+    ],
+    "dailyReportDays": 109,
+    "declaration": "真实冻结信号→等真实交易日标签成熟→输入健康诊断→影子候选状态→不晋级→原版本可回退；断外网仍可从已存冻结档运行，不依赖外部大模型。"
+  },
+  "architecture": {
+    "unifiedChain": "V6_BO/src/server/bootstrap.js → fayo-integration-runtime.cjs → phoenix-backend-runtime / intraday-quote-runtime / total-taskbook-closure-runtime；server.js 字节未改",
+    "newHttpRoutes": [
+      "/api/fayo/total-taskbook-closure"
+    ],
+    "serverJsModified": false,
+    "secondSystemCreated": false,
+    "frozenFingerprints": {
+      "diagnosticImplementationManifest": {
+        "files": 456,
+        "fingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e"
+      },
+      "buildSignalRuleSourceManifest": {
+        "status": "complete",
+        "files": 25,
+        "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11"
+      },
+      "SEEDS": 26
+    },
+    "phoenixContracts": {
+      "total": 42,
+      "withRealData": 42,
+      "frontendFieldChecks": 142,
+      "contractsWithMismatches": 0
+    },
+    "pools22": {
+      "count": 22,
+      "pools": [
+        {
+          "id": "POOL01",
+          "acceptanceObject": "01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "retained-owner-action-required",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "exists": true,
+              "bytes": 66523,
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "exists": true,
+              "bytes": 435788,
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e"
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "exists": true,
+              "bytes": 71323,
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+            }
+          ],
+          "evidenceSha256Match": true,
+          "inRemaining106": true,
+          "attemptedMethods": 5,
+          "productionReadOnlyReceipt": "/api/fayo/phoenix-contract?id=POOL01",
+          "evidenceHits": [
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "matches": true
+            }
+          ],
+          "evidenceHitsMatched": true,
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）",
+            "estimatedNewDevelopment": 0
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL02",
+          "acceptanceObject": "02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL03",
+          "acceptanceObject": "03 竞价引力 · 智能选股→22池目录→竞价引力详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL04",
+          "acceptanceObject": "04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "retained-owner-action-required",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [
+            {
+              "file": "fayo-wb121-final-handoff-20261225.json",
+              "exists": true,
+              "bytes": 6891,
+              "sha256": "ee91f15a2d98428646b1bd70219ba687a9a822f956e2ecebeef292327e496103"
+            },
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "exists": true,
+              "bytes": 66523,
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "exists": true,
+              "bytes": 435788,
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e"
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "exists": true,
+              "bytes": 71323,
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+            }
+          ],
+          "evidenceSha256Match": true,
+          "inRemaining106": true,
+          "attemptedMethods": 5,
+          "productionReadOnlyReceipt": "/api/fayo/phoenix-contract?id=POOL04",
+          "evidenceHits": [
+            {
+              "file": "fayo-wb121-final-handoff-20261225.json",
+              "sha256": "ee91f15a2d98428646b1bd70219ba687a9a822f956e2ecebeef292327e496103",
+              "kind": "real-archive",
+              "realSha256": "ee91f15a2d98428646b1bd70219ba687a9a822f956e2ecebeef292327e496103",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "matches": true
+            }
+          ],
+          "evidenceHitsMatched": true,
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）",
+            "estimatedNewDevelopment": 0
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL05",
+          "acceptanceObject": "05 一进二 · 智能选股→22池目录→一进二详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL06",
+          "acceptanceObject": "06 二进三 · 智能选股→22池目录→二进三详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL07",
+          "acceptanceObject": "07 连板接力 · 智能选股→22池目录→连板接力详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL08",
+          "acceptanceObject": "08 异动轨迹 · 智能选股→22池目录→异动轨迹详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL09",
+          "acceptanceObject": "09 十四条件 · 智能选股→22池目录→十四条件详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL10",
+          "acceptanceObject": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "technical-acceptance-pass",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL11",
+          "acceptanceObject": "11 全部命中 · 智能选股→22池目录→全部命中详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL12",
+          "acceptanceObject": "12 趋势轨道 · 智能选股→22池目录→趋势轨道详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL13",
+          "acceptanceObject": "13 形态前沿 · 智能选股→22池目录→形态前沿详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL14",
+          "acceptanceObject": "14 全市场扫描 · 智能选股→22池目录→全市场扫描详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL15",
+          "acceptanceObject": "15 稳态上行 · 智能选股→22池目录→稳态上行详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL16",
+          "acceptanceObject": "16 小阳线 · 智能选股→22池目录→小阳线详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL17",
+          "acceptanceObject": "17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "technical-acceptance-pass",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL18",
+          "acceptanceObject": "18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "technical-acceptance-pass",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL19",
+          "acceptanceObject": "19 涨停图谱 · 智能选股→22池目录→涨停图谱详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL20",
+          "acceptanceObject": "20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "technical-acceptance-pass",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL21",
+          "acceptanceObject": "21 封板前哨 · 智能选股→22池目录→封板前哨详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "formally-signed-inherited",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [],
+          "evidenceSha256Match": false,
+          "inRemaining106": false,
+          "attemptedMethods": 0,
+          "productionReadOnlyReceipt": null,
+          "evidenceHits": [],
+          "evidenceHitsMatched": false,
+          "minimalNecessaryAction": null,
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        },
+        {
+          "id": "POOL22",
+          "acceptanceObject": "22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）",
+          "ledgerState": "处理中",
+          "status": "retained-owner-action-required",
+          "contractIds": [],
+          "linkageRows": 0,
+          "frontendFieldChecks": 0,
+          "realInterfaceEvidence": [
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "exists": true,
+              "bytes": 66523,
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "exists": true,
+              "bytes": 435788,
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e"
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "exists": true,
+              "bytes": 71323,
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+            }
+          ],
+          "evidenceSha256Match": true,
+          "inRemaining106": true,
+          "attemptedMethods": 5,
+          "productionReadOnlyReceipt": "/api/fayo/phoenix-contract?id=POOL22",
+          "evidenceHits": [
+            {
+              "file": "fayo-wb126-production-http-integration-20261226.json",
+              "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+              "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e",
+              "matches": true
+            },
+            {
+              "file": "fayo-wb125-intraday-runtime-20261226.json",
+              "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "kind": "this-round-production-integration-evidence",
+              "realSha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb",
+              "matches": true
+            }
+          ],
+          "evidenceHitsMatched": true,
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）",
+            "estimatedNewDevelopment": 0
+          },
+          "mismatches": [],
+          "formallyAcceptedNew": 0
+        }
+      ],
+      "withLinkageRows": 0,
+      "withRealInterfaceEvidence": 3,
+      "evidenceSha256Matched": 3,
+      "withProductionReadOnlyReceipt": 3,
+      "evidenceHitsMatched": 3,
+      "attemptedMethodsCovered": 3,
+      "inRemaining106": 3,
+      "mismatchesTotal": 0,
+      "note": "按 POOL01–POOL22 原编号逐项核真实接口回包证据 SHA256、生产只读回执、契约/凤凰联调行与最少必要操作；属剩余 106 项的 3 池逐项核五类尝试与命中证据，其余按 WB-126 逐号状态（技术通过/已签收）保留不重复验证，未登记独立契约的不臆造接口"
+    },
+    "nineWindows": {
+      "layoutSource": "凤凰定版分支 feat/phoenix-ui-final-20261225（本仓库无九窗口布局清单，不臆造编号）",
+      "phoenixApiCards": 40,
+      "phoenixApiRoutes": 195,
+      "windowRelatedCards": [
+        {
+          "id": "C01",
+          "title": "刷新与时点状态胶囊",
+          "targetRoutes": [
+            "/api/state",
+            "/api/diag"
+          ]
+        },
+        {
+          "id": "C23",
+          "title": "复盘进化与学习",
+          "targetRoutes": [
+            "/api/decision-center/pick-review",
+            "/api/learn-status",
+            "/api/learnall-status",
+            "/api/learn-fused"
+          ]
+        }
+      ],
+      "wiring": "42 条契约经凤凰 backendContractList()/SPECS_423 逐字段联调 mismatches=0（WB-125/126 真实回包）",
+      "note": "九窗口定版布局属凤凰独立分支，本仓库无可核清单故不臆造九窗口编号；本运行时只核后端真实接口与字段，不重做前端、不另建第二套界面"
+    },
+    "phoenixBackendRequirementGroups": {
+      "count": 8,
+      "groups": [
+        {
+          "id": "G1",
+          "name": "学习日报",
+          "ids": [
+            "C23",
+            "FN099",
+            "FN093"
+          ],
+          "items": [
+            {
+              "id": "C23",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN099",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "learnRun · 更新学习 POST /api/learn-status",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN093",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "publicFactors · 因子计算 POST /api/research/public-factors",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 3,
+          "signedInherited": 0,
+          "retained": 0
+        },
+        {
+          "id": "G2",
+          "name": "因子评价",
+          "ids": [
+            "C20",
+            "C21",
+            "FN093"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C21",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "AI 研究与因子 · 当前模型、样本外验证、缺失因子与未启用功能分别列示",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "FN093",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "publicFactors · 因子计算 POST /api/research/public-factors",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 2,
+          "signedInherited": 1,
+          "retained": 0
+        },
+        {
+          "id": "G3",
+          "name": "影子审批",
+          "ids": [
+            "C20"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 1,
+          "signedInherited": 0,
+          "retained": 0
+        },
+        {
+          "id": "G4",
+          "name": "刷新调度",
+          "ids": [
+            "C01",
+            "C12",
+            "STATE05",
+            "STATE06",
+            "STATE08"
+          ],
+          "items": [
+            {
+              "id": "C01",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "刷新与时点状态胶囊 · 交易日、行情时点、收件时间分列，切后台再返回不能刷新旧时点",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C12",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE05",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "断网 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE06",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "接口异常 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "STATE08",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "恢复 · 全链路异常传播与恢复验证",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 4,
+          "signedInherited": 1,
+          "retained": 0
+        },
+        {
+          "id": "G5",
+          "name": "持仓风险",
+          "ids": [
+            "C08",
+            "C09",
+            "EV05",
+            "FN038",
+            "FN039",
+            "FN043"
+          ],
+          "items": [
+            {
+              "id": "C08",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C09",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "风控巡检 · 静音按 muted 布尔值回读，风险证据缺失时不报安全，巡检与通知分别核对",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "EV05",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "风险提示逐笔绑定行情、来源与计算时点",
+              "evidenceFiles": 3,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "FN038",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "paper.repairPositions · 修复持仓账实 POST /api/paper",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN039",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "paper.archivePhantomTrades · 归档虚假交易 POST /api/paper",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FN043",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "authority.settle · 导入权益结算 POST /api/research/order-account",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [],
+          "technicalPass": 3,
+          "signedInherited": 2,
+          "retained": 1
+        },
+        {
+          "id": "G6",
+          "name": "复盘",
+          "ids": [
+            "C23",
+            "C37",
+            "REVIEW04",
+            "REVIEW09",
+            "REVIEW10",
+            "REVIEW11",
+            "REVIEW12",
+            "REVIEW13",
+            "FD155",
+            "FD156",
+            "FD157",
+            "FD158",
+            "EV06",
+            "R18",
+            "R19",
+            "R20"
+          ],
+          "items": [
+            {
+              "id": "C23",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C37",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW04",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW09",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW10",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW11",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW12",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "REVIEW13",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD155",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD156",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD157",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "FD158",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "EV06",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "复盘结论和图表逐值回查当时原始记录",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "R18",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "R19",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            },
+            {
+              "id": "R20",
+              "status": "retained-owner-action-required",
+              "ledgerState": "处理中",
+              "acceptanceObject": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+              "evidenceFiles": 10,
+              "evidenceSha256Verified": true,
+              "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用"
+            }
+          ],
+          "contractIds": [
+            "BC-P2A-03",
+            "BC-P1A-R18",
+            "BC-P1A-R20",
+            "BC-P1A-C37",
+            "BC-P1A-REVIEW09",
+            "BC-P1A-REVIEW11",
+            "BC-P1A-REVIEW12",
+            "BC-P1A-REVIEW13"
+          ],
+          "technicalPass": 13,
+          "signedInherited": 0,
+          "retained": 3
+        },
+        {
+          "id": "G7",
+          "name": "行情与逐票",
+          "ids": [
+            "C02",
+            "C03",
+            "C06",
+            "C17",
+            "C38"
+          ],
+          "items": [
+            {
+              "id": "C02",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "市场脉冲 · 同一批次核对两端指数、涨跌家数、样本范围和更新时间，缺数保留未判定",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C03",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C06",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C17",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "板块主线与指数 · 板块日期只传一次，与成分生效范围、个股、指数交易日匹配",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C38",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "机会雷达与异动盯盘 · 雷达接收与异动订阅区分。目标身份、启用状态和支持的触发条件必须可回读",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            }
+          ],
+          "contractIds": [
+            "BC-P1A-C03"
+          ],
+          "technicalPass": 1,
+          "signedInherited": 4,
+          "retained": 0
+        },
+        {
+          "id": "G8",
+          "name": "其他接口与统一权威口径",
+          "ids": [
+            "C20",
+            "C33",
+            "C26",
+            "C07",
+            "C22",
+            "C11"
+          ],
+          "items": [
+            {
+              "id": "C20",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C33",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "系统就绪与版本 · 页面版本、服务运行版本、部署提交独立显示。未知版本不能标为已更新",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C26",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C07",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            },
+            {
+              "id": "C22",
+              "status": "formally-signed-inherited",
+              "ledgerState": "处理中",
+              "acceptanceObject": "历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": null
+            },
+            {
+              "id": "C11",
+              "status": "technical-acceptance-pass",
+              "ledgerState": "处理中",
+              "acceptanceObject": "推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列",
+              "evidenceFiles": 0,
+              "evidenceSha256Verified": false,
+              "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+            }
+          ],
+          "contractIds": [
+            "BC-P1A-C26",
+            "BC-P1A-C22"
+          ],
+          "technicalPass": 4,
+          "signedInherited": 2,
+          "retained": 0
+        }
+      ],
+      "totalIds": 45,
+      "uniqueIds": 41,
+      "itemsWithRealEvidence": 4,
+      "note": "凤凰交接八组后端接口要求按原编号逐项核真实状态、证据 SHA256、42 契约关联与最少必要操作；不另立分母、不重复开发"
+    },
+    "cards40": {
+      "count": 40,
+      "cards": [
+        {
+          "id": "C01",
+          "title": "刷新与时点状态胶囊",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/diag"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C02",
+          "title": "市场脉冲",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/mobile-digest"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C03",
+          "title": "机会池（七池）",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/quant-picks",
+            "/api/auction-resonance",
+            "/api/intraday-strong",
+            "/api/wash-trend",
+            "/api/preseal",
+            "/api/shortline",
+            "/api/v6/matches"
+          ],
+          "targetRoutesInApiIndex": 7
+        },
+        {
+          "id": "C04",
+          "title": "竞价复盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/auction-log",
+            "/api/auction-review",
+            "/api/review-detail"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C05",
+          "title": "全局搜索",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/search"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C06",
+          "title": "个股详情",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/analyze",
+            "/api/kline",
+            "/api/kline-marks",
+            "/api/stock-news-risk"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C07",
+          "title": "自动推送偏好与实发",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/config",
+            "/api/holdings",
+            "/api/fast-stock-moves/watch",
+            "/api/investment-assistant"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C08",
+          "title": "持仓资产簿",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/holdings",
+            "/api/holdings/ops"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C09",
+          "title": "风控巡检",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/holdings",
+            "/api/risk-workbench",
+            "/api/risk-workbench/alerts"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C10",
+          "title": "模拟盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/paper",
+            "/api/paper/ledger",
+            "/api/paper/execution-score",
+            "/api/paper/execution-report"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C11",
+          "title": "推送记录与回执",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/push-log",
+            "/api/investment-assistant/history",
+            "/api/test-push"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C12",
+          "title": "检测中心",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/diag"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C13",
+          "title": "身份与访问",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/status",
+            "/api/lock/unlock",
+            "/api/lock/trust"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C14",
+          "title": "口令安全（修改密码）",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/change",
+            "/api/lock/forgot",
+            "/api/lock/otp-delivery",
+            "/api/lock/verify-code"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C15",
+          "title": "设备授权与管理",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/devices",
+            "/api/lock/pending-list",
+            "/api/lock/pending-approve",
+            "/api/lock/revoke",
+            "/api/auth/code"
+          ],
+          "targetRoutesInApiIndex": 5
+        },
+        {
+          "id": "C16",
+          "title": "找回手机",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/lock/phone",
+            "/api/lock/bind-phone",
+            "/api/lock/forgot",
+            "/api/lock/verify-code"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C17",
+          "title": "板块主线与指数",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/state",
+            "/api/decision-sector-context",
+            "/api/reference-indexes"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C18",
+          "title": "ETF 及大资金",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/deep/capital-policy"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C19",
+          "title": "政策事件与新闻公告",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/news-evidence",
+            "/api/stock-news-risk"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C20",
+          "title": "策略竞争",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/strategy/dashboard",
+            "/api/reference-strategy-stats",
+            "/api/reference-strategy-research"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C21",
+          "title": "AI 研究与因子",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/agent-status",
+            "/api/research/public-factors",
+            "/api/research/learning-runtime"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C22",
+          "title": "历史回测",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/backtest",
+            "/api/backtest/result",
+            "/api/research/paper-account"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C23",
+          "title": "复盘进化与学习",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/decision-center/pick-review",
+            "/api/learn-status",
+            "/api/learnall-status",
+            "/api/learn-fused"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C24",
+          "title": "研究档案",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/workspace",
+            "/api/research/shortline",
+            "/api/research/evidence-workbench"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C25",
+          "title": "通知路由与通道",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/settings/feishu",
+            "/api/config",
+            "/api/test-push"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C26",
+          "title": "数据采集与研究证据",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/stock-observation-status",
+            "/api/research/stock-observations",
+            "/api/research/stock-memory",
+            "/api/research/observe-stock",
+            "/api/research/public-sectors",
+            "/api/research/sector-capture-relations",
+            "/api/research/eastmoney-breadth",
+            "/api/research/decision-pipeline",
+            "/api/research/import-workbook"
+          ],
+          "targetRoutesInApiIndex": 9
+        },
+        {
+          "id": "C27",
+          "title": "权威账本",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/order-account",
+            "/api/paper/ledger"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C28",
+          "title": "风险证据导入",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/order-account"
+          ],
+          "targetRoutesInApiIndex": 1
+        },
+        {
+          "id": "C29",
+          "title": "36 规则",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/strategy36",
+            "/api/research/strategy36/observe"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C30",
+          "title": "自适应与完整实验",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/adaptive-latest",
+            "/api/research/adaptive-market",
+            "/api/research/complete-run"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C31",
+          "title": "缓存磁盘实验",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/cache-scan",
+            "/api/research/cache-ledger",
+            "/api/research/disk-save",
+            "/api/research/disk-scan",
+            "/api/research/disk-ledger",
+            "/api/research/history-refresh"
+          ],
+          "targetRoutesInApiIndex": 6
+        },
+        {
+          "id": "C32",
+          "title": "模型运行与容量检测",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/research/learning-runtime",
+            "/api/research/agent-status",
+            "/api/research/capabilities"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C33",
+          "title": "系统就绪与版本",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/system/readiness",
+            "/api/lock/status"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C34",
+          "title": "受控源码",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/source",
+            "/api/source-all"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C35",
+          "title": "发布收件箱",
+          "priority": "P2",
+          "targetRoutes": [
+            "/api/release/requests",
+            "/api/release/command",
+            "/api/release/update",
+            "/api/release/publish"
+          ],
+          "targetRoutesInApiIndex": 4
+        },
+        {
+          "id": "C36",
+          "title": "外观与本机偏好",
+          "priority": "P2",
+          "targetRoutes": [],
+          "targetRoutesInApiIndex": 0
+        },
+        {
+          "id": "C37",
+          "title": "决策中心与每日选股复盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/decision-center",
+            "/api/decision-center/pick-review",
+            "/api/decision-center/account-summary"
+          ],
+          "targetRoutesInApiIndex": 3
+        },
+        {
+          "id": "C38",
+          "title": "机会雷达与异动盯盘",
+          "priority": "P0",
+          "targetRoutes": [
+            "/api/state",
+            "/api/opportunity-radar",
+            "/api/opportunity-radar/receiver",
+            "/api/fast-stock-moves",
+            "/api/fast-stock-moves/watch"
+          ],
+          "targetRoutesInApiIndex": 5
+        },
+        {
+          "id": "C39",
+          "title": "投资助手",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/investment-assistant",
+            "/api/investment-assistant/history"
+          ],
+          "targetRoutesInApiIndex": 2
+        },
+        {
+          "id": "C40",
+          "title": "证据工作台与深度研究",
+          "priority": "P1",
+          "targetRoutes": [
+            "/api/research/evidence-workbench",
+            "/api/signals/evidence",
+            "/api/close-review-evidence",
+            "/api/research/automatic-evidence",
+            "/api/research/deep"
+          ],
+          "targetRoutesInApiIndex": 5
+        }
+      ],
+      "targetRoutesInApiIndex": 126,
+      "apiRoutes": 195,
+      "note": "C01–C40 卡片按凤凰权威接口索引逐项核 targetRoutes 是否落在 195 条真实路由；九窗口定版布局属凤凰独立分支，不臆造编号"
+    },
+    "radar24Checkpoints": {
+      "count": 24,
+      "ids": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24"
+      ],
+      "statuses": [
+        {
+          "id": "R01",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R02",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R03",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R04",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R05",
+          "status": "formally-signed-inherited",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": null
+        },
+        {
+          "id": "R06",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R07",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R08",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R09",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R10",
+          "status": "formally-signed-inherited",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": null
+        },
+        {
+          "id": "R11",
+          "status": "formally-signed-inherited",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": null
+        },
+        {
+          "id": "R12",
+          "status": "formally-signed-inherited",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": null
+        },
+        {
+          "id": "R13",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R14",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R15",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R16",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R17",
+          "status": "retained-owner-action-required",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        },
+        {
+          "id": "R18",
+          "status": "retained-owner-action-required",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        },
+        {
+          "id": "R19",
+          "status": "retained-owner-action-required",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        },
+        {
+          "id": "R20",
+          "status": "retained-owner-action-required",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        },
+        {
+          "id": "R21",
+          "status": "retained-owner-action-required",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "本人授权/现场操作",
+            "minimalNecessaryAction": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执；无需重复开发、无需新增费用",
+            "originalAcceptance": "R21 飞书智能联动 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        },
+        {
+          "id": "R22",
+          "status": "formally-signed-inherited",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": null
+        },
+        {
+          "id": "R23",
+          "status": "technical-acceptance-pass",
+          "ledgerState": "处理中",
+          "minimalNecessaryAction": {
+            "kind": "阿音技术裁定/签收",
+            "minimalNecessaryAction": "所有者按原条件逐项确认签收；无需新增开发或重复验证"
+          }
+        },
+        {
+          "id": "R24",
+          "status": "retained-external-authorization-required",
+          "ledgerState": "等待外部",
+          "minimalNecessaryAction": {
+            "kind": "外部授权/真实回执",
+            "minimalNecessaryAction": "取得该项原标准指定的外部授权或供应商真实回执（只读），由所有者确认后归档；现有离线等效证据不能替代",
+            "originalAcceptance": "R24 生产真实行情验收 · Radar→原24项对应（高级/详情按需展开）",
+            "estimatedNewDevelopment": 0
+          }
+        }
+      ],
+      "note": "原任务书 Radar→原24项对应（R01–R24）逐项核证，不新增分母"
+    },
+    "moduleDeduplication": "仅新增 1 个编排运行时并复用既有 6+ 模块；不改既有模块、不删除文件、不整仓格式化"
+  },
+  "acceptance": {
+    "totalOriginalItems": 1229,
+    "formallySignedInherited": 949,
+    "technicalAcceptancePass": 174,
+    "formalSignoffRegistrationSubmitted": 4,
+    "remainingUnresolved": 106,
+    "remainingByVerdict": {
+      "owner-action-required": 96,
+      "future-real-event-required": 9,
+      "external-authorization-required": 1
+    },
+    "remainingByCategory": {
+      "C剩余23": 23,
+      "D依赖条件33": 33,
+      "盘中待验8": 8,
+      "外部阻断42": 42
+    },
+    "phases8": [
+      {
+        "id": "P0",
+        "name": "阶段0 接续而非重开",
+        "source": "任务书第八章阶段0",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P1",
+        "name": "阶段1 先止血",
+        "source": "任务书第八章阶段1",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P2",
+        "name": "阶段2 接线与可用",
+        "source": "任务书第八章阶段2",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P3",
+        "name": "阶段3 提升与研究",
+        "source": "任务书第八章阶段3",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P4",
+        "name": "阶段4 稳态运行与减负",
+        "source": "任务书第八章阶段4",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P5",
+        "name": "阶段5 独立交付",
+        "source": "任务书第八章阶段5",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P6",
+        "name": "共同工程质量门禁",
+        "source": "任务书第七章九条门禁",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      },
+      {
+        "id": "P7",
+        "name": "封顶与最终交付",
+        "source": "任务书第七章最终执行路线·封顶",
+        "status": "真实证据逐项核证（见六大类闭环与本轮证据）",
+        "newFormalSignoff": 0
+      }
+    ],
+    "checkpoints24": {
+      "ids": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16",
+        "R17",
+        "R18",
+        "R19",
+        "R20",
+        "R21",
+        "R22",
+        "R23",
+        "R24"
+      ],
+      "count": 24,
+      "note": "R01–R24 原编号逐项状态取自唯一台账，不新增核验点、不跳级"
+    },
+    "resolutionAttempts106": 106,
+    "verdicts": {
+      "owner-action-required": 96,
+      "future-real-event-required": 9,
+      "external-authorization-required": 1
+    },
+    "minimalActions": [
+      {
+        "verdict": "owner-action-required",
+        "count": 96,
+        "action": "所有者在已授权编辑设备上，按该项原验收对象完成一次现场读屏/逐值核对并签回执"
+      },
+      {
+        "verdict": "future-real-event-required",
+        "count": 9,
+        "action": "等待原标准指定的真实交易日/观察期自然到达后，用既有只读入口取同日冻结回执"
+      },
+      {
+        "verdict": "external-authorization-required",
+        "count": 1,
+        "action": "取得原标准指定的外部授权或供应商真实回执（只读），由所有者确认后归档"
+      }
+    ],
+    "linuxRegression": "免费 Linux ubuntu-24.04 真实 util-linux flock 复验同一集成测试（既有 V6 Linux Env Gate Recheck）",
+    "endToEnd": "隔离夹具真实 HTTP 启动联调 + 真实历史行情样本外闭环 + 凤凰契约逐字段联调",
+    "thisRoundNoNewFormalSignoff": 0,
+    "declaration": "949 已签收不重做；174 技术通过待阿音逐项裁定；4 项正式登记待所有者确认；106 项集中列最少必要操作，不笼统阻断其他任务。"
+  },
+  "boundaries": [
+    "零新增费用、不合并 dev、不部署生产、不实盘、不实发通知、不改正式策略权重/阈值",
+    "不削弱权限与验收门禁、不重复开发/有效测试、不降低标准、不伪造证据、不擅自正式签收",
+    "离线样本外验证与真实盘中/自然触发/外部授权严格区分，不补零、不拿日涨幅替代原生涨速",
+    "949 项已签收不重做、不新增验收分母；确需本人操作/未来真实事件/外部授权的集中列最少必要操作"
+  ],
+  "evidenceSha256": [
+    {
+      "file": "fayo-wb122-real-market-input-20261225.json",
+      "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+    },
+    {
+      "file": "fayo-wb122-original-archive-restoration-20261225.json",
+      "sha256": "a8d18522ad5bbd45810550ec1a04758f84f2d56b04872723f50fc5a11ee437d8"
+    },
+    {
+      "file": "fayo-wb124-phoenix-backend-interface-20261225.json",
+      "sha256": "2b845f8e4fd8221b5db5cb8d683d42b6452808ea310612951810dbc68bf9a3d5"
+    },
+    {
+      "file": "fayo-wb125-phoenix-backend-runtime-20261226.json",
+      "sha256": "8d0fa9a344684dfac5de48641a734af374b3887621ae77edd9e340d4f460036e"
+    },
+    {
+      "file": "fayo-wb125-intraday-runtime-20261226.json",
+      "sha256": "8ac6892a47e6c4733ee8b54a23d9dc4041363f2678c174acda4698f1de956ddb"
+    },
+    {
+      "file": "fayo-wb125-real-minute-input-20261225.json",
+      "sha256": "65b7ae8e19df7b651bb46f82e1258bfbba386b38bb9f4ba3c7efe9062172379d"
+    },
+    {
+      "file": "fayo-wb126-lineage-acceptance-1229.json",
+      "sha256": "7f159b20fa9c7da0261f3f75253ccb6a2c2bbaea548cff5161bb02ad9341ab03"
+    },
+    {
+      "file": "fayo-wb126-production-http-integration-20261226.json",
+      "sha256": "7799e7facbf86a4ffbe9b389c31a1f9212864377e6c8b0f15a32499f56900afa"
+    },
+    {
+      "file": "fayo-muse-handoff-20261215/API.json",
+      "sha256": "982227acf8e167864bf6688fdd438daf7c7a2bc5ea7f4cb9faa1d6ba8ea32637"
+    }
+  ]
+}

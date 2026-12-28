@@ -9,10 +9,12 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { withAccountLock, isLockRecoveryArtifact } = require('./account-process-lock');
 const MAX_EVENTS = 10000;
+const MAX_RECORDS = 32;
 const MAX_EVENT_BYTES = 12 * 1024 * 1024;
 const MAX_RECORD_BYTES = 4 * 1024 * 1024;
 const EVENT_NAME = /^([0-9]{6})\.json$/;
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,100}$/;
+const validRequestId = value => typeof value === 'string' && REQUEST_ID.test(value);
 const RECORD_NAME = /^v6\.[A-Za-z0-9_.-]{1,96}$/;
 const HASH = /^[a-f0-9]{64}$/;
 const error = code => Object.assign(new Error(code), { code });
@@ -49,8 +51,12 @@ function safeRoot(root, create=false) {
   if (fs.existsSync(absolute) && (fs.statSync(absolute).mode & 0o077)) throw error('PRIVATE_DIRECTORY_PERMISSIONS');
   return absolute;
 }
+function accountState(content) {
+  try { return typeof content === 'string' ? JSON.parse(content) : content; }
+  catch { throw error('INVALID_ACCOUNT_JSON'); }
+}
 function record(row) {
-  if (!plain(row) || !RECORD_NAME.test(row.name) ||
+  if (!plain(row) || typeof row.name !== 'string' || !RECORD_NAME.test(row.name) ||
       (typeof row.content !== 'string' && !plain(row.content) && !Array.isArray(row.content)) ||
       (row.title !== undefined && (typeof row.title !== 'string' || row.title.length > 250)) ||
       (row.author !== undefined && (typeof row.author !== 'string' || row.author.length > 100)))
@@ -58,8 +64,7 @@ function record(row) {
   const content = typeof row.content === 'string' ? row.content : stable(row.content);
   if (Buffer.byteLength(JSON.stringify(content)) > MAX_RECORD_BYTES) throw error('INVALID_RECORD');
   if (row.name === 'v6.app.state') {
-    let state;
-    try { state = typeof content === 'string' ? JSON.parse(content) : content; } catch { throw error('INVALID_ACCOUNT_JSON'); }
+    const state = accountState(content);
     if (!plain(state) || !Number.isSafeInteger(state.revision) || state.revision < 0 ||
         typeof state.cash !== 'number' || !Number.isFinite(state.cash) ||
         !Array.isArray(state.positions) || !Array.isArray(state.orders))
@@ -70,7 +75,7 @@ function record(row) {
     ...(row.author === undefined ? {} : { author:row.author }) };
 }
 function recordsArray(rows) {
-  if (!Array.isArray(rows) || rows.length > 32) throw error('INVALID_RECORDS_ARRAY');
+  if (!Array.isArray(rows) || rows.length > MAX_RECORDS) throw error('INVALID_RECORDS_ARRAY');
   const names = new Set();
   const clean = rows.map(row => {
     const v = record(row);
@@ -134,7 +139,7 @@ function inspect(root, trustedReadAnchor=null) {
     // New events AFTER this head may append; a shorter or forked chain may not.
     if (trustedReadAnchor && index===trustedReadAnchor.revision &&
         e.hash!==trustedReadAnchor.proof) throw error('ANCHOR_HISTORY_MISMATCH');
-    if (e.previousHash !== (prev?.hash || null) || !REQUEST_ID.test(e.requestId) ||
+    if (e.previousHash !== (prev?.hash || null) || !validRequestId(e.requestId) ||
         !['bootstrap','upsert'].includes(e.action)) throw error('EVENT_CHAIN_INVALID');
     if (!HASH.test(e.fingerprint) || requests.has(e.requestId)) throw error('DUPLICATE_REQUEST_EVENT');
     if (index === 1) {
@@ -198,7 +203,7 @@ function createCloudRecordsCasStore(root, {trustedReadAnchor} = {}) {
       externalAnchorProvenanceVerified:false, endToEndRollbackProtectionVerified:false};
   }
   function bootstrap({records, expectedSourceHash, operatorApproved, requestId},options={}) {
-    if (operatorApproved !== true || !REQUEST_ID.test(requestId) || !HASH.test(expectedSourceHash))
+    if (operatorApproved !== true || !validRequestId(requestId) || !HASH.test(expectedSourceHash))
       throw error('EXPLICIT_OPERATOR_APPROVAL_REQUIRED');
     const snapshot=recordsArray(records);
     if (!snapshot.some(x=>x.name === 'v6.app.state') || digest({records:snapshot}) !== expectedSourceHash)
@@ -214,7 +219,7 @@ function createCloudRecordsCasStore(root, {trustedReadAnchor} = {}) {
     });
   }
   function upsert({expectedRevision,requestId,record:input},options={}) {
-    if (!REQUEST_ID.test(requestId) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
+    if (!validRequestId(requestId) || !Number.isSafeInteger(expectedRevision) || expectedRevision < 1)
       throw error('EXPECTED_REVISION_REQUIRED');
     const row=record(input),fingerprint=digest({action:'upsert',record:row});
     const dir=safeRoot(root);
@@ -230,6 +235,15 @@ function createCloudRecordsCasStore(root, {trustedReadAnchor} = {}) {
       }
       if (state.revision!==expectedRevision) throw error('REVISION_CONFLICT');
       if (state.revision>=MAX_EVENTS) throw error('HISTORY_CAPACITY_REACHED');
+      const prior=state.records.find(item=>item.name===row.name);
+      if (!prior && state.records.length>=MAX_RECORDS) throw error('INVALID_RECORD');
+      // News/cache writes also advance the global revision. A caller that
+      // refreshed that counter may still be holding an obsolete balance.
+      // Require one account step per new write. An arbitrary jump could
+      // exhaust safe integers. Preserve historical events and retries above.
+      if (row.name==='v6.app.state' &&
+          accountState(row.content).revision!==accountState(prior.content).revision+1)
+        throw error('REVISION_CONFLICT');
       const item=append(dir,{sequence:state.revision+1,previousHash:state.proof,
         action:'upsert',requestId,expectedRevision,record:row,fingerprint},options);
       return {reused:false,appliedRevision:item.sequence,currentRevision:item.sequence,
@@ -239,7 +253,7 @@ function createCloudRecordsCasStore(root, {trustedReadAnchor} = {}) {
   // A read-only, fully verified receipt. Absence means only "not in this snapshot",
   // not that a remote request could never have been processed elsewhere.
   function receipt(requestId) {
-    if (typeof requestId !== 'string' || !REQUEST_ID.test(requestId))
+    if (!validRequestId(requestId))
       throw error('INVALID_REQUEST_ID');
     const state=inspect(root,anchor);
     if (state.status!=='ready') throw error('NO_AUTHORITATIVE_SNAPSHOT');

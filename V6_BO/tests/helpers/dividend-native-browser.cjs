@@ -7,11 +7,17 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
  async function openStock(page,code){
   await page.getByRole('button',{name:'搜索股票与功能',exact:true}).click();const search=page.getByRole('dialog',{name:'全局搜索',exact:true});
   await search.getByRole('searchbox',{name:'搜索股票与工作空间',exact:true}).fill(code);
-  await search.getByRole('button',{name:'隔离测试'+Number(code.slice(-1))+' / '+code,exact:true}).click();
+  const choice=search.locator('button.fy-search-row').filter({has:page.getByText(code,{exact:true})});
+  await choice.getByText('隔离测试'+Number(code.slice(-1)),{exact:true}).waitFor();
+  assert.equal(await choice.locator('.fy-search-code').innerText(),code);
+  await choice.click();
   const drawer=page.getByRole('dialog',{name:'股票研究面板',exact:true});await drawer.waitFor();await drawer.getByRole('button',{name:'公告',exact:true}).click();return drawer;
  }
  for(const width of [1366,390]){
-  const login=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'dividend-native-'+width,name:'隔离分红展示验收'},'');assert.equal(login.body.ok,true);assert.equal(typeof login.body.deviceToken,'string');
+  const login=await fixture.relogin('dividend-native-'+width,'隔离分红展示验收');
+  assert.equal(login.body.ok,true);assert.equal(login.body.role,'edit');
+  assert.equal(typeof login.body.deviceToken,'string');
+  assert.notEqual(login.body.token,fixture.token);
   const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'}),requests=[],failed=[],errors=[],external=[];
   try{
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():(external.push(new URL(route.request().url()).origin),route.abort()));
@@ -55,7 +61,7 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    assert.match(await fold.innerText(),/合成分红计划 600001 eastmoney/);assert.doesNotMatch(await fold.innerText(),/合成分红计划 600000/);
    const geometry=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert.ok(geometry.scroll<=geometry.width+2);
    if(output){fs.mkdirSync(output,{recursive:true});await fold.screenshot({path:path.join(output,'native-dividend-'+width+'.png')});}
-   const currentFold=await fold.elementHandle(),revoked=await fixture.request('/api/lock/revoke','POST',{id:crypto.createHash('sha256').update(login.body.deviceToken).digest('hex')});assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
+   const currentFold=await fold.elementHandle(),revoked=await fixture.request('/api/lock/revoke','POST',{confirm:true,id:crypto.createHash('sha256').update(login.body.deviceToken).digest('hex')});assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
    await page.locator('.fy-gate').waitFor({state:'visible',timeout:12000});assert.doesNotMatch(await currentFold.evaluate(n=>n.textContent),/合成分红计划/);
    assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
    assert.equal(requests.filter(r=>new URL(r.url()).pathname==='/api/research/observe-stock').length,0);
@@ -63,13 +69,16 @@ async function verifyNativeDividends({fixture,browser,clockOffsetMs,output}){
    results.push({width,originalArchivedHTTP:true,zeroPreserved:true,precision0001Preserved:true,futurePlanDateDisplayed:true,closedFoldNoRead:true,providerLateReplyCancelled:true,stockLateReplyCancelled:true,revocationClearedPrivateDOM:true,collectionRequests:0,errors});
   }finally{await context.close();}
  }
- const identity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(identity.body.role,'view');
+ const identity=await fixture.request('/api/lock/status','GET',null,fixture.viewerToken);assert.equal(identity.body.role,null);
  for(const token of ['',fixture.viewerToken]){const denied=await fixture.request('/api/research/stock-observations?symbol=600000&provider=eastmoney','GET',null,token);assert.notEqual(denied.body?.ok,true);assert.equal(denied.body?.result,undefined);}
  const context=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'}),reads=[];
  try{
   await context.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);const page=await context.newPage();page.on('request',r=>{if(new URL(r.url()).pathname==='/api/research/stock-observations')reads.push(r);});
-  await page.goto(origin+'/nova/index.html#/opportunities/quant');const drawer=await openStock(page,'600000'),fold=drawer.locator('[data-dividend-evidence="600000"]');await fold.locator(':scope > summary').click();await fold.getByText('需要当前原编辑身份才能读取私人研究档案。',{exact:true}).waitFor();assert.equal(reads.length,0);assert.doesNotMatch(await fold.innerText(),/合成分红计划/);
+  await page.goto(origin+'/nova/index.html#/opportunities/quant');await page.locator('.fy-gate input[name=password]').waitFor();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qd_device')),null);
+  assert.equal(await page.locator('[data-dividend-evidence]').count(),0);
+  assert.equal(reads.length,0);assert.doesNotMatch(await page.locator('body').innerText(),/合成分红计划/);
  }finally{await context.close();}
- return {scope:'original native company tab + original archived HTTP and original frozen evidence; synthetic supplier bytes, not real-market or physical-device proof',realApprovedViewerDenied:true,anonymousDenied:true,actualDevice:false,realExternalMessages:0,realTrades:0,results};
+ return {scope:'original native company tab + original archived HTTP and original frozen evidence; synthetic supplier bytes, not real-market or physical-device proof',retiredViewerDenied:true,anonymousDenied:true,actualDevice:false,realExternalMessages:0,realTrades:0,results};
 }
 module.exports={verifyNativeDividends};

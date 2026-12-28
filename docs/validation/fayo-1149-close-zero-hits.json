@@ -1,0 +1,38 @@
+{
+  "snapshot": "28668b1f37b9d0920398bbd1",
+  "day": "2026-12-21",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 3030,
+    "invalidHistory": 0,
+    "evaluated": 1,
+    "prescreened": 566,
+    "scored": 1,
+    "rankingCut": 1458,
+    "matched": 0,
+    "marketTurnoverInputs": 0,
+    "turnoverInputs": 0
+  },
+  "code": "000521",
+  "dailySha256": "6b9ad48b3966c9c47de363800e57a1e25d39a0f761cae52ae251bd8354a1565b",
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "message": "尚无已核实命中，缺少完整范围回执 · 本批复算 1 只 · 已知命中 0 只 · 条件命中 0 次 · 未经实时认证 · 盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "message": "尚无已核实命中，缺少完整范围回执 · 本批复算 1 只 · 已知命中 0 只 · 条件命中 0 次 · 未经实时认证 · 盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。"
+    }
+  ],
+  "historicalOnly": true,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

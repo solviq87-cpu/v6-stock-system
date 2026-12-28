@@ -1,0 +1,379 @@
+{
+  "scope": "temporary editor manual declaration, never a broker position or a trade",
+  "code": "600519",
+  "source": "tencent",
+  "quoteAt": 1797581693000,
+  "day": "2026-12-18",
+  "cost": 1516.44,
+  "declaredShares": 100,
+  "widths": {
+    "1440": {
+      "checkedPages": [
+        "settings/preferences",
+        "assets/holdings",
+        "assets/risk"
+      ],
+      "cards": [
+        {
+          "id": "C07",
+          "facts": [
+            "600519 · 手工申报 1 条 · 该股提醒已暂停 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "id": "C08",
+          "facts": [
+            "600519 · 手工申报 1 条 · 仓位已锁定 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "id": "C09",
+          "facts": [
+            "600519 · 手工申报 1 条 · 估值不完整，总盈亏待核验 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        }
+      ],
+      "valuation": "incomplete",
+      "muted": true,
+      "positionLocked": true
+    },
+    "390": {
+      "checkedPages": [
+        "settings/preferences",
+        "assets/holdings",
+        "assets/risk"
+      ],
+      "cards": [
+        {
+          "id": "C07",
+          "facts": [
+            "600519 · 手工申报 1 条 · 该股提醒已暂停 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "id": "C08",
+          "facts": [
+            "600519 · 手工申报 1 条 · 仓位已锁定 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        },
+        {
+          "id": "C09",
+          "facts": [
+            "600519 · 手工申报 1 条 · 估值不完整，总盈亏待核验 · 未经券商确认"
+          ],
+          "reason": "已读取",
+          "fields": [
+            [
+              "items[]",
+              "ok"
+            ],
+            [
+              "valuationStatus",
+              "ok"
+            ],
+            [
+              "summary.capital",
+              "ok"
+            ],
+            [
+              "summary.positionPct",
+              "ok-null"
+            ],
+            [
+              "summary.market",
+              "ok-null"
+            ],
+            [
+              "summary.profit",
+              "ok-null"
+            ],
+            [
+              "cfg.maxPosPct",
+              "ok"
+            ],
+            [
+              "cfg.stopPct",
+              "ok"
+            ],
+            [
+              "cfg.reducePct",
+              "ok"
+            ],
+            [
+              "cfg.takePct",
+              "ok"
+            ],
+            [
+              "brokerVerified",
+              "ok"
+            ],
+            [
+              "canTrade",
+              "ok"
+            ]
+          ]
+        }
+      ],
+      "valuation": "incomplete",
+      "muted": true,
+      "positionLocked": true
+    }
+  },
+  "pushCalls": 0,
+  "anonymousAndViewerDenied": true
+}

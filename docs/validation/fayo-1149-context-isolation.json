@@ -1,0 +1,53 @@
+{
+  "source": "eastmoney",
+  "startedAt": 1797843890467,
+  "retrievedAt": 1797843897737,
+  "requestedDate": "2026-12-21",
+  "tradeDate": "2026-12-21",
+  "errors": [
+    {
+      "source": "marketFlow",
+      "code": "http-error",
+      "message": "行情网关HTTP 503"
+    },
+    {
+      "source": "stockFlow",
+      "code": "http-error",
+      "message": "行情网关HTTP 503"
+    }
+  ],
+  "stockFlow": {
+    "status": "unknown",
+    "source": "eastmoney",
+    "records": [],
+    "unit": "CNY",
+    "fundsMethod": "vendor-order-size-estimate",
+    "interpretation": "vendor-order-size-estimate",
+    "fetchedCount": 0,
+    "totalCount": null,
+    "partial": null,
+    "sourceTimestamp": null,
+    "error": "行情网关HTTP 503",
+    "symbol": "600276"
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "verifiedLive": false,
+  "archiveSHA256": "9057da1f9f6ed2b96ffd4c6e101f5ea2f2cc69dae7471451c96fecb5f3ed0370",
+  "pools": {
+    "sealed": {
+      "tradeDate": "2026-12-21",
+      "rawHash": "975ca56ca8b524f8983820e8d3fcc837c9adf58281ab726a6cb997f8de2dde5b",
+      "fetchedCount": 86,
+      "totalCount": 86,
+      "status": "observed-unverified"
+    },
+    "broken": {
+      "tradeDate": "2026-12-21",
+      "rawHash": "dd295361d5fcf173be125f5adc0a4e320bf4bd28e261d0be8c3bd10631179b60",
+      "fetchedCount": 31,
+      "totalCount": 31,
+      "status": "observed-unverified"
+    }
+  }
+}

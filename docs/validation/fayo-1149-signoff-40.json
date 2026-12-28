@@ -1,0 +1,70 @@
+{
+  "batch": "1149-40",
+  "reviewedCommit": "6cea71a40a07efaeb3590f65f2970d4d03aba024",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-restored-matches.py": "634145c2b9fab2c7aae51d0613a96bfda0afa790f11ecdcfbda6420a56493486",
+    "V6_BO/public/nova/market.js": "8b7e212f7e90b65804811698aca8de636503bec94086c645643451233c3da99f",
+    "V6_BO/public/nova/tianshu.html": "8692c6ae33865b7bdfd3f9aad04e7ecae8aecd0d328c6dad9d1765936e09a029",
+    "V6_BO/tests/pool-expiry.test.mjs": "8faac6961a0ae7a8c5d72114f0ece8b12ca964430faa501fdaec0fa7667f767b"
+  },
+  "reviewedAt": "2026-12-22T04:27:26+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签原 GET 与两个股票池的目录、读取、依据和异常处理。不同日期及批次不累计为一次。未签全市场覆盖、全策略跨日库、实时信号、实体手机或整卡。",
+  "impactReview": "复用 verify_scan97、verify_scan_recovery97、verify_matches187 与 quant186 双角色原路径。此批未改目录、原详情分页、服务端选股或评分。verify-restored-matches.py 经隔离服务读出 12 月 21 日部分收盘样本并重启读取旧格式，另用 quant186 保留的同一 GET 字段投影回放 C03。回放未作为实时证据。",
+  "evidenceSHA256": {
+    "fayo-1149-close-partial.json": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603",
+    "fayo-1149-match-pages.json": "1314ef06bef09ee07c2c5113ef74f3817ad699750927ea3ad2dbfddf38085db9",
+    "fayo-1149-matches187.json": "7fb84b95c5b989853919e8fe58e0fc40f995af83db113fd59f5b4e25ecc9163a",
+    "fayo-1149-native-pool-pages.json": "41b562643265476a738f172b7d90838e5936e9317b283c5146768e68d7e2a134",
+    "fayo-1149-paging.json": "b1730464d411e7cf967c277781c552b1ce610eeb6e7bd38409e01bb9e32f3ab8",
+    "fayo-1149-quant186.json": "9170c0404127f1bea1380d56aa8dbb6fae197995a8bc9a6453eb28a9042c435c",
+    "fayo-1149-rank197.json": "f3f9a3db951d9df09e7483d6195d738fd24460423f8278b9573c76d1103965c6",
+    "fayo-1149-restored-matches.json": "064e2e861d7f68b23a6120044fd47233bc2ddc9a315b4a34d0b8552d8f725e65",
+    "fayo-1149-scan-reasons.json": "b7fb3c5080cbe520d2d15087ce5553c100195812d29d54da667b0b428523e215"
+  },
+  "items": [
+    {
+      "id": "FN003",
+      "subject": "quant · 量化候选 GET /api/quant-picks",
+      "group": "C03 六条件量化与命中",
+      "decision": "正式验收",
+      "finding": "原量化发现入口查看与编辑 GET，5582 行中评估 3007 只、样本内 403 只。收盘另批双方同游标重读 215 只，核对逐股原序、缺项和重试。冻结 C03 两宽回放原 GET 首 50 行，复核价格、代码及到期撤下。",
+      "evidence": [
+        "fayo-1149-quant186.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-scan-reasons.json",
+        "fayo-1149-restored-matches.json"
+      ]
+    },
+    {
+      "id": "POOL02",
+      "subject": "02 量化发现 · 智能选股→22池目录→量化发现详情（七大聚合亦可达）",
+      "group": "C03 六条件量化与命中",
+      "decision": "正式验收",
+      "finding": "两身份从智能选股目录打开量化发现。收盘 215 只逐一核对六条件，227 命中、1027 未命中、36 未判，风险和原始报价关联。错配时保留 50 条，恢复至 100 条。基础研究批次未判条件 5，未按零命中处理。",
+      "evidence": [
+        "fayo-1149-scan-reasons.json",
+        "fayo-1149-quant186.json",
+        "fayo-1149-rank197.json",
+        "fayo-1149-restored-matches.json",
+        "fayo-1149-native-pool-pages.json"
+      ]
+    },
+    {
+      "id": "POOL11",
+      "subject": "11 全部命中 · 智能选股→22池目录→全部命中详情（七大聚合亦可达）",
+      "group": "C03 六条件量化与命中",
+      "decision": "正式验收",
+      "finding": "两身份从目录和聚合到同批六条件命中，九页 429 只、430 条信号，对照排除、未判和风险。独立收盘批次验证错游标拒绝及恢复。双端旧格式恢复 13 只逐价相符，未取得扫描分母明确标为历史。",
+      "evidence": [
+        "fayo-1149-matches187.json",
+        "fayo-1149-scan-reasons.json",
+        "fayo-1149-match-pages.json",
+        "fayo-1149-restored-matches.json",
+        "fayo-1149-close-partial.json",
+        "fayo-1149-native-pool-pages.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{"code":"initialized","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"phoneConnected":false}
+{"event": "source-run", "at": 1798437528085, "variant": "patched", "changed": ["src/server/access-settings.js"], "accessSource": "a7c0831f712926b425f3cb7b50ffb91cdbb5ee6edcb4f634b7a9034da5cb3dec"}
+{"event": "source-server-started", "at": 1798437528812, "pid": 176325, "preload": "setup", "hasPassword": false}
+{"event": "invalid-setup", "at": 1798437528874, "missing": true, "http": 403, "code": "SETUP_AUTHORIZATION_REQUIRED"}
+{"event": "invalid-setup", "at": 1798437528883, "missing": false, "http": 403, "code": "SETUP_AUTHORIZATION_REQUIRED"}
+{"event": "setup", "at": 1798437528883, "source": "2b9e069e71df9ab99d6e3fa38ac9049999db8186", "pid": 176325}
+{"event": "interrupted", "at": 1798437529019, "pid": 176325, "observed": "RemoteDisconnected"}
+{"event": "observed-exit", "at": 1798437529019, "returncode": -9}
+{"event": "published", "at": 1798437529019, "note": {"pid": 176325, "cut": "first-access-after-rename", "at": 1798437529011, "hash": "d0606d3ae193a1dd5e6ccf5d6d5e43942b32cc42394845fa6821e479b9ff71dd"}, "devices": 1}
+{"event": "backup-precheck", "at": 1798437529414, "stage": "stopped-after-setup-crash", "manifest": {"ok": true, "count": 2759, "priv": 10, "hasAccount": true}, "guardLinks": 1, "sameInodeAliases": 0}
+{"event": "source-server-started", "at": 1798437530110, "pid": 176353, "preload": null, "hasPassword": true}
+{"event": "repeat-setup-rejected", "at": 1798437530151, "http": 200, "ok": false}
+{"event": "owner-recovered", "at": 1798437530431, "http": 200, "devices": 2}
+{"event": "source-server-stopped", "at": 1798437530463, "pid": 176353}
+{"event": "backup-precheck", "at": 1798437530878, "stage": "after-recovery-and-write", "manifest": {"ok": true, "count": 2768, "priv": 19, "hasAccount": true}, "guardLinks": 1, "sameInodeAliases": 0}
+{"event": "source-server-started", "at": 1798437531668, "pid": 176409, "preload": null, "hasPassword": true}
+{"event": "repeat-setup-rejected", "at": 1798437531714, "http": 200, "ok": false}
+{"event": "source-server-stopped", "at": 1798437531742, "pid": 176409}
+{"event": "backup-precheck", "at": 1798437532356, "stage": "after-second-restart", "manifest": {"ok": true, "count": 2768, "priv": 19, "hasAccount": true}, "guardLinks": 1, "sameInodeAliases": 0}
+{"event": "verified", "at": 1798437532356, "powerLoss": false, "backupPrecheck": true}
+{"event": "backup-precheck", "at": 1798437532419, "stage": "foreign-hardlink", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 0}
+{"event": "foreign-rejected", "at": 1798437532433, "removed": false}

@@ -85,3 +85,13 @@ test('L20/L21 dated pool rejection survives aggregation and the combined close-r
  const ordinary=cloudReport({closeSession:{day:thu}},{day:thu,dabanke:study});
  assert.equal(ordinary.rows.length,1);assert.equal(ordinary.broken.length,1);
 });
+
+test('RT008 a stalled cold read is unavailable until actual dated evidence arrives',{timeout:1000},async()=>{
+ let retained=null;
+ const readCore=Object.assign(()=>new Promise(()=>{}),{retained:()=>retained});
+ const readStudy={peek:()=>null,refresh:()=>new Promise(()=>{})};
+ const run=()=>selectedClose({...opts,day:fri,readCore,readStudy,serveAfterMs:3,maxWaitMs:25});
+ assert.equal(await run(),null);
+ retained={day:fri,down:0};
+ assert.deepEqual(await run(),{day:fri,down:0,dabanke:null,refreshPending:true});
+});

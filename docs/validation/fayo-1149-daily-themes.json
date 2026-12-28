@@ -1,0 +1,2475 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "market": {
+    "day": "2026-12-18",
+    "source": "腾讯收盘行情 · 新浪名册",
+    "quoteAt": 1797581700000,
+    "knownAt": 1797722175957,
+    "observed": 5577,
+    "total": 5582,
+    "adv": 1631,
+    "dec": 3725,
+    "flat": 221
+  },
+  "amount": 1355985916900,
+  "index": {
+    "symbol": "sh000001",
+    "source": "tencent-index",
+    "day": "2026-12-18",
+    "priorDay": "2026-12-17",
+    "close": 3619.74,
+    "prior": 3616.04,
+    "receivedAt": 1797744864674,
+    "hash": "635b35ac3cca80df1b9256794e29d0acaaa176c810707d1b4b1ab4ce99ca699b"
+  },
+  "sectors": [
+    {
+      "sector": "IT服务Ⅱ",
+      "count": 4,
+      "maxLb": 2,
+      "lbSum": 5,
+      "points": 13
+    },
+    {
+      "sector": "通信设备",
+      "count": 3,
+      "maxLb": 3,
+      "lbSum": 6,
+      "points": 12
+    },
+    {
+      "sector": "电力",
+      "count": 4,
+      "maxLb": 1,
+      "lbSum": 4,
+      "points": 12
+    },
+    {
+      "sector": "消费电子",
+      "count": 2,
+      "maxLb": 3,
+      "lbSum": 5,
+      "points": 9
+    },
+    {
+      "sector": "化学制药",
+      "count": 3,
+      "maxLb": 1,
+      "lbSum": 3,
+      "points": 9
+    }
+  ],
+  "groups": {
+    "day": "2026-12-18",
+    "knownAt": 1797724923428,
+    "tagged": 50,
+    "caliber": "ths-labels-on-eastmoney-sealed",
+    "themes": [
+      {
+        "name": "海南自贸港",
+        "strength": 5,
+        "codes": [
+          "000572",
+          "000796",
+          "000955",
+          "002163",
+          "300086"
+        ]
+      },
+      {
+        "name": "“羊”字辈",
+        "strength": 3,
+        "codes": [
+          "001317",
+          "002724",
+          "002696"
+        ]
+      },
+      {
+        "name": "半导体设备",
+        "strength": 3,
+        "codes": [
+          "002248",
+          "603360",
+          "603690"
+        ]
+      },
+      {
+        "name": "海南自贸区",
+        "strength": 3,
+        "codes": [
+          "000566",
+          "002320",
+          "002693"
+        ]
+      },
+      {
+        "name": "人形机器人",
+        "strength": 3,
+        "codes": [
+          "000573",
+          "002031",
+          "002617"
+        ]
+      },
+      {
+        "name": "电力",
+        "strength": 2,
+        "codes": [
+          "600396",
+          "600719"
+        ]
+      },
+      {
+        "name": "国企改革",
+        "strength": 2,
+        "codes": [
+          "000721",
+          "002163"
+        ]
+      },
+      {
+        "name": "量子科技",
+        "strength": 2,
+        "codes": [
+          "002583",
+          "600658"
+        ]
+      },
+      {
+        "name": "青岛国资",
+        "strength": 2,
+        "codes": [
+          "000796",
+          "002696"
+        ]
+      },
+      {
+        "name": "央企",
+        "strength": 2,
+        "codes": [
+          "000881",
+          "002017"
+        ]
+      },
+      {
+        "name": "8英寸销售",
+        "strength": 1,
+        "codes": [
+          "002617"
+        ]
+      },
+      {
+        "name": "半导体存储",
+        "strength": 1,
+        "codes": [
+          "603316"
+        ]
+      },
+      {
+        "name": "半导体订单",
+        "strength": 1,
+        "codes": [
+          "603163"
+        ]
+      },
+      {
+        "name": "半导体封装材料",
+        "strength": 1,
+        "codes": [
+          "002119"
+        ]
+      },
+      {
+        "name": "半导体激光器芯片",
+        "strength": 1,
+        "codes": [
+          "300518"
+        ]
+      },
+      {
+        "name": "北京国资",
+        "strength": 1,
+        "codes": [
+          "600658"
+        ]
+      },
+      {
+        "name": "冰雪旅游",
+        "strength": 1,
+        "codes": [
+          "000888"
+        ]
+      },
+      {
+        "name": "餐饮",
+        "strength": 1,
+        "codes": [
+          "000721"
+        ]
+      },
+      {
+        "name": "草铵膦",
+        "strength": 1,
+        "codes": [
+          "002258"
+        ]
+      },
+      {
+        "name": "超卖反弹",
+        "strength": 1,
+        "codes": [
+          "603578"
+        ]
+      },
+      {
+        "name": "出口基地",
+        "strength": 1,
+        "codes": [
+          "000572"
+        ]
+      },
+      {
+        "name": "出售环保资产",
+        "strength": 1,
+        "codes": [
+          "603316"
+        ]
+      },
+      {
+        "name": "储能",
+        "strength": 1,
+        "codes": [
+          "603109"
+        ]
+      },
+      {
+        "name": "创新药",
+        "strength": 1,
+        "codes": [
+          "000566"
+        ]
+      },
+      {
+        "name": "存储设备集采",
+        "strength": 1,
+        "codes": [
+          "002642"
+        ]
+      },
+      {
+        "name": "存储芯片",
+        "strength": 1,
+        "codes": [
+          "002119"
+        ]
+      },
+      {
+        "name": "大连国资",
+        "strength": 1,
+        "codes": [
+          "600719"
+        ]
+      },
+      {
+        "name": "大消费",
+        "strength": 1,
+        "codes": [
+          "605188"
+        ]
+      },
+      {
+        "name": "道路客运",
+        "strength": 1,
+        "codes": [
+          "603069"
+        ]
+      },
+      {
+        "name": "低温储藏玻璃门体",
+        "strength": 1,
+        "codes": [
+          "603578"
+        ]
+      },
+      {
+        "name": "电力光缆",
+        "strength": 1,
+        "codes": [
+          "000586"
+        ]
+      },
+      {
+        "name": "电商直销",
+        "strength": 1,
+        "codes": [
+          "300518"
+        ]
+      },
+      {
+        "name": "端侧AI",
+        "strength": 1,
+        "codes": [
+          "002045"
+        ]
+      },
+      {
+        "name": "儿童药",
+        "strength": 1,
+        "codes": [
+          "300086"
+        ]
+      },
+      {
+        "name": "房地产",
+        "strength": 1,
+        "codes": [
+          "000573"
+        ]
+      },
+      {
+        "name": "非织造材料",
+        "strength": 1,
+        "codes": [
+          "000955"
+        ]
+      },
+      {
+        "name": "封关红利",
+        "strength": 1,
+        "codes": [
+          "002320"
+        ]
+      },
+      {
+        "name": "辅助生殖",
+        "strength": 1,
+        "codes": [
+          "002693"
+        ]
+      },
+      {
+        "name": "高端存储布局",
+        "strength": 1,
+        "codes": [
+          "603316"
+        ]
+      },
+      {
+        "name": "工业母机",
+        "strength": 1,
+        "codes": [
+          "002248"
+        ]
+      },
+      {
+        "name": "工业杀菌剂",
+        "strength": 1,
+        "codes": [
+          "603360"
+        ]
+      },
+      {
+        "name": "股权激励",
+        "strength": 1,
+        "codes": [
+          "002045"
+        ]
+      },
+      {
+        "name": "股权收购完成",
+        "strength": 1,
+        "codes": [
+          "000573"
+        ]
+      },
+      {
+        "name": "股权转让",
+        "strength": 1,
+        "codes": [
+          "300056"
+        ]
+      },
+      {
+        "name": "光伏玻璃关停",
+        "strength": 1,
+        "codes": [
+          "603578"
+        ]
+      },
+      {
+        "name": "光刻机",
+        "strength": 1,
+        "codes": [
+          "603360"
+        ]
+      },
+      {
+        "name": "光纤概念",
+        "strength": 1,
+        "codes": [
+          "000586"
+        ]
+      },
+      {
+        "name": "国企",
+        "strength": 1,
+        "codes": [
+          "000566"
+        ]
+      },
+      {
+        "name": "国资无偿划转",
+        "strength": 1,
+        "codes": [
+          "002660"
+        ]
+      },
+      {
+        "name": "国资云",
+        "strength": 1,
+        "codes": [
+          "002368"
+        ]
+      },
+      {
+        "name": "过滤材料",
+        "strength": 1,
+        "codes": [
+          "300056"
+        ]
+      },
+      {
+        "name": "海南国资",
+        "strength": 1,
+        "codes": [
+          "603069"
+        ]
+      },
+      {
+        "name": "海洋工程照明",
+        "strength": 1,
+        "codes": [
+          "002724"
+        ]
+      },
+      {
+        "name": "海洋文旅",
+        "strength": 1,
+        "codes": [
+          "000796"
+        ]
+      },
+      {
+        "name": "寒潮",
+        "strength": 1,
+        "codes": [
+          "600719"
+        ]
+      },
+      {
+        "name": "核电材料",
+        "strength": 1,
+        "codes": [
+          "000881"
+        ]
+      },
+      {
+        "name": "核电设备",
+        "strength": 1,
+        "codes": [
+          "002255"
+        ]
+      },
+      {
+        "name": "鸿蒙通行",
+        "strength": 1,
+        "codes": [
+          "002609"
+        ]
+      },
+      {
+        "name": "后量子密码",
+        "strength": 1,
+        "codes": [
+          "002017"
+        ]
+      },
+      {
+        "name": "户外用品",
+        "strength": 1,
+        "codes": [
+          "603307"
+        ]
+      },
+      {
+        "name": "华为昇腾",
+        "strength": 1,
+        "codes": [
+          "002642"
+        ]
+      },
+      {
+        "name": "回购",
+        "strength": 1,
+        "codes": [
+          "300518"
+        ]
+      },
+      {
+        "name": "混合键合",
+        "strength": 1,
+        "codes": [
+          "603360"
+        ]
+      },
+      {
+        "name": "机器人",
+        "strength": 1,
+        "codes": [
+          "002583"
+        ]
+      },
+      {
+        "name": "机器人电源",
+        "strength": 1,
+        "codes": [
+          "002660"
+        ]
+      },
+      {
+        "name": "机器人合作",
+        "strength": 1,
+        "codes": [
+          "603109"
+        ]
+      },
+      {
+        "name": "减速器",
+        "strength": 1,
+        "codes": [
+          "002031"
+        ]
+      },
+      {
+        "name": "洁净室",
+        "strength": 1,
+        "codes": [
+          "603163"
+        ]
+      },
+      {
+        "name": "精草铵膦",
+        "strength": 1,
+        "codes": [
+          "002258"
+        ]
+      },
+      {
+        "name": "精密传动",
+        "strength": 1,
+        "codes": [
+          "000573"
+        ]
+      },
+      {
+        "name": "可控核聚变",
+        "strength": 1,
+        "codes": [
+          "002255"
+        ]
+      },
+      {
+        "name": "可转债上市",
+        "strength": 1,
+        "codes": [
+          "603163"
+        ]
+      },
+      {
+        "name": "客滚运输",
+        "strength": 1,
+        "codes": [
+          "002320"
+        ]
+      },
+      {
+        "name": "空间数智化",
+        "strength": 1,
+        "codes": [
+          "600658"
+        ]
+      },
+      {
+        "name": "控股股东增持",
+        "strength": 1,
+        "codes": [
+          "000796"
+        ]
+      },
+      {
+        "name": "控股股东质押",
+        "strength": 1,
+        "codes": [
+          "300086"
+        ]
+      },
+      {
+        "name": "控股权变更",
+        "strength": 1,
+        "codes": [
+          "002258"
+        ]
+      },
+      {
+        "name": "乐山机场通航",
+        "strength": 1,
+        "codes": [
+          "000888"
+        ]
+      },
+      {
+        "name": "沥青物流",
+        "strength": 1,
+        "codes": [
+          "002682"
+        ]
+      },
+      {
+        "name": "零售主业",
+        "strength": 1,
+        "codes": [
+          "605188"
+        ]
+      },
+      {
+        "name": "龙岩国资",
+        "strength": 1,
+        "codes": [
+          "002682"
+        ]
+      },
+      {
+        "name": "绿电",
+        "strength": 1,
+        "codes": [
+          "600396"
+        ]
+      },
+      {
+        "name": "氯碱化工",
+        "strength": 1,
+        "codes": [
+          "000635"
+        ]
+      },
+      {
+        "name": "轮胎装备",
+        "strength": 1,
+        "codes": [
+          "002031"
+        ]
+      },
+      {
+        "name": "鳗苗配额",
+        "strength": 1,
+        "codes": [
+          "603668"
+        ]
+      },
+      {
+        "name": "鳗鱼全产业链",
+        "strength": 1,
+        "codes": [
+          "603668"
+        ]
+      },
+      {
+        "name": "免税重组",
+        "strength": 1,
+        "codes": [
+          "603069"
+        ]
+      },
+      {
+        "name": "拟购宝丰光伏",
+        "strength": 1,
+        "codes": [
+          "000635"
+        ]
+      },
+      {
+        "name": "宁德时代换电",
+        "strength": 1,
+        "codes": [
+          "002682"
+        ]
+      },
+      {
+        "name": "排水机器人",
+        "strength": 1,
+        "codes": [
+          "002682"
+        ]
+      },
+      {
+        "name": "汽车物流",
+        "strength": 1,
+        "codes": [
+          "001317"
+        ]
+      },
+      {
+        "name": "氢能汽车",
+        "strength": 1,
+        "codes": [
+          "000572"
+        ]
+      },
+      {
+        "name": "热电联产",
+        "strength": 1,
+        "codes": [
+          "600719"
+        ]
+      },
+      {
+        "name": "三季报扭亏",
+        "strength": 1,
+        "codes": [
+          "001317"
+        ]
+      },
+      {
+        "name": "商业航天",
+        "strength": 1,
+        "codes": [
+          "002565"
+        ]
+      },
+      {
+        "name": "商业综合体",
+        "strength": 1,
+        "codes": [
+          "605188"
+        ]
+      },
+      {
+        "name": "生态合作",
+        "strength": 1,
+        "codes": [
+          "002609"
+        ]
+      },
+      {
+        "name": "湿法清洗",
+        "strength": 1,
+        "codes": [
+          "603690"
+        ]
+      },
+      {
+        "name": "实控人拟变更",
+        "strength": 1,
+        "codes": [
+          "000635"
+        ]
+      },
+      {
+        "name": "受托生产",
+        "strength": 1,
+        "codes": [
+          "002693"
+        ]
+      },
+      {
+        "name": "数据安全",
+        "strength": 1,
+        "codes": [
+          "002368"
+        ]
+      },
+      {
+        "name": "数据要素",
+        "strength": 1,
+        "codes": [
+          "002368"
+        ]
+      },
+      {
+        "name": "数字身份安全",
+        "strength": 1,
+        "codes": [
+          "002017"
+        ]
+      },
+      {
+        "name": "水产加工",
+        "strength": 1,
+        "codes": [
+          "002696"
+        ]
+      },
+      {
+        "name": "水电",
+        "strength": 1,
+        "codes": [
+          "600868"
+        ]
+      },
+      {
+        "name": "饲料",
+        "strength": 1,
+        "codes": [
+          "603668"
+        ]
+      },
+      {
+        "name": "诉讼和解",
+        "strength": 1,
+        "codes": [
+          "002005"
+        ]
+      },
+      {
+        "name": "算力服务",
+        "strength": 1,
+        "codes": [
+          "002642"
+        ]
+      },
+      {
+        "name": "算力网",
+        "strength": 1,
+        "codes": [
+          "002368"
+        ]
+      },
+      {
+        "name": "算力租赁",
+        "strength": 1,
+        "codes": [
+          "300056"
+        ]
+      },
+      {
+        "name": "太空算力",
+        "strength": 1,
+        "codes": [
+          "002565"
+        ]
+      },
+      {
+        "name": "碳化硅衬底",
+        "strength": 1,
+        "codes": [
+          "002617"
+        ]
+      },
+      {
+        "name": "特种防伪环保纸",
+        "strength": 1,
+        "codes": [
+          "002565"
+        ]
+      },
+      {
+        "name": "锑银矿",
+        "strength": 1,
+        "codes": [
+          "600868"
+        ]
+      },
+      {
+        "name": "体育产业",
+        "strength": 1,
+        "codes": [
+          "603307"
+        ]
+      },
+      {
+        "name": "外销",
+        "strength": 1,
+        "codes": [
+          "603307"
+        ]
+      },
+      {
+        "name": "网络安全",
+        "strength": 1,
+        "codes": [
+          "002642"
+        ]
+      },
+      {
+        "name": "文旅产业",
+        "strength": 1,
+        "codes": [
+          "000888"
+        ]
+      },
+      {
+        "name": "物联网",
+        "strength": 1,
+        "codes": [
+          "300078"
+        ]
+      },
+      {
+        "name": "消费电子",
+        "strength": 1,
+        "codes": [
+          "002660"
+        ]
+      },
+      {
+        "name": "小家电",
+        "strength": 1,
+        "codes": [
+          "002005"
+        ]
+      },
+      {
+        "name": "小型发电机",
+        "strength": 1,
+        "codes": [
+          "603109"
+        ]
+      },
+      {
+        "name": "谐波减速器",
+        "strength": 1,
+        "codes": [
+          "002248"
+        ]
+      },
+      {
+        "name": "央企改革",
+        "strength": 1,
+        "codes": [
+          "600396"
+        ]
+      },
+      {
+        "name": "药品出海",
+        "strength": 1,
+        "codes": [
+          "002693"
+        ]
+      },
+      {
+        "name": "引线框架满产",
+        "strength": 1,
+        "codes": [
+          "002119"
+        ]
+      },
+      {
+        "name": "应急通信",
+        "strength": 1,
+        "codes": [
+          "002583"
+        ]
+      },
+      {
+        "name": "永续债",
+        "strength": 1,
+        "codes": [
+          "000566"
+        ]
+      },
+      {
+        "name": "余热锅炉",
+        "strength": 1,
+        "codes": [
+          "002255"
+        ]
+      },
+      {
+        "name": "鱼粉涨价",
+        "strength": 1,
+        "codes": [
+          "002696"
+        ]
+      },
+      {
+        "name": "在手订单",
+        "strength": 1,
+        "codes": [
+          "603690"
+        ]
+      },
+      {
+        "name": "在线监测",
+        "strength": 1,
+        "codes": [
+          "000586"
+        ]
+      },
+      {
+        "name": "质子治疗",
+        "strength": 1,
+        "codes": [
+          "000881"
+        ]
+      },
+      {
+        "name": "中广核旗下",
+        "strength": 1,
+        "codes": [
+          "000881"
+        ]
+      },
+      {
+        "name": "中华老字号",
+        "strength": 1,
+        "codes": [
+          "000721"
+        ]
+      },
+      {
+        "name": "珠海航展",
+        "strength": 1,
+        "codes": [
+          "002724"
+        ]
+      },
+      {
+        "name": "专业照明",
+        "strength": 1,
+        "codes": [
+          "002724"
+        ]
+      },
+      {
+        "name": "资产出售",
+        "strength": 1,
+        "codes": [
+          "000721"
+        ]
+      },
+      {
+        "name": "资产回购",
+        "strength": 1,
+        "codes": [
+          "300078"
+        ]
+      },
+      {
+        "name": "综艺",
+        "strength": 1,
+        "codes": [
+          "000888"
+        ]
+      },
+      {
+        "name": "AI停车",
+        "strength": 1,
+        "codes": [
+          "002609"
+        ]
+      },
+      {
+        "name": "AI智能硬件",
+        "strength": 1,
+        "codes": [
+          "002045"
+        ]
+      },
+      {
+        "name": "AI专网",
+        "strength": 1,
+        "codes": [
+          "002583"
+        ]
+      },
+      {
+        "name": "BIPV幕墙",
+        "strength": 1,
+        "codes": [
+          "002163"
+        ]
+      },
+      {
+        "name": "BPO",
+        "strength": 1,
+        "codes": [
+          "600868"
+        ]
+      },
+      {
+        "name": "LED封装",
+        "strength": 1,
+        "codes": [
+          "002005"
+        ]
+      },
+      {
+        "name": "LED驱动电源",
+        "strength": 1,
+        "codes": [
+          "002660"
+        ]
+      },
+      {
+        "name": "RFID",
+        "strength": 1,
+        "codes": [
+          "300078"
+        ]
+      }
+    ],
+    "leaders": [
+      {
+        "code": "000586",
+        "name": "汇源通信",
+        "score": 3,
+        "roles": []
+      },
+      {
+        "code": "002045",
+        "name": "国光电器",
+        "score": 3,
+        "roles": []
+      },
+      {
+        "code": "000573",
+        "name": "粤宏远Ａ",
+        "score": 2,
+        "roles": [
+          {
+            "theme": "人形机器人",
+            "role": "已核龙头",
+            "basis": "范围内唯一最高连板",
+            "leader": "000573"
+          }
+        ]
+      },
+      {
+        "code": "000881",
+        "name": "中广核技",
+        "score": 2,
+        "roles": [
+          {
+            "theme": "央企",
+            "role": "已核龙头",
+            "basis": "范围内唯一最高连板",
+            "leader": "000881"
+          }
+        ]
+      },
+      {
+        "code": "001317",
+        "name": "三羊马",
+        "score": 2,
+        "roles": [
+          {
+            "theme": "“羊”字辈",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "002724"
+          }
+        ]
+      },
+      {
+        "code": "002368",
+        "name": "太极股份",
+        "score": 2,
+        "roles": []
+      },
+      {
+        "code": "002583",
+        "name": "海能达",
+        "score": 2,
+        "roles": [
+          {
+            "theme": "量子科技",
+            "role": "已核龙头",
+            "basis": "范围内唯一最高连板",
+            "leader": "002583"
+          }
+        ]
+      },
+      {
+        "code": "002660",
+        "name": "茂硕电源",
+        "score": 2,
+        "roles": []
+      },
+      {
+        "code": "002724",
+        "name": "海洋王",
+        "score": 2,
+        "roles": [
+          {
+            "theme": "“羊”字辈",
+            "role": "已核龙头",
+            "basis": "同高度中唯一最早首封",
+            "leader": "002724"
+          }
+        ]
+      },
+      {
+        "code": "603578",
+        "name": "三星新材",
+        "score": 2,
+        "roles": []
+      },
+      {
+        "code": "000566",
+        "name": "海南海药",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000572",
+        "name": "海马汽车",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000635",
+        "name": "英 力 特",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000721",
+        "name": "西安饮食",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000796",
+        "name": "凯撒旅业",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000888",
+        "name": "峨眉山Ａ",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "000955",
+        "name": "欣龙控股",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002005",
+        "name": "德豪润达",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002017",
+        "name": "东信和平",
+        "score": 1,
+        "roles": [
+          {
+            "theme": "央企",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "000881"
+          }
+        ]
+      },
+      {
+        "code": "002031",
+        "name": "巨轮智能",
+        "score": 1,
+        "roles": [
+          {
+            "theme": "人形机器人",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "000573"
+          }
+        ]
+      },
+      {
+        "code": "002119",
+        "name": "康强电子",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002163",
+        "name": "海南发展",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002248",
+        "name": "华东数控",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002255",
+        "name": "海陆重工",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002258",
+        "name": "利尔化学",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002320",
+        "name": "海峡股份",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002565",
+        "name": "顺灏股份",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002609",
+        "name": "捷顺科技",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002617",
+        "name": "露笑科技",
+        "score": 1,
+        "roles": [
+          {
+            "theme": "人形机器人",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "000573"
+          }
+        ]
+      },
+      {
+        "code": "002642",
+        "name": "荣联科技",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002682",
+        "name": "龙洲股份",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002693",
+        "name": "双成药业",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "002696",
+        "name": "百洋股份",
+        "score": 1,
+        "roles": [
+          {
+            "theme": "“羊”字辈",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "002724"
+          }
+        ]
+      },
+      {
+        "code": "300056",
+        "name": "中创环保",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "300078",
+        "name": "思创智联",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "300086",
+        "name": "康芝药业",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "300518",
+        "name": "新迅达",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "600396",
+        "name": "华电辽能",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "600658",
+        "name": "电子城",
+        "score": 1,
+        "roles": [
+          {
+            "theme": "量子科技",
+            "role": "助攻",
+            "basis": "与已核龙头同题材、当日收盘封板",
+            "leader": "002583"
+          }
+        ]
+      },
+      {
+        "code": "600719",
+        "name": "大连热电",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "600868",
+        "name": "梅雁吉祥",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603069",
+        "name": "海汽集团",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603109",
+        "name": "神驰机电",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603163",
+        "name": "圣晖集成",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603307",
+        "name": "扬州金泉",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603316",
+        "name": "诚邦股份",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603360",
+        "name": "百傲化学",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603668",
+        "name": "天马科技",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "603690",
+        "name": "至纯科技",
+        "score": 1,
+        "roles": []
+      },
+      {
+        "code": "605188",
+        "name": "国光连锁",
+        "score": 1,
+        "roles": []
+      }
+    ],
+    "scoreCaliber": "eastmoney-lbc"
+  },
+  "comparison": {
+    "day": "2026-12-18",
+    "priorDay": "2026-12-17",
+    "source": "同花顺涨停聚焦",
+    "scope": "同花顺沪深主板、创业板和科创板池",
+    "prior": 47,
+    "today": 50,
+    "knownAt": 1797770268320,
+    "rows": [
+      {
+        "name": "海南自贸港",
+        "prior": 0,
+        "today": 5,
+        "continued": []
+      },
+      {
+        "name": "“羊”字辈",
+        "prior": 2,
+        "today": 3,
+        "continued": [
+          "001317",
+          "002724"
+        ]
+      },
+      {
+        "name": "半导体设备",
+        "prior": 0,
+        "today": 3,
+        "continued": []
+      },
+      {
+        "name": "海南自贸区",
+        "prior": 0,
+        "today": 3,
+        "continued": []
+      },
+      {
+        "name": "人形机器人",
+        "prior": 9,
+        "today": 3,
+        "continued": [
+          "000573"
+        ]
+      },
+      {
+        "name": "电力",
+        "prior": 0,
+        "today": 2,
+        "continued": []
+      },
+      {
+        "name": "国企改革",
+        "prior": 1,
+        "today": 2,
+        "continued": []
+      },
+      {
+        "name": "量子科技",
+        "prior": 3,
+        "today": 2,
+        "continued": [
+          "002583"
+        ]
+      },
+      {
+        "name": "青岛国资",
+        "prior": 0,
+        "today": 2,
+        "continued": []
+      },
+      {
+        "name": "央企",
+        "prior": 2,
+        "today": 2,
+        "continued": [
+          "000881"
+        ]
+      },
+      {
+        "name": "8英寸销售",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "半导体存储",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "半导体订单",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "半导体封装材料",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "半导体激光器芯片",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "北京国资",
+        "prior": 1,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "冰雪旅游",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "餐饮",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "草铵膦",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "超卖反弹",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "603578"
+        ]
+      },
+      {
+        "name": "出口基地",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "出售环保资产",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "储能",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "创新药",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "存储设备集采",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "存储芯片",
+        "prior": 1,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "大连国资",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "大消费",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "道路客运",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "低温储藏玻璃门体",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "603578"
+        ]
+      },
+      {
+        "name": "电力光缆",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000586"
+        ]
+      },
+      {
+        "name": "电商直销",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "端侧AI",
+        "prior": 3,
+        "today": 1,
+        "continued": [
+          "002045"
+        ]
+      },
+      {
+        "name": "儿童药",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "房地产",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000573"
+        ]
+      },
+      {
+        "name": "非织造材料",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "封关红利",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "辅助生殖",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "高端存储布局",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "工业母机",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "工业杀菌剂",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "股权激励",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002045"
+        ]
+      },
+      {
+        "name": "股权收购完成",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000573"
+        ]
+      },
+      {
+        "name": "股权转让",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "光伏玻璃关停",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "603578"
+        ]
+      },
+      {
+        "name": "光刻机",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "光纤概念",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "国企",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "国资无偿划转",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "国资云",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002368"
+        ]
+      },
+      {
+        "name": "过滤材料",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "海南国资",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "海洋工程照明",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002724"
+        ]
+      },
+      {
+        "name": "海洋文旅",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "寒潮",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "核电材料",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000881"
+        ]
+      },
+      {
+        "name": "核电设备",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "鸿蒙通行",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "后量子密码",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "户外用品",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "华为昇腾",
+        "prior": 1,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "回购",
+        "prior": 2,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "混合键合",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "机器人",
+        "prior": 3,
+        "today": 1,
+        "continued": [
+          "002583"
+        ]
+      },
+      {
+        "name": "机器人电源",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002660"
+        ]
+      },
+      {
+        "name": "机器人合作",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "减速器",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "洁净室",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "精草铵膦",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "精密传动",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000573"
+        ]
+      },
+      {
+        "name": "可控核聚变",
+        "prior": 2,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "可转债上市",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "客滚运输",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "空间数智化",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "控股股东增持",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "控股股东质押",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "控股权变更",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "乐山机场通航",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "沥青物流",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "零售主业",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "龙岩国资",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "绿电",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "氯碱化工",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "轮胎装备",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "鳗苗配额",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "鳗鱼全产业链",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "免税重组",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "拟购宝丰光伏",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "宁德时代换电",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "排水机器人",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "汽车物流",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "001317"
+        ]
+      },
+      {
+        "name": "氢能汽车",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "热电联产",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "三季报扭亏",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "001317"
+        ]
+      },
+      {
+        "name": "商业航天",
+        "prior": 2,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "商业综合体",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "生态合作",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "湿法清洗",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "实控人拟变更",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "受托生产",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "数据安全",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002368"
+        ]
+      },
+      {
+        "name": "数据要素",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002368"
+        ]
+      },
+      {
+        "name": "数字身份安全",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "水产加工",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "水电",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "饲料",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "诉讼和解",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "算力服务",
+        "prior": 1,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "算力网",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002368"
+        ]
+      },
+      {
+        "name": "算力租赁",
+        "prior": 1,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "太空算力",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "碳化硅衬底",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "特种防伪环保纸",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "锑银矿",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "体育产业",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "外销",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "网络安全",
+        "prior": 5,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "文旅产业",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "物联网",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "消费电子",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002660"
+        ]
+      },
+      {
+        "name": "小家电",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "小型发电机",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "谐波减速器",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "央企改革",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "药品出海",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "引线框架满产",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "应急通信",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002583"
+        ]
+      },
+      {
+        "name": "永续债",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "余热锅炉",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "鱼粉涨价",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "在手订单",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "在线监测",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000586"
+        ]
+      },
+      {
+        "name": "质子治疗",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000881"
+        ]
+      },
+      {
+        "name": "中广核旗下",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "000881"
+        ]
+      },
+      {
+        "name": "中华老字号",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "珠海航展",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002724"
+        ]
+      },
+      {
+        "name": "专业照明",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002724"
+        ]
+      },
+      {
+        "name": "资产出售",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "资产回购",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "综艺",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "AI停车",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "AI智能硬件",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "AI专网",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002583"
+        ]
+      },
+      {
+        "name": "BIPV幕墙",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "BPO",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "LED封装",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      },
+      {
+        "name": "LED驱动电源",
+        "prior": 1,
+        "today": 1,
+        "continued": [
+          "002660"
+        ]
+      },
+      {
+        "name": "RFID",
+        "prior": 0,
+        "today": 1,
+        "continued": []
+      }
+    ]
+  },
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "focus": "REVIEW06",
+      "opened": "000573"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "focus": "REVIEW07",
+      "opened": "000573"
+    }
+  ],
+  "notifications": 0
+}

@@ -1,0 +1,1313 @@
+{
+ "source": "Wikidata SPARQL P414+P249 qualifier + P452",
+ "license": "CC0",
+ "fetchedAt": "2026-12-19",
+ "stats": {
+  "entities": 985,
+  "withIndustry": 306,
+  "withTickerAndIndustry": 299,
+  "rows": 346,
+  "cleanCodes": 295,
+  "singleIndustry": 260,
+  "multiIndustryConflict": 35
+ },
+ "rows": [
+  {
+   "code": "000001",
+   "industry": "金融服務"
+  },
+  {
+   "code": "000002",
+   "industry": "real estate industry"
+  },
+  {
+   "code": "000008",
+   "industry": "鐵路系統"
+  },
+  {
+   "code": "000012",
+   "industry": "玻璃"
+  },
+  {
+   "code": "000016",
+   "industry": "电子学"
+  },
+  {
+   "code": "000026",
+   "industry": "鐘錶學"
+  },
+  {
+   "code": "000027",
+   "industry": "电力行业"
+  },
+  {
+   "code": "000039",
+   "industry": "物流"
+  },
+  {
+   "code": "000046",
+   "industry": "不动产业"
+  },
+  {
+   "code": "000058",
+   "industry": "零售"
+  },
+  {
+   "code": "000063",
+   "industry": "電信業"
+  },
+  {
+   "code": "000069",
+   "industry": "旅游"
+  },
+  {
+   "code": "000078",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "000157",
+   "industry": "機械工業"
+  },
+  {
+   "code": "000301",
+   "industry": "纺织业"
+  },
+  {
+   "code": "000338",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000416",
+   "industry": "零售"
+  },
+  {
+   "code": "000417",
+   "industry": "零售"
+  },
+  {
+   "code": "000428",
+   "industry": "旅店业"
+  },
+  {
+   "code": "000488",
+   "industry": "造纸术"
+  },
+  {
+   "code": "000501",
+   "industry": "零售"
+  },
+  {
+   "code": "000521",
+   "industry": "中国电子工业"
+  },
+  {
+   "code": "000523",
+   "industry": "化学工业"
+  },
+  {
+   "code": "000528",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "000538",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "000550",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000568",
+   "industry": "饮料产业"
+  },
+  {
+   "code": "000572",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000593",
+   "industry": "零售"
+  },
+  {
+   "code": "000623",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "000629",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "000630",
+   "industry": "采矿业"
+  },
+  {
+   "code": "000650",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "000651",
+   "industry": "电子学"
+  },
+  {
+   "code": "000652",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "000681",
+   "industry": "圖庫"
+  },
+  {
+   "code": "000729",
+   "industry": "啤酒厂"
+  },
+  {
+   "code": "000800",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000839",
+   "industry": "信息技术"
+  },
+  {
+   "code": "000868",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000878",
+   "industry": "采矿业"
+  },
+  {
+   "code": "000898",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "000921",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "000927",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000932",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "000937",
+   "industry": "煤礦開採"
+  },
+  {
+   "code": "000951",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000957",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000960",
+   "industry": "采矿业"
+  },
+  {
+   "code": "000963",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "000977",
+   "industry": "信息产业"
+  },
+  {
+   "code": "000980",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "000983",
+   "industry": "煤礦開採"
+  },
+  {
+   "code": "000988",
+   "industry": "光電工程"
+  },
+  {
+   "code": "001308",
+   "industry": "计算机硬件行业"
+  },
+  {
+   "code": "001696",
+   "industry": "运输"
+  },
+  {
+   "code": "002020",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "002024",
+   "industry": "零售"
+  },
+  {
+   "code": "002110",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "002142",
+   "industry": "金融服務"
+  },
+  {
+   "code": "002152",
+   "industry": "信息技术"
+  },
+  {
+   "code": "002174",
+   "industry": "電子遊戲產業"
+  },
+  {
+   "code": "002187",
+   "industry": "零售"
+  },
+  {
+   "code": "002202",
+   "industry": "wind power industry"
+  },
+  {
+   "code": "002216",
+   "industry": "食品产业"
+  },
+  {
+   "code": "002230",
+   "industry": "信息技术"
+  },
+  {
+   "code": "002236",
+   "industry": "视频监控"
+  },
+  {
+   "code": "002269",
+   "industry": "服裝業"
+  },
+  {
+   "code": "002275",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "002304",
+   "industry": "釀酒廠"
+  },
+  {
+   "code": "002351",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "002352",
+   "industry": "物流"
+  },
+  {
+   "code": "002397",
+   "industry": "http://www.wikidata.org/.well-known/genid/474ceed0d3e4f69b6270505c7e0c5533"
+  },
+  {
+   "code": "002410",
+   "industry": "軟件產業"
+  },
+  {
+   "code": "002415",
+   "industry": "閉路電視"
+  },
+  {
+   "code": "002432",
+   "industry": "医学科技"
+  },
+  {
+   "code": "002490",
+   "industry": "石油"
+  },
+  {
+   "code": "002555",
+   "industry": "電子遊戲產業"
+  },
+  {
+   "code": "002558",
+   "industry": "電子遊戲產業"
+  },
+  {
+   "code": "002624",
+   "industry": "電子遊戲產業"
+  },
+  {
+   "code": "002661",
+   "industry": "食品制造"
+  },
+  {
+   "code": "002680",
+   "industry": "医疗卫生"
+  },
+  {
+   "code": "002695",
+   "industry": "食品产业"
+  },
+  {
+   "code": "002726",
+   "industry": "食品产业"
+  },
+  {
+   "code": "002832",
+   "industry": "服裝業"
+  },
+  {
+   "code": "002847",
+   "industry": "食品产业"
+  },
+  {
+   "code": "002993",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "300014",
+   "industry": "电池产业"
+  },
+  {
+   "code": "300027",
+   "industry": "电影摄影"
+  },
+  {
+   "code": "300043",
+   "industry": "娛樂產業"
+  },
+  {
+   "code": "300223",
+   "industry": "半導體產業"
+  },
+  {
+   "code": "300315",
+   "industry": "電子遊戲產業"
+  },
+  {
+   "code": "300433",
+   "industry": "輕工業"
+  },
+  {
+   "code": "300454",
+   "industry": "軟件產業"
+  },
+  {
+   "code": "300558",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "300599",
+   "industry": "制造业"
+  },
+  {
+   "code": "300661",
+   "industry": "半導體"
+  },
+  {
+   "code": "300676",
+   "industry": "基因工程"
+  },
+  {
+   "code": "300750",
+   "industry": "电池产业"
+  },
+  {
+   "code": "300759",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "300773",
+   "industry": "金融服務"
+  },
+  {
+   "code": "300783",
+   "industry": "电子商务"
+  },
+  {
+   "code": "300788",
+   "industry": "出版"
+  },
+  {
+   "code": "300866",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "300888",
+   "industry": "http://www.wikidata.org/.well-known/genid/20a7a3ce5886578fd41fd30fe8f2a659"
+  },
+  {
+   "code": "300999",
+   "industry": "食品产业"
+  },
+  {
+   "code": "301071",
+   "industry": "合成鑽石"
+  },
+  {
+   "code": "301606",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "600000",
+   "industry": "銀行"
+  },
+  {
+   "code": "600005",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "600006",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600010",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "600011",
+   "industry": "电力行业"
+  },
+  {
+   "code": "600015",
+   "industry": "銀行業"
+  },
+  {
+   "code": "600016",
+   "industry": "銀行業"
+  },
+  {
+   "code": "600018",
+   "industry": "港口"
+  },
+  {
+   "code": "600019",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "600026",
+   "industry": "物流"
+  },
+  {
+   "code": "600027",
+   "industry": "發電"
+  },
+  {
+   "code": "600028",
+   "industry": "石油产业"
+  },
+  {
+   "code": "600031",
+   "industry": "機械工業"
+  },
+  {
+   "code": "600036",
+   "industry": "銀行"
+  },
+  {
+   "code": "600048",
+   "industry": "房地产开发"
+  },
+  {
+   "code": "600060",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "600066",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600085",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "600100",
+   "industry": "信息技术"
+  },
+  {
+   "code": "600104",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600130",
+   "industry": "电信"
+  },
+  {
+   "code": "600150",
+   "industry": "造船"
+  },
+  {
+   "code": "600166",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600170",
+   "industry": "土木工程"
+  },
+  {
+   "code": "600173",
+   "industry": "不动产业"
+  },
+  {
+   "code": "600177",
+   "industry": "服裝業"
+  },
+  {
+   "code": "600188",
+   "industry": "采矿业"
+  },
+  {
+   "code": "600198",
+   "industry": "电信"
+  },
+  {
+   "code": "600276",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "600282",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "600287",
+   "industry": "制造业"
+  },
+  {
+   "code": "600299",
+   "industry": "化学工业"
+  },
+  {
+   "code": "600303",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600309",
+   "industry": "化学工业"
+  },
+  {
+   "code": "600320",
+   "industry": "起重机"
+  },
+  {
+   "code": "600327",
+   "industry": "食品产业"
+  },
+  {
+   "code": "600332",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "600362",
+   "industry": "采矿业"
+  },
+  {
+   "code": "600365",
+   "industry": "葡萄酒釀製"
+  },
+  {
+   "code": "600377",
+   "industry": "道路"
+  },
+  {
+   "code": "600392",
+   "industry": "采矿业"
+  },
+  {
+   "code": "600399",
+   "industry": "钢铁冶金学"
+  },
+  {
+   "code": "600418",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600456",
+   "industry": "冶金学"
+  },
+  {
+   "code": "600497",
+   "industry": "采矿业"
+  },
+  {
+   "code": "600498",
+   "industry": "电信"
+  },
+  {
+   "code": "600519",
+   "industry": "酒业"
+  },
+  {
+   "code": "600580",
+   "industry": "制造业"
+  },
+  {
+   "code": "600585",
+   "industry": "中华人民共和国水泥业"
+  },
+  {
+   "code": "600600",
+   "industry": "酿酒业"
+  },
+  {
+   "code": "600601",
+   "industry": "信息技术"
+  },
+  {
+   "code": "600612",
+   "industry": "珠宝店"
+  },
+  {
+   "code": "600642",
+   "industry": "石油产业"
+  },
+  {
+   "code": "600655",
+   "industry": "物業管理"
+  },
+  {
+   "code": "600660",
+   "industry": "制造业"
+  },
+  {
+   "code": "600663",
+   "industry": "real estate industry"
+  },
+  {
+   "code": "600685",
+   "industry": "造船"
+  },
+  {
+   "code": "600686",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600688",
+   "industry": "石油化學"
+  },
+  {
+   "code": "600694",
+   "industry": "零售"
+  },
+  {
+   "code": "600703",
+   "industry": "光電工程"
+  },
+  {
+   "code": "600717",
+   "industry": "港口"
+  },
+  {
+   "code": "600718",
+   "industry": "软件开发"
+  },
+  {
+   "code": "600733",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "600739",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "600740",
+   "industry": "煤炭工业"
+  },
+  {
+   "code": "600756",
+   "industry": "信息产业"
+  },
+  {
+   "code": "600795",
+   "industry": "發電"
+  },
+  {
+   "code": "600808",
+   "industry": "iron and steel industry in communist china"
+  },
+  {
+   "code": "600811",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "600812",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "600819",
+   "industry": "制造业"
+  },
+  {
+   "code": "600831",
+   "industry": "電視"
+  },
+  {
+   "code": "600854",
+   "industry": "电子学"
+  },
+  {
+   "code": "600858",
+   "industry": "零售"
+  },
+  {
+   "code": "600875",
+   "industry": "發電廠"
+  },
+  {
+   "code": "600876",
+   "industry": "玻璃"
+  },
+  {
+   "code": "600881",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "600887",
+   "industry": "乳業公司"
+  },
+  {
+   "code": "600900",
+   "industry": "水力發電"
+  },
+  {
+   "code": "600958",
+   "industry": "金融服務"
+  },
+  {
+   "code": "600970",
+   "industry": "水泥"
+  },
+  {
+   "code": "600983",
+   "industry": "家用电器产业"
+  },
+  {
+   "code": "600988",
+   "industry": "采矿业"
+  },
+  {
+   "code": "600989",
+   "industry": "煤炭工业"
+  },
+  {
+   "code": "600993",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "600998",
+   "industry": "医疗卫生"
+  },
+  {
+   "code": "601001",
+   "industry": "采矿业"
+  },
+  {
+   "code": "601006",
+   "industry": "鐵路運輸"
+  },
+  {
+   "code": "601012",
+   "industry": "太阳能光伏"
+  },
+  {
+   "code": "601038",
+   "industry": "機械工業"
+  },
+  {
+   "code": "601088",
+   "industry": "煤炭工业"
+  },
+  {
+   "code": "601098",
+   "industry": "出版"
+  },
+  {
+   "code": "601118",
+   "industry": "农业"
+  },
+  {
+   "code": "601168",
+   "industry": "采矿业"
+  },
+  {
+   "code": "601186",
+   "industry": "建筑施工"
+  },
+  {
+   "code": "601187",
+   "industry": "金融业"
+  },
+  {
+   "code": "601198",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601229",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601238",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "601318",
+   "industry": "保險"
+  },
+  {
+   "code": "601319",
+   "industry": "保險"
+  },
+  {
+   "code": "601328",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601336",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601360",
+   "industry": "軟件產業"
+  },
+  {
+   "code": "601390",
+   "industry": "建筑施工"
+  },
+  {
+   "code": "601558",
+   "industry": "wind power industry"
+  },
+  {
+   "code": "601588",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "601600",
+   "industry": "铝业"
+  },
+  {
+   "code": "601601",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601628",
+   "industry": "保險業"
+  },
+  {
+   "code": "601633",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "601688",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601727",
+   "industry": "綜合企業"
+  },
+  {
+   "code": "601728",
+   "industry": "電信業"
+  },
+  {
+   "code": "601777",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "601799",
+   "industry": "制造业"
+  },
+  {
+   "code": "601808",
+   "industry": "石油产业"
+  },
+  {
+   "code": "601818",
+   "industry": "金融服務"
+  },
+  {
+   "code": "601857",
+   "industry": "石油产业"
+  },
+  {
+   "code": "601866",
+   "industry": "航运"
+  },
+  {
+   "code": "601872",
+   "industry": "貨物運輸"
+  },
+  {
+   "code": "601898",
+   "industry": "煤炭工业"
+  },
+  {
+   "code": "601899",
+   "industry": "采矿业"
+  },
+  {
+   "code": "601919",
+   "industry": "物流"
+  },
+  {
+   "code": "601939",
+   "industry": "金融业"
+  },
+  {
+   "code": "601988",
+   "industry": "金融业"
+  },
+  {
+   "code": "601991",
+   "industry": "电力行业"
+  },
+  {
+   "code": "601998",
+   "industry": "銀行"
+  },
+  {
+   "code": "603001",
+   "industry": "鞋匠"
+  },
+  {
+   "code": "603043",
+   "industry": "食品产业"
+  },
+  {
+   "code": "603123",
+   "industry": "零售"
+  },
+  {
+   "code": "603129",
+   "industry": "汽車工業"
+  },
+  {
+   "code": "603195",
+   "industry": "制造业"
+  },
+  {
+   "code": "603259",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "603301",
+   "industry": "http://www.wikidata.org/.well-known/genid/f737d65a7b2a6b9760fb783ce92024ce"
+  },
+  {
+   "code": "603533",
+   "industry": "互聯網產業"
+  },
+  {
+   "code": "603719",
+   "industry": "食品产业"
+  },
+  {
+   "code": "603883",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "603886",
+   "industry": "点心店"
+  },
+  {
+   "code": "605499",
+   "industry": "饮料"
+  },
+  {
+   "code": "688036",
+   "industry": "消费电子行业"
+  },
+  {
+   "code": "688087",
+   "industry": "塑膠回收"
+  },
+  {
+   "code": "688095",
+   "industry": "軟件產業"
+  },
+  {
+   "code": "688109",
+   "industry": "軟件產業"
+  },
+  {
+   "code": "688177",
+   "industry": "醫藥產業"
+  },
+  {
+   "code": "688599",
+   "industry": "太阳能光伏"
+  },
+  {
+   "code": "688775",
+   "industry": "攝影"
+  },
+  {
+   "code": "689009",
+   "industry": "交通运输业"
+  },
+  {
+   "code": "900918",
+   "industry": "制造业"
+  },
+  {
+   "code": "900948",
+   "industry": "煤炭工业"
+  },
+  {
+   "code": "920247",
+   "industry": "汽車工業"
+  }
+ ],
+ "conflicts": [
+  {
+   "code": "000065",
+   "industries": [
+    "军火工业",
+    "化学工业",
+    "機械工業"
+   ]
+  },
+  {
+   "code": "000100",
+   "industries": [
+    "半導體",
+    "技术",
+    "电子学"
+   ]
+  },
+  {
+   "code": "000333",
+   "industries": [
+    "制造业",
+    "家用电器产业"
+   ]
+  },
+  {
+   "code": "000768",
+   "industries": [
+    "军火工业",
+    "航空"
+   ]
+  },
+  {
+   "code": "002032",
+   "industries": [
+    "制造业",
+    "家用电器产业"
+   ]
+  },
+  {
+   "code": "002074",
+   "industries": [
+    "汽車工業",
+    "电池产业"
+   ]
+  },
+  {
+   "code": "002240",
+   "industries": [
+    "冶金学",
+    "化学工业",
+    "汽車零件供應商",
+    "采矿业"
+   ]
+  },
+  {
+   "code": "002242",
+   "industries": [
+    "制造业",
+    "家用电器产业"
+   ]
+  },
+  {
+   "code": "002292",
+   "industries": [
+    "TV industry",
+    "動畫",
+    "特摄片产业",
+    "遊戲產業"
+   ]
+  },
+  {
+   "code": "002444",
+   "industries": [
+    "手工具",
+    "电动工具"
+   ]
+  },
+  {
+   "code": "002594",
+   "industries": [
+    "汽車工業",
+    "消费电子行业",
+    "电池产业"
+   ]
+  },
+  {
+   "code": "100000",
+   "industries": [
+    "信息技术",
+    "软件开发"
+   ]
+  },
+  {
+   "code": "300037",
+   "industries": [
+    "Functional Materials",
+    "化学工业"
+   ]
+  },
+  {
+   "code": "300207",
+   "industries": [
+    "电池",
+    "能量"
+   ]
+  },
+  {
+   "code": "300291",
+   "industries": [
+    "电影制作",
+    "电视制作"
+   ]
+  },
+  {
+   "code": "300459",
+   "industries": [
+    "化学工业",
+    "電子遊戲產業"
+   ]
+  },
+  {
+   "code": "301025",
+   "industries": [
+    "book industry",
+    "literature industry"
+   ]
+  },
+  {
+   "code": "600030",
+   "industries": [
+    "金融服務",
+    "銀行"
+   ]
+  },
+  {
+   "code": "600050",
+   "industries": [
+    "移动电话产业",
+    "電信業"
+   ]
+  },
+  {
+   "code": "600637",
+   "industries": [
+    "大眾媒體",
+    "旅游"
+   ]
+  },
+  {
+   "code": "600690",
+   "industries": [
+    "家用电器",
+    "消费电子行业"
+   ]
+  },
+  {
+   "code": "600699",
+   "industries": [
+    "汽車工業",
+    "电子学"
+   ]
+  },
+  {
+   "code": "600745",
+   "industries": [
+    "半導體產業",
+    "製造業"
+   ]
+  },
+  {
+   "code": "600941",
+   "industries": [
+    "移动电话产业",
+    "電信業"
+   ]
+  },
+  {
+   "code": "601166",
+   "industries": [
+    "金融业",
+    "銀行業"
+   ]
+  },
+  {
+   "code": "601169",
+   "industries": [
+    "金融服務",
+    "銀行業"
+   ]
+  },
+  {
+   "code": "601288",
+   "industries": [
+    "金融业",
+    "銀行業"
+   ]
+  },
+  {
+   "code": "601398",
+   "industries": [
+    "金融业",
+    "金融服務",
+    "銀行業"
+   ]
+  },
+  {
+   "code": "601766",
+   "industries": [
+    "rail industry",
+    "rolling stock industry",
+    "機械工業"
+   ]
+  },
+  {
+   "code": "601928",
+   "industries": [
+    "出版业",
+    "資訊業",
+    "電子遊戲產業"
+   ]
+  },
+  {
+   "code": "603019",
+   "industries": [
+    "信息技术",
+    "高性能计算"
+   ]
+  },
+  {
+   "code": "603893",
+   "industries": [
+    "半導體產業",
+    "电子工业"
+   ]
+  },
+  {
+   "code": "688475",
+   "industries": [
+    "家居自动化",
+    "消費電子產品"
+   ]
+  },
+  {
+   "code": "688719",
+   "industries": [
+    "电子工业",
+    "製造業"
+   ]
+  },
+  {
+   "code": "688981",
+   "industries": [
+    "manufacture of electronic components",
+    "中国半导体产业"
+   ]
+  }
+ ]
+}

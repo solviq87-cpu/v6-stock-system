@@ -142,7 +142,7 @@ function observeOriginalAccountReconciliation({readBook,now,clock=Date.now}={}){
       if(!book||book.schemaVersion!==1||book.paperOnly!==true||book.brokerConnected!==false||!Number.isSafeInteger(book.revision)||book.revision<1) return unavailable;
       const {fingerprint,...payload}=book,{cash,positions,events}=book.account;
       if(!HASH.test(fingerprint||'')||digest(payload)!==fingerprint||digest({cash,positions,events})!==book.account.fingerprint||!Array.isArray(events))return unavailable;
-      const check=reconcileAccountSnapshot(book,{tradeDate:aShareCalendarDate(now)});
+      const check=reconcileAccountSnapshot(book,{tradeDate:aShareCalendarDate(now),checkedAt:now});
       if(check.accountRevision!==book.revision||check.completeExternalReconciliation!==false)return unavailable;
       const status=check.internallyConsistent===true&&check.status==='consistent'?'consistent':check.status==='restricted'?'restricted':'mismatch';
       fills+=events.length;

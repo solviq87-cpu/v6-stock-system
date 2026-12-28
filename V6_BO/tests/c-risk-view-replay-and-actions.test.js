@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const api=import('../public/nova/risk-workbench-read-scope.mjs');
+const {filterRiskWorkbench}=require('../src/core/risk-workbench');
 const at=Date.parse('2026-11-27T10:00:00+08:00'),epoch='a'.repeat(64);
 const report=(id='pool',generatedAt=at,selectedCode=null)=>({protocol:'fayo-risk-workbench-v1',account:{id},accountEpoch:epoch,generatedAt,risks:[],summary:{},
  ...(selectedCode?{selectedCode}:{}),alerts:{schemaVersion:1,accountId:id,accountEpoch:epoch,revision:0,canTrade:false,ledgerOwned:false,
@@ -9,7 +10,7 @@ const input=(r,startedAt,receivedAt)=>({report:r,accountId:r.account.id,selected
 test('C12.1 same server generation never renews receipt, including code changes',async()=>{
  const a=await api,t=a.createRiskReceiptTracker(),r=report();
  assert.equal(t.accept(input(r,100,200)).expiresAt,15100);
- assert.equal(t.accept(input(report('pool',at,'600001'),5000,5100)).expiresAt,15100);
+ assert.equal(t.accept(input(filterRiskWorkbench(report(),'600001'),5000,5100)).expiresAt,15100);
  assert.equal(t.accept(input(report(),15000,15100)),null);
  assert.equal(t.accept(input(report(),16000,16100)),null);
 });

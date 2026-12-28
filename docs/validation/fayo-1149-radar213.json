@@ -1,0 +1,352 @@
+{
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "states": [
+        {
+          "queue": "批次 8a5dde121c45 · 处理中 · 待处理 5583 只 · 替换 0 只 · 中止 0 只",
+          "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+          "levels": [
+            [
+              0,
+              5583
+            ],
+            [
+              0,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 14:35:44 · 原公开队列待处理 5583 只 · 批次 8a5dde121c45 · 原名册实算 0/5583 · 已处理 0/5583"
+          ]
+        },
+        {
+          "queue": "批次 8a5dde121c45 · 处理中 · 待处理 2353 只 · 替换 0 只 · 中止 0 只",
+          "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+          "levels": [
+            [
+              3230,
+              5583
+            ],
+            [
+              3230,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 14:35:46 · 原公开队列待处理 2353 只 · 批次 8a5dde121c45 · 原名册实算 3230/5583 · 已处理 3230/5583",
+            "2026/12/23 14:35:46 · 公开子批 0/10 行满足即时门槛 · 仅基础筛选 10 行 · 实算 10 · 缓存 0",
+            "2026/12/23 14:35:46 · 原公开队列待处理 2363 只 · 批次 8a5dde121c45 · 原名册实算 3220/5583 · 已处理 3220/5583"
+          ]
+        },
+        {
+          "queue": "批次 8a5dde121c45 · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+          "levels": [
+            [
+              5583,
+              5583
+            ],
+            [
+              5583,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 14:35:48 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583",
+            "2026/12/23 14:35:48 · 公开子批 0/3 行满足即时门槛 · 仅基础筛选 3 行 · 实算 3 · 缓存 0",
+            "2026/12/23 14:35:48 · 原公开队列待处理 3 只 · 批次 8a5dde121c45 · 原名册实算 5580/5583 · 已处理 5580/5583"
+          ]
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "states": [
+        {
+          "queue": "批次 8a5dde121c45 · 处理中 · 待处理 5513 只 · 替换 0 只 · 中止 0 只",
+          "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+          "levels": [
+            [
+              70,
+              5583
+            ],
+            [
+              70,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 14:35:44 · 原公开队列待处理 5513 只 · 批次 8a5dde121c45 · 原名册实算 70/5583 · 已处理 70/5583",
+            "2026/12/23 14:35:44 · 公开子批 0/10 行满足即时门槛 · 仅基础筛选 10 行 · 实算 10 · 缓存 0",
+            "2026/12/23 14:35:44 · 原公开队列待处理 5523 只 · 批次 8a5dde121c45 · 原名册实算 60/5583 · 已处理 60/5583"
+          ]
+        },
+        {
+          "queue": "批次 8a5dde121c45 · 本批待处理已清空 · 待处理 0 只 · 替换 0 只 · 中止 0 只",
+          "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+          "levels": [
+            [
+              5583,
+              5583
+            ],
+            [
+              5583,
+              5583
+            ]
+          ],
+          "lines": [
+            "2026/12/23 14:35:48 · 原公开队列待处理 0 只 · 批次 8a5dde121c45 · 原名册实算 5583/5583 · 已处理 5583/5583",
+            "2026/12/23 14:35:48 · 公开子批 0/3 行满足即时门槛 · 仅基础筛选 3 行 · 实算 3 · 缓存 0",
+            "2026/12/23 14:35:48 · 原公开队列待处理 3 只 · 批次 8a5dde121c45 · 原名册实算 5580/5583 · 已处理 5580/5583"
+          ]
+        }
+      ]
+    }
+  ],
+  "live": false,
+  "replayAt": 1798007735065,
+  "archivedRoots": 8,
+  "pushCalls": 0,
+  "coverage": {
+    "schemaVersion": 1,
+    "patternExecution": {
+      "schemaVersion": 1,
+      "scope": "original-listed-publication-pattern-execution",
+      "evaluated": 5583,
+      "reused": 0,
+      "verifiedLive": false,
+      "canTrade": false,
+      "canNotify": false,
+      "sourceAndFinalityCertified": false,
+      "patterns": [
+        {
+          "id": "research/n-reversal",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 31,
+          "notChecked": 5552,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/volume-left-peak",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 2,
+          "checkedNoHit": 29,
+          "notChecked": 5552,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "fourteen/ma-glue-break",
+          "version": "v6-fourteen-native-2",
+          "kind": "native",
+          "matched": 8,
+          "checkedNoHit": 23,
+          "notChecked": 5552,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/web-box-break-close",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 1,
+          "checkedNoHit": 30,
+          "notChecked": 5552,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "research/old-duck-head",
+          "version": "research-bar-patterns-v1",
+          "kind": "research",
+          "matched": 0,
+          "checkedNoHit": 26,
+          "notChecked": 5557,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            },
+            {
+              "reason": "history-input-invalid",
+              "evaluated": 5,
+              "reused": 0
+            }
+          ]
+        },
+        {
+          "id": "analysis/strong-trend-shape",
+          "version": "native-analysis-shapes-v1",
+          "kind": "native",
+          "matched": 14,
+          "checkedNoHit": 17,
+          "notChecked": 5552,
+          "reusedMatched": 0,
+          "reusedCheckedNoHit": 0,
+          "reusedNotChecked": 0,
+          "reusedUnknown": 0,
+          "missingReasons": [
+            {
+              "reason": "evaluator-not-eligible",
+              "evaluated": 5498,
+              "reused": 0
+            },
+            {
+              "reason": "history-missing",
+              "evaluated": 53,
+              "reused": 0
+            },
+            {
+              "reason": "history-incompatible",
+              "evaluated": 1,
+              "reused": 0
+            }
+          ]
+        }
+      ],
+      "adjustedHistory": {
+        "priceBasis": "qfq",
+        "evaluated": 31,
+        "reused": 0,
+        "earliestEnd": "2026-12-22",
+        "latestEnd": "2026-12-22"
+      }
+    },
+    "branches": {
+      "checked": 85,
+      "notChecked": 5498,
+      "missing": 0,
+      "withMatch": 8
+    },
+    "scope": "original-market-publication-dated-listing",
+    "day": "2026-12-23",
+    "snapshotVersion": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+    "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+    "rosterReceivedAt": 1798004101562,
+    "receivedAt": 1798007435065,
+    "checkedAt": 1798007748247,
+    "listed": 5583,
+    "receivedListed": 5583,
+    "outsideRoster": 0,
+    "missingListed": 0,
+    "counts": {
+      "pending": 0,
+      "evaluated": 5583,
+      "reused": 0,
+      "duplicate": 0,
+      "quote-blocked": 0,
+      "older-quote": 0,
+      "superseded": 0,
+      "abandoned": 0
+    },
+    "processedListed": 5583,
+    "evaluatedListed": 5583,
+    "evaluationAccountedListed": 5583,
+    "processedPct": 100,
+    "evaluatedPct": 100,
+    "evaluationAccountedPct": 100,
+    "status": "settled-received-scope",
+    "fullMarketCertified": false,
+    "allRulesCertified": false,
+    "tradablePopulation": null,
+    "canTrade": false
+  }
+}

@@ -18,9 +18,9 @@ async function checkSignalFieldGroups({browser,output,artifactHtml}={}){
   assert.equal(radar.items.length,100);assert.equal(new Set(radar.items.map(r=>r.sector)).size,100);
   const expected=radar.items.map(r=>r.sector+' · 1 只').sort(),identities=radar.items.map(r=>[r.code,r.rootSignalId,r.firstPrice,r.firstQuoteAt,r.firstSource]).sort();
   const anonymous=await f.request('/api/state','GET',null,'');assert.equal(anonymous.body?.opportunityRadar,undefined);
-  const viewer=(await f.request('/api/state','GET',null,f.viewerToken)).body;assert.equal(viewer.opportunityRadar.items.length,100);assert.equal(viewer.opportunityRadar.studyPreferences,undefined);
+  const viewer=(await f.request('/api/state','GET',null,f.viewerToken)).body;assert.equal(viewer.locked,true);assert.equal(viewer.opportunityRadar,undefined);
   const origin='http://127.0.0.1:'+f.port;
-  for(const [width,colorScheme,role]of [[1366,'light','edit'],[390,'light','edit'],[1366,'dark','view'],[390,'dark','view']]){
+  for(const [width,colorScheme,role]of [[1366,'light','edit'],[390,'light','edit'],[1366,'dark','edit'],[390,'dark','edit']]){
    const context=await browser.newContext({viewport:{width,height:900},colorScheme,serviceWorkers:'block'});
    try{
     await context.route('**/*',r=>{
@@ -29,7 +29,7 @@ async function checkSignalFieldGroups({browser,output,artifactHtml}={}){
      if(artifactHtml&&r.request().isNavigationRequest()&&['/','/m'].includes(u.pathname))return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:artifactHtml});
      return r.continue();
     });
-    await context.addInitScript(({token,role,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role',role);const OriginalDate=Date;globalThis.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:role==='edit'?f.token:f.viewerToken,role,now});
+    await context.addInitScript(({token,role,now})=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role',role);const OriginalDate=Date;globalThis.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{token:f.token,role,now});
     const page=await context.newPage();page.setDefaultTimeout(12000);page.on('pageerror',e=>result.errors.push(e.message));
     page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))result.mutationRequests.push({method:r.method(),path:new URL(r.url()).pathname});});
     let states=0,stream=false;page.on('response',r=>{if(new URL(r.url()).pathname==='/api/stream'&&r.status()===200)stream=true;});
@@ -93,7 +93,7 @@ async function checkSignalFieldGroups({browser,output,artifactHtml}={}){
     await parent.getByRole('button',{name:'返回当日机会',exact:true}).click();await field.getByText(/原交易日 2026-12-02 · 本期归档/).waitFor();
     assert.match(await pages.innerText(),/分组 25–48 \/ 100/);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'original map controls do not overflow');
-    if(output){fs.mkdirSync(output,{recursive:true});await field.screenshot({path:path.join(output,'signal-field-groups-'+width+'-'+role+'.png'),animations:'disabled'});}
+    if(output){fs.mkdirSync(output,{recursive:true});await field.screenshot({path:path.join(output,'signal-field-groups-'+width+'-'+colorScheme+'-'+role+'.png'),animations:'disabled'});}
     result.cases.push({width,colorScheme,role,nativeHTTPRows:100,uniqueGroups:100,pageCounts,completeMapEqualsList:true,selectedListGroupLocated:true,visibleGroupTitles:true,keyboardFocusRetained:true,sameSourceRefreshRetained:true,dimensionReset:true,historicalScopePreserved:true,pagingTarget:targetSize,noHorizontalOverflow:true});
    }finally{await context.close();}
   }

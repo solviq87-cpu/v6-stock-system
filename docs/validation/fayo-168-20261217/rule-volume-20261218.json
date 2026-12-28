@@ -1,0 +1,443 @@
+{
+ "tasks": [
+  "C29",
+  "EV03"
+ ],
+ "accepted": [],
+ "base": "a147ff5d6a6cfe28b446e65ae164d87ad7b8057d",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "baseIntegrationTree": "a895742bddfc079eaa6b7c9cbd028ebbadfb9788",
+ "finalSha256": {
+  "server.js": "5a55482aa12c2631c0744de08f1ecfbf1693051b160d2aa17d1a63923109525f",
+  "public/nova/research.js": "3d36b9ac465033e5fbb6423814a2130bf46b05d572026bc8c711955a5576046e",
+  "src/strategy/research36-observation.js": "0c3ab1f71bc152854ff32e9f6bb287e1ee4c21ad0241c97caf25f409b3056793"
+ },
+ "entry": "仅隔离联调路径 /nova/muse-live.html，编辑身份，搜 C29，战法实验台，输入 600000 与 2026-12-18，核对收盘规则，核对六日成交量，展开逐项证据。",
+ "source": "腾讯同一笔收盘及同股日线。原始成交手数按百股换算，收盘交易量与当日日线一致。不分发报价，证据时间为 Unix 毫秒。",
+ "calculation": "独立按当日成交手数 × 5 ÷ 前五个交易日手数之和复算至四位。金额价格转分核涨幅和收盘位置。按股数与流通市值核换手，再据规则原始阈值、方向、时限逐项判别。两个尾盘条件因原始报价年龄超过 15 秒排除。",
+ "before": {
+  "at": 1797593034881,
+  "code": "600000",
+  "date": "2026-12-18",
+  "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+  "origin": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+  "checked": 5,
+  "count": 100,
+  "ratio": 0,
+  "expected": 8,
+  "ok": false,
+  "agreed": "879cbc966e3a0f4a025e7813c87772180e1b5558bba6ccdb3398fae3f971d4cf",
+  "decided": [
+   [
+    "turnover",
+    "not_matched"
+   ]
+  ],
+  "blocked": true
+ },
+ "after": {
+  "at": 1797593196395,
+  "code": "600000",
+  "date": "2026-12-18",
+  "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+  "origin": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+  "checked": 13,
+  "count": 100,
+  "ratio": 8,
+  "expected": 8,
+  "ok": true,
+  "agreed": "879cbc966e3a0f4a025e7813c87772180e1b5558bba6ccdb3398fae3f971d4cf",
+  "decided": [
+   [
+    "price_volume",
+    "not_matched"
+   ],
+   [
+    "turnover",
+    "not_matched"
+   ]
+  ],
+  "blocked": true,
+  "comparisons": [
+   [
+    "platform",
+    "volumeRatio",
+    false
+   ],
+   [
+    "pullback",
+    "volumeRatio",
+    true
+   ],
+   [
+    "new_high",
+    "volumeRatio",
+    false
+   ],
+   [
+    "restart",
+    "volumeRatio",
+    false
+   ],
+   [
+    "price_volume",
+    "dailyReturnPct",
+    false
+   ],
+   [
+    "price_volume",
+    "volumeRatio",
+    false
+   ],
+   [
+    "turnover",
+    "turnoverPct",
+    false
+   ],
+   [
+    "turnover",
+    "closeLocation",
+    false
+   ],
+   [
+    "turnover",
+    "dailyReturnPct",
+    false
+   ],
+   [
+    "chip_breakout",
+    "volumeRatio",
+    false
+   ],
+   [
+    "first_pullback",
+    "volumeRatio",
+    true
+   ],
+   [
+    "engulfing",
+    "volumeRatio",
+    false
+   ],
+   [
+    "oversold",
+    "dailyReturnPct",
+    false
+   ]
+  ],
+  "expired": [
+   [
+    "late_confirm",
+    "closeLocation"
+   ],
+   [
+    "late_confirm",
+    "dailyReturnPct"
+   ]
+  ],
+  "rulesWithEvidence": 10,
+  "evidenceHash": "c9de06be455a3516a97a81aecf3a38ca04d8c49d33e55e43a4acea27f40db29b",
+  "catalog": "678f8d11948b8ac45572103d2132e8268582c018d2430b6202e7c8c446497c09"
+ },
+ "interaction": {
+  "desktop": {
+   "start": 1797593097784,
+   "cases": [
+    {
+     "role": "edit",
+     "width": 1440,
+     "writes": 0,
+     "external": 0,
+     "errors": 0,
+     "ruleCalls": 4,
+     "volume": {
+      "inputHash": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+      "calculated": true,
+      "receipt": "c9de06be455a3516a97a81aecf3a38ca04d8c49d33e55e43a4acea27f40db29b",
+      "rows": 6
+     },
+     "claim": {
+      "code": "600000",
+      "tradeDate": "2026-12-18",
+      "sourceAt": 1797578086000,
+      "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+      "count": 36,
+      "opened": 36,
+      "checked": 100,
+      "decisions": [
+       [
+        "price_volume",
+        "not_matched"
+       ],
+       [
+        "turnover",
+        "not_matched"
+       ]
+      ],
+      "missing": 34
+     },
+     "geometry": [
+      {
+       "screen": 1440,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1366,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1536,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1920,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1440,
+       "pageOverflow": 0,
+       "panels": 0
+      }
+     ],
+     "refusedStale": true,
+     "dayMismatch": true,
+     "lateCleared": true
+    },
+    {
+     "role": "edit",
+     "width": 390,
+     "writes": 0,
+     "external": 0,
+     "errors": 0,
+     "ruleCalls": 3,
+     "volume": {
+      "inputHash": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+      "calculated": true,
+      "receipt": "c9de06be455a3516a97a81aecf3a38ca04d8c49d33e55e43a4acea27f40db29b",
+      "rows": 6
+     },
+     "claim": {
+      "code": "600000",
+      "tradeDate": "2026-12-18",
+      "sourceAt": 1797578086000,
+      "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+      "count": 36,
+      "opened": 36,
+      "checked": 100,
+      "decisions": [
+       [
+        "price_volume",
+        "not_matched"
+       ],
+       [
+        "turnover",
+        "not_matched"
+       ]
+      ],
+      "missing": 34
+     },
+     "geometry": [
+      {
+       "screen": 390,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 320,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 375,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 393,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 430,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1024,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 390,
+       "pageOverflow": 0,
+       "panels": 0
+      }
+     ],
+     "refusedStale": true,
+     "dayMismatch": true
+    }
+   ],
+   "end": 1797593153787
+  },
+  "final": {
+   "start": 1797593216567,
+   "cases": [
+    {
+     "role": "edit",
+     "width": 1440,
+     "writes": 0,
+     "external": 0,
+     "errors": 0,
+     "ruleCalls": 4,
+     "volume": {
+      "inputHash": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+      "calculated": true,
+      "receipt": "c9de06be455a3516a97a81aecf3a38ca04d8c49d33e55e43a4acea27f40db29b",
+      "rows": 6
+     },
+     "claim": {
+      "code": "600000",
+      "tradeDate": "2026-12-18",
+      "sourceAt": 1797578086000,
+      "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+      "count": 36,
+      "opened": 3,
+      "checked": 8,
+      "decisions": [
+       [
+        "price_volume",
+        "not_matched"
+       ],
+       [
+        "turnover",
+        "not_matched"
+       ]
+      ],
+      "missing": 34
+     },
+     "geometry": [
+      {
+       "screen": 1440,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1366,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1536,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1920,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1440,
+       "pageOverflow": 0,
+       "panels": 0
+      }
+     ],
+     "refusedStale": true,
+     "dayMismatch": true,
+     "lateCleared": true
+    },
+    {
+     "role": "edit",
+     "width": 390,
+     "writes": 0,
+     "external": 0,
+     "errors": 0,
+     "ruleCalls": 3,
+     "volume": {
+      "inputHash": "1a2432c072036eb8d86696a63f206b94f18606095681c5df04d21d1918b3fff8",
+      "calculated": true,
+      "receipt": "c9de06be455a3516a97a81aecf3a38ca04d8c49d33e55e43a4acea27f40db29b",
+      "rows": 6
+     },
+     "claim": {
+      "code": "600000",
+      "tradeDate": "2026-12-18",
+      "sourceAt": 1797578086000,
+      "receiptHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+      "count": 36,
+      "opened": 3,
+      "checked": 8,
+      "decisions": [
+       [
+        "price_volume",
+        "not_matched"
+       ],
+       [
+        "turnover",
+        "not_matched"
+       ]
+      ],
+      "missing": 34
+     },
+     "geometry": [
+      {
+       "screen": 390,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 320,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 375,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 393,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 430,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 1024,
+       "pageOverflow": 0,
+       "panels": 0
+      },
+      {
+       "screen": 390,
+       "pageOverflow": 0,
+       "panels": 0
+      }
+     ],
+     "refusedStale": true,
+     "dayMismatch": true
+    }
+   ],
+   "end": 1797593232513
+  }
+ },
+ "validation": "第一轮 1440 鼠标和 390 触摸模拟均打开 36 项及 100 个条件。兼容过期档案保留后复测量价、换手及尾盘三项 8 个条件。其他宽度为几何检查。未操作真机、生产、通知、账户。",
+ "checkHashes": {
+  "affected": "16225e6682e60906d506a4bd2afe05abeac734490071bf74d810d1cb780edde0",
+  "initial": "350d58f1d574d887141780d2b51e3aeba8a75b764263e52b123c1bd67f626d4d",
+  "render": "063e868d48e71ab3848e265c23f01923286b8db3549d9583bec6a70687d913e1",
+  "compat": "0ee5ddc1aa49f76724db53985e097ae9a3df9f47244d6df1d79b7bffe6c265e2"
+ },
+ "checks": [
+  "36 规则引擎、收盘观察、HTTP、输入失效与研究工作台呈现",
+  "个股测量、十四条件共享取证、历史指标上下文和产品交互",
+  "发布兼容性专项，非最终全量回归"
+ ],
+ "open": "34 条规则输入不全。仍需未复权连续历史、板块、资金、财务、竞价等对应原件和实盘场景。日量比不替代 MD24 分时量比。"
+}

@@ -56,8 +56,14 @@ async function run(){
     if(['/nova/daily-pick-review.mjs','/nova/operations.js','/nova/app.js'].includes(url.pathname))assetPromises.push(response.body().then(bytes=>({width,path:url.pathname,sha256:sha(bytes)})));
    });
    const route='/nova/index.html'+'#/assets/daily-review';await page.goto(origin+route);
-   const section=page.locator('.fy-pick-review');await section.getByText('逐股依据和后续走势',{exact:true}).click();
-   await section.getByLabel('冻结名单日期',{exact:true}).fill(f.day);
+   const section=page.locator('.fy-pick-review');
+   // Let the initial detail query finish before asking the same worker for a
+   // different day. The intentional out-of-order case is exercised below.
+   const opened=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/decision-center/pick-review'&&r.ok());
+   await section.getByText('逐股依据和后续走势',{exact:true}).click();
+   const initial=await (await opened).json();assert.equal(initial.ok,true);
+   await section.locator('button:enabled').filter({hasText:'重新读取原复盘'}).waitFor();
+   if(initial.result.day!==f.day)await requestVia({page,section},()=>section.getByLabel('冻结名单日期',{exact:true}).fill(f.day),f.day);
    const evaluationPanel=section.locator('[data-review-strategy-evaluation]'),evaluation=wholePeriod.strategyEvaluation;
    await evaluationPanel.getByText(/冻结 3 条/).waitFor();
    await evaluationPanel.getByText('查看 '+evaluation.groups.length+' / '+evaluation.totalGroups+' 组只读评估',{exact:true}).click();
@@ -76,7 +82,12 @@ async function run(){
     const url=new URL(response.url());return url.pathname==='/api/decision-center/pick-review'&&url.searchParams.get('day')===day&&
      Object.entries(query).every(([k,v])=>url.searchParams.get(k)===String(v));
    });
-   await action();const result=await (await response).json();assert.equal(result.ok,true,JSON.stringify(result));return result.result;
+   await action();const result=await (await response).json();assert.equal(result.ok,true,JSON.stringify(result));
+   // The network response may finish before the application has rendered it.
+   // A source-only withdrawal keeps the old receipt hash, so that hash alone
+   // cannot distinguish the stale DOM from the current read.
+   await r.section.locator('button:enabled').filter({hasText:'重新读取原复盘'}).waitFor();
+   return result.result;
   }
   async function changeDay(r,day){
    const result=await requestVia(r,()=>r.section.getByLabel('冻结名单日期',{exact:true}).fill(day),day);
@@ -159,9 +170,16 @@ async function run(){
    await requestVia(r,()=>r.section.getByRole('button',{name:'检索原案例',exact:true}).click());await assertCaseBasis(r,sourceOnly);
    const panel=r.section.locator('[data-review-case-index]');assert.equal(await panel.locator('[data-review-case="window-loss"]').count(),1);
    const evaluation=r.section.locator('[data-review-strategy-evaluation]'),groups=sourceOnly.strategyEvaluation.groups;
-   await evaluation.getByText('查看 '+groups.length+' / '+sourceOnly.strategyEvaluation.totalGroups+' 组只读评估',{exact:true}).click();
    const group=groups.find(g=>g.strategy==='volume'&&g.horizon===1);assert.equal(group.observed,0);
-   assert.match(await evaluation.locator('details > p').filter({hasText:'volume · T+1 ·'}).innerText(),new RegExp('已回验 0，收低 0，未知 '+group.unknown));
+   const sourceRow=evaluation.locator('details > p').filter({hasText:'volume · T+1 ·'});
+   assert.deepEqual([group.expectedSamples,group.down,group.unknown],[2,0,2]);
+   // The original disclosure may stay open across a redraw. Wait for the
+   // withdrawn-source counts to arrive before opening the current section.
+   await sourceRow.filter({hasText:'已回验 0，收低 0，未知 '+group.unknown}).waitFor({state:'attached'});
+   const disclosure=evaluation.getByText('查看 '+groups.length+' / '+sourceOnly.strategyEvaluation.totalGroups+' 组只读评估',{exact:true});
+   if(!await disclosure.evaluate(el=>el.closest('details').open))await disclosure.click();
+   await sourceRow.waitFor({state:'visible'});
+   assert.match(await sourceRow.innerText(),new RegExp('已回验 0，收低 0，未知 '+group.unknown));
    assert.ok(await r.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await panel.locator('[data-review-case-receipt]').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
    const receiptBox=await panel.locator('[data-review-case-receipt]').boundingBox(),basisBox=await panel.locator('[data-review-case-basis]').boundingBox();
@@ -202,14 +220,14 @@ async function run(){
   assert.equal((await server.request(endpoint(mainDay,{asOf:f.now+1}))).body.ok,false,'future replay is rejected by the original HTTP route');
   const denials=[];for(const [role,token] of [['anonymous',''],['view',server.viewerToken]]){
    const denial=await server.request(endpoint(mainDay),'GET',null,token);assert.equal(denial.body.result,undefined);assert.equal(denial.body.locked,true);
-   if(role==='anonymous')assert.equal(denial.body.needPassword,true);else{assert.equal(denial.body.ok,false);assert.equal(denial.body.readOnly,true);}
+   if(role==='anonymous')assert.equal(denial.body.needPassword,true);else{assert.equal(denial.status,403);assert.equal(denial.body.ok,false);assert.equal(denial.body.needPassword,true);}
    denials.push({role,status:denial.status,locked:denial.body.locked,readOnly:denial.body.readOnly??null,needPassword:denial.body.needPassword??null});
   }
   const viewer=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),viewerRequests=[];
   await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},server.viewerToken);
   await viewer.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   const viewerPage=await viewer.newPage();viewerPage.on('request',r=>{if(new URL(r.url()).pathname==='/api/decision-center/pick-review')viewerRequests.push(r.url());});
-  await viewerPage.goto(origin+'/nova/index.html#/assets/daily-review');await viewerPage.getByText('这是你的私人工作区',{exact:true}).first().waitFor();
+  await viewerPage.goto(origin+'/nova/index.html#/assets/daily-review');await viewerPage.locator('.fy-gate input[name=password]').waitFor();
   assert.equal(await viewerPage.locator('[data-review-case-index]').count(),0);assert.deepEqual(viewerRequests,[]);await viewer.close();
   const assets=await Promise.all(assetPromises);assert.ok(assets.filter(a=>a.path==='/nova/daily-pick-review.mjs').length>=2);
   for(const asset of assets)assert.equal(asset.sha256,sha(fs.readFileSync(path.join(__dirname,'../public',asset.path))),'actual native asset bytes match source');

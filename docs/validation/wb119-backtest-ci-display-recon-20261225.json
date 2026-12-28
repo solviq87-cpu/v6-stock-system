@@ -1,0 +1,353 @@
+{
+  "scope": "回测/学习净化/CI/展示/交接",
+  "head": "7e47716a（工作区干净；基线 a77917d4 = 29f1d797 #1150/WB117 + 4baad166 #1149 最新候选无损合并）",
+  "mode": "只读核实；不改生产代码/测试/正式台账、不提交 git、不跑全量测试；所有 evidence 均为实际存在的文件:行号",
+  "requirements": [
+    {
+      "id": "A",
+      "status": "已闭合",
+      "evidence": [
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:33",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:34",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:35",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:36",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:37",
+        "V6_BO/src/strategy/extended-factor-engine.js:4",
+        "V6_BO/src/strategy/extended-factor-engine.js:105",
+        "V6_BO/src/core/decision-center.js:1",
+        "V6_BO/src/core/paper-session.js:109",
+        "V6_BO/src/core/closing-card-snapshot.js:1",
+        "V6_BO/src/core/complete-workbench.js:150",
+        "V6_BO/src/core/complete-workbench.js:36",
+        "V6_BO/src/core/factor-shadow-evolution.js:434",
+        "V6_BO/tools/research-runner.js:13"
+      ],
+      "gap": "无。凤凰交接索引二节九项核心能力 5/6/7/8/9 已由三份只读审计实证闭合：个股决策链 em.js→decision-center→daily-pick-review→paper-session→closing-card-snapshot→五期限复盘；因子融合 V6_BO/src/strategy/extended-factor-engine.js:105 factorFusion；回测风控由 WB-114 costStress 生产闭环（V6_BO/src/core/complete-workbench.js:150 → V6_BO/public/assets/complete-workbench.js:1172）与 WB-115 B/C（V6_BO/tools/research-runner.js:13 walk-forward-v2、整数分严格门）闭合；内部自主学习链见 C。严禁重复开发上述模块。"
+    },
+    {
+      "id": "B",
+      "status": "部分闭合",
+      "evidence": [
+        "V6_BO/src/strategy/cost-stress.js:16",
+        "V6_BO/src/strategy/cost-stress.js:29",
+        "V6_BO/src/strategy/holdout-backtest.js:9",
+        "V6_BO/src/strategy/research-v2-walk-forward-backtest.js:36",
+        "V6_BO/src/strategy/walk-forward-backtest.js:74",
+        "V6_BO/src/strategy/public-rule-forward-audit.js:243",
+        "V6_BO/src/strategy/public-rule-forward-audit.js:250",
+        "V6_BO/src/strategy/pattern-outcome-study.js:49",
+        "V6_BO/src/strategy/pattern-outcome-study.js:52",
+        "V6_BO/src/strategy/pattern-outcome-study.js:54",
+        "V6_BO/src/core/shortline/backtest-analytics.mjs:81",
+        "V6_BO/src/core/shortline/backtest-analytics.mjs:83",
+        "V6_BO/src/core/complete-workbench.js:83",
+        "V6_BO/src/core/product-quality-evaluation.js:18",
+        "V6_BO/src/core/product-quality-evaluation.js:139",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48",
+        "docs/validation/wb119-launch-breakout-recon-20261225.json:2",
+        "docs/validation/wb119-launch-breakout-recon-20261225.json:163",
+        "docs/validation/wb119-overnight-gap-recon-20261225.json:2",
+        "docs/validation/wb119-overnight-gap-recon-20261225.json:124"
+      ],
+      "gap": "通用样本外框架、成本压力、可成交性门与部分误报/漏报口径已闭合，但「筑底启动」与「低开风险」两条具体规则没有专项真实历史样本外回测：全库（V6_BO/src、V6_BO/tests、V6_BO/public/nova、V6_BO/scripts）UTF-8 精确检索「筑底」「突破失败率」「低开超过」「最大不利波动」「发现时间」命中 0。已有点名指标仅为通用描述：V6_BO/src/strategy/pattern-outcome-study.js:52 falsePositiveRate / :54 missedPositiveRate（且 :166 prospective:false、netReturnPct:null、canTrade:false）、V6_BO/src/core/shortline/backtest-analytics.mjs:81 winRate/maxDrawdown/friction、V6_BO/src/strategy/cost-stress.js:29 四场景 feeBps/slippageBps/sellTaxBps、V6_BO/src/strategy/walk-forward-backtest.js:74 一字涨跌停不可成交说明。缺口是「专项样本外编排 + 突破失败率、低开超过 3%/5% 概率、最大不利波动、发现时间（首次可知时钟）与误报/漏报混淆矩阵在同一份留出样本上的口径化汇总」，以及验证通过后才考虑正式规则调整的准入结论；已有禁令（禁凭空确定权重/阈值/收益）由 V6_BO/src/strategy/pattern-outcome-study.js:166、V6_BO/src/core/complete-workbench.js:83、docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48 闭合，不需重复实现。注意：不得新建回测引擎，只能复用现有模块做专项编排与只读汇总。同批已存在两份专项侦察证据：docs/validation/wb119-launch-breakout-recon-20261225.json:163 核实筑底启动/真假突破规则侧 5 条要求中 1/3/4/5 已完整实现、仅 2 个观察信号层缺口；docs/validation/wb119-overnight-gap-recon-20261225.json:124 核实隔夜低开风险侧 6 条规则层真实缺口。本报告的 G1/G2 只补「真实历史样本外验证层」，不重复这两份报告列出的任何实现落点，也不把规则层缺口误记为回测层缺口。"
+    },
+    {
+      "id": "C",
+      "status": "已闭合",
+      "evidence": [
+        "V6_BO/src/core/local-model-learning-proposer.js:2",
+        "V6_BO/src/core/local-model-learning-proposer.js:15",
+        "V6_BO/src/core/factor-shadow-evolution.js:434",
+        "V6_BO/src/core/factor-shadow-evolution.js:597",
+        "V6_BO/src/core/factor-learning-reliability.js:247",
+        "V6_BO/src/core/factor-learning-reliability.js:296",
+        "V6_BO/src/core/factor-shadow-evolution.js:642",
+        "V6_BO/src/core/factor-shadow-evolution.js:648",
+        "V6_BO/src/core/factor-shadow-evolution.js:657",
+        "V6_BO/src/core/learning-profile-registry.js:183",
+        "V6_BO/src/core/learning-profile-registry.js:200",
+        "V6_BO/src/core/shadow-rollback-executor.js:12",
+        "V6_BO/src/core/shadow-rollback-executor.js:55",
+        "V6_BO/src/core/shadow-rollback-executor.js:68",
+        "V6_BO/src/core/shadow-rollback-executor.js:78",
+        "V6_BO/src/core/shadow-rollback-executor.js:80",
+        "V6_BO/tests/shadow-rollback-executor.test.js:1",
+        "V6_BO/tests/local-model-learning-proposer.test.js:1",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:43"
+      ],
+      "gap": "无。不依赖外部大模型：V6_BO/src/core/local-model-learning-proposer.js:15 强制 endpoint 为 http://127.0.0.1 或 [::1]（本地 Ollama）、:2 只提供有界候选数据，四份学习治理模块全文无 openai/anthropic/LLM/外部模型/API key 依赖。影子验证：V6_BO/src/core/factor-shadow-evolution.js:434 shadowOnly:true/canTrade:false/productionWeightsChanged:false、:597 同；衰减淘汰：V6_BO/src/core/factor-learning-reliability.js:247 assessShadowDecay / :296 assessShadowRecovery，V6_BO/src/core/factor-shadow-evolution.js:642-675 状态机 alert→active cooldown→recovered→ 至少 5 个未见 mature holdout 日，:648-650 明写「A persistent loss pauses further research promotion and emits a rollback-review alert」；受控回滚：V6_BO/src/core/learning-profile-registry.js:200 rollback 原子写回、:183 回滚后隔离候选，V6_BO/src/core/shadow-rollback-executor.js:55 仅 environment='shadow'、:68 拒绝覆盖既有回执、:78-80 requiresOriginalHumanApproval:true / approvedUses:[] / productionWeightsChanged:false。WB-116 裁决 2=A 已闭合（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:43），禁止重复开发影子回滚执行器。"
+    },
+    {
+      "id": "D",
+      "status": "部分闭合",
+      "evidence": [
+        "docs/validation/wb118-evidence-links-20261225.json:129",
+        "docs/validation/wb118-evidence-links-20261225.json:361",
+        "docs/validation/wb118-evidence-links-20261225.json:555",
+        "docs/validation/wb118-per-commit-smoke-20261225.json:7",
+        "docs/validation/wb118-per-commit-smoke-20261225.json:6931",
+        "docs/validation/wb118-per-commit-smoke-20261225.json:7246",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:32",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:36",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:45",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:65",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:76",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:88",
+        "docs/validation/workbuddy-wb118-unified-integration-20261225.json:98",
+        "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:19",
+        "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:20",
+        "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:27",
+        "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:43",
+        "HANDOFF.md:7",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:58"
+      ],
+      "gap": "用户点名的两项已由 WB-118 闭合，不得列为待办：①交接文档证据链接错误——docs/validation/wb118-evidence-links-20261225.json:129/361/555 记录 1256 链接中 38 处不可达全部最小修正、修正后 1256/1256 可达、证据数值/指纹/结论一律未改；②逐提交冒烟验证缺口——docs/validation/wb118-per-commit-smoke-20261225.json:7/6931/7246 记录 168 提交、33 个在整合 HEAD 上真实执行的冒烟（非静态清单），条件跳过 0。另已修复的真实根因：UNIFIED-17 把 V6_BO/tests/history-session-inventory-limit-gate.test.mjs:26 的 git show HEAD 自指基线钉到不可变批前 SHA（docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:19-20，2 行最小改动、未放宽门）；UNIFIED-18 把 5 处自指基线门钉到批前不可变 SHA（docs/validation/workbuddy-wb118-unified-integration-20261225.json:32-45，3 转绿、3 登记）。真实剩余：3 项合并基线漂移自指门（readiness-dtl-data-receipt-rows-display / research-ledger-diff-readout / tianshu-readiness-mapping-readout）在不降低门禁前提下需原负责人按不可变 SHA + 差异归一化重钉；research-context-request-budget.test.js 12/13/1 为既有失败（非本批引入）；「适用的完整 Linux 回归」尚未完成，Windows 0700/0600、flock、python3、symlink/EPERM、隔离 HTTP fixture 等环境门必须在 Linux CI 复核，C37 86/62/24、C03 40/33/7 与基线一致但未签收。workflow 配置面已交叉核查无真实配置缺陷（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:58），不得重复修 CI 配置。"
+    },
+    {
+      "id": "E",
+      "status": "部分闭合",
+      "evidence": [
+        "V6_BO/public/nova/opportunity-radar.js:339",
+        "V6_BO/public/nova/opportunity-radar.js:376",
+        "V6_BO/public/nova/opportunity-radar.js:377",
+        "V6_BO/public/nova/opportunity-radar.js:381",
+        "V6_BO/public/nova/opportunity-radar.js:385",
+        "V6_BO/public/nova/opportunity-radar.js:386",
+        "V6_BO/public/nova/opportunity-radar.js:387",
+        "V6_BO/public/nova/opportunity-radar.js:400",
+        "V6_BO/public/nova/opportunity-radar.js:465",
+        "V6_BO/public/nova/risk-workbench-view.mjs:20",
+        "V6_BO/public/nova/risk-workbench-view.mjs:90",
+        "V6_BO/public/nova/risk-workbench-view.mjs:92",
+        "V6_BO/public/nova/risk-workbench-view.mjs:108",
+        "V6_BO/public/nova/risk-workbench-view.mjs:320",
+        "V6_BO/public/assets/research-risk-center.js:124",
+        "V6_BO/public/nova/research-records.js:465",
+        "V6_BO/public/assets/research-decision-review.js:46",
+        "V6_BO/public/nova/market.js:2969",
+        "V6_BO/public/nova/shortline/catalog.json:720",
+        "V6_BO/public/picks.html:71",
+        "V6_BO/public/assets/research-decision-review.js:69"
+      ],
+      "gap": "七项中六项已有真实落点（见 displayFields），但「上涨机会」在机会池侧被明确设计为不输出校准概率/收益：V6_BO/public/nova/opportunity-radar.js:386 「独立强度、历史有效样本、完整价格路径与校准概率待原研究回执」、:387 「完整路径最大涨跌 … 概率暂不输出」；「隔夜风险」只在风险工作台侧有专门 section（V6_BO/public/nova/risk-workbench-view.mjs:320）与短线因子目录（V6_BO/public/nova/shortline/catalog.json:720），机会池卡片无同屏隔夜风险只读投影。这不是展示缺陷而是与 B 的禁令一致的合规约束；若要求「机会池与风险中心同屏七字段」，唯一可做的是补一条只读投影（不得补零、不得造上涨概率或收益），且须以 B 的专项样本外验证结果为数据源。"
+    },
+    {
+      "id": "F",
+      "status": "部分闭合",
+      "evidence": [
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:55",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:56",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:59",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:62",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:64",
+        "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48",
+        "HANDOFF.md:3",
+        "V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:16",
+        "V6_BO/public/nova/muse-real-cards-d.mjs:1",
+        "V6_BO/public/nova/muse-card-evidence-display.mjs:1",
+        "docs/validation/fayo-1149-handoff-latest.md:1873"
+      ],
+      "gap": "接口冻结与交接索引已完成：docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:55-59 冻结原 V6_BO 接口/策略池/研究与历史档案，456 文件最终指纹 cacae71194…、signal manifest complete/25 42219740…、四名单 26/16/24/25、1229 项编号/分母/验收标准不变；HANDOFF.md:3 与凤凰交接索引五节给出十项字段逐项映射和九项评分硬约束指针（WB-111 映射证据）。但「交接凤凰（MUSE）完成真实卡片接线及双端验收」未完成且属外部阻塞：V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:16 记录 Muse 平台 web artifact 运行时（slug agu-fu-pan-gong-zuo-tai）不提供源码导出、九项评分阈值为 INFERRED、数据源为非授权公开网页接口无 SLA；仓库侧已有 muse-real-cards-d.mjs / muse-card-evidence-display.mjs 等卡片模块，但 docs/validation/fayo-1149-handoff-latest.md:1873 明确「不得把只读诊断计为逐卡双端验收」，真机双端在 docs/validation/fayo-06-fd101-closure-20261219.md:65、docs/validation/fayo-145-complete-conditions-20261219.md:152 等处均登记未验。九项评分仅候选研究，须样本外回测 + 交易成本 + 实际可成交性验证后方可考虑正式使用（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48）。"
+    }
+  ],
+  "backtestModules": [
+    {
+      "path": "V6_BO/src/strategy/cost-stress.js",
+      "role": "WB-114 四场景成本压力回测；:16 强制 splitDay≥27、end≥splitDay+2 的样本外区间，:19-24 未复权价格/公司行为/OHLCV 严格门，:29 baseline/doubleFee/doubleSlip/combined 独立重放",
+      "sampleOutOfSample": true,
+      "metrics": ["r.metrics.returnPct", "r.metrics.finalEquity", "realizedNetPnl", "winners/losers/flat", "blockedSells", "openPositions", "changeVsBasePctPoints", "feeBps", "slippageBps", "sellTaxBps", "verifiedLive:false", "autoTrade:false"]
+    },
+    {
+      "path": "V6_BO/src/strategy/research-v2-walk-forward-backtest.js",
+      "role": "WB-115 B 滚动前推引擎；:36 walkForward 按 stride=holdDays+1 逐窗口选股并隔离信号日与买入日，复用 ledgerBacktest 与涨跌停整数分门",
+      "sampleOutOfSample": true,
+      "metrics": ["trades", "netReturnPct", "score", "signalDay", "skipped(blocked orders)", "equity", "dailyEquity", "metrics.trades", "dataProvenance.mode=strategy-scanner"]
+    },
+    {
+      "path": "V6_BO/src/strategy/holdout-backtest.js",
+      "role": ":9 预先指定 splitDay，inSample(start..splitDay-1) 与 outOfSample(splitDay..last) 各从空仓启动，训练段持仓/订单不跨段",
+      "sampleOutOfSample": true,
+      "metrics": ["inSample", "outOfSample", "splitDay", "method"]
+    },
+    {
+      "path": "V6_BO/src/strategy/walk-forward-backtest.js",
+      "role": "旧版前推与政策适配器入口；:17-24 atLockedLimit 涨跌停锁价门，:74 明示仅一字涨停买入/一字跌停卖出及未知制度跳过，不保证其他状态可成交",
+      "sampleOutOfSample": true,
+      "metrics": ["trades", "equity", "metrics.returnPct", "warnings", "tradable", "blocked"]
+    },
+    {
+      "path": "V6_BO/src/strategy/public-rule-forward-audit.js",
+      "role": "冻结公开规则前向审计；:243 byHorizon（默认 1/5/20/60 交易日）与 byMarketRegime，:99-103 次日开盘买入/持有期后开盘卖出假设，:111 汇总 signals/modeled/blocked",
+      "sampleOutOfSample": true,
+      "metrics": ["signals", "modeled", "blocked", "byHorizon", "byMarketRegime", "blockedEventsRetained", "parameterTuning:'none'", "historicalOnly:true", "canTrade:false", "weightsChanged:false"]
+    },
+    {
+      "path": "V6_BO/src/strategy/pattern-outcome-study.js",
+      "role": "A 股形态历史条件频率研究；:49 混淆矩阵、:52 falsePositiveRate/falseDiscoveryRate、:54 missedPositiveRate、:33 firstSignalDate/lastSignalDate/trainedThrough、Wilson 区间；:166 prospective:false 且 netReturnPct:null、canTrade:false",
+      "sampleOutOfSample": false,
+      "metrics": ["confusion{truePositive,falsePositive,falseNegative,trueNegative}", "falsePositiveRate", "falseDiscoveryRate", "missedPositiveRate", "matchedFrequency", "nonmatchFrequency", "upliftPctPoints", "probability + confidenceInterval(0.95)", "firstSignalDate", "lastSignalDate", "trainedThrough", "matchedMeanGrossCloseReturnPct", "independentEffectVerified:false", "netReturnPct:null"]
+    },
+    {
+      "path": "V6_BO/src/core/shortline/backtest-analytics.mjs",
+      "role": "短线回测分析层；:55 returnStudy、:86 stressStudies，:48 netAfterCost 往返费用/单边滑点，:2 明示成本假设不进入识别/冷却/相似度排序/模型晋级",
+      "sampleOutOfSample": false,
+      "metrics": ["n", "settled", "gross", "net", "friction", "winRate", "expectation", "totalReturn", "maxDrawdown", "bins", "costBps", "slipBps", "researchOnly:true", "canTrade:false", "executionVerified:false"]
+    },
+    {
+      "path": "V6_BO/src/core/shortline/backtest.mjs",
+      "role": "短线历史样本回测；:2-3 前向标签单独计算且绝不作为检测/相似度排序输入，:250 形态识别含「跳空低开」，配合 V6_BO/src/core/shortline/recognize.mjs:89 竞价低开与 V6_BO/src/core/shortline/stock-risk-evidence.mjs:623 显著低开（≤-5）风险证据",
+      "sampleOutOfSample": false,
+      "metrics": ["HORIZONS[1,2,3,5,10]", "DIMENSIONS[shape,volume,turnover,indexTrend,themeCycle]", "returnStudy", "stressStudies", "officialReceipt/knowledgeCutoff 可得时点门"]
+    },
+    {
+      "path": "V6_BO/src/core/complete-workbench.js",
+      "role": "业务收口主入口；:130-164 includeCostStress 布尔门 + costStressOptions 数值白名单 → 唯一 require('../strategy/cost-stress').costStress → 17 键 observed / try-catch 诚实 unavailable；:36-45 publicAudit 冻结规则前向审计投影；:422 返回字段纯追加",
+      "sampleOutOfSample": true,
+      "metrics": ["costStress.scenarios(12 键固定名顺序)", "costStressPassed(true/false/null 三态)", "costStress.scope=offline-cost-stress-readonly", "originalConditions", "fairComparisonVerified:false", "canTrade:false", "multiWindowValidation", "runValidatedBacktest"]
+    },
+    {
+      "path": "V6_BO/src/strategy/native-backtest-review.js",
+      "role": "原生策略回测复核；:122 tradable/blocked 投影，:135 按环境与体系汇总",
+      "sampleOutOfSample": false,
+      "metrics": ["signals", "matured", "blocked", "meanNetReturnPct", "winRatePct", "lossCount", "worstLoss"]
+    }
+  ],
+  "learningGovernance": {
+    "noExternalLLM": {
+      "status": "已闭合",
+      "evidence": ["V6_BO/src/core/local-model-learning-proposer.js:2", "V6_BO/src/core/local-model-learning-proposer.js:15", "V6_BO/tests/local-model-learning-proposer.test.js:1"],
+      "note": "仅显式启用的本地推理：endpoint 强制 http:// 且 hostname ∈ {127.0.0.1,[::1]}、无认证/无路径/端口范围/超时≤30s 白名单；模型只能提出有界候选数据。四份学习治理模块无 openai/anthropic/LLM/外部模型/API key 依赖。"
+    },
+    "shadowValidation": {
+      "status": "已闭合",
+      "evidence": ["V6_BO/src/core/factor-shadow-evolution.js:434", "V6_BO/src/core/factor-shadow-evolution.js:435", "V6_BO/src/core/factor-shadow-evolution.js:597", "V6_BO/src/core/factor-shadow-evolution.js:621", "V6_BO/scripts/factor-shadow-worker.js:4", "V6_BO/tests/factor-shadow-evolution.test.js:1"],
+      "note": "status 含 shadow-retained/shadow-updated/paused-market-shock/paused-shadow-decay/paused-shadow-cooldown/shadow-recovered；固定不变量 shadowOnly:true、canTrade:false、productionWeightsChanged:false、productionStrategyChanged:false；worker 只发不可变影子模型修订、永不写正式权重。"
+    },
+    "decayElimination": {
+      "status": "已闭合",
+      "evidence": ["V6_BO/src/core/factor-learning-reliability.js:247", "V6_BO/src/core/factor-learning-reliability.js:296", "V6_BO/src/core/factor-shadow-evolution.js:639", "V6_BO/src/core/factor-shadow-evolution.js:642", "V6_BO/src/core/factor-shadow-evolution.js:648", "V6_BO/src/core/factor-shadow-evolution.js:657", "V6_BO/src/core/factor-shadow-evolution.js:668"],
+      "note": "assessShadowDecay/assessShadowRecovery 只在新观测上评估；持续衰减暂停后续研究晋级并发 rollback-review 告警；状态机 alert→active cooldown→recovered（不改权重）→恢复后至少 5 个未见成熟留出日才重新合格；accepted 权重调整限于上一影子权重 ±8% 且需两个正 holdout（:445 注释、:571 conservativeShadowPenalty）。"
+    },
+    "controlledRollback": {
+      "status": "已闭合（WB-116 裁决 2=A，仅影子环境）",
+      "evidence": ["V6_BO/src/core/learning-profile-registry.js:183", "V6_BO/src/core/learning-profile-registry.js:200", "V6_BO/src/core/shadow-rollback-executor.js:12", "V6_BO/src/core/shadow-rollback-executor.js:53", "V6_BO/src/core/shadow-rollback-executor.js:55", "V6_BO/src/core/shadow-rollback-executor.js:68", "V6_BO/src/core/shadow-rollback-executor.js:73", "V6_BO/src/core/shadow-rollback-executor.js:78", "V6_BO/tests/shadow-rollback-executor.test.js:1", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:43"],
+      "note": "registry.rollback 为真实原子写回链（active→baseline、revision+1、append rollback 事件）；执行器仅 environment='shadow'、需 rollbackReviewSuggested===true、拒绝同名回执覆盖、复用原 registry 不改正式四体系/正式权重/账户/通知；严格门 requiresOriginalHumanApproval:true、approvedUses:[]、productionWeightsChanged:false 保持只读完整。执行器落在 456 闭包与 policyFiles 之外。"
+    },
+    "remainingExternalConditions": [
+      "22.b 候选因子预注册/影子晋级需多交易日独立样本、完整试验历史与人工批准（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:44）",
+      "过拟合正反证据闭合需完整同期非重叠收益矩阵与持久化诊断（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:46）"
+    ]
+  },
+  "ciRealRootCauses": [
+    {
+      "type": "已修复",
+      "item": "交接文档证据链接错误（用户 D 点名项）",
+      "rootCause": "证据实际位于 V6_BO/docs/validation/，交接文档引用缺前缀，导致 38 条本地 Markdown 链接指向不存在文件",
+      "fix": "按可达替代做最小链接文本修正，修正后 1256/1256 可达；证据数值/指纹/结论一律未改",
+      "evidence": ["docs/validation/wb118-evidence-links-20261225.json:129", "docs/validation/wb118-evidence-links-20261225.json:361", "docs/validation/wb118-evidence-links-20261225.json:555", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:65"]
+    },
+    {
+      "type": "已修复",
+      "item": "逐提交冒烟验证缺口（用户 D 点名项）",
+      "rootCause": "168 提交区间此前只有静态清单，缺在整合 HEAD 上真实执行的逐提交冒烟",
+      "fix": "33 个真实冒烟（node --test / node --check / JSON.parse / .py AST）在整合 HEAD 上执行，条件跳过 0 不计通过；失败如实记录为整合前旧指纹/四名单 ERR_ASSERTION 与 1 个 180s 超时复核补正",
+      "evidence": ["docs/validation/wb118-per-commit-smoke-20261225.json:7", "docs/validation/wb118-per-commit-smoke-20261225.json:6931", "docs/validation/wb118-per-commit-smoke-20261225.json:7246", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:76"]
+    },
+    {
+      "type": "已修复",
+      "item": "UNIFIED-17 自指基线门（V6_BO/tests/history-session-inventory-limit-gate.test.mjs:26）",
+      "rootCause": "测试以 git show HEAD:<file> 作纯追加基线，WB-115 C 提交后 HEAD 已含修复版，两门退化为空断言",
+      "fix": "基线钉到不可变批前 SHA 47f7ef07… 并同步注释，2 行最小改动、未放宽或删除任何断言；修后组合 44/44/0",
+      "evidence": ["docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:19", "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:20", "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:21"]
+    },
+    {
+      "type": "已修复",
+      "item": "UNIFIED-18 五处合并后自指基线门",
+      "rootCause": "合并后 HEAD 变为含本批追加段与 #1149 独立修改的 merge commit，基线漂移，属真实根因而非环境门",
+      "fix": "按 UNIFIED-17 先例把基线钉到各测试引入前的不可变 SHA（9a2b9679/be9953c8/cd775109/cad02af9/63fc9678），断言强度不变、不放宽门；3 项转绿、3 项登记",
+      "evidence": ["docs/validation/workbuddy-wb118-unified-integration-20261225.json:32", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:36", "HANDOFF.md:7"]
+    },
+    {
+      "type": "已修复/已排除",
+      "item": "CI 配置面真实缺陷排查",
+      "rootCause": "交叉核查 workflow 引用路径、steps id、package.json check 转发链（check-fayo.js + audit-fayo-integration-gates.js），未发现可自主修复的真实配置缺陷；yml 语法由 Linux actionlint 覆盖",
+      "fix": "不派实现代理、不改生产代码或 CI 配置；唯一根因修复为自指基线门钉 SHA",
+      "evidence": ["docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:58", "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:9"]
+    },
+    {
+      "type": "剩余（需原负责人裁定，不得放宽门）",
+      "item": "3 项合并基线漂移自指门",
+      "rootCause": "#1149 侧对 operations.js(39 行)、research.js(7 行)、tianshu.html(426 行) 有独立修改，工作树相对批前不可变基线的差异不再只有本批追加段",
+      "fix": "待原负责人按不可变 SHA + 差异归一化重钉；不放宽、不覆盖历史证据",
+      "evidence": ["docs/validation/workbuddy-wb118-unified-integration-20261225.json:45", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:98", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:53"]
+    },
+    {
+      "type": "剩余（既有失败，非本批引入）",
+      "item": "research-context-request-budget.test.js 12/13/1",
+      "rootCause": "在 2524a82f 与接线前 HEAD 上同样存在",
+      "fix": "如实登记，不擅自放宽或改写",
+      "evidence": ["docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:53"]
+    },
+    {
+      "type": "剩余（外部阻塞）",
+      "item": "适用的完整 Linux 回归",
+      "rootCause": "Windows 0700/0600 POSIX 权限位、util-linux flock、python3、symlink/fsync EPERM、隔离 HTTP fixture 超时、网络 CONNECT 502/schannel 等环境门；C37 86/62/24（24 项 0700/flock 派生）、C03 40/33/7（[13,14,16,22,27,29,38]）与既有基线一致",
+      "fix": "需 Linux CI 复核后方可谈 C03/C37 正式签收；本地只读定向复验不得当作全系统验收",
+      "evidence": ["docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:27", "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:35", "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json:43", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:88", "docs/validation/workbuddy-wb118-unified-integration-20261225.json:98", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:49", "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:59"]
+    }
+  ],
+  "displayFields": {
+    "命中条件": "已有。V6_BO/public/nova/opportunity-radar.js:339 按已核实命中条件筛选、:385 逐条 conditions（label/id · 已满足/未满足/待核验）；V6_BO/public/picks.html:71、V6_BO/public/nova/scan-score-readout.mjs:32、V6_BO/public/nova/close-scan-panel.mjs:339 同口径。",
+    "实际数值": "已有。V6_BO/public/nova/opportunity-radar.js:385 原值 + operator + 阈值 + 有符号差值 gap + updatedAt；:465 当日涨跌幅与风险等级；V6_BO/public/nova/muse-wiring-preview.html:253 观察值/阈值/单位/时点/来源/原因/失效。",
+    "入选原因": "已有。V6_BO/public/nova/opportunity-radar.js:376 支持依据、:400 各来源的首次发现与策略；V6_BO/public/nova/research-records.js:465 入选依据/等待条件/反面证据与风险/失效条件/资料缺口；V6_BO/public/assets/research-decision-review.js:46 条件分歧与未入选原因。",
+    "上涨机会": "刻意不输出（合规约束，非缺陷）。V6_BO/public/nova/opportunity-radar.js:386 「独立强度、历史有效样本、完整价格路径与校准概率待原研究回执」、:387 「完整路径最大涨跌 … 概率暂不输出」；V6_BO/src/strategy/pattern-outcome-study.js:166 「不证明因果、收益或实盘预测能力」、published-research-data 中 uncertainty 「不评价可获收益、因果或上涨概率」。要形成显式只读标注须以 B 的专项样本外验证结果为据，禁止补零或造概率。",
+    "隔夜风险": "风险中心侧已有、机会池侧无同屏投影。V6_BO/public/nova/risk-workbench-view.mjs:320 「隔夜、连续下跌及冻结买单压力」段落（含每段价格冲击、持仓盯市损失、情景权益、共同题材同时退潮）；V6_BO/public/nova/shortline/catalog.json:720 「隔夜风险规避因子」；V6_BO/src/core/portfolio-adverse-path-evidence.js:218 「隔夜跳空且无法退出」；V6_BO/public/nova/evolution-view.js:369 隔夜/日内/价格风险。",
+    "反证": "已有。V6_BO/public/nova/opportunity-radar.js:377 反向证据、:450 新增反向依据；V6_BO/public/assets/research-risk-center.js:124 冲突与限制/缺失证据三分栏；V6_BO/public/assets/complete-workbench.js:75 逐项 counterEvidence；V6_BO/public/nova/evidence-workbench.mjs:410 四方向反证核验。",
+    "失效位": "已有。V6_BO/public/nova/opportunity-radar.js:381 失效条件、:388 同一信号相邻记录确认/失效时点与间隔；V6_BO/public/nova/market.js:2969 「原计划止损 N 元；报价及决策时效到期或原风控不再通过，须重新核验」；V6_BO/public/assets/research-decision-review.js:69 失效 / 复查条件；V6_BO/public/nova/risk-workbench-view.mjs:108 解除条件；V6_BO/public/nova/participation-lifecycle.js:167 止损或原判断失效条件。"
+  },
+  "realGaps": [
+    {
+      "id": "G1",
+      "requirement": "B",
+      "gap": "「筑底启动」与「低开风险」两条具体规则缺专项真实历史样本外回测编排：现有 holdout/walk-forward/cost-stress/public-rule-forward-audit 均为通用框架，全库无「筑底」「低开超过」术语，也没有把这两条规则钉到同一份留出样本与交易日历上的验证入口。",
+      "minimalLanding": "只做编排层（复用 V6_BO/src/strategy/holdout-backtest.js:9 与 V6_BO/src/strategy/research-v2-walk-forward-backtest.js:36），在 V6_BO/tools/research-runner.js:13 既有模式键约束下加一个只读验证入口，输出与 V6_BO/src/strategy/public-rule-forward-audit.js:243 byHorizon 同形的留出口径报告；不新建回测引擎、不改正式规则/权重/阈值/收益。",
+      "evidence": ["V6_BO/src/strategy/holdout-backtest.js:9", "V6_BO/tools/research-runner.js:13", "V6_BO/src/strategy/public-rule-forward-audit.js:243"]
+    },
+    {
+      "id": "G2",
+      "requirement": "B",
+      "gap": "B 点名的专有指标口径化汇总缺失：突破失败率、低开超过 3% 及 5% 的概率、最大不利波动、发现时间（首次可知时钟）与误报/漏报混淆矩阵，未在同一份样本外样本上并列输出；现有 falsePositiveRate/missedPositiveRate（V6_BO/src/strategy/pattern-outcome-study.js:52,54）为同股命中/未命中日期的历史条件关联且 prospective:false，firstDiscoveredAt（V6_BO/public/nova/opportunity-radar.js:400）为展示字段而非回测指标。",
+      "minimalLanding": "在 G1 报告层复用 V6_BO/src/strategy/pattern-outcome-study.js:49 混淆矩阵、V6_BO/src/core/shortline/backtest-analytics.mjs:81 成本/回撤口径与 V6_BO/src/core/product-quality-evaluation.js:18,139 的 completeReviewUniverse 严格门，聚合成只读指标块；低开分档用 V6_BO/src/core/shortline/recognize.mjs:89 竞价低开与 V6_BO/src/core/shortline/stock-risk-evidence.mjs:623 显著低开（≤-5）既有证据口径，不新增阈值判定、不承诺收益。",
+      "evidence": ["V6_BO/src/strategy/pattern-outcome-study.js:49", "V6_BO/src/strategy/pattern-outcome-study.js:52", "V6_BO/src/core/shortline/backtest-analytics.mjs:81", "V6_BO/src/core/shortline/recognize.mjs:89", "V6_BO/src/core/shortline/stock-risk-evidence.mjs:623", "V6_BO/src/core/product-quality-evaluation.js:139"]
+    },
+    {
+      "id": "G3",
+      "requirement": "E",
+      "gap": "机会池卡片与风险中心未同屏覆盖七字段：机会池侧缺隔夜风险只读投影，「上涨机会」以「概率暂不输出」呈现且无指向 B 验证结论的只读标注。",
+      "minimalLanding": "只在 V6_BO/public/nova/opportunity-radar.js:376-387 既有 details 链上追加一条只读投影，把 V6_BO/public/nova/risk-workbench-view.mjs:320 的隔夜风险段落与 G1/G2 的验证状态（未验证/已验证/证据不足）列示；不改既有渲染顺序与断言、不补零、不造上涨概率或收益。",
+      "evidence": ["V6_BO/public/nova/opportunity-radar.js:386", "V6_BO/public/nova/opportunity-radar.js:387", "V6_BO/public/nova/risk-workbench-view.mjs:320"]
+    }
+  ],
+  "recommendedMinimalImplementation": "只做 G1→G2→G3 三个落点，且严格串行：先以现有 holdout/walk-forward + public-rule-forward-audit 做「筑底启动/低开风险」专项样本外只读编排并出真实证据（G1），再在同一份留出样本上聚合并列 B 的六类专有指标（G2），最后把风险中心隔夜风险与验证状态作为机会池卡片只读投影（G3）；验证未通过或未取得合法历史样本前不得调整正式规则/权重/阈值，不得给出收益或上涨概率承诺。明确已由上批闭合、不得重复做：①证据链接 38 处修正与 1256/1256 可达（docs/validation/wb118-evidence-links-20261225.json:129,361,555）；②168 提交逐提交冒烟 33 个真实执行（docs/validation/wb118-per-commit-smoke-20261225.json:7,6931）；③UNIFIED-17/18 自指基线门钉不可变 SHA 的真实根因修复；④WB-114 costStress 生产闭环、WB-115 A-D/117 总市值接线、WB-116 影子回滚执行器、WB-118 UNIFIED-18 无损整合与台账六类核实；⑤A/C 两域全部已有回测/学习/决策模块，以及 456 文件闭包、四名单、1229 项正式台账。不得重做 3 项基线漂移自指门（需原负责人裁定）与完整 Linux 回归（需 Linux CI）。另外，docs/validation/wb119-launch-breakout-recon-20261225.json:167 与 docs/validation/wb119-overnight-gap-recon-20261225.json:132 已给出筑底启动/隔夜低开的规则层最小实现落点与禁止重复开发清单；G1~G3 只覆盖其上游的样本外验证与展示投影，实现时应以 G1 验证结论作为那两份报告落点的准入前提，不交叉改造。",
+  "externalBlockers": [
+    "Linux CI 完整回归：C37 86/62/24（24 项 0700/flock 派生）、C03 40/33/7（[13,14,16,22,27,29,38]）、十文件相邻组合 100/95/5（[39,62,63,64,66] 均为「研究目录须为0700」）需 Linux 复核 Windows 0700/0600、util-linux flock、python3、symlink/fsync EPERM、隔离 HTTP fixture 超时、CONNECT 502/schannel；C03/C37 未正式签收（docs/validation/workbuddy-wb118-unified-integration-20261225.json:88,98；docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:49）",
+    "原负责人裁定：3 项合并基线漂移自指门（readiness-dtl-data-receipt-rows-display / research-ledger-diff-readout / tianshu-readiness-mapping-readout）须按不可变 SHA + 差异归一化重钉，不放宽门、不覆盖历史证据（docs/validation/workbuddy-wb118-unified-integration-20261225.json:45,98）",
+    "原负责人裁定：策略分母与 adaptive 三规则分类（C/QS/DAT 草案已出、裁定未做）、47 候选复核按原验收条件补证、62 待开发中 C39 与 121 待集成中 C26 真实缺口禁止擅自开发（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:45,53；docs/validation/workbuddy-wb118-unified-integration-20261225.json:47）",
+    "合法历史样本与供应商授权：B 专项真实历史样本外回测需要授权全市场历史行情、完整交易日历、供应商定稿与原始回执；跨年官方日历 config/research-calendar-2026.json 仅至 2026-12-31（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:47；V6_BO/src/strategy/cost-stress.js:19）",
+    "真实交易时段与真实交易日：8 项盘中待验、5/20/60 真实交易日、真实线路、外部权威账本、HTTPS/持久化恢复/真机验收（docs/validation/workbuddy-wb118-unified-integration-20261225.json:98；docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:47）",
+    "凤凰（MUSE）平台侧：Muse web artifact 运行时（slug agu-fu-pan-gong-zuo-tai）不提供源码导出、九项评分阈值 INFERRED、数据源为非授权公开接口无 SLA；真实卡片逐卡接线与真机双端验收未完成，docs/validation/fayo-1149-handoff-latest.md:1873 明确「不得把只读诊断计为逐卡双端验收」（V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json:16；docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:48）",
+    "人工批准门：22.b 候选因子预注册/影子晋级需多交易日独立样本、完整试验历史与人工批准；影子回滚执行器保持 requiresOriginalHumanApproval:true、approvedUses:[]、productionWeightsChanged:false（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:44；V6_BO/src/core/shadow-rollback-executor.js:78）",
+    "CI 定时与外部监督：10 个 workflow 全无 schedule:、.github/workflows/workbuddy-auto-update.yml:3,110 与 V6_BO/config/repository-auto-update-owner.json publisher=retired、SAFE_AUTO_UPDATE_OPERATIONS.md:86 未启用计划任务/消息渠道、V6_BO/src/core/system-readiness.js:389 明示服务完全失联须外部监督确认；裁决 5=B 暂不解禁（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:42）",
+    "过拟合正反证据闭合需完整同期非重叠收益矩阵与持久化诊断（docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md:46）"
+  ],
+  "boundaries": [
+    "只读核实：不改生产代码、测试、正式台账与证据数值/指纹/结论；不提交 git、不跑全量测试",
+    "不重复开发已有回测/学习/决策/展示模块；不重复计数、不循环空耗积分",
+    "不改 1229 项编号/分母/验收标准；不擅自签收（C03/C37 未签收）；949 已签收不重做",
+    "接口冻结面不动：diagnosticImplementationManifest 456 文件 / cacae71194…，buildSignalRuleSourceManifest complete/25 / 42219740…，SEEDS=26 / policyFiles=16 / research-workspace 24 / signal FILES=25",
+    "禁止凭空确定权重/阈值/收益；禁止缺失补零、造上涨概率、固定亏损承诺；验证后才考虑正式规则调整",
+    "不合并到 dev / 不部署 / 不实发通知 / 不实盘交易 / 零新增费用",
+    "未加 schedule、未解禁 publisher=retired、未新增计划任务或消息渠道；不覆盖历史证据、不放宽任何测试门禁",
+    "所有 evidence 路径与行号经 grep/sed/UTF-8 读取核实；GBK 编码的历史 .md 台账仅作登记引用，不作实现落点"
+  ]
+}

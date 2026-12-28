@@ -1,10 +1,10 @@
 # Actual headless Chrome geometry on isolated fixture pages. Not a production deployment.
-# This required job runs for every development push and matching PR. Backend
+# This required job runs on mainline pushes and matching PRs. Backend
 # contracts can change both clients; workflow path filters would leave required
 # checks pending forever on documentation/backend-only PRs.
 name: V6 UI Browser Geometry
 on:
-  # Every nonarchive code push receives a real browser check.
+  # Feature pushes have an independent per-SHA smoke workflow.
   push:
     branches: [dev, main]
   pull_request:
@@ -16,9 +16,11 @@ permissions:
   contents: read
   actions: read
 
+# Only the newest validation of the same PR is actionable. Keep mainline,
+# manual releases, re-runs and per-commit evidence independent.
 concurrency:
-  group: v6-ui-browser.yml-${{ github.event.pull_request.number || github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: v6-ui-browser.yml-${{ github.event_name == 'pull_request' && github.run_attempt == 1 && format('pr-{0}', github.event.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == 1 }}
 
 jobs:
   visual-geometry:

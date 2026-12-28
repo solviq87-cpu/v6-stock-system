@@ -14,7 +14,7 @@ function setup(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-ci-real-'
  git('init','-q');git('config','user.email','ci-fixture@example.test');git('config','user.name','CI isolated fixture');
  const commit=()=>{git('add','.');git('commit','-qm','fixture');return git('rev-parse','HEAD');};const base=commit();
  const event=path.join(dir,'event.json');fs.writeFileSync(event,JSON.stringify({before:base}));
- const run=(cmd,at=root)=>cp.spawnSync(process.execPath,['scripts/ci/runner.cjs',cmd],{cwd:at,env:{...process.env,GITHUB_EVENT_PATH:event,GITHUB_EVENT_NAME:'push',GITHUB_TOKEN:'',GITHUB_OUTPUT:'',GITHUB_STEP_SUMMARY:'',RUNNER_TEMP:path.join(dir,'out')},encoding:'utf8',timeout:30000});
+ const run=(cmd,at=root,flags=[])=>cp.spawnSync(process.execPath,[...flags,'scripts/ci/runner.cjs',cmd],{cwd:at,env:{...process.env,GITHUB_EVENT_PATH:event,GITHUB_EVENT_NAME:'push',GITHUB_TOKEN:'',GITHUB_OUTPUT:'',GITHUB_STEP_SUMMARY:'',RUNNER_TEMP:path.join(dir,'out')},encoding:'utf8',timeout:30000});
  const read=()=>JSON.parse(fs.readFileSync(path.join(dir,'out/fayo-smart-ci/plan.json')));
  return {put,commit,run,read,root,git,evidence:path.join(dir,'out/fayo-smart-ci')};
 }
@@ -51,3 +51,50 @@ test('a second shallow checkout consumes the exact source plan and fetches only 
 });
 
 test('Git paths with Chinese names are classified and checked without quoted-path ambiguity',t=>{const x=setup(t);x.put('docs/中文说明.md','# 真实文档夹具\n');x.commit();assert.equal(x.run('plan').status,0);assert.equal(x.read().level,'L0');assert.ok(x.read().changed.includes('docs/中文说明.md'));assert.equal(x.run('targeted').status,0);});
+
+test('partial browser mapping fails before running a misleading subset',t=>{
+ const x=setup(t);
+ x.put('scripts/ci/browser-suites.json',JSON.stringify([['tests/declared.js']]));
+ x.put('V6_BO/tests/declared.js','console.log("browser fixture")');
+ x.commit();
+ assert.equal(x.run('plan').status,0);
+ const plan={...x.read(),browsers:['V6_BO/tests/declared.js','V6_BO/tests/unmapped.js']};
+ fs.writeFileSync(path.join(x.evidence,'plan.json'),JSON.stringify(plan));
+ const r=x.run('browser');
+ assert.notEqual(r.status,0);
+ assert.match(r.stderr,/browser-consumer-not-mapped/);
+ assert.equal(fs.existsSync(path.join(x.evidence,'executions-browser.json')),false);
+});
+
+test('a deleted input cannot be supplied by an untracked replacement',t=>{
+ const x=setup(t);
+ x.git('rm','-q','V6_BO/tests/selected.test.js');
+ x.commit();
+ x.put('V6_BO/tests/selected.test.js','require("node:assert/strict").equal(1,1)');
+ const r=x.run('plan');
+ assert.equal(r.status,0,r.stderr);
+ assert.equal(x.read().level,'L4');
+ assert.ok(x.read().reasons.includes('removed-test-contract:V6_BO/tests/selected.test.js'));
+});
+
+test('a browser that exits zero on SIGTERM still failed its deadline',t=>{
+ const x=setup(t);
+ x.put('scripts/ci/browser-suites.json',JSON.stringify([['tests/slow.js']]));
+ x.put('tests-clock.cjs',`
+  const set=global.setTimeout;
+  global.setTimeout=(fn,ms,...args)=>set(fn,ms===600000?1000:ms,...args);
+ `);
+ x.put('V6_BO/tests/slow.js',`
+  process.once('SIGTERM',()=>{console.log('cleanup-on-term');process.exit(0);});
+  setTimeout(()=>process.exit(9),8000);
+ `);
+ x.commit();
+ assert.equal(x.run('plan').status,0);
+ const result=x.run('browser',x.root,['--require','./tests-clock.cjs']);
+ const records=JSON.parse(fs.readFileSync(path.join(x.evidence,'executions-browser.json')));
+ assert.equal(records.length,1);
+ assert.equal(records[0].exitCode,0);
+ assert.match(fs.readFileSync(path.join(x.evidence,records[0].log),'utf8'),/cleanup-on-term/);
+ assert.notEqual(result.status,0);
+ assert.equal(records[0].failure,'timeout');
+});

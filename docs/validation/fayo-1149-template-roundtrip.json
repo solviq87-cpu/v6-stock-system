@@ -1,0 +1,68 @@
+{
+  "c24": {
+    "1440": {
+      "presets": {
+        "symbol": "600519",
+        "revisions": [
+          1,
+          2,
+          3
+        ],
+        "restored": 1,
+        "minScores": [
+          0,
+          75,
+          0
+        ]
+      },
+      "pageErrors": []
+    },
+    "390": {
+      "presets": {
+        "symbol": "600519",
+        "revisions": [
+          1,
+          2,
+          3
+        ],
+        "restored": 1,
+        "minScores": [
+          0,
+          75,
+          0
+        ]
+      },
+      "pageErrors": []
+    }
+  },
+  "c40": {
+    "1440": {
+      "templates": {
+        "id": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+        "revisions": [
+          1,
+          2,
+          3
+        ],
+        "staleRejected": true,
+        "deleteReused": true,
+        "removed": true
+      },
+      "pageErrors": []
+    },
+    "390": {
+      "templates": {
+        "id": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+        "revisions": [
+          1,
+          2,
+          3
+        ],
+        "staleRejected": true,
+        "deleteReused": true,
+        "removed": true
+      },
+      "pageErrors": []
+    }
+  }
+}

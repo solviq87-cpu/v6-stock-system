@@ -1,0 +1,272 @@
+{
+  "scope": "Synthetic controls only using original test fixture, local files, native recovery, worker, read-only pre-message handler (nothing sent), original display formatter, no server, real account, production events or live market.",
+  "testSource": "2e0917b81fd54c6243206c640e5314a139a2dff1476b8a76f58d96095d8febb2",
+  "server": "9df2175e3657721f48c167ac183c11442d9c8e5a117d69c06cb95e72c9d9a49e",
+  "code": "1514e0d0f7498f8f837d61f95aade6b46aa5d4ded3216f4834707bb1c3fff6a0",
+  "cases": {
+    "untouched": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "absent": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "wrongStart": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "wrongIndex": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "sameSourceWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "laterWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "explicitWithdrawnStatus": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "withdrawnAt": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "feedWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "partialClose": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "unfinishedDay": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedFeedWithdrawal": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedPartial": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedUnfinished": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedFeedWithdrawalWithIdenticalClose": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedFeedWithdrawalWithLaterClose": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "cachedBoolean": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "cachedWithdrawnAt": {
+      "restoredGroups": 0,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "otherIndexWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "futureWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "otherDayWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "otherSourceWithdrawal": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": 1.0000000000000009,
+      "researchIndex": 1.0000000000000009,
+      "receivedScorecard": true,
+      "visibleIndex": true,
+      "readUnchanged": true,
+      "onUpdate": 1.0000000000000009,
+      "onNextRead": 1.0000000000000009
+    },
+    "changedClose": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    },
+    "indexNameMismatch": {
+      "restoredGroups": 1,
+      "keptStock": 5.000000000000004,
+      "selectedIndex": null,
+      "researchIndex": null,
+      "receivedScorecard": false,
+      "visibleIndex": false,
+      "readUnchanged": true,
+      "onUpdate": null,
+      "onNextRead": null
+    }
+  }
+}

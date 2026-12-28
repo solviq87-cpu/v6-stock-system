@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectPushContent,pushReadingGroup,validateFeishuDraft,channelReadout,createPushHistoryReader} from '../public/nova/push-log-readout.mjs';
+import {projectPushContent,pushReadingGroup,channelReadout,createPushHistoryReader} from '../public/nova/push-log-readout.mjs';
 test('separate original message sections, internal and unknown history; never infer delivery from text',()=>{
  const row={title:'绯曜 FAYO · 持仓与账户风险',text:'绯曜 FAYO · 持仓与账户风险\n\n结论：原结论\n\n依据：原依据\n\n条件：原条件\n\n风险：原风险',codes:['600001','600001','invalid']};
  const before=JSON.stringify(row),r=projectPushContent(row);
@@ -9,33 +9,21 @@ test('separate original message sections, internal and unknown history; never in
  assert.equal(pushReadingGroup({status:'🧠 学习完成',deliveryStatus:'unknown'}),'internal');
  assert.equal(pushReadingGroup({title:'绯曜 FAYO · 市场 · 收盘复盘'}),'daily');
 });
-test('validate Feishu draft before authorization, allow original blank and never expose credential text',()=>{
- assert.equal(validateFeishuDraft('','',true),null);assert.ok(validateFeishuDraft('','',false));
- assert.equal(validateFeishuDraft('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-only','',false),null);
- assert.ok(validateFeishuDraft('https://example.invalid/fixture-only','',false));assert.ok(validateFeishuDraft('','a'.repeat(513),true));
- assert.ok(!validateFeishuDraft('invalid-credential-value','',false).includes('invalid-credential-value'));
+test('incomplete and conflicting owner binding cannot become ready',()=>{
+ for(const ownerBound of [undefined,false,null,1]){
+  const settings={ok:true,revision:1,private:{configured:true,status:'configured',ownerBound}};
+  const result=channelReadout({status:'ready',settings},{feishuSecReady:true},'private',false);
+  assert.equal(result.status,'unknown');assert.equal(result.ownerBound,null);
+ }
 });
 test('configuration is separate from a receiving-device receipt',()=>{
- const result=channelReadout({status:'ready',settings:{ok:true,revision:1,private:{configured:true}}},null,'private',false,[]);
+ const result=channelReadout({status:'ready',settings:{ok:true,revision:1,private:{configured:true,status:'configured',ownerBound:true}}},null,'private',false,[]);
  assert.equal(result.status,'configured');assert.equal(result.lastDeviceReceiptAt,null);assert.equal(result.connection,'尚未验证当前连接');
 });
 
 test('all eight reading groups accept explicit fields, unclassified messages stay in history',()=>{
  const rows=[[{center:'stock',kind:'intraday-recommendation'},'opportunity'],[{center:'portfolio'},'holding-risk'],[{center:'market',kind:'risk'},'market-risk'],[{contentCategories:['announcement']},'news'],[{title:'盘前计划'},'daily'],[{center:'stock',kind:'summary'},'selection'],[{center:'operations'},'operations'],[{title:'未归类旧消息'},'history']];
  for(const [row,group]of rows)assert.equal(pushReadingGroup(row),group);
-});
-
-
-test('webhook draft validation rejects raw whitespace rather than normalizing input',()=>{
- const address='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-exact-address';
- for(const value of [' '+address,address+' ',address+'\n','\t'+address,' ','\u3000',address+'\u00a0']){
-  for(const configured of [false,true]){
-   const issue=validateFeishuDraft(value,'',configured);assert.ok(issue);assert.ok(!issue.includes(address));
-  }
- }
- assert.equal(validateFeishuDraft(address,'',false),null);
- assert.equal(validateFeishuDraft(address+'/','',false),null);
- assert.equal(validateFeishuDraft('','',true),null);
 });
 
 const fullPath='/api/push-log?n=200',sentPath=fullPath+'&only=sent';
@@ -113,16 +101,4 @@ test('failed explicit full refresh never preserves old failure timestamps as cur
  await reader.list('');fail=true;await reader.list('',true);
  assert.equal(channelReadout(null,null,'private',null,reader.snapshot().data?.log||[]).lastFailureLogAt,null);
  assert.equal(reader.snapshot().status,'unavailable');
-});
-
-test('shared Feishu draft validator rejects raw whitespace without trimming and preserves explicitly empty input',()=>{
- const hook='https://open.feishu.cn/open-apis/bot/v2/hook/fixture-exact-address';
- for(const value of [' ', '\t', ' '+hook,hook+' ',hook+'\n','\r\n'+hook,hook+'\u00a0',hook.replace('hook/','hook/ '),null,42]){
-  const issue=validateFeishuDraft(value,'',true);
-  assert.ok(issue);assert.ok(!issue.includes('fixture-exact-address'));
- }
- assert.equal(validateFeishuDraft(hook,'',false),null);
- assert.equal(validateFeishuDraft(hook+'/','',false),null);
- assert.equal(validateFeishuDraft(undefined,'',true),null);
- assert.equal(validateFeishuDraft('','',true),null);
 });

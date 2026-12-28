@@ -1,0 +1,51 @@
+{
+  "batch": "1149-52",
+  "reviewedCommit": "47f7a41cc099e4d427febcf313381ef8b571f29f",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-frozen-conflicts.py": "1c51de3db6d5af75c4b793774bd41248254c422fdbf95d354ff01ef5356ee9a5",
+    "V6_BO/public/nova/market.js": "325baab656567719781577008df1aac0a4e2ce7d501330d83b5b56b3910110a0",
+    "V6_BO/public/nova/tianshu.html": "c78ab3157bfdfe7e68ee571c9368792d18819d3344ab66b69615cd391d5af468",
+    "V6_BO/scripts/verify_close_workers93.cjs": "76b96c9006398976db530d86a70ad5c81caef241d1537a394b40a593af2a9dad"
+  },
+  "reviewedAt": "2026-12-22T06:26:20+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "同批隔离、共享任务与重试。真实历史回放和人为故障对照分列。未认证自然盘中主备切换或供应商纠错。",
+  "impactReview": "冻结页交易时点冲突与原研究页复用明细投影。扫描运行时已调整文件失效，故用新版重验切日失效、任务合并与取消、超时重试。",
+  "evidenceSHA256": {
+    "fayo-1149-frozen-conflicts.json": "ae7a4100c35e09c98fdff871cb421c71a35383a49c83aefda3fff01fb9adff28",
+    "fayo-1149-batch206.json": "2425efbce7386ac08872d3ef788901f5d48e11068e041180f446db91ffa9a9f3",
+    "fayo-1149-duplicate208.json": "5325047b155547868b7168f05222aca6eea413330d3daadf055046191cf6d01f",
+    "fayo-1149-duplicates160.json": "9fcaa343830c2743ad1ebcd57298ed88cb49699ea73b95a665a39924d5be3506",
+    "fayo-1149-close-workers.json": "2bcd5f8fc22f2f63eaa37e22fe1ff1d248b1af64253365e5e8c0875cd61bdd99",
+    "fayo-1149-scan-detail-chain.json": "9f81309f8bd9f318cb1351d88ec2357d25b24f953fc11db6bccb5ba94284ff41"
+  },
+  "items": [
+    {
+      "id": "MD12",
+      "subject": "同批重复、冲突隔离，不平均",
+      "group": "同批重复与冲突",
+      "decision": "正式验收",
+      "finding": "腾讯 14 组真实同刻多次收件与逆序复核，5582 行全批对照的重复和冲突各隔离一只。冻结页两端重复 600036 仍为 42.52 元，000586 同刻错价对照撤价，两侧原值可见，K 线保留。旧包、同刻和缺收件时间的新包均未解除争议。复用成交量冲突回执，不做平均。",
+      "evidence": [
+        "fayo-1149-frozen-conflicts.json",
+        "fayo-1149-batch206.json",
+        "fayo-1149-duplicate208.json",
+        "fayo-1149-duplicates160.json"
+      ]
+    },
+    {
+      "id": "SYS09",
+      "subject": "超时重试、取消、任务合并及防重复",
+      "group": "共享扫描与取消",
+      "decision": "正式验收",
+      "finding": "复用 12/18 原页面和工作进程回执。12/21 同批 32 次刷新只启动一次，32 个读者共享首屏，取消 16 个其余成功。全部取消不发布，丢失日期后拒绝旧结果，复读 26 只。强制首次超时后限次重试，100 次额外刷新未重复启动，计数与原页面批次一致，退出后无活跃任务。",
+      "evidence": [
+        "fayo-1149-frozen-conflicts.json",
+        "fayo-1149-close-workers.json",
+        "fayo-1149-scan-detail-chain.json"
+      ]
+    }
+  ]
+}

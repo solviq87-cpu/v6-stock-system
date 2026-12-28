@@ -1,0 +1,84 @@
+{
+  "status": "sources-agree-unverified",
+  "code": "600519",
+  "checkedAt": "2026-12-22T01:40:50.440Z",
+  "maxAgeMs": 15000,
+  "timeGapMs": 5000,
+  "cataloguedPublisherCandidates": 2,
+  "canTrade": false,
+  "canNotify": false,
+  "certifiedLive": false,
+  "sources": [
+    {
+      "provider": "tencent",
+      "quoteAt": 1797903645000,
+      "status": "eligible-for-comparison",
+      "upstreamGroup": "tencent",
+      "publisherCandidate": true,
+      "failureKind": null,
+      "httpStatus": null,
+      "observedPrice": 1500,
+      "receivedAt": 1797903649373
+    },
+    {
+      "provider": "eastmoney",
+      "quoteAt": null,
+      "status": "unavailable",
+      "upstreamGroup": "eastmoney",
+      "publisherCandidate": true,
+      "failureKind": "redirect-refused",
+      "httpStatus": 302,
+      "observedPrice": null,
+      "receivedAt": null
+    },
+    {
+      "provider": "sina",
+      "quoteAt": 1797903645000,
+      "status": "eligible-for-comparison",
+      "upstreamGroup": "sina",
+      "publisherCandidate": true,
+      "failureKind": null,
+      "httpStatus": null,
+      "observedPrice": 1500,
+      "receivedAt": 1797903649753
+    }
+  ],
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "summary": {
+        "scope": "retained-public-comparisons",
+        "retained": 1,
+        "compared": 1,
+        "agreement": 1,
+        "partial": 0,
+        "conflict": 0,
+        "ambiguous": 0,
+        "unknown": 0,
+        "conflictPct": 0,
+        "firstAt": 1797903650440,
+        "lastAt": 1797903650440
+      },
+      "text": "留存证券 1 · 无法比较 0 · 有效比较 1 · 全部一致 1 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 0%"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "summary": {
+        "scope": "retained-public-comparisons",
+        "retained": 1,
+        "compared": 1,
+        "agreement": 1,
+        "partial": 0,
+        "conflict": 0,
+        "ambiguous": 0,
+        "unknown": 0,
+        "conflictPct": 0,
+        "firstAt": 1797903650440,
+        "lastAt": 1797903650440
+      },
+      "text": "留存证券 1 · 无法比较 0 · 有效比较 1 · 全部一致 1 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 0%"
+    }
+  ]
+}

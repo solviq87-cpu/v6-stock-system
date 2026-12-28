@@ -1,0 +1,71 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "role": "view",
+      "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档",
+      "receipt": {
+        "boardFallback": false,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": false,
+        "snapshotDay": null,
+        "board": "all",
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档",
+      "receipt": {
+        "boardFallback": false,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": false,
+        "snapshotDay": null,
+        "board": "all",
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档",
+      "receipt": {
+        "boardFallback": false,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": false,
+        "snapshotDay": null,
+        "board": "all",
+        "note": "本池尚无盘中归档"
+      }
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档",
+      "receipt": {
+        "boardFallback": false,
+        "marketFrozen": true,
+        "freezeUnavailable": true,
+        "snapshotRetained": false,
+        "snapshotDay": null,
+        "board": "all",
+        "note": "本池尚无盘中归档"
+      }
+    }
+  ],
+  "closedEditorPost": {
+    "boardFallback": false,
+    "marketFrozen": true,
+    "freezeUnavailable": true,
+    "snapshotRetained": false,
+    "snapshotDay": null,
+    "board": "all",
+    "note": "本池尚无盘中归档"
+  },
+  "viewerPostDenied": true,
+  "notifications": 0
+}

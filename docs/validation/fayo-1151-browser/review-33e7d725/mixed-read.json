@@ -1,0 +1,318 @@
+{
+  "base": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "portal": "original server.js in disposable storage",
+  "controls": [
+    {
+      "code": 200,
+      "length": 113,
+      "ms": 27,
+      "sha": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+      "readOnly": true,
+      "ok": false
+    },
+    {
+      "code": 200,
+      "length": 113,
+      "ms": 4,
+      "sha": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+      "readOnly": true,
+      "ok": false
+    },
+    {
+      "code": 200,
+      "length": 113,
+      "ms": 7,
+      "sha": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+      "readOnly": true,
+      "ok": false
+    },
+    {
+      "code": 200,
+      "length": 113,
+      "ms": 9,
+      "sha": "fc61c421fe481fa7ce12dce9ccb21639c97e05b8019fb1b804e125fcdfc3b6b9",
+      "readOnly": true,
+      "ok": false
+    }
+  ],
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [],
+  "mode": "temporary Chromium authentication, checkout server.js, real 12/23 original news & radar, no altered clock, no injected API responses",
+  "files": 965,
+  "originals": "9eab6d18eeba72c4b1b6277b7d4c894d2d0f4edc2830715ca2e475bfb2cf567e",
+  "single": [
+    {
+      "code": 200,
+      "length": 31612,
+      "ms": 302,
+      "sha": "471026bceea40a44f6ac3e6ac14b4b8b2e625c679f4c9164a52e8e98722cbc6d",
+      "endpoint": "/api/research/news-evidence",
+      "total": 595,
+      "count": 20,
+      "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+    },
+    {
+      "code": 200,
+      "length": 16770,
+      "ms": 205,
+      "sha": "b4000df75c4e90c8a16121bf21a48672ec03580981ef2d1f07fd5ccd25df1619",
+      "endpoint": "/api/research/news-evidence",
+      "total": 8,
+      "count": 8,
+      "rows": "ba3ea540207b708ca4e2819a1fbf4a0fa7620e2442745cbe1b8b2f42483bb6ef"
+    },
+    {
+      "code": 200,
+      "length": 2314582,
+      "ms": 131,
+      "sha": "d04c1291ed9174a9fbe9fc11d99b3310dd27b7735b92494e50084baa51c1201f",
+      "endpoint": "/api/signals/evidence",
+      "total": 97,
+      "count": 97,
+      "rows": "dc528e31e9e127d7d4cfc33a52e9bf33531f11beda9563277fbda0412a9d7790"
+    },
+    {
+      "code": 200,
+      "length": 38165,
+      "ms": 3,
+      "sha": "6da0c9917f64ed232d416fbdd394bca2a07c44a88218eb429e64fbdca508bcb8",
+      "endpoint": "/api/signals/evidence",
+      "total": 1,
+      "count": 1,
+      "rows": "d73c728a60a069750b452fe0e5bb8a591ba1f8cda00126499b3c743400a4f960"
+    },
+    {
+      "code": 200,
+      "length": 30995,
+      "ms": 159,
+      "sha": "912d7dd2bf3288d7a436e48596bc3c247e6668ca1e442637f70cedb0526ed578",
+      "endpoint": "/api/research/news-evidence",
+      "total": 595,
+      "count": 20,
+      "rows": "defe102f396a137f6c02d8af29ddf2f4a0ed298e5cbb4e2a22ce5b2659b92f60"
+    }
+  ],
+  "bursts": [
+    {
+      "reads": [
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 86,
+          "sha": "191ef3ea2e323b545915715aa51b8ce6c26efc5bc83a58c13391e19f61448bfd",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 164,
+          "sha": "92c8e9b73fef1650852e17390d4393d6d80b7123033b2dabeba3a0f3faadb8fb",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 16770,
+          "ms": 236,
+          "sha": "81e338bb7af8e782c471c69bef333fc2a753bd4d2167110bbd1d6cd66c65f1cc",
+          "endpoint": "/api/research/news-evidence",
+          "total": 8,
+          "count": 8,
+          "rows": "ba3ea540207b708ca4e2819a1fbf4a0fa7620e2442745cbe1b8b2f42483bb6ef"
+        },
+        {
+          "code": 200,
+          "length": 2314582,
+          "ms": 371,
+          "sha": "d04c1291ed9174a9fbe9fc11d99b3310dd27b7735b92494e50084baa51c1201f",
+          "endpoint": "/api/signals/evidence",
+          "total": 97,
+          "count": 97,
+          "rows": "dc528e31e9e127d7d4cfc33a52e9bf33531f11beda9563277fbda0412a9d7790"
+        },
+        {
+          "code": 200,
+          "length": 38165,
+          "ms": 372,
+          "sha": "6da0c9917f64ed232d416fbdd394bca2a07c44a88218eb429e64fbdca508bcb8",
+          "endpoint": "/api/signals/evidence",
+          "total": 1,
+          "count": 1,
+          "rows": "d73c728a60a069750b452fe0e5bb8a591ba1f8cda00126499b3c743400a4f960"
+        }
+      ],
+      "diag": {
+        "code": 200,
+        "length": 9158,
+        "ms": 440,
+        "sha": "2378fbdb8bd123888e3f06c83a24330cba6e4686a31817ba20a6a4f9449e6841"
+      }
+    },
+    {
+      "reads": [
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 74,
+          "sha": "91cb83b2f6f190242d66cf325ee2143ab4a35181c57bfb89095286ff112ad8fd",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 197,
+          "sha": "83a066c26299ef7be98fe9e8b2aa7e25b020d0b76d99ff5500189f65b1bd25e3",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 16770,
+          "ms": 313,
+          "sha": "ea00b06cfe1ecec4eb8fe1901e3d26c349e967fbcce3007c9a6abea36d1750ec",
+          "endpoint": "/api/research/news-evidence",
+          "total": 8,
+          "count": 8,
+          "rows": "ba3ea540207b708ca4e2819a1fbf4a0fa7620e2442745cbe1b8b2f42483bb6ef"
+        },
+        {
+          "code": 200,
+          "length": 2314582,
+          "ms": 414,
+          "sha": "d04c1291ed9174a9fbe9fc11d99b3310dd27b7735b92494e50084baa51c1201f",
+          "endpoint": "/api/signals/evidence",
+          "total": 97,
+          "count": 97,
+          "rows": "dc528e31e9e127d7d4cfc33a52e9bf33531f11beda9563277fbda0412a9d7790"
+        },
+        {
+          "code": 200,
+          "length": 38165,
+          "ms": 414,
+          "sha": "6da0c9917f64ed232d416fbdd394bca2a07c44a88218eb429e64fbdca508bcb8",
+          "endpoint": "/api/signals/evidence",
+          "total": 1,
+          "count": 1,
+          "rows": "d73c728a60a069750b452fe0e5bb8a591ba1f8cda00126499b3c743400a4f960"
+        }
+      ],
+      "diag": {
+        "code": 200,
+        "length": 9158,
+        "ms": 319,
+        "sha": "21d44579d4ec503aa24544525fee3d78f40240f602c6feefb268bbf9f8f0d5df"
+      }
+    },
+    {
+      "reads": [
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 54,
+          "sha": "d69001ece6787233c9f768ebf980a9d0a2b50aea17d7e0f4eff2f8ae32f31655",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 31612,
+          "ms": 109,
+          "sha": "626aa9361cb0d2a1d137f2b4d9e3ca2e1c40bf1aed54ed610bf743ea0e7dd8c4",
+          "endpoint": "/api/research/news-evidence",
+          "total": 595,
+          "count": 20,
+          "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+        },
+        {
+          "code": 200,
+          "length": 16770,
+          "ms": 201,
+          "sha": "de0ae287c6d32bf32ab2060fe99e64e9e6e01d8bee19ad01c81a9ec08f61bdea",
+          "endpoint": "/api/research/news-evidence",
+          "total": 8,
+          "count": 8,
+          "rows": "ba3ea540207b708ca4e2819a1fbf4a0fa7620e2442745cbe1b8b2f42483bb6ef"
+        },
+        {
+          "code": 200,
+          "length": 2314582,
+          "ms": 316,
+          "sha": "d04c1291ed9174a9fbe9fc11d99b3310dd27b7735b92494e50084baa51c1201f",
+          "endpoint": "/api/signals/evidence",
+          "total": 97,
+          "count": 97,
+          "rows": "dc528e31e9e127d7d4cfc33a52e9bf33531f11beda9563277fbda0412a9d7790"
+        },
+        {
+          "code": 200,
+          "length": 38165,
+          "ms": 204,
+          "sha": "6da0c9917f64ed232d416fbdd394bca2a07c44a88218eb429e64fbdca508bcb8",
+          "endpoint": "/api/signals/evidence",
+          "total": 1,
+          "count": 1,
+          "rows": "d73c728a60a069750b452fe0e5bb8a591ba1f8cda00126499b3c743400a4f960"
+        }
+      ],
+      "diag": {
+        "code": 200,
+        "length": 9158,
+        "ms": 56,
+        "sha": "35296192f599b0e41521d7bffa69379079131e3290448c23f9d090bfcee44cb6"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "removal": {
+        "code": 422,
+        "length": 108,
+        "ms": 44,
+        "sha": "147ad2a5611063611587b76778761ca1a8f7ba84b4e14190df9823cdf11b4982"
+      },
+      "restored": {
+        "code": 200,
+        "length": 31612,
+        "ms": 69,
+        "sha": "9b41ead37aeda65666e7edfaf4c6d1cd35ebaab65b162ce09c732e5fe684d9c9",
+        "endpoint": "/api/research/news-evidence",
+        "total": 595,
+        "count": 20,
+        "rows": "f2a6e0c81bbcb33ba29bd1fccfaa7bae3ac7985aaab9d815ee2940c286fc4749"
+      }
+    },
+    {
+      "removal": {
+        "code": 422,
+        "length": 83,
+        "ms": 3,
+        "sha": "f8056f4510293135a06e5c65395c70f7a48cc288e9f7e802e80bf89a625a611d"
+      },
+      "restored": {
+        "code": 200,
+        "length": 38165,
+        "ms": 3,
+        "sha": "6da0c9917f64ed232d416fbdd394bca2a07c44a88218eb429e64fbdca508bcb8",
+        "endpoint": "/api/signals/evidence",
+        "total": 1,
+        "count": 1,
+        "rows": "d73c728a60a069750b452fe0e5bb8a591ba1f8cda00126499b3c743400a4f960"
+      }
+    }
+  ],
+  "unchanged": true
+}

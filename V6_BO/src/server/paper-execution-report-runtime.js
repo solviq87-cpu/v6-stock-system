@@ -36,7 +36,10 @@ function createPaperExecutionReportRuntime({clock=Date.now,isPrimary,enabled,ses
     if(!current||normalizeDay(current.day)!==aShareCalendarDate(started)||!Number.isSafeInteger(current.minute)||current.minute!==minute) {
       state.status='missing-session';state.lastError='原市场时钟与当前北京时间不一致';return status();
     }
-    if(minute<915){state.status='waiting-close';return status();}
+    // Closed calendar days have no pending close. Only already settled
+    // trading days pass eligible(), with the same durable attempt limits.
+    const closed=current.openDay===false&&current.trading===false&&calendar.isOpen(aShareCalendarDate(started))===false;
+    if(minute<915&&!closed){state.status='waiting-close';return status();}
     busy=true;state.running=true;nextAt=started+5*60000;
     let attempt=null;
     try {

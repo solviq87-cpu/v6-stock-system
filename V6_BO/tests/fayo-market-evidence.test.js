@@ -227,3 +227,49 @@ test('decision brief does not fabricate risk-free results, market breadth or buy
  assert.equal(result.items[0].score,95);
  assert.equal(result.marketDay,'2026-11-19');
 });
+
+test('same stock and frozen ID cannot publish conflicting returns in either arrival order',async()=>{
+ const {projectForwardTracking}=await api;
+ for(const project of [projectForwardTracking,require('../public/assets/picks-followup').project]){
+  const p=tracking(),a=p.records[0],b=structuredClone(a);b.windows[0].priceReturnPct=0;
+  for(const records of [[a,b],[b,a]]){
+   const r=project({...p,records},a.symbol,{now});
+   assert.equal(r.observed,0);assert.match(r.note,/冲突/);assert.equal(r.totalSignals,1);
+   assert.ok(r.entries[0].windows.every(w=>w.pct===null));
+  }
+  assert.equal(project({...p,records:[a,structuredClone(a)]},a.symbol,{now}).observed,2);
+ }
+});
+
+test('tracking rejects observation not yet known at review cutoff and reveals baseline separately',async()=>{
+ const {projectForwardTracking}=await api;
+ const p=tracking();p.observedAt=now;p.records[0].signalAt=Date.parse('2026-11-06T16:00:00+08:00');
+ assert.equal(projectForwardTracking(p,'600519',{now:now-1}).observed,0);
+ const r=projectForwardTracking(p,'600519',{now});
+ assert.equal(r.entries[0].baselineClose,100);assert.equal(r.entries[0].signalAt,p.records[0].signalAt);
+ assert.equal(r.observedAt,now);
+});
+test('archived group timing uses the existing session boundaries and original receipt cutoff',async()=>{
+ const {firstSealTime}=await api,day='2026-12-17',end=Date.parse(day+'T15:00:00+08:00');
+ for(const time of ['092500','113000','130000','150000'])assert.ok(firstSealTime(time,day,end));
+ for(const time of ['092459','113001','120000','125959','150001','096000',null])assert.equal(firstSealTime(time,day,end),null);
+ assert.equal(firstSealTime('150000',day,end-1),null);
+});
+
+test('涨停归档原因沿用同股同日的原来源，独立于入池报价来源',async()=>{
+ const {limitReasonEvidence,reviewSupplier}=await api;
+ const {mergeLimitReviewPools}=require('../src/core/limit-review-pool');
+ const day='2026-11-13',receivedAt=Date.parse(day+'T15:05:00+08:00');
+ const eastmoney={code:'600101',src:'em',tradeDate:day,sourceTradeDate:day,price:10,receivedAt};
+ const clsRow={...eastmoney,src:'cls',reason:'供应商原标注',reasonTradeDate:day,reasonDateStatus:'matched',reasonSource:'cls'};
+ const {rows}=mergeLimitReviewPools({tradeDate:day,eastmoneyRows:[eastmoney],eastmoneyMeta:{totalCount:1,receivedAt},
+  cls:{status:'available',complete:true,tradeDate:day,totalCount:1,fetchedCount:1,uniqueCount:1,items:[clsRow]}});
+ const [row]=rows,reason=limitReasonEvidence(row,row.reason,row.tradeDate);
+ assert.equal(row.code,eastmoney.code);
+ assert.equal(reviewSupplier(row.src),'东方财富');
+ assert.deepEqual(reason,{reason:clsRow.reason,reasonSource:'cls',reasonDay:day});
+ assert.equal(reviewSupplier(reason.reasonSource),'财联社');
+ assert.equal(limitReasonEvidence(row,row.reason,'2026-11-12'),null);
+ assert.equal(limitReasonEvidence({...row,reasonDateStatus:'unknown'},row.reason,day),null);
+ assert.equal(limitReasonEvidence({...row,reasonSource:null},row.reason,day),null);
+});

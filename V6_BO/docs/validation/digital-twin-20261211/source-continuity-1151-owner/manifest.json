@@ -1,0 +1,43 @@
+{
+  "V6_BO/feishuq.js": {
+    "archive": "e5ee979b15643d04b2363241774a3ce51b348d820ba8d02d4f979eaef36b9c0a",
+    "audits": [
+      "e6ce178636f49f084a8c6a8bac9c3d49c8149db982aecd3120902cef3d9fd446"
+    ],
+    "base": "34bfff3cd7672d905e48987785c7b9235f7edb4491e8b70224aa13545c24435a",
+    "candidate": "1f01669d604f1e83c4d933fc96c89ea40806791b015f6ea1b75787e335b11cf1",
+    "candidateSource": "22ae107992eedf61923e90e59b4c61b56b545540",
+    "history": "81b12f6aa0e0068132136aa05453e86564a3e7ca0355e2621fc8632c2d9a3fa9",
+    "source": "14f8c342c683ac91c04c73a39988521ff708d72e"
+  },
+  "V6_BO/tests/full-server-isolated-smoke.js": {
+    "archive": "58b3d7f65992aa6dcedee1d5a6cdd0787dbd2dc6c47b6351b0231cddba11c376",
+    "audits": [
+      "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    ],
+    "base": "2cbf0fec8604055ac781f825c17e9f96b46545316d489ad8c614268060f4e86d",
+    "candidate": "72189e63123e0252aaa6c22cd2e8c472b9ac1a696901761d63e60c588e58b802",
+    "candidateSource": "22ae107992eedf61923e90e59b4c61b56b545540",
+    "source": "14f8c342c683ac91c04c73a39988521ff708d72e"
+  },
+  "V6_BO/tests/helpers/worker-admission-fixture.js": {
+    "archive": "5c9316150c925fe14e25f14e6c83643c2a9315ef77fccb4b8d9b26b8a0bfad85",
+    "audits": [
+      "3592a9ad9c408b04357c3df1532a7f12b710fca3e61da465767ecfbedb36bcfd"
+    ],
+    "base": "24aaf6e6318588390fe91a898015e46141c96bdd53d4c62d692fd74f2a59ed3b",
+    "candidate": "1195eb25da9022fd24f8367e3d05c036a30963d6a3838431c91fbaec159df2ae",
+    "candidateSource": "22ae107992eedf61923e90e59b4c61b56b545540",
+    "source": "14f8c342c683ac91c04c73a39988521ff708d72e"
+  },
+  "V6_BO/tests/similar-entity-and-risk-queue.test.js": {
+    "archive": "15acfc931752115c3e4e9717621544bf5e1599a55e96c86f5abf8548a443b95b",
+    "audits": [
+      "e6ce178636f49f084a8c6a8bac9c3d49c8149db982aecd3120902cef3d9fd446"
+    ],
+    "base": "fe71b88ad93872feef789a37c7d0b376cd21a99b645559f9ed073286a7be688b",
+    "candidate": "ad36d21152a35df796195e2b6b2ccfd5af55da22d4fb390f392f493d008494ce",
+    "candidateSource": "22ae107992eedf61923e90e59b4c61b56b545540",
+    "source": "14f8c342c683ac91c04c73a39988521ff708d72e"
+  }
+}

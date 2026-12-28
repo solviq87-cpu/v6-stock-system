@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import evidence from '../../core/bounded-evidence-json.js';
 import workspaceStore from '../../core/research-workspace-store.js';
 import accountLock from '../../core/account-process-lock.js';
 import marketData from '../../core/market-data-center.js';
@@ -248,7 +249,37 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     return {ok:true,state:present(state),result:{degraded:true,confidence:0,code:input.payload.code,day:input.payload.day||null,
       missing:['原始行情本次未能核实'],emotion:{stage:'未判定',confidence:0},position:0}};
   }
-  const notice=input.action.startsWith('notice:')||input.action.startsWith('settings:')||input.action==='book:reset'?await import('./web-notices.mjs'):null;
+  if(input.action.startsWith('notice:')){
+    // Retired clients can still send registration requests. Audit only the
+    // denial, never accept a key, endpoint, token or arbitrary client text.
+    const reason='已停用外部设备订阅，仅保留本人私密飞书';
+    if(typeof beforeCommit==='function'){
+      try{
+        accountLock.withAccountLock(path.join(dir,'shortline'),()=>{
+          authorize();
+          const at=Date.now(),day=new Date(at).toISOString().slice(0,10);
+          const file=path.join(dir,'denied-notices-'+day+'.json');
+          const maxBytes=2*1024*1024,operations=['key','subscribe','unsubscribe','other'];
+          let rows=[];
+          try{rows=evidence.readBoundedJson(file,{maxBytes,localOnly:true,rejectPublic:true,requireMode600:true});}
+          catch(e){if(e.code!=='ENOENT')throw e;}
+          if(!Array.isArray(rows)||rows.some(r=>!r||Object.keys(r).length!==3||r.status!==403||
+            !operations.includes(r.operation)||!Number.isSafeInteger(r.at)||r.at>at||
+            new Date(r.at).toISOString().slice(0,10)!==day))throw Error('审计原件异常');
+          const key=input.action.slice(7);
+          rows.push({at,operation:operations.includes(key)?key:'other',status:403});
+          const raw=JSON.stringify(rows)+'\n';
+          if(Buffer.byteLength(raw)>maxBytes)throw Error('审计容量不足');
+          marketData.atomicWrite(file,raw,{beforeRename:authorize});
+        });
+      }catch(e){
+        if(e.code==='WORKSPACE_AUTHORIZATION')throw e;
+        throw error(reason+'。拒绝记录未写入，请核对本机私有审计目录',403);
+      }
+    }
+    throw error(reason,403);
+  }
+  const notice=input.action.startsWith('settings:')||input.action==='book:reset'?await import('./web-notices.mjs'):null;
   const apply=input.action==='v6:sync'?await syncAdapters():null;
   // Existing archive reads do not depend on the optional centre configuration.
   const center=input.action==='learn:center-feedback'&&centerFeedback?await import('./center-feedback.mjs'):null;
@@ -262,11 +293,6 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     let result,closedTrialState=null;
     try{
       const p=input.payload;
-      if(input.action.startsWith('notice:')){
-        if(book==='demo')throw Error('演示库只提供站内演示');
-        result=notice.noticeDeviceAction({root,dir,book,action:input.action,payload:p,replica,beforeCommit:authorize});
-        return {ok:true,state:present(state),result};
-      }
       if(input.action==='v6:sync')result=applySnapshot(state,snapshot,apply,dir,main,authorize);
       else if(input.action==='book:create'){
         if(!main)throw Error('请从主研究账户建立新账户');
@@ -356,7 +382,6 @@ export async function shortlineJob({root,book='main',replica=false,input,snapsho
     const maintenance=[];
     if(notice){
       try{
-        if(input.action==='book:reset'&&book!=='demo')notice.resetNoticeArchive({dir});
         notice.syncNoticeSchedule({dir,state,book});
       }catch{maintenance.push('本账户的网页通知索引需要重新同步');}
     }
@@ -384,5 +409,7 @@ export async function runBookNotices({root,book,day,now,primaryFlag,reviewFlag,r
     const s=fs.statSync(file,{throwIfNoEntry:false});
     return s?.ino===stat.ino&&s?.dev===stat.dev&&s?.mtimeMs===stat.mtimeMs;
   };
-  return tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent,isReviewAllowed,reviewConfigured,reviewRevision});
+  const result=await tickWebNotices({root,dir,book,state,day,now,tradingDay:true,primary:true,isPrimary,isCurrent,isReviewAllowed,reviewConfigured,reviewRevision});
+  if(!result.messages)return result;
+  return {...result,sourceStamp:[stat.dev,stat.ino,stat.mtimeMs].join('/')};
 }

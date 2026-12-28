@@ -1,0 +1,232 @@
+{
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "day": "2026-12-21",
+  "snapshot": "fdd46116e962bd20b5267714",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "cases": [
+        {
+          "code": "600276",
+          "quoteAt": 1797840544000,
+          "historyAt": 1797853169979,
+          "screen": "tencent 报价成交量 46608800 股 · 换手率 0.73% · 盘后复算量比 0.923077 倍 · 累计交易 240 分钟 · 换手率倍数 0.922183 倍 · ths 截至 2026-12-18 前五日均量 50492880.6 股 · 前五日均换手率 0.7916%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 39832526,
+              "turnover": 0.624
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 32260816,
+              "turnover": 0.506
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 28457018,
+              "turnover": 0.446
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 95804357,
+              "turnover": 1.502
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 56109686,
+              "turnover": 0.88
+            }
+          ],
+          "dailyShares": 46608781,
+          "sourceHash": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12"
+        },
+        {
+          "code": "600410",
+          "quoteAt": 1797840551000,
+          "historyAt": 1797853176928,
+          "screen": "tencent 报价成交量 193367900 股 · 换手率 17.64% · 盘后复算量比 0.59453 倍 · 累计交易 240 分钟 · 换手率倍数 0.594692 倍 · ths 截至 2026-12-18 前五日均量 325245038 股 · 前五日均换手率 29.6624%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 408965900,
+              "turnover": 37.298
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 397961330,
+              "turnover": 36.294
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 302300760,
+              "turnover": 27.57
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 283601730,
+              "turnover": 25.864
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 233395470,
+              "turnover": 21.286
+            }
+          ],
+          "dailyShares": 193367890,
+          "sourceHash": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89"
+        },
+        {
+          "code": "600797",
+          "quoteAt": 1797840543000,
+          "historyAt": 1797853172927,
+          "screen": "tencent 报价成交量 205752300 股 · 换手率 20.02% · 盘后复算量比 0.707302 倍 · 累计交易 240 分钟 · 换手率倍数 0.707151 倍 · ths 截至 2026-12-18 前五日均量 290897455.8 股 · 前五日均换手率 28.3108%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 17668969,
+              "turnover": 1.72
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 441795770,
+              "turnover": 42.996
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 367202930,
+              "turnover": 35.737
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 303218960,
+              "turnover": 29.51
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 324600650,
+              "turnover": 31.591
+            }
+          ],
+          "dailyShares": 205752320,
+          "sourceHash": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "cases": [
+        {
+          "code": "600276",
+          "quoteAt": 1797840544000,
+          "historyAt": 1797853169979,
+          "screen": "tencent 报价成交量 46608800 股 · 换手率 0.73% · 盘后复算量比 0.923077 倍 · 累计交易 240 分钟 · 换手率倍数 0.922183 倍 · ths 截至 2026-12-18 前五日均量 50492880.6 股 · 前五日均换手率 0.7916%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 39832526,
+              "turnover": 0.624
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 32260816,
+              "turnover": 0.506
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 28457018,
+              "turnover": 0.446
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 95804357,
+              "turnover": 1.502
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 56109686,
+              "turnover": 0.88
+            }
+          ],
+          "dailyShares": 46608781,
+          "sourceHash": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12"
+        },
+        {
+          "code": "600410",
+          "quoteAt": 1797840551000,
+          "historyAt": 1797853176928,
+          "screen": "tencent 报价成交量 193367900 股 · 换手率 17.64% · 盘后复算量比 0.59453 倍 · 累计交易 240 分钟 · 换手率倍数 0.594692 倍 · ths 截至 2026-12-18 前五日均量 325245038 股 · 前五日均换手率 29.6624%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 408965900,
+              "turnover": 37.298
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 397961330,
+              "turnover": 36.294
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 302300760,
+              "turnover": 27.57
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 283601730,
+              "turnover": 25.864
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 233395470,
+              "turnover": 21.286
+            }
+          ],
+          "dailyShares": 193367890,
+          "sourceHash": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89"
+        },
+        {
+          "code": "600797",
+          "quoteAt": 1797840543000,
+          "historyAt": 1797853172927,
+          "screen": "tencent 报价成交量 205752300 股 · 换手率 20.02% · 盘后复算量比 0.707302 倍 · 累计交易 240 分钟 · 换手率倍数 0.707151 倍 · ths 截至 2026-12-18 前五日均量 290897455.8 股 · 前五日均换手率 28.3108%",
+          "baseline": [
+            {
+              "date": "2026-12-14",
+              "volumeShares": 17668969,
+              "turnover": 1.72
+            },
+            {
+              "date": "2026-12-15",
+              "volumeShares": 441795770,
+              "turnover": 42.996
+            },
+            {
+              "date": "2026-12-16",
+              "volumeShares": 367202930,
+              "turnover": 35.737
+            },
+            {
+              "date": "2026-12-17",
+              "volumeShares": 303218960,
+              "turnover": 29.51
+            },
+            {
+              "date": "2026-12-18",
+              "volumeShares": 324600650,
+              "turnover": 31.591
+            }
+          ],
+          "dailyShares": 205752320,
+          "sourceHash": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a"
+        }
+      ]
+    }
+  ],
+  "live": false
+}

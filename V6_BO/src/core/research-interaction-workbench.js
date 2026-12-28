@@ -1,11 +1,13 @@
 'use strict';
+const {newsEditionTime}=require('./news-edition-time');
 // Read-only research projections of the existing private evidence stores.
 // Templates are the only writes, in a separate private research-settings
 // journal using the original append/CAS implementation. No account writer,
 // quote acquisition, strategy mutation or notification dependency.
 const path=require('node:path');
 const S=require('./research-workspace-store');
-const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
+const {workspacePriceReceipt}=require('./research-workspace-decision');
+const {normalizeMarketLinkageEvidence,dailyMemberMatch}=require('./market-sector-stock-linkage');
 const {scorecards}=require('./research-workspace-analytics');
 const {createSingleModelInterface}=require('./single-model-interface');
 const Explanation=require('./research-explanation-contract');
@@ -97,7 +99,8 @@ function readRuns(root,symbol,runId,asOf){
  return {events,own,selected};
 }
 function validBar(b,e,asOf){
- return cleanDay(b?.date)&&time(b.knownAt,Math.min(asOf,e.recordedAt,e.data.asOf))&&b.knownAt>=close(b.date)&&finite(b.close)&&b.close>0;
+ return time(e.recordedAt,asOf)&&time(e.data.asOf,e.recordedAt)&&
+  workspacePriceReceipt(b,e.data,e.data.asOf,{daily:true});
 }
 function point(v,source,knownAt,ref,kind='daily-price-change',identity=null){
  return finite(v)&&text(source)&&time(knownAt,Date.now())&&hash(ref)?{value:v,source,knownAt,ref,kind,
@@ -106,10 +109,23 @@ function point(v,source,knownAt,ref,kind='daily-price-change',identity=null){
 function dailySeries(own,selected,dates,asOf,boardCode){
  const d=selected?.data;
  if(!d||!['eastmoney','tencent','sina'].includes(d.provider)||d.priceBasis!=='unadjusted')return {rows:dates.map(date=>({date,stock:null,sector:null,index:null})),boards:[],selectedBoard:null,missing:['没有已封存的未复权个股历史']};
- const valid=own.filter(e=>e.data.provider===d.provider&&e.data.priceBasis===d.priceBasis);
+ const valid=own.filter(e=>e.data.symbol===d.symbol&&e.data.provider===d.provider&&e.data.priceBasis===d.priceBasis&&
+  time(e.recordedAt,asOf)&&time(e.data.asOf,e.recordedAt));
+ const calendar=list(d.tradeDates);
+ const ordered=calendar.length&&calendar.every((x,i)=>cleanDay(x)&&(!i||x>calendar[i-1]))?calendar:[];
+ const needed=new Set(dates);
+ for(const date of dates){const i=ordered.indexOf(date);if(i>0)needed.add(ordered[i-1]);}
  const bars=new Map(),byDay=new Map(),boards=new Map();
  for(const e of valid){
-  for(const b of list(e.data.bars))if(validBar(b,e,asOf))bars.set(b.date,{b,e});
+  const usable=workspacePriceReceipt(e.data,d,e.data.asOf),seen=new Set();
+  for(const b of list(e.data.bars)){
+   if(!needed.has(b?.date))continue;
+   // A later rejection or duplicate for that session must not resurrect a
+   // previously accepted close. Preserve other days and independent returns.
+   bars.set(b.date,usable&&!seen.has(b.date)&&validBar(b,e,asOf)?{b,e}:null);
+   seen.add(b.date);
+  }
+  if(!usable){byDay.delete(e.data.tradeDate);continue;}
   if(cleanDay(e.data.tradeDate))byDay.set(e.data.tradeDate,e);
   try{
    const l=normalizeMarketLinkageEvidence(e.data.context?.marketLinkageEvidence,{asOf:e.data.asOf,tradeDate:e.data.tradeDate,provider:d.provider,symbol:d.symbol});
@@ -121,8 +137,6 @@ function dailySeries(own,selected,dates,asOf,boardCode){
   }
  }
  const choices=[...boards.values()].slice(0,50),chosen=choices.find(b=>b.code===boardCode)||(!boardCode?choices[0]:null);
- const calendar=list(d.tradeDates).filter(cleanDay);
- const ordered=calendar.length&&calendar.every((x,i)=>!i||x>calendar[i-1])?calendar:[];
  const rows=dates.map(date=>{
   const r={date,stock:null,sector:null,index:null,close:null,comparison:'unknown'};
   const cur=bars.get(date),i=ordered.indexOf(date),prev=i>0?bars.get(ordered[i-1]):null;
@@ -148,7 +162,7 @@ function dailySeries(own,selected,dates,asOf,boardCode){
   if(!r.sector&&chosen){
    const context=e.data.context?.sectorContext,b=list(context?.current?.boards).find(b=>b.code===chosen.code&&b.category===chosen.category&&b.membershipComplete===true&&list(b.members).includes(d.symbol));
    const source=text(b?.source)||text(context?.current?.source)||text(context?.provider);
-   if(source&&b?.quoteDate===date&&time(b.quoteAt,cutoff)&&b.quoteAt>=close(date)&&time(b.membersObservedAt,cutoff)&&finite(b.changePct))
+   if(source&&dailyMemberMatch(context?.current,b,date,cutoff)&&b.quoteAt>=close(date)&&finite(b.changePct))
     r.sector=point(b.changePct,source,Math.max(b.quoteAt,b.membersObservedAt,e.recordedAt),e.hash,'board-source-change',
      {type:'sector',code:b.code,category:b.category??null,provider:source,returnBasis:'provider-reported-change',classificationVersion:context.current.classificationVersion??null,frequency:'1d'});
   }
@@ -161,6 +175,7 @@ function dailySeries(own,selected,dates,asOf,boardCode){
   return r;
  });
  const missing=[];
+ if([...bars.values()].includes(null))missing.push('部分日线的证券、来源、闭合或首次可知时点无法核对，相关收盘价和依赖该价格的涨幅保留未知');
  if(!ordered.length)missing.push('交易日历证据不完整，不计算跨缺口涨幅');
  if(!chosen)missing.push('没有已核对的板块归属');
  if(!rows.some(r=>r.sector))missing.push('板块同期数据缺失');
@@ -175,21 +190,21 @@ function marker(kind,ref,at,knownAt,source,detail,asOf){
 function newsMarkers(rows,symbol,asOf){
  const out=[];
  for(const row of rows){
-  const e=row.evidence;
-  if(!e)continue;
+  const e=row.evidence,edition=newsEditionTime(e,row.recordedAt);
+  if(!edition)continue;
   let host='';try{host=new URL(e.url).hostname;}catch{}
   // Source identity is evidence as supplied, not independent authentication.
-  const sourceStatus=e.kind==='retracted'?'撤稿':e.kind==='revised'?'修订':official.has(host)&&e.bodyScope==='declared-body'?'正式披露来源声明（未独立核实）':'原始记录（未独立核实）';
+  const sourceStatus=e.kind==='retracted'?'撤稿':e.kind==='revised'?'修订':edition.revisionAt!=null?'首次收录即为修订版（未独立核实）':official.has(host)&&e.bodyScope==='declared-body'?'正式披露来源声明（未独立核实）':'原始记录（未独立核实）';
   const associated=e.securities.includes(symbol),status=(row.current===false?'已被后续版本替代 · ':!associated?'证券关联已移除 · ':'')+sourceStatus;
-   const sourceAt=e.kind==='original'?e.publishedAt:e.revisedAt;
+   const sourceAt=edition.editionAt;
    const declared=time(sourceAt,e.receivedAt)&&time(e.receivedAt,row.recordedAt);
    const m=marker('news',row.eventHash,declared?sourceAt:row.recordedAt,row.recordedAt,e.source,{
     title:text(e.title,500),bodyExcerpt:text(e.body,1600),status,sourceEventId:e.eventId,sourceRevisionId:e.sourceRevisionId,
-     originalPublishedAt:e.publishedAt??null,receivedAt:e.receivedAt,revisedAt:e.revisedAt??null,bodyScope:e.bodyScope,
+     originalPublishedAt:edition.originalAt,receivedAt:e.receivedAt,revisedAt:edition.revisionAt,bodyScope:e.bodyScope,
      timeBasis:declared?'source-declared':'archive-receipt',
     url:e.url||null,associated,securities:e.securities,
     current:row.current===true,supportStatus:text(row.supportStatus)||'unknown',supersedes:e.supersedes||null,
-    eligibleForResearchSupport:row.current===true&&associated&&row.eligibleForResearchSupport===true,
+    eligibleForResearchSupport:declared&&e.kind!=='retracted'&&row.current===true&&associated&&row.eligibleForResearchSupport===true,
     ...(row.issuerBodyReview?.symbol===symbol&&row.issuerBodyReview.eventHash===row.eventHash&&
      row.issuerBodyReview.sourceRevisionId===e.sourceRevisionId&&row.issuerBodyReview.bodyHash===e.bodyHash&&
      row.issuerBodyReview.knownAt===row.recordedAt&&row.current===true&&associated?{issuerBodyReview:row.issuerBodyReview}:{}),
@@ -334,7 +349,13 @@ async function readReplay(roots,query,{now=Date.now(),readShortline}={}){
   m.detail.associationScope='仅同证券、当时已封存的同日计划/持仓快照；缺档为未知，不证明新闻造成交易';
  }
  if(all.length>500)missing.push('标记超出500条，仅显示最近500条；原档案保留');
- return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,
+ // Calendar knowledge is frozen at the requested cutoff, never at render time.
+ const calendar=require('./research-calendar-source').readResearchCalendar({symbol,asOf});
+ const calendarAtCutoff=calendar.status==='available'?
+  {day:last,status:calendar.tradeDates.includes(last)?'session':'closed',exchange:calendar.metadata.exchange,
+   sha256:calendar.metadata.sha256,observedAt:calendar.metadata.observedAt}:
+  {day:last,status:'unknown'};
+ return {protocol:'fayo-evidence-replay-v1',symbol,asOf,from:first,to:last,window,runId:selected?.hash??null,calendarAtCutoff,
    ...series,attentionPair,newsAttention,referenceReview,evidenceReviewSummary:((({rows,...summary})=>summary)(reviewRun(selected,{asOf,newsReview:referenceReview}))),markers:all.slice(-500),missing:[...new Set([...missing,...readFailures,'成交以持久日报、原结算或实际手工记录可知时点为限；无当时证据不回填'])],
    scope:'historical-readonly',...flags};
 }
@@ -699,7 +720,7 @@ async function explain(root,input,{authorize=()=>false,adapter=localAdapter(),ne
  const {explainSealedResearch}=await import('./research-review.mjs');
  const projected=explainSealedResearch({selectedRun:{...d,id:selected.hash,recordedAt:selected.recordedAt},asOf:input.asOf},input.question);
  const facts=[],citations=[],closeCitations=new Set();
- const last=list(d.bars).at(-1),lastClose=validBar(last,selected,input.asOf)&&d.priceBasis==='unadjusted'?last:null;
+ const last=list(d.bars).at(-1),lastClose=workspacePriceReceipt(d,d,d.asOf)&&validBar(last,selected,input.asOf)&&d.priceBasis==='unadjusted'?last:null;
  const priority=new Map((review.evidenceNeeds||[]).map((r,i)=>[r.conditionId,i]));
  const ordered=input.question==='missing'?[...projected.rows].sort((a,b)=>(priority.get(a.id)??10000)-(priority.get(b.id)??10000)):projected.rows;
  for(const c of ordered){

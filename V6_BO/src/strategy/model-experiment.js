@@ -4,7 +4,7 @@ const path=require('node:path');
 const {spawnSync}=require('node:child_process');
 const {featuresAt,names:baselineNames}=require('./model-features');
 const {selectPublicFeatures,publicFeaturesAt,catalogFingerprint,trendFingerprint}=require('./model-public-features');
-const {assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
+const {historicalCloseClock,historicalStock,assertAligned,visibleCloseFactors,historicalSecurityState,invalidHistoricalStatus,HISTORICAL_STATUS_POLICY}=require('./historical-session');
 const {ledgerBacktest}=require('./research-v2-position-ledger-backtest');
 const {applyRiskFilter}=require('./risk-filter');
 const {createHash}=require('node:crypto');
@@ -43,6 +43,7 @@ function modelExperiment(options) {
   // Raw execution prices are shared by model targets and all comparison
   // ledgers. Adjusted factorHistory remains a separate, research-only input.
   assertUnadjustedExecutionPriceBasis(options);
+  const unavailable=require('./historical-receipt-validation').unavailableHistoricalBars(stocks,end,Date.now(),source);
   const rawAvailability=new Map();
   let declaredRawBars=0,legacyRawBars=0;
   const labelCutoff=Date.parse(dates[splitDay]+'T00:00:00+08:00');
@@ -57,7 +58,7 @@ function modelExperiment(options) {
     const availability=[];
     for(const bar of stock.bars.slice(0,end+1)){
       assertUnadjustedExecutionPriceBasis(bar);
-      const known=dailyModelClock(bar,-Infinity,source==='simulated');
+      const known=unavailable.has(bar)?Infinity:dailyModelClock(bar,-Infinity,source==='simulated');
       availability.push(known);
       if(known===-Infinity)legacyRawBars++;else declaredRawBars++;
       if(![bar.open,bar.high,bar.low,bar.close,bar.volume].every(Number.isFinite) ||
@@ -179,17 +180,33 @@ function modelExperiment(options) {
   if(valueSignalDays)strategies.push('chinaValue');
   const base={...options,source,start:splitDay,end,selectCandidates:null};
   const hasFilters=Object.keys(modelFilters).length>0||options.minPriorTurnover!=null;
-  const originalSelector=hasFilters||declaredRawBars?(input,day)=>{
+  const scanOriginal=(input,day)=>{
     const eligible=hasFilters?new Set((byDay.get(day)||[]).map(row=>row.symbol)):null;
-    return scanUniverse({stocks:input.filter(stock=>{
+    const selected=input.filter(stock=>{
       const symbol=String(stock.symbol||stock.code);
       return (!eligible||eligible.has(symbol))&&rawWindowReady(stockMap.get(symbol),day);
-    }),
-      now:Date.UTC(2020,0,1)+day*86400000,maxAgeMs:options.maxAgeMs??86400000})
+    });
+    const symbols=scanUniverse({stocks:selected,
+      now:historicalCloseClock(dates[day],day),maxAgeMs:options.maxAgeMs??86400000})
       .items.filter(stock=>stock.tradable).map(stock=>stock.symbol);
-  }:null;
-  const summaries={v6Original:ledgerBacktest({...base,selectCandidates:originalSelector}).metrics};
-  for(const name of strategies){
+    return {scanned:selected.length,symbols};
+  };
+  const originalSelector=hasFilters||declaredRawBars?(input,day)=>scanOriginal(input,day).symbols:null;
+  if(unavailable.size){
+    // The original scanner consumes the full prefix, unlike the short
+    // feature window. Only audit histories visible at the last close.
+    // No fills, returns or ledger comparisons are inferred from this subset.
+    const now=historicalCloseClock(dates[end],end);
+    const input=stocks.filter(stock=>rawAvailability.get(stock).every(at=>at<=now)&&
+      universeObservation(options.universeHistory,String(stock.symbol||stock.code),dates[end]).eligible)
+      .map(stock=>historicalStock(stock,end,source,now));
+    const {scanned,symbols}=scanOriginal(input,end);
+    sampleAudit.latestBaseline={asOf:dates[end],considered:stocks.length,scanned,matched:symbols.length};
+  }
+  // Do not silently shrink the universe to recover a comparison. The raw
+  // window and label checks above still support isolated model diagnostics.
+  const summaries=unavailable.size?null:{v6Original:ledgerBacktest({...base,selectCandidates:originalSelector}).metrics};
+  if(summaries)for(const name of strategies){
     const result=ledgerBacktest({...base,selectCandidates:(_input,day)=>
       (byDay.get(day)||[]).filter(r=>Number.isFinite(r.scores[name])).sort((a,b)=>b.scores[name]-a.scores[name]||a.symbol.localeCompare(b.symbol)).map(r=>r.symbol)});
     summaries[name]=result.metrics;
@@ -216,6 +233,9 @@ function modelExperiment(options) {
         verifiedExternal:false}},sampleAudit,
     valueSignalDays,trainingRows:x.length,trainingDays:trainingDays.size,lastTrainingLabelDate:dates[lastLabelDay],
     firstEvaluationDate:dates[splitDay],asOf:dates[end],latest:byDay.get(end)||[],summaries,
-    note:'回归模型预测未扣费的次日至再次日开盘收益，仅用于排序而非胜率或可实现收益。规则对照和原V6使用同一研究条件与账本参数；成交限制和费用由各组账本独立执行。'};
+    ...(unavailable.size?{ledgerStatus:'unavailable',unavailableRawBars:unavailable.size,
+      note:'原始日线凭据不足，涉及的特征窗和标签均已排除。仅保留模型诊断，整组账本不可比较。'}:
+     {note:'回归模型预测未扣费的次日至再次日开盘收益，仅用于排序而非胜率或可实现收益。规则对照和原V6使用同一研究条件与账本参数；成交限制和费用由各组账本独立执行。'})};
 }
-module.exports={modelExperiment};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={modelExperiment:bindRun(modelExperiment)};

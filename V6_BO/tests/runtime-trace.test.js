@@ -76,22 +76,22 @@ function tracedQueue(send,options={}){
   timers.delete(item[0]);now=item[1].at;item[1].run();return true;};
  return {trace,q,step,run:()=>{for(let i=0;timers.size;i++){assert.ok(i<100);step();}}};
 }
-test('48 original queued notifications preserve separate roots through wait, retry, and reentrant callbacks',()=>{
+test('48 original queued notifications preserve separate roots through wait, refusal, and reentrant callbacks',()=>{
  const sent=[],callbacks=[],counts=new Map();let h;
  h=tracedQueue((message,cb)=>{sent.push(message);const count=(counts.get(message)||0)+1;counts.set(message,count);
   if(message==='private-A'&&count===1)cb(false,'HTTP 429');else cb(true,'gateway accepted');});
  const {trace,q}=h;
  trace.sync('task.tick',()=>q.send('private-A',ok=>{callbacks.push(ok);q.send('private-C');}));
  trace.sync('task.pool',()=>q.send('private-B'));
- h.run();assert.deepEqual(sent,['private-A','private-A','private-B','private-C']);assert.deepEqual(callbacks,[true]);
+ h.run();assert.deepEqual(sent,['private-A','private-B','private-C']);assert.deepEqual(callbacks,[false]);
  const rows=trace.read().spans,tick=rows.find(r=>r.stage==='task.tick'),pool=rows.find(r=>r.stage==='task.pool');
  const queue=rows.filter(r=>r.stage==='notification.queue'),attempt=rows.filter(r=>r.stage==='notification.attempt');
- assert.equal(queue.length,3);assert.equal(attempt.length,4);
+ assert.equal(queue.length,3);assert.equal(attempt.length,3);
  const a=queue.find(r=>r.parentSpanId===tick.spanId),b=queue.find(r=>r.parentSpanId===pool.spanId),c=queue.find(r=>r.parentSpanId===a.spanId);
  assert.ok(a&&b&&c);assert.equal(a.traceId,c.traceId);assert.notEqual(a.traceId,b.traceId);
- assert.deepEqual(attempt.filter(r=>r.parentSpanId===a.spanId).map(r=>[r.status,r.reasonCode]),[['failed','DELIVERY_RETRY'],['completed',null]]);
+ assert.deepEqual(attempt.filter(r=>r.parentSpanId===a.spanId).map(r=>[r.status,r.reasonCode]),[['failed','DELIVERY_FAILED']]);
  assert.ok(attempt.every(r=>queue.some(q=>q.spanId===r.parentSpanId&&q.traceId===r.traceId)));
- assert.ok(b.durationMs>=1500);assert.equal(trace.read().active,0);
+ assert.ok(b.durationMs>=5);assert.equal(trace.read().active,0);
  assert.equal(rows.some(r=>r.stage==='notification.delivery'),false);
  assert.doesNotMatch(JSON.stringify(rows),/private-[ABC]|gateway accepted|HTTP 429/);
 });

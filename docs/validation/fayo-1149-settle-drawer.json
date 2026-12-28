@@ -1,0 +1,45 @@
+{
+  "scope": "fresh isolated process, mounted drawer, authenticated cache route, no pinned scan",
+  "savedHash": "3910c03314233ca33803b39b8c3462e45056230c142a7b249f0cd98f75fffe8e",
+  "readOnly": true,
+  "panels": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "label": "末根按收盘快照校正，不作原始学习样本"
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "label": "末根按收盘快照校正，不作原始学习样本"
+    }
+  ],
+  "code": "600036",
+  "quality": {
+    "source": "ths",
+    "securityIdentity": "matched",
+    "quoteAt": null,
+    "receivedAt": 1797853191988,
+    "tradeDate": "2026-12-21",
+    "mode": "historical-bars",
+    "frequency": "1d",
+    "priceBasis": "qfq",
+    "cacheLayer": "disk",
+    "amountUnit": "CNY",
+    "amountMethod": "reported",
+    "dailyFinality": "after-close-time-gate-not-certified",
+    "dailyBarFinalityUsable": true,
+    "learningEligible": false,
+    "rebuiltTail": true,
+    "cacheAt": 1797859421288.0005,
+    "lastAttemptAt": null,
+    "targetDate": "2026-12-21",
+    "freshness": "dated-bars",
+    "missingReason": null,
+    "canTrade": false,
+    "canNotify": false,
+    "verifiedLive": false
+  },
+  "close": 42.52,
+  "date": "2026-12-21"
+}

@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-07",
+ "workItem": "WB-78～80（三项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T19:42:30+08:00",
+ "head": "566500c（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求每批开始前拉取并核对最新远端版本、原任务台账与本地未推送成果，保留其他代理的有效改动；本批达适用验收标准后正常提交并上传 PR #1150 原候选分支，核对远端 SHA，再自动接续下一批。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "preflight": {
+  "remotePull": "git fetch origin 成功；git ls-remote origin refs/heads/workbuddy/fayo-lineage-coverage-20261223 = 566500c5aee25213bb5719e3efa5ad55cee98e8a，与本地 HEAD 一致，本地无未推送提交。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+  "localUnpushed": "工作树仅三个并行实现代理的 9 个有效改动（4 M + 5 未跟踪新文件），逐一核对文件所有权互不重叠，全部保留并统一整合；无强推、无覆盖、无重复开发。",
+  "nextItemSelection": "recon-fusion-next2 候选2、候选3 与 recon-risk-next2 候选C 为上一批登记的下一批备料，依赖均已满足且文件所有权互不重叠，本批直接开发为 WB-78～80；其中 WB-78 沿完整业务链追踪发现并闭合了 live-market 扁平回执的真实前端缺陷。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/live-market-judgment-workbench.test.js V6_BO/tests/intelligence-view-industry-horizon-readout.test.mjs V6_BO/tests/deep-research-risk-lifecycle-readout.test.mjs",
+   "result": {
+    "tests": 16,
+    "pass": 16,
+    "fail": 0,
+    "skipped": 0
+   },
+   "note": "3 个本批新增测试文件（5+5+6 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照：WB-78 5 项 0/5→5/0、WB-79 5 项 2/3→5/0、WB-80 6 项 1/5→6/0。主代理另做统一红态复核：以 git show HEAD 覆盖 4 个已跟踪生产文件（新桥文件按 HEAD 等效空态），三新测试合计 16 项 3 pass / 13 fail；恢复后 cmp 逐字验证并复跑 16/16/0。"
+  },
+  {
+   "id": "adjacent-combination",
+   "command": "node --test V6_BO/tests/live-market-ui-integration.test.js V6_BO/tests/decision-workspace-ui.test.js V6_BO/tests/research-workbench.test.js V6_BO/tests/observed-regime-workbench.test.js V6_BO/tests/market-phenomena-breadth-daily-display.test.mjs V6_BO/tests/live-market-research.test.js V6_BO/tests/intelligence-view-governance-drift-readout.test.mjs V6_BO/tests/research-governance-cache.test.js V6_BO/tests/governance-industry-horizon-readout.test.js V6_BO/tests/intelligence-research.test.js V6_BO/tests/deep-research-evidence-integrity.test.js V6_BO/tests/deep-research-evidence.test.js V6_BO/tests/deep-research-http.test.js V6_BO/tests/deep-research-shrinkage-readout.test.mjs V6_BO/tests/deep-research-workspace.test.js",
+   "result": {
+    "tests": 136,
+    "pass": 124,
+    "fail": 12,
+    "skipped": 0
+   },
+   "baseline": "HEAD 566500c 独立基线工作树跑完全相同命令同为 136/124/12，失败编号 25,26,44,45,46,48,51,55,56,57,58,64 逐条一致",
+   "classification": "12 项均为既有 Windows 0700/0600/symlink/flock/HTTP 夹具门（深研 HTTP/私有授权/worker 链），业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {
+    "tests": 86,
+    "pass": 62,
+    "fail": 24,
+    "skipped": 0
+   },
+   "baseline": "HEAD 566500c 独立基线工作树同为 86/62/24；失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+   "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {
+    "tests": 40,
+    "pass": 33,
+    "fail": 7,
+    "skipped": 0
+   },
+   "baseline": "HEAD 566500c 独立基线工作树同为 40/33/7；失败编号 13,14,16,22,27,29,38 逐条一致",
+   "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check 各新增/改动文件",
+   "result": "ok=true、failures=[]、435 前端模块语法核验通过；git diff --check=0；8 个新增/改动文件 node --check 全通过"
+  },
+  {
+   "id": "baseline-method",
+   "command": "git -c core.longpaths=true worktree add --detach .baseline-wb78 566500c → 在基线树与修复树跑完全相同的相邻组合、C37、C03 命令并逐条比对失败编号 → 本地 .git/info/exclude 排除临时基线目录",
+   "result": "三组数字与失败编号集逐条一致，证实本批三项增量为纯附加、无回归；Windows 长路径日志需 core.longpaths=true 才能展开基线工作树，未改仓库配置"
+  }
+ ],
+ "batches": [
+  "WB-78 修复 live-market 工作台扁平回执取值缺陷，并接进 projectMarketJudgment 同源只读投影（沿完整业务链追踪确认唯一前端消费者）",
+  "WB-79 governance.industryHorizonReadout 行业多期限 IC 冻结诊断接进智能中心 L2 前端",
+  "WB-80 深研渐进风险观察接回 lifecycle 六态与四级 condition 只读展示"
+ ],
+ "implementationFingerprint": {
+  "detail": "本批生产改动全在 public/ 前端目录，实测 diagnosticImplementationManifest({root}) 修复树与 HEAD 566500c 基线树同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件不变；public/nova 命中 0。四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）均不含本批生产文件，未改任何名单、SEEDS 或 intelligence-evolution.js。",
+  "distinction": "既无 implementationFingerprint 变化，也无 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹失效；旧诊断复用不受影响，无需重跑。"
+ },
+ "reconDecisions": [
+  "recon-fusion-next2 候选2、候选3 与 recon-risk-next2 候选C 已分别由 WB-78、WB-79、WB-80 执行，上一批登记的下一批备料清零。",
+  "WB-78 沿业务链追踪确认：tests 中出现的 /api/research/live-market 相关断言均为服务端路由/冒烟断言而非第二处前端取值合同，故无需另改其它消费者；服务端扁平回执合同保持不变。",
+  "既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限）按原条件保留。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批三项均为「既有能力/回执接进原真实用户路径」的正向增量，其中 WB-78 同时闭合一个使原页面整块证据丢失的真实前端缺陷；三项各带红→绿对照，主代理另做统一红态覆盖与 HEAD 566500c 独立基线工作树的失败编号逐条一致比对，最终定向复验无新增业务失败，implementationFingerprint 与四份名单均未变化。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

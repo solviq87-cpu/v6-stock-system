@@ -1,0 +1,68 @@
+{
+  "day": "2026-12-21",
+  "at": 1797840575701,
+  "source": "tencent",
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "live": false,
+  "controls": "7 short then shifted, 24 empty, 44 duplicate of 43; offline normalized inputs",
+  "pages": 56,
+  "requests": 59,
+  "repeated": [
+    7,
+    24,
+    44
+  ],
+  "publications": 1,
+  "recovered": 5574,
+  "affected": [
+    [
+      7,
+      "returned",
+      99
+    ],
+    [
+      24,
+      "empty",
+      0
+    ],
+    [
+      44,
+      "no-winner",
+      0
+    ],
+    [
+      7,
+      "returned",
+      1
+    ],
+    [
+      24,
+      "returned",
+      100
+    ],
+    [
+      44,
+      "returned",
+      100
+    ]
+  ],
+  "state": "historical-snapshot",
+  "snapshot": "3632d9f52ce572454bd96791",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 2948,
+    "invalidHistory": 0,
+    "evaluated": 83,
+    "prescreened": 566,
+    "scored": 79,
+    "rankingCut": 1458,
+    "matched": 40,
+    "marketTurnoverInputs": 9,
+    "turnoverInputs": 5
+  }
+}

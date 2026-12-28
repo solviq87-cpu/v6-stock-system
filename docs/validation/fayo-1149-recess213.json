@@ -1,0 +1,364 @@
+{
+  "runId": "7e7c51fd-a037-4d22-be5e-e6f77ce545e3",
+  "elapsedSeconds": 30.95,
+  "archive": null,
+  "details": [
+    {
+      "date": "2026-12-07",
+      "code": "603009",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-08",
+      "nextPct": 10,
+      "hit": true
+    },
+    {
+      "date": "2026-12-11",
+      "code": "603009",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-14",
+      "nextPct": -1.47,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "603011",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": 0.26,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "603040",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -2.12,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "603080",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": 8.58,
+      "hit": true
+    },
+    {
+      "date": "2026-12-15",
+      "code": "603179",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-16",
+      "nextPct": 4.35,
+      "hit": false
+    },
+    {
+      "date": "2026-12-10",
+      "code": "000711",
+      "score": 66,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-11",
+      "nextPct": -4.89,
+      "hit": false
+    },
+    {
+      "date": "2026-12-11",
+      "code": "001306",
+      "score": 65,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-14",
+      "nextPct": 1.06,
+      "hit": false
+    },
+    {
+      "date": "2026-12-17",
+      "code": "605258",
+      "score": 64,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-18",
+      "nextPct": -0.28,
+      "hit": false
+    },
+    {
+      "date": "2026-12-11",
+      "code": "688787",
+      "score": 64,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-14",
+      "nextPct": 3.04,
+      "hit": false
+    },
+    {
+      "date": "2026-12-07",
+      "code": "000409",
+      "score": 64,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-08",
+      "nextPct": -10.02,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "002268",
+      "score": 64,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -9.44,
+      "hit": false
+    },
+    {
+      "date": "2026-12-17",
+      "code": "002432",
+      "score": 64,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-18",
+      "nextPct": 4.96,
+      "hit": false
+    },
+    {
+      "date": "2026-12-10",
+      "code": "603232",
+      "score": 63,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-11",
+      "nextPct": -3.15,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "301062",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -1.32,
+      "hit": false
+    },
+    {
+      "date": "2026-12-15",
+      "code": "301252",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-16",
+      "nextPct": 5.66,
+      "hit": true
+    },
+    {
+      "date": "2026-12-10",
+      "code": "600356",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-11",
+      "nextPct": 9.99,
+      "hit": true
+    },
+    {
+      "date": "2026-12-11",
+      "code": "600505",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-14",
+      "nextPct": 7.5,
+      "hit": true
+    },
+    {
+      "date": "2026-12-14",
+      "code": "600664",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -2.88,
+      "hit": false
+    },
+    {
+      "date": "2026-12-17",
+      "code": "603166",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-18",
+      "nextPct": -5.07,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "603179",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": 6.15,
+      "hit": true
+    },
+    {
+      "date": "2026-12-11",
+      "code": "603270",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-14",
+      "nextPct": 1.65,
+      "hit": false
+    },
+    {
+      "date": "2026-12-16",
+      "code": "603662",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-17",
+      "nextPct": -2.48,
+      "hit": false
+    },
+    {
+      "date": "2026-12-10",
+      "code": "000545",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-11",
+      "nextPct": -2.67,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "000555",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -7,
+      "hit": false
+    },
+    {
+      "date": "2026-12-17",
+      "code": "001201",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-18",
+      "nextPct": -1.37,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "002069",
+      "score": 62,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -5.44,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "600510",
+      "score": 61,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -3.84,
+      "hit": false
+    },
+    {
+      "date": "2026-12-14",
+      "code": "603270",
+      "score": 61,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-15",
+      "nextPct": -2.42,
+      "hit": false
+    },
+    {
+      "date": "2026-12-15",
+      "code": "603357",
+      "score": 61,
+      "source": "ths",
+      "adjust": "qfq",
+      "nextDate": "2026-12-16",
+      "nextPct": -1.27,
+      "hit": false
+    }
+  ],
+  "posts": [
+    [
+      1440,
+      "edit"
+    ],
+    [
+      390,
+      "edit"
+    ]
+  ],
+  "viewerDenied": true,
+  "desktopWaitStopped": true,
+  "mobileReused": true,
+  "viewerRead": true,
+  "pendingRead": "7e7c51fd-a037-4d22-be5e-e6f77ce545e3",
+  "conflictingIdentityRejected": true,
+  "detailsChecked": 30,
+  "eligible": 5563,
+  "samples": 216957,
+  "unknown": 0,
+  "bands": {
+    "80-100": {
+      "样本数": 0,
+      "事件数": 0,
+      "历史事件频率": "-",
+      "frequencyPct": null,
+      "次日涨停或涨5pct概率": "-"
+    },
+    "60-79": {
+      "样本数": 48,
+      "事件数": 7,
+      "历史事件频率": "14.6%",
+      "frequencyPct": 14.6,
+      "次日涨停或涨5pct概率": "14.6%"
+    },
+    "40-59": {
+      "样本数": 7154,
+      "事件数": 507,
+      "历史事件频率": "7.1%",
+      "frequencyPct": 7.1,
+      "次日涨停或涨5pct概率": "7.1%"
+    },
+    "0-39": {
+      "样本数": 209755,
+      "事件数": 15807,
+      "历史事件频率": "7.5%",
+      "frequencyPct": 7.5,
+      "次日涨停或涨5pct概率": "7.5%"
+    }
+  },
+  "historicalUniverseVerified": false,
+  "executionSimulated": false,
+  "scoreVersion": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+  "pushCalls": 0,
+  "restored": "7e7c51fd-a037-4d22-be5e-e6f77ce545e3",
+  "live": false,
+  "recovered": "25fd96e254bcb6971c55da2373b00fc22a6bbdeab5bb880cf0f27d8952cd0103"
+}

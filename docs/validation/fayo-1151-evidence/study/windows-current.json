@@ -1,0 +1,63 @@
+{
+  "sha": "da25c32f064dc15a2005ef76ed7deb86eb24e954",
+  "node": "v22.23.4",
+  "sources": {
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "docs/validation/fayo-1149-review-price-windows.json": "19589bf81025d47a82da20b54a53c241168249a9dd3b71f2c7de7ca102a7d8e4",
+    "docs/validation/fayo-wb122-original-archive-restoration-20261225.json": "a8d18522ad5bbd45810550ec1a04758f84f2d56b04872723f50fc5a11ee437d8",
+    "V6_BO/scripts/verify-review-price-windows.cjs": "3a7f597d36bec977e2b4799317f86ad1eef9a1624ea5a6997243a952376672c5",
+    "V6_BO/src/core/daily-pick-review.js": "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d",
+    "V6_BO/src/core/research-calendar-source.js": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84",
+    "V6_BO/src/core/pick-review-horizons.js": "058c980c438c87cf8e93d3fc52ad5ea58593daadbac72b42bbcd14655ee60ce7",
+    "V6_BO/src/core/research-workspace-store.js": "b95f6424b32c8de14b97ea03574817161676c37b756fd2269785fa17dc79d01f"
+  },
+  "scope": "Post-hoc daily arithmetic only. Reuse WB122 OHLCV and the unmodified prior review script, with its new local ingestion time in the temporary journal. No new provider calls, assumed affiliation of a frozen pick, corporate-action certification or live collection.",
+  "replayReceivedAt": 1798434322936,
+  "provider": "sina-cn-marketdata",
+  "distinctRawInputs": true,
+  "derivedInput": "6ae0312541ab3823bab807d058e17d9ef8697a60afce00672dd4ebcfc77a67e9",
+  "symbols": 10,
+  "bars": 900,
+  "from": "2026-01-12",
+  "to": "2026-05-29",
+  "checkGroups": 50,
+  "matchingGroupDigests": 50,
+  "matchingTerminalRows": 50,
+  "rows": 4110,
+  "flat": 104,
+  "terminalZero": 1,
+  "horizons": {
+    "1": {
+      "groups": 10,
+      "rows": 890,
+      "flat": 35,
+      "digestMatch": 10
+    },
+    "3": {
+      "groups": 10,
+      "rows": 870,
+      "flat": 23,
+      "digestMatch": 10
+    },
+    "5": {
+      "groups": 10,
+      "rows": 850,
+      "flat": 18,
+      "digestMatch": 10
+    },
+    "10": {
+      "groups": 10,
+      "rows": 800,
+      "flat": 18,
+      "digestMatch": 10
+    },
+    "20": {
+      "groups": 10,
+      "rows": 700,
+      "flat": 10,
+      "digestMatch": 10
+    }
+  },
+  "mismatches": [],
+  "attributed": 0
+}

@@ -26,7 +26,7 @@ const _pv = SV.indexOf('const _priv =');
 const privDef = _pv >= 0 ? SV.slice(_pv, SV.indexOf('\n', SV.indexOf('};', _pv))) : '';
 ok(!!privDef && /privReady/.test(privDef), '抠到了真实的 _priv（私密判定的唯一入口）');
 // amtLine 依赖 num；_priv 依赖 privReady —— 两个都在模块外层，由参数注入。
-// 两份实例：未配私密（发群里，必须脱敏） vs 已配私密（只发本人，允许带金额）。
+// 两份实例：未配私密（不外发，仍须脱敏） vs 已配私密（只发本人，允许带金额）。
 const mkH = pr => new Function('privReady', 'num',
   privDef + '\n' + snippet + '\n return { RISK_TAG, stripAmt, lvlName, pushable, riskLine, pushTail };'
 )(pr, v => { const n = parseFloat(v); return isFinite(n) ? n : 0; });
@@ -90,16 +90,17 @@ sec('⑤ 两处推送都换了稿件（watch / checkNow）');
   const w = SV.indexOf('async function watch(');
   const c = SV.indexOf('async function checkNow(');
   const body = SV.slice(w, SV.indexOf('\n  }', w));
-  ok(/if \(!pushable\(a\)\) continue;/.test(body), 'watch 用 pushable 过滤');
-  ok(/fired\.map\(riskLine\)/.test(body), 'watch 正文走 riskLine');
-  ok(!/x\.cost|it\.cost|合计/.test(body), 'watch 正文不再自己拼金额/成本');
-  ok(/持仓风控警报/.test(body) && /加减仓风险提醒/.test(body) && /持仓盯盘提醒/.test(body), 'watch 标题三档齐全');
+  const common=SV.indexOf('function prepareNotices(');
+  const prepare=SV.slice(common,SV.indexOf('\n  }',common));
   const cbody = SV.slice(c, SV.indexOf('\n  }', c));
-  ok(/if \(pushable\(a\)\)/.test(cbody), 'checkNow 用 pushable 过滤');
-  ok(/urgent\.map\(riskLine\)/.test(cbody), 'checkNow 正文走 riskLine');
-  // 2026-10-05：尾注不再是写死的两句话，而是 pushTail() 按私密通道现算，
-  //   所以这里盯的是「两处都调用了 pushTail()」+「pushTail 两种形态的措辞都对」。
-  ok(/pushTail\(\)/.test(body) && /pushTail\(\)/.test(cbody), '两处尾注都走 pushTail()（随私密通道自动切换措辞）');
+  ok(common>0&&w>common&&c>w,'两条路径复用的稿件生成器可定位');
+  ok(/if \(!pushable\(a\)\|\|!currentBasis\(/.test(body), 'watch 用 pushable 和实时依据过滤');
+  ok(/prepareNotices\(r,fired,false,/.test(body)&&/entries\.map\(riskLine\)/.test(prepare), 'watch 正文走 riskLine');
+  ok(!/x\.cost|it\.cost|合计/.test(body), 'watch 正文不再自己拼金额/成本');
+  ok(/持仓风控警报/.test(prepare) && /加减仓风险提醒/.test(prepare) && /持仓盯盘提醒/.test(prepare), 'watch 标题三档齐全');
+  ok(/if \(pushable\(a\)&&currentBasis\(/.test(cbody), 'checkNow 用 pushable 和实时依据过滤');
+  ok(/prepareNotices\(r,urgent,true\)/.test(cbody)&&/entries\.map\(riskLine\)/.test(prepare), 'checkNow 正文走 riskLine');
+  ok(/pushTail\(\)/.test(prepare)&&[body,cbody].every(code=>/pushAll\(dispatch\.message, (?:false|true), \{ private: true \}\)/.test(code)), '两处尾注都走 pushTail() 且仅走私密通道');
   ok(/不在消息中显示/.test(H.pushTail()), '⛔ 未配私密：尾注仍明说「金额不在消息中显示」', H.pushTail().trim());
   ok(/只发你的私密机器人/.test(HP.pushTail()), '配了私密：尾注改说「只发你的私密机器人」', HP.pushTail().trim());
   ok(!/不在消息中显示/.test(HP.pushTail()), '⛔ 配了私密时不再挂"不显示金额"（那是骗人的说法）');
@@ -111,7 +112,7 @@ sec('⑤b 私密通道：配了才写金额，没配必须继续脱敏（2026-10
   const act = { type: '减仓', text: '建议先减半仓观察：跌破5日线10.2、主力净流出3200万', why: '触发条件：浮亏 9.24% ＞ 预警线 5%（当前 -2280 元）' };
   const pub = H.riskLine({ x: item, a: act });
   const pri = HP.riskLine({ x: item, a: act });
-  ok(!/元/.test(pub), '⛔ 未配私密：正文一个「元」都不许有（默认仍是发群里）', JSON.stringify(pub.slice(0, 50)));
+  ok(!/元/.test(pub), '⛔ 未配私密：正文一个「元」都不许有（不得外发）', JSON.stringify(pub.slice(0, 50)));
   ok(!/12\.34/.test(pub) && !/2000\s*股/.test(pub), '⛔ 未配私密：成本与股数依旧抹掉');
   ok(/减半仓/.test(pub) && /跌破5日线/.test(pub), '未配私密：动作与技术依据照常保留');
   ok(/11\.2/.test(pri) && /12\.34/.test(pri), '配了私密：现价与成本写出来');

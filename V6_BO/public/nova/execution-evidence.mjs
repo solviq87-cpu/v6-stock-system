@@ -18,7 +18,7 @@ export function paperEvidenceDay(ctx,now=Date.now()){
 export function readExecutionChecklist(value,{day,role,now=Date.now(),persisted=false}={}){
  day=executionDay(day);
  const unavailable=reason=>({day,status:'unknown',items:[],missing:[reason],reason,generatedAt:null});
- if(role!=='edit')return {day,status:'private',items:[],missing:[],reason:'执行状态仅向已认证的编辑身份开放',generatedAt:null};
+ if(role!=='edit')return {day,status:'private',items:[],missing:[],reason:'执行状态仅向已验证的本人开放',generatedAt:null};
  if(!day||value?.protocol!=='paper-execution-checklist-v1'||executionDay(value.day)!==day||value.account!=='pool'||
    !time(value.generatedAt,now)||!Array.isArray(value.items)||value.items.length>1000)
   return unavailable('后台执行清单的日期或证据尚未完成核对');
@@ -38,7 +38,7 @@ export function readExecutionChecklist(value,{day,role,now=Date.now(),persisted=
 export function readExecutionReport(value,{day,role,now=Date.now()}={}){
  day=executionDay(day);
  const unavailable=reason=>({day,status:'unknown',report:null,reason});
- if(role!=='edit')return {day,status:'private',report:null,reason:'执行日报仅向已认证的编辑身份开放'};
+ if(role!=='edit')return {day,status:'private',report:null,reason:'执行日报仅向已验证的本人开放'};
  if(!day||!value||executionDay(value.day)!==day)return unavailable('所选日期的持久执行日报尚未返回');
  if(value.status!=='observed'||!value.report)return {day,status:value.status==='missing'?'missing':'unknown',report:null,
   reason:[text(value.reason),...list(value.missing).filter(v=>typeof v==='string')].filter(Boolean).join('；')||'持久执行日报尚未完成核验'};
@@ -60,4 +60,22 @@ export function readExecutionReportHistory(value,{day,role,now=Date.now()}={}){
   new Set(value.versions.map(row=>row.reportVersion)).size!==value.versions.length)
   return {status:'unknown',day,total:null,versions:[],reason:'该日期的日报版本历史尚未完成核验'};
  return {...value,day,status:'observed',versions:[...value.versions].sort((a,b)=>b.reportVersion-a.reportVersion)};
+}
+
+// A score is about one exact account snapshot. A historical report has its
+// own persisted identity and does not borrow this live snapshot.
+export function paperDayEvidence(data,account,key,day){
+ const e=data?.evidence?.[key],score=data?.paper?.[key];
+ if(!executionDay(day)||data?.ok!==true||data.replica||data.day!==day||data.dailyReport?.day!==day||
+    !['pool','pre'].includes(key)||account?.accountId!==key||!hash(account.trackingFingerprint)||
+    !count(account.trackingRevision)||!account.trackingRevision||
+    [score,e].some(x=>x?.day!==day||x.accountId!==key||x.revision!==account.trackingRevision||
+       x.fingerprint!==account.trackingFingerprint))return null;
+ const complete=(rows,n)=>count(n)&&Array.isArray(rows)&&rows.length===Math.min(100,n)&&rows.every(r=>r?.tradeDate===day);
+ if(!complete(e.orderRows,e.orders)||!complete(e.fillRows,e.fills)||!count(e.legacyOpening))return null;
+ const r=e.rejected;
+ if(r===null)return e.rejectionError?e:null;
+ if(!complete(r?.rows,r?.count)||!count(r.undated)||!count(r.total)||r.count+r.undated>r.total||
+    (r.total?!hash(r.head):r.head!==null)||r.rows.some(x=>!hash(x.fingerprint)||!Array.isArray(x.reasonCodes)||!x.reasonCodes.length))return null;
+ return e;
 }

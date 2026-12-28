@@ -1,0 +1,68 @@
+{
+  "id": "SYS49",
+  "original": "完整回归隔离重跑与超时归因",
+  "base": "79330c887717589ad616d877f7855ad2f4033106",
+  "signed": false,
+  "eligible": false,
+  "inherited": [
+    {
+      "file": "c03-c37.json",
+      "sha256": "bc93916d9635576d819ae61e7af2ceb0725b814acf95fabe56d001c61d68cab8",
+      "sha": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+      "scope": "C03 40/40，C37 91/91，仅定向回执。"
+    },
+    {
+      "file": "up335.json",
+      "sha256": "7143deeedfdc39e0b056850b0f2723029e803e0a72847f6bc1b6a5e3ce4a1995",
+      "fromSha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "toSha": "79330c887717589ad616d877f7855ad2f4033106",
+      "scope": "双角色历史载荷升级，13命中、25评分，未运行Windows安装。"
+    }
+  ],
+  "ci": {
+    "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+    "indexSha256": "5352a4cbfb0ea615ca65b12945cf16a02f16270bc16fbae2193ca62f441d0a7c",
+    "windows": 51912129355,
+    "backend": 51912129412,
+    "receiptSha256": "dd6eb40116bde4f8b945462de192b7c37fc623a100a0e5e616de1819aed42f1c",
+    "receiptSource": "2f4594a0394c2814af5bdfb0ad1c3eac08425e00",
+    "tree": "62afd95f4041e095c790e551f01f8660d2d2006f",
+    "scope": "同树L4成功。Windows工作流第37行仅运行单击安装和本机安装器两文件，另验真实EXE；不是升级包装器逐项TAP。"
+  },
+  "windows": {
+    "test": "V6_BO/tests/fayo-upgrade-entry.test.js:46-48",
+    "mechanism": "仅 FAYO_TEST_PWSH 或默认 pwsh 在10秒内启动探测产生 error 才跳过，非按操作系统跳过。Linux Node v22.23.4 当前未设覆盖项，pwsh ENOENT，定向同名测试1跳过0通过。complete261.tap:47650 为同名 SKIP。",
+    "tapHash": "8145529b52a24f3feb00e8181fabb7f391432717c49b8c72135ba2d9ff5fec13",
+    "gap": "缺原 full304/full316 TAP 的跳过行、原进程 pwsh 探测错误码及精确候选同名单测非跳过回执，不能把本机 ENOENT 追溯为旧运行唯一原因。"
+  },
+  "timeout": {
+    "records": [
+      "DEPLOYMENT.md:1877 60504e8/full304 L17 等待响应头4007ms",
+      "HANDOFF.md:1875 9a430dd/full316 16858过、1发送后等首部超时、1跳过；单跑正常。"
+    ],
+    "helper": "V6_BO/tests/helpers/v6-studio-fixture.js:6-32",
+    "probe": "本机Node v22.23.4，HTTP回环先预热后并行两次，首部均延迟4450ms，3请求2连接。原函数保持5000ms，唯一变量为去掉 agent:false 的连接复用对照。_http_agent:656-670 取 Keep-Alive 5秒减1000ms保护量。",
+    "shared": {
+      "connectedMs": 2,
+      "sentMs": 2,
+      "elapsedMs": 4032,
+      "phase": "headers",
+      "bytes": 0
+    },
+    "dedicated": {
+      "http": 200,
+      "groupElapsedMs": 4472
+    },
+    "gap": "复现提前超时机制，不证明两次历史个案。缺原TAP、当时提交对象、Node小版本、复用标记、socket超时及服务端排队到首部时间，不能断言CPU争用或套用同一根因。"
+  },
+  "chart": {
+    "sha": "0b8495292114214b71e2b2e10b330c56ebbb241d",
+    "trace": "logperiod248",
+    "traceSha256": "925eb42dc8016e6f4f3b21757270db3dfd72cf6c78b6b83470f5973f288bc979",
+    "ticks248": "fa71ee629e6a9e0f20859d4b6d5866930cf5a7894036cd221984c9643b6407bd",
+    "match249": "6eaae2db17c1765f79b6ff7186579d4a32c4aebedb65dbf3c7e6bbe3b8a02e5d",
+    "observed": "verify-frozen-periods.py:25 在点击600276前开始等 /api/kline 响应，30秒超时。tianshu.html:6095–6130 先等待分析，失败会提前返回。双进程12次后测均获200。",
+    "gap": "首轮缺点击、分析返回、K线发出与服务端完成的关联时间，不能认定K线已发出或服务端超时。"
+  },
+  "remaining": "保留历史异常，未核79330c88精确候选完整流水线，不用隔离或异版结果结案。"
+}

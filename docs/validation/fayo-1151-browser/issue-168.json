@@ -1,0 +1,34 @@
+{
+  "issue": "https://github.com/solviq87-cpu/v6-stock-system/issues/168",
+  "updatedAt": "2026-12-25T23:24:51Z",
+  "comments": 443,
+  "officialText": "## 2026-12-26 原 1229 项正式台账更新\n\n依据所有者本次确认，继承原 949 项已签收，以下 4 项仅按原范围正式签收，各计一次。\n\n- C16　隔离环境的找回流程与脱敏展示，含取消、错码和过期处理。不涵盖真实手机找回、号码归属或实际投递。\n- RT013　仅原路由权限及异常边界。未配置或降级不计业务成功。\n- RT015　仅原路由权限及异常边界。不代替其他编号的盘中验收。\n- REPORT12　问题、根因、修复及验证记录。不代表全部业务签收。\n\n**正式签收 953/1229，剩余 276 项**。其中 170 项待逐号技术裁定，106 项实际遗留包括 23 项真实缺口、33 项依赖、8 项盘中待验、42 项外部条件。其余编号未新增签收。合并 dev 与生产部署仍需另行批准。\n\n[原 949 项及逐项证据](https://github.com/solviq87-cpu/v6-stock-system/blob/4baad166ee0d8c879e1f4cfce30fc55188e2fc0d/docs/validation/fayo-1149-development.json) · [953 项证据索引](https://github.com/solviq87-cpu/v6-stock-system/blob/9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65/docs/validation/fayo-wb129-signoff-evidence-index-20261226.json) · [106 项原编号](https://github.com/solviq87-cpu/v6-stock-system/blob/9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65/docs/validation/fayo-wb129-remaining-106-corrected-20261226.json)",
+  "bodySha256": "13011212c28b41bfa8eaf8ddcc9ed07b951e679285981bfb28629f267e5fca98",
+  "sources": [
+    {
+      "sha": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+      "file": "docs/validation/fayo-1149-development.json",
+      "sha256": "1fee6187e893285465fda03a7fc95e6747d76a340845172b5e1e6a32387ffb2e",
+      "size": 949
+    },
+    {
+      "sha": "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65",
+      "file": "docs/validation/fayo-wb129-signoff-evidence-index-20261226.json",
+      "sha256": "4f83f6adc2da24ed11752e799eb9976b3a330acc62c701b927bd90b76c931f9d",
+      "size": 953
+    },
+    {
+      "sha": "9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65",
+      "file": "docs/validation/fayo-wb129-remaining-106-corrected-20261226.json",
+      "sha256": "c79f28c0c0d5dc936df677a1f0c6fdbf512d50abb40215058e94c59214c2679c",
+      "size": 106
+    }
+  ],
+  "added": [
+    "C16",
+    "REPORT12",
+    "RT013",
+    "RT015"
+  ],
+  "signed": 953
+}

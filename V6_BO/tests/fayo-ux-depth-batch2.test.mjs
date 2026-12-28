@@ -16,7 +16,7 @@ test('all original replay markers remain reachable after the first 100',async t=
  globalThis.document={createElement:tag=>new El(tag),createElementNS:(_,tag)=>new El(tag),createTextNode:value=>Object.assign(new El('#text'),{textContent:String(value)})};
  t.after(()=>Object.assign(globalThis,prior));
  const asOf=Date.parse('2026-11-10T15:30:00+08:00'),flags={researchOnly:true,canTrade:false,canNotify:false,accountMutated:false,productionWeightsChanged:false},id='a'.repeat(64);
- const result={...flags,protocol:'fayo-evidence-replay-v1',scope:'historical-readonly',symbol:'600000',asOf,runId:id,rows:[{date:'2026-11-10'}],boards:[],selectedBoard:null,missing:[],markers:Array.from({length:201},(_,i)=>({...flags,kind:'news',at:asOf-1000,knownAt:asOf-500,ref:'marker-'+i,source:'isolated-source',detail:{title:'事件'+String(i).padStart(3,'0'),supportStatus:'retracted'}}))};
+ const result={...flags,protocol:'fayo-evidence-replay-v1',window:14,from:'2026-10-28',to:'2026-11-10',scope:'historical-readonly',symbol:'600000',asOf,runId:id,rows:[{date:'2026-11-10'}],boards:[],selectedBoard:null,missing:[],markers:Array.from({length:201},(_,i)=>({...flags,kind:'news',at:asOf-1000,knownAt:asOf-500,ref:'marker-'+i,source:'isolated-source',detail:{title:'事件'+String(i).padStart(3,'0'),supportStatus:'retracted'}}))};
  const view=createResearchReplay({role:'edit',api:async()=>({ok:true,result})},{symbol:'600000',runId:id,asOf});
  await click(byButton(view,'读取联动回放'));click(byButton(view,'2026-11-10 证据'));
  assert.match(view.textContent,/事件000/);assert.doesNotMatch(view.textContent,/事件200/);

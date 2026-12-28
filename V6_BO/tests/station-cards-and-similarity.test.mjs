@@ -46,3 +46,11 @@ test('mainline retains original ordering, zero counts and unqualified clocks wit
  assert.equal(readMainline({items:[],sourceDay:'2026-02-30'}).day,null);
  assert.equal(readMainline({items:[],sourceDay:'2026-12-10',source:'原聚合源'}).day,'2026-12-10');
 });
+
+test('mainline group evidence survives missing height without a rank or inferred date',()=>{
+ const incompleteGroups=[{sector:'电力',lbSum:null,maxLb:null}];
+ const r=readMainline({items:[],sourceDay:'20261217',incompleteGroups});
+ assert.equal(r.day,'2026-12-17');assert.equal(r.incomplete,true);
+ assert.deepEqual(r.rows,incompleteGroups);assert.equal(r.total,1);
+ assert.equal(readMainline({items:[],sourceDay:'20260230'}).day,null);
+});

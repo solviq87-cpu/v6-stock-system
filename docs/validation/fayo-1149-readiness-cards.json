@@ -1,0 +1,103 @@
+{
+  "rows": [
+    {
+      "card": "C33",
+      "width": 1440,
+      "initial": {
+        "at": 1797930490884,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      },
+      "cleared": true,
+      "recovered": {
+        "at": 1797930491395,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      }
+    },
+    {
+      "card": "C12",
+      "width": 1440,
+      "initial": {
+        "at": 1797930492596,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      },
+      "cleared": true,
+      "recovered": {
+        "at": 1797930493146,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      }
+    },
+    {
+      "card": "C33",
+      "width": 390,
+      "initial": {
+        "at": 1797930496581,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      },
+      "cleared": true,
+      "recovered": {
+        "at": 1797930497125,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      }
+    },
+    {
+      "card": "C12",
+      "width": 390,
+      "initial": {
+        "at": 1797930498579,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      },
+      "cleared": true,
+      "recovered": {
+        "at": 1797930499028,
+        "total": 18,
+        "counts": {
+          "unverified": 16,
+          "unconfigured": 1,
+          "normal": 1
+        }
+      }
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "view"
+  ],
+  "notifications": 0,
+  "physicalDevice": false,
+  "isolated": true
+}

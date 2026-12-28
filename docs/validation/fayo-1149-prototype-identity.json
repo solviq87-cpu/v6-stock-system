@@ -1,0 +1,36 @@
+{
+  "pr": 1146,
+  "head": "fd1d89804c6746978c1002d67ba6f060532c1205",
+  "repositoryPath": "docs/validation/fayo-ui-handoff-20261217/index.html",
+  "preview": "Muse public shared preview linked by the original verification report, embedded index.html, excluding wrapper",
+  "checkedAt": "2026-12-20T12:29:27.670696+00:00",
+  "bytes": [
+    476513,
+    476513
+  ],
+  "sha256": [
+    "2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1",
+    "2e8549e96c15b3570264042551a8d5e88988fcbd56951b97da0bfc11ea5781c1"
+  ],
+  "checks": {
+    "a-share-session-data-quality": "pass",
+    "cloud-ledger-failclosed": "pass",
+    "cloud-records-backup-preflight": "pass",
+    "cloud-records-cas": "pass",
+    "cloud-records-cas-client": "pass",
+    "cloud-records-http-auth": "pass",
+    "cloud-records-ledger-anchor-audit": "pass",
+    "cloud-records-real-login": "pass",
+    "commit-status-coverage": "pass",
+    "multi-source-data-lineage": "pass",
+    "per-commit-evidence": "pass",
+    "per-sha-fd1d89804c6746978c1002d67ba6f060532c1205": "pass",
+    "select": "pass",
+    "v6/per-commit-smoke": "pass",
+    "verify": "pass",
+    "verify-web": "pass",
+    "visual-geometry": "pass",
+    "workbuddy-readonly-audit": "pass"
+  },
+  "scope": "Frozen reference identity only. Does not establish live UI equivalence or business verification."
+}

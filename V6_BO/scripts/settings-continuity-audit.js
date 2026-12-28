@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {userSettingsFile,MAX_AUTHORITY_SETTINGS_BYTES}=require('../src/server/settings-paths');
 const {readBoundedJson}=require('../src/core/bounded-evidence-json');
-const {routeDiagnostics}=require('../src/server/feishu-settings');
+const {channelValues}=require('../src/server/feishu-settings');
 function probe(file,kind='file'){
  try{
   const s=fs.lstatSync(file);
@@ -48,7 +48,8 @@ function audit({appDir=path.resolve(__dirname,'..'),env=process.env}={}){
  try{userSettingsFile(appDir,'config.json',{V6_USER_SETTINGS_DIR:env.V6_USER_SETTINGS_DIR,V6_REQUIRE_EXISTING_USER_SETTINGS:'1'});strictPreflight=true;}catch{}
  try{sameFilesystem=fs.statSync(root).dev===fs.statSync(appDir).dev;}catch{}
  const data=config.data||{};
- const routes=Object.fromEntries(['public','private'].map(k=>[k,routeDiagnostics(data,env,k)]));
+ const {source,reason}=channelValues(data,env,'private');
+ const routes={private:{source,reason}};
  for(const [k,v]of Object.entries(routes))if(v.reason!=='configured-unverified')warnings.push(k+'-route-'+v.reason);
  // These are original storage locations, not a replacement data directory.
  // Presence is inventory only; absence can be legitimate for an unused feature.

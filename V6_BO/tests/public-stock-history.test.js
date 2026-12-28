@@ -123,3 +123,13 @@ test('oversized/invalid raw bytes and backwards completion clock remain unknown'
  }
  let tick=NOW;const r=await fetchPublicStockHistory({symbol:'600000',provider:'eastmoney'},{now:()=>tick--,requestJson:async()=>bytes(em())});assert.equal(r.errors[0].code,'invalid-clock');
 });
+test('adverse history payloads preserve raw evidence but publish no unadjusted bars',async()=>{
+ const txConflict=tx();txConflict.data.sh600000.feedStatus='conflict';
+ for(const [provider,json] of [['eastmoney',{...em(),withdrawn:true}],['eastmoney',em(undefined,{retractedAt:NOW})],
+   ['tencent',txConflict],['tencent',{...tx(),data:{...tx().data,synthetic:true}}]]){
+  const result=await load(json,{provider});
+  assert.equal(result.status,'unknown');assert.deepEqual(result.stock.bars,[]);
+  assert.equal(result.errors[0].code,'adverse-history');
+  assert.deepEqual(Buffer.from(result.rawEvidence.data,'base64'),bytes(json).raw);
+ }
+});

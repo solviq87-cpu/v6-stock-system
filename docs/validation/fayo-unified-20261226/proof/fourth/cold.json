@@ -1,0 +1,324 @@
+{
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "raw": {
+        "sessionRole": "edit",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "configRevisionHint": 0,
+        "observedAt": null,
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        }
+      },
+      "hint": "倒计时表示页面读取间隔。后台全市场基础扫描每 10 分钟一轮，重点股按 5 秒目标调度，5 至 10 秒为实收间隔观察范围。即时确认须重核 15 秒内报价。暂停展示不暂停后台采集。"
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "raw": {
+        "sessionRole": "view",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "observedAt": null,
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        }
+      },
+      "hint": "倒计时表示页面读取间隔。后台全市场基础扫描每 10 分钟一轮，重点股按 5 秒目标调度，5 至 10 秒为实收间隔观察范围。即时确认须重核 15 秒内报价。暂停展示不暂停后台采集。"
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "raw": {
+        "sessionRole": "edit",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "configRevisionHint": 1,
+        "observedAt": null,
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "1"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "1"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "1"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "1"
+        }
+      },
+      "hint": "倒计时表示页面读取间隔。后台全市场基础扫描每 10 分钟一轮，重点股按 5 秒目标调度，5 至 10 秒为实收间隔观察范围。即时确认须重核 15 秒内报价。暂停展示不暂停后台采集。"
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "raw": {
+        "sessionRole": "view",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "observedAt": null,
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-26",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "未提供",
+          "snapshotDay": "未提供",
+          "dashboard.snapshotVersion": "未提供",
+          "dashboard.indices": "未提供",
+          "dashboard.mood.upRatio": "未提供",
+          "dashboard.rows": "未提供",
+          "opportunityRadar.items": "未提供",
+          "closeSession": "2026-12-25（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 未提供同日归档"
+        }
+      },
+      "hint": "倒计时表示页面读取间隔。后台全市场基础扫描每 10 分钟一轮，重点股按 5 秒目标调度，5 至 10 秒为实收间隔观察范围。即时确认须重核 15 秒内报价。暂停展示不暂停后台采集。"
+    }
+  ],
+  "notifications": 0,
+  "physicalDevice": false
+}

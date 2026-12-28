@@ -1,6 +1,7 @@
 'use strict';
+const {isDeepStrictEqual}=require('node:util');
 const {FLAGS,digest}=require('./research-workspace-store');
-const {conditionChanges}=require('./research-workspace-decision');
+const {conditionChanges,declaredObservationProblem,workspacePriceReceipt}=require('./research-workspace-decision');
 const {describeTail,environmentEvidence}=require('./research-review-metrics');
 const evaluationProtocol=require('./research-evaluation-protocol');
 const {quoteUseEligibility,quoteObservationView}=require('./quote-observation-view');
@@ -107,6 +108,39 @@ function timeline(events,symbol,asOf){
    changes,changeDetected:!!prior&&(changes.changes.length>0||changes.systemChanges.length>0||changes.assessmentChanges.length>0),status:e.data.dueAt&&e.data.dueAt<=asOf?'awaiting-evidence':'observed'};
  });
 }
+// The decision's observation clocks are distinct from the server's later
+// journal timestamp. Reject explicit late and withdrawn system evidence
+// before a counterfactual projection can turn it into a pass.
+function decisionReceiptUsable(row,symbol,cutoff,tradeDate){
+ if(!row||typeof row!=='object'||Array.isArray(row))return false;
+ const layers=[row,row.quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality];
+ return layers.filter(x=>x&&typeof x==='object').every(x=>
+  !declaredObservationProblem(x,{symbol},cutoff)&&!unusableObservation(x)&&
+  x.partial!==true&&x.usable!==false&&x.fresh!==false&&x.finalized!==false&&
+  !['revokedAt','withdrawnAt','expiredAt'].some(k=>x[k]!=null)&&
+  !['status','state','feedStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|unfinished|revoked|invalid)$/i.test(x[k]))&&
+  ['date','tradeDate','signalDate','observedThrough'].every(k=>x[k]==null||tradeDate!=null&&x[k]===tradeDate)&&
+  ['capturedAt','revisedAt','firstObservedAt','generatedAt','decisionAt','signalAt','asOf'].every(k=>x[k]==null||
+   Number.isSafeInteger(x[k])&&x[k]>0&&x[k]<=cutoff));
+}
+// Older native-only diagnostic receipts can lack a price series. If a
+// signal date is supplied, it must have a single admissible close. Trial
+// days require the original full price bar and never use this legacy path.
+function decisionSignalUsable(d,{requireDaily=false}={}){
+ if(!workspacePriceReceipt(d,d,d?.asOf))return false;
+ const basis=array(d.bars).filter(b=>b?.date===d.tradeDate);
+ if(!basis.length)return !requireDaily;
+ return basis.length===1&&workspacePriceReceipt(basis[0],d,d.asOf,{daily:true});
+}
+function decisionInputUsable(source,d){
+ if(!decisionReceiptUsable(source,d.symbol,d.asOf,d.tradeDate))return false;
+ const visible=child=>!child||typeof child!=='object'||decisionReceiptUsable(child,d.symbol,d.asOf,d.tradeDate);
+ for(const key of ['stock','sector','auction','profitRatio','lhb','aucTicks','scores','market','rounds']){
+  const value=source[key];
+  if(Array.isArray(value)?!value.every(visible):!visible(value))return false;
+ }
+ return true;
+}
 function scorecards(events,options={}){
  const {asOf=Date.now(),feeBps=8,slippageBps=10,sellTaxBps=5}=options;
  if(!Number.isSafeInteger(asOf)||asOf<=0)throw Error('成绩单观察时点无效');
@@ -127,20 +161,61 @@ function scorecards(events,options={}){
   const counts=new Map();for(const bar of array(e.data.bars))if(typeof bar?.date==='string')counts.set(bar.date,(counts.get(bar.date)||0)+1);
   for(const bar of array(e.data.bars))if(typeof bar?.date==='string')prices.get(identity).set(bar.date,{bar,event:e,duplicate:counts.get(bar.date)>1});
  }
- const validPrice=row=>{if(!row||row.duplicate)return false;const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
+ // Recheck the same price contract used for archival display. The most
+ // recent correction remains authoritative even when it is unusable.
+ const acceptedRuns=new Map(),acceptedBars=new Map(),acceptedSignals=new Map();
+ const runReceipt=e=>{
+  if(!acceptedRuns.has(e))acceptedRuns.set(e,workspacePriceReceipt(e.data,e.data,Math.min(asOf,e.data.asOf,e.recordedAt)));
+  return acceptedRuns.get(e);
+ };
+ const signalReceipt=(run,s)=>{
+  const d=run.data;
+  if(!acceptedSignals.has(run))acceptedSignals.set(run,{
+   visible:d.asOf<=run.recordedAt&&decisionSignalUsable(d),systems:new Map()
+  });
+  const {visible,systems:accepted}=acceptedSignals.get(run);
+  if(!accepted.has(s)){
+   const source=d.nativeInputs?.[s.id];
+   accepted.set(s,visible&&decisionReceiptUsable(s,d.symbol,d.asOf,d.tradeDate)&&
+    (source==null||decisionInputUsable(source,d)));
+  }
+  return accepted.get(s);
+ };
+ const checkPrice=row=>{const {bar:b,event:e}=row,closed=Date.parse(b.date+'T15:10:00+08:00');
   return /^\d{4}-\d{2}-\d{2}$/.test(b.date)&&Number.isFinite(closed)&&day(closed)===b.date&&Number.isSafeInteger(b.knownAt)&&b.knownAt>=closed&&b.knownAt<=Math.min(asOf,e.data.asOf,e.recordedAt)&&
+   runReceipt(e)&&workspacePriceReceipt(b,e.data,Math.min(asOf,e.data.asOf,e.recordedAt),{daily:true})&&
    !unusableObservation(b)&&declaredIdentityMatches(b,{symbol:e.data.symbol,code:e.data.symbol,provider:e.data.provider,source:e.data.provider,priceBasis:e.data.priceBasis,currency:'CNY'})&&
    declaredClocksVisible(b,Math.min(asOf,e.data.asOf,e.recordedAt))&&
    ['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)&&b.high>=Math.max(b.open,b.close,b.low)&&b.low<=Math.min(b.open,b.close,b.high)&&finite(b.volume)&&b.volume>=0;
+ };
+ const validPrice=row=>{
+  if(!row||row.duplicate)return false;
+  if(!acceptedBars.has(row))acceptedBars.set(row,checkPrice(row));
+  return acceptedBars.get(row);
  };
  // The first server receipt owns the signal; a later backdated analysis must
  // not replace an already frozen pass/fail or remove its outcome sample.
  // Older sealed evidence can predate strategy summaries. Keep it readable;
  // absent systems supply no scorecard samples and cannot become a pass.
- for(const e of runs.slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){const d=e.data;for(const s of array(d.systems)){const key=[d.symbol,d.provider,d.tradeDate,s.id,s.version].join('|');if(!first.has(key))first.set(key,{run:e,data:d,system:s});}}
+ for(const e of runs.slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)){
+  const d=e.data,members=new Map(),conflicts=new Set();
+  // Multiple declarations in one sealed analysis are not revisions. A
+  // disputed verdict or withdrawal makes only this system unknown. Record
+  // that first receipt even when rejected, to prevent later backfilling.
+  for(const s of array(d.systems)){
+   if(!s||typeof s!=='object')continue;
+   if(!members.has(s.id))members.set(s.id,s);
+   else if(!isDeepStrictEqual(members.get(s.id),s))conflicts.add(s.id);
+  }
+  for(const s of array(d.systems)){
+   if(!s||typeof s!=='object')continue;
+   const key=[d.symbol,d.provider,d.tradeDate,s.id,s.version].join('|');
+   if(!first.has(key))first.set(key,{run:e,data:d,system:s,conflicting:conflicts.has(s.id)});
+  }
+ }
  const buckets=new Map(),observations=[],attempts=[],protocolContexts=new Map(),calendarValidity=new Map();
  const calendarFor=data=>{if(!calendarValidity.has(data))calendarValidity.set(data,evaluationProtocol.validCalendar(data?.tradeDates)?data.tradeDates:[]);return calendarValidity.get(data);};
- for(const {run,data:d,system:s}of first.values())for(const horizon of [1,5,20,60]){
+ for(const {run,data:d,system:s,conflicting}of first.values())for(const horizon of [1,5,20,60]){
   if(!protocolContexts.has(run)){
    const declared=Object.hasOwn(d,'evaluationProtocol'),p=d.evaluationProtocol;
    const protocolValid=declared&&evaluationProtocol.validateEvaluationProtocol(p,d,{recordedAt:run.recordedAt});
@@ -166,6 +241,8 @@ function scorecards(events,options={}){
    benchmarkNetReturnPct:null,matchedCostExcessReturnPct:null,benchmarkScope,benchmarkScopeHash,
    outcomePolicy:'latest-available-snapshot-containing-date',entryOutcomeRunId:null,exitOutcomeRunId:null,entryOutcomeRecordedAt:null,exitOutcomeRecordedAt:null};
   attempts.push(obs);
+  if(conflicting){b.unknown++;obs.status='unknown';obs.evaluationReason='conflicting-original-system-receipt';observations.push(obs);continue;}
+  if(!signalReceipt(run,s)){b.unknown++;obs.status='unknown';obs.evaluationReason='signal-source-or-knowledge-conflict';continue;}
   if(s.verdict!=='pass'){obs.status=s.verdict==='fail'?'rejected':'unknown';b[obs.status]++;continue;}b.passed++;
   if(declared&&!protocolValid){b.blocked++;obs.status='invalid-evaluation-protocol';obs.evaluationReason='declared-protocol-does-not-match-original-signal';observations.push(obs);continue;}
   if(index<0){b.missing++;obs.evaluationReason='original-calendar-unavailable';continue;}
@@ -275,5 +352,5 @@ function qualityReport(decision){
  const gaps=new Map();for(const c of array(decision?.conditions).filter(c=>c.status==='unknown')){const g=gaps.get(c.field)||{field:c.field,strategies:new Set(),reason:c.reason};g.strategies.add(c.system);gaps.set(c.field,g);}
  return {sources:[...bySource.values()],gaps:[...gaps.values()].map(g=>({...g,strategies:[...g.strategies],affectedStrategies:g.strategies.size})).sort((a,b)=>b.affectedStrategies-a.affectedStrategies||a.field.localeCompare(b.field)),...FLAGS};
 }
-module.exports={analysisEvents,marketPosition,timeline,scorecards,holdingDefense,qualityReport,
+module.exports={analysisEvents,marketPosition,timeline,scorecards,decisionReceiptUsable,decisionSignalUsable,decisionInputUsable,holdingDefense,qualityReport,
  buildEvaluationProtocol:evaluationProtocol.buildEvaluationProtocol,validateEvaluationProtocol:evaluationProtocol.validateEvaluationProtocol};

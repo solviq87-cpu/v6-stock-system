@@ -53,7 +53,7 @@ test('holdings HTTP rejects missing, coercible and misplaced switches without ch
   }
   for (const body of [{action:'mute', code, muted:true}, invalid[0]]) {
     const denied = await post(body, viewer);
-    assert.equal(denied.readOnly, true);
+    assert.equal(denied.locked, true);
     assert.equal(denied.ok, false);
   }
   for (const body of invalid) {

@@ -1,0 +1,118 @@
+{
+  "disposable": true,
+  "externalDelivery": false,
+  "observations": [
+    {
+      "stage": "initial",
+      "who": "anonymous",
+      "role": null,
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "initial",
+      "who": "reader",
+      "role": "view",
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "initial",
+      "who": "owner",
+      "role": "edit",
+      "post": 405,
+      "retry": 200,
+      "masked": true,
+      "noStore": true
+    },
+    {
+      "stage": "revoked",
+      "who": "anonymous",
+      "role": null,
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "revoked",
+      "who": "reader",
+      "role": null,
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "revoked",
+      "who": "owner",
+      "role": "edit",
+      "post": 405,
+      "retry": 200,
+      "masked": true,
+      "noStore": true
+    },
+    {
+      "stage": "restart",
+      "who": "anonymous",
+      "role": null,
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "restart",
+      "who": "reader",
+      "role": null,
+      "post": 405,
+      "retry": 200,
+      "masked": false,
+      "noStore": true
+    },
+    {
+      "stage": "restart",
+      "who": "owner",
+      "role": "edit",
+      "post": 405,
+      "retry": 200,
+      "masked": true,
+      "noStore": true
+    }
+  ],
+  "screens": [
+    {
+      "width": 1440,
+      "identity": "编辑"
+    },
+    {
+      "width": 390,
+      "identity": "只读"
+    }
+  ],
+  "readerReturnedToLogin": true,
+  "interruption": 503,
+  "ownerRestored": true,
+  "rosterStable": true,
+  "change": {
+    "refused": [
+      "anonymous",
+      "reader",
+      "revoked",
+      "noGrant",
+      "usedGrant"
+    ],
+    "persistenceRollback": true,
+    "deviceSurvivedRestart": true,
+    "privateTransport": "local-only",
+    "settingsUI": "只读口令已更新",
+    "oldReaderInvalidated": true,
+    "oldPasswordDenied": true,
+    "newApproval": "view"
+  },
+  "at": "2026-12-22T07:09:18.586697+00:00"
+}

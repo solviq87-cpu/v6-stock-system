@@ -1,0 +1,33 @@
+{
+  "receipts": [
+    {
+      "method": "GET",
+      "current": {
+        "status": "needs-data",
+        "nextAction": "provide-current-day-authorized-source",
+        "sourceDay": null,
+        "captureDays": 0
+      },
+      "overall": "needs-data",
+      "model": "disabled"
+    },
+    {
+      "method": "POST",
+      "current": {
+        "status": "needs-data",
+        "nextAction": "provide-current-day-authorized-source",
+        "sourceDay": null,
+        "captureDays": 0
+      },
+      "overall": "needs-data",
+      "model": "disabled"
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "view"
+  ],
+  "writes": 0,
+  "pushCalls": 0,
+  "live": false
+}

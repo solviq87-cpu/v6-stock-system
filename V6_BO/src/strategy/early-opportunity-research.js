@@ -1,10 +1,17 @@
 'use strict';
 // Closed-bar, point-in-time research hypotheses. No official scoring or orders.
+const {barsToIndicators}=require('./historical-indicators');
 const {validateHistoricalBars}=require('./feed-quality');
 const {contextVisible,closedResearchBarClock}=require('./research-context-evidence');
 const {researchInstant}=require('../core/observed-market-timing');
 const {aShareCalendarDate,isAShareCalendarDate}=require('../core/a-share-calendar');
-const RULE_VERSION='early-opportunity-v1';
+const RULE_VERSION='early-opportunity-v2';
+// Observation-only gates for the two remaining bottoming clues. These are
+// descriptive thresholds on the existing 60 closed bars, not scoring weights.
+const MA_CONVERGENCE_MAX=0.02;
+const MACD_ZERO_AXIS_MAX_RATIO=0.01;
+const MACD_HIST_ZERO_RATIO=0.01;
+const MACD_HIST_CONTRACTION_MAX=1;
 const flags=()=>({researchOnly:true,canTrade:false,canNotify:false,effectVerified:false,probability:null});
 const digest=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
@@ -28,7 +35,8 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
  if(last.date!==day||t<closeAt||quality.timestamp<closeAt||!(last.closed===true||last.isClosed===true)||
   visibleTime(last,t)===null||!sourceBasis(basis)||
   bars.some(b=>b.date>day||visibleTime(b,t)===null||
-   (b.priceBasis!=null&&b.priceBasis!==basis)||(b.corporateAction!=null&&b.corporateAction!==false)||b.exRights===true||
+   (b.priceBasis!=null&&b.priceBasis!==basis)||(b.corporateAction!=null&&b.corporateAction!==false)||
+   (b.adjustmentEvent!=null&&b.adjustmentEvent!==false)||b.exRights===true||
    !Number.isSafeInteger(b.volume)||b.volume<=0))
   return empty('bar-time-price-basis-or-volume-unconfirmed');
  const previous20=bars.slice(-21,-1),recent5=bars.slice(-5),previous15=bars.slice(-20,-5),priorVol=avg(previous20.map(b=>b.volume));
@@ -82,6 +90,28 @@ function evaluateEarlyOpportunity({stock={},quality={},blockedBySafety=false,pat
   }).slice(0,5):[];
  if(visibleEvents.length&&orderly&&nonChase&&relativeVolume>=1&&(distPct>=-1&&distPct<=4||pullbackReady))
   positive('event_watch','公告线索与价格结构共振','原公告标题及已知时点可追溯，价格同步转强；未核对正文和事件因果');
+ // G1/G2: reuse the original indicator engine on the same 60 closed bars.
+ // A missing/invalid indicator stays unknown; zeros are never substituted.
+ const indicators=barsToIndicators(bars),priorIndicators=barsToIndicators(bars.slice(0,-1));
+ const mas=[indicators?.ma5,indicators?.ma10,indicators?.ma20];
+ const maReady=indicators?.valid===true&&indicators.ready===true&&mas.every(finite)&&indicators.ma20>0;
+ const maSpread=maReady?(Math.max(...mas)-Math.min(...mas))/indicators.ma20:null;
+ if(quiet&&position<=.45&&orderly&&nonChase&&maSpread!==null&&maSpread<=MA_CONVERGENCE_MAX)
+  positive('ma_convergence','均线收拢观察',
+   '收敛度=(max(ma5,ma10,ma20)-min(ma5,ma10,ma20))/ma20≤'+MA_CONVERGENCE_MAX+
+   ' ('+round(maSpread)+')；60日位置≤45%且区间收敛、缩量、未追高；指标不可得不补零');
+ const dif=indicators?.macd?.dif,dea=indicators?.macd?.dea,hist=indicators?.macd?.hist,priorHist=priorIndicators?.macd?.hist;
+ const macdReady=indicators?.valid===true&&indicators.ready===true&&priorIndicators?.valid===true&&
+  [dif,dea,hist,priorHist].every(finite)&&finite(last.close)&&last.close>0;
+ const difRatio=macdReady?Math.abs(dif)/last.close:null,deaRatio=macdReady?Math.abs(dea)/last.close:null,
+  histRatio=macdReady?Math.abs(hist)/last.close:null,
+  histContraction=macdReady&&priorHist!==0?Math.abs(hist)/Math.abs(priorHist):macdReady&&hist===0?0:null;
+ if(quiet&&orderly&&nonChase&&macdReady&&difRatio!==null&&
+  difRatio<=MACD_ZERO_AXIS_MAX_RATIO&&deaRatio<=MACD_ZERO_AXIS_MAX_RATIO&&histRatio<=MACD_HIST_ZERO_RATIO&&
+  histContraction!==null&&histContraction<=MACD_HIST_CONTRACTION_MAX)
+  positive('macd_near_zero','MACD 靠近零轴观察',
+   '|DIF|/现价与|DEA|/现价均≤'+MACD_ZERO_AXIS_MAX_RATIO+' ('+round(difRatio)+'/'+round(deaRatio)+')，'+
+   '|柱|/现价≤'+MACD_HIST_ZERO_RATIO+' 且柱体不较前一日放大(×'+MACD_HIST_CONTRACTION_MAX+')；沿用原 12/26/9 公式，不改 aboveWater/gold');
  const volumeRisks=volumeResearch?.status==='original-engine-research'&&volumeResearch.symbol===symbol&&
   volumeResearch.asOf===t&&volumeResearch.signalDate===day&&typeof volumeResearch.evidenceFingerprint==='string'&&/^[a-f0-9]{64}$/.test(volumeResearch.evidenceFingerprint)?
   (Array.isArray(volumeResearch.riskIds)?volumeResearch.riskIds:[]).filter(x=>['price_volume_divergence','high_volume_stall','false_breakout','expanded_support_break'].includes(x)):[];

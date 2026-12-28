@@ -167,8 +167,6 @@ print('E5 去掉 _govCfg 第二参数：%d 处' % n5)
 
 # ── E6 probThreshold 读取点收口 ────────────────────────────────────────────
 reps = [
-    (u"config: { feishuWebhook: '', feishuSecret: '', probThreshold: 0.80, qqMail: { user: '', authCode: '', to: '' } },",
-     u"// ⛔ probThreshold 故意不写在这里：它和另外 10 个数值键一样，默认值只在 CFG_RANGE.def 里有一份。\n  config: { feishuWebhook: '', feishuSecret: '', qqMail: { user: '', authCode: '', to: '' } },"),
     (u"  const cur = S.config.probThreshold;",
      u"  const cur = probThreshold();"),
     (u"        const pushTh = S.config.probThreshold * 100 * (goodHit ? 0.88 : badHit ? 1.15 : 1);",
@@ -177,8 +175,6 @@ reps = [
      u"        probThreshold: probThreshold(),"),
     (u"      probThreshold: S.config.probThreshold,",
      u"      probThreshold: probThreshold(),"),
-    (u"config: { wecomReady: feishuReady(), probThreshold: S.config.probThreshold, mailReady: mailReady(),",
-     u"config: { wecomReady: feishuReady(), probThreshold: probThreshold(), mailReady: mailReady(),"),
 ]
 for a, b in reps:
     assert a in src, 'E6 找不到：' + a[:60]

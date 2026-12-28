@@ -1,0 +1,63 @@
+{
+  "code": "600036",
+  "day": "2026-12-21",
+  "provider": "ths",
+  "basis": "qfq",
+  "sha256": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+  "views": [
+    {
+      "lastVolumeShares": 74784297,
+      "chartLots": 747843,
+      "diskMatched": true,
+      "firstObservations": {
+        "sameDay": 0,
+        "late": 0,
+        "missing": 120
+      },
+      "width": 1440,
+      "rows": 120,
+      "scanRows": 120,
+      "promoted": true,
+      "fetched": 0,
+      "reused": 1,
+      "sourceAt": 1797853191988
+    },
+    {
+      "lastVolumeShares": 74784297,
+      "chartLots": 747843,
+      "diskMatched": true,
+      "firstObservations": {
+        "sameDay": 0,
+        "late": 0,
+        "missing": 140
+      },
+      "width": 390,
+      "rows": 140,
+      "scanRows": 140,
+      "promoted": true,
+      "fetched": 0,
+      "reused": 1,
+      "sourceAt": 1797853191988
+    },
+    {
+      "lastVolumeShares": 74784297,
+      "chartLots": 747843,
+      "diskMatched": true,
+      "firstObservations": {
+        "sameDay": 0,
+        "late": 0,
+        "missing": 140
+      },
+      "width": 1440,
+      "rows": 140,
+      "scanRows": 140,
+      "promoted": false,
+      "fetched": 0,
+      "reused": 1,
+      "sourceAt": 1797853191988
+    }
+  ],
+  "unchanged": true,
+  "live": false,
+  "pushCalls": 0
+}

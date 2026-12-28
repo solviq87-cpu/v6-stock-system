@@ -119,47 +119,30 @@ if (!finalOk) {
 const now = new Date();
 const stamp = now.toISOString().replace(/[:.]/g, '-');
 const dir = path.join(__dirname, '.selfcheck');
-fs.mkdirSync(dir, { recursive: true });
+fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
 const repPath = path.join(dir, stamp + '.md');
 const header = `# 持仓与模拟盘日常自检  ${now.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}\n\n`;
-fs.writeFileSync(repPath, header + out.join('\n') + '\n');
+fs.writeFileSync(repPath, header + out.join('\n') + '\n', {mode:0o600,flag:'wx'});
 origLog('报告已落盘:', repPath);
 origLog('SELFCHECK_RESULT:', finalOk ? 'OK' : 'ATTENTION');
 
-// ---- 私密推送（飞书安全 webhook，对应项目 private:true 通道）----
+// 外发仅用已核验的主实例私密绑定。不传持仓明细或本机路径。
 (async () => {
-  let pushNote;
-  if (process.argv.includes('--no-push')) {
-    pushNote = '跳过（--no-push）';
-  } else {
+  let pushNote='跳过（--no-push）';
+  if (!process.argv.includes('--no-push')) {
     try {
-      const cfg2 = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
-      const hook = cfg2.feishuSecWebhook || cfg2.feishuWebhook;
-      if (!hook) {
-        pushNote = '未配置 feishuSecWebhook，跳过';
-      } else {
-        const nowStr = now.toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' });
-        const text = [
-          `【持仓与模拟盘·每日自检】${nowStr}`,
-          `① 模拟盘三方对账：${anyBad ? '⚠️ 不一致' : '✅ 一致'}（pool/pre 差0）`,
-          `② repairPositions：${needRepair ? '需要跑' : '暂不需要'}`,
-          `③ 持仓两端：${holdOk ? '✅ 一致' : '⚠️ 不一致'}`,
-          `结论：SELFCHECK_RESULT ${finalOk ? 'OK' : 'ATTENTION'}`,
-          `报告：${repPath}`
-        ].join('\n');
-        try {
-          const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg_type: 'text', content: { text } }) });
-          const j = await r.json().catch(() => ({}));
-          pushNote = (j.code === 0 || r.ok) ? '已推送私密通道(飞书安全机器人)' : ('推送失败 code=' + (j.code ?? r.status) + ' msg=' + (j.msg ?? ''));
-        } catch (pe) {
-          pushNote = '推送网络异常: ' + pe.message; // 沙箱/离线兜底，不崩
-        }
-      }
-    } catch (e) {
-      pushNote = '推送异常: ' + e.message;
-    }
+      const {sendDailySelfCheck}=require('./src/server/feishu-private-deployment');
+      const result=await sendDailySelfCheck({root:__dirname,anyBad,needRepair,holdOk,now:now.getTime()});
+      pushNote={
+        accepted:'私密网关已受理，接收端未确认',
+        rejected:'私密网关拒绝，未重复发送',
+        unknown:'私密发送结果未知，未重复发送',
+        blocked:'本人绑定、主实例或归档不可核验，未发送',
+        duplicate:'当日自检已有派发记录，未重复发送'
+      }[result] || '私密发送结果未知，未重复发送';
+    } catch { pushNote='私密发送结果未知，未重复发送'; }
   }
   origLog('\n===== 推送 =====');
   origLog(pushNote);
-  try { fs.appendFileSync(repPath, '\n\n## 推送\n' + pushNote + '\n'); } catch (_) {}
+  try { fs.appendFileSync(repPath,'\n\n## 推送\n'+pushNote+'\n'); } catch {}
 })();

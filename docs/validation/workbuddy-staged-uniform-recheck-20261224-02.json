@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-UNIFIED-03",
+  "workItem": "WB-56～65 后的阶段性统一复验（只读定向，不替代正式验收）",
+  "capturedAt": "2026-12-24T16:34:07+08:00",
+  "head": "c44355f",
+  "purpose": "按用户要求做阶段性统一复验而非把局部通过当作全系统验收；只做只读定向复验与失败归类，不改正式状态、分母或签收。",
+  "checks": [
+    {
+      "id": "new-and-modified-tests",
+      "command": "node --test 10 个本阶段新增/改动测试文件（public-stock-history-circuit-wiring、factor-shadow-runtime-health、factor-health-worker-consumer、ifind-quote-circuit-wiring、opportunity-radar-adverse-scan-gate、historical-adverse-evidence-gate、closing-snapshot-reference、intelligence-visuals、decision-center-scan-receipt-gate、paper-session-adverse-evidence-gate）",
+      "result": {"tests": 97, "pass": 97, "fail": 0, "skipped": 0},
+      "note": "WB-64 的新增反例位于 daily-pick-review.test.js（既有 0700/flock 环境门文件），计入下面的 C37 统一复验而非本组合"
+    },
+    {
+      "id": "C37-unified-recheck",
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+      "baseline": "e4e3d1f 与 b252e43 证据为 85/61/24；本阶段因 WB-64 在 daily-pick-review.test.js 追加 1 条纯 JS 反例，变为 86/62/24",
+      "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生 ECONNREFUSED，业务断言未执行、不计通过",
+      "delta": "24 个环境门失败编号与基线逐条一致，无新增业务失败"
+    },
+    {
+      "id": "C03-targeted",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+      "baseline": "WB-48 后基线同为 33/40，失败编号 13/14/16/22/27/29/38",
+      "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+      "delta": "失败编号逐条一致，无新增失败"
+    },
+    {
+      "id": "project-check",
+      "command": "npm run check；git diff --check",
+      "result": "failures=[]，空白检查通过"
+    }
+  ],
+  "batches": [
+    "WB-56 a104e2c 公共历史日K第4链退避门回执",
+    "WB-57 b252e43 影子运行健康门消费无效运行回执",
+    "WB-58 4ffae9c iFinD 报价链接入既有退避门回执",
+    "WB-59 cd2fb65 回测与归因复用历史不利证据门",
+    "WB-60 fe64b4f 雷达事实分支复用不利来源门",
+    "WB-61 6b981fb 决策中心与冻结链共用扫描回执证据门",
+    "WB-62 022d26c 机会雷达空结果不利证据门",
+    "WB-63 69faaf1 收盘快照行不利声明门",
+    "WB-64 c44355f 开盘撮合回执复用不利来源门",
+    "WB-65 68165a3 交互账户会话复用历史不利证据门"
+  ],
+  "reconExclusions": [
+    "center-history.js:133 的 governor.run 归 provider other、sharesCircuit 排除 other，属刻意设计",
+    "intelligence-visuals.js:77 的 <=day 与 factTimes 回退 sourceTimes 是合法财报历史回执设计（真实 fundamentalEvidence knownAt 比决策 day 早 5 天），收紧会误杀九维雷达",
+    "server.js:30097 的 validateDataset 直调已由 WB-65 在 buildSession 这一四条消费链共用内核处闭合，未改 server.js",
+    "iFinD 超时后既不响应 signal 也不结算的挂起传输因 governor.complete() 不执行仍不进退避门，属既有吞异常设计，已登记未放宽"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过不计通过；未跑全量回归、未安装依赖、未重试受阻网络排查、未触真实交易/通知/生产账户",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "conclusion": "本阶段 10 批均带主代理式红绿对照、相邻组合与 HEAD 基线失败编号逐条一致；最终定向复验无新增业务失败。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

@@ -75,3 +75,26 @@ test('9:15-9:20 and 9:20-9:25 actual phase labels are retained but not considere
   assert.equal(r.verifiedLive,false);
  }
 });
+test('crossing 09:30 during enrichment keeps both verified observation time and the later publication',()=>{
+ const {restoredAuctionClock}=require('../src/core/auction-resonance-basis');
+ const observed=Date.parse('2026-11-09T09:28:54.830+08:00'),saved=Date.parse('2026-11-09T09:30:48+08:00');
+ const tick={code:'603360',quoteSource:'tencent',price:12.36,quoteAt:observed-5000,receivedAt:observed-1000};
+ const r={...tick,auctionEvidenceKind:'provider-opening-field-before-continuous',auctionAmount:22270000,auctionPct:3.52,
+   fourteenAuctionEvidence:{...tick,amount:22270000,pct:3.52}};
+ const raw={date:'20261109',phase:3,time:'09:30:47',coverageScope:'same-session-provider-opening-fields',signalObservedAt:observed,strong:[r]};
+ const restore=a=>restoredAuctionClock({auction:a,at:saved},saved+100);
+ const corrected=restore(raw);
+ assert.equal(raw.time,'09:30:47');assert.equal(corrected.time,'09:28:54');
+ const input={...valid(),auction:corrected,stockSnapshotAt:saved-10000,now:saved+100};
+ const result=judge(input);
+ assert.equal(result.eligibleForAuctionEvidence,true);
+ assert.equal(result.capturedAt,observed);assert.equal(result.publishedAt,saved);
+ assert.equal(result.verifiedLive,false);
+ assert.equal(judge({...input,now:saved-1}).eligibleForAuctionEvidence,false);
+ assert.equal(judge({...input,stockSnapshotAt:observed-1}).eligibleForAuctionEvidence,false);
+ for(const patch of [{strong:[r,r]},{strong:[{...r,withdrawn:true}]},{strong:[{...r,receivedAt:saved}]},
+   {strong:[]},{phase:2},{time:'15:00'},{signalObservedAt:saved},{coverageScope:null}]){
+  const a={...raw,...patch};
+  assert.equal(restore(a),a);
+ }
+});

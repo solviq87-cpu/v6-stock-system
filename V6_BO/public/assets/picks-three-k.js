@@ -10,7 +10,7 @@ const followup=window.V6PicksFollowup;
 const PAGE_SIZE=240,MAX_PAGES=6;
 const TARGET_BARS={day:2,month:36,year:5};
 let selected=null,period='day',daily=[],generation=0,controller=null;
-let pages=0,hasMore=false,oldest=null,olderTask=null;
+let precedingHistory=null,pages=0,hasMore=false,oldest=null,olderTask=null;
 function message(text){
  $('periodStatus').textContent=text;
 }
@@ -20,7 +20,7 @@ function emptyChart(text){
 function clear(reason='尚未选择股票'){
  generation++;
  if(controller)controller.abort();controller=null;
- selected=null;daily=[];pages=0;hasMore=false;oldest=null;olderTask=null;
+ selected=null;daily=[];precedingHistory=null;pages=0;hasMore=false;oldest=null;olderTask=null;
  $('pickDetailCode').textContent='尚未选择';
  $('pickDetailCaption').textContent='点击候选股票查看日K、月K、年K';
  $('detailReasons').replaceChildren(document.createTextNode('选择股票后显示服务器实际返回的命中条件。'));
@@ -128,6 +128,9 @@ async function loadOlder(turn){
     message('正在补读更早历史K线（已读取'+pages+'页）…');
     const result=await fetchHistoryPage(selected.code,requested,turn);
     if(turn!==generation||!result)return;
+    if(!precedingHistory||result.continuity?.through!==precedingHistory||
+       !result.rows.length||result.rows.some(bar=>!bar?.date||bar.date>=oldest))
+     throw Error('历史日线版本已变化，请重新选择个股');
     const older=source.normalize(result.rows).filter(bar=>bar.date<oldest);
     // A repeated, empty, or non-retreating page cannot make progress.
     if(!older.length){
@@ -137,6 +140,7 @@ async function loadOlder(turn){
     daily=source.normalize([...older,...daily]);
     oldest=daily[0].date;
     hasMore=result.hasMore===true;
+    precedingHistory=result.continuity?.preceding||null;
     pages++;
    }
    if(turn===generation)draw();
@@ -157,7 +161,7 @@ async function load(code){
  const turn=++generation;
  if(controller)controller.abort();
  controller=new AbortController();
- olderTask=null;daily=[];pages=0;hasMore=false;oldest=null;
+ olderTask=null;daily=[];precedingHistory=null;pages=0;hasMore=false;oldest=null;
  message('正在读取最近的历史日K…');
  emptyChart('读取中…');
  try{
@@ -173,6 +177,7 @@ async function load(code){
   if(daily.length<2)throw Error('有效历史日K不足');
   pages=1;oldest=daily[0].date;
   hasMore=result.hasMore===true;
+  precedingHistory=result.continuity?.preceding||null;
   draw();
   // Only month/year need more than the latest 240 real daily candles.
   if(period!=='day')void loadOlder(turn);

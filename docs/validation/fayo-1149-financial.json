@@ -1,0 +1,104 @@
+{
+  "day": "2026-12-18",
+  "routes": {
+    "/api/diag": "已读取"
+  },
+  "fields": [
+    [
+      "C01",
+      "/api/diag",
+      "ok",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "at",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "ts",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "backoff",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "dayGuard",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "financial",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/diag",
+      "notificationArchive.receiverDeliveryCertified",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "ok",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "at",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "ts",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "backoff",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "dayGuard",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "financial",
+      "ok"
+    ],
+    [
+      "C12",
+      "/api/diag",
+      "notificationArchive.receiverDeliveryCertified",
+      "ok"
+    ]
+  ],
+  "receipt": {
+    "updated": "2026-12-15",
+    "receivedAt": 1797732653541,
+    "season": "2026-09-30",
+    "total": 5,
+    "stale": false,
+    "source": "eastmoney"
+  },
+  "observed": {
+    "C01": "东方财富财报 · 报告期 2026-09-30 · 最新披露页沪深同季 5 家 · 更新 2026-12-15 · 仅为该页样本",
+    "C12": "东方财富财报 · 报告期 2026-09-30 · 最新披露页沪深同季 5 家 · 更新 2026-12-15 · 仅为该页样本"
+  }
+}

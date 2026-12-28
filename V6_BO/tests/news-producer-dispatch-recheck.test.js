@@ -52,7 +52,7 @@ function fixture(t,{preferences,holdings=[]}={}){
     A:{isJunkName:()=>false},redactSecrets:text=>text,inManualPush:()=>false,isReplica:()=>!f.primary,
     msgGate:()=>{f.quota++;return {ok:true,release(){f.released++;return true;}};},inQuietHours:()=>false,
     sseSendEdit(){},sseSend(){},privReady:()=>f.privateReady,
-    feishuChannel:()=>({secret:'',revision:1}),feishuSecId:()=> 'isolated-news-private',feishuSecMask:()=> 'isolated',
+    feishuChannel:()=>({id:'isolated-news-private',secret:'',revision:1}),feishuSecId:()=> 'isolated-news-private',feishuSecMask:()=> 'isolated',
     feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return typeof f.transport==='function'?f.transport():f.transport;},
     feishuSend(){f.publicCalls++;},mailReady:()=>false,sendQQMail(){f.publicCalls++;},
     pushLog:(...args)=>f.logs.push(args),_pushLast:{},govReleaseAll(){},modDayRelease(){},
@@ -63,7 +63,7 @@ function fixture(t,{preferences,holdings=[]}={}){
   for(const name of ['prepareRecommendationDelivery','extractStockCodes','sendResultUnknown','pushAll',
     'feishuProbeAuthority','investmentAssistantPreferences'])vm.runInContext(fn(name),c);
   vm.runInContext('let _privateNewsRelevance=null;\n'+section('function privateNewsRelevance()','const observeFastStockMoves ='),c);
-  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+  vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
   const originalPushAll=c.pushAll;
   c.pushAll=(message,force,options)=>{f.jobs.push({message,force,options});return originalPushAll(message,force,options);};
   vm.runInContext(section('async function refreshNews()','// 每日新闻汇总'),c);
@@ -218,10 +218,10 @@ test('P12 rendered explicit sectors beyond the two-sector preview still belong t
   assert.match(f.jobs[0].message,/半导体板块/);await f.dispatch();assertBlocked(f);
 });
 
-test('P12 an original rate-limit retry repeats the sealed journal check before a second gateway request',async t=>{
+test('P12 an original rate-limit receipt is terminal even after a journal revision',async t=>{
   const f=fixture(t);f.transport=()=>{f.revise({kind:'retracted'});return {ok:false,msg:'HTTP 429 too many requests'};};
   await f.refresh([f.raw()]);await f.dispatch();
-  assert.equal(f.sent.length,1);assert.equal(f.queue.stats().retried,1);assert.equal(f.publicCalls,0);
+  assert.equal(f.sent.length,1);assert.equal(f.queue.stats().retried,0);assert.equal(f.publicCalls,0);
   assert.equal(f.queue.running,false);assert.equal(f.S.news.goodPushed.has('isolated-news-event'),true);
 });
 

@@ -1,0 +1,48 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "code": "600884",
+      "items": 1,
+      "calls": [
+        "POST",
+        "GET"
+      ],
+      "saved": true,
+      "duplicate": "正在核对自选监控，请勿重复操作",
+      "expired": "编辑会话已失效，请重新核对账户"
+    },
+    {
+      "width": 390,
+      "code": "600276",
+      "items": 2,
+      "calls": [
+        "POST",
+        "GET"
+      ],
+      "saved": true,
+      "duplicate": "正在核对自选监控，请勿重复操作",
+      "expired": "编辑会话已失效，请重新核对账户"
+    }
+  ],
+  "isolated": true,
+  "sessionAbortControl": true,
+  "externalDelivery": false,
+  "historicalSha256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "commit": "2dbaa0c98bd2c45339fe732f1ec0b5773deb5175",
+  "tests": {
+    "beforeFailed": 6,
+    "afterPassed": 68,
+    "skipped": 0,
+    "files": [
+      "account-session-write.test.mjs",
+      "holding-mute-readback.test.mjs",
+      "watch-readback.test.mjs",
+      "muse-brief-scope.test.js"
+    ],
+    "logs": [
+      "287de4763dcb8beac7f5a7f26ae29c03aab27bacc270a976101d5505643ab5e1",
+      "e87877f4088a48191792ecb000019e476275a00a8f97f388bcfec670c564b088"
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "scope": "temporary paper only",
+  "settlementControl": true,
+  "corruptReadRejected": true,
+  "preFingerprints": [
+    "e6c4790184e042377694b95b91d75a929d01f5dac77c66f7508108a9b435b921",
+    "e6c4790184e042377694b95b91d75a929d01f5dac77c66f7508108a9b435b921"
+  ],
+  "museLedgerReadback": true,
+  "separateBooks": true,
+  "audit": {
+    "key": "pre",
+    "trades": 0,
+    "settlementCount": 1,
+    "tol": 0.05,
+    "tolNote": "0 笔 → 容差 0.05 元（每笔最坏半分）",
+    "cashCalc": 500010,
+    "cash": 500010,
+    "dCash": 0,
+    "realizedCalc": 10,
+    "realized": 10,
+    "dRealized": 0,
+    "dPos": 0,
+    "missingFee": 0,
+    "badSide": 0,
+    "ok": true,
+    "why": "账户与流水一致",
+    "basisGap": 0,
+    "basisGapN": 0,
+    "explained": false,
+    "cap": 300,
+    "truncated": false,
+    "incomplete": false,
+    "tradesDropped": 0
+  },
+  "sourceId": "3e0302ceae8579408c1f3ff26facc2738bceabf427c925d2d47f86dd09a6c13d",
+  "sourceDay": "2026-12-18",
+  "members": 50,
+  "poolFingerprint": "5ae64d3b1a3e6109a29d86585064722be0f3d1cf2d63ed8c3824bed3dc92c11c",
+  "duplicateDisabled": true,
+  "privateRequests": 0,
+  "notifications": 0,
+  "ledgerWidths": [
+    1440,
+    390
+  ]
+}

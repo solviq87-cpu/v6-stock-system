@@ -5,6 +5,7 @@
  * access. Never stores holdings, credentials, orders or live quote payloads.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const {syncDirectory}=require('../server/settings-paths');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const rx=/^\d{6}$/,day=/^\d{4}-\d{2}-\d{2}$/,hex=/^[0-9a-f]{64}$/;
 const stages=new Set(['observe','focus','risk-review','weakening','archived']);
@@ -101,7 +102,7 @@ function commitWatchJournal(file,{date,inputFingerprint,states,expectedDigest}={
   try{fs.writeFileSync(tmpFd,data);fs.fsyncSync(tmpFd);}finally{fs.closeSync(tmpFd);}
   fs.renameSync(temp,p);temp=null;
   const parent=fs.openSync(path.dirname(p),'r');
-  try{fs.fsyncSync(parent);}finally{fs.closeSync(parent);}
+  try{syncDirectory(fs,parent);}finally{fs.closeSync(parent);}
   return {persisted:true,reused:false,revision:record.revision,date,
    digest:hash(record),states};
  }finally{

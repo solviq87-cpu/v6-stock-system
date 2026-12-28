@@ -1,0 +1,32 @@
+{
+  "archive": "fc312633bb469212a6211a8e6c9c0b9ee48907ad75c508b8b95e79603d5e02f3",
+  "unchanged": true,
+  "symbol": "600418",
+  "records": 575,
+  "events": [
+    "07c923cdc07970795344575963a0e6d2da21aa51e8d5f497f19f299b087ae612",
+    "40752aa1ba14ff4210d1a31d74eb12abe20ca0470e391729b32f6e23ce581fa1",
+    "7aea37a52a95d39641243297235118df77abd7bbc2985419ba745607345cb3dc",
+    "7c6c86216af1ea934c5d34a42cf26bd5a2531defbb6471e549ba41e82197dd60",
+    "9c7cd6bd6a6f4bdec8cfe64214497e905798c8b2b30ce7bf8dc77fdbc37a0339",
+    "beee746411f2efcaff6fe0b33c5f3a5fd5c0287743cf97ec049cd37baf01c72e"
+  ],
+  "historical": 1797921829095,
+  "views": [
+    {
+      "width": 1440,
+      "latest": 1797927271905,
+      "cleared": true,
+      "retrySameCutoff": true
+    },
+    {
+      "width": 390,
+      "latest": 1797927274974,
+      "cleared": true,
+      "retrySameCutoff": true
+    }
+  ],
+  "viewerAnonymousLocked": true,
+  "notifications": 0,
+  "live": false
+}

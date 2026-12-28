@@ -137,7 +137,7 @@ test('A36 future-date account unknowns preserve the original daily review no-fre
  assert.deepEqual(producerReview,{
   scope:'independent-dated-producers',status:'no-producer-freeze',centralCoverageCertified:false,performanceCertified:false,
   producerCounts:Object.fromEntries(['candidate-pool','trend-pool','ztPre','trendScan','steadyUp','yier','lianban'].map(producer=>[producer,{
-   status:'unobserved',publications:0,sourceRowCount:0,uniqueSignalVersions:0,selected:0,currentSelected:0,superseded:0,missing:0,withdrawn:0,incomplete:0,contra:0
+   status:'unobserved',publications:0,sourceRowCount:0,uniqueSignalVersions:0,repeatedRows:0,selected:0,currentSelected:0,superseded:0,missing:0,withdrawn:0,incomplete:0,contra:0
   }])),freezeCount:0,sourceHashes:[],rows:[],taskCount:0,reviewHash:null,
   scanStageEvidence:{schemaVersion:1,scope:'candidate-pool-frozen-scan-stages',status:'unknown',freezeCount:0,
    validFreezeCount:0,conflictFreezeCount:0,unknownFreezeCount:0,overBudgetFreezeCount:0,latest:null,freezes:[],

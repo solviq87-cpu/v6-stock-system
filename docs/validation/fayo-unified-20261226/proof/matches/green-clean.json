@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+    "utc": "2026-12-26T13:29:30.800459+00:00",
+    "phase": "clean"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "未发布",
+      "hint": "量化六条件扫描快照尚未发布，命中数未知",
+      "errors": []
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "未发布",
+      "hint": "量化六条件扫描快照尚未发布，命中数未知",
+      "errors": []
+    }
+  }
+}

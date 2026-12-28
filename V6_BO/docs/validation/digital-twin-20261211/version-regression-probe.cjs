@@ -8,7 +8,7 @@ const MODES=['none','scan-range','strategy-loss','notification-omission'];
 function replaceOnce(text,from,to){assert.equal(text.split(from).length,2,'fault anchor must occur exactly once');return text.replace(from,to);}
 function loaded(relative,fault){
  const file=path.join(ROOT,relative),disk=fs.readFileSync(file,'utf8');let code=disk;
- if(fault==='scan-range')code=replaceOnce(code,'opportunityResearch}={}){','opportunityResearch}={}){\n stocks=stocks.slice(0,-1); // SYNTHETIC NONCANDIDATE: lose one input before real scanning');
+ if(fault==='scan-range')code=replaceOnce(code,'opportunityResearch,barEvidenceAsOf}={}){','opportunityResearch,barEvidenceAsOf}={}){\n stocks=stocks.slice(0,-1); // SYNTHETIC NONCANDIDATE: lose one input before real scanning');
  if(fault==='strategy-loss')code=replaceOnce(code,"hits.length>=c.minHits?'pass':hits.length+unknown.length<c.minHits?'fail':'unknown'","hits.length>=15?'pass':hits.length+unknown.length<15?'fail':'unknown'");
  if(fault==='notification-omission')code=replaceOnce(code,'function send(text, cb, opts) {',"function send(text, cb, opts) {\n if(text==='SIM:DTL74:099')return st.q.length; // SYNTHETIC NONCANDIDATE: omit one send");
  const mod=new Module(file,module);mod.filename=file;mod.paths=Module._nodeModulePaths(path.dirname(file));mod._compile(code,file);

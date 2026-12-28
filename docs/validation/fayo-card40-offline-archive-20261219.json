@@ -1,0 +1,3559 @@
+{
+ "generatedFor": "40卡逐卡离线证据核验归档",
+ "date": "2026-12-19",
+ "branch": "feat/muse-frontend-wiring-20261218",
+ "pr": 1149,
+ "payloadSource": "none-empty-offline (本地无真实回包归档样本;空载荷逐卡核验,不冒充真实运行回包)",
+ "role": "view",
+ "responseVerifiedCards": 0,
+ "cards": 40,
+ "contractCards": 22,
+ "noteCards": 12,
+ "noEvidenceCards": [
+  "C20",
+  "C21",
+  "C26",
+  "C34",
+  "C35",
+  "C36"
+ ],
+ "uniqueContractBindings": 268,
+ "perCardContractFieldSum": 297,
+ "uniqueRoutes": 105,
+ "routesWithContractFields": 32,
+ "routesWithoutContractFields": 73,
+ "byVerdict": {
+  "missing": 22,
+  "blocked-no-contract": 17,
+  "local-only": 1
+ },
+ "cardsWithMissingFields": [
+  "C01",
+  "C02",
+  "C03",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C11",
+  "C12",
+  "C13",
+  "C15",
+  "C16",
+  "C17",
+  "C18",
+  "C23",
+  "C24",
+  "C25",
+  "C33",
+  "C37",
+  "C38",
+  "C40"
+ ],
+ "missingFieldInstances": 297,
+ "invalidFieldInstances": 0,
+ "rejectedFieldInstances": 0,
+ "noteFieldsAbsentTotal": 31,
+ "noteFieldsPresentTotal": 0,
+ "perCard": [
+  {
+   "cardId": "C01",
+   "name": "刷新与时点状态胶囊",
+   "tier": "simple",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 27,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 27,
+    "ok": 0,
+    "missing": 27,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/state",
+     "field": "snapshotSchemaVersion",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "sessionRole",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.trading",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.observedAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.indices[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.mood.upRatio",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.rows[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "opportunityRadar.items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rzBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rqBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.totalBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.date",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.partial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.sourceQuoteAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession.cards",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "configRevisionHint",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "ok",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "at",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "ts",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "backoff",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "dayGuard",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "financial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "notificationArchive.receiverDeliveryCertified",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C02",
+   "name": "市场脉冲",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 20,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 20,
+    "ok": 0,
+    "missing": 20,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/state",
+     "field": "snapshotSchemaVersion",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "sessionRole",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.trading",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.observedAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.indices[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.mood.upRatio",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.rows[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "opportunityRadar.items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rzBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rqBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.totalBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.date",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.partial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.sourceQuoteAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession.cards",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "configRevisionHint",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/mobile-digest"
+   ],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "1 条路由无契约字段: /api/mobile-digest",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C03",
+   "name": "机会池（七池）",
+   "tier": "simple",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 7,
+   "contractFieldCount": 65,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 65,
+    "ok": 0,
+    "missing": 65,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/quant-picks",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "count",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "boardFallback",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "items[].currentCardObservation.quote",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/quant-picks",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "count",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "boardFallback",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "items[].currentCardObservation.quote",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/auction-resonance",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "count",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "boardFallback",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "items[].currentCardObservation.quote",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/intraday-strong",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "count",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "boardFallback",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/wash-trend",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "sealedN",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "preN",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "preRate",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "items[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "items[].via",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "items[].result",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/preseal",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "candidates[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "generatedAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "timing",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "cycle",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "marketFrozen",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "freezeUnavailable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "snapshotRetained",
+     "state": "missing"
+    },
+    {
+     "route": "/api/shortline",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "snapshotId",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "totalScanned",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "totalStocks",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "totalSignals",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "hasMore",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "nextCursor",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "items[].hit[].id",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "items[].hit[].text",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "completeForScope",
+     "state": "missing"
+    },
+    {
+     "route": "/api/v6/matches",
+     "field": "liveCertified",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [
+    {
+     "path": "/api/wash-trend",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/preseal",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/shortline",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C04",
+   "name": "竞价复盘",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 4,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "code",
+    "date",
+    "signal",
+    "outcome"
+   ],
+   "routesWithoutFields": [
+    "/api/auction-log",
+    "/api/auction-review",
+    "/api/review-detail"
+   ],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "3 条路由无契约字段: /api/auction-log,/api/auction-review,/api/review-detail",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C05",
+   "name": "全局搜索",
+   "tier": "simple",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 1,
+   "contractFieldCount": 5,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 5,
+    "ok": 0,
+    "missing": 5,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/search",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/search",
+     "field": "items[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/search",
+     "field": "items[].name",
+     "state": "missing"
+    },
+    {
+     "route": "/api/search",
+     "field": "items[].price",
+     "state": "missing"
+    },
+    {
+     "route": "/api/search",
+     "field": "items[].pct",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C06",
+   "name": "个股详情",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 25,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 25,
+    "ok": 0,
+    "missing": 25,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/analyze",
+     "field": "code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "name",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "price",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "pct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "asOf",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "ma.ma5",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "ma.ma10",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "ma.ma20",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "flowWhy",
+     "state": "missing"
+    },
+    {
+     "route": "/api/analyze",
+     "field": "paperHidden",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].date",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].open",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].close",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].high",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].low",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].volume",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "rows[].amount",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "n",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "hasMore",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "nextEnd",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "dataQuality.priceBasis",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "dataQuality.learningEligible",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "dataQuality.quoteAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/kline",
+     "field": "dataQuality.amountMethod",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/kline-marks",
+    "/api/stock-news-risk"
+   ],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 11,
+   "gaps": [
+    "2 条路由无契约字段: /api/kline-marks,/api/stock-news-risk",
+    "11 个字段含义未收录，按原值展示不作判定",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C07",
+   "name": "自动推送偏好与实发",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 21,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 21,
+    "ok": 0,
+    "missing": 21,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/config",
+     "field": "revision",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "writable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "investmentAssistant",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "cfgSet",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "cfgRange",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "valuationStatus",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.capital",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.positionPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.market",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.profit",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.maxPosPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.stopPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.reducePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.takePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "brokerVerified",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "canTrade",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].name",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].condition",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "limit",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/investment-assistant"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/config",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/holdings",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/fast-stock-moves/watch",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/investment-assistant",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "1 条路由无契约字段: /api/investment-assistant",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C08",
+   "name": "持仓资产簿",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 12,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 12,
+    "ok": 0,
+    "missing": 12,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/holdings",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "valuationStatus",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.capital",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.positionPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.market",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.profit",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.maxPosPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.stopPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.reducePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.takePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "brokerVerified",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "canTrade",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/holdings/ops"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/holdings",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/holdings/ops",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "1 条路由无契约字段: /api/holdings/ops",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C09",
+   "name": "风控巡检",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 12,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 12,
+    "ok": 0,
+    "missing": 12,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/holdings",
+     "field": "items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "valuationStatus",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.capital",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.positionPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.market",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "summary.profit",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.maxPosPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.stopPct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.reducePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "cfg.takePct",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "brokerVerified",
+     "state": "missing"
+    },
+    {
+     "route": "/api/holdings",
+     "field": "canTrade",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/risk-workbench",
+    "/api/risk-workbench/alerts"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/holdings",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/risk-workbench",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/risk-workbench/alerts",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/risk-workbench,/api/risk-workbench/alerts",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C10",
+   "name": "模拟盘",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 0,
+   "noteFieldCount": 3,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "sim",
+    "paper.pool",
+    "paper.pre"
+   ],
+   "routesWithoutFields": [
+    "/api/paper",
+    "/api/paper/ledger",
+    "/api/paper/execution-score",
+    "/api/paper/execution-report"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/paper",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/paper/ledger",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/paper/execution-score",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/paper/execution-report",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "4 条路由无契约字段: /api/paper,/api/paper/ledger,/api/paper/execution-score,/api/paper/execution-report",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C11",
+   "name": "推送记录与回执",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 5,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 5,
+    "ok": 0,
+    "missing": 5,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/push-log",
+     "field": "log[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/push-log",
+     "field": "count",
+     "state": "missing"
+    },
+    {
+     "route": "/api/push-log",
+     "field": "shown",
+     "state": "missing"
+    },
+    {
+     "route": "/api/push-log",
+     "field": "sentToday",
+     "state": "missing"
+    },
+    {
+     "route": "/api/push-log",
+     "field": "result",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/investment-assistant/history",
+    "/api/test-push"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/push-log",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/investment-assistant/history",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/test-push",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/investment-assistant/history,/api/test-push",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C12",
+   "name": "检测中心",
+   "tier": "simple",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 1,
+   "contractFieldCount": 7,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 7,
+    "ok": 0,
+    "missing": 7,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/diag",
+     "field": "ok",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "at",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "ts",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "backoff",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "dayGuard",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "financial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/diag",
+     "field": "notificationArchive.receiverDeliveryCertified",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C13",
+   "name": "身份与访问",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 6,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 6,
+    "ok": 0,
+    "missing": 6,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/lock/status",
+     "field": "role",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasPassword",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasViewPassword",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasBoundPhone",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "boundPhone",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "appVer",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/lock/unlock",
+    "/api/lock/trust"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/lock/unlock",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/trust",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/lock/unlock,/api/lock/trust",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C14",
+   "name": "口令安全（修改密码）",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 0,
+   "noteFieldCount": 2,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "ticket",
+    "otpToken"
+   ],
+   "routesWithoutFields": [
+    "/api/lock/change",
+    "/api/lock/forgot",
+    "/api/lock/otp-delivery",
+    "/api/lock/verify-code"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/lock/change",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/forgot",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/otp-delivery",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/verify-code",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "4 条路由无契约字段: /api/lock/change,/api/lock/forgot,/api/lock/otp-delivery,/api/lock/verify-code",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C15",
+   "name": "设备授权与管理",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 5,
+   "contractFieldCount": 5,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 5,
+    "ok": 0,
+    "missing": 5,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/lock/devices",
+     "field": "items[].id",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/devices",
+     "field": "items[].role",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/devices",
+     "field": "items[].ts",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/devices",
+     "field": "items[].idleLeftHours",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/devices",
+     "field": "viewIdleHours",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/lock/pending-list",
+    "/api/lock/pending-approve",
+    "/api/lock/revoke",
+    "/api/auth/code"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/lock/devices",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/lock/pending-list",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/lock/pending-approve",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/revoke",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/auth/code",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "4 条路由无契约字段: /api/lock/pending-list,/api/lock/pending-approve,/api/lock/revoke,/api/auth/code",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C16",
+   "name": "找回手机",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 3,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 3,
+    "ok": 0,
+    "missing": 3,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/lock/phone",
+     "field": "bound",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/phone",
+     "field": "masked",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/phone",
+     "field": "ownershipVerified",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/lock/bind-phone",
+    "/api/lock/forgot",
+    "/api/lock/verify-code"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/lock/phone",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/lock/bind-phone",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/forgot",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/lock/verify-code",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "3 条路由无契约字段: /api/lock/bind-phone,/api/lock/forgot,/api/lock/verify-code",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C17",
+   "name": "板块主线与指数",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 20,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 20,
+    "ok": 0,
+    "missing": 20,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/state",
+     "field": "snapshotSchemaVersion",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "sessionRole",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.trading",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.observedAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.indices[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.mood.upRatio",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.rows[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "opportunityRadar.items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rzBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rqBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.totalBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.date",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.partial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.sourceQuoteAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession.cards",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "configRevisionHint",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/decision-sector-context",
+    "/api/reference-indexes"
+   ],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/decision-sector-context,/api/reference-indexes",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C18",
+   "name": "ETF 及大资金",
+   "tier": "simple",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 1,
+   "contractFieldCount": 5,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 5,
+    "ok": 0,
+    "missing": 5,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/research/deep/capital-policy",
+     "field": "result",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/deep/capital-policy",
+     "field": "result.mode",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/deep/capital-policy",
+     "field": "result.researchOnly",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/deep/capital-policy",
+     "field": "result.canNotify",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/deep/capital-policy",
+     "field": "result.canTrade",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/deep/capital-policy",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C19",
+   "name": "政策事件与新闻公告",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 0,
+   "noteFieldCount": 5,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "symbol",
+    "asOf",
+    "offset",
+    "limit",
+    "retrievalCoverage"
+   ],
+   "routesWithoutFields": [
+    "/api/research/news-evidence",
+    "/api/stock-news-risk"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/news-evidence",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "2 条路由无契约字段: /api/research/news-evidence,/api/stock-news-risk",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C20",
+   "name": "策略竞争",
+   "tier": "complex",
+   "evidenceLevel": "none",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/strategy/dashboard",
+    "/api/reference-strategy-stats",
+    "/api/reference-strategy-research"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/reference-strategy-research",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "3 条路由无契约字段: /api/strategy/dashboard,/api/reference-strategy-stats,/api/reference-strategy-research",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C21",
+   "name": "AI 研究与因子",
+   "tier": "complex",
+   "evidenceLevel": "none",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/research/agent-status",
+    "/api/research/public-factors",
+    "/api/research/learning-runtime"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/agent-status",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/public-factors",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/learning-runtime",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "3 条路由无契约字段: /api/research/agent-status,/api/research/public-factors,/api/research/learning-runtime",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C22",
+   "name": "历史回测",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 4,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "pending",
+    "empty",
+    "error",
+    "recordedAt"
+   ],
+   "routesWithoutFields": [
+    "/api/backtest",
+    "/api/backtest/result",
+    "/api/research/paper-account"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/backtest",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/paper-account",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "3 条路由无契约字段: /api/backtest,/api/backtest/result,/api/research/paper-account",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C23",
+   "name": "复盘进化与学习",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 7,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 7,
+    "ok": 0,
+    "missing": 7,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.status",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.asOf",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].freezeHash",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].price",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].windows[]",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/learn-status",
+    "/api/learnall-status",
+    "/api/learn-fused"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/decision-center/pick-review",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/learn-status",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/learnall-status",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/learn-fused",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "3 条路由无契约字段: /api/learn-status,/api/learnall-status,/api/learn-fused",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C24",
+   "name": "研究档案",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 3,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 3,
+    "ok": 0,
+    "missing": 3,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "ok",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "result",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "result.templates[]",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/research/workspace",
+    "/api/research/shortline"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/workspace",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/shortline",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/evidence-workbench",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/research/workspace,/api/research/shortline",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C25",
+   "name": "通知路由与通道",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 5,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 5,
+    "ok": 0,
+    "missing": 5,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/config",
+     "field": "revision",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "writable",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "investmentAssistant",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "cfgSet",
+     "state": "missing"
+    },
+    {
+     "route": "/api/config",
+     "field": "cfgRange",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/settings/feishu",
+    "/api/test-push"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/settings/feishu",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/config",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/test-push",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/settings/feishu,/api/test-push",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C26",
+   "name": "数据采集与研究证据",
+   "tier": "complex",
+   "evidenceLevel": "none",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 9,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/research/stock-observation-status",
+    "/api/research/stock-observations",
+    "/api/research/stock-memory",
+    "/api/research/observe-stock",
+    "/api/research/public-sectors",
+    "/api/research/sector-capture-relations",
+    "/api/research/eastmoney-breadth",
+    "/api/research/decision-pipeline",
+    "/api/research/import-workbook"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/stock-observation-status",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/stock-observations",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/stock-memory",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/observe-stock",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/public-sectors",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/sector-capture-relations",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/eastmoney-breadth",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/decision-pipeline",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/import-workbook",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "9 条路由无契约字段: /api/research/stock-observation-status,/api/research/stock-observations,/api/research/stock-memory,/api/research/observe-stock,/api/research/public-sectors,/api/research/sector-capture-relations,/api/research/eastmoney-breadth,/api/research/decision-pipeline,/api/research/import-workbook",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C27",
+   "name": "权威账本",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 0,
+   "noteFieldCount": 1,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "action"
+   ],
+   "routesWithoutFields": [
+    "/api/research/order-account",
+    "/api/paper/ledger"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/order-account",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/paper/ledger",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "2 条路由无契约字段: /api/research/order-account,/api/paper/ledger",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C28",
+   "name": "风险证据导入",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 1,
+   "contractFieldCount": 0,
+   "noteFieldCount": 1,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "action"
+   ],
+   "routesWithoutFields": [
+    "/api/research/order-account"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/order-account",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "1 条路由无契约字段: /api/research/order-account",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C29",
+   "name": "36 规则",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 0,
+   "noteFieldCount": 1,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "catalog"
+   ],
+   "routesWithoutFields": [
+    "/api/research/strategy36",
+    "/api/research/strategy36/observe"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/strategy36",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/strategy36/observe",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "2 条路由无契约字段: /api/research/strategy36,/api/research/strategy36/observe",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C30",
+   "name": "自适应与完整实验",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 1,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "stale"
+   ],
+   "routesWithoutFields": [
+    "/api/research/adaptive-latest",
+    "/api/research/adaptive-market",
+    "/api/research/complete-run"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/adaptive-latest",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/adaptive-market",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/complete-run",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "3 条路由无契约字段: /api/research/adaptive-latest,/api/research/adaptive-market,/api/research/complete-run",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C31",
+   "name": "缓存磁盘实验",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 6,
+   "contractFieldCount": 0,
+   "noteFieldCount": 4,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "codes",
+    "limit",
+    "skipped",
+    "verifiedLive"
+   ],
+   "routesWithoutFields": [
+    "/api/research/cache-scan",
+    "/api/research/cache-ledger",
+    "/api/research/disk-save",
+    "/api/research/disk-scan",
+    "/api/research/disk-ledger",
+    "/api/research/history-refresh"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/cache-scan",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/cache-ledger",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/disk-save",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/disk-scan",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/disk-ledger",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/research/history-refresh",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "6 条路由无契约字段: /api/research/cache-scan,/api/research/cache-ledger,/api/research/disk-save,/api/research/disk-scan,/api/research/disk-ledger,/api/research/history-refresh",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C32",
+   "name": "模型运行与容量检测",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 0,
+   "noteFieldCount": 1,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "probeModel"
+   ],
+   "routesWithoutFields": [
+    "/api/research/learning-runtime",
+    "/api/research/agent-status",
+    "/api/research/capabilities"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/learning-runtime",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/agent-status",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/capabilities",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "3 条路由无契约字段: /api/research/learning-runtime,/api/research/agent-status,/api/research/capabilities",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C33",
+   "name": "系统就绪与版本",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 6,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 6,
+    "ok": 0,
+    "missing": 6,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/lock/status",
+     "field": "role",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasPassword",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasViewPassword",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "hasBoundPhone",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "boundPhone",
+     "state": "missing"
+    },
+    {
+     "route": "/api/lock/status",
+     "field": "appVer",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/system/readiness"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/system/readiness",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "1 条路由无契约字段: /api/system/readiness",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C34",
+   "name": "受控源码",
+   "tier": "complex",
+   "evidenceLevel": "none",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/source",
+    "/api/source-all"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/source",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/source-all",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "2 条路由无契约字段: /api/source,/api/source-all",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C35",
+   "name": "发布收件箱",
+   "tier": "complex",
+   "evidenceLevel": "none",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 4,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/release/requests",
+    "/api/release/command",
+    "/api/release/update",
+    "/api/release/publish"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/release/requests",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/release/command",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/release/update",
+     "outcome": "skipped-write-or-unconfirmed"
+    },
+    {
+     "path": "/api/release/publish",
+     "outcome": "skipped-write-or-unconfirmed"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "4 条路由无契约字段: /api/release/requests,/api/release/command,/api/release/update,/api/release/publish",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C36",
+   "name": "外观与本机偏好",
+   "tier": "local",
+   "evidenceLevel": "none",
+   "verdict": "local-only",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 0,
+   "contractFieldCount": 0,
+   "noteFieldCount": 0,
+   "fieldSummary": null,
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [],
+   "skippedRoutes": [],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "无字段证据，待主工程补契约",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C37",
+   "name": "决策中心与每日选股复盘",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 3,
+   "contractFieldCount": 7,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 7,
+    "ok": 0,
+    "missing": 7,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.status",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.asOf",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].freezeHash",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].price",
+     "state": "missing"
+    },
+    {
+     "route": "/api/decision-center/pick-review",
+     "field": "result.rows[].windows[]",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/decision-center",
+    "/api/decision-center/account-summary"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/decision-center/pick-review",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/decision-center/account-summary",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/decision-center,/api/decision-center/account-summary",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C38",
+   "name": "机会雷达与异动盯盘",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 5,
+   "contractFieldCount": 28,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 28,
+    "ok": 0,
+    "missing": 28,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/state",
+     "field": "snapshotSchemaVersion",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "sessionRole",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.day",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "marketClock.trading",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "snapshotDay",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.observedAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.indices[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.mood.upRatio",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "dashboard.rows[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "opportunityRadar.items[]",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.note",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rzBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.rqBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.totalBalance",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.date",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.partial",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "external.items.margin.sourceQuoteAt",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "closeSession.cards",
+     "state": "missing"
+    },
+    {
+     "route": "/api/state",
+     "field": "configRevisionHint",
+     "state": "missing"
+    },
+    {
+     "route": "/api/opportunity-radar/receiver",
+     "field": "result.receiver.status",
+     "state": "missing"
+    },
+    {
+     "route": "/api/opportunity-radar/receiver",
+     "field": "result.receiver.revision",
+     "state": "missing"
+    },
+    {
+     "route": "/api/opportunity-radar/receiver",
+     "field": "result.receiver.focus",
+     "state": "missing"
+    },
+    {
+     "route": "/api/opportunity-radar/receiver",
+     "field": "result.receiver.preferences.minimumPriority",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].code",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].name",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "items[].condition",
+     "state": "missing"
+    },
+    {
+     "route": "/api/fast-stock-moves/watch",
+     "field": "limit",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/opportunity-radar",
+    "/api/fast-stock-moves"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/opportunity-radar/receiver",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/fast-stock-moves/watch",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "2 条路由无契约字段: /api/opportunity-radar,/api/fast-stock-moves",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C39",
+   "name": "投资助手",
+   "tier": "complex",
+   "evidenceLevel": "note",
+   "verdict": "blocked-no-contract",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 2,
+   "contractFieldCount": 0,
+   "noteFieldCount": 4,
+   "fieldSummary": {
+    "total": 0,
+    "ok": 0,
+    "missing": 0,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [
+    "preferences",
+    "deliveryReadiness",
+    "runtime",
+    "historyCoverage"
+   ],
+   "routesWithoutFields": [
+    "/api/investment-assistant",
+    "/api/investment-assistant/history"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/investment-assistant",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/investment-assistant/history",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "仅 note 字段名证据，无字段契约（类型/权限/时效未定）",
+    "2 条路由无契约字段: /api/investment-assistant,/api/investment-assistant/history",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  },
+  {
+   "cardId": "C40",
+   "name": "证据工作台与深度研究",
+   "tier": "medium",
+   "evidenceLevel": "contract",
+   "verdict": "missing",
+   "level": "partial",
+   "responseVerified": false,
+   "routeCount": 5,
+   "contractFieldCount": 3,
+   "noteFieldCount": 0,
+   "fieldSummary": {
+    "total": 3,
+    "ok": 0,
+    "missing": 3,
+    "invalid": 0,
+    "rejected": 0,
+    "stale": 0,
+    "future": 0
+   },
+   "missingFields": [
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "ok",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "result",
+     "state": "missing"
+    },
+    {
+     "route": "/api/research/evidence-workbench",
+     "field": "result.templates[]",
+     "state": "missing"
+    }
+   ],
+   "invalidFields": [],
+   "rejectedFields": [],
+   "noteFieldsPresent": [],
+   "noteFieldsAbsent": [],
+   "routesWithoutFields": [
+    "/api/signals/evidence",
+    "/api/close-review-evidence",
+    "/api/research/automatic-evidence",
+    "/api/research/deep"
+   ],
+   "skippedRoutes": [
+    {
+     "path": "/api/research/evidence-workbench",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/signals/evidence",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/close-review-evidence",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/automatic-evidence",
+     "outcome": "skipped-role"
+    },
+    {
+     "path": "/api/research/deep",
+     "outcome": "skipped-role"
+    }
+   ],
+   "payloadNotCountedRoutes": [],
+   "extraRoutes": [],
+   "semanticUnknown": 0,
+   "gaps": [
+    "4 条路由无契约字段: /api/signals/evidence,/api/close-review-evidence,/api/research/automatic-evidence,/api/research/deep",
+    "真实回包逐卡未验（须正式入口登录）"
+   ]
+  }
+ ],
+ "note": "40卡逐卡离线证据展示归档：缺字段逐项列名，绑定/样本≠真实回包验收"
+}

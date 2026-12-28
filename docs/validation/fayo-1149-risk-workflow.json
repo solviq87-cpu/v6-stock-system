@@ -1,0 +1,113 @@
+{
+  "scope": "disposable native editor workbench; archived Tencent quotes",
+  "RT091": {
+    "denied": {
+      "anonymous": {
+        "/api/risk-workbench": 200,
+        "/api/research/risk-center?advanced=1": 200,
+        "/api/holdings": 200
+      },
+      "viewer": {
+        "/api/risk-workbench": 200,
+        "/api/research/risk-center?advanced=1": 200,
+        "/api/holdings": 200
+      }
+    },
+    "invalid": {
+      "account=other": 400,
+      "account=": 400,
+      "code=bad": 400,
+      "account=pool&account=pre": 400,
+      "debug=1": 400
+    },
+    "wrongMethod": 405,
+    "unchangedStores": true,
+    "status": "incomplete-evidence",
+    "unknown": 16,
+    "selectedCode": "000001",
+    "primary": "primary",
+    "generatedAt": 1797767599814,
+    "cardAudit": {
+      "reason": "回包未通过 · rejected",
+      "facts": [
+        "A·跟单盘 · 000001 · 风险回执 2026/12/20 19:53:57",
+        "账户汇总 · 待处理 1 项 · 证据未知 16 项；标的范围返回 19 条记录",
+        "风险证据不完整，当前风险待核验。",
+        "私密通知未就绪；送达另查投递回执。"
+      ]
+    }
+  },
+  "FN091": [
+    {
+      "width": 390,
+      "current": {
+        "total": 0,
+        "recent": 0,
+        "stale": 0,
+        "future": 0,
+        "unknown": 0,
+        "verifiedLive": false
+      },
+      "status": "unknown",
+      "historical": {
+        "source": "tencent",
+        "day": "2026-12-18",
+        "sampleCount": 3,
+        "latestQuoteAt": 1797581700000,
+        "latestReceivedAt": 1797721618294,
+        "asOf": 1797767609306,
+        "historicalOnly": true,
+        "canTrade": false,
+        "canNotify": false
+      }
+    },
+    {
+      "width": 1440,
+      "current": {
+        "total": 0,
+        "recent": 0,
+        "stale": 0,
+        "future": 0,
+        "unknown": 0,
+        "verifiedLive": false
+      },
+      "status": "unknown",
+      "historical": {
+        "source": "tencent",
+        "day": "2026-12-18",
+        "sampleCount": 3,
+        "latestQuoteAt": 1797581700000,
+        "latestReceivedAt": 1797721618294,
+        "asOf": 1797767614716,
+        "historicalOnly": true,
+        "canTrade": false,
+        "canNotify": false
+      }
+    }
+  ],
+  "C09": {
+    "muted": true,
+    "readback": true,
+    "unknownRisk": 16
+  },
+  "FN032": {
+    "actions": [
+      {
+        "width": 390,
+        "cancelledWithoutPost": true,
+        "fired": 0,
+        "time": "19:53:46",
+        "display": "本次巡检 · 服务端时间 19:53:46 · 触发 0 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。"
+      },
+      {
+        "width": 1440,
+        "cancelledWithoutPost": true,
+        "fired": 0,
+        "time": "19:53:54",
+        "display": "本次巡检 · 服务端时间 19:53:54 · 触发 0 项。仅统计符合提醒条件且未被静音或抑制的动作。零触发不能证明行情完整或没有风险。送达情况请查看投递追踪。"
+      }
+    ],
+    "channel": "unconfigured",
+    "receiverConfirmed": false
+  }
+}

@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: changed bytes with unchanged labels need review, not auto approval
+ok 1 - changed bytes with unchanged labels need review, not auto approval
+  ---
+  duration_ms: 6.808855
+  type: 'test'
+  ...
+# Subtest: lockfile changes and missing or inconsistent manifests stay visible
+ok 2 - lockfile changes and missing or inconsistent manifests stay visible
+  ---
+  duration_ms: 2.275697
+  type: 'test'
+  ...
+# Subtest: reject inconsistent capacity, duplicate source or traversal
+ok 3 - reject inconsistent capacity, duplicate source or traversal
+  ---
+  duration_ms: 1.085374
+  type: 'test'
+  ...
+# Subtest: a changed committed tree cannot silently pass because the original fixed files are unchanged
+ok 4 - a changed committed tree cannot silently pass because the original fixed files are unchanged
+  ---
+  duration_ms: 0.639072
+  type: 'test'
+  ...
+# Subtest: root modules and tracked configuration supplement review without private runtime state
+ok 5 - root modules and tracked configuration supplement review without private runtime state
+  ---
+  duration_ms: 1.325316
+  type: 'test'
+  ...
+# Subtest: root configuration changes are visible in supplemental handoff comparisons
+ok 6 - root configuration changes are visible in supplemental handoff comparisons
+  ---
+  duration_ms: 0.649999
+  type: 'test'
+  ...
+# Subtest: official desktop and phone native entry, service and worker use a single release cache version
+ok 7 - official desktop and phone native entry, service and worker use a single release cache version
+  ---
+  duration_ms: 19.424544
+  type: 'test'
+  ...
+# Subtest: legacy recovery desktop and phone retain their historical version and exact approved bytes
+ok 8 - legacy recovery desktop and phone retain their historical version and exact approved bytes
+  ---
+  duration_ms: 35.922672
+  type: 'test'
+  ...
+# Subtest: research UI script URL is bumped after explanation and episode changes
+ok 9 - research UI script URL is bumped after explanation and episode changes
+  ---
+  duration_ms: 0.825233
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 131.52342

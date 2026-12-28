@@ -1,0 +1,42 @@
+{
+  "controlledReplay": true,
+  "live": false,
+  "originalTrigger": "manual-research",
+  "queueTriggerCertified": false,
+  "notifications": 0,
+  "results": {
+    "symbol": "600519",
+    "observedAt": 1797721953652,
+    "bars": 120,
+    "restartCaptures": 0,
+    "attempts": 1,
+    "revision": 1,
+    "historyHash": "9e7a68164d58c50a30e4fd3a97debb006c87237108234a1424c949968203d18e",
+    "observationHash": "781ca9b9e211160a69dcb28156055f439ea523a9176f9bef505e28758bfcf89e"
+  },
+  "checkpoints": [
+    {
+      "phase": "observation",
+      "exit": 71,
+      "pending": 1,
+      "completed": 0
+    },
+    {
+      "phase": "attempt",
+      "exit": 72,
+      "pending": 0,
+      "completed": 1
+    },
+    {
+      "phase": "recover",
+      "exit": 0,
+      "pending": 0,
+      "completed": 1
+    }
+  ],
+  "widths": [
+    390,
+    1440
+  ],
+  "viewerDenied": true
+}

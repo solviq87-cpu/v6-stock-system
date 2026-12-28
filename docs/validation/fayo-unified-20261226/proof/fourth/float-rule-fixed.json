@@ -1,0 +1,41 @@
+{
+  "table": [
+    {
+      "floatCap": null,
+      "capYi": null,
+      "capOk": null,
+      "amp20": 2,
+      "swingDays": 0,
+      "maxUp": 0,
+      "maxDown": 0
+    },
+    {
+      "floatCap": 4999000000,
+      "capYi": 50,
+      "capOk": false,
+      "amp20": 2,
+      "swingDays": 0,
+      "maxUp": 0,
+      "maxDown": 0
+    },
+    {
+      "floatCap": 5000000000,
+      "capYi": 50,
+      "capOk": true,
+      "amp20": 2,
+      "swingDays": 0,
+      "maxUp": 0,
+      "maxDown": 0
+    },
+    {
+      "floatCap": 5001000000,
+      "capYi": 50,
+      "capOk": true,
+      "amp20": 2,
+      "swingDays": 0,
+      "maxUp": 0,
+      "maxDown": 0
+    }
+  ],
+  "oldLabel": false
+}

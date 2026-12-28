@@ -1,0 +1,61 @@
+{
+  "batch": "1149-31",
+  "reviewedCommit": "8bc9263de4cbca8327a95f27c0abb7b20608a00d",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-observation-cache.py": "5e82f23bbe339bbb6fcf78e9671783cc9ac72c3a619f1bcc0aabc9a9cf7036c1",
+    "V6_BO/public/nova/research.js": "0d4a42a59e164b2e8ef7941af55b234b6b08c24c251fe376c47eb9528c43b336",
+    "V6_BO/server.js": "6e95749684b6ee610eb150582a0527c9607bf4a7015d1e1580f1289bff5ec6eb",
+    "V6_BO/src/research/automatic-research.js": "430879205655c0fd6832411ecd4205f4949f23fa132604007853e7695aa8ef69",
+    "V6_BO/src/server/research-disk-operations.js": "cb7bc5b61810fca8511f474ce6cd837fb06aa965915d3dabc15bf2228c911618",
+    "V6_BO/src/strategy/cached-kline-adapter.js": "b9faa9ec43cf138f834bb0916ae40067eb4c387d428b4b983612fffee8c0fc02",
+    "V6_BO/src/strategy/feed-quality.js": "61c3592980a57649bfbbe327d948c80cf6c0bb02c7e4bb7e31fc630369e77e66",
+    "V6_BO/src/strategy/persistent-research-cache.js": "bb49d6e569abfb581fb55149a1d6c0e49b64d89f165240cf4da60ff44a31f9c0",
+    "V6_BO/tests/automatic-research-and-close.test.js": "7bd050a732fb9cf402b4eb235d1a1292f940cd28878ae6398eeea94395f25c65",
+    "V6_BO/tests/cache66.test.js": "6135ee1bcb391d824af0afa1b8febc4a6aa8d42bf2e89a7f5c8c89189459c0e6"
+  },
+  "reviewedAt": "2026-12-22T02:40:50+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅两项指定历史扫描。原档每日首次观察有据，1 根当日收盘后，119 根补录，只在实际收到后可用。390 为触控浏览器，未签整卡、实体设备、盘中策略、账本或收益。",
+  "impactReview": "复用已读自动研究的同日原件，后台校验版本、原始响应、证券、时点、价格与股数。原精确整数股对应的小数手可计算，单位不明及冲突仍拒绝。前复权图表优先，不混用。旧档只用于不受改动影响的范围、拒绝及恢复证据。",
+  "evidenceSHA256": {
+    "fayo-1149-observation-cache.json": "a527a18bacc24af71a56a6e23a197bc87da5b57bd3104a0da21b1e9aa59af729",
+    "fayo-1149-scan-observations.json": "a1b0591b545eb838bb13d0ed017a12d43b324191270094e51fd95a9e21333349",
+    "fayo-1149-scan-clocks.json": "a9ddd2ae76e194c29615f34137ad09f44e53ce842021cd9cd20d00a68fe4595e",
+    "fayo-1149-frozen-cache-ledger.json": "07f147c97a1b039cc69a640a03d98d614abbc44fc977f666d5e94a606827eadf",
+    "fayo-1149-history-observation-conflict.json": "6840b6cc2863df09b80371e5e6f06784d44bd4a82dd6a11bb9c32246ae79f62b",
+    "fayo-1149-cache-chain.json": "12c66b76fee5c158344bff4c4542cb2860686536470c357de51583887e049cf4"
+  },
+  "items": [
+    {
+      "id": "FN105",
+      "subject": "cacheScan · 内存扫描 POST /api/research/cache-scan",
+      "group": "C31 历史形态扫描",
+      "decision": "正式验收",
+      "finding": "冷缓存拒绝，读取研究原档后从研究内存执行，不写图表缓存。冻结 C31 1440 和 390 编辑入口实操。新浪 600884 原始响应 120 行逐行对照，独立复算十项，17 条逐项核对结果和界面。原始响应移除后拒绝。复用 31 股整批及双股逐股核验、权限和恢复证据。",
+      "evidence": [
+        "fayo-1149-observation-cache.json",
+        "fayo-1149-scan-observations.json",
+        "fayo-1149-scan-clocks.json",
+        "fayo-1149-frozen-cache-ledger.json",
+        "fayo-1149-history-observation-conflict.json",
+        "fayo-1149-cache-chain.json"
+      ]
+    },
+    {
+      "id": "FN108",
+      "subject": "diskScan · 磁盘扫描 POST /api/research/disk-scan",
+      "group": "C31 历史形态扫描",
+      "decision": "正式验收",
+      "finding": "明确保存后逐根核对磁盘证据，按原始采集而非写入时间回读。冻结 C31 1440 和 390 编辑入口实操。新浪 600884 原始响应 120 行逐行对照，独立复算十项，17 条逐项核对结果和界面。原始响应移除后拒绝。复用 31 股整批及双股逐股核验、权限和恢复证据。",
+      "evidence": [
+        "fayo-1149-observation-cache.json",
+        "fayo-1149-scan-observations.json",
+        "fayo-1149-scan-clocks.json",
+        "fayo-1149-frozen-cache-ledger.json",
+        "fayo-1149-history-observation-conflict.json",
+        "fayo-1149-cache-chain.json"
+      ]
+    }
+  ]
+}

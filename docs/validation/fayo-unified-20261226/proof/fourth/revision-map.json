@@ -1,0 +1,75 @@
+{
+  "previous": "181e14e3e1db80d2a77c1abe603303ed328f5272",
+  "localSource": "fe1b4ea12b6dbe29e6381cdee883fdd897a8856f",
+  "businessTree": "9230527bfeb87203b2c1cb8ec1324c07d5e7f412",
+  "files": {
+    "V6_BO/public/assets/app.js": {
+      "sha256": "0e99c60f7e82f00a5cc7ee6436424dc8213a4cefd2d44e6e17c1ccfb051c7e60",
+      "blob": "016ba4aed6b6a2bf27c90e2c68d196a37849ec7c"
+    },
+    "V6_BO/public/nova/c19-digest.mjs": {
+      "sha256": "73fe7c3112341c0ebcc36a60ed5ef97a4aa9e748325f6a8426a83fd53c724064",
+      "blob": "4f1f65d33555f514e7b114b946cd27387e19114a"
+    },
+    "V6_BO/public/nova/command-selection.mjs": {
+      "sha256": "e7e9875dc206e4ea23881028cc5d49d6dfb098d2374adb72bef1454e11df6414",
+      "blob": "3db0f5dc65b862afe096d019aa000452d64cd40b"
+    },
+    "V6_BO/public/nova/market.js": {
+      "sha256": "988e1581cbb96c85c668cce0655ef5c54c660172e88614c2c24165b8cb0de696",
+      "blob": "559830f33d59947b68b4903e862a4cb729969550"
+    },
+    "V6_BO/public/nova/tianshu.html": {
+      "sha256": "639c60ad69bbdef0b0844fcb52ef2a6b51edf0e75864e64b1b494597bc1a2cf1",
+      "blob": "f93bff2847ee9ba4e73f5099f7e86e11c331cf81"
+    },
+    "V6_BO/public/sw.js": {
+      "sha256": "a8324f70d56b20bb33cf14ec07daeb4192c2d0f78ad74d7b463292028f5506dc",
+      "blob": "ede7587ab3ebfee6c4cc0b56892fa79fbb871f2c"
+    },
+    "V6_BO/src/core/dashboard-view.js": {
+      "sha256": "51d84d7580285c5a604043dec8bc74e15dd239ef91a8f938df67710b64e21848",
+      "blob": "acf3868cc2c02697bea075110501321867b7858a"
+    },
+    "V6_BO/src/core/market-display-snapshot.js": {
+      "sha256": "42a449150a9f27a93596525817c8973c233859dab6dae3216db11f09042dec47",
+      "blob": "ca9d9cdb9b2b4430f180224ba580a22ed6be2b31"
+    },
+    "V6_BO/src/core/wb129-eight-api-groups.cjs": {
+      "sha256": "288ba9f83ec9fe090783c7ec22f69a126ead080dc9fd431d63732a2602dd4f40",
+      "blob": "8100eeb49efdbe0a5160884a5a371634f116d520"
+    },
+    "V6_BO/src/core/wb129-learning-ledger.cjs": {
+      "sha256": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+      "blob": "171ce0a2de196b6f71e242361f60233d78cba92b"
+    },
+    "V6_BO/tests/c19-stock-news.test.mjs": {
+      "sha256": "aba895e01eb0f6378fff52c1fbc30f25ffb854f306ad3637ea405b1975ad8dfc",
+      "blob": "76cb6319711a4b8e7ee5723b482b0810e04657f7"
+    },
+    "V6_BO/tests/fayo-competition-overlap.test.js": {
+      "sha256": "b266df9bd199dd1ec871d94a5b60698724a0c5fe61fabeae5cd64ca775ca4b68",
+      "blob": "8a06a30b0ad5b1f10340c5782f117fe9b7e90360"
+    },
+    "V6_BO/tests/fayo-pool-cap-projection.test.mjs": {
+      "sha256": "516215edc8c7400001c6da4b1128da2ed894eeffcf147474dd77ff5eca95eae7",
+      "blob": "cb7080c8fc18c50fed861522e849cf034a42d6dc"
+    },
+    "V6_BO/tests/fixtures/c22-legacy-overlap-181e14e3.json": {
+      "sha256": "948831188d33c7aafc86aa347a009c8295e3ad9976e496b85f37a31f548946fa",
+      "blob": "68df6f0aa90ed8c6cc978212c164fbb1f6414d9e"
+    },
+    "V6_BO/tests/helpers/drawer-history-receipt-browser.cjs": {
+      "sha256": "a0a8991e6b1b610f1b5eb4c5d8014cdda09e5fac6ba359ad6a5ca2c1fc80849d",
+      "blob": "313794e4063376dfd69eabc7651e1db941ae309c"
+    },
+    "V6_BO/tests/wb129-eight-api-groups.test.mjs": {
+      "sha256": "0de6f619d8cfb41331438b8da73054e5850eafb815011886d428adc4ee763a81",
+      "blob": "8a0b09418d80cbfc49991690420bdb29a682ed5b"
+    },
+    "V6_BO/tests/wb129-learning-ledger.test.mjs": {
+      "sha256": "cbb39e7e90f082dde221e4951916acc35b7e6220301c451801d33ff15001ac1b",
+      "blob": "b0254bc7534af9081a423a1d9dd93db6a4302abb"
+    }
+  }
+}

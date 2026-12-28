@@ -1,0 +1,49 @@
+{
+  "batch": "1149-73",
+  "reviewedCommit": "7879ddbc3726b909ecbc38ceae9e5e187880ec6c",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-live-pressure.py": "13da2011fd1d03b49dfb26da3f8b5d52eeb322000c790f464174f4d2bf766671",
+    "V6_BO/src/core/market-batch-evidence.js": "c82409e72a4147985f11cbefcec5e2aa1683ea900a99f53ca4da02cd4504d5a6",
+    "V6_BO/src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+    "V6_BO/scripts/verify-1149-intraday.py": "349ccf77eb954735170b43ea0815af33fc8cef7bfe9939fd4f54798b68d0a02c"
+  },
+  "reviewedAt": "2026-12-22T11:03:31+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按用户授权依据原标准签收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅扫描排队、预算和积压下的延迟实测。观测窗口内无扫描批次饿死，不推断长稳、完整策略判定或重点股时效达标。",
+  "impactReview": "复用隔离压力拒绝、过期输入门禁和风险专位证据，补入 12 月 22 日自然连续竞价同名册回执、原入口双宽页面。批次准入数取实际读数，落盘后的权限标记不倒推早先准入。对过期原报价另回放即时用途门禁。",
+  "evidenceSHA256": {
+    "fayo-1149-live-pressure.json": "64709ac656ed028d82e43abaa4672d4ad9066f39307b9b161742906413e476f0",
+    "fayo-1149-scan-pressure.json": "6e5e75e45037e8de7265e71e90dc8e544bd0a13b1354dc543bd19b517ddd4ccc",
+    "fayo-1149-worker167.json": "086503c4f522ff0dbda358f6915e06b4cd8777fb8e10eded2ef07148623435ea"
+  },
+  "items": [
+    {
+      "id": "SYS08",
+      "subject": "扫描优先级、排队与并发预算",
+      "group": "盘中并发与调度",
+      "decision": "正式验收",
+      "finding": "同名册 5582 股十批全部有策略读取和完成时间。逐批核对后台占用和风险专位 1，队列最长 1 毫秒。初筛与即时门禁分离，首次策略读取时已超时 386 股，发布时 2514 股，复算即时用途全部拒绝。",
+      "evidence": [
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-scan-pressure.json",
+        "fayo-1149-worker167.json"
+      ],
+      "exception": "390 触控浏览器，非手机实机。未发送通知或交易。"
+    },
+    {
+      "id": "SYS12",
+      "subject": "研究积压时度量盘中扫描延迟与饥饿",
+      "group": "盘中并发与调度",
+      "decision": "正式验收",
+      "finding": "10:56 自然盘后台研究占用 1、等待读取 1 时，600 股批次等待 0 毫秒、入队至策略读取 8 毫秒、执行 153 毫秒，整轮 34084 毫秒。C01 双宽覆盖和同版原始快照相符。",
+      "evidence": [
+        "fayo-1149-live-pressure.json",
+        "fayo-1149-scan-pressure.json",
+        "fayo-1149-worker167.json"
+      ],
+      "exception": "390 触控浏览器，非手机实机。未发送通知或交易。"
+    }
+  ]
+}

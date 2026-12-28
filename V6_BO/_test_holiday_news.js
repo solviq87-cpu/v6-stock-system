@@ -22,8 +22,8 @@ const newsSrc = cut('function buildNewsDigest', '// __HOLIDAY_HELPERS_END__');
 // tests/news-current-projection.test.js.
 const mkMerge = new Function('HOLIDAY_BUF_CAP', 'NEWS_ARCHIVE_CAP', 'within3Days', 'newsEvidenceAllowsItem', `${mergeSrc}\nreturn { mergeArchive };`);
 const { mergeArchive } = mkMerge(1200, 300, within3Days, () => true);
-const mkNews = new Function('S', 'PAPER_CFG', 'PAPER', 'isTradeDay', 'newsEvidenceAllowsItem', 'newsDecisionAllowsItem', `${newsSrc}\nreturn { buildNewsDigest, holidaySpanUpToToday, holidayDigestShouldFire };`);
-const api = mkNews({ news: { badAll: [], goodAll: [], neutralAll: [] } }, {}, {}, () => true, () => true, () => true);
+const mkNews = new Function('S', 'PAPER_CFG', 'PAPER', 'isTradeDay', 'newsEvidenceAllowsItem', 'newsDecisionAllowsItem', 'require', `${newsSrc}\nreturn { buildNewsDigest, holidaySpanUpToToday, holidayDigestShouldFire };`);
+const api = mkNews({ news: { badAll: [], goodAll: [], neutralAll: [] } }, {}, {}, () => true, () => true, () => true, require);
 
 let pass = 0, fail = 0;
 const ok = (c, n, g) => { if (c) { pass++; console.log('  ✅ ' + n + (g !== undefined ? '  → ' + g : '')); } else { fail++; console.log('  ❌ ' + n + '  → ' + g); } };
@@ -43,7 +43,7 @@ sec('① mergeArchive：keepAll 跳过近3日过滤 + 去重 + 上限');
 
 sec('② buildNewsDigest：注入 src 汇总假期全景（按日期过滤 + 多日高频段）');
 {
-  const mkItem = (type, t, codes, stocks, why, title) => ({ id: 'id-' + Math.random(), type, t, title: title || (type + '示例新闻' + t), summary: '', codes: codes || [], stocks: stocks || [], why: why || 'x', sectors: [] });
+  const mkItem = (type, t, codes, stocks, why, title) => ({ id: 'id-' + Math.random(), type, t, publishedAt: require('./src/core/news-evidence-journal').sourceTime(t), title: title || (type + '示例新闻' + t), summary: '', codes: codes || [], stocks: stocks || [], why: why || 'x', sectors: [] });
   const good = [mkItem('good', '2026-10-01 09:00:00', ['600000'], ['测试(600000)'], '命中利好词'), mkItem('good', '2026-10-01 15:00:00'), mkItem('good', '2026-10-08 10:00:00', ['000001'], ['样例(000001)'], '命中利好词')];
   const bad = [mkItem('bad', '2026-10-01 11:00:00'), mkItem('bad', '2026-10-01 14:00:00')];
   const neutral = [mkItem('neutral', '2026-10-05 10:00:00')];
@@ -87,7 +87,9 @@ sec('④ server.js 接线（不接上等于没做）');
 {
   ok(!/\r/.test(SRC), 'server.js 无 CRLF（Edit 陷阱）');
   ok(/holidayDigestShouldFire\(\(S\.news\.holidayBuf \|\| \[\]\).length\)/.test(SRC), '假期调度器真正调用 holidayDigestShouldFire（带缓冲长度）');
-  ok(/buildNewsDigest\(span, '假期要闻全景 · 开盘前必读'/.test(SRC), '假期调度器用 span 调 buildNewsDigest 全景汇总');
+  ok(/pushNewsDigest\(span, '假期要闻全景 · 开盘前必读'/.test(SRC) &&
+    /buildNewsDigest\(dates,label,topN,src,/.test(cut('function pushNewsDigest(', '// 假期辅助函数')),
+    '假期调度器用 span 经 pushNewsDigest 调 buildNewsDigest 全景汇总');
   ok(/S\.news\.holidayBuf = mergeArchive\(S\.news\.holidayBuf/.test(SRC), 'seedNews/refreshNews 把新闻累积进 holidayBuf（keepAll）');
   ok(/S\.news\.holidayBuf = \[\]/.test(SRC), '交易日清空 holidayBuf');
   // ⚠️ 2026-10-05 改口径：旧写法是 `span>=3 就 return`，把长假【中间】的周日（国庆 10/4，
@@ -126,7 +128,7 @@ sec('⑤ 端到端：真实 2026 放假表 + 可控时钟 → 汇总必须发在
   };
   // isTradeDay 开头会调 holidayTableWarn()（节假日表过期告警），抽取执行时必须注入
   const REAL_TRADE = new Function('MARKET_HOLIDAYS', 'MARKET_WORKDAYS', 'holidayTableWarn',
-    grabFn('isTradeDay') + '\nreturn isTradeDay;'
+    cut('const HOLIDAY_MAX_YEAR =', 'let _holidayWarnDay') + grabFn('isTradeDay') + '\nreturn isTradeDay;'
   )(new Set(grabSet('MARKET_HOLIDAYS')), new Set(grabSet('MARKET_WORKDAYS')), () => {});
 
   // ① 可控时钟：无参 new Date() 与 Date.now() 都固定到指定时刻，这样"今天/明天"才可控

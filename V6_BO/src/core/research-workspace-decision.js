@@ -4,6 +4,9 @@ const fs=require('node:fs'),path=require('node:path');
 const {compareRuleSystems}=require('../strategy/rule-comparison');
 const {evaluatePythonEvidence}=require('./python-three-round-evidence');
 const {normalizeMarketLinkageEvidence}=require('./market-sector-stock-linkage');
+const {dailyKlineMetadataValid,dailyEvidenceAvailable}=require('./kline-source-continuity');
+const {marketEvidenceAdverse,stockFundSessions}=require('./market-evidence-quality');
+const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
 const own=(o,k)=>o!=null&&Object.prototype.hasOwnProperty.call(o,k);
@@ -37,37 +40,12 @@ function nativeReceiptVisible(row,symbol,date,cutoff){
 }
 // Match the existing public-funds projection: incomplete daily totals are
 // display-only, not three-day funds evidence for the native eight-word rule.
-function closedWorkspaceFundDays(flow,symbol,bars,at){
- const flags=['simulated','synthetic','mock','fixture','testSample','retracted','fundsConflict','fundsSourceConflict'];
- const receiptClocks=['sourceTimestamp','firstObservedAt','retrievedAt','observedAt','knownAt','receivedAt','availableAt','recordedAt','fundsRetrievedAt','fundsSourceTimestamp'];
- const validMetadata=row=>row&&typeof row==='object'&&!Array.isArray(row)&&
-  !flags.some(k=>[true,1,'true','1','是'].includes(row[k]))&&
-  !['unknown','unavailable','not-requested','retracted','simulated','conflict','partial-evidence'].includes(row.status)&&
-  row.partial!==true&&row.closed!==false&&row.isClosed!==false&&row.dailyResearchEligible!==false&&
-  ['symbol','code'].every(k=>row[k]==null||row[k]===symbol)&&
-  ['source','provider','upstream','fundsSource'].every(k=>row[k]==null||row[k]==='eastmoney')&&
-  ['unit','fundsUnit','amountUnit','currency'].every(k=>row[k]==null||row[k]==='CNY')&&
-  (row.fundsMethod==null||row.fundsMethod==='vendor-order-size-estimate');
- if(!validMetadata(flow)||flow.symbol!==symbol||!known(flow.retrievedAt,at)||evidenceProblem(flow,symbol,at)||
-   !Array.isArray(flow.records)||flow.records.length>120||bars.length<3)return [];
- const dates=bars.slice(-3).map(b=>b.date);
- // Keep the exact latest three sessions; never skip a missing/unfinished
- // session and silently replace it with an older favorable observation.
- const selected=flow.records.filter(row=>dates.includes(row?.tradeDate));
- if(selected.length!==3||new Set(selected.map(row=>row.tradeDate)).size!==3)return [];
- const out=[];
- for(const date of dates){
-  const row=selected.find(r=>r.tradeDate===date),end=Date.parse(date+'T15:10:00+08:00');
-  if(!validMetadata(row)||!finite(row.mainNetInflow)||flow.retrievedAt<end||evidenceProblem(row,symbol,flow.retrievedAt)||
-    row.fundsTradeDate!=null&&row.fundsTradeDate!==date)return [];
-  // Never let receipt of a later batch certify an explicitly pre-close
-  // observation. Legacy absent clocks remain unverified as before.
-  if([flow,row].some(x=>receiptClocks.some(k=>x[k]!=null&&(!known(x[k],flow.retrievedAt)||x[k]<end))))return [];
-  const aliases=['mainNetInflow','mainInflow','mainInflowYuan','netInflowYuan'].filter(k=>row[k]!=null);
-  if(aliases.some(k=>!finite(row[k])||row[k]!==row.mainNetInflow))return [];
-  out.push({date,main:row.mainNetInflow});
- }
- return out;
+function closedWorkspaceFundDays(context,symbol,bars,at){
+ const flow=context?.funds?.stock;
+ if(bars.length<3||evidenceProblem(flow,symbol,at))return [];
+ const selected=stockFundSessions(context,symbol,bars.slice(-3).map(b=>b.date),at);
+ if(selected.some(row=>evidenceProblem(row,symbol,flow.retrievedAt)))return [];
+ return selected.map(row=>({date:row.tradeDate,main:row.mainNetInflow}));
 }
 const SYSTEMS=['fourteen','bazi','gpt','python'];
 function assessResearchAlignment(groups,{linked=false,marketRegime='unknown'}={}){
@@ -112,10 +90,142 @@ function declaredObservationProblem(row,identity,at){
  if(row.tradeDate!=null&&row.date!=null&&row.tradeDate!==row.date)return true;
  return observationClocks.some(k=>row[k]!=null&&!known(row[k],at));
 }
+// The stock store may keep the first unchanged price across later receipts.
+// Validate all declarations before projection and again when reading an older
+// journal. Neither a later archive write nor a parent label repairs a conflict.
+function workspacePriceReceipt(row,owner,at,{daily=false}={}){
+ if(!row||!owner||!time(at))return false;
+ const identity={symbol:owner.symbol,provider:owner.provider,source:owner.provider,priceBasis:owner.priceBasis,currency:'CNY'};
+ const layers=[row,row.quality,row.feed,row.feed?.quality,row.sourceReceipt,row.sourceReceipt?.quality].filter(x=>x!=null);
+ if(!dailyKlineMetadataValid(identity,{expectedBasis:identity.priceBasis,rows:layers})||
+    layers.some(x=>x.market!=null||x.exchange!=null)&&!barOwnersMatch({symbol:identity.symbol,feed:{source:identity.provider}},layers))return false;
+ const settled=daily&&dayValid(row.date)?Date.parse(row.date+'T15:10:00+08:00'):null;
+ if(daily&&(!settled||!known(row.knownAt,at)||row.knownAt<settled||!finite(row.close)||row.close<=0))return false;
+ for(const x of layers){
+  if(declaredObservationProblem(x,identity,at)||!dailyEvidenceAvailable(x,at)||marketEvidenceAdverse(x,{historical:true})||
+     x.usable===false||x.fresh===false||x.finalized!=null&&x.finalized!==true||
+     ['partial','stale'].some(k=>own(x,k)&&x[k]!==false)||
+     ['state','status','feedStatus','quoteStatus','evidenceStatus'].some(k=>/^(?:partial|incomplete|invalid|unavailable|unknown|partial-evidence|stale|expired|withdrawn|retracted|revoked|invalidated|superseded|conflict(?:ing)?|simulation|simulated|synthetic|fixture|mock)$/i.test(String(x[k]??'').trim()))||
+     ['revisedAt','capturedAt'].some(k=>x[k]!=null&&!known(x[k],at)))return false;
+  if(!daily)continue;
+  if(x.date!=null&&x.date!==row.date||x.tradeDate!=null&&x.tradeDate!==row.date)return false;
+  const receipts=['knownAt','firstKnownAt','availableAt','receivedAt','retrievedAt','recordedAt','firstObservedAt','priceKnownAt','amountKnownAt','revisedAt','capturedAt']
+   .map(k=>x[k]).filter(v=>v!=null);
+  if(receipts.some(v=>v<settled||x.recordedAt!=null&&v>x.recordedAt)||
+     ['sourceTimestamp','observedAt','firstKnownAt','revisedAt','priceKnownAt','amountKnownAt'].some(k=>x[k]!=null&&x[k]>row.knownAt)||
+     x.sourceTimestamp!=null&&x.observedAt!=null&&x.sourceTimestamp>x.observedAt)return false;
+ }
+ return true;
+}
 function sourceLink(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return null;u.search='';u.hash='';return u.href;}catch{return null;}}
 function strategyVersions(){
  const files={fourteen:['../../myrules.js','../../analysis.js'],bazi:['../../bazi.js','../../analysis.js'],gpt:['multi-strategy-engine.js','strategy-engine.js','market-regime.js','../../strategies/a-share-strategy-pack.json'],python:['python-three-round-evidence.js']};
  return Object.fromEntries(Object.entries(files).map(([id,names])=>[id,id+'/'+digest(names.map(f=>fs.readFileSync(path.join(__dirname,f),'utf8'))).slice(0,16)]));
+}
+// Retain the exact experimental rule edition that ran. A list of conditions
+// alone cannot establish activation, a zero-hit run or the parameter version.
+// The current catalog is consulted only during a new observation.
+function ruleDeclarationOK(value,symbol,at){
+ return value&&[value,value.feed,value.quality,value.feed?.quality,value.sourceReceipt].filter(x=>x!=null).every(x=>
+  !declaredObservationProblem(x,{symbol},at)&&!marketEvidenceAdverse(x,{historical:true})&&x.partial!==true&&
+  !['capturedAt','revisedAt'].some(k=>x[k]!=null&&!known(x[k],at)));
+}
+function originalRuleInput(r,symbol,at,observationHash){
+ if(!r||r.schemaVersion!==1||r.code!==symbol||r.asOf!==at||!hash(observationHash)||
+    r.pipeline?.observationHash!==observationHash||r.pipeline.mode!=='existing-observation-pipeline'||
+    !hash(r.inputHash)||!hash(r.configHash)||!Object.keys(FLAGS).every(k=>r[k]===FLAGS[k])||
+    !ruleDeclarationOK(r,symbol,at)||!ruleDeclarationOK(r.pipeline,symbol,at)||
+    !Array.isArray(r.evaluations)||r.evaluations.length!==36)return false;
+ const ruleEngine=require('../strategy/research36'),catalog=ruleEngine.getCatalog();
+ if(catalog.version!==r.catalogVersion||catalog.strategies.length!==36)return false;
+ const settings=[];
+ for(const [i,row] of r.evaluations.entries()){
+  const original=catalog.strategies[i];
+  if(!ruleDeclarationOK(row,symbol,at)||row.productionEnabled!==false||row.canTrade!==false||
+    !['id','version','family','name','invalidation'].every(k=>row[k]===original[k])||
+    !finite(row.weight)||row.weight<0||row.weight>100||!Array.isArray(row.checks)||row.checks.length!==original.rules.length)return false;
+  const rules=[];
+  for(const [j,c] of row.checks.entries()){
+   const rule=original.rules[j];
+   if(!ruleDeclarationOK(c,symbol,at)||!['field','op','unit'].every(k=>c[k]===rule[k]))return false;
+   const thresholdOK=rule.type==='boolean'?typeof c.threshold==='boolean':rule.op==='between'?
+    Array.isArray(c.threshold)&&c.threshold.length===2&&c.threshold.every(finite)&&c.threshold[0]<=c.threshold[1]:finite(c.threshold);
+   if(!thresholdOK)return false;
+   const originalRule={...rule,value:c.threshold};rules.push(originalRule);
+   if(c.missing){if(c.value!==null||c.pass!==null)return false;continue;}
+   const p=c.evidence;
+   if(!ruleDeclarationOK(p,symbol,at)||evidenceProblem(p,symbol,at)||
+      ruleEngine.proofProblem({...p,value:c.value},originalRule,symbol,at)||
+      c.pass!==ruleEngine.accepts(c.value,originalRule))return false;
+  }
+  // A zero weight disables a rule irrespective of its configured switch.
+  const configured={...original,enabled:row.status!=='disabled',weight:row.weight,rules};
+  if(row.weight===0&&row.status==='disabled'&&digest(configured)!==row.configHash)configured.enabled=true;
+  if(digest(configured)!==row.configHash)return false;
+  settings.push(configured);
+ }
+ return digest(settings)===r.configHash;
+}
+function sealRuleObservation(source,{tradeDate,provider,priceBasis,conditions}){
+ const rows=conditions.filter(c=>c.system==='research36'),byId=new Map(rows.map(c=>[c.id,c]));
+ const evaluations=source.evaluations.map(row=>{
+  const conditionIds=row.checks.map(c=>row.id+':'+c.field);
+  return {id:row.id,name:row.name,family:row.family,version:row.version,configHash:row.configHash,
+   weight:row.weight,status:row.status,score:row.score,productionEnabled:false,canTrade:false,
+   conditionIds,evidenceIds:conditionIds.map(id=>byId.get(id).evidenceIds[0])};
+ });
+ const body={schemaVersion:1,scope:'sealed-rule-observation',...FLAGS,code:source.code,provider,priceBasis,tradeDate,asOf:source.asOf,
+  observationHash:source.pipeline.observationHash,catalogVersion:source.catalogVersion,inputHash:source.inputHash,
+  configHash:source.configHash,conditionsHash:digest(rows),matched:source.matched,evaluations};
+ return {...body,receiptHash:digest(body)};
+}
+// Verify only the sealed edition against its own conditions and field receipts.
+// Never call today's catalog or regenerate a historical strategy.
+function verifiedRuleObservation(run){
+ const r=run?.research36;
+ if(!r||r.schemaVersion!==1||r.scope!=='sealed-rule-observation'||r.code!==run.symbol||r.asOf!==run.asOf||
+    r.provider!==run.provider||r.priceBasis!==run.priceBasis||r.priceBasis!=='unadjusted'||
+    !time(r.asOf)||r.asOf>Date.now()||r.tradeDate!==run.tradeDate||!dayValid(r.tradeDate)||
+    run.recordedAt!=null&&(!known(run.recordedAt,Date.now())||run.recordedAt<r.asOf)||
+    r.observationHash!==run.observationHash||![r.inputHash,r.configHash,r.observationHash,r.receiptHash,r.conditionsHash].every(hash)||
+    !Object.keys(FLAGS).every(k=>run[k]===FLAGS[k]&&r[k]===FLAGS[k])||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
+    !Array.isArray(run.conditions)||!Array.isArray(run.evidence))return null;
+ try{
+  const {recordedAt,...owner}=run;
+  if(!ruleDeclarationOK(owner,r.code,r.asOf))return null;
+  const {receiptHash,...body}=r,rows=run.conditions.filter(c=>c.system==='research36');
+  if(digest(body)!==receiptHash||digest(rows)!==r.conditionsHash)return null;
+  const conditions=new Map(rows.map(c=>[c.id,c])),nodes=new Map(run.evidence.map(n=>[n.id,n])),seen=new Set();
+  if(nodes.size!==run.evidence.length||conditions.size!==rows.length)return null;
+  let matched=0;
+  for(const rule of r.evaluations){
+   if(!rule.id||seen.has(rule.id)||!rule.version||!hash(rule.configHash)||rule.canTrade!==false||rule.productionEnabled!==false||
+      !Array.isArray(rule.conditionIds)||!rule.conditionIds.length||rule.conditionIds.length!==rule.evidenceIds?.length)return null;
+   seen.add(rule.id);
+   let unknown=0,passed=0;
+   for(const [i,id] of rule.conditionIds.entries()){
+    const c=conditions.get(id),node=nodes.get(rule.evidenceIds[i]);
+    if(!c||!node||c.ruleId!==rule.id||c.version!==rule.version||id!==rule.id+':'+c.field||c.evidenceIds.length!==1||
+       c.evidenceIds[0]!==node.id||node.symbol!==r.code||node.field!==c.field||node.value!==c.value)return null;
+    conditions.delete(id);
+    const {id:ref,...proof}=node;if(digest(proof)!==ref)return null;
+    if(c.status==='unknown'){
+     if(c.value!==null||node.status!=='unknown')return null;
+     unknown++;
+    }else{
+     if(!['pass','fail'].includes(c.status)||node.status!=='observed-unverified'||!node.source||!node.evidenceRef||
+        ![node.periodEnd,node.availableAt,node.receivedAt].every(t=>known(t,r.asOf))||
+        node.periodEnd>node.availableAt||node.availableAt>node.receivedAt)return null;
+     if(c.status==='pass')passed++;
+    }
+   }
+   const count=rule.conditionIds.length;
+   if(rule.score!==(unknown?null:Math.round(passed/count*100))||
+      rule.status!=='disabled'&&(rule.weight===0||rule.status!==(unknown?'insufficient_data':passed===count?'research_candidate':'not_matched')))return null;
+   if(rule.status==='research_candidate')matched++;
+  }
+  return !conditions.size&&matched===r.matched?r:null;
+ }catch{return null;}
 }
 function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvidence,benchmarkEvidence,marketLinkageEvidence}={},{publicHistory=false,includePatternReadout=false}={}){
  const r=result||{},stock=r.stock,at=r.asOf,bundle=r.evidenceBundle;
@@ -124,10 +234,9 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  if(at>Date.now()||stock.bars.some((b,i)=>!b||!dayValid(b.date)||i&&stock.bars[i-1].date>=b.date||
   !['open','high','low','close'].every(k=>finite(b[k])&&b[k]>0)||b.high<Math.max(b.open,b.close,b.low)||b.low>Math.min(b.open,b.close,b.high)||!finite(b.volume)||b.volume<0))throw Error('归档K线顺序、价格或成交量无效');
  const bars=stock.bars.filter(b=>known(b.knownAt,at)&&b.date<=day(at)&&Date.parse(b.date+'T15:10:00+08:00')<=at&&b.knownAt>=Date.parse(b.date+'T15:10:00+08:00'));
- const identity={symbol:stock.symbol,provider:stock.provider,source:stock.provider,priceBasis:stock.priceBasis,currency:'CNY'};
  // Do not erase an explicit source rejection or silently remove that bar to
  // evaluate a different historical window under the same signal identity.
- if(declaredObservationProblem(stock,identity,at)||bars.some(b=>declaredObservationProblem(b,identity,at)))
+ if(!workspacePriceReceipt(stock,stock,at)||bars.some(b=>!workspacePriceReceipt(b,stock,at,{daily:true})))
   throw Error('归档K线有撤回、冲突、模拟、未闭合或身份/时点矛盾，原始档案保留');
  const last=bars.at(-1);if(!last)throw Error('没有截止研究时点的闭合日K');
  const marketLinkage=marketLinkageEvidence===undefined?null:normalizeMarketLinkageEvidence(marketLinkageEvidence,{asOf:at,tradeDate:last.date,provider:stock.provider,symbol:stock.symbol});
@@ -167,8 +276,7 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  for(const field of ['open','high','low','close','volume','amount'])add(field,last[field],{source:stock.source,recordedAt:rowTime,observedAt:Date.parse(last.date+'T15:00:00+08:00'),evidenceId:r.observation?.observationHash});
  const statusRows=r.stockStatus?.securities||[];
  const actual={code:stock.symbol,name:stock.name,price:last.close};
- const flow=r.marketContext?.funds?.stock;
- const fundDays=closedWorkspaceFundDays(flow,stock.symbol,bars,at);
+ const fundDays=closedWorkspaceFundDays(r.marketContext,stock.symbol,bars,at);
  const nativeRows=bars.map((b,i)=>({...b,pct:i?100*(b.close/bars[i-1].close-1):null}));
  let fourteen={stock:actual,rows:nativeRows};
  if(fourteenEvidence!==undefined){
@@ -229,13 +337,17 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
  array(systems.python.rules).forEach(x=>addRule('python',x));
  if(!systems.python.available)addRule('python',{id:'native-three-rounds',label:'原生三轮结果',status:'unknown',reason:systems.python.reason});
  const research36=r.research36;
- const research36Visible=research36?.code===stock.symbol&&(!own(research36,'asOf')||known(research36.asOf,at));
+ const fullRules=research36?.schemaVersion!==undefined||research36?.catalogVersion!==undefined;
+ const research36Visible=fullRules?originalRuleInput(research36,stock.symbol,at,r.observation?.observationHash):
+  research36?.code===stock.symbol&&(!own(research36,'asOf')||known(research36.asOf,at));
  for(const rule of array(research36Visible?research36.evaluations:[]))for(const c of array(rule.checks)){
-  const id=add(c.field,c.value,c.evidence||{},c.missing||c.pass!==true&&c.pass!==false?'unknown':undefined);
+  const id=add(c.field,c.value,c.evidence||{},c.missing||c.pass!==true&&c.pass!==false||
+   c.evidence&&!ruleDeclarationOK(c.evidence,stock.symbol,at)?'unknown':undefined);
   const admitted=nodes.find(n=>n.id===id),missing=c.missing||admitted.missingReason;
   rules.push({id:rule.id+':'+c.field,system:'research36',name:rule.name,field:c.field,value:missing?null:admitted.value,
    op:c.op||null,threshold:c.threshold??null,status:missing||c.pass!==true&&c.pass!==false?'unknown':c.pass?'pass':'fail',
-   coverageOnly:false,evidenceIds:[id],reason:missing||null,invalidation:rule.invalidation||null,version:typeof r.research36?.version==='string'?r.research36.version:digest(r.research36?.version||'research36')});
+   coverageOnly:false,evidenceIds:[id],reason:missing||null,invalidation:rule.invalidation||null,
+   ...(fullRules?{ruleId:rule.id,version:rule.version,unit:c.unit}:{version:typeof research36.version==='string'?research36.version:digest(research36.version||'research36')})});
  }
  const conditionGroups=['fourteen','bazi','gpt','python'].map(id=>{
   const rows=rules.filter(x=>x.system===id),missing=rows.filter(x=>x.status==='unknown');
@@ -278,7 +390,7 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   meaning:'同日上证涨跌方向分组，不是市场环境认证、行情因果或生产市场择时'};
  const regimeEvidence={...regimeEvidenceBody,evidenceHash:digest(regimeEvidenceBody)};
  const decisionAssessment=assessResearchAlignment(conditionGroups,{linked:linked&&known(bundle.recordedAt,at)&&sourceRefs.length>0,marketRegime:regime});
- return {schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
+ const run={schemaVersion:1,...FLAGS,asOf:at,symbol:stock.symbol,name:stock.name||'',provider:stock.provider,tradeDate:last.date,
   priceBasis:stock.priceBasis,observationHash:r.observation?.observationHash||null,bundleHash,sourceRefs,
   inputCoverage:{providedBars:stock.bars.length,admittedClosedBars:bars.length,excludedBars:stock.bars.length-bars.length},
   ...(includePatternReadout===true?{patternReadout:{schemaVersion:1,scope:'original-workspace-native-pattern-readout',symbol:stock.symbol,provider:stock.provider,tradeDate:last.date,asOf:at,priceBasis:stock.priceBasis,patternEvidence:systems.fourteen.patternEvidence??null,technicalPatternEvidence:systems.fourteen.technicalPatternEvidence??null,verifiedLive:false,canTrade:false,rankingModified:false}}:{}),
@@ -291,6 +403,11 @@ function buildWorkspaceDecision(result,{pythonEvidence,gptEvidence,fourteenEvide
   originalResearch:r.decisionReview||null,sourceStatus:r.history?.status||'unknown',statusEvidence:statusRows.length,
   diagnostics:array(r.decisionReview?.diagnostics),
   limitations:['四体系条件独立，不相加为买卖票数','八字维度pass仅表示评分证据存在','研究观察不认证供应商真实性或可成交性']};
+ if(fullRules){
+  if(research36Visible)run.research36=sealRuleObservation(research36,run);
+  if(!verifiedRuleObservation(run)){delete run.research36;run.ruleObservationIssue='original-evidence-inconsistent';}
+ }
+ return run;
 }
 // Compare semantic fields, not node IDs that also hash capture time and bundle.
 function evidenceMeaning(nodes,row){
@@ -343,7 +460,8 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
    firstReason:rejected[0]?.[0]||null,reasons:rejected.map(([stage,p,reason])=>({stage,status:p===false?'failed':'unknown',reason:reason||({quality:'来源或数据证据不足',risk:'风险过滤未通过或未知',strategy:'原策略条件未满足或未知',eligibility:'候选资格或时效未满足'}[stage])})),
    stages:checks.map(([stage,p])=>({stage,status:p===true?'pass':p===false?'fail':'unknown'})),conditions:r.strategy?.topDrivers||[],provenance};
  });
- return require('./screening-research-context').attachScreenResearchContexts(
-  {asOf,provenance,inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
+ const record=require('./screening-research-context').attachScreenResearchContexts(
+  {asOf,provenance,...require('../strategy/strategy-run').screeningBinding(result),inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
+ return require('./strategy-match-receipts').attachMatchReceipt(record,result);
 }
-module.exports={declaredObservationProblem,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};
+module.exports={declaredObservationProblem,workspacePriceReceipt,verifiedRuleObservation,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};

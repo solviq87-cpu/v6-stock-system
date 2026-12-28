@@ -1,0 +1,154 @@
+{
+  "id": "WB-20261224-34",
+  "phase": "①基线与P0修复",
+  "scope": "修复离线依赖包测试在Windows文本写入与Git提交归一化之间产生合法夹具字节漂移的问题；保持生产验证器的Git提交、工作树、外部manifest pin及符号链接安全门不变",
+  "baseline": {
+    "head": "bedd33a398493115b36fab7bc2f0cae33711c059",
+    "headId": "WB-20261224-33",
+    "parent": "319c804352d0c0b1da9122fa8a5275da046b0a06",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "pythonRuntime": "3.13.14",
+    "platform": "win32"
+  },
+  "before": {
+    "originalNodeWrapper": {
+      "command": "node --test V6_BO/tests/offline-dependency-kit.test.js",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "internalPython": "Ran 8 tests; FAILED (failures=1, errors=3)"
+    },
+    "threeNonSymlinkCases": {
+      "tests": 3,
+      "failures": 1,
+      "errors": 2,
+      "durationSeconds": 2.078
+    },
+    "firstFailure": "git-source-contract-mismatch: V6_BO/package.json",
+    "temporaryRepositoryProbe": {
+      "mainRepositoryCoreAutocrlf": "false",
+      "temporaryFixtureRepositoryCoreAutocrlf": "true",
+      "workingBytes": "fixture source contract\\r\\n",
+      "gitShowBytes": "fixture source contract\\n",
+      "equal": false
+    }
+  },
+  "rootCause": {
+    "classification": "测试宿主字节生成缺陷，不是生产验证器误报，也不是应放宽Git或工作树合同",
+    "mechanism": "Path.write_text(\"fixture source contract\\n\")在Windows写出CRLF；临时Git仓库继承core.autocrlf=true并在提交时归一化为LF。verify-offline-dependencies.py按设计逐字节比较git show输出、工具包source-contract及工作树文件，因此合法意图的夹具仍被正确失败关闭",
+    "safetyConstraint": "不能让验证器忽略换行、重算或绕过外部pin，也不能把未创建成功的符号链接反例计为通过"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/tests/test_offline_dependency_kit.py"
+    ],
+    "sourceContractConstant": "SOURCE_CONTRACT = b\"fixture source contract\\n\"",
+    "changes": [
+      "setUp中的合法源合同和工具包合同改用write_bytes(SOURCE_CONTRACT)，确保工作树、Git blob及工具包从同一显式字节常量生成",
+      "Git与工作树双重绑定反例在drifted拒绝后改用同一字节常量恢复合法源文件"
+    ],
+    "testBlobBefore": "0c91914d86493fc1d2afc17a8c7c7d08b170d1ea",
+    "testBlobAfter": "c3bde821fca2daed380e4218f9b7bf73038cf750",
+    "productionFilesChanged": 0,
+    "assertionsRemoved": 0,
+    "expectationsRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "symlinkCaseRetained": true
+  },
+  "verification": {
+    "sevenNonSymlinkCases": {
+      "command": "python3 V6_BO/tests/test_offline_dependency_kit.py -v OfflineKitTests.test_valid_kit_is_readonly_and_confers_no_permissions OfflineKitTests.test_artifact_tamper_and_truncation_are_rejected OfflineKitTests.test_external_manifest_pin_cannot_be_self_certified OfflineKitTests.test_git_and_working_source_contracts_are_both_bound OfflineKitTests.test_unsafe_paths_and_boolean_sizes_fail_closed OfflineKitTests.test_wrong_platform_is_inspectable_but_not_installable OfflineKitTests.test_duplicate_json_and_file_entries_are_rejected",
+      "tests": 7,
+      "pass": 7,
+      "failures": 0,
+      "errors": 0,
+      "durationSeconds": 5.410,
+      "result": "OK",
+      "coverage": [
+        "合法包只读且不授予安装、生产批准或金融数据权限",
+        "工件替换与截断拒绝",
+        "外部manifest pin不能由包内文件自证",
+        "Git提交与工作树源合同双重绑定",
+        "危险路径和布尔大小失败关闭",
+        "错误平台可检查但不可要求兼容安装",
+        "重复JSON键及重复文件条目拒绝"
+      ]
+    },
+    "originalNodeWrapperAfter": {
+      "command": "node --test V6_BO/tests/offline-dependency-kit.test.js",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 6627.9327,
+      "internalPython": {
+        "tests": 8,
+        "ok": 7,
+        "errors": 1,
+        "failures": 0,
+        "durationSeconds": 6.146,
+        "result": "FAILED (errors=1)"
+      },
+      "remainingCase": "test_unlisted_files_and_symlinks_are_rejected",
+      "remainingError": "OSError: [WinError 1314] 客户端没有所需的特权。",
+      "failureLocation": "self.artifact.symlink_to(self.source / KIT.CONTRACTS[0])",
+      "unlistedFileRejectionExecuted": true,
+      "symlinkCreated": false,
+      "symlinkInKitAssertionExecuted": false,
+      "classification": "当前Windows宿主缺少创建文件符号链接权限；测试在反例建立阶段退出，尚未验证后续symlink-in-kit断言。未删除、跳过、改写期望或用junction替代"
+    },
+    "syntax": {
+      "pythonCompile": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-34后重跑完整npm test；七项定向结果与原始Node入口0/1均不改写WB-18完整Windows失败汇总",
+    "releaseCompatibility": "本批只修改Python测试夹具，没有改生产服务器、权限、锁、发布或安装实现；准确SHA的Linux Node 22完整适用回归和发布兼容核验仍未取得"
+  },
+  "unchanged": {
+    "productionVerifier": {
+      "file": "V6_BO/scripts/verify-offline-dependencies.py",
+      "blobBeforeAndAfter": "260bcf5781e402262623dc71484b7360e70cc387",
+      "gitBlobComparison": "result.stdout必须逐字节等于工具包source-contract",
+      "workingTreeComparison": "工作树文件必须逐字节等于工具包source-contract",
+      "symlinkGate": "regular_file及包遍历中的symlink-in-kit拒绝保持原样"
+    },
+    "nodeWrapperAndItsExpectations": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "originalNodeWrapperPassed": false,
+    "symlinkRejectionVerifiedInThisBatch": false,
+    "dependencyKitInstalled": false,
+    "productionApproved": false,
+    "financialDataPermissionCertified": false
+  },
+  "rollback": "回退WB-34独立提交恢复WB-33的文本夹具写法及交接；先逆序回退后续依赖，保留修前1 failure+3 errors、修后七项OK及原始Node入口仍0/1的证据"
+}

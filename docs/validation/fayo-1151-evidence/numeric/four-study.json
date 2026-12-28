@@ -1,0 +1,645 @@
+{
+  "condition": "80.i",
+  "source": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+  "independent": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+  "boundary": {
+    "release": "按原冻结核各类与未知、排除和重复行，形成可复核的四类研究",
+    "gap": "真实四类共同成熟样本0，合成汇编不构成样本研究，待真实冻结四类同分母成熟样本",
+    "scope": "Single archived relay ranking as declared, not a production pick journal. Same pre-outcome roster, close-to-close T+1 horizon and price basis for all. One session is one cluster. No new statistical, causal, executable, learning, eligibility or policy claim.",
+    "priceLimit": "Independent r5404/cohort.csv t1Bp is a derived historical measure, not a recovered vendor original. Source hashes and price derivation in r5404/inputs.json and r5404/cohort.py.",
+    "clock": "The roster existed before the following auction. Outcome research uses late evidence only at retrospective cutoff. No source receipt or strategy identity was invented.",
+    "cutoff": 1798427337000,
+    "indCutoff": 1798353844000
+  },
+  "artifacts": {
+    "ranking": "docs/validation/fayo-1149-relay-ranking.json",
+    "freezeHash": "829f0ef0c6c8d1b28298d14014c9070c33d2156eab4ecb640af6da286edc5845",
+    "relayDigest": "60877878f4d9af4f3e935955a0d233547efb722f1b7c770db1b39fd64a64af99",
+    "relayArchiveId": "d16ddebc0da9cd5a4400d9cf",
+    "rankedAt": 1797792034274,
+    "remoteNoLaterThan": [
+      1797792218000,
+      1797795561000
+    ],
+    "followingAuction": 1797815700000,
+    "denominator": 50,
+    "notInRanking": 17,
+    "day": "2026-12-18",
+    "t1": "2026-12-21",
+    "triageFile": "V6_BO/docs/validation/digital-twin-20261211/condition-review-20261215/triage-83.json",
+    "triageHash": "7d58042956aa9bad42217ebf409f44bcffbe8ad8bc6259d7514aab36b61ccccc",
+    "auditFile": "V6_BO/docs/validation/digital-twin-20261211/capability-acceptance-numbered-batch36-20261214/audit.json",
+    "auditHash": "fa498ea9285589582e9ce2c1eaf3c4d466ccfb28b2d75f4f75c35ba2db525cd5",
+    "contract": "cd7ba0271433b0f58bc7de2ff1bf1ebe58e03757580818f4a4cd33ac55bafac8",
+    "projection": "3383c27d0b4654ea7ed5455aa02079abb48e610bb533e31a0eb22d2e954c780a"
+  },
+  "strict": {
+    "definitions": "41.a/b ranked positive/negative close change. 41.c excluded then closed sealed on next board. 41.d excluded then strictly negative close. The flat and other gainers are separately accounted, never called failures or correct rejections.",
+    "groups": {
+      "selectedUp": [
+        "002045",
+        "002368",
+        "002583",
+        "002617",
+        "002660"
+      ],
+      "selectedDown": [
+        "000566",
+        "002609",
+        "002693"
+      ],
+      "unselectedNextSeal": [
+        "000573",
+        "000796",
+        "000888",
+        "002724",
+        "603360",
+        "603578"
+      ],
+      "excludedDown": [
+        "000635",
+        "000955",
+        "002005",
+        "002255",
+        "300078",
+        "300086",
+        "603163",
+        "603668",
+        "603690"
+      ],
+      "selectedFlat": [
+        "600868"
+      ],
+      "excludedUpNoSeal": [
+        "000572",
+        "000586",
+        "000721",
+        "000881",
+        "001317",
+        "002017",
+        "002031",
+        "002119",
+        "002163",
+        "002248",
+        "002258",
+        "002320",
+        "002565",
+        "002642",
+        "002682",
+        "002696",
+        "300056",
+        "300518",
+        "600396",
+        "600658",
+        "600719",
+        "603069",
+        "603109",
+        "603307",
+        "603316",
+        "605188"
+      ]
+    },
+    "counts": {
+      "selectedUp": 5,
+      "selectedDown": 3,
+      "unselectedNextSeal": 6,
+      "excludedDown": 9,
+      "selectedFlat": 1,
+      "excludedUpNoSeal": 26
+    }
+  },
+  "reference": {
+    "thresholds": {
+      "successPct": 0,
+      "missedPct": 5,
+      "horizonDays": 1
+    },
+    "disclosure": "The unmodified 54.a caller example is a secondary research comparison, not an authorized strategy threshold. The original projection counts zero as success and any excluded below 5% as a correct rejection. This differs from the strict original 41.a-d outcomes shown separately. No projection flag is changed. Evidence of actual outcomes is the independent archival cross-check.",
+    "output": {
+      "schemaVersion": 1,
+      "kind": "dtl-four-type-sample-study",
+      "originalConditions": [
+        "80.i"
+      ],
+      "status": "descriptive-only",
+      "formed": true,
+      "realSamplesEstablished": false,
+      "acceptanceRegistered": false,
+      "statisticalAdvantageVerified": false,
+      "denominator": 50,
+      "verifiedCases": 50,
+      "unverifiedExcluded": 0,
+      "duplicateExcluded": 0,
+      "reconciled": true,
+      "types": {
+        "success": {
+          "samples": 6,
+          "shareOfVerifiedPct": 12,
+          "meanExcessPct": null
+        },
+        "failure": {
+          "samples": 3,
+          "shareOfVerifiedPct": 6,
+          "meanExcessPct": null
+        },
+        "missed": {
+          "samples": 11,
+          "shareOfVerifiedPct": 22,
+          "meanExcessPct": null
+        },
+        "correct-rejection": {
+          "samples": 30,
+          "shareOfVerifiedPct": 60,
+          "meanExcessPct": null
+        }
+      },
+      "missingTypes": [],
+      "ordinaryNonHit": 0,
+      "unknownCases": 0,
+      "missedReasons": {
+        "normal-exclusion": {
+          "samples": 11,
+          "denominator": 11
+        },
+        "missing-data": {
+          "samples": 0,
+          "denominator": 11
+        },
+        "missed-scan": {
+          "samples": 0,
+          "denominator": 11
+        },
+        "late-signal": {
+          "samples": 0,
+          "denominator": 11
+        },
+        "out-of-scope": {
+          "samples": 0,
+          "denominator": 11
+        },
+        "design-defect": {
+          "samples": 0,
+          "denominator": 11
+        },
+        "unknown": {
+          "samples": 0,
+          "denominator": 11
+        }
+      },
+      "benchmarkComparison": {
+        "status": "unknown",
+        "reason": "qs-min-samples-or-benchmark-excess-missing",
+        "successMeanExcessPct": null,
+        "failureMeanExcessPct": null,
+        "statisticalAdvantageVerified": false
+      },
+      "studyFingerprint": "e4c3f44a4dbb8b2982f45869583ff195341903e16cb2891fc5c1f13cf1ad70cf",
+      "limitations": [
+        "形成研究汇编不等于四类真实样本已成立；缺失类型与未知分母如实保留",
+        "同日多股非独立样本，案例数不等于独立样本数",
+        "共同特征为描述性占比/均值，未做多重比较校正，不证明统计优势",
+        "未核验设计缺陷只计unknown原因，不进入学习；漏选原因与排除分层不证明过滤条件因果价值，待QS/C裁定"
+      ],
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "autoPromotion": false
+    },
+    "crossTab": {
+      "selectedDown": {
+        "failure": 3
+      },
+      "excludedUpNoSeal": {
+        "correct-rejection": 21,
+        "missed": 5
+      },
+      "unselectedNextSeal": {
+        "missed": 6
+      },
+      "excludedDown": {
+        "correct-rejection": 9
+      },
+      "selectedUp": {
+        "success": 5
+      },
+      "selectedFlat": {
+        "success": 1
+      }
+    }
+  },
+  "negativeControlsOnly": {
+    "duplicate": {
+      "denominator": 51,
+      "removed": 2,
+      "verified": 49
+    },
+    "missingWindow": {
+      "denominator": 50,
+      "removed": 1,
+      "verified": 49
+    }
+  },
+  "members": [
+    {
+      "code": "000566",
+      "originalStatus": "ranked",
+      "gate": "封单强度0.64%·强板·板块中军·小盘(<50亿)·20日新高·换手适中·板块热度尚可·主流·化学制药(当日主流·同主线涨停3只·最高1板)",
+      "grossChangeBp": -52.910053,
+      "strict": "selectedDown",
+      "referenceType": "failure"
+    },
+    {
+      "code": "000572",
+      "originalStatus": "excluded",
+      "gate": "乘用车·主线强度10·弱(非主流)",
+      "grossChangeBp": 142.857143,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "000573",
+      "originalStatus": "excluded",
+      "gate": "房地产开·主线强度21·弱(非主流)",
+      "grossChangeBp": 1005.91716,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "000586",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": 177.56255,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "000635",
+      "originalStatus": "excluded",
+      "gate": "化学原料·主线强度8·弱(非主流)",
+      "grossChangeBp": -248.618785,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "000721",
+      "originalStatus": "excluded",
+      "gate": "酒店餐饮·主线强度8·弱(非主流)",
+      "grossChangeBp": 383.509108,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "000796",
+      "originalStatus": "excluded",
+      "gate": "旅游及景·主线强度20·弱(非主流)",
+      "grossChangeBp": 1005.91716,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "000881",
+      "originalStatus": "excluded",
+      "gate": "化学制品·主线强度14·弱(非主流)",
+      "grossChangeBp": 261.627907,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "000888",
+      "originalStatus": "excluded",
+      "gate": "旅游及景·主线强度20·弱(非主流)",
+      "grossChangeBp": 1002.673797,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "000955",
+      "originalStatus": "excluded",
+      "gate": "纺织制造·主线强度8·弱(非主流)",
+      "grossChangeBp": -323.529412,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "001317",
+      "originalStatus": "excluded",
+      "gate": "物流·主线强度23·弱(非主流)",
+      "grossChangeBp": 306.939502,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002005",
+      "originalStatus": "excluded",
+      "gate": "小家电·主线强度8·弱(非主流)",
+      "grossChangeBp": -49.751244,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002017",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": 384.615385,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002031",
+      "originalStatus": "excluded",
+      "gate": "专用设备·主线强度10·弱(非主流)",
+      "grossChangeBp": 107.719928,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002045",
+      "originalStatus": "ranked",
+      "gate": "硬板·龙头·20日新高·CCI228.6·强势·换手适中·高活跃·高度不足·谨慎·主流·消费电子(当日主流·同主线涨停2只·最高3板)",
+      "grossChangeBp": 1002.971768,
+      "strict": "selectedUp",
+      "referenceType": "success"
+    },
+    {
+      "code": "002119",
+      "originalStatus": "excluded",
+      "gate": "算力·存储·主线强度23·弱(非主流)",
+      "grossChangeBp": 538.321168,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "002163",
+      "originalStatus": "excluded",
+      "gate": "装修装饰·主线强度10·弱(非主流)",
+      "grossChangeBp": 177.777778,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002248",
+      "originalStatus": "excluded",
+      "gate": "通用设备·主线强度15·弱(非主流)",
+      "grossChangeBp": 106.075217,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002255",
+      "originalStatus": "excluded",
+      "gate": "其他电源·主线强度8·弱(非主流)",
+      "grossChangeBp": -112.99435,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002258",
+      "originalStatus": "excluded",
+      "gate": "农化制品·主线强度15·弱(非主流)",
+      "grossChangeBp": 103.550296,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002320",
+      "originalStatus": "excluded",
+      "gate": "航运港口·主线强度8·弱(非主流)",
+      "grossChangeBp": 158.172232,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002368",
+      "originalStatus": "ranked",
+      "gate": "龙头·20日新高·CCI287.4·强势·换手适中·高活跃·主流·IT服务Ⅱ(当日主流·同主线涨停4只·最高2板)",
+      "grossChangeBp": 998.603352,
+      "strict": "selectedUp",
+      "referenceType": "success"
+    },
+    {
+      "code": "002565",
+      "originalStatus": "excluded",
+      "gate": "包装印刷·主线强度10·弱(非主流)",
+      "grossChangeBp": 408.163265,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002583",
+      "originalStatus": "ranked",
+      "gate": "硬板·封单超1亿·封单强度2.26%·强板·龙二·偏大盘(≥100亿)·20日新高·CCI349·强势·通信设备主线强度47·中·主流·通信设备(当日主流·同主线涨停3只·最高3板)",
+      "grossChangeBp": 1004.878049,
+      "strict": "selectedUp",
+      "referenceType": "success"
+    },
+    {
+      "code": "002609",
+      "originalStatus": "ranked",
+      "gate": "小盘(<50亿)·20日新高·CCI356.1·强势·换手适中·板块热度尚可·主流·IT服务Ⅱ(当日主流·同主线涨停4只·最高2板)",
+      "grossChangeBp": -207.317073,
+      "strict": "selectedDown",
+      "referenceType": "failure"
+    },
+    {
+      "code": "002617",
+      "originalStatus": "ranked",
+      "gate": "封单强度0.56%·强板·封单超5000万·偏大盘(≥100亿)·20日新高·CCI258.4·强势·换手适中·板块热度尚可·个股高活跃·主流·电力(当日主流·同主线涨停4只·最高1板)",
+      "grossChangeBp": 473.684211,
+      "strict": "selectedUp",
+      "referenceType": "success"
+    },
+    {
+      "code": "002642",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": 595.130748,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "002660",
+      "originalStatus": "ranked",
+      "gate": "硬板·封单超1亿·封单强度12.04%·强板·龙二·小盘(<50亿)·20日新高·CCI350.2·强势·换手适中·主流·消费电子(当日主流·同主线涨停2只·最高3板)",
+      "grossChangeBp": 12.468828,
+      "strict": "selectedUp",
+      "referenceType": "success"
+    },
+    {
+      "code": "002682",
+      "originalStatus": "excluded",
+      "gate": "物流·主线强度23·弱(非主流)",
+      "grossChangeBp": 168.674699,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002693",
+      "originalStatus": "ranked",
+      "gate": "封单强度0.73%·强板·小盘(<50亿)·20日新高·换手适中·板块热度尚可·主流·化学制药(当日主流·同主线涨停3只·最高1板)",
+      "grossChangeBp": -12.360939,
+      "strict": "selectedDown",
+      "referenceType": "failure"
+    },
+    {
+      "code": "002696",
+      "originalStatus": "excluded",
+      "gate": "饲料·主线强度15·弱(非主流)",
+      "grossChangeBp": 41.265475,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "002724",
+      "originalStatus": "excluded",
+      "gate": "照明设备·主线强度16·弱(非主流)",
+      "grossChangeBp": 1000.862813,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "300056",
+      "originalStatus": "excluded",
+      "gate": "环保设备·主线强度8·弱(非主流)",
+      "grossChangeBp": 667.384284,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "300078",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": -218.978102,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "300086",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": -181.818182,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "300518",
+      "originalStatus": "excluded",
+      "gate": "互联网电·主线强度8·弱(非主流)",
+      "grossChangeBp": 111.761575,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "600396",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": 101.936799,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "600658",
+      "originalStatus": "excluded",
+      "gate": "房地产开·主线强度21·弱(非主流)",
+      "grossChangeBp": 255.220418,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "600719",
+      "originalStatus": "excluded",
+      "gate": "未达原排序门槛",
+      "grossChangeBp": 243.902439,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "600868",
+      "originalStatus": "ranked",
+      "gate": "封单强度0.87%·强板·硬板无开板·小盘(<50亿)·20日新高·CCI232.1·强势·换手适中·板块热度尚可·主流·电力(当日主流·同主线涨停4只·最高1板)",
+      "grossChangeBp": 0,
+      "strict": "selectedFlat",
+      "referenceType": "success"
+    },
+    {
+      "code": "603069",
+      "originalStatus": "excluded",
+      "gate": "铁路公路·主线强度10·弱(非主流)",
+      "grossChangeBp": 314.091681,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "603109",
+      "originalStatus": "excluded",
+      "gate": "通用设备·主线强度15·弱(非主流)",
+      "grossChangeBp": 569.196429,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "603163",
+      "originalStatus": "excluded",
+      "gate": "专业工程·主线强度8·弱(非主流)",
+      "grossChangeBp": -283.994444,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "603307",
+      "originalStatus": "excluded",
+      "gate": "服装家纺·主线强度8·弱(非主流)",
+      "grossChangeBp": 617.412418,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "603316",
+      "originalStatus": "excluded",
+      "gate": "算力·存储·主线强度23·弱(非主流)",
+      "grossChangeBp": 55.517002,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "603360",
+      "originalStatus": "excluded",
+      "gate": "农化制品·主线强度15·弱(非主流)",
+      "grossChangeBp": 996.649916,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "603578",
+      "originalStatus": "excluded",
+      "gate": "家电零部·主线强度14·弱(非主流)",
+      "grossChangeBp": 1005.586592,
+      "strict": "unselectedNextSeal",
+      "referenceType": "missed"
+    },
+    {
+      "code": "603668",
+      "originalStatus": "excluded",
+      "gate": "饲料·主线强度15·弱(非主流)",
+      "grossChangeBp": -117.878193,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "603690",
+      "originalStatus": "excluded",
+      "gate": "算力·存储·主线强度23·弱(非主流)",
+      "grossChangeBp": -42.352941,
+      "strict": "excludedDown",
+      "referenceType": "correct-rejection"
+    },
+    {
+      "code": "605188",
+      "originalStatus": "excluded",
+      "gate": "一般零售·主线强度8·弱(非主流)",
+      "grossChangeBp": 406.504065,
+      "strict": "excludedUpNoSeal",
+      "referenceType": "correct-rejection"
+    }
+  ]
+}

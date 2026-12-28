@@ -1,0 +1,64 @@
+{
+  "batch": "1149-56",
+  "reviewedCommit": "a50e0069e6c215480e2bf79dec1d1fd16b2e72d0",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-frozen-inspection.py": "59c1bdb98cf7ea92dc1e2d978bf5174442d662cf45210e763b61ce3c33c7cdfa",
+    "V6_BO/tests/holding-check-readout.test.mjs": "51616bcf27d6737021fea761505ce059560e0d31dbf98a4191994f9a0c7b8e17",
+    "V6_BO/public/nova/account-write.mjs": "e8b9db2353717e9954acd017f2464e87cc527e7e78731d796e8f9334bdc0e3d8",
+    "V6_BO/public/nova/operations.js": "eee8a7ee92fa7a1ee9633d863797a2308fbae8d070d3f1d0db07831cf1094e5d",
+    "V6_BO/public/nova/tianshu.html": "1aba4cab59ae2da4273c1f8345050bf16097e4a9c283d74cdf3e4397737521f9",
+    "V6_BO/scripts/verify_check76.py": "8bc02475eee25595e0626704f4cbadb92981924abdb8cc2b48af308e4821860b"
+  },
+  "reviewedAt": "2026-12-22T07:55:43+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "手工巡检执行与回执，不含真实通知、风控结论、券商持仓或整卡。",
+  "impactReview": "基线加所列文件。两入口共用回执解析，重新验证原页面零触发、字段缺失与会话隔离。风险研究旧证据仅辅助说明历史行情和取消。",
+  "evidenceSHA256": {
+    "fayo-1149-frozen-inspection.json": "32545159d91408adaa61e2c1166e8576302199f157c9f7026de45970d1f82eb7",
+    "fayo-1149-detail-inspection.json": "c6f75f0dfecbeeae93f048c000f7b282cc88fdc45f2ee8dc00984e458b1aa07d",
+    "fayo-1149-risk-workflow.json": "f5e23b3cb27ac026753f804b2857ac078640e1c26fae0f8c2ce59a368323c017"
+  },
+  "items": [
+    {
+      "id": "FN032",
+      "subject": "holdings.check · 巡检并提醒 POST /api/holdings",
+      "group": "C07、C08、C09 手工申报持仓巡检",
+      "decision": "正式验收",
+      "finding": "编辑端从冻结持仓页和原 #/assets/risk 确认执行真实 check。取消无写，确认每次仅一次请求，服务端空申报簿零触发，配置未变。只读拒绝。另有归档行情原巡检证据。未配置通道，无真实通知，未签投递。",
+      "evidence": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-risk-workflow.json"
+      ],
+      "exception": "用户免手机实机。390 宽为浏览器，冻结版触摸操作。"
+    },
+    {
+      "id": "FD114",
+      "subject": "C07、C08、C09 POST /api/holdings fired",
+      "group": "C07、C08、C09 手工申报持仓巡检",
+      "decision": "正式验收",
+      "finding": "三张卡使用同一 POST fired 原始非负整数。两入口双宽均为真实零触发，不由警告数或发送数推算。浏览器缺字段对照清空旧结果，不追加服务端请求。",
+      "evidence": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-risk-workflow.json"
+      ],
+      "exception": "用户免手机实机。390 宽为浏览器，冻结版触摸操作。"
+    },
+    {
+      "id": "FD115",
+      "subject": "C07、C08、C09 POST /api/holdings time",
+      "group": "C07、C08、C09 手工申报持仓巡检",
+      "decision": "正式验收",
+      "finding": "逐次核对服务端 time，原样显示至秒。两入口双宽三张卡一致，未用设备时间替代。缺时对照撤回原回执。",
+      "evidence": [
+        "fayo-1149-frozen-inspection.json",
+        "fayo-1149-detail-inspection.json",
+        "fayo-1149-risk-workflow.json"
+      ],
+      "exception": "用户免手机实机。390 宽为浏览器，冻结版触摸操作。"
+    }
+  ]
+}

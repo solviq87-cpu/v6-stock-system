@@ -1,0 +1,17 @@
+{
+  "totalStocks": 215,
+  "totalSignals": 227,
+  "matchListComplete": true,
+  "completeForScope": false,
+  "liveCertified": false,
+  "scanCoverage": null,
+  "closeHash": "adb1d1792351a5190e0be3dd478fae39f0fedb1d2cd82cde40170c75136fb683",
+  "novaFirstPage": 50,
+  "sequenceHash": "47f9d736242c55573d0a5bbde472e7a7b97e8e04db2cd99c333869f83a6a2db2",
+  "control": "legacy-format replay of 2026-12-18 close only",
+  "pages": [
+    "legacy/v6-matches",
+    "legacy/v6-validation"
+  ],
+  "rowsHash": "0d1646da314f6db7e8c6d8f86e533639178683b9b9a09f87bd13be9062daa49e"
+}

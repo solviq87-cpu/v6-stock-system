@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: current display carries original total caps in yuan without changing rank, float cap, risk or frozen state
+ok 1 - current display carries original total caps in yuan without changing rank, float cap, risk or frozen state
+  ---
+  duration_ms: 102.915289
+  type: 'test'
+  ...
+# Subtest: unrelated source, stamp, generation, auction or withdrawn publication never supplies cap evidence
+ok 2 - unrelated source, stamp, generation, auction or withdrawn publication never supplies cap evidence
+  ---
+  duration_ms: 32.320235
+  type: 'test'
+  ...
+# Subtest: explicit total-cap queries reject zero and contradictory same-clock duplicates in either order only when needed
+ok 3 - explicit total-cap queries reject zero and contradictory same-clock duplicates in either order only when needed
+  ---
+  duration_ms: 2.919468
+  type: 'test'
+  ...
+# Subtest: Phoenix dashboard retains only the observed candidate total cap and cannot borrow a newer price
+ok 4 - Phoenix dashboard retains only the observed candidate total cap and cannot borrow a newer price
+  ---
+  duration_ms: 35.995191
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 382.161604

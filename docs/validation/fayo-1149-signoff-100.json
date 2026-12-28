@@ -1,0 +1,44 @@
+{
+  "batch": "1149-100",
+  "reviewedCommit": "fc83d4fc75a624051518975c4dafa50ceb5230ff",
+  "reviewedAt": "2026-12-22T18:23:36+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "SYS13 行情、接口、指标和策略异常隔离。",
+  "impactReview": "复用已验证的真实行情来源降级、同日扫描与历史版本控制。603728 单文件破损与诊断断网仅在私有副本注入。原件和计算规则未变。",
+  "testedSHA256": {
+    "V6_BO/server.js": "e81df57bda1b9d805c634ad5619a849e3884868b5a98f948ca258b4bf62f744c",
+    "V6_BO/diag_snapshot.js": "b884311d160e3c1fe3a24b326f32e882f1cd51908bf86420000d85836c3bad6a",
+    "V6_BO/src/core/close-market-scan.js": "73385847fa90e0cdf4c48c271b68721c7421433ee67cc89252c81f9f1ab5a91b",
+    "V6_BO/src/server/close-scan-runtime.js": "7a91787ce4a8c3503c16bb24139b6cd4054714ec73bf3296c353ddd09c7607ac",
+    "V6_BO/public/nova/tianshu.html": "ceed6bdf3cf92af06d376a99e3a3b23e91473894d2b6912880ea883e90965e72",
+    "V6_BO/scripts/verify-close-isolation.py": "5268c7bbd56a6e096f9c8bc46dd415db23d4be46860213db61226ae4315d9e3d"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-scan-quarantine.json": "7f01e1793e0a9701c621ea8f422aca6fd73019542c8312a68a643fa190e3d536",
+    "fayo-1149-history-circuit.json": "b02aeeddae4567447a9964c5af6a095dd35026e8e53230b845c7fa076a10fdb7",
+    "fayo-1149-close-inplace.json": "5af8f8b3dc3ccf6a2af00c4e9a1c0c71395ea3056793536ec4303fc5c8e7602c",
+    "fayo-1149-close-increment.json": "573407c446c670c58da60849d3e67bfd185c4a3e8b28721d69ea98c1f13476e1",
+    "fayo-1149-automatic-recovery.json": "8e14212a19278e5fa9c4e756165da266afccc005562305499fce05db25961135",
+    "fayo-1149-batch-order.json": "d11ce453368e93ae27244a42f8d055904b886b47909218ddf9cd25b73b1a4bc3"
+  },
+  "items": [
+    {
+      "id": "SYS13",
+      "subject": "行情、接口、指标及策略异常检测与隔离",
+      "group": "共用故障隔离",
+      "decision": "正式验收",
+      "finding": "隔离副本截断603728，实评233降至232，评分225降至224，受损项退出首屏，另49只评分、报价凭据及命中规则不变。双身份C20与C12同批显示隔离1，不沿用旧游标。诊断断线清除原批，重读和修复后恢复。",
+      "evidence": [
+        "fayo-1149-scan-quarantine.json",
+        "fayo-1149-history-circuit.json",
+        "fayo-1149-close-inplace.json",
+        "fayo-1149-close-increment.json",
+        "fayo-1149-automatic-recovery.json",
+        "fayo-1149-batch-order.json"
+      ],
+      "exception": "真实原档与受控故障，非生产中断、实盘或长期稳定性验收。"
+    }
+  ]
+}

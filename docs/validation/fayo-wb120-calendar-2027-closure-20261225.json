@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #3 · 2027 沪深交易所休市公告核实、日历补齐与跨年切换验证",
+  "date": "2026-12-25",
+  "head": "99e976b57337212eb444d5a27ec73365771e7a84",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 3 条",
+  "arbiter": "阿音",
+  "status": "calendar-source-blocker-resolved",
+  "calendarFile": "V6_BO/config/research-calendar-2027.json",
+  "schema": "与 V6_BO/config/research-calendar-2026.json 完全同构（schemaVersion 1、sessions 逐日显式、sourceEvidence、ruleBasis、holidayRanges、weekendMakeupClosures、unconfirmedExchanges、derivation、FLAGS）",
+  "sources": [
+    {
+      "key": "sse_2027",
+      "exchange": "SSE",
+      "sourceUrl": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+      "documentId": "上证函〔2026〕4229号",
+      "title": "关于上海证券交易所2027年部分节假日休市安排的通知",
+      "httpStatus": 200,
+      "bytes": 29114,
+      "rawHash": "sha256:90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c",
+      "sourcePublicationDate": "2026-12-23",
+      "sourceType": "exchange-original-notice"
+    },
+    {
+      "key": "szse_2027",
+      "exchange": "SZSE",
+      "sourceUrl": "https://www.stcn.com/xinpi/jg-detail.html?id=10140063",
+      "documentId": "深证会〔2026〕492号",
+      "title": "关于2027年部分节假日休市安排的通知（深圳证券交易所）",
+      "httpStatus": 200,
+      "bytes": 45434,
+      "rawHash": "sha256:545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7",
+      "sourcePublicationDate": "2026-12-23",
+      "sourceType": "exchange-notice-on-authorized-disclosure-platform",
+      "note": "证券时报信披平台转载的深交所通知原文；如实标注，不宣称取得深交所原站 HTTP 原文。深交所通道首次探测遇 schannel CRYPT_E_REVOCATION_OFFLINE，以既有合规参数（--http1.1 --ssl-no-revoke）恢复，未新增服务器或费用。"
+    }
+  ],
+  "transcribedRules": {
+    "holidayRanges": [
+      {"name": "元旦", "from": "2027-01-01", "to": "2027-01-03", "resumes": "2027-01-04"},
+      {"name": "春节", "from": "2027-02-05", "to": "2027-02-13", "resumes": "2027-02-15"},
+      {"name": "清明节", "from": "2027-04-03", "to": "2027-04-05", "resumes": "2027-04-06"},
+      {"name": "劳动节", "from": "2027-05-01", "to": "2027-05-05", "resumes": "2027-05-06"},
+      {"name": "端午节", "from": "2027-06-09", "to": "2027-06-09", "resumes": "2027-06-10"},
+      {"name": "中秋节", "from": "2027-09-15", "to": "2027-09-15", "resumes": "2027-09-16"},
+      {"name": "国庆节", "from": "2027-10-01", "to": "2027-10-07", "resumes": "2027-10-08"}
+    ],
+    "weekendMakeupClosures": ["2027-01-31", "2027-02-14", "2027-05-08", "2027-09-26", "2027-10-09"],
+    "sessions": {"from": "2027-01-01", "to": "2027-12-31", "days": 365, "open": 243, "closed": 122, "explicitDaily": true},
+    "exchangeAgreement": "沪深两份公告的七个休市区间、各自复市日与五个周末休市声明逐项一致；未推断公告之外的休市日。",
+    "bse": "2027 年北交所休市安排原站证据未取得，unconfirmedExchanges 保留 BSE、rawCaptured=false，不以沪深公告推定 BSE。"
+  },
+  "crossYearSwitch": {
+    "bundled2026": {"from": "2026-01-01", "to": "2026-12-31", "lastSession": "2026-12-31", "lastSessionOpen": true, "nextTradeDateAtEnd": null},
+    "file2027": {"from": "2027-01-01", "to": "2027-12-31", "firstThreeClosed": ["2027-01-01", "2027-01-02", "2027-01-03"], "firstOpenSession": "2027-01-04", "nextAfterFirstOpen": "2027-01-05"},
+    "noGapNoOverlap": true,
+    "frozenInterface": "src/core/research-calendar-source.js 的 BUNDLED_CALENDAR 仍固定指向 research-calendar-2026.json；2027 文件只经既有 operator-only calendarFile 入口读取，未改代码、未改接口、未改 2026 文件",
+    "outOfRangeRejection": {"calendarFile2027At2026-12-31": "unavailable", "calendarFile2027At2028-01-02": "unavailable", "bundledAt2027-01-04": "unavailable"},
+    "noBackfilledKnowledge": "sourcePublicationDate 2026-12-23 不晚于 firstObservedAt 2026-12-25 的北京时间日期；sourceEvidence.firstObservedAt 不晚于日历 firstObservedAt；readResearchCalendar 的发表/观察时间门全部通过。"
+  },
+  "verification": {
+    "testFile": "V6_BO/tests/research-calendar-2027-crossyear.test.js",
+    "command": "node --test V6_BO/tests/research-calendar-2027-crossyear.test.js",
+    "result": {"tests": 5, "pass": 5, "fail": 0, "cancelled": 0, "skipped": 0},
+    "adjacentCalendarCommand": "node --test V6_BO/tests/research-calendar-source.test.js V6_BO/tests/calendar-contract-reuse.test.js V6_BO/tests/a-share-calendar-boundary.test.js",
+    "adjacentCalendarResult": {"tests": 24, "pass": 23, "fail": 1, "environmentGate": "research-calendar-source.test.js:90 symlinkSync EPERM（既有 ENV-WIN-SYMLINK 环境门，非本批引入，不计通过）"},
+    "fingerprint": {"diagnosticImplementationManifest": "456 files / 43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e", "signalRuleSourceManifest": "complete / 25 / 7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11", "unchanged": true}
+  },
+  "boundaries": [
+    "不认证 sourceAuthenticated / verifiedExternal / tradeEligible / runtimeEligible / realTime（全部保持 false）；计划日期不证明行情可用、报价新鲜或可交易",
+    "不生成/不回填/不覆盖 2026 日历，不引入按年自动切换的新接口，冻结闭包与 signal 名单指纹不变",
+    "零新增费用、不合并 dev、不部署、不实发、不实盘交易、不擅自签收、不扩任务"
+  ]
+}

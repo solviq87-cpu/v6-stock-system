@@ -7,7 +7,7 @@
 // 起 30%）；2026 年修订版（R01–R03）的逐项核对属 B01，完成前
 // regime 证据状态保持 'baseline-table-pending-2026-audit'，不得冒充已认证。
 // 与仓库既有风格一致的严格日期：正则+回读校验，2026-13-01 之类必拒绝
-const day=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const {isAShareCalendarDate:day}=require('./a-share-calendar');
 // rateBp: 涨跌幅的万分之一整数（10% → 1000）。限幅价=前收×(1±rate)，
 // 四舍五入到分：floor((cents×(10000±rateBp)+5000)/10000)。
 function roundToTickCents(cents,rateBp,direction,{minimumChange=false}={}){
@@ -29,7 +29,7 @@ function minimumChangeApplies({code,asOf}){
 function boardOf(code){
  if(!/^\d{6}$/.test(code||''))return null;
  if(code.startsWith('688'))return 'star';
- if(/^(300|301)/.test(code))return 'chinext';
+ if(code==='302132'||/^(300|301)/.test(code))return 'chinext';
  if(/^(8|4|920)/.test(code))return 'bse';
  if(code.startsWith('60'))return 'sh-main';
  if(/^(000|001|002|003)/.test(code))return 'sz-main';

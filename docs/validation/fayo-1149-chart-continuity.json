@@ -1,0 +1,33 @@
+{
+  "code": "600519",
+  "source": "tx",
+  "basis": "qfq",
+  "receivedAt": 1797721620572,
+  "proof": [
+    {
+      "role": "edit",
+      "through": "a087fd89eff00704dd0bd3044f4f5d9daecd5544a0e2a36b385b358fe0fa9dbe",
+      "preceding": "b3b6395641cba2dc9508b818e7a89a0e042b0758ca115a3b3001b9b03b774186",
+      "pages": [
+        240,
+        10
+      ],
+      "boundary": "2025-12-22",
+      "previous": 1354.636,
+      "changedStampRejected": true
+    },
+    {
+      "role": "view",
+      "through": "a087fd89eff00704dd0bd3044f4f5d9daecd5544a0e2a36b385b358fe0fa9dbe",
+      "preceding": "b3b6395641cba2dc9508b818e7a89a0e042b0758ca115a3b3001b9b03b774186",
+      "pages": [
+        240,
+        10
+      ],
+      "boundary": "2025-12-22",
+      "previous": 1354.636,
+      "changedStampRejected": false
+    }
+  ],
+  "notifications": 0
+}

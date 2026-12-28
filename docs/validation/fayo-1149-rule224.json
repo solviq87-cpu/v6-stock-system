@@ -1,0 +1,57 @@
+{
+  "sha256": "c7c3f5c860a68a37a290c6b61ef2973c1cbb3179137c34b3e59f9b89bd55047a",
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "verified": 0,
+      "unresolved": 1,
+      "pending": 59,
+      "excluded": 0,
+      "items": 14
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "verified": 0,
+      "unresolved": 1,
+      "pending": 59,
+      "excluded": 0,
+      "items": 14
+    }
+  ],
+  "publication": {
+    "source": "myrules",
+    "strategy": "rule14",
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "day": "2026-12-21",
+    "evaluatedAt": 1797832765956,
+    "minHits": 6,
+    "candidates": 59,
+    "withoutInputs": 58,
+    "evaluated": 1,
+    "undecided": 1,
+    "reported": 0,
+    "retained": 1,
+    "passed": [],
+    "unresolved": [
+      {
+        "code": "002583",
+        "missing": [
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      }
+    ],
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "live": false,
+  "anonymousDenied": true,
+  "pushCalls": 0,
+  "poolAttribution": null
+}

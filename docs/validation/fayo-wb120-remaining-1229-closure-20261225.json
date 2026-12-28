@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-120 最终收口裁决 #4 · 原 1229 项剩余可自主开发/集成/补证事项收口",
+  "date": "2026-12-25",
+  "head": "9a35bc41585c9c128d1e99e50a3b4069ba5283df",
+  "ruling": "【FAYO｜WB120后最终收口裁决】第 4 条",
+  "arbiter": "阿音",
+  "ledger": "docs/validation/fayo-168-20261217/items.csv（1229 行 × 19 列）与 docs/validation/fayo-1149-development.json",
+  "sixStateDenominators": {
+    "signed": 949,
+    "pendingDevelopment": 62,
+    "pendingIntegration": 121,
+    "candidateReview": 47,
+    "intradayPending": 8,
+    "externalBlocked": 42,
+    "total": 1229
+  },
+  "denominatorStatement": "1229 项唯一台账、六类分母与原验收标准不变；949 项已签收不重做、禁止重复计数",
+  "closureByStatus": {
+    "A_inherited_without_recount": {
+      "integration": 34,
+      "development": 12,
+      "total": 46,
+      "action": "合并候选 4baad166 已有代码/测试证据，直接继承、不重复开发、不重复计数（本轮已完成）"
+    },
+    "B_evidence_supplement_or_arbiter": {
+      "integration": 33,
+      "development": 6,
+      "total": 39,
+      "action": "有实现但需补证/技术签收；已并入裁决 #1 的 47 项按各自原验收条件复核，证据充分者提交阿音技术签收，不叠加其他任务验收条件"
+    },
+    "C_real_gap": {
+      "integration": 26,
+      "development": 39,
+      "total": 65,
+      "action": "真实缺口，禁止擅自开发；本轮解除日历/数据条件阻塞并逐项补证登记，剩余条件为原日序列/同日冻结原档/观察期，交阿音统一裁定"
+    },
+    "D_condition_registered": {
+      "integration": 28,
+      "development": 5,
+      "total": 33,
+      "action": "需真实交易窗口或外部授权设备，按 8 项盘中待验与 42 项外部阻断的实际条件登记，不重复开发、不擅自签收"
+    }
+  },
+  "autonomousCompletions": [
+    {
+      "item": "47 项候选按各自原验收条件复核",
+      "evidence": "docs/validation/fayo-wb120-final-candidate-recheck-20261225.json",
+      "result": "47/47 证据文件齐备、43 项原已齐备 + 4 项复用原台账索引（REPORT03/12/13/UI12，共 17 份既有证据文件），全部提交阿音技术签收，不叠加验收条件、不重复开发"
+    },
+    {
+      "item": "2027 沪深休市公告核实与日历补齐",
+      "evidence": "docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+      "result": "上证函〔2026〕4229号 / 深证会〔2026〕492号原文哈希留证；research-calendar-2027.json 365 日显式 sessions / 243 交易日；跨年切换 5/5 通过；冻结接口与指纹不变"
+    },
+    {
+      "item": "C26/C39 共 65 项数据条件补证",
+      "evidence": "docs/validation/fayo-unified-ruling-c39-c26-20261225.json",
+      "result": "逐项点名证据路径已核实存在；日历来源阻塞解除并更新数据条件；剩余仅原样本/观察期，不擅自开发、不补零、不预填全市场"
+    },
+    {
+      "item": "C03/C37 与环境门实际回归、逐提交冒烟补证",
+      "evidence": "docs/validation/fayo-wb120-regression-acceptance-20261225.json",
+      "result": "C03 40/33/7、C37 86/62/24 与原基线一致；Linux 主 CI verify/verify-web success；逐提交真实冒烟 421/6/0"
+    },
+    {
+      "item": "筑底启动与隔夜低开风险三条契约验收",
+      "evidence": "docs/validation/fayo-wb120-launch-gap-acceptance-20261225.json",
+      "result": "40/40/0；仅做最小加严（缺真实风险证据不得默认低风险），不改正式准入"
+    }
+  ],
+  "deferredAndRetained": {
+    "intraday8": "本轮延期，不安排真实盘中只读验证，不影响其他任务推进",
+    "external42": "保留逐项真实阻断与解除条件登记，不再反复排查，不采购、不解除权限限制",
+    "fullMarketHistory": "未宣称全市场补齐：仅完成来源合法性、可达性与字段口径核实；全市场历史名册与逐日行情仍属 42 项外部条件（04.a / 04.b），不采购、不解除权限限制"
+  },
+  "noNewTasks": true,
+  "boundaries": [
+    "不重做 949 项已签收、不扩任务、不重复计数、不擅自签收",
+    "零新增费用、不合并 dev、不部署、不实发、不实盘交易、不改正式策略权重/阈值"
+  ]
+}

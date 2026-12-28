@@ -1,0 +1,63 @@
+{
+  "synthetic": true,
+  "liveCertified": false,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "rows": [
+        [
+          "600001",
+          0.345,
+          "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+        ],
+        [
+          "600000",
+          0,
+          "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+        ]
+      ],
+      "countText": "接口报告数量 2 只 · 返回 2 行",
+      "post": true,
+      "missingSpeed": 2
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "rows": [
+        [
+          "600001",
+          0.345,
+          "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+        ],
+        [
+          "600000",
+          0,
+          "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+        ]
+      ],
+      "countText": "接口报告数量 2 只 · 返回 2 行",
+      "post": false,
+      "missingSpeed": 2
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "rows": [
+        [
+          "600001",
+          0.345,
+          "f7a1d14e550da01490742542a9f59fcc6f7da245da66bd1ab2e61d21d61f9a79"
+        ],
+        [
+          "600000",
+          0,
+          "9c50a75dffca0ce6be9afeea756888af7f8fe192b404d6141d2f7834afa054cf"
+        ]
+      ],
+      "countText": "接口报告数量 2 只 · 返回 2 行",
+      "post": true,
+      "missingSpeed": 2
+    }
+  ]
+}

@@ -190,6 +190,10 @@ test('manual holdings stay visibly separate from authority and negative or missi
 test('security filtering reuses backend rows and retains shared account risks without another calculation',t=>{
   const f=linked(t),report=buildRiskWorkbench(f.inputs({research:{supports:[{domain:'news',code:'RETRACTED_NEWS',message:'别股新闻',reference:'600001'}]}}));
   const filtered=filterRiskWorkbench(report,code);
+  assert.equal(filtered.accountSummary,report.summary);
+  assert.ok(filtered.securitySummary.roots.includes('quote/'+code));
+  assert.ok(filtered.summary.unknown<filtered.accountSummary.unknown);
+  assert.equal(filterRiskWorkbench(report,'999999').securitySummary.counts,null);
   assert.equal(filtered.selectedCode,code);assert.ok(filtered.risks.some(r=>r.object.type==='account'));
   assert.equal(filtered.risks.some(r=>r.object.type==='security' && r.object.id==='600001'),false);
   assert.equal(filtered.risks.find(r=>r.rootCauseId==='quote/'+code),risk(report,'quote/'+code));

@@ -15,7 +15,7 @@ ${part('const MOD_DAY_CAP = ','// 给面板看：')}
 ${fn('modDayRelease')}
 ${part('const PUSH_GOV_FILE = ','function govResetIfNewDay(')}
 ${fn('operationsNoticeGuard')}
-${part('const SRCPKG_DIR = ','// ── 设备令牌「世代号」')}
+${part('const SRCPKG_DIR = ','function _devGen()')}
 return {ship:srcPkgShip,mods:_modDay,load:loadPushGov,document:()=>_pushGovPersistence.document};`;
 function temp(t){const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-srcpkg-notice-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));return root;}
 function fixture(root){
@@ -36,7 +36,7 @@ function fixture(root){
     feishuProbe(id,secret,text,unused,beforeSend){
       return new Promise(resolve=>{
         const run=()=>{
-          if(beforeSend&&beforeSend()!==true){resolve({ok:false,status:'rejected',msg:'未发送'});return;}
+          if(beforeSend&&beforeSend()!==true){resolve({ok:false,status:'rejected',notSent:true,msg:'未发送'});return;}
           h.calls.push({text,stored:fs.existsSync(path.join(root,'pushgov.json'))?JSON.parse(fs.readFileSync(path.join(root,'pushgov.json'),'utf8')):null});
           if(h.holdReceipt)h.waits.push(()=>resolve(h.result));else resolve(h.result);
         };
@@ -91,10 +91,10 @@ test('unconfirmed original quota writes or syncs prevent any outbound source-pac
   }
 });
 
-test('only explicit rejection releases a current-day reservation for a subsequent authorized upload',async t=>{
+test('a gateway rejection retains the daily reservation without a duplicate',async t=>{
   const h=fixture(temp(t));h.result={ok:false,status:'rejected',msg:'code=19021'};
-  assert.equal((await h.upload()).gatewayStatus,'rejected');assert.equal(h.disk().modDay.n.srcpkg,0);
-  h.result={ok:true,status:'accepted'};assert.equal((await h.upload()).gatewayStatus,'accepted');assert.equal(h.calls.length,2);
+  assert.equal((await h.upload()).gatewayStatus,'rejected');assert.equal(h.disk().modDay.n.srcpkg,1);
+  h.result={ok:true,status:'accepted'};assert.equal((await h.upload()).sent,false);assert.equal(h.calls.length,1);
 });
 
 test('queued settings changes, request revocation and source replacement are rechecked at the actual private dispatch',async t=>{

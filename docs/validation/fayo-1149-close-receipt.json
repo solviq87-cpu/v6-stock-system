@@ -1,0 +1,173 @@
+{
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "role": "edit",
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）；洗盘 未提供同日归档；封板 未提供同日归档；短线 未提供同日归档",
+          "configRevisionHint": "0"
+        }
+      },
+      "snapshotDay": "20261222",
+      "day": "2026-12-22",
+      "archiveOnlyRead": true,
+      "unavailable": [
+        "quant",
+        "auction",
+        "intraday",
+        "wash",
+        "preseal",
+        "shortline"
+      ],
+      "matches": {
+        "snapshotId": "1166f3550c35d7dc164aaeea",
+        "asOf": 1797908450263,
+        "snapshotDay": "2026-12-22",
+        "archiveStatus": "memory-only",
+        "completeForScope": false,
+        "totalScanned": 26,
+        "totalStocks": 10
+      },
+      "codes": [
+        "000678",
+        "002724",
+        "000572",
+        "002642",
+        "002031",
+        "002119",
+        "002045",
+        "002268",
+        "000721",
+        "002017"
+      ]
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "role": "view",
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "否",
+          "dashboard.observedAt": "2026-12-22 11:00:17.315 北京时间",
+          "snapshotDay": "20261222",
+          "closeSession": "2026-12-22（只读）",
+          "closeSession.cards": "量化 未提供同日归档；竞价 未提供同日归档；盘中 未提供同日归档；全部命中 11:00:50 本页 10 条（覆盖未确认）"
+        }
+      },
+      "snapshotDay": "20261222",
+      "day": "2026-12-22",
+      "archiveOnlyRead": true,
+      "unavailable": [
+        "quant",
+        "auction",
+        "intraday"
+      ],
+      "matches": {
+        "snapshotId": "1166f3550c35d7dc164aaeea",
+        "asOf": 1797908450263,
+        "snapshotDay": "2026-12-22",
+        "archiveStatus": "memory-only",
+        "completeForScope": false,
+        "totalScanned": 26,
+        "totalStocks": 10
+      },
+      "codes": [
+        "000678",
+        "002724",
+        "000572",
+        "002642",
+        "002031",
+        "002119",
+        "002045",
+        "002268",
+        "000721",
+        "002017"
+      ]
+    }
+  ],
+  "isolatedPairingHooks": 2,
+  "pageNotificationHooks": 0,
+  "physicalDevice": false,
+  "clockReplay": [
+    1797908447315,
+    1797923100000
+  ],
+  "version": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+  "sourceAt": 1797908417315,
+  "beforeCloseSession": null
+}

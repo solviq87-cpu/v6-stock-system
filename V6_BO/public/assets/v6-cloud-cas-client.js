@@ -165,9 +165,9 @@
       let ack;
       try {
         ack = await send('POST', auth, job.payload);
-        if (epoch !== originalEpoch || pending !== job) throw failure('AUTH_CHANGED');
+        if (epoch !== originalEpoch || pending !== job || token() !== auth) throw failure('AUTH_CHANGED');
         if (!Number.isSafeInteger(ack.revision) || !Number.isSafeInteger(ack.appliedRevision) ||
-            ack.appliedRevision < job.payload.expectedRevision + 1 ||
+            ack.appliedRevision !== job.payload.expectedRevision + 1 ||
             ack.revision < ack.appliedRevision || typeof ack.reused !== 'boolean')
           throw failure('WRITE_ACK_UNVERIFIED');
         const latest = await readWith(auth, originalEpoch);

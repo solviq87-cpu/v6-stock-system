@@ -1,0 +1,72 @@
+{
+  "status": "insufficient-comparable-sources",
+  "code": "600519",
+  "checkedAt": "2026-12-22T01:39:42.943Z",
+  "maxAgeMs": 15000,
+  "timeGapMs": 5000,
+  "cataloguedPublisherCandidates": 1,
+  "canTrade": false,
+  "canNotify": false,
+  "certifiedLive": false,
+  "sources": [
+    {
+      "provider": "tencent",
+      "quoteAt": 1797903573000,
+      "status": "eligible-for-comparison",
+      "upstreamGroup": "tencent",
+      "publisherCandidate": true
+    },
+    {
+      "provider": "eastmoney",
+      "quoteAt": null,
+      "status": "unavailable",
+      "upstreamGroup": "eastmoney",
+      "publisherCandidate": true
+    },
+    {
+      "provider": "sina",
+      "quoteAt": null,
+      "status": "unavailable",
+      "upstreamGroup": "sina",
+      "publisherCandidate": true
+    }
+  ],
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "summary": {
+        "scope": "retained-public-comparisons",
+        "retained": 1,
+        "compared": 0,
+        "agreement": 0,
+        "partial": 0,
+        "conflict": 0,
+        "ambiguous": 0,
+        "unknown": 1,
+        "conflictPct": null,
+        "firstAt": null,
+        "lastAt": null
+      },
+      "text": "留存证券 1 · 无法比较 1 · 有效比较 0 · 全部一致 0 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 未知"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "summary": {
+        "scope": "retained-public-comparisons",
+        "retained": 1,
+        "compared": 0,
+        "agreement": 0,
+        "partial": 0,
+        "conflict": 0,
+        "ambiguous": 0,
+        "unknown": 1,
+        "conflictPct": null,
+        "firstAt": null,
+        "lastAt": null
+      },
+      "text": "留存证券 1 · 无法比较 1 · 有效比较 0 · 全部一致 0 · 部分一致 0 · 分组有歧义 0 · 价格或时间冲突 0 · 核价冲突率 未知"
+    }
+  ]
+}

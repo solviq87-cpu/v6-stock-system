@@ -1,0 +1,386 @@
+{
+  "issue": 168,
+  "signed": 0,
+  "sourceCommit": "31d5adaf82bd3532858128062ee3e64e5dc90465",
+  "checkCommit": "2f0e402f5ecc397be1953d84077ba1f5c20743c0",
+  "serverSha256": "a532beff55c23da277d9e72bb3887d5e2d1c017ae0f32677b9297474da37fff0",
+  "sourceReview": "review-31d5adaf8.json",
+  "priorRemote": {
+    "head": "74d0eb913a744058e9bacbdd90d7d52bdac35fd8",
+    "ci": 52303485162,
+    "ui": 52303485131,
+    "windows": 52303485198,
+    "coverage": 52303485256,
+    "quiescence": 52303485176,
+    "completed": "success",
+    "verify": {
+      "tests": 19813,
+      "pass": 19813,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "5ba6fe59966db5cb82ac643f84d9258dcc1877ec0d38d7d14187146b3f38423f"
+    }
+  },
+  "pairedRestore": [
+    "../a532beff/devices.json",
+    "../a532beff/notifications.json"
+  ],
+  "isolated": {
+    "node": "22.23.4",
+    "noExternalTraffic": true,
+    "preFix": {
+      "tests": 327,
+      "pass": 326,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "e10c76d98afb1915316b55bcfcb26f14e864a2b6308e993e2e34679276b4fa27"
+    },
+    "failure": [
+      "the integrated DTL source checkpoint rejects swapped audits, older files, modified archives and wrong unpacked bytes"
+    ],
+    "after": {
+      "tests": 327,
+      "pass": 327,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "e5a45b28a322ebc67f60057f64fab372da28b41ae1ce76b4e9cdd68c99c5d672"
+    },
+    "dtlAndSource": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "d83d184e34da631df25fefd29bce05285bb09bb0834a8f32bf76b9eeb498bc69"
+    },
+    "files": [
+      "V6_BO/tests/auction-resonance-read-isolation.test.js",
+      "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+      "V6_BO/tests/backend-shared-model-boundary.test.js",
+      "V6_BO/tests/close-review-seal-float-cap-readout.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs",
+      "V6_BO/tests/complete-workbench-cost-stress.test.mjs",
+      "V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+      "V6_BO/tests/deep-research-acceptance-readout.test.mjs",
+      "V6_BO/tests/dtl-evidence-integrity.test.js",
+      "V6_BO/tests/eight-point-watch-journal-receipt.test.mjs",
+      "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs",
+      "V6_BO/tests/fayo-1151-preseal-source.test.js",
+      "V6_BO/tests/fayo-1151-shortline-receipt.test.js",
+      "V6_BO/tests/fayo-integration-http-1229.test.js",
+      "V6_BO/tests/final-evaluation-80de-projections.test.js",
+      "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js",
+      "V6_BO/tests/history-session-inventory-limit-gate.test.mjs",
+      "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+      "V6_BO/tests/intraday-quote-runtime-1229.test.mjs",
+      "V6_BO/tests/per-item-acceptance-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-interface-1229.test.mjs",
+      "V6_BO/tests/phoenix-backend-runtime-1229.test.mjs",
+      "V6_BO/tests/pool-trend-float-origin.test.js",
+      "V6_BO/tests/private-send-audit-consistency.test.js",
+      "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs",
+      "V6_BO/tests/research-interaction-task-schema-wiring.test.js",
+      "V6_BO/tests/research-ledger-diff-readout.test.mjs",
+      "V6_BO/tests/research-runner-walk-forward-v2.test.mjs",
+      "V6_BO/tests/research-strategy-registry-readout.test.mjs",
+      "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+      "V6_BO/tests/source-version-integrity.test.js",
+      "V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-mapping-readout.test.mjs",
+      "V6_BO/tests/tianshu-readiness-trace-text.test.mjs",
+      "V6_BO/tests/total-market-cap-wiring.test.mjs",
+      "V6_BO/tests/wb125-final-closure-1229.test.mjs",
+      "V6_BO/tests/wb129-architecture-audit.test.mjs",
+      "V6_BO/tests/wb129-baseline-p0-audit.test.mjs",
+      "V6_BO/tests/wb129-c03-c37-closure.test.mjs",
+      "V6_BO/tests/wb129-closure-substance.test.mjs",
+      "V6_BO/tests/wb129-intraday-consumers.test.mjs",
+      "V6_BO/tests/wb129-strategy-pools.test.mjs",
+      "V6_BO/tests/wb129-upstream-license-dailyk.test.mjs"
+    ],
+    "probes": {
+      "preseal_source": {
+        "controlled": true,
+        "naturalMarket": false,
+        "validControls": 5,
+        "denied": 58,
+        "incorrect": {
+          "preseal": 0,
+          "closed": 0,
+          "relay": 0,
+          "event": 0,
+          "card": 0
+        }
+      },
+      "shortline_provenance": {
+        "isolated": true,
+        "controls": 12,
+        "backendNegative": 108,
+        "clientNegative": 144,
+        "simulated": 2,
+        "missing": 142,
+        "hits": {
+          "server": 0,
+          "client": 0,
+          "board": 0
+        },
+        "get": {
+          "qualified": 3,
+          "excluded": 1,
+          "unjudged": 4,
+          "denied": 403
+        }
+      },
+      "governance_join": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "delay": false,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": false,
+            "admitted": false,
+            "riskAndReviewBound": true
+          },
+          {
+            "delay": true,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": true,
+            "admitted": false,
+            "riskAndReviewBound": true
+          }
+        ]
+      },
+      "governance_publication": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "delay": false,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "ticketJoined": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": false,
+            "admitted": false,
+            "riskAndReviewBound": true,
+            "preserved": true
+          },
+          {
+            "delay": true,
+            "admitted": true,
+            "riskAndReviewBound": true,
+            "preserved": true,
+            "ticketJoined": true,
+            "originalMatched": true,
+            "added": []
+          },
+          {
+            "delay": true,
+            "admitted": false,
+            "riskAndReviewBound": true,
+            "preserved": true
+          }
+        ]
+      },
+      "candidate_receipt_join": {
+        "isolated": true,
+        "controls": 2,
+        "distinctDecisions": 2,
+        "sourceAndReviewJoined": true,
+        "researchWindows": 5,
+        "distinguishable": true
+      },
+      "matches_join": {
+        "isolated": true,
+        "days": 2,
+        "batches": [
+          2,
+          2
+        ],
+        "initialSignals": [
+          127,
+          64
+        ],
+        "refreshed": 90,
+        "restart": [
+          127,
+          90
+        ],
+        "pages": 17,
+        "originalReferences": true,
+        "otherDayCursor": true,
+        "revoked": true,
+        "anonymousDenied": true,
+        "restartCursorRefused": true,
+        "unchanged": true
+      },
+      "workspace_burst": {
+        "isolated": true,
+        "workerLagMs": 760,
+        "received": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "busy": 0,
+        "burstWorkers": 6,
+        "peak": 1,
+        "revoked": 403,
+        "recovered": true,
+        "totalMs": 6559
+      }
+    },
+    "browser": {
+      "isolated": true,
+      "synthetic": true,
+      "reads": 93,
+      "external": 0,
+      "writes": 0,
+      "errors": 0,
+      "surfaces": [
+        {
+          "route": "studio",
+          "width": 1440,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 1440,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 1440,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "studio",
+          "width": 390,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 390,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 390,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "studio",
+          "width": 320,
+          "days": 2,
+          "stocks": 500,
+          "signals": 1013,
+          "pages": 10,
+          "closed": true,
+          "interrupted": true
+        },
+        {
+          "route": "home",
+          "width": 320,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        },
+        {
+          "route": "evidence",
+          "width": 320,
+          "days": 1,
+          "stocks": 250,
+          "signals": 507,
+          "pages": 5
+        }
+      ],
+      "passed": true
+    }
+  },
+  "additionalLegacySuite": {
+    "command": "cd V6_BO && node --test --test-concurrency=2 \"test/*.test.mjs\"",
+    "result": {
+      "tests": 3193,
+      "pass": 3171,
+      "fail": 21,
+      "cancelled": 0,
+      "skipped": 1,
+      "todo": 0,
+      "logSha256": "0dd240a0ee2e38837c9ad88c08ec7b87b2c4997fda1c4a6f40353abf5aec3729"
+    },
+    "failureAlsoReproducedOn": "74d0eb913a744058e9bacbdd90d7d52bdac35fd8",
+    "names": [
+      "research diagnostics do not accept wrong stock or denied envelope",
+      "C26 rejects an earlier bar mismatch despite identical receipt and final close",
+      "D1 ready5裁决：全集广度闭环4转完整，题材1差最后一步",
+      "C1 missing103逐项分类与审计基线逐号对账",
+      "C2 公开14条真取供数后审计历史103中退役1、missing108→94 verified7→21",
+      "C3 源失败逐源隔离：涨停池挂则相关5条保持missing不填零",
+      "W19-2 池分母供数：meta/state源对象/宿主同日供，标注来源",
+      "全仓禁止 ok!==false 放行，统一契约消费者禁止自写 ok===false 判定",
+      "判定真源覆盖：业务模块必须 import state 或经 runtime businessRejection",
+      "P2A poolBoard元字段透传",
+      "adaptPoolBoard07保留C03分母元数据，缺池不计零",
+      "C03 keeps delivered rows separate from publisher count and hides contradictory counts",
+      "C03 top-list counts cannot override unavailable, duplicate or partial rows",
+      "evidence-display: 40卡空载荷离线归档,缺字段逐项可数",
+      "card-evidence: 40卡三层证据口径统一,绑定不冒充回包验收",
+      "tiers: 40卡简单5/中等17/复杂17/本地1,105路由268字段",
+      "40卡 gap+evidence+tier 合并出口：对账/分布/归属全列",
+      "H6 poolBoard ranked/focused/limits/shortline 过滤拒绝行",
+      "backend10 全链：候选供数 R01/R02/R03 执行、缺供数如实、手动不 seed",
+      "22池：state派生/编辑池权限/缺档不计0",
+      "original journal row and window denominator checked before displaying a pending selection"
+    ],
+    "skipped": "LIVE 小量公开请求"
+  },
+  "scope": "受控归档、本人权限隔离、回环负载与静默验证。无自然盘中、实际发送、物理设备或完整覆盖认证。旧 shortline_source.cjs 把两条已拒绝的模拟态误标为缺失，适用复核为 shortline_provenance.cjs，按原类型逐项核验。"
+}

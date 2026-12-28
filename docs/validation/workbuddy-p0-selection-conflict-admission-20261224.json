@@ -1,0 +1,253 @@
+{
+  "id": "WB-20261224-33",
+  "phase": "①基线与P0修复",
+  "scope": "修复命令选股只读归集在显式报价冲突记录到达冲突分类前即被共享eligiblePick过滤的问题；保留其他资格、身份、撤回、伪造数据、交易及风险门禁，并续签被修改预缓存模块的Service Worker内容哈希",
+  "baseline": {
+    "head": "319c804352d0c0b1da9122fa8a5275da046b0a06",
+    "headId": "WB-20261224-32",
+    "parent": "508c0c02a0530392ee38f49c756330ff3e7821f6",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/selection-command.test.mjs",
+    "tests": 30,
+    "pass": 28,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 231.8979,
+    "failures": [
+      "conflicting original quotes and future score receipts cannot select a security：显式sourceConflict用例actual=data-missing、expected=evidence-conflict",
+      "nested count/all/not preserves unknown and vetoes across the real selection path：显式sourceConflict用例actual=data-missing、expected=evidence-conflict"
+    ],
+    "pureProbe": [
+      {
+        "case": "base",
+        "eligiblePick": true,
+        "systemPickDay": "2026-11-25",
+        "status": "observed",
+        "observed": 1,
+        "conflicting": 0,
+        "items": ["600001"]
+      },
+      {
+        "case": "sameTimePriceConflict",
+        "eligiblePick": [true, true],
+        "systemPickDay": ["2026-11-25", "2026-11-25"],
+        "status": "evidence-conflict",
+        "observed": 1,
+        "conflicting": 1,
+        "items": []
+      },
+      {
+        "case": "sourceConflict",
+        "eligiblePick": false,
+        "systemPickDay": "2026-11-25",
+        "status": "data-missing",
+        "observed": 0,
+        "conflicting": 0,
+        "items": []
+      },
+      {
+        "case": "evidenceStatusConflict",
+        "eligiblePick": false,
+        "systemPickDay": "2026-11-25",
+        "status": "data-missing",
+        "observed": 0,
+        "conflicting": 0,
+        "items": []
+      },
+      {
+        "case": "conflictAndRiskBlocked",
+        "eligiblePick": false,
+        "systemPickDay": "2026-11-25",
+        "status": "data-missing",
+        "observed": 0,
+        "conflicting": 0,
+        "items": []
+      }
+    ]
+  },
+  "rootCause": {
+    "classification": "生产归集顺序缺陷，不是测试夹具缺少receivedAt、交易日或quoteMode，也不是同代码同时点异价算法失效",
+    "mechanism": "candidateRows先调用eligiblePick；invalidPoolObservation会拒绝sourceConflict、quoteSourceConflict、conflict、evidenceStatus=conflict及quoteStatus=conflict，使后续显式冲突归集分支对这些记录不可达，最终rows.length=0抢先产生data-missing",
+    "whyOtherConflictWorked": "同代码、同时点、异价的两条记录本身均可通过eligiblePick，因此原本就能进入价格冲突判断并返回evidence-conflict",
+    "safetyConstraint": "不能简单在eligiblePick失败时接受所有带冲突标记的记录，否则withdrawn、quoteConflict、身份错配、伪造数据、停牌和风险阻断也会借冲突标记绕过原门禁"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/public/nova/command-selection.mjs",
+      "V6_BO/tests/selection-command.test.mjs",
+      "V6_BO/public/sw.js"
+    ],
+    "selectionChange": {
+      "declaredQuoteConflict": "集中识别sourceConflict、quoteSourceConflict、conflict、evidenceStatus=conflict和quoteStatus=conflict五种现行显式冲突合同",
+      "eligibleSelectionObservation": "普通合格记录保持原路径；只有带上述显式冲突标记且原eligiblePick失败的记录，才在副本上中性化这五个标记后重新执行完整eligiblePick，以保留只读冲突覆盖；原记录及归集时使用的字段不被改写",
+      "otherVetoes": "withdrawn、quoteConflict、quoteMissingReason、missingReason、quoteStatus=future、symbol错配、synthetic、tradeStatus=suspended、riskBlocked及所有其他共享门禁仍在副本检查中生效",
+      "nullCompatibility": "显式拒绝null/undefined候选，保持原eligiblePick对畸形空记录不抛异常的行为",
+      "sharedEligiblePickChanged": false,
+      "expectationsRelaxed": 0,
+      "assertionsRemoved": 0
+    },
+    "regressionCoverage": {
+      "declaredConflictVariants": [
+        "sourceConflict=true",
+        "quoteSourceConflict=true",
+        "conflict=true",
+        "evidenceStatus=conflict",
+        "quoteStatus=conflict"
+      ],
+      "conflictMustNotBypass": [
+        "withdrawn=true",
+        "quoteConflict=true",
+        "quoteMissingReason=conflicting-quote-evidence",
+        "missingReason=invalid-reception-time",
+        "quoteStatus=future",
+        "symbol=600002",
+        "synthetic=true",
+        "tradeStatus=suspended",
+        "riskBlocked=true"
+      ],
+      "malformedRows": "pool=[null,undefined]仍返回data-missing而不抛异常",
+      "originalRetained": "同代码同时点异价、反向输入、较新合法记录 supersede 旧冲突、部分冲突、未来评分回执和嵌套not/count/all反例均保留"
+    },
+    "serviceWorker": {
+      "reason": "command-selection.mjs已在PRECACHE中，既有哈希算法覆盖每个预缓存资产字节",
+      "staleCheck": "sw.js has aaae21b1fac5, precache content hashes to a518df19f847",
+      "generator": "node V6_BO/scripts/sw-cache-version.js --write",
+      "oldHash": "aaae21b1fac5",
+      "newHash": "a518df19f847",
+      "appVersionChanged": false,
+      "precacheListChanged": false,
+      "generatorChanged": false
+    }
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test V6_BO/tests/selection-command.test.mjs",
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 226.7601
+    },
+    "afterPureProbe": [
+      {"case": "base", "status": "observed", "observed": 1, "conflicting": 0, "items": ["600001"]},
+      {"case": "sameTimePriceConflict", "status": "evidence-conflict", "observed": 1, "conflicting": 1, "items": []},
+      {"case": "sourceConflict", "status": "evidence-conflict", "observed": 1, "conflicting": 1, "items": []},
+      {"case": "evidenceStatusConflict", "status": "evidence-conflict", "observed": 1, "conflicting": 1, "items": []},
+      {"case": "conflictAndRiskBlocked", "status": "data-missing", "observed": 0, "conflicting": 0, "items": []},
+      {"case": "conflictAndWithdrawn", "status": "data-missing", "observed": 0, "conflicting": 0, "items": []}
+    ],
+    "sharedRulesAndBrowserParity": {
+      "command": "node --test V6_BO/tests/system-pick-core-independence.test.js V6_BO/tests/browser-contract-parity.test.js",
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 274.177
+    },
+    "directSelectionConsumers": {
+      "command": "node --test V6_BO/tests/fayo-event-research.test.mjs V6_BO/tests/fayo-evidence-continuation-client.test.mjs V6_BO/tests/opportunity-visual-research.test.mjs",
+      "tests": 53,
+      "pass": 50,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 581.6601,
+      "passedCommandContracts": [
+        "typed command minimum counts, unknown evidence and mandatory exclusions",
+        "graphical filters require known lot units, same-day relative-strength frame, independent funds clock"
+      ],
+      "remainingFailures": [
+        "original public and private journal receipts replay at their recorded times, including after restart：研究目录须为0700",
+        "replay cutoff selects the last visible quote while discovery price and latency stay frozen：研究目录须为0700",
+        "many later original records do not displace an earlier replay cutoff：研究目录须为0700"
+      ],
+      "classification": "三项均在opportunity-study真实研究写入/读取前置目录权限门失败，不在本批命令选股状态断言失败；未放宽0700或计入通过"
+    },
+    "additionalOverlappingBackendBoundary": {
+      "command": "node --test V6_BO/tests/system-pick-core-independence.test.js V6_BO/tests/backend-shared-model-boundary.test.js V6_BO/tests/browser-contract-parity.test.js",
+      "tests": 16,
+      "pass": 14,
+      "fail": 2,
+      "durationMs": 8961.2801,
+      "failures": [
+        "shortline calculations retain reviewed source parity without importing UI renderers：隔离研究目录须为0700",
+        "without any public tree, native research persists an isolated demo and reopens it in a fresh process：隔离研究目录须为0700"
+      ],
+      "overlap": "其中10项与sharedRulesAndBrowserParity相同，不得把16项与10项相加；随后单独复验的共享规则及浏览器平价为10/10"
+    },
+    "serviceWorkerAfter": {
+      "hashCheck": "sw cache hash current: a518df19f847",
+      "offlineInstall": {
+        "command": "node --test --test-name-pattern=a fresh worker install caches the complete eager module graph needed to show the offline gate V6_BO/tests/fayo-product-contract.test.js",
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "durationMs": 180.1069
+      },
+      "cacheContract": {
+        "command": "node --test V6_BO/tests/sw-cache-version.test.js",
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "durationMs": 376.9558
+      }
+    },
+    "syntax": {
+      "modifiedRuntimeAndTestFilesNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-33后重跑完整npm test；31项、10项、53项、16项及缓存/离线定向结果均不改写WB-18完整Windows失败汇总，重叠范围不相加",
+    "fullProductContract": "本批只执行离线安装单项，没有把完整fayo-product-contract写成通过；WB-31已登记的studio fixture fatal-runtime边界未在本批改写",
+    "releaseCompatibility": "本批只修改只读命令选股归集、对应测试及预缓存内容哈希，没有改认证、权限、锁、备份恢复或发布实现；准确SHA的Linux Node 22完整适用回归和发布兼容核验仍未取得"
+  },
+  "unchanged": {
+    "browserSharedRules": {
+      "file": "V6_BO/public/nova/system-picks.mjs",
+      "blobBeforeAndAfter": "c89119bc4d40ca063b9caf374635b97c1a626293"
+    },
+    "backendSharedRules": {
+      "file": "V6_BO/src/core/system-pick-rules.mjs",
+      "blobBeforeAndAfter": "016acae2dfbfa1e3e0a184432a3d1a352ba7d045"
+    },
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "privateDirectory0700Gate": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "realBrowserOfflineInstall": false
+  },
+  "rollback": "回退WB-33独立提交恢复WB-32的命令选股归集、原30项测试及aaae21b1fac5缓存名；先逆序回退后续依赖，保留修前28/30、修后31/31、其他门禁反例及相邻0700失败证据"
+}

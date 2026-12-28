@@ -1,0 +1,42 @@
+{
+  "batch": "1149-53",
+  "reviewedCommit": "6c5bb8a77db8d5939ea4fae619b9a31bb8053090",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-index-disputes.py": "9af2c8ae56ed38cc1b2e5abd8540d018f1b10c9d19bdb39f6f81a8c61c51f433",
+    "V6_BO/em.js": "41f0bf9d37f502b42842cc97e83bebaf5bd0b71bcc3ca6984219c9cdb086ecd7",
+    "V6_BO/server.js": "3cc094dc6689c40e67271de541c62f065e8404b1c9a6c89c1cfca15340d1ec14",
+    "V6_BO/src/core/dashboard-view.js": "5a3e1e45e8cd9c8dcc281b86262131a443fcab717ade7256e8ebe6157ba0f3e8",
+    "V6_BO/src/core/public-market.js": "6a6555e1a9b6afe9e5fe1bbf8e5af19f2cd498e3ed2438bcd2c3b73baa0c125e",
+    "V6_BO/src/core/session-index-feed.js": "22a0a9b4f53f62bab9f1ce1850ab8776cc77c23cfcf5ca5170cb0abb497420ac",
+    "V6_BO/tests/dashboard-view.test.js": "47f2038de82d44148a14ce159486f21bbcf7577f979bae6c55936fbfebcc8aa3",
+    "V6_BO/tests/fayo-third-batch-session-index.test.js": "ea058f98653da81f3004d98dc6281b34c4227c47545145c1e21603bee2ec2909",
+    "V6_BO/tests/index-auction-protocol.test.js": "ebcef125221d481da26519efe9011621c48f760725e3988adfb0a4eb780f0edb",
+    "V6_BO/tests/intraday-session-feed.test.js": "3f81b826e7c35f42885d84609784381df0c3d461c830a0345db67a46981723da",
+    "V6_BO/tests/market-consumer-contract.test.js": "8b2e04b3c4fa233038b8e0f08b58e428c282ac1a048ba12ab333b5f552353727"
+  },
+  "reviewedAt": "2026-12-22T06:34:22+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "指数身份。历史回放和人为故障对照，不认证自然盘中。",
+  "impactReview": "腾讯主源和 C17 共用内码及名称检查。新浪按名称核验。展示快照检查完整批次。两端已复验。",
+  "evidenceSHA256": {
+    "fayo-1149-index-disputes.json": "7325886233dc422e7f05e9366d87afb5991ba6447b7841ac0f5a6c8af7011333",
+    "fayo-1149-index-identity.json": "858b0586ad878d3a11367282fbeb0168d17734f766221dc024b1a4ee03b4399a",
+    "fayo-1149-transport-clocks.json": "ed8cba44d7f00d956050d1aafcb666229859c6e28cfe5a52fb39c241409e227b"
+  },
+  "items": [
+    {
+      "id": "MD31",
+      "subject": "四指数身份及同代码冲突隔离",
+      "group": "行情身份与单指数隔离",
+      "decision": "正式验收",
+      "finding": "复用腾讯四指数真实回执及交易所、同代码冲突对照。重编码 12/18 历史记录后，桌面编辑和触控只读首页及 C17 逐项核对点位及源时点。空快照下追加同代码错内码或错名时，两入口均仅移除上证，其余三条保持原值及时间，未发通知。",
+      "evidence": [
+        "fayo-1149-index-disputes.json",
+        "fayo-1149-index-identity.json",
+        "fayo-1149-transport-clocks.json"
+      ]
+    }
+  ]
+}

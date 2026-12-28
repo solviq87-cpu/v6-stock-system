@@ -32,3 +32,28 @@ test('optional comparison does not change existing candidate ranking or pass res
  const ranked=rankCandidates({stocks:[stock],factorOptions:{includeRuleComparison:true,ruleScores:{trendScore:99}}});
  assert.equal(ranked[0].ruleComparison.systems.gpt[0].coverage.known,0);
 });
+
+test('FN115 comparison binds every system independently and does not infer missing identities from the request',()=>{
+ const symbol='600884',date='2026-12-18';
+ const input={symbol,date,myrulesInput:{stock:{code:symbol,price:10},rows:[{date}]},
+  baziInput:{code:symbol,date,rows:[]},scores:{symbol,date,trendScore:80},
+  pythonResult:{symbol,date,provenance:'test-only',rules:[1,2,3].map(i=>({id:'round-'+i,status:'unknown'}))}};
+ const out=compareRuleSystems(input);
+ assert.deepEqual(out.identity,{symbol,date,status:'declared-aligned',unbound:[],verifiedLive:false});
+ assert.equal(out.interpretation.combinedScore,null);
+ assert.equal(out.rankingModified,false);
+ const missing=compareRuleSystems({...input,scores:{trendScore:80}});
+ assert.equal(missing.identity.status,'incomplete-identity');
+ assert.deepEqual(missing.identity.unbound,['gpt']);
+ assert.equal(missing.systems.gpt[0].rules[0].observed,80);
+ for(const edit of [
+  x=>x.code='000001',x=>x.tradeDate='2026-12-17',x=>x.scores.date='2026-12-16',
+  x=>x.pythonResult.rules[1].symbol='600000',x=>x.baziInput.code='600000',
+  x=>x.myrulesInput.rows.unshift({date:'2026-12-17',symbol:'600000'}),
+  x=>x.myrulesInput.rows.unshift({date:'2026-12-19'}),
+  x=>x.pythonResult.date='2026-12-17'
+ ]){
+  const copy=structuredClone(input);edit(copy);
+  assert.throws(()=>compareRuleSystems(copy),/四体系/);
+ }
+});

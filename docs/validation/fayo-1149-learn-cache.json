@@ -1,0 +1,70 @@
+{
+  "scope": "disposable browser, original historical backtest rows and retained daily bars",
+  "input": {
+    "provider": "ths",
+    "priceBasis": "qfq",
+    "receivedAt": 1797727795341,
+    "replayCopies": 2,
+    "originalOutcomesRemovedOnlyInTemp": true
+  },
+  "FN099": {
+    "first": {
+      "pending": 2,
+      "attempted": 0,
+      "fetched": 0,
+      "resolved": 2
+    },
+    "second": {
+      "pending": 0,
+      "attempted": 0,
+      "fetched": 0,
+      "resolved": 0
+    },
+    "newMaturedLive": 0,
+    "recomputed": [
+      {
+        "symbol": "002077",
+        "signalDay": "2026-11-27",
+        "targetDay": "2026-11-30",
+        "entryClose": 14.07,
+        "targetClose": 14.37,
+        "maxGain": 4.19,
+        "closeGain": 2.13,
+        "archivedAsBacktest": true
+      },
+      {
+        "symbol": "002077",
+        "signalDay": "2026-12-15",
+        "targetDay": "2026-12-16",
+        "entryClose": 14.07,
+        "targetClose": 14.17,
+        "maxGain": 4.34,
+        "closeGain": 0.71,
+        "archivedAsBacktest": true
+      }
+    ],
+    "browserWidth": 1440
+  },
+  "RT024": {
+    "backtestRowsExcluded": 2,
+    "rawCount": 0,
+    "fusedCount": 0,
+    "independentHoldout": false,
+    "noWrites": true
+  },
+  "unresolved": {
+    "FN099": "original cross-day live signal archive absent",
+    "RT024": "nonempty mature live cohort with original and fused scores absent",
+    "RT052": "retained snapshots have no original four-strategy attribution",
+    "RT075": "no original configured model found",
+    "FN101": "no original configured model or inference receipt found"
+  },
+  "cacheBoundaries": [
+    "original-source",
+    "copied-under-wrong-identity",
+    "intraday-receipt-for-target-day",
+    "duplicate-target-bar",
+    "missing-target-bar",
+    "symlink"
+  ]
+}

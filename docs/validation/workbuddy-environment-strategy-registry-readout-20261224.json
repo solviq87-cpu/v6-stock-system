@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-96",
+ "workItem": "environmentStrategyMatrix80d / allStrategyEvaluation80e 两只读字段接进原研究页",
+ "capturedAt": "2026-12-24T22:10:00+08:00",
+ "baselineHead": "f2b5fda",
+ "scope": "V6_BO/public/nova/research.js（+223/-0：新函数 environmentStrategyRegistryReadout :767-988 共 222 行、新调用 :990 紧跟既有 :989 之后）、新增 V6_BO/tests/research-environment-strategy-registry-readout.test.mjs（356 行、7 测试、46 个负例）、新增本证据。未改 src/、server.js 或其它代理独占文件。",
+ "rootCause": "WB-93 在 V6_BO/src/core/complete-workbench.js:230/:263 的 finalEvaluation80 内追加 environmentStrategyMatrix80d / allStrategyEvaluation80e 两只读字段（复用 strategy-registry-coverage.js:458/:500 两个投影），public/ 下字面消费者为 0；research.js 的 WB-90 environmentMatrixReadout 只消费 environmentMatrix80d/existingResearchPaths/proofLimit。属「后端已产出、前端零字面消费者」的上下游缺口。",
+ "consumer": "scripts/eight-point-closure.js:42（CLI）/ src/server/research-worker.js:4（worker）→ runCompleteWorkbench → finalEvaluation80 → /api/research/complete-run 回执 → public/nova/research.js:158 renderReport → :767 既有 environmentMatrixReadout(r) → :990 新条件调用。",
+ "implementation": "仿 environmentMatrixReadout 风格、用既有 box/facts/dataTable/detail/n 与严格门：共享门校验 mode='integrated-research'/finalEvaluation80 mode/schemaVersion/64hex dataFingerprint/flags；两字段各自校验合法形成物与 WB-93 unknown readout 形状（kind、originalConditions、formed、contentMature/allStrategiesEvaluated 或 allStrategiesIndependentlyVerified、acceptanceRegistered、completeness、registryScope、64hex matrixFingerprint、计数与逐行逐格算术、状态枚举 supplied-descriptive|unknown-not-supplied|unknown-duplicate-cell / evaluated-descriptive|pending-owner-ruling|unknown-not-supplied|unknown-duplicate-evaluation、declaredKey 唯一、evidenceHash 64hex 与 scope 非空），任一不符仅该段退回『整段未知 · 可核原因』。unknown/formed:false 不列 matrix/rows、不补零；descriptive-only 才展示计数与按 environments 分组逐格、按 declaredKey 逐叶明细（dataTable 上限 60 行）。固定标注：形成矩阵/评价汇编不等于内容成熟或全部策略已独立验证、缺格为 unknown-not-supplied、completeness 仍 pending-owner-ruling（待归属方裁定，未裁定）、cell/证据 hash 与 scope 由上游产物供给本层不认证来源、不产出排名/晋级/交易或通知结论。无 innerHTML/fetch/定时器/控件/新请求；:989 既有调用、:580-766 WB-90、:420 comparisonCoverage、WB-68/WB-86 段与渲染顺序未动。",
+ "verification": {
+  "redGreen": "绿 7/7/0 → git show HEAD:V6_BO/public/nova/research.js 覆盖得红 0/7（7 fail）→ 恢复修复版 7/7/0；skipped 0。",
+  "adjacent": "4 个相关文件定向组合 27/27 pass；13 个 research.js 相关文件 111 tests / 109 pass / 2 fail，2 个失败为 fayo-product-contract.test.js 基线既有失败（HEAD 上同样 0/2：studio fixture uncaughtException、offline shell 缺 /nova/industry-horizon-readout.mjs），条件跳过不计通过、失败编号与 HEAD 一致。",
+  "projectCheck": "node --check 两文件通过；git diff --check 干净；逐行核对仅 1 处新增块（+223/-0），剥离 :767-988 函数块与 :990 调用行后与 HEAD 逐字一致（197927 字符完全相同）；测试用 import.meta.url 解析根，无 process.cwd 依赖、无新增 IO。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-11；两新测试组合 13/13/0，C37 86/62/24、C03 40/33/7 与 HEAD 基线一致。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁留待适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "落点 OUT 456 文件闭包、不在四份名单；fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4 不变；未改 src/core/complete-workbench.js、strategy-registry-coverage.js（IN 闭包）或 server.js，旧诊断不需重跑。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+ },
+ "tradeoffs": [
+  "public/ 下两字段字面消费者由 0 闭合到 1；两字段各自独立 fail-closed，一段不合格不影响另一段。",
+  "80.e descriptive-only 展示使用上游原投影函数 + 合成 evaluations 覆盖，非手造回执；默认真实 runCompleteWorkbench 链为 unknown 态。"
+ ],
+ "upstreamFinding": "主代理沿完整业务链核实 WB-96 报告的遗留上游事实：V6_BO/src/core/final-evaluation-evidence.js:226-235 的 leafEvaluations 每行 status 为 'evaluated-on-supplied-history' | 'unknown-insufficient-input'，字段为 declaredKey/sourceId/tier/registrySupportStatus/engine/wiringBasis/status/evaluated/pass/fail/unknown/evaluatedDates/missingEvaluationDates，不含 evidenceHash/scope/samples；而 strategy-registry-coverage.js:500 projectAllStrategyEvaluation 只在 e.status==='evaluated' 且 evidenceHash 为 64hex、scope 非空时才标 'evaluated-descriptive'。故真实 runCompleteWorkbench 链中 allStrategyEvaluation80e 恒为 unknown（0 evaluated / 43 pending-owner-ruling / 11 unknown）。语义不同：前者是本次 run 在所供历史上的引擎评价计数，后者要求来源可核的评价凭据。简单把状态名映射为 'evaluated' 会因缺 evidenceHash/scope 被计为 invalidEvaluations 且等于伪造证据凭据；修复需改 IN 闭包文件 strategy-registry-coverage.js（会变更 implementationFingerprint、按 WB-87 先例旧诊断 fail-closed 需重跑）或由归属方裁定 80.e 的凭据来源。按『宁可诚实拒判、不填假数』与不越权原则，本批保留该上游口径差异为真实阻塞，WB-93/WB-96 的 unknown fail-closed 展示即为正确行为，不伪造适配。",
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时、studio fixture、间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": ["不改 src/core/complete-workbench.js、strategy-registry-coverage.js、final-evaluation-evidence.js 或 server.js", "不另立验收台账、不改正式签收状态与 1229 分母"],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "WB-93 后端接线的前端断链已闭合，两投影只读回执进入原研究页用户路径；严格门与 46 个负例保证不补零、不把 pending-owner-ruling 写成已裁定、不伪造证据凭据。真实链 80.e 恒 unknown 的上游口径差异已沿业务链核实并如实登记为需归属方裁定的阻塞，不越权修复。不是全系统验收或正式签收。"
+}

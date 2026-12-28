@@ -1,0 +1,68 @@
+{
+ "fixture": "synthetic gaps in percent",
+ "rows": [
+  {
+   "gate": {
+    "allowed": true,
+    "allowOpportunityUpgrade": false,
+    "reason": "证据不足，保留原机会分，不据此上调",
+    "opportunityScore": 92,
+    "riskLevel": "unknown",
+    "riskTarget": "lowOpenNext"
+   },
+   "veto": false
+  },
+  {
+   "level": "unknown",
+   "upgrade": false,
+   "gate": {
+    "allowed": true,
+    "allowOpportunityUpgrade": false,
+    "reason": "证据不足，保留原机会分，不据此上调",
+    "opportunityScore": 92,
+    "riskLevel": "unknown",
+    "riskTarget": "lowOpenNext"
+   },
+   "veto": false
+  },
+  {
+   "level": "high",
+   "upgrade": false,
+   "gate": {
+    "allowed": false,
+    "allowOpportunityUpgrade": false,
+    "reason": "独立次日低开风险否决：高机会分不得上调或出榜",
+    "opportunityScore": 92,
+    "riskLevel": "high",
+    "riskTarget": "lowOpenNext"
+   },
+   "veto": true
+  },
+  {
+   "level": "elevated",
+   "upgrade": true,
+   "gate": {
+    "allowed": true,
+    "allowOpportunityUpgrade": true,
+    "reason": "未触发独立风险否决",
+    "opportunityScore": 92,
+    "riskLevel": "elevated",
+    "riskTarget": "lowOpenNext"
+   },
+   "veto": false
+  },
+  {
+   "level": "low",
+   "upgrade": true,
+   "gate": {
+    "allowed": true,
+    "allowOpportunityUpgrade": true,
+    "reason": "未触发独立风险否决",
+    "opportunityScore": 92,
+    "riskLevel": "low",
+    "riskTarget": "lowOpenNext"
+   },
+   "veto": false
+  }
+ ]
+}

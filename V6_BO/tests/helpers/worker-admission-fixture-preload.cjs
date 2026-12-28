@@ -66,6 +66,33 @@ if(isMainThread&&process.send){
    const admitted=budget.stats().risk.active;if(work)work.maxRisk=Math.max(work.maxRisk,admitted);
    return {admitted,result:await pending};
   }
+  if(op==='pressure-replay'){
+   // All files and workers belong to this disposable service. Keep the actual
+   // quote timestamps. An expired batch must stop before strategy evaluation.
+   const workspace=require(path.join(root,'src/server/research-workspace-job'));
+   const {createMarketBatchEvidence}=require(path.join(root,'src/core/market-batch-evidence'));
+   const rows=JSON.parse(fs.readFileSync(path.join(root,'replay.json'))).snapshot.stocks;
+   const jobs=[0,1].map(i=>workspace.runWorkspaceJob({action:'home-account-read',
+    root:path.join(root,'data','pick-'+i),manualRoot:path.join(root,'data','manual-'+i)}));
+   await Promise.resolve();
+   const advanced=dispatch('risk',{});
+   const pending=budget.scanPressure();
+   const batch=createMarketBatchEvidence({scanPressure:budget.scanPressure,active:()=>true,
+    candidates:()=>[],readHistory:()=>new Map(),readFunds:()=>null,prior:()=>null});
+   for(let i=0;i<rows.length;i+=100)await batch.onBatch(rows.slice(i,i+100),{provider:'tencent'});
+   await batch.finish();
+   const at=Date.now(),version=require(path.join(root,'src/server/market-snapshot-runtime')).snapshotVersionOf({at,rows});
+   const {result:r}=batch.commit(rows,version,Date.now());
+   r.stockSnapshotAt=at;
+   const risk=await advanced;
+   const dashboard=require(path.join(root,'src/core/dashboard-view')).dashboardView({stocks:rows,stocksAt:at,stocksVersion:version});
+   return {dashboard,acquisition:r,pending,completed:(await Promise.all(jobs)).map(j=>j.ok),admitted:risk.admitted,
+    status:risk.result.status,canTrade:risk.result.canTrade,writesAccount:risk.result.writesAccount,
+    waitingAfter:workspace.waitingReads(),rows:r.received,errors:r.errors,elapsedMs:at-r.startedAt,
+    stale:r.staleAtPublication,assessed:r.assessedInBatches,timings:r.batchTimings.map(t=>({
+     returned:t.returned,pressure:t.pressure,screening:t.screening,wait:t.workStartedAt-t.enqueuedAt,
+     processing:t.completedAt-t.workStartedAt,read:t.strategyReadAt}))};
+  }
   if(op==='optional-jobs'){
    const read=name=>require(path.join(root,'src/server',name));
    return Promise.all([

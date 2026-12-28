@@ -1,0 +1,46 @@
+{
+  "source": "fayo-1149-short189.json",
+  "sha256": "3504cec138fcbccd5fd48f531165fea91d82031a6ddcee5cc734b1389512fef2",
+  "historicalReconstruction": true,
+  "liveAcceptance": false,
+  "screens": [
+    {
+      "width": 1440,
+      "deniedAfterRevoke": true,
+      "cleared": true,
+      "recovered": true,
+      "text": "历史短线反馈 · 2026-12-21\n\n原始生成 2026/12/21 10:28:49 · 收盘冻结 · 已保留快照 · 仅供历史核对\n\n同花顺涨停聚焦 · 同花顺沪深主板、创业板和科创板池 · 2026-12-18 封板 50 只 · 2026-12-21 在池 53 只 · 连续 8 只 · 正反馈率 16.00% · 修复期\n\n上期档案 2026/12/21 08:53:06 · 本次取得 2026/12/21 10:28:48 · 连续封板 002368、603360、002724、000573、000888、000796、002583、002045\n\n原批次择时 · 未取得连续至今日的上证指数日线\n\n没有可核对的同批精选或预选记录，入选数量待核验。仅供研究。",
+      "readOnly": true,
+      "methodRejected": 405
+    },
+    {
+      "width": 390,
+      "deniedAfterRevoke": true,
+      "cleared": true,
+      "recovered": true,
+      "text": "历史短线反馈 · 2026-12-21\n\n原始生成 2026/12/21 10:28:49 · 收盘冻结 · 已保留快照 · 仅供历史核对\n\n同花顺涨停聚焦 · 同花顺沪深主板、创业板和科创板池 · 2026-12-18 封板 50 只 · 2026-12-21 在池 53 只 · 连续 8 只 · 正反馈率 16.00% · 修复期\n\n上期档案 2026/12/21 08:53:06 · 本次取得 2026/12/21 10:28:48 · 连续封板 002368、603360、002724、000573、000888、000796、002583、002045\n\n原批次择时 · 未取得连续至今日的上证指数日线\n\n没有可核对的同批精选或预选记录，入选数量待核验。仅供研究。",
+      "readOnly": true,
+      "methodRejected": 405
+    }
+  ],
+  "fields": {
+    "generatedAt": 1797820129892,
+    "timing": {
+      "pass": null,
+      "note": "未取得连续至今日的上证指数日线"
+    },
+    "cycle": {
+      "stage": "修复期",
+      "advice": "可做（赚钱效应温和恢复）",
+      "tone": "good"
+    },
+    "marketFrozen": true,
+    "freezeUnavailable": false,
+    "snapshotRetained": true,
+    "snapshotDay": "20261221",
+    "strongPositiveRate": 0.16
+  },
+  "missingShown": true,
+  "unchanged": true,
+  "checkedAt": "2026-12-22T07:52:15.692376+00:00"
+}

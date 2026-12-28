@@ -3,6 +3,7 @@ const path=require('node:path');
 const crypto=require('node:crypto');
 const {buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert}=require('../core/risk-workbench');
 const {buildEffectiveRiskEvidence,freshMark}=require('../core/effective-risk-evidence');
+const {QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const {buildRiskActionEvidence}=require('../core/risk-action-evidence');
 const {buildAccountSafetyRiskEvidence}=require('../core/account-safety-risk-evidence');
 const {buildAdversePathEvidence,buildPlanOddsEvidence}=require('../core/portfolio-adverse-path-evidence');
@@ -11,8 +12,103 @@ const {digest}=require('../core/research-workspace-store');
 const planObserver=require('../core/paper-plan-observer');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
+const dedupAudit=require('../core/notification-dedup-audit');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const list=value=>Array.isArray(value)?value:[];
+// The reserved-dedup diagnostic is a read-only projection of the SAME lifecycle
+// view and the SAME clock sample already taken by read(). It grants no new
+// authority, request, read or reserved-key source. Any missing/forged contract
+// becomes one unknown block with a verifiable reason: no zero-filled coverage,
+// no verified-cooldown claim and no notification or trade entry.
+const DEDUP_LIFECYCLE=new Set(['first-seen','escalated','resolved','reopened']);
+const DEDUP_KINDS=new Set(['ordinary','enhanced','risk','correction']);
+const DEDUP_VERDICTS=new Set(['unknown','reservation-observed']);
+const DEDUP_HYPOTHETICAL=new Set(['eligible','duplicate','independent-eligible']);
+const DEDUP_COOLDOWN=new Set(['unknown']);
+const DEDUP_STATUS=new Set(['unknown']);
+const DEDUP_REPORT_FIELDS=['schemaVersion','kind','diagnosticOnly','canTrade','canNotify','cooldownCoverage','summary','rows'];
+const DEDUP_SUMMARY_FIELDS=['inputEvents','events','invalid','reservedKeys','reservationObserved','unknown'];
+const DEDUP_LIFECYCLE_FIELDS=['index','kind','verdict'];
+const DEDUP_HYPOTHETICAL_FIELDS=['index','key','kind','verdict','hypotheticalVerdict'];
+const dedupClock=value=>Number.isSafeInteger(value)&&value>0&&value<8e15;
+const dedupHash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+const dedupShape=(value,fields)=>!!value&&typeof value==='object'&&!Array.isArray(value)&&
+  Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+const dedupUnknown=reason=>({schemaVersion:1,kind:'notification-dedup-audit',status:'unknown',reason,
+  diagnosticOnly:true,canNotify:false,canTrade:false,cooldownCoverage:'unknown',verdict:'unknown',
+  summary:null,rows:null});
+function dedupContractFailure(report,events,now){
+  const shape=dedupShape(report,DEDUP_REPORT_FIELDS)||
+    dedupShape(report,[...DEDUP_REPORT_FIELDS,'status'])&&DEDUP_STATUS.has(report.status);
+  if(!shape||report.schemaVersion!==1||report.kind!=='notification-dedup-audit'||
+    (report.status!==undefined&&!DEDUP_STATUS.has(report.status))||report.diagnosticOnly!==true||
+    report.canNotify!==false||report.canTrade!==false||!DEDUP_COOLDOWN.has(report.cooldownCoverage))
+    return 'NOTIFICATION_DEDUP_AUDIT_CONTRACT_INVALID';
+  const summary=report.summary,rows=report.rows;
+  if(!dedupShape(summary,DEDUP_SUMMARY_FIELDS)||!Array.isArray(rows)||
+    !dedupShape(summary.reservedKeys,['supplied','invalid','duplicate'])||
+    summary.reservedKeys.supplied!==null||summary.reservedKeys.invalid!==0||summary.reservedKeys.duplicate!==0||
+    summary.inputEvents!==events.length||summary.events!==rows.length||
+    !Number.isSafeInteger(summary.invalid)||summary.invalid<0||summary.invalid+rows.length!==events.length||
+    !Number.isSafeInteger(summary.reservationObserved)||summary.reservationObserved<0||
+    summary.unknown!==rows.length-summary.reservationObserved)
+    return 'NOTIFICATION_DEDUP_AUDIT_SUMMARY_INVALID';
+  const seen=new Set();let observed=0;
+  for(const row of rows){
+    if(!Number.isSafeInteger(row?.index)||row.index<0||row.index>=events.length||seen.has(row.index))
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    seen.add(row.index);
+    const event=events[row.index],hypothetical=dedupShape(row,DEDUP_HYPOTHETICAL_FIELDS);
+    if((!hypothetical&&!dedupShape(row,DEDUP_LIFECYCLE_FIELDS))||!DEDUP_VERDICTS.has(row.verdict)||
+      (!DEDUP_LIFECYCLE.has(row.kind)&&!DEDUP_KINDS.has(row.kind))||row.kind!==event?.kind)
+      return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(hypothetical){
+      if(row.verdict!=='unknown'||DEDUP_LIFECYCLE.has(row.kind)||typeof row.key!=='string'||
+        row.key!==dedupAudit.dedupKeyOf(event)||!DEDUP_HYPOTHETICAL.has(row.hypotheticalVerdict))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+      continue;
+    }
+    // A lifecycle verdict is only observed when the SAME view carries its real
+    // private-queue binding; absent reservation fields remain unknown.
+    if(!DEDUP_LIFECYCLE.has(row.kind)||!dedupHash(event?.eventId)||!dedupClock(event.eventRecordedAt)||
+      event.eventRecordedAt>now)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+    if(row.verdict==='unknown')continue;
+    observed++;
+    if(!dedupClock(event.reservedAt)||event.reservedAt<event.eventRecordedAt||event.reservedAt>now||
+      event.deliveryId!==digest([event.eventId,'private-original-queue']))return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  }
+  if(observed!==summary.reservationObserved)return 'NOTIFICATION_DEDUP_AUDIT_VERDICT_INVALID';
+  return null;
+}
+function notificationDedupAuditReadout(alertView,now){
+  if(!alertView||!Array.isArray(alertView.groups)||!dedupClock(now))
+    return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_VIEW_UNAVAILABLE');
+  const events=[];
+  for(const group of alertView.groups){
+    const rows=group?.notificationReview?.rows;
+    if(!Array.isArray(rows))return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_ROWS_UNAVAILABLE');
+    events.push(...rows);
+  }
+  let report;
+  try{report=dedupAudit.auditNotificationDedup({events,now});}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  let failure;
+  try{failure=dedupContractFailure(report,events,now);}
+  catch{return dedupUnknown('NOTIFICATION_DEDUP_AUDIT_UNAVAILABLE');}
+  return failure?dedupUnknown(failure):report;
+}
+// A timestamp from an unusable row cannot advance recovery for another symbol.
+function latestUsableMarkAt(quotes,now){
+ let latest=null;
+ for(const symbol of Object.keys(quotes||{})){
+  const row=quotes[symbol];
+  if(Number.isSafeInteger(row?.quoteAt)&&(row.quoteAt>now||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS||
+     (latest!==null&&row.quoteAt<=latest)))continue;
+  const mark=freshMark(row,symbol,now);
+  if(mark.usable&&Number.isSafeInteger(mark.quoteAt)&&mark.quoteAt>0&&mark.quoteAt<=now&&
+     (latest===null||mark.quoteAt>latest))latest=mark.quoteAt;
+ }
+ return latest;
+}
 // A queued payload must still describe the exact retained risk version.
 function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
  return !!latest&&!latest.muted&&!latest.observationGap&&latest.notificationEventId===reservation.eventId&&
@@ -22,8 +118,8 @@ function queuedRiskEvidenceMatches(latest,reservation,expectedFingerprint){
 // Read adapters have no order-mutation capability. Only tick/notification state
 // writes derived files, under the same primary-instance condition as the host.
 function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,readQuotes,readResearch,readPlans,
-  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readSystem=()=>({}),
-  readStrategy=()=>null,session,calendar,privateReady=()=>false,sendPrivate=()=>false,planEnabled=()=>false}={}) {
+  readObservations,readAutomaticPolicy,readOriginalExitChecks,readMarket=()=>({}),readHistoricalQuotes=()=>[],readSystem=()=>({}),
+  readStrategy=()=>null,session,calendar,privateReady=()=>false,readDeliveryIdentity,sendPrivate=()=>false,planEnabled=()=>false}={}) {
   const {buildAccountEquityEvidence,createAccountEquityEvidenceStore}=require('../core/account-equity-evidence');
   const {buildPortfolioStressEvidence}=require('../core/portfolio-stress-evidence');
   const equityStore=createAccountEquityEvidenceStore({root:path.join(root,'equity'),clock,canWrite:isPrimary});
@@ -99,10 +195,11 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     try{equity=buildAccountEquityEvidence({book,accountId,quotes,now});}catch{missing.push('权威账户权益证据无法核验');}
     if(bookRead)authorityChecks.push({kind:'authority-unavailable',source:'original-paper-account-service',checkedAt:now,success:true,
       recoveryConfirmed:Boolean(equity?.accountEpoch)&&equity?.cashMovements?.status==='reconciled'});
-    if(quotesRead)authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
-      dataAt:Math.max(0,...Object.values(quotes||{}).map(row=>Number.isSafeInteger(row?.quoteAt)?row.quoteAt:0))||null,
-      recoveryConfirmed:equity?.status==='complete'&&Object.entries(quotes||{}).some(([symbol,row])=>
-        freshMark(row,symbol,now).usable)});
+    if(quotesRead){
+      const dataAt=latestUsableMarkAt(quotes,now);
+      authorityChecks.push({kind:'quote-reader-failed',source:'original-quote-reader',checkedAt:now,success:true,
+        dataAt,recoveryConfirmed:equity?.status==='complete'&&dataAt!==null});
+    }
     if(equity?.accountEpoch)try{history=equityStore.read({accountId,accountEpoch:equity.accountEpoch,now,limit:500});}
     catch{missing.push('权益观察档缺失或损坏；禁止静默修复或从已结算曲线补造回撤');}
     try{rules=buildEffectiveRiskEvidence({book,quotes,now,calendar,accountId,automaticPolicy:readAutomaticPolicy(accountId)});}
@@ -121,7 +218,9 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           missing:[...new Set([...item.missing,plansError])]});
       }
     }catch{missing.push('原风险动作和执行限制证据不可核验');}
-    try{research=readResearch(now);}catch{missing.push('原研究风险证据不可用');}
+    const holdingSymbols=equity?.accountEpoch?list(equity.positions)
+      .filter(p=>Number.isSafeInteger(p.quantity)&&p.quantity>0).map(p=>p.symbol):[];
+    try{research=readResearch(now,holdingSymbols);}catch{missing.push('原研究风险证据不可用');}
     try{market=readMarket(now);}catch{missing.push('原市场及分类回执不可用');}
     const classification=classifications(market,equity);
     try{stress=buildPortfolioStressEvidence({equity,classifications:classification,now});}
@@ -145,14 +244,21 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     if(status.lastError&&!Object.values(status.accountErrors).some(Boolean))missing.push(status.lastError);
     // Use exactly the original book read above; never fetch a second snapshot.
     const accountSafety=buildAccountSafetyRiskEvidence({book,accountId,now});
+    let historicalQuoteCoverage=null;
+    if(actor&&isPrimary()){
+      try{historicalQuoteCoverage=require('../core/risk-workbench-close-coverage').riskWorkbenchCloseCoverage(readHistoricalQuotes(now),now);}
+      catch{ /* The optional historical source leaves original risk evidence intact. */ }
+    }
     const report=buildRiskWorkbench({accountId,now,equity,equityHistory:history,rules,actions,stress,research,market,accountSafety,
+      includeOriginalReadFacts:Boolean(actor),historicalQuoteCoverage,
       classifications:classification,strategy,alerts:alertView,
       planAlerts:accountId==='pool'&&!plansError&&!observationError?planAlerts:[],system:{...system,replica:!isPrimary(),authorityChecks,missing:[...list(system.missing),...missing],
         observationHealth:['pool','pre'].filter(id=>status.accountChecks[id]!==null).map(id=>({accountId:id,
           error:status.accountErrors[id],checkedAt:status.accountChecks[id],summary:status.lastError}))}});
     report.runtime={...status,accountErrors:{...status.accountErrors},accountChecks:{...status.accountChecks},
       plansObservedAt:plansAt||null,observationsReadAt:observationAt||null,
-      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue'};
+      privateChannel:privateReady()?'configured':'unconfigured',notificationSource:'original-private-push-queue',
+      notificationDedupAudit:notificationDedupAuditReadout(alertView,now)};
     return filterRiskWorkbench(report,code);
   }
 
@@ -166,11 +272,23 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     try{notifications.recordReceipt({...key,deliveryId,...normalizeRiskReceipt(result)});}
     catch{status.lastError='投递回执尚未持久确认，原预留保留且不自动重发';}
   }
-  function dispatch(report,risk,{planAlert=false,originalAlert=null}={}) {
+  // Capture before asynchronous evidence reads. Rechecking only the current
+  // channel at enqueue time could redirect a prior event after a handover.
+  function recipientKey(judgedAt) {
+    if(typeof readDeliveryIdentity!=='function')return null;
+    try{
+      const epoch=noticeAuthorityVersion(),now=clock(),event={judgedAt};
+      if(!Number.isSafeInteger(now)||!Number.isSafeInteger(judgedAt)||judgedAt>now)return null;
+      const {deliveryIdentitySnapshot}=require('./assistant-catalog-rule-adapter');
+      const identity=deliveryIdentitySnapshot(readDeliveryIdentity(event,{now}),event,now);
+      return identity&&epoch===noticeAuthorityVersion()?digest([epoch,identity]):null;
+    }catch{return null;}
+  }
+  function dispatch(report,risk,{planAlert=false,originalAlert=null,recipient}={}) {
     const {alertIdentityMatches,queuedPlanMatches}=require('../core/fayo-queued-plan-evidence');
     const queuedGeneration=planGeneration;
     const queuedAuthority=noticeAuthorityVersion();
-    if(!report.accountEpoch||!isPrimary()||!privateReady())return false;
+    if(!recipient||!report.accountEpoch||!isPrimary()||!privateReady())return false;
     // The aggregate valuation row stays visible in the station. Per-security
     // quote causes and actual rule rows own their existing private reminders;
     // a second summary clearance must not consume their ordinary cooldown.
@@ -192,13 +310,16 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     const group=notifications.read(key).groups.find(row=>row.rootCauseId===risk.rootCauseId);
     if(!group||group.observationGap||group.status!==risk.status||
       !group.risks.some(row=>digest(row)===digest(normalizeRisk(risk,now))))return false;
+    const eventAt=planAlert?originalAlert.observedAt:group.events.at(-1)?.at;
+    const sameOwner=()=>recipientKey(eventAt)===recipient;
+    if(!sameOwner())return false;
     const expectedRiskFingerprint=digest(group.risks);
     const reservation=notifications.reserveDelivery({...key,rootCauseId:risk.rootCauseId,eventId:group.notificationEventId,
       expectedRiskFingerprint});
     if(!reservation.reserved)return false;
     const beforeSend=()=>{
       const at=clock();if(!Number.isSafeInteger(at)||at<now||at>=8e15)return {ok:false,why:'风险通知时钟无效或倒退'};
-      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原主实例或私密通道授权已变化'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady()||!sameOwner())return {ok:false,why:'原主实例或私密通道授权已变化'};
       if(isPlanRisk&&(planEnabled()!==true||plansError||observationError||!plansAt||planLoad||queuedGeneration!==planGeneration))return {ok:false,why:'原计划观察已停用、版本失效或档案证据不可读'};
       try{
         const view=notifications.read(key),latest=view.groups.find(row=>row.rootCauseId===risk.rootCauseId);
@@ -226,7 +347,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         if(risk.authorityEvidence?.kind==='quote-reader-failed'){
           if(risk.status==='active'&&!quoteReadFailed)return {ok:false,why:'原报价读取故障已变化，旧故障通知暂停'};
           if(risk.status==='resolved'&&(quoteReadFailed||current.status!=='complete'||
-            !Object.entries(quotes||{}).some(([symbol,row])=>freshMark(row,symbol,at).usable)))
+            !Number.isSafeInteger(risk.riskContract?.dataAt)||risk.riskContract.dataAt<=0||
+            (latestUsableMarkAt(quotes,at)??0)<risk.riskContract.dataAt))
             return {ok:false,why:'原报价链尚无完整有效恢复证据'};
         }else if(quoteReadFailed)return {ok:false,why:'原报价读取失败，不能复核旧价格通知'};
         if(risk.rootCauseId.startsWith('rule/')){
@@ -265,6 +387,8 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
           const day=aShareCalendarDate(at),quote=quotes[plan.code];
           if(quote?.sourceConflict===true||quote?.conflict===true)return {ok:false,why:'原计划报价来源已出现冲突，暂停依赖该价格的通知'};
           planObserver.quoteEvidence(quote,plan.code,day,at);
+          if(!require('../core/fayo-queued-plan-evidence').planNoticeCurrent(quote,at))
+            return {ok:false,why:'原计划报价已过期或禁止通知'};
           const context=planObserver.planLedgerContext(book,plan,at);
           if(context.ambiguous||!context.current||quote.quoteAt<Date.parse(plan.frozenAt))return {ok:false,why:'原计划持仓批次或报价尚未核对'};
           if(planAlert&&!queuedPlanMatches({risk,alert:originalAlert,plan,context,quote,versionOf:planObserver.planVersion,queuedGeneration,currentGeneration:planGeneration,now:at}))return {ok:false,why:'原触发、冻结版本、成交批次或报价已变化'};
@@ -302,12 +426,13 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
             const quote=quotes[risk.object.id];
             if(quote?.sourceConflict===true||quote?.conflict===true)return {ok:false,why:'当前报价来源冲突，旧价格通知暂停'};
             const fresh=planObserver.quoteEvidence(quote,risk.object.id,aShareCalendarDate(at),at);
+            if(fresh.canNotify===false)return {ok:false,why:'当前报价禁止通知'};
             if(fresh.quoteAt<risk.sourceAt)return {ok:false,why:'当前报价早于原风险观察，不能复核旧通知'};
           }else return {ok:false,why:'该价格风险缺少可复核的原报价对象'};
         }
       }catch{return {ok:false,why:'原账户证据无法核验'};}
       if(risk.priceDependent&&(!session(at).continuous||at<risk.sourceAt||at-risk.sourceAt>15000))return {ok:false,why:'风险观察原始报价或时段已失效'};
-      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady())return {ok:false,why:'原风险消息复核期间授权已变化'};
+      if(noticeAuthorityVersion()!==queuedAuthority||!isPrimary()||!privateReady()||!sameOwner())return {ok:false,why:'原风险消息复核期间授权已变化'};
       return {ok:true};
     };
     // Keep the original plan observer's quota classification and trigger IDs.
@@ -345,14 +470,14 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       // The observation callback also feeds the display cache before the
       // original append has committed. Only the persisted original record and
       // trigger authorize a notification reservation; the cache is not proof.
-      const generation=observationGeneration;
+      const generation=observationGeneration,recipient=recipientKey(alert.observedAt);
       const persisted=await readObservations({day:alert.day,now:clock()});
       const committedRecord=list(persisted?.records).find(row=>row.fingerprint===alert.observationId);
       if(!committedRecord||!list(persisted?.alerts).some(row=>digest(row)===digest(alert)))return false;
       cacheCommittedObservations(persisted,alert.day,clock(),generation);
       const report=await read({accountId:'pool'}),now=clock();
       if(!report.accountEpoch||!isPrimary()||planEnabled()!==true||plansError||observationError||!alert||alert.day!==aShareCalendarDate(now)||
-          !Number.isSafeInteger(alert.quoteAt)||alert.quoteAt>now||now-alert.quoteAt>15000)return false;
+          !require('../core/fayo-queued-plan-evidence').planNoticeCurrent(alert,now))return false;
       const plan=plans.find(row=>row.id===alert.planId),record=observations.find(row=>row.fingerprint===alert.observationId);
       if(!plan||!record)return false;
       if(digest(record)!==digest(committedRecord))return false;
@@ -361,7 +486,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
       const derived=riskForPlanAlert(alert),risk=report.risks.find(r=>r.rootCauseId===derived.rootCauseId)||derived;
       if(risk.status!=='active'||!require('../core/fayo-queued-plan-evidence').alertIdentityMatches(risk,alert,plan,planObserver.planVersion))return false;
       notifications.observe({accountId:'pool',accountEpoch:report.accountEpoch,risks:[risk],observedAt:now,complete:false});
-      return dispatch(report,risk,{planAlert:true,originalAlert:{...alert}});
+      return dispatch(report,risk,{planAlert:true,originalAlert:{...alert},recipient});
     }catch{status.lastError='计划风险提醒证据无法核验，原观察保留且不补发未知条件';return false;}
   }
   async function tick() {
@@ -369,6 +494,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
     status.lastAttemptAt=clock();const attempt=++status.attemptSequence,completed=new Set();
     try{
       status.privateChannel=privateReady()?'configured':'unconfigured';
+      const recipient=status.privateChannel==='configured'?recipientKey(status.lastAttemptAt):null;
       for(const accountId of ['pool','pre']){
         if(!isPrimary())break;
         try{
@@ -383,7 +509,7 @@ function createRiskWorkbenchRuntime({root,clock=Date.now,isPrimary,readBook,read
         }
         const view=notifications.observe({accountId,accountEpoch:report.accountEpoch,risks:report.risks,observedAt:clock(),complete:true});
         const candidates=new Set(list(view.notificationCandidates).map(g=>g.rootCauseId));
-        for(const risk of report.risks)if(candidates.has(risk.rootCauseId))dispatch(report,risk);
+        for(const risk of report.risks)if(candidates.has(risk.rootCauseId))dispatch(report,risk,{recipient});
         status.accountErrors[accountId]=null;completed.add(accountId);
         }catch{status.accountErrors[accountId]=accountId+' 派生风险观察未完成；保留原账户、原门禁和已预留通知记录';}
         status.accountChecks[accountId]=clock();

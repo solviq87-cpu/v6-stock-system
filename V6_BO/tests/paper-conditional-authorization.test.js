@@ -26,6 +26,9 @@ test('revocation and device removal stop queued execution without changing acces
   state.access.revoked[principal]={graceUntil:at+1000};assert.equal(auth.verify(issued,planId),true);
   assert.equal(auth.verify(issued,planId,at+1000),false);
   delete state.access.revoked[principal];delete state.access.devices[principal];assert.equal(auth.verify(issued,planId),false);
+  state.access.devices[principal]={role:'edit',fp:'FPUB_SYNC02'};
+  assert.equal(auth.verify(issued,planId),false);
+  assert.throws(()=>auth.issue({planId,editor:true,deviceDigest:principal}),/授权/);
   state.access.devices[principal]={role:'view'};assert.equal(auth.verify(issued,planId),false);
   assert.throws(()=>auth.issue({planId,editor:true,deviceDigest:principal}),/授权/);
   assert.throws(()=>auth.issue({planId,editor:false,deviceDigest:principal}),/编辑者/);
@@ -39,10 +42,15 @@ test('password-only sessions never persist credentials and cannot resume after t
   state.session=false;assert.equal(auth.verify(issued,planId),false);
   state.session=true;assert.equal(auth.verify(issued,planId,at+3600000),false);
 });
-test('local intent stays within the original local exemption and never becomes a cloud authorization', () => {
-  const {state,auth}=fixture();state.cloud=false;
-  const issued=auth.issue({planId,editor:true,local:true});assert.equal(auth.verify(issued,planId),true);
-  state.cloud=true;assert.equal(auth.verify(issued,planId),false);
-  assert.throws(()=>auth.issue({planId,editor:true,local:true}),/授权设备/);
-  state.cloud=false;state.access.gen++;assert.equal(auth.verify(issued,planId),false);
+test('loopback cannot authorize a conditional order or replay an older local grant', () => {
+  const {state,auth}=fixture();
+  const prior={version:1,mode:'local',principal:null,generation:3,planId,issuedAt:at,expiresAt:null};
+  const signature=crypto.createHmac('sha256',state.key).update('fayo-paper-intent-v1\n'+JSON.stringify(prior)).digest('hex');
+  for(const cloud of [false,true]){
+    state.cloud=cloud;
+    assert.throws(()=>auth.issue({planId,editor:true,local:true}),/授权设备/);
+    assert.equal(auth.verify({...prior,signature},planId),false);
+    const device=auth.issue({planId,editor:true,local:true,deviceDigest:principal});
+    assert.equal(device.mode,'device');assert.equal(auth.verify(device,planId),true);
+  }
 });

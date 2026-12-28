@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: paperSnap 到原持仓表，浮盈金额与比例匹配，成本缺失不报零
+ok 1 - paperSnap 到原持仓表，浮盈金额与比例匹配，成本缺失不报零
+  ---
+  duration_ms: 71.193019
+  type: 'test'
+  ...
+# Subtest: native source editor excludes a late response from the previous file
+ok 2 - native source editor excludes a late response from the previous file
+  ---
+  duration_ms: 12.63057
+  type: 'test'
+  ...
+# Subtest: native source save review cannot write after file or identity lifecycle changes
+ok 3 - native source save review cannot write after file or identity lifecycle changes
+  ---
+  duration_ms: 21.217161
+  type: 'test'
+  ...
+# Subtest: editing a new draft preserves the explicitly reviewed snapshot without silently saving the new draft
+ok 4 - editing a new draft preserves the explicitly reviewed snapshot without silently saving the new draft
+  ---
+  duration_ms: 4.432996
+  type: 'test'
+  ...
+# Subtest: native current source save keeps the exact reviewed file and content
+ok 5 - native current source save keeps the exact reviewed file and content
+  ---
+  duration_ms: 4.745446
+  type: 'test'
+  ...
+# Subtest: without a valid revision the editor cannot issue a new confirmation
+ok 6 - without a valid revision the editor cannot issue a new confirmation
+  ---
+  duration_ms: 4.346225
+  type: 'test'
+  ...
+# Subtest: locking the desktop session invalidates pending source reads and clears the editor
+ok 7 - locking the desktop session invalidates pending source reads and clears the editor
+  ---
+  duration_ms: 53.38981
+  type: 'test'
+  ...
+# Subtest: official desktop and phone native entry, service and worker use a single release cache version
+ok 8 - official desktop and phone native entry, service and worker use a single release cache version
+  ---
+  duration_ms: 24.021374
+  type: 'test'
+  ...
+# Subtest: legacy recovery desktop and phone retain their historical version and exact approved bytes
+ok 9 - legacy recovery desktop and phone retain their historical version and exact approved bytes
+  ---
+  duration_ms: 68.520826
+  type: 'test'
+  ...
+# Subtest: research UI script URL is bumped after explanation and episode changes
+ok 10 - research UI script URL is bumped after explanation and episode changes
+  ---
+  duration_ms: 1.107898
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.348501

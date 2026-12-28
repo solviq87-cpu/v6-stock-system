@@ -48,6 +48,14 @@ test('exact bytes and parsed data share one verified descriptor receipt',t=>{
  assert.deepEqual(readBoundedJson(file,{maxBytes:64}),{x:1});
 });
 
+test('local-only evidence accepts a real local path and still rejects URI schemes',t=>{
+ const file=path.resolve(path.join(temp(t),'local.json'));fs.writeFileSync(file,'{"x":1}');
+ const {readBoundedJsonEvidence}=require('../src/core/bounded-evidence-json');
+ assert.deepEqual(readBoundedJsonEvidence(file,{maxBytes:64,localOnly:true}).data,{x:1});
+ for(const input of ['https://example.invalid/a.json','file:///tmp/a.json','data:application/json,{}'])
+  assert.throws(()=>readBoundedJsonEvidence(input,{maxBytes:64,localOnly:true}),/本地私有JSON/);
+});
+
 test('large legacy evidence needs an explicit allocation budget; all existing callers keep the 64MiB ceiling',t=>{
  const file=path.join(temp(t),'small.json');fs.writeFileSync(file,'{"x":1}');
  const {readBoundedJsonEvidence}=require('../src/core/bounded-evidence-json');

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {chromium}=require('playwright');
-const {createFixture}=require('../tests/helpers/v6-studio-fixture');
+const {createPrivateMailboxFixture}=require('../tests/helpers/v6-private-mailbox-fixture');
 const {checkAssistantPreviewEmptyStates}=require('../tests/helpers/assistant-preview-empty-browser-check.cjs');
 
 // Disposable original backend, original HTTP/config persistence and real Nova
@@ -16,7 +16,7 @@ async function run(){
     assistantMessages:archived.index,assistantHistory:archived.history};
   const clockDirectory=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-clock-')),clockFile=path.join(clockDirectory,'clock');
   fs.writeFileSync(clockFile,String(Date.parse('2026-11-30T08:50:00+08:00')));
-  const server=await createFixture({count:0,clockFile,
+  const server=await createPrivateMailboxFixture({count:0,clockFile,
     serverSource:original.replace(anchor,'\nfs.writeFileSync(PUSH_GOV_FILE,'+JSON.stringify(JSON.stringify(seed))+');'+anchor)});
   let browser,phase='http-preflight';
   const output=process.env.FAYO_ASSISTANT_QA_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'fayo-assistant-browser-'));
@@ -42,6 +42,7 @@ async function run(){
       await page.goto(url+'/nova/index.html'+'#/inbox/assistant');
       await page.locator('.fy-gate input[name=password]').fill(server.password);
       await page.getByRole('button',{name:'进入绯曜',exact:true}).click();
+      await require('../tests/helpers/owner-login-ui.cjs')(page,server);
       const form=page.locator('[data-investment-assistant] form[data-setting-form]');
       await form.getByRole('heading',{name:'助理订阅设置',exact:true}).waitFor();
       assert.equal(await form.getByLabel('普通消息每日上限',{exact:true}).inputValue(),String(config.investmentAssistant.maxOrdinaryPerDay));
@@ -250,7 +251,9 @@ async function run(){
       try{
         await page.getByRole('button',{name:'查询已保存历史',exact:true}).click();await revoked.ready();
         const token=await page.evaluate(()=>localStorage.getItem('qd_device'));
-        const result=await server.request('/api/lock/revoke','POST',{id:require('node:crypto').createHash('sha256').update(token).digest('hex')});
+        const denied=await server.request('/api/lock/revoke','POST',{id:require('node:crypto').createHash('sha256').update(token).digest('hex')});
+        assert.equal(denied.body.code,'CONFIRM_REQUIRED');
+        const result=await server.request('/api/lock/revoke','POST',{confirm:true,id:require('node:crypto').createHash('sha256').update(token).digest('hex')});
         assert.equal(result.body.ok,true);
         // The existing automatic snapshot may already have observed revocation
         // and removed the shell. Otherwise use its original refresh control.

@@ -14,12 +14,21 @@ const testFile=path.join(__dirname,'discovery-request');
 const testTimer=setInterval(async()=>{
  if(!fs.existsSync(testFile))return;
  clearInterval(testTimer);
- const code='600321',base={code,name:'隔离验收股票',price:10.5,pct:5,speed:1,turnover:5,volume:500000,
+ const code='600321',base={code,name:'隔离验收股票',preClose:10,priceBasis:'unadjusted',price:10.5,pct:5,speed:1,turnover:5,volume:500000,
   amount:5e8,floatCap:5e9,mktcap:8e9,mainInflow:3e7,mainPct:6,quoteSource:'eastmoney',
+  fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',
   quoteMode:'public-live-unverified',canNotify:true,canTrade:true,tradeDate:'2026-12-02'};
  const setQuotes=()=>{
-  const t=Date.now();S.stocks=[{...base,quoteAt:t-1000,receivedAt:t}];S.stocksAt=t;
-  em.fetchBatchSnapshot=async codes=>codes.includes(code)?[{...base,price:11,pct:10,quoteAt:t-250,receivedAt:t}]:[];
+  const at=(quoteAt,receivedAt)=>({...base,quoteAt,receivedAt,fundsSourceTimestamp:quoteAt,fundsRetrievedAt:receivedAt});
+  const t=Date.now();S.stocks=[at(t-1000,t)];S.stocksAt=t;
+  em.fetchBatchSnapshot=async (codes,{dispatches}={})=>{
+   if(!codes.includes(code))return [];
+   // Mirror the provider's per-row request clock, independent of nomination.
+   const dispatched=Date.now();
+   const quote={...at(dispatched-250,Date.now()),price:11,pct:10};
+   dispatches?.set(quote,dispatched);
+   return [quote];
+  };
  };
  S.candidatePool=[];setQuotes();
  const requiredCoverage=reviewRecommendationNews(S.stocks[0]);

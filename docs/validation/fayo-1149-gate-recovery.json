@@ -1,0 +1,27 @@
+{
+  "at": "2026-12-22T08:03:25.290762+00:00",
+  "views": [
+    {
+      "setupWidth": 1440,
+      "setupWrites": 1,
+      "relogin": "edit",
+      "pendingWidth": 390,
+      "withheldOnFault": true,
+      "retryRole": "view",
+      "consumedAfterRestart": true,
+      "notifications": 0
+    },
+    {
+      "setupWidth": 390,
+      "setupWrites": 1,
+      "relogin": "edit",
+      "pendingWidth": 1440,
+      "withheldOnFault": true,
+      "retryRole": "view",
+      "consumedAfterRestart": true,
+      "notifications": 0
+    }
+  ],
+  "localOnly": true,
+  "realDelivery": false
+}

@@ -2,6 +2,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {isDeepStrictEqual} = require('node:util');
+const {withAccountLock} = require('../core/account-process-lock');
 const { writePrivateSettings, markAccessSettingsInitialized, MAX_AUTHORITY_SETTINGS_BYTES } = require('./settings-paths');
 const {readBoundedEvidenceBytes}=require('../core/bounded-evidence-json');
 const { readPrincipalIdentity } = require('./assistant-principal-identity');
@@ -20,7 +22,19 @@ function readAccess(file) {
   try {
     const data = JSON.parse(source);
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
-    for (const entry of [data, data.view, data.phone]) {
+    // Never import retired credentials, approval requests or devices into
+    // the active owner record. Historical backups are left untouched.
+    delete data.view;
+    if (Object.hasOwn(data,'role') && data.role !== 'edit') throw Error();
+    if (data.devices != null) {
+      if (typeof data.devices !== 'object' || Array.isArray(data.devices)) throw Error();
+      // An obsolete or untyped record must not participate in same-fingerprint
+      // deduplication, supersede the real owner, or become a grace grant.
+      for (const [key, device] of Object.entries(data.devices))
+        if (device?.role !== 'edit') delete data.devices[key];
+    }
+    if (data.revoked != null && (typeof data.revoked !== 'object' || Array.isArray(data.revoked))) throw Error();
+    for (const entry of [data, data.phone]) {
       if (entry == null) continue;
       if (typeof entry !== 'object' || Array.isArray(entry) || Boolean(entry.salt) !== Boolean(entry.hash)) throw Error();
     }
@@ -71,4 +85,82 @@ function loadAccessSettings(file, appDir) {
 function readPersistedPrincipalIdentity(file,{now}={}) {
   return readPrincipalIdentity(readAccess(file),{now});
 }
-module.exports = { loadAccessSettings, readPersistedPrincipalIdentity };
+// Bind writes to the owner snapshot loaded by this server. A reset, device
+// touch or login must never replace a newer revocation from another writer.
+function openAccessStore(file, appDir) {
+  const directory = path.dirname(file);
+  function identity(name, isDir = false) {
+    const stat = fs.lstatSync(name, {bigint:true});
+    if (!(isDir ? stat.isDirectory() : stat.isFile())) throw Error('认证存储身份无效');
+    return stat.dev + ':' + stat.ino;
+  }
+  const root = identity(directory,true);
+  let saved = loadAccessSettings(file, appDir);
+  let guard = saved ? identity(file+'.guard') : null;
+  function rejectLegacyWriter() {
+    if (fs.lstatSync(file+'.lock',{throwIfNoEntry:false})) throw Error('认证写入存在旧锁，需离线核验');
+  }
+  function verifyStorage() {
+    rejectLegacyWriter();
+    if (identity(directory,true) !== root || identity(file+'.guard') !== guard)
+      throw Error('认证存储已更换，请重新核验私有卷');
+  }
+  function verify() {
+    verifyStorage();
+    const current = readAccess(file);
+    if (current) current.devices ||= {};
+    if (!isDeepStrictEqual(current,saved)) throw Error('认证记录已更新，请重读本人账户');
+    verifyStorage();
+  }
+  function persist(target, text) {
+    if (target !== file) throw Error('认证保存路径不一致');
+    if (typeof text !== 'string' || Buffer.byteLength(text)>MAX_AUTHORITY_SETTINGS_BYTES)
+      throw Error('认证设置字节超限或编码无效');
+    const next = JSON.parse(text);
+    next.devices ||= {};
+    function publish() {
+      verify();
+      writePrivateSettings(file,text,{beforeRename:verify});
+      saved = next;
+    }
+    if (guard) return withAccountLock(file,publish,{expectedGuardIdentity:guard,oldLockRecovery:false});
+
+    // An orphaned access.json.guard means a missing authority on restart.
+    // Lock a private inode first, then elect one owner with an exclusive link.
+    // The held lock covers the final guard through the complete first write.
+    rejectLegacyWriter();
+    if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
+    const stage = file+'.init-'+require('node:crypto').randomUUID();
+    markAccessSettingsInitialized(stage,true);
+    const staged = identity(stage+'.guard');
+    let stagedName = true;
+    function discardStageName() {
+      if (!stagedName) return;
+      try {
+        if (identity(directory,true) !== root || identity(stage+'.guard') !== staged) return;
+        fs.unlinkSync(stage+'.guard');
+        stagedName = false;
+      } catch {} // Retry in finally if cleanup was temporarily unavailable.
+    }
+    try {
+      return withAccountLock(stage,()=>{
+        rejectLegacyWriter();
+        if (identity(directory,true) !== root || readAccess(file)) throw Error('该目录已初始化');
+        fs.linkSync(stage+'.guard',file+'.guard');
+        guard = staged;
+        // The open flock and permanent guard still refer to this inode. Remove
+        // our temporary alias before publishing an account so a crash cannot
+        // strand a second link that the backup safety check must reject.
+        verifyStorage();
+        discardStageName();
+        publish();
+      },{expectedGuardIdentity:staged,oldLockRecovery:false});
+    } finally {
+      // Never remove the authority marker, even after an interrupted write.
+      discardStageName();
+    }
+  }
+  return {initial:structuredClone(saved),writePrivateSettings:persist};
+}
+
+module.exports = { loadAccessSettings, readPersistedPrincipalIdentity, openAccessStore };

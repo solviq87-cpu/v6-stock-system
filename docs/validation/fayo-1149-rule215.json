@@ -1,0 +1,120 @@
+{
+  "sha256": "6a98a77dcaa9d5742df877b13e78e6de310d07762a0b2091ad579e906569269d",
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "verified": 16,
+      "items": 224
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "verified": 16,
+      "items": 224
+    }
+  ],
+  "publication": {
+    "source": "myrules",
+    "strategy": "rule14",
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "day": "2026-12-21",
+    "evaluatedAt": 1797823518794,
+    "minHits": 6,
+    "candidates": 58,
+    "withoutInputs": 1,
+    "evaluated": 57,
+    "undecided": 40,
+    "reported": 16,
+    "retained": 30,
+    "passed": [
+      {
+        "code": "002987",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "300229",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "300674",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "688225",
+        "hits": 7,
+        "known": 9
+      },
+      {
+        "code": "603232",
+        "hits": 7,
+        "known": 10
+      },
+      {
+        "code": "603360",
+        "hits": 7,
+        "known": 12
+      },
+      {
+        "code": "600571",
+        "hits": 6,
+        "known": 8
+      },
+      {
+        "code": "000888",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "002439",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "300307",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "600611",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "603051",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "603080",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "688023",
+        "hits": 6,
+        "known": 9
+      },
+      {
+        "code": "000555",
+        "hits": 6,
+        "known": 10
+      },
+      {
+        "code": "600797",
+        "hits": 6,
+        "known": 10
+      }
+    ],
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "live": false,
+  "anonymousDenied": true,
+  "pushCalls": 0,
+  "poolAttribution": null
+}

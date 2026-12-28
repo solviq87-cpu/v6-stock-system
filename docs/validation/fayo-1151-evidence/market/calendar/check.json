@@ -1,0 +1,26 @@
+{
+  "source": "baostock",
+  "use": "enabled-private-research",
+  "clock": "2026-12-28T15:41:49.744+08:00",
+  "localCatalogHash": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+  "symbols": 0,
+  "calendarRequests": 0,
+  "fullScans": 0,
+  "wireAttempts": 1,
+  "connected": false,
+  "login": false,
+  "quoteCertified": false,
+  "transport": {
+    "scope": "optional-baostock-public-transport",
+    "timeoutSeconds": 5.0,
+    "maxWireBytes": 4194304,
+    "maxInflatedBytes": 4194304,
+    "quoteCertified": false
+  },
+  "version": "00.9.40",
+  "phase": "anonymous-sdk",
+  "connectedAt": "2026-12-28T15:41:50.580+08:00",
+  "responseAt": "2026-12-28T15:41:50.580+08:00",
+  "loginCode": "10002007",
+  "finishedAt": "2026-12-28T15:41:50.580+08:00"
+}

@@ -5,7 +5,7 @@ import {h,button,empty,section,field,dateTime,dayLabel,note} from './ui.js';
 // Read-only source union. This does not alter the strategy pool, orders or notifications.
 export function renderSourceReviewPool(ctx,stockRenderer){
  const stockCard=stockRenderer||((row,context)=>h('button',{type:'button',class:'fy-stock-card','data-code':row.code,onClick:()=>context.selectStock(row.code,row)},row.name||row.code,' · ',row.code));
- let evidence=dailyReviewEvidence(ctx.state||{}),page=0,query='',sector='',st='all';const size=25;
+ let evidence,page=0,query='',sector='',st='all';const size=25;
  const expanded=new Set(),currentDetails=new Map();
  const detail=(key,label,...children)=>{
   const node=h('details',{class:'fy-details',open:expanded.has(key),onToggle:()=>{
@@ -41,7 +41,8 @@ export function renderSourceReviewPool(ctx,stockRenderer){
    stockCard(row.stock,ctx),
    h('p',{},'涨停原因：'+(row.reason||'待核验，尚无同交易日的原始原因证据')),
    h('p',{class:'fy-muted'},'原始交易日 '+dayLabel(row.sourceDay)+' · 池来源 '+supplier(row.source)+' · 原因来源 '+supplier(row.reasonSource)+' · 原因日期 '+dayLabel(row.reasonDay)),
-   row.reasonSourceStatus==='retained'&&h('p',{class:'fy-muted'},'原因来源本次未确认，保留原始证据 · 原接收时点 '+dateTime(row.reasonReceivedAt)),
+   row.reason&&h('p',{class:'fy-muted'},(row.reasonSourceStatus==='retained'?'原因来源本次未确认，保留原始证据 · ':'')+
+    '原因原事件时点 '+dateTime(row.reasonSourceTimestamp)+' · 原接收时点 '+dateTime(row.reasonReceivedAt)),
    mark(row),
    detail(row.code+':peers','同板块关联涨停股 '+row.peers.length+' 只（完整可见池）',
     row.peers.length?h('div',{class:'fy-inline'},row.peers.map(peer=>button(peer.name+' '+peer.code+' · '+level(peer)+' · '+peer.sharedTags.join(' / '),()=>ctx.selectStock(peer.code,evidence.rows.find(x=>x.code===peer.code)?.stock),'quiet'))):note(row.dateMatched?'没有同日同板块的其他可见涨停股。':'原始日期或板块缺失，关联关系待核验。')),
@@ -60,7 +61,10 @@ export function renderSourceReviewPool(ctx,stockRenderer){
  function update(){
   if(ctx.signal?.aborted)return;
   captureExpansion();
-  evidence=dailyReviewEvidence(ctx.state||{});select.replaceChildren(h('option',{value:''},'全部板块'),...evidence.sectors.map(item=>h('option',{value:item.name},item.name+' · '+item.count+' 只')));if(sector&&!evidence.sectors.some(x=>x.name===sector))sector='';select.value=sector;
+  const previousDay=evidence?.day;
+  evidence=dailyReviewEvidence(ctx.state||{});
+  if(previousDay!==evidence.day){page=0;expanded.clear();currentDetails.clear();}
+  select.replaceChildren(h('option',{value:''},'全部板块'),...evidence.sectors.map(item=>h('option',{value:item.name},item.name+' · '+item.count+' 只')));if(sector&&!evidence.sectors.some(x=>x.name===sector))sector='';select.value=sector;
   const meta=evidence.sourceEvidence,count=value=>Number.isSafeInteger(value)&&value>=0?String(value):'待核验';
   title.textContent='来源涨停复盘 · '+evidence.rows.length+' 只 · '+dayLabel(evidence.day);
   sourceInfo.replaceChildren(note('仅展示供应商已返回的记录，未认证交易所全部股票。标签包含供应商行业与概念，分类口径未统一；多板块归属分别计数，家数不能相加作为股票总数。'),

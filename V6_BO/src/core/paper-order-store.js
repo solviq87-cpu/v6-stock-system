@@ -4,42 +4,59 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { reducePaperOrderEvents, rebuildPaperOrderState } = require('./paper-order-state-machine');
+const {encodePaperRecord,replacePaperRecord} = require('./paper-record-io');
+const {sameEntry} = require('./private-output-directory');
+const {acquireAccountGuard} = require('./account-process-lock');
+const {syncDirectory} = require('../server/settings-paths');
+const MAX_BYTES = 10 * 1024 * 1024;
 const hash = v => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
 
 function safeName(id) {
-  const s = String(id || '');
+  const s = typeof id === 'string' ? id : Number.isSafeInteger(id) && id > 0 ? String(id) : '';
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(s)) throw new Error('订单ID不能用于安全文件名');
   return s;
 }
 function readRegular(file) {
   const st = fs.lstatSync(file);
-  if (st.isSymbolicLink() || !st.isFile() || st.size > 10 * 1024 * 1024) throw new Error('订单存储文件无效');
+  if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_BYTES) throw new Error('订单存储文件无效');
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
-function atomicReplace(file, data) {
-  const dir = path.dirname(file);
-  const tmp = path.join(dir, `.${path.basename(file)}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`);
-  let fd;
-  try {
-    fd = fs.openSync(tmp, 'wx', 0o600);
-    fs.writeFileSync(fd, JSON.stringify(data, null, 2) + '\n');
-    fs.fsyncSync(fd);
-    fs.closeSync(fd); fd = undefined;
-    fs.renameSync(tmp, file);
-    try { const d = fs.openSync(dir, 'r'); fs.fsyncSync(d); fs.closeSync(d); } catch (_) { /* directory fsync is platform-dependent */ }
-  } catch (e) {
-    if (fd !== undefined) try { fs.closeSync(fd); } catch (_) {}
-    try { fs.unlinkSync(tmp); } catch (_) {}
-    throw e;
-  }
-}
 function withLock(file, fn) {
-  const lock = `${file}.lock`;
-  let fd;
-  try { fd = fs.openSync(lock, 'wx', 0o600); }
-  catch (e) { if (e.code === 'EEXIST') throw new Error('订单正在被其他进程更新，已安全拒绝并发写入'); throw e; }
-  try { fs.writeFileSync(fd, `${process.pid}\n`); fs.fsyncSync(fd); return fn(); }
-  finally { try { fs.closeSync(fd); } catch (_) {} try { fs.unlinkSync(lock); } catch (_) {} }
+  // The existing account guard is released by the kernel even on SIGKILL.
+  // An old PID alone cannot prove ownership. Preserve any legacy marker.
+  const busy = '订单正在被其他进程更新，已安全拒绝并发写入';
+  const guard = acquireAccountGuard(file, busy);
+  try {
+    if (fs.lstatSync(file + '.lock', {throwIfNoEntry:false})) throw Error(busy + '，存在旧锁需离线核验');
+    return fn();
+  } finally { fs.closeSync(guard); }
+}
+
+// The first publication must be exclusive, unlike replacement on append.
+// Publish a complete, synced inode without ever overwriting an existing order.
+function createExclusive(file, encoded) {
+  const stage = file + '.' + crypto.randomUUID() + '.tmp';
+  const fd = fs.openSync(stage, 'wx', 0o600);
+  let owned, linked = false;
+  try {
+    try {
+      owned = fs.fstatSync(fd);
+      fs.writeFileSync(fd, encoded);
+      fs.fsyncSync(fd);
+    } finally { fs.closeSync(fd); }
+    if (!sameEntry(stage, owned) || fs.readFileSync(stage, 'utf8') !== encoded) throw Error('订单暂存读回失败');
+    fs.linkSync(stage, file);
+    linked = true;
+    if (!sameEntry(stage, owned)) throw Error('订单暂存文件已变化');
+    fs.unlinkSync(stage);
+    const parent = fs.openSync(path.dirname(file), 'r');
+    try { syncDirectory(fs, parent); } finally { fs.closeSync(parent); }
+    if (!sameEntry(file, owned)) throw Error('订单发布文件已变化');
+  } catch (error) {
+    if (linked && sameEntry(file, owned)) fs.unlinkSync(file);
+    if (owned && sameEntry(stage, owned)) fs.unlinkSync(stage);
+    throw error;
+  }
 }
 function createPaperOrderStore(root) {
   const dir = path.resolve(root);
@@ -59,9 +76,7 @@ function createPaperOrderStore(root) {
     const file = fileOf(order && order.orderId);
     return withLock(file, () => {
       const initial = { schemaVersion: 1, order, events: [], state: reducePaperOrderEvents(order, []), journalHash: hash([]) };
-      const fd = fs.openSync(file, 'wx', 0o600);
-      try { fs.writeFileSync(fd, JSON.stringify(initial, null, 2) + '\n'); fs.fsyncSync(fd); }
-      finally { fs.closeSync(fd); }
+      createExclusive(file, encodePaperRecord(initial, MAX_BYTES));
       return initial.state;
     });
   }
@@ -78,7 +93,7 @@ function createPaperOrderStore(root) {
       const events = [...record.events, event];
       const state = reducePaperOrderEvents(record.order, events);
       const next = { schemaVersion: 1, order: record.order, events, state, journalHash: hash(events) };
-      atomicReplace(file, next);
+      replacePaperRecord(file, encodePaperRecord(next, MAX_BYTES));
       return state;
     });
   }

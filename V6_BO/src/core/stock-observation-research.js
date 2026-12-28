@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {fetchPublicStockHistory}=require('./public-stock-history');
 const {fetchPublicContext}=require('./public-market-context');
-const {retainStockObservation,readObservedStock}=require('./stock-observation-store');
+const {retainStockObservation,readObservedStock,observationLimits}=require('./stock-observation-store');
 const {analyzeStockHistory,appendSnapshot,readStockMemory}=require('./stock-intelligence-memory');
 const {studyPatternOutcomes}=require('../strategy/pattern-outcome-study');
 const {detectPatterns}=require('../strategy/a-share-patterns');
@@ -14,6 +14,7 @@ const {freezeResearchEvidenceBundle,readResearchEvidenceBundle}=require('./resea
 const {advancePriceEventResearch,readPriceEventResearch}=require('./price-event-research-agent');
 const {scheduleStockResearchFollowup}=require('./stock-research-followups');
 const {buildDecisionReview}=require('./research-decision-review');
+const {workspacePriceReceipt}=require('./research-workspace-decision');
 function researchPaths(options){
  const base=path.dirname(options.observationRoot);
  return {evidenceRoot:options.evidenceRoot||path.join(base,'stock-research-evidence'),
@@ -36,7 +37,7 @@ async function currentPublicSectors(root,{now=Date.now,assertCurrent}={}){
 }
 
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
+const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function privateDirectory(dir){
  if(typeof dir!=='string'||!path.isAbsolute(dir)||dir.includes('\0'))throw Error('需要私有绝对存储路径');
@@ -72,27 +73,30 @@ function priceFormation(stock,asOf){
  return {status:'price-only-unverified',date:bars.at(-1)?.date||null,availableAt:bars.length?Math.max(...bars.map(b=>b.knownAt)):null,
   historicalEligible:false,calendarContinuityVerified:false,patterns:detectPatterns({...stock,bars}),...flags};
 }
+const {dailyMemberMatch}=require('./market-sector-stock-linkage');
+const {stockFundSessions}=require('./market-evidence-quality');
 function observedLinkage(result){
  const date=result.history.tradeDate,market=result.marketContext,sector=result.evidenceBundle?.sectorContext;
  const current=sector?.current,boards=Array.isArray(current?.boards)?current.boards:[];
  const memberBoards=boards.filter(b=>b.membershipComplete&&Array.isArray(b.members)&&b.members.includes(result.stock.symbol));
- const sameDate=market?.tradeDate===date,stockFlow=market?.funds?.stock;
- const flow=stockFlow?.symbol===result.stock.symbol?stockFlow.records.find(r=>r.tradeDate===date):null;
+ const sameDate=market?.tradeDate===date;
+ const [flow]=stockFundSessions(market,result.stock.symbol,[date],result.asOf);
  const index=sameDate?market?.indices?.records?.find(r=>r.tradeDate===date):null;
  return {status:'descriptive-unverified',tradeDate:date,marketTradeDate:market?.tradeDate||null,
   sameMarketTradeDate:sameDate,indices:index||null,stockMainNetInflow:typeof flow?.mainNetInflow==='number'?flow.mainNetInflow:null,
   sentiment:sameDate?market?.sentiment:null,
   memberBoards:memberBoards.map(b=>({category:b.category,code:b.code,name:b.name,quoteDate:b.quoteDate,quoteAt:b.quoteAt,
-   membersObservedAt:b.membersObservedAt,sameQuoteDate:b.quoteDate===date,changePct:b.quoteDate===date?b.changePct:null,
-   mainNetInflow:b.quoteDate===date?b.mainNetInflow:null,membershipScope:'current-observation-only'})),
+   membersObservedAt:b.membersObservedAt,sameQuoteDate:b.quoteDate===date,changePct:dailyMemberMatch(current,b,date,result.asOf)?b.changePct:null,
+   mainNetInflow:dailyMemberMatch(current,b,date,result.asOf)?b.mainNetInflow:null,membershipScope:'current-observation-only'})),
   patternIds:result.currentFormation?.patterns?.matched?.map(p=>p.id)||[],
   limitation:'同日共现与当前成员归属用于解释；不证明指数导致个股涨跌，不作为过去样本特征或策略权重',...flags};
 }
-function sectorCaptureResearch({captureRoot,calendarFile,asOf,sectorIds}={}){
+function sectorCaptureResearch({captureRoot,calendarFile,asOf,sectorIds,directoryOnly=false}={}){
  if(!captureRoot)return {status:'unconfigured',reason:'尚未配置同时冻结的板块成员和行情档案',...flags};
  try{
   const input=require('./sector-relations-capture-bridge').readSectorRelationsCaptureInput({captureRoot,
-   calendarFile:calendarFile||path.resolve(__dirname,'../../config/research-calendar-2026.json'),asOf,sectorIds});
+   calendarFile:calendarFile||path.resolve(__dirname,'../../config/research-calendar-2026.json'),asOf,sectorIds,directoryOnly});
+  if(directoryOnly)return {...input,...flags};
   const report=require('../strategy/sector-relations').analyzeSectorRelations({asOf,tradeDates:input.tradeDates,history:input.sectorHistory,current:input.sectorCurrent});
   return {status:input.status,report,provenance:input.provenance,limitations:input.limitations,...flags};
  }catch{return {status:'unavailable',reason:'冻结板块档案、日历或明确成员选择未通过校验',...flags};}
@@ -137,7 +141,7 @@ function buildObservationResearch({stock,history,observation,asOf,context=null,m
  result.sectorRelations=result.sectorCapture.report||null;
  result.linkage=observedLinkage(result);
  result.readiness={blockers};
- result.research36=require('../strategy/research36-observation').compileObservation(result,{tradingDates:cal.tradeDates||[],config:research36Config}).result;
+ result.research36=require('../strategy/research36-observation').compileObservation(result,{tradingDates:cal.tradeDates||[],config:research36Config,closeIndex:result.marketContext?.closeIndex}).result;
  return result;
 }
 function validateOptions(options){
@@ -176,7 +180,23 @@ async function observeStock(options,dependencies={}){
   history:history?historySummary(history):{status:'unknown',errors:[{code:'history-source-unavailable'}]},stock:null,analysis:null,currentFormation:null,
   sourceEvidence:rawEvidence,calendar:{status:'unavailable'},observation:null,memory:{status:'not-requested'},readiness:{blockers:['没有取得可归档的日K']},...flags};
  if(!rawEvidence)throw Error('可用历史缺少原始响应档案');
- if(history.rawHash!==rawEvidence.sha256||history.stock.symbol!==options.symbol||history.stock.source!==history.source||
+ const proof=history.provenance;
+ // Validate before the store projects out the raw declarations. A mismatch
+ // may retain the original bytes but must never create a stock observation.
+ const captureReceipt=row=>workspacePriceReceipt(row,history.stock,history.retrievedAt);
+ if(history.source!==history.provider||!captureReceipt(history)||!captureReceipt(history.stock)||proof!=null&&!captureReceipt(proof)||
+  !Array.isArray(history.stock.bars)||history.stock.bars.some(b=>!b||!workspacePriceReceipt(
+    {...b,knownAt:b.knownAt??history.retrievedAt},history.stock,history.retrievedAt,{daily:true})||
+    b.provenance!=null&&!captureReceipt(b.provenance))||
+  options.provider&&options.provider!=='auto'&&options.provider!==history.provider||
+  history.priceBasis!==undefined&&history.priceBasis!==history.stock.priceBasis||
+  history.stock.code!==undefined&&history.stock.code!==options.symbol||
+  proof?.rawHash!==undefined&&proof.rawHash!==history.rawHash||
+  proof?.provider!==undefined&&proof.provider!==history.provider||
+  proof?.source!==undefined&&proof.source!==history.source||
+  proof?.firstObservedAt!==undefined&&proof.firstObservedAt!==history.retrievedAt||
+  proof?.retrievedAt!==undefined&&proof.retrievedAt!==history.retrievedAt||
+  history.rawHash!==rawEvidence.sha256||history.stock.symbol!==options.symbol||history.stock.source!==history.source||
   history.stock.provider!==history.provider||history.stock.priceBasis!=='unadjusted'||history.stock.observedAt!==history.retrievedAt||
   !['eastmoney','tencent'].includes(history.provider)||history.retrievedAt>asOf||history.units?.volume!=='shares')throw Error('历史来源、证券身份、单位或可得时点不一致');
  const stock={...history.stock,name:typeof history.stock.name==='string'?history.stock.name.slice(0,64):''};
@@ -186,6 +206,14 @@ async function observeStock(options,dependencies={}){
  const sourceRefs=[{...rawEvidence,source:history.source,url:history.provenance?.requestUrl||null,receivedAt:history.retrievedAt},
   ...sourceReferences(observationRoot,context?.rawEvidence,assertCurrent),...sourceReferences(observationRoot,stockStatus?.rawEvidence,assertCurrent),...sourceReferences(observationRoot,financials?.rawEvidence,assertCurrent)];
  const marketContext=publicContextView(context,asOf);
+ if(options.research36Config&&process.env.V6_CLOSE_HISTORY_DIR){
+  const day=merged.bars.at(-1)?.date;
+  const dirs=process.env.V6_CLOSE_HISTORY_DIR.split(path.delimiter).filter(Boolean).slice(0,3);
+  const cash=require('./close-stock-context').readCash(dirs,merged.symbol,day,asOf,financials);
+  if(cash)marketContext.cash=cash;
+  const benchmark=!marketContext.indices&&require('./close-shanghai-index').readIndex(dirs,day,asOf);
+  if(benchmark)marketContext.closeIndex=benchmark;
+ }
  if(financials){const {rawEvidence,...summary}=financials;marketContext.financials=summary;}
  const compactStatus=stockStatus?Object.fromEntries(Object.entries(stockStatus).filter(([k])=>k!=='rawEvidence')):null;
  const evidenceBundle=freezeResearchEvidenceBundle(roots.evidenceRoot,{symbol:merged.symbol,provider:merged.provider,priceBasis:merged.priceBasis,
@@ -217,17 +245,33 @@ async function observeStock(options,dependencies={}){
  return result;
 }
 function readStockObservationResearch({symbol,provider},dependencies={}){
- if(!symbolOK(symbol)||!['eastmoney','tencent'].includes(provider))throw Error('读取档案需要明确股票与来源');
+ const sina=provider==='sina'&&dependencies.barsOnly===true&&typeof dependencies.verifiedSinaBars==='function';
+ if(!symbolOK(symbol)||!sina&&!['eastmoney','tencent'].includes(provider))throw Error('读取档案需要明确股票与来源');
  const {observationRoot,memoryRoot,calendarFile,sectorCaptureRoot,sectorIds,now=Date.now,readCalendar=readResearchCalendar}=dependencies;
- const asOf=typeof now==='function'?now():now,stored=readObservedStock(observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf});
- if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
+ const asOf=typeof now==='function'?now():now;
+ if(dependencies.untilHash!==undefined&&dependencies.barsOnly!==true)throw Error('指定版本只允许读取原始日线');
+ const stored=readObservedStock(observationRoot,symbol,{provider,priceBasis:'unadjusted',asOf,untilHash:dependencies.untilHash});
+ if(!stored.stock)return {schemaVersion:1,status:'empty',asOf,stock:null,
+  history:{status:'empty',symbol,provider,priceBasis:'unadjusted',archiveReadOnly:true,tradeDate:null},observation:{revision:0},calendar:{status:'unavailable'},analysis:null,
   currentFormation:null,memory:{status:'not-requested'},readiness:{blockers:['该来源尚无股票观察档案']},...flags};
  const latest=stored.observations.at(-1),roots=researchPaths(dependencies);
+ if(dependencies.barsOnly===true){
+  // A single read of the immutable observation. No sector, model or workspace
+  // result participates in this response or grants permission to train.
+  const stock=sina?{...stored.stock,bars:dependencies.verifiedSinaBars(observationRoot,symbol,asOf,stored)}:stored.stock;
+  return {schemaVersion:1,status:'captured',scope:'archive-bars-only',asOf,stock,observationLimits,
+   observation:{revision:stored.revision,observationHash:latest.observationHash,observationCount:stored.observationCount,
+    recordedAt:latest.recordedAt,observedAt:latest.observedAt},
+   history:{status:'stored-observation',source:stock.source,provider,priceBasis:'unadjusted',
+    retrievedAt:stock.observedAt,sourceTimestamp:null,archiveReadOnly:true,tradeDate:stock.bars.at(-1)?.date||null},
+   ...flags};
+ }
  const evidenceBundle=readResearchEvidenceBundle(roots.evidenceRoot,{symbol,provider,asOf});
  const result=buildObservationResearch({stock:stored.stock,observation:{revision:stored.revision,changed:false,observationHash:latest.observationHash,observationCount:stored.observationCount},asOf,
   marketContext:evidenceBundle?.marketContext,evidenceBundle,
   history:{status:'stored-observation',source:stored.stock.source,provider,priceBasis:'unadjusted',retrievedAt:stored.stock.observedAt,sourceTimestamp:null,errors:[],archiveReadOnly:true}},
   {memoryRoot,calendarFile,readCalendar,sectorCaptureRoot,sectorIds});
+ result.observationLimits=observationLimits;
  result.stockStatus=evidenceBundle?.stockStatus||null;result.publicSectors=evidenceBundle?.sectorContext||null;
  const research=readPriceEventResearch(roots.priceEventRoot,{symbol,provider,asOf});
  result.priceEventResearch=research.streams[0]||{status:'empty',...flags};
@@ -236,4 +280,4 @@ function readStockObservationResearch({symbol,provider},dependencies={}){
  result.decisionReview=buildDecisionReview(result);
  return result;
 }
-module.exports={observeStock,readStockObservationResearch,buildObservationResearch,archiveRawEvidence,sectorCaptureResearch,researchPaths};
+module.exports={validateOptions,observeStock,readStockObservationResearch,buildObservationResearch,archiveRawEvidence,sectorCaptureResearch,researchPaths};

@@ -176,3 +176,36 @@ test('original replay CLI emits the joint denominator, preserves blocked eligibi
   assert.equal(out.joint[0].unknownEligibility,1);
  }
 });
+
+// Adverse provenance must not be laundered by the signal whitelist into a
+// paper intent. The same gate is already used for stratification dimensions.
+const ADVERSE_PATCHES=[{synthetic:true},{simulated:true},{mock:true},{fixture:true},{sourceConflict:true},
+ {quoteSourceConflict:true},{retracted:true},{evidenceStatus:'conflict'},{quoteStatus:'simulated'},
+ {retractedAt:'2026-11-01T00:00:00Z'},{expiredAt:'2026-11-01T00:00:00Z'}];
+test('replay admission refuses adverse-origin signals without suppressing clean native evidence',()=>{
+ const {marketEvidenceAdverse}=require('../src/core/market-evidence-quality');
+ const {buildPaperIntentPlan}=require('../src/core/strategy-paper-intent-plan');
+ const clean=sig(31);
+ assert.equal(marketEvidenceAdverse(clean),false);
+ for(const patch of ADVERSE_PATCHES){
+  const s={...clean,...patch};
+  assert.equal(marketEvidenceAdverse(s),true,JSON.stringify(patch));
+  assert.throws(()=>replayStrategyEvidence(history,bundle([s])),/来源|证据/,JSON.stringify(patch));
+ }
+ const ok=replayStrategyEvidence(history,bundle([clean]));
+ assert.equal(ok.windows.inSample.systems.fourteen.paperTrades,1);
+ assert.equal(ok.windows.inSample.records[0].outcome.status,'paper-estimate');
+ assert.equal(buildPaperIntentPlan(ok,{capital:10000,maxPositionPct:20}).intentCount,1);
+});
+test('direct attribution and offline closure refuse adverse-origin strategy evidence',()=>{
+ const {attributeIndependentStrategies}=require('../src/core/independent-strategy-attribution');
+ const {runOfflineResearchClosure}=require('../src/core/offline-research-closure');
+ const clean=sig(31);
+ assert.equal(attributeIndependentStrategies(history,{evidence:[clean]}).systems.fourteen.paperTrades,1);
+ assert.equal(runOfflineResearchClosure(history,{strategyEvidence:[clean]}).strategyAttribution.systems.fourteen.paperTrades,1);
+ for(const patch of ADVERSE_PATCHES){
+  const e={...clean,...patch};
+  assert.throws(()=>attributeIndependentStrategies(history,{evidence:[e]}),/来源|证据/,JSON.stringify(patch));
+  assert.throws(()=>runOfflineResearchClosure(history,{strategyEvidence:[e]}),/来源|证据/,JSON.stringify(patch));
+ }
+});

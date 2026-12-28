@@ -1,0 +1,514 @@
+{
+  "testInputs": "100 synthetic stock rows, 8 passed to the original row constructor, simulated market time; no strategy activation or genuine signal",
+  "head": "fe1b4ea12b6dbe29e6381cdee883fdd897a8856f",
+  "inputFiles": {
+    "src/core/market-display-snapshot.js": "42a449150a9f27a93596525817c8973c233859dab6dae3216db11f09042dec47",
+    "src/core/dashboard-view.js": "51d84d7580285c5a604043dec8bc74e15dd239ef91a8f938df67710b64e21848",
+    "public/assets/app.js": "0e99c60f7e82f00a5cc7ee6436424dc8213a4cefd2d44e6e17c1ccfb051c7e60",
+    "public/nova/market.js": "988e1581cbb96c85c668cce0655ef5c54c660172e88614c2c24165b8cb0de696",
+    "public/nova/command-selection.mjs": "e7e9875dc206e4ea23881028cc5d49d6dfb098d2374adb72bef1454e11df6414",
+    "public/nova/tianshu.html": "639c60ad69bbdef0b0844fcb52ef2a6b51edf0e75864e64b1b494597bc1a2cf1",
+    "public/sw.js": "a8324f70d56b20bb33cf14ec07daeb4192c2d0f78ad74d7b463292028f5506dc"
+  },
+  "mismatch": true,
+  "at": "2026-12-26T10:57:22.985848+00:00",
+  "clock": 1795586400000,
+  "inputHash": "e441d2961316f92937a2f7c1c9c8ac633f14d2ad23e664a8a870c51d0ef4cae1",
+  "patched": false,
+  "browser": "156.0.8078.79",
+  "views": [
+    {
+      "role": "edit",
+      "api": "GET /api/state",
+      "status": 200,
+      "width": 1440,
+      "writes": [],
+      "pageErrors": [],
+      "external": [],
+      "commands": [
+        {
+          "input": "评分前10",
+          "status": "observed",
+          "codes": [
+            "600000",
+            "600001",
+            "600002",
+            "600004",
+            "600005",
+            "600006",
+            "600007",
+            "600003"
+          ],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 8 只；在依据完整的样本中返回前 8 只。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁\n隔离样本0600000精选评分 90 分 · 原候选精选评分\n隔离样本1600001精选评分 89 分 · 原候选精选评分\n隔离样本2600002精选评分 88 分 · 原候选精选评分\n隔离样本3600004精选评分 87 分 · 原候选精选评分\n隔离样本4600005精选评分 86 分 · 原候选精选评分\n隔离样本5600006精选评分 85 分 · 原候选精选评分\n隔离样本6600007精选评分 84 分 · 原候选精选评分\nTEST-Tencent600003精选评分 83 分 · 原候选精选评分"
+        },
+        {
+          "input": "评分前10且总市值低于50亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值超过300亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值不低于50亿且总市值不高于300亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 2 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值低于1亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        }
+      ],
+      "rows": [
+        {
+          "code": "600000",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 90,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600001",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 89,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600002",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 88,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600004",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 87,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600005",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 86,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600006",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 85,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600007",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 84,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600003",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "tencent",
+          "tradeDate": "2026-11-25",
+          "score": 83,
+          "floatCap": 4000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        }
+      ],
+      "top": "隔离样本0600000\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 90\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 90\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音这只\n特别关注\n个股详情\n行情\n证据\n风险\n隔离样本1600001\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 89\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 89\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音这只\n特别关注\n个股详情\n行情\n证据\n风险\n隔离样本2600002\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 88\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 88\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音这只\n特别关注\n个股详情\n行情\n证据\n风险",
+      "capCards": [],
+      "swipes": [
+        {
+          "code": "600000",
+          "method": "button",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 532,
+                  "y": 431.015625,
+                  "w": 850,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 274,
+            "faceHeight": 274
+          },
+          "backToQuote": "0"
+        },
+        {
+          "code": "600001",
+          "method": "button",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 532,
+                  "y": 431.015625,
+                  "w": 850,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 274,
+            "faceHeight": 274
+          },
+          "backToQuote": "0"
+        },
+        {
+          "code": "600002",
+          "method": "button",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 532,
+                  "y": 431.015625,
+                  "w": 850,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 274,
+            "faceHeight": 274
+          },
+          "backToQuote": "0"
+        }
+      ],
+      "cardCount": 3
+    },
+    {
+      "role": "view",
+      "api": "GET /api/state",
+      "status": 200,
+      "width": 390,
+      "writes": [],
+      "pageErrors": [],
+      "external": [],
+      "commands": [
+        {
+          "input": "评分前10",
+          "status": "observed",
+          "codes": [
+            "600000",
+            "600001",
+            "600002",
+            "600004",
+            "600005",
+            "600006",
+            "600007",
+            "600003"
+          ],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 8 只；在依据完整的样本中返回前 8 只。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁\n隔离样本0600000精选评分 90 分 · 原候选精选评分\n隔离样本1600001精选评分 89 分 · 原候选精选评分\n隔离样本2600002精选评分 88 分 · 原候选精选评分\n隔离样本3600004精选评分 87 分 · 原候选精选评分\n隔离样本4600005精选评分 86 分 · 原候选精选评分\n隔离样本5600006精选评分 85 分 · 原候选精选评分\n隔离样本6600007精选评分 84 分 · 原候选精选评分\nTEST-Tencent600003精选评分 83 分 · 原候选精选评分"
+        },
+        {
+          "input": "评分前10且总市值低于50亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值超过300亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值不低于50亿且总市值不高于300亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 2 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        },
+        {
+          "input": "评分前10且总市值低于1亿",
+          "status": "data-missing",
+          "codes": [],
+          "text": "2026-11-25 · 已接收候选 8 只 · 题材匹配 8 只 · 依据完整 0 只；8 只缺少总市值的原值、单位或时点；已逐项核对 1 个附加条件，排除 0 只，暂不生成排名。\n\n当前已接收候选池，非全市场排名 · 观察结果，执行仍需原门禁"
+        }
+      ],
+      "rows": [
+        {
+          "code": "600000",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 90,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600001",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 89,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600002",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 88,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600004",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 87,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600005",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 86,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600006",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 85,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600007",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "eastmoney",
+          "tradeDate": "2026-11-25",
+          "score": 84,
+          "floatCap": 2000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        },
+        {
+          "code": "600003",
+          "price": 10,
+          "quoteAt": 1795586397000,
+          "receivedAt": 1795586398000,
+          "quoteSource": "tencent",
+          "tradeDate": "2026-11-25",
+          "score": 83,
+          "floatCap": 4000000000,
+          "mktcap": null,
+          "mktcapUnit": null
+        }
+      ],
+      "top": "隔离样本0600000\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 90\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 90\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音待核\n特别关注\n个股详情\n行情\n证据\n风险\n隔离样本1600001\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 89\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 89\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音待核\n特别关注\n个股详情\n行情\n证据\n风险\n隔离样本2600002\n隔离回放\n10.00\n+0.00%\n研究候选 · 不发正式通知\n入选 系统精选池\n量比 未知\n证据分 88\n证据 未知\n2026-11-25 13:59:57 北京时间 · eastmoney\n左滑看选中证据 ›\n选中证据\n入选 系统精选池\n证据分 88\n✓隔离回放\n量比\n未知\n板块共振\n板块未知\n因子排名\n因子未知\n成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供\n条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 系统精选池\n证据分是排序依据，不是收益概率，也不是正式通知许可。\n反证 / 失效条件：失效条件以后端证据为准\n风险与操作\n观察价位（后端）\n\n风险：尚缺同日风险依据，需核对后续行情和公告。\n\n支撑参考\n未知\n压力参考\n未知\n静音待核\n特别关注\n个股详情\n行情\n证据\n风险",
+      "capCards": [],
+      "swipes": [
+        {
+          "code": "600000",
+          "method": "Chromium touch drag",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 43,
+                  "y": 389.796875,
+                  "w": 304,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 309,
+            "faceHeight": 309
+          },
+          "backToQuote": "0"
+        },
+        {
+          "code": "600001",
+          "method": "Chromium touch drag",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 43,
+                  "y": 389.796875,
+                  "w": 304,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 309,
+            "faceHeight": 309
+          },
+          "backToQuote": "0"
+        },
+        {
+          "code": "600002",
+          "method": "Chromium touch drag",
+          "toEvidence": "1",
+          "geometry": {
+            "foot": {
+              "text": "成交量 200000手 · 成交额 2.00 亿元 · 换手 2.00%\n入选价 未知 · 策略版本 未提供",
+              "style": {
+                "visibility": "visible",
+                "opacity": "1"
+              },
+              "boxes": [
+                {
+                  "x": 43,
+                  "y": 389.796875,
+                  "w": 304,
+                  "h": 46.375,
+                  "withinTrack": true,
+                  "inViewport": true,
+                  "covered": false
+                }
+              ]
+            },
+            "cap": null,
+            "overflow": 0,
+            "page": 1,
+            "trackHeight": 309,
+            "faceHeight": 309
+          },
+          "backToQuote": "0"
+        }
+      ],
+      "cardCount": 3
+    }
+  ],
+  "pushAll": 0
+}

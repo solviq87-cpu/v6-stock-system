@@ -1,0 +1,38 @@
+{
+  "batch": "1149-30",
+  "reviewedCommit": "fbb0478d68f591c88caf0d6cb0b459ecafbb7c5b",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-update-chain.cjs": "e77c3dc0811825786d3cfaa74285842124212ef107b107633eb32f10a9004d32",
+    "V6_BO/scripts/verify-update-chain.py": "00068420fd577e9b9d318154b4495f7e641b8b900e2e7dd4030c386079588cf0",
+    "V6_BO/deploy/windows-host/safe-updater.js": "32b380aaa7b3178c4986cd10784b962f3090797dad0ef84a3e8e37a14f884690",
+    "V6_BO/tests/windows-host-safe-update.test.js": "c05672601314a9e3b46d8888f243a30c1bcf2f49e2e7cbac79193a1cfb13dc6d"
+  },
+  "reviewedAt": "2026-12-22T02:25:19+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅 SYS34。隔离 Linux 本地候选版本，离线指定 PR 包取代 dev 自动发现和构建。实际执行安装、备份、切换、启动核验、回退和重试。未验证 Windows 实机、生产自动升级或真实账户。",
+  "impactReview": "更新器仅修正入口资源选择，沿用原版本记录及回退。冻结旧版 public/assets/app.js 未修改。受影响测试 35 项通过。",
+  "evidenceSHA256": {
+    "fayo-1149-update-chain.json": "80efc072930a23cd25e1d3164fec0cb49cd8a34a194987b31e81101c75817cb9",
+    "fayo-1149-upgrade-f40fbcdf.json": "37cf96bd0449c5dceb8bd709c4df9925da51a106c0a0b56819fb92cf38fa116b",
+    "fayo-1149-upgrade-fbb0478d.json": "4e20ac0afbc384aa3a17273ef1434be673b3e3ea8a724a6158f0bddb4452df2e",
+    "fayo-1149-close-partial.json": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603",
+    "fayo-1149-cache-inheritance.json": "c6a11e1fb9913ec8056d00c1a7ba3954ffe21d5fcaf868ab222cf34458f17842"
+  },
+  "items": [
+    {
+      "id": "SYS34",
+      "subject": "连续更新、版本记录、异常回退与数据连续性",
+      "group": "本地版本连续更新及回退",
+      "decision": "正式验收",
+      "finding": "隔离本机真实服务从 e744b15a 更新至 f40fbcdf。切换至 fbb0478d 并完成新版本核验后注入故障，旧版重新启动，复核回执和版本，再次更新成功。各阶段核对双端入口、410 项资源、27 份实际行情及全部私有文件摘要，复用两轮双角色原包回放。",
+      "evidence": [
+        "fayo-1149-update-chain.json",
+        "fayo-1149-upgrade-f40fbcdf.json",
+        "fayo-1149-upgrade-fbb0478d.json",
+        "fayo-1149-close-partial.json",
+        "fayo-1149-cache-inheritance.json"
+      ]
+    }
+  ]
+}

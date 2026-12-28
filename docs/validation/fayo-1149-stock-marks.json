@@ -1,0 +1,49 @@
+{
+  "paths": [
+    {
+      "role": "view",
+      "width": 390,
+      "late": "002467",
+      "opened": "000887",
+      "marks": [
+        {
+          "day": "2026-12-17",
+          "close": 15.82,
+          "snapshot": "d16ddebc0da9cd5a4400d9cf",
+          "paper": false,
+          "readout": "2026-12-17 · 收盘 15.82 · 历史日期无当日资金流（资金流仅当日可得）"
+        },
+        {
+          "day": "2026-12-18",
+          "close": 15.39,
+          "snapshot": "d16ddebc0da9cd5a4400d9cf",
+          "paper": false,
+          "readout": "2026-12-18 · 收盘 15.39 · 历史日期无当日资金流（资金流仅当日可得）"
+        }
+      ]
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "late": "002467",
+      "opened": "000887",
+      "marks": [
+        {
+          "day": "2026-12-17",
+          "close": 15.82,
+          "snapshot": "d16ddebc0da9cd5a4400d9cf",
+          "paper": true,
+          "readout": "2026-12-17 · 收盘 15.82 · 历史日期无当日资金流（资金流仅当日可得）"
+        },
+        {
+          "day": "2026-12-18",
+          "close": 15.39,
+          "snapshot": "d16ddebc0da9cd5a4400d9cf",
+          "paper": true,
+          "readout": "2026-12-18 · 收盘 15.39 · 历史日期无当日资金流（资金流仅当日可得）"
+        }
+      ]
+    }
+  ],
+  "notifications": 0
+}

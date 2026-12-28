@@ -1,0 +1,64 @@
+{
+  "paths": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "codes": [
+        "000573",
+        "000795",
+        "002101",
+        "002104",
+        "002191",
+        "002338",
+        "002519",
+        "603122"
+      ],
+      "label": "2026-12-23 · 沪深北挂牌 5583 只 · 当批名册内有记录 5583 只，缺 0 只 · 同日有时点价格 5583 只，冲突 0 只 · 报价批次 2026/12/23 14:30:35 · 全市场 10 分钟基础覆盖 5583 / 5583 只 · 全市场可交易数待核验",
+      "counts": {
+        "batchAt": 1798007435065,
+        "rising": 688,
+        "falling": 4831,
+        "flat": 55,
+        "changeUnknown": 9
+      },
+      "coverage": {
+        "snapshotVersion": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+        "processedListed": 5583,
+        "fullMarketCertified": false
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "codes": [
+        "000573",
+        "000795",
+        "002101",
+        "002104",
+        "002191",
+        "002338",
+        "002519",
+        "603122"
+      ],
+      "label": "2026-12-23 · 沪深北挂牌 5583 只 · 当批名册内有记录 5583 只，缺 0 只 · 同日有时点价格 5583 只，冲突 0 只 · 报价批次 2026/12/23 14:30:35 · 全市场 10 分钟基础覆盖 5583 / 5583 只 · 全市场可交易数待核验",
+      "counts": {
+        "batchAt": 1798007435065,
+        "rising": 688,
+        "falling": 4831,
+        "flat": 55,
+        "changeUnknown": 9
+      },
+      "coverage": {
+        "snapshotVersion": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+        "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+        "processedListed": 5583,
+        "fullMarketCertified": false
+      }
+    }
+  ],
+  "live": false,
+  "sha256": "77dc44c3b70a0c22a388f76302848e3ae5387b31fe429b7e51987cfed6fe455a",
+  "at": 1798007735065,
+  "pushCalls": 0
+}

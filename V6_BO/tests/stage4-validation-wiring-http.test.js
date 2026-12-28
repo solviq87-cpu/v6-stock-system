@@ -2,12 +2,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const {createFixture}=require('./helpers/v6-studio-fixture');
 const S=require('../src/core/research-workspace-store');
-test('actual private diagnostic worker stores the nine reviews and independently invalidates a global paired denominator', {timeout:45000}, async()=>{
+test('actual private diagnostic worker stores the eleven reviews and independently invalidates a global paired denominator', {timeout:45000}, async()=>{
  const f=await createFixture({count:0});try{
   const posted=await f.request('/api/research/evolution','POST',{action:'diagnostics',requestId:'stage4_validation_http_original',symbol:'600001'});
   assert.equal(posted.status,200,posted.raw);assert.equal(posted.body.ok,true,posted.raw);
-  const original=posted.body.result.stage4Validation;assert.equal(original.items.length,9);
-  assert.deepEqual(original.items.map(x=>x.taskId),['E04','E05','E06','E08','F01','F02','F04','F05','F08']);
+  const original=posted.body.result.stage4Validation;assert.equal(original.items.length,11);
+  assert.deepEqual(original.items.map(x=>x.taskId),['E03','E04','E05','E06','E07','E08','F01','F02','F04','F05','F08']);
   assert.ok(original.items.every(x=>x.canTrain===false&&x.canTrade===false&&x.canNotify===false&&x.independentEffectVerified===false));
   const first=await f.request('/api/research/evolution?symbol=600001');assert.equal(first.status,200,first.raw);
   assert.equal(first.body.result.sources.diagnosticRecord,posted.body.recordId);assert.deepEqual(first.body.result.statistics.diagnostics.stage4Validation,original);

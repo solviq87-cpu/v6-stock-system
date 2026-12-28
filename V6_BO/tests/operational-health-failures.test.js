@@ -71,7 +71,7 @@ test('actual asynchronous failure and uncertain outcomes reach health with disti
  assert.deepEqual(read({now,lastPush:{ret:true,sent:true,t:now}}),[]);
 });
 
-test('the original health sender consumes real private audit receipts and retains unknown or accepted claims',()=>{
+test('the original health sender consumes real private audit receipts and retains rejected, unknown and accepted claims',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),source=fs.readFileSync(require.resolve('../server.js'),'utf8');
  const a=source.indexOf('  const _healthAlerted = {};'),b=source.indexOf('  // —— 补推：每日复盘',a);
  const fa=source.indexOf('function sendResultUnknown('),fb=source.indexOf('\n}\n',fa)+2;assert.ok(a>0&&b>a&&fa>0);
@@ -84,7 +84,7 @@ test('the original health sender consumes real private audit receipts and retain
   const attempt=audit.attempt();audit.receipt(attempt,outcome);
   jobs[0][2].onReceipt({ok:outcome==='accepted',msg:outcome==='accepted'?'ok':outcome==='unknown'?'送达结果未知：timeout':'code=9499',deliveryAudit:audit.settle(outcome)});
   vm.runInContext("_healthAlert('funds','资金补采','0/422');",context);
-  assert.equal(jobs.length,outcome==='rejected'?2:1,outcome);
+  assert.equal(jobs.length,1,outcome);
  }
 });
 

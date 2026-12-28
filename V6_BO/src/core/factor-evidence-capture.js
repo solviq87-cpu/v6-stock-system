@@ -8,6 +8,7 @@ const pack=require('../../strategies/extended-factor-pack.json');
 const {freezeCurrentPicks}=require('./quant-picks-eod-freeze');
 const {freezeFeatureEpisode,normalizeFactorObservation}=require('./factor-shadow-evolution');
 const {normalizeSizeEvidence}=require('./factor-size-style-evidence');
+const {adverse}=require('./factor-capture-provenance');
 
 const DAY=86400000;
 const chinaDay=time=>new Date(time+8*3600000).toISOString().slice(0,10);
@@ -106,12 +107,15 @@ function captureFactorEpisode({candidates,market,factorSnapshot,now=Date.now()}=
   // Explicit original imported cap evidence, not a bare marketCap/mktcap.
   const proof=stock.sizeEvidence;
   const size=proof&&proof.knownAt<=factorSnapshot.asOf?
-   normalizeSizeEvidence(proof,{symbol:signal.symbol,tradeDate:signal.signalDate,signalAt:signal.signalAt,
+   normalizeSizeEvidence(proof,{symbol:signal.symbol,tradeDate:signal.signalDate,signalAt:Math.min(signal.signalAt,factorSnapshot.asOf),
     provider:factorSnapshot.feed.provider,datasetId:factorSnapshot.feed.datasetId}):null;
   sizeStatus.set(signal.symbol,size?'observed':proof===undefined?'missing':'invalid');
   return {signalId:signal.signalId,symbol:signal.symbol,
    signalDate:signal.signalDate,values,evidence,...(industry?{industry}:{}),...(size?{sizeEvidence:size}:{})};
  });
+ // Keep existing shape errors and check the original fields before publishing.
+ if(adverse(candidates,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
+  throw Error('冻结研究的来源、证券、权限或采集时点冲突');
  const features=freezeFeatureEpisode({cohort,feed:factorSnapshot.feed,
   factorIds:selected.ids,rows,marketContext:factorSnapshot.marketContext},{now});
  if(features.cohortFingerprint!==cohort.fingerprint)

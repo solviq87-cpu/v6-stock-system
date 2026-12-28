@@ -1,0 +1,1040 @@
+{
+  "issue": 168,
+  "signed": 0,
+  "sourceCommit": "23efd012886bdc5e3cdfca0e78447887d3c85ab5",
+  "checkCommit": "453dc396450d241de998ee2aaa58b788cd77d712",
+  "serverSha256": "8a1c7ec47fec47cf6b685c6939df627ea13dc3e93a09c32b8a5290dd131e7431",
+  "sourceReview": "review-23efd0128.json",
+  "priorRemote": {
+    "head": "aceb776df851d95a2315a27ad04d580ed7322996",
+    "ci": 52315477715,
+    "verifyWeb": "success",
+    "backend": {
+      "tests": 19904,
+      "pass": 19897,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "4747c5cb607e91fa81332e51fb11217cd29a5d332542c6eb7db02c94f0cd8c23"
+    },
+    "failures": [
+      "the existing view expiry queue tracks the independent current quote beside an old selection record",
+      "actual news statistics preserve missing pct/funds while true zero remains valid",
+      "actual related-news rows retain null pct rather than inventing a zero return",
+      "current news keeps known affected codes but excludes prior-day prices from this snapshot",
+      "Muse browser Back, Forward and page return share one stack and restore pool filters",
+      "Muse stale browser history after refresh or identity reset cannot restore prior content or repaint a late frame",
+      "private GET reads from the original worker, refuses mixed parameters and rechecks owner revocation on page two"
+    ],
+    "success": {
+      "ui": 52315477684,
+      "windows": 52315477747,
+      "coverage": 52315477670,
+      "quiescence": 52315477669
+    }
+  },
+  "pairedRestore": [
+    "../8a1c7ec4/devices.json",
+    "../8a1c7ec4/notifications.json"
+  ],
+  "isolated": {
+    "node": "22.23.4",
+    "noExternalTraffic": true,
+    "frozen": {
+      "tests": 327,
+      "pass": 327,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "a017c3fa038a935403b1f3646c0c48578e08d00e927aa5714dc2d9e3f0357157"
+    },
+    "staticFile": {
+      "scope": "actual-generated-single-file-in-Chromium-with-original-isolated-HTTP-fixture",
+      "browser": "156.0.8078.79",
+      "artifactSha256": "968f33cc279284ba62f3761db10e54a62e1ad3bb6661085477295de056730530",
+      "sizeBytes": 4681011,
+      "sources": 250,
+      "widths": [
+        390,
+        1440
+      ],
+      "restoredLabel": "模型与方法资料库",
+      "catalogEntries": 53
+    },
+    "probes": {
+      "historical_upload": {
+        "synthetic": true,
+        "dispatch": false,
+        "requests": 118,
+        "rolesDenied": 2,
+        "controls": 20,
+        "adverse": 96,
+        "failures": [],
+        "routes": [
+          {
+            "op": "scan",
+            "adverse": 48,
+            "acceptedInvalid": 0,
+            "missed": [],
+            "hits": []
+          },
+          {
+            "op": "ledger",
+            "adverse": 48,
+            "acceptedInvalid": 0,
+            "missed": [],
+            "hits": []
+          }
+        ]
+      },
+      "historical_cache": {
+        "synthetic": true,
+        "external": false,
+        "controls": 12,
+        "adverse": 72,
+        "hits": {},
+        "missed": [],
+        "oldPreserved": true
+      },
+      "historical_identity": {
+        "isolated": true,
+        "external": false,
+        "controls": 10,
+        "adverse": 30,
+        "hits": {},
+        "missed": []
+      },
+      "queue_adapter": {
+        "synthetic": true,
+        "transport": "throw-only memory",
+        "controls": [
+          "quote",
+          "until",
+          "expires",
+          "feed",
+          "receipt"
+        ],
+        "within": 16,
+        "denied": 14,
+        "late": [],
+        "localReceipt": [],
+        "errors": []
+      },
+      "queue_deadline": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": [
+          "quote",
+          "declared",
+          "feed",
+          "receipt"
+        ],
+        "denials": [
+          "secondary",
+          "revision",
+          "disabled",
+          "recipient",
+          "channelRevision",
+          "elapsed",
+          "queued",
+          "reserved",
+          "receipt"
+        ],
+        "timing": [],
+        "errors": []
+      },
+      "queue_recheck": {
+        "controlled": true,
+        "transport": "memory-only",
+        "controls": 60,
+        "negative": 84,
+        "retries": 36,
+        "hits": [],
+        "blocked": [],
+        "restoration": [],
+        "disabledTrades": [],
+        "cost": []
+      },
+      "matches_all": {
+        "controlled": true,
+        "dispatch": false,
+        "requests": 19,
+        "days": 2,
+        "sources": 6,
+        "kinds": 8,
+        "stocks": [
+          104,
+          104
+        ],
+        "originalMatches": [
+          255,
+          254
+        ],
+        "damagedLane": 253,
+        "recovered": 255,
+        "independentDate": true,
+        "priorCursorRejected": true,
+        "latePageRejected": true,
+        "revoked": 2,
+        "fullMarketCertified": false
+      },
+      "publication_origin": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "type": "direct",
+            "positive": 8,
+            "negative": 54,
+            "failure": {
+              "selected": {
+                "missed": [],
+                "hits": []
+              },
+              "registered": {
+                "missed": [],
+                "hits": []
+              },
+              "visible": {
+                "missed": [],
+                "hits": []
+              },
+              "included": {
+                "missed": [],
+                "hits": []
+              }
+            }
+          },
+          {
+            "type": "projected",
+            "positive": 8,
+            "negative": 54,
+            "failure": {
+              "selected": {
+                "missed": [],
+                "hits": []
+              },
+              "registered": {
+                "missed": [],
+                "hits": []
+              },
+              "visible": {
+                "missed": [],
+                "hits": []
+              },
+              "included": {
+                "missed": [],
+                "hits": []
+              }
+            }
+          },
+          {
+            "type": "research",
+            "positive": 8,
+            "negative": 54,
+            "failure": {
+              "selected": {
+                "missed": [],
+                "hits": []
+              },
+              "registered": {
+                "missed": [],
+                "hits": []
+              },
+              "visible": {
+                "missed": [],
+                "hits": []
+              },
+              "included": {
+                "missed": [],
+                "hits": []
+              }
+            }
+          }
+        ]
+      },
+      "dated_projection": {
+        "controlled": true,
+        "dispatch": false,
+        "results": [
+          {
+            "type": "snapshot",
+            "positive": 8,
+            "negative": 54,
+            "counts": {
+              "reviewed": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "selected": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "registered": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "visible": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "included": {
+                "missed": 0,
+                "leaked": 0
+              }
+            }
+          },
+          {
+            "type": "bar",
+            "positive": 8,
+            "negative": 54,
+            "counts": {
+              "reviewed": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "selected": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "registered": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "visible": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "included": {
+                "missed": 0,
+                "leaked": 0
+              }
+            }
+          },
+          {
+            "type": "quote",
+            "positive": 8,
+            "negative": 54,
+            "counts": {
+              "reviewed": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "selected": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "registered": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "visible": {
+                "missed": 0,
+                "leaked": 0
+              },
+              "included": {
+                "missed": 0,
+                "leaked": 0
+              }
+            }
+          }
+        ]
+      },
+      "radar_family": {
+        "originalRulePairs": 17,
+        "originalFamilies": 1,
+        "controlled": true,
+        "dispatch": false,
+        "controls": 8,
+        "projectionCases": 8,
+        "denials": 30,
+        "backend": [],
+        "frontend": [],
+        "altered": []
+      }
+    },
+    "browser": {
+      "scenarios": 9,
+      "widths": [
+        320,
+        390,
+        402,
+        768,
+        1366,
+        1920
+      ],
+      "geometryFailures": 0,
+      "reportSHA256": "4245926d9c6e69e5d5f9eb62be652555f0d29913df5302db88f134c98bfb7b29"
+    }
+  },
+  "seven": {
+    "files": [
+      "tests/current-market-quality.test.js",
+      "tests/integration-observer-news.test.js",
+      "tests/muse-brief-scope.test.js",
+      "tests/strategy-match-history.test.js"
+    ],
+    "cause": "隔离片段缺少 baseWindowClose、screeningDisplay、archiveFlight 上下文。Node 22.23.4 复制出的目录权限随 umask 改变，工作进程原样拒绝宽权限。修正测试装配，明确拒绝 0755 后复原 0700。",
+    "beforeHarnessFix": {
+      "default": {
+        "tests": 92,
+        "pass": 88,
+        "fail": 4,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "55d0163c82f2a5542782782897b51e2ef3e76d3da2a9377801bc912069c26342"
+      },
+      "umask0022": {
+        "tests": 9,
+        "pass": 8,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "29e2ceb50c6da19f387ec15d0077d1be3a3ebc7faa0a3cdd65a963f4b63c18b9"
+      }
+    },
+    "commit": "7d3f745a49219d25b1f64c4f55c8c208a06b9c04",
+    "umask": {
+      "0022": {
+        "result": {
+          "tests": 92,
+          "pass": 92,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "logSha256": "69ee2fcaf8446b2e6813b1c90f3e6d8bb5e888b69a4cc7d9dd98986f46eb1732"
+        },
+        "matches": {
+          "controlled": true,
+          "dispatch": false,
+          "requests": 19,
+          "days": 2,
+          "sources": 6,
+          "kinds": 8,
+          "stocks": [
+            104,
+            104
+          ],
+          "originalMatches": [
+            255,
+            254
+          ],
+          "damagedLane": 253,
+          "recovered": 255,
+          "independentDate": true,
+          "priorCursorRejected": true,
+          "latePageRejected": true,
+          "revoked": 2,
+          "fullMarketCertified": false
+        }
+      },
+      "0077": {
+        "result": {
+          "tests": 92,
+          "pass": 92,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "logSha256": "e3f2bd1fdb8255db6e210f8ed5bafee7eec750e3cf20c47e69e1d66a0eb0c57a"
+        },
+        "matches": {
+          "controlled": true,
+          "dispatch": false,
+          "requests": 19,
+          "days": 2,
+          "sources": 6,
+          "kinds": 8,
+          "stocks": [
+            104,
+            104
+          ],
+          "originalMatches": [
+            255,
+            254
+          ],
+          "damagedLane": 253,
+          "recovered": 255,
+          "independentDate": true,
+          "priorCursorRejected": true,
+          "latePageRejected": true,
+          "revoked": 2,
+          "fullMarketCertified": false
+        }
+      }
+    }
+  },
+  "combined": {
+    "commit": "def91171c03ea00d8002f831af8351e72befe098",
+    "targets": [
+      "tests/windows-*.test.js",
+      "tests/settings-paths-windows.test.js",
+      "test/muse-live-formal-entry.test.mjs",
+      "tests/fayo-1151-daily-pool-window.test.js",
+      "tests/phoenix-backend-interface-1229.test.mjs",
+      "tests/paper-opening-capacity-archive.test.js",
+      "tests/paper-intent-source-budget.test.js",
+      "tests/radar-public-strategy-review.test.js",
+      "tests/fayo-1151-shape-training.test.js",
+      "tests/fayo-1151-all-training.test.js",
+      "tests/capture-opening-1228.test.js",
+      "tests/reference-strategy-stats.test.js",
+      "tests/current-market-quality.test.js",
+      "tests/integration-observer-news.test.js",
+      "tests/muse-brief-scope.test.js",
+      "tests/strategy-match-history.test.js"
+    ],
+    "focused": {
+      "tests": 323,
+      "pass": 323,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "04c25435abe2eb8ef0fe74e3fa27f52e57b290172a50b6196ed2fb147ebb41a5"
+    },
+    "historical": {
+      "tests": 1018,
+      "pass": 1018,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "227c2f08f4339932ee410dc5293786626abbd07b4316859f11b6f1a1b78f91a3"
+    },
+    "browser": {
+      "daily_pool_browser": {
+        "controlled": true,
+        "natural": false,
+        "views": [
+          {
+            "width": 1440,
+            "route": "/",
+            "id": "scan",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 1440,
+            "route": "/",
+            "id": "steady",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 1440,
+            "route": "/",
+            "id": "ztpre",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 1440,
+            "route": "/nova/index.html#/opportunities/ztpre",
+            "id": "ztpre",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 1440,
+            "route": "/nova/muse-live.html",
+            "id": "steady",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 1440,
+            "route": "/nova/muse-candidate.html",
+            "id": "scan",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/m",
+            "id": "scan",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/m",
+            "id": "steady",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/m",
+            "id": "ztpre",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/nova/index.html#/opportunities/scan",
+            "id": "scan",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/nova/muse-live.html",
+            "id": "scan",
+            "hidden": true,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          },
+          {
+            "width": 390,
+            "route": "/nova/muse-candidate.html",
+            "id": "ztpre",
+            "hidden": false,
+            "errors": 0,
+            "writes": 0,
+            "offOrigin": 0,
+            "before": true,
+            "after": false,
+            "overflow": false
+          }
+        ],
+        "held": 3
+      },
+      "matches_browser": {
+        "isolated": true,
+        "synthetic": true,
+        "reads": 93,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "surfaces": [
+          {
+            "route": "studio",
+            "width": 1440,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 1440,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 1440,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "studio",
+            "width": 390,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 390,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 390,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "studio",
+            "width": 320,
+            "days": 2,
+            "stocks": 500,
+            "signals": 1013,
+            "pages": 10,
+            "closed": true,
+            "interrupted": true
+          },
+          {
+            "route": "home",
+            "width": 320,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          },
+          {
+            "route": "evidence",
+            "width": 320,
+            "days": 1,
+            "stocks": 250,
+            "signals": 507,
+            "pages": 5
+          }
+        ],
+        "passed": true
+      },
+      "matches_revoked": {
+        "isolated": true,
+        "synthetic": true,
+        "reads": 12,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "denied": 6,
+        "surfaces": [
+          {
+            "route": "studio",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "home",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "evidence",
+            "width": 1440,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "studio",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "home",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          },
+          {
+            "route": "evidence",
+            "width": 390,
+            "pending": 50,
+            "armed": 50,
+            "removed": true,
+            "cleared": 0,
+            "final": 0,
+            "peak": 0
+          }
+        ],
+        "passed": true
+      },
+      "attribution_revoke": {
+        "isolated": true,
+        "synthetic": true,
+        "external": 0,
+        "writes": 0,
+        "errors": 0,
+        "controls": 7,
+        "adverse": 46,
+        "denied": 1,
+        "hits": [],
+        "surfaces": [
+          {
+            "width": 1440,
+            "controls": 2,
+            "adverse": 4,
+            "hits": []
+          },
+          {
+            "width": 390,
+            "controls": 2,
+            "adverse": 4,
+            "hits": []
+          }
+        ]
+      }
+    }
+  },
+  "prior": {
+    "f335e5746": {
+      "tests": 98,
+      "pass": 98,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "2242fc6cecadddd98e3b078c4a7f9e9bb38137fafa75e4296e4344a42d3f096b"
+    },
+    "5c487cc83": {
+      "tests": {
+        "tests": 73,
+        "pass": 73,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "1744e8ab56e528d2e04bfdb241008bbfc96d15bfb05a1efb83520adc9c0da77b"
+      },
+      "originals": {
+        "controlled": true,
+        "baseline": "44b36927e193c1bdaa0075e8adabcb0c98bc626a",
+        "original": 7,
+        "unchanged": true,
+        "historicalMatches": 2,
+        "observed": 2,
+        "selected": 2,
+        "verification": 2
+      }
+    },
+    "9d2a8b7b0": {
+      "paper": {
+        "tests": 43,
+        "pass": 43,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "logSha256": "59e44cc509debf5830b5b361c393605c923d8dafee68e285222d96d8b5fcc328"
+      },
+      "readback": {
+        "manual_source": {
+          "isolated": true,
+          "controls": 10,
+          "negative": 36,
+          "hits": []
+        },
+        "account_source_layers": {
+          "isolated": true,
+          "controls": 6,
+          "negative": 16,
+          "hits": {
+            "settle": [],
+            "manual": []
+          }
+        },
+        "candidate_receipt_join": {
+          "isolated": true,
+          "controls": 2,
+          "distinctDecisions": 2,
+          "sourceAndReviewJoined": true,
+          "researchWindows": 5,
+          "distinguishable": true
+        },
+        "settlement_source": {
+          "isolated": true,
+          "controls": 4,
+          "negative": 16,
+          "hits": []
+        }
+      }
+    },
+    "22d8c7c5142e7fd50deac79eb3445f8fc6a7da88": {
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "f123ab4cf9347e4a94c6efc91d16093e9ec98f9550cd0b0a7ff86d78c7c04b07"
+    },
+    "2ff2f892e6fd7c15c6435115332bc26b34a67564": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "2334f0e8011a0d9096fe24d5891d37a4349f39147b4dcbef86e62e861db9a17f"
+    }
+  },
+  "open": {
+    "legacy": "补充 test/ 原 21 项仍有 15 项未核销。",
+    "comparison": {
+      "controlled": true,
+      "dispatch": false,
+      "controls": 2,
+      "denials": 32,
+      "misses": [],
+      "hits": {
+        "direct": [
+          "protocol.allocationPct",
+          "protocol.entryStart",
+          "protocol.exitPolicy",
+          "protocol.feeBps",
+          "protocol.initialCash",
+          "protocol.lotSize",
+          "protocol.maxDrawdownPct",
+          "protocol.maxPositions",
+          "protocol.minCommission",
+          "protocol.sellTaxBps",
+          "protocol.signalEnd",
+          "protocol.signalStart",
+          "protocol.slippageBps",
+          "protocol.startDay",
+          "protocol.stopLossPct",
+          "protocol.valuationThrough",
+          "source",
+          "asOf",
+          "totalCandidateSignals",
+          "commonEvaluatedSignals",
+          "dataset.source",
+          "dataset.asOf",
+          "dataset.firstDate",
+          "dataset.lastDate",
+          "dataset.barsPerStock",
+          "dataset.stocks"
+        ],
+        "read": [
+          "protocol.allocationPct",
+          "protocol.entryStart",
+          "protocol.exitPolicy",
+          "protocol.feeBps",
+          "protocol.initialCash",
+          "protocol.lotSize",
+          "protocol.maxDrawdownPct",
+          "protocol.maxPositions",
+          "protocol.minCommission",
+          "protocol.sellTaxBps",
+          "protocol.signalEnd",
+          "protocol.signalStart",
+          "protocol.slippageBps",
+          "protocol.startDay",
+          "protocol.stopLossPct",
+          "protocol.valuationThrough",
+          "source",
+          "asOf",
+          "totalCandidateSignals",
+          "commonEvaluatedSignals",
+          "dataset.source",
+          "dataset.asOf",
+          "dataset.firstDate",
+          "dataset.lastDate",
+          "dataset.barsPerStock",
+          "dataset.stocks"
+        ],
+        "retry": [
+          "protocol.allocationPct",
+          "protocol.entryStart",
+          "protocol.exitPolicy",
+          "protocol.feeBps",
+          "protocol.initialCash",
+          "protocol.lotSize",
+          "protocol.maxDrawdownPct",
+          "protocol.maxPositions",
+          "protocol.minCommission",
+          "protocol.sellTaxBps",
+          "protocol.signalEnd",
+          "protocol.signalStart",
+          "protocol.slippageBps",
+          "protocol.startDay",
+          "protocol.stopLossPct",
+          "protocol.valuationThrough",
+          "source",
+          "asOf",
+          "totalCandidateSignals",
+          "commonEvaluatedSignals",
+          "dataset.source",
+          "dataset.asOf",
+          "dataset.firstDate",
+          "dataset.lastDate",
+          "dataset.barsPerStock",
+          "dataset.stocks"
+        ]
+      }
+    },
+    "windows": "新的首启与自启逻辑已覆盖本地测试，等候同版 Windows 运行。"
+  },
+  "scope": "数据归属各自提交，重叠项不相加。采用回环、临时合成数据和内存拦截，未实发，未签自然盘中、个人设备或全市场，未改正式权重。"
+}

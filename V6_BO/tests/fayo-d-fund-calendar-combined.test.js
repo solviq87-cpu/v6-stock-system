@@ -48,9 +48,22 @@ test('older explicit date uses retained original data but never fetches the late
  assert.deepEqual(await h.reader.read(code,{day:oldDay}),old);assert.equal(h.calls(),0);
  const empty=make();assert.equal(await empty.reader.read(code,{day:oldDay}),null);assert.equal(empty.calls(),0);
 });
-test('outside the recorded annual calendar a later receipt cannot invent 2027 sessions',async()=>{
- const d='2027-01-04',at=stamp(d),h=make({at,rows:funds([...dates(day).slice(-11),d],at)});
+test('outside the recorded annual calendar a later receipt cannot invent 2028 sessions',async()=>{
+ const d='2028-01-04',at=stamp(d),h=make({at,rows:funds([...dates(day).slice(-11),d],at)});
  assert.equal(readResearchCalendar({asOf:at,symbol:code}).status,'unavailable');
  assert.equal((await h.reader.read(code,{day:d})).length,12);
  const s=h.reader.status(code);assert.equal(s.status,'partial');assert.equal(s.expectedSessions,null);assert.equal(s.canTrade,false);
+});
+test('annual extension does not promote twelve stale rows to complete cross-year history',async()=>{
+ const d='2027-01-04',at=stamp(d);
+ for(const complete of [false,true]){
+  const rows=funds([...(complete?sessions:dates(day)).slice(-11),d],at);
+  const h=make({at,rows});
+  assert.equal((await h.reader.read(code,{day:d})).length,12);
+  const s=h.reader.status(code);
+  assert.equal(s.status,complete?'observed':'partial');
+  assert.deepEqual(s.expectedSessions,[...sessions.slice(-9),d]);
+  assert.equal(s.missingSessions.length,complete?0:9);
+  assert.equal(s.canTrade,false);
+ }
 });

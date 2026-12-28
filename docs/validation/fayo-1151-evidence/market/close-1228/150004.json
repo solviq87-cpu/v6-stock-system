@@ -1,0 +1,45 @@
+{
+  "at": "2026-12-28T15:00:04.520211+08:00",
+  "timeNs": 1798441204646795750,
+  "kernelTimeState": 0,
+  "branchHead": "0d5a68e5c25e27a703bfd4ca8259a9928dc54c24",
+  "local": "7866ff0015423bb4d1cbcf86eeac9305c394bd27",
+  "public": {
+    "tencent": "permission-pending",
+    "eastmoney": "permission-pending",
+    "sina": "permission-pending"
+  },
+  "baostock": "enabled-private-research",
+  "catalog": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+  "openingLockTaken": false,
+  "openingReceipts": {
+    "probe-1798368895416196228.json": "4b8fd15ff0a8f98df29bb934fb9873d3771ba15c221537cd162485b75c697755",
+    "checks.jsonl": "e980d9e25f619b86bec1d0e463332cba76bbde8cf2ad33a78d26380a3fa92a85",
+    "probe-1798366289183771333.json": "72d9fa1b155c4450d726d293da24596a6bc1279cf32de3b93d52f4c642899dcc"
+  },
+  "archiveReused": true,
+  "validWholeRoster": true,
+  "shsz": {
+    "count": 5224,
+    "listedMin": "1990-12-19",
+    "listedMax": "2026-12-25",
+    "membershipDigest": "d544f77592c5b2058f95e66cd520bf5aa566af1c14f77092a96925d7ccae3d96"
+  },
+  "mainboards": 3193,
+  "hithink": {
+    "keyAvailable": false,
+    "budgetBound": false,
+    "targetsBound": false,
+    "configuredCadence": {
+      "primaryMs": 600000,
+      "focusMaxMs": 10000,
+      "focusTickMs": 5000
+    },
+    "reserved": 0,
+    "dispatched": 0
+  },
+  "wholeRosterListed": 5584,
+  "rosterReceivedAt": 1798435780913,
+  "membershipDigest": "b909b0cada3beb144aa48943407e5b50a0db15e6cdcdae80d2c3ead57d37461f",
+  "archiveFileHash": "c58f1e848c44d0f717f3bbeb42b5db47838afa7924e19d7d7a177526ea86df62"
+}

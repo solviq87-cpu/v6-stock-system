@@ -114,7 +114,7 @@ test('real deep HTTP uses existing editor permissions, worker reports, private i
  assert.equal(fs.existsSync(path.join(shortlineRoot,'runtime-acceptance')),false,'reading acceptance cannot create an observation day');
  assert.deepEqual(tree(newsRoot),originalNews);assert.deepEqual(tree(shortlineRoot),originalArchive);assert.deepEqual(tree(path.join(f.tmp,'data/order-accounts')),originalLedger);
  const devices=await f.request('/api/lock/devices'),device=devices.body.items.find(x=>x.role==='edit'&&x.fp==='studio-fixture-admin');
- assert.ok(device);const revoked=await f.request('/api/lock/revoke','POST',{id:device.id});
+ assert.ok(device);const revoked=await f.request('/api/lock/revoke','POST',{confirm:true,id:device.id});
  assert.equal(revoked.body.ok,true);assert.equal(revoked.body.revoked,1);
  assertDenied(await f.request(endpoint));assert.deepEqual(tree(root),firstBytes);
 });
@@ -178,7 +178,7 @@ test('handler and worker freeze actual ledger holdings, exclude unrelated quotes
  const {createPaperApplicationService}=require('../src/core/paper-application-service');
  const {deepAccountProjection}=require('../src/core/deep-research-workspace');
  const day=at=>new Date(at+28800000).toISOString().slice(0,10);
- let now=Date.now()-2*86400000;
+ const now=Date.parse(day(Date.now()-2*86400000)+'T10:00:00+08:00');
  const service=createPaperApplicationService({file:ledger,clock:()=>now,calendar:{isOpen:()=>true}});
  service.initialize(100000);
  service.submit({orderId:'isolated-buy',side:'buy',symbol:'600000',quantity:100,limitPrice:10,tradeDate:day(now),strategyId:'fourteen'});

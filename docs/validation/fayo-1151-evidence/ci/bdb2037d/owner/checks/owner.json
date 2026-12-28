@@ -1,0 +1,440 @@
+[
+  {
+    "event": "initial",
+    "at": 1798446551662,
+    "http": 200,
+    "owner": true,
+    "bootTokenRemoved": false
+  },
+  {
+    "event": "reset",
+    "at": 1798446554438,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "event": "mobile",
+    "at": 1798446556444,
+    "owner": true
+  },
+  {
+    "event": "reuse",
+    "at": 1798446558905,
+    "http": 200,
+    "ok": false
+  },
+  {
+    "event": "before",
+    "at": 1798446559066,
+    "read": {
+      "holdings": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      },
+      "account": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      },
+      "ledger": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": false
+      },
+      "state": {
+        "http": 200,
+        "ok": false,
+        "locked": false,
+        "owner": true,
+        "privateRows": false
+      },
+      "diagnostics": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": false
+      },
+      "log": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      }
+    }
+  },
+  {
+    "event": "devices-menu",
+    "at": 1798446561034,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "dual",
+    "at": 1798446561252,
+    "items": 2,
+    "firstOwner": true,
+    "secondOwner": true
+  },
+  {
+    "event": "confirmation",
+    "at": 1798446562140,
+    "visible": true,
+    "text": "确认撤销设备授权"
+  },
+  {
+    "event": "revoke",
+    "at": 1798446562225,
+    "ok": true,
+    "count": 1
+  },
+  {
+    "event": "afterRevocation",
+    "at": 1798446562388,
+    "read": {
+      "holdings": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "account": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "ledger": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "state": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "diagnostics": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "log": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      }
+    }
+  },
+  {
+    "event": "revocationEffective",
+    "at": 1798446564163,
+    "oldSession": false
+  },
+  {
+    "event": "stopped-return",
+    "at": 1798446565424,
+    "url": "/nova/tianshu.html",
+    "session": true,
+    "login": 0,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "offline": false,
+    "first": "休市\n目标日 2026-12-28\n重点重试\n1\ns\n·\n板块\n55\ns\n·\n全市场\n86\ns\n暂无行情\n▾\n自动\n手机\n桌面\n"
+  },
+  {
+    "event": "response",
+    "at": 1798446565472,
+    "device": "desktop",
+    "path": "other",
+    "http": 200
+  },
+  {
+    "event": "response",
+    "at": 1798446566232,
+    "device": "desktop",
+    "path": "/api/lock/status",
+    "http": 200
+  },
+  {
+    "event": "response",
+    "at": 1798446566537,
+    "device": "desktop",
+    "path": "/api/holdings",
+    "http": 200
+  },
+  {
+    "event": "response",
+    "at": 1798446566602,
+    "device": "desktop",
+    "path": "/api/state",
+    "http": 200
+  },
+  {
+    "event": "response",
+    "at": 1798446567644,
+    "device": "desktop",
+    "path": "/api/state",
+    "http": 200
+  },
+  {
+    "event": "returned",
+    "at": 1798446569198,
+    "url": "/",
+    "session": true,
+    "login": 0,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "offline": false,
+    "first": "休市\n目标日 2026-12-28\n重点重试\n4\ns\n·\n板块\n59\ns\n·\n全市场\n89\ns\n暂无行情\n▾\n自动\n手机\n桌面\n"
+  },
+  {
+    "event": "devices-menu",
+    "at": 1798446571617,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "response",
+    "at": 1798446571670,
+    "device": "desktop",
+    "path": "/api/lock/devices",
+    "http": 200
+  },
+  {
+    "event": "response",
+    "at": 1798446571674,
+    "device": "desktop",
+    "path": "/api/lock/status",
+    "http": 200
+  },
+  {
+    "event": "restart",
+    "at": 1798446571732,
+    "existing": true,
+    "revoked": false,
+    "count": 1,
+    "tokenFileRemoved": false
+  },
+  {
+    "event": "response",
+    "at": 1798446571755,
+    "device": "desktop",
+    "path": "/api/holdings",
+    "http": 403
+  },
+  {
+    "event": "response",
+    "at": 1798446571768,
+    "device": "desktop",
+    "path": "/api/lock/devices",
+    "http": 403
+  },
+  {
+    "event": "response",
+    "at": 1798446571787,
+    "device": "desktop",
+    "path": "/api/paper/ledger",
+    "http": 403
+  },
+  {
+    "event": "response",
+    "at": 1798446571816,
+    "device": "desktop",
+    "path": "/api/state",
+    "http": 403
+  },
+  {
+    "event": "response",
+    "at": 1798446571833,
+    "device": "desktop",
+    "path": "/api/system/readiness",
+    "http": 403
+  },
+  {
+    "event": "response",
+    "at": 1798446571849,
+    "device": "desktop",
+    "path": "/api/push-log",
+    "http": 403
+  },
+  {
+    "event": "afterRestart",
+    "at": 1798446571851,
+    "read": {
+      "holdings": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "account": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "ledger": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "state": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "diagnostics": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "log": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      }
+    }
+  },
+  {
+    "event": "recoverAgain",
+    "at": 1798446572416,
+    "http": 200,
+    "ok": true
+  },
+  {
+    "event": "response",
+    "at": 1798446572473,
+    "device": "desktop",
+    "path": "/api/state",
+    "http": 200
+  },
+  {
+    "event": "renewed",
+    "at": 1798446574481,
+    "newOwner": true,
+    "oldRead": {
+      "holdings": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "account": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "ledger": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "state": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "diagnostics": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      },
+      "log": {
+        "http": 403,
+        "ok": false,
+        "locked": true,
+        "owner": false,
+        "privateRows": false
+      }
+    },
+    "newRead": {
+      "holdings": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      },
+      "account": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      },
+      "ledger": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": false
+      },
+      "state": {
+        "http": 200,
+        "ok": false,
+        "locked": false,
+        "owner": true,
+        "privateRows": false
+      },
+      "diagnostics": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": false
+      },
+      "log": {
+        "http": 200,
+        "ok": true,
+        "locked": false,
+        "owner": false,
+        "privateRows": true
+      }
+    }
+  },
+  {
+    "event": "verified",
+    "at": 1798446574482,
+    "boundaries": [
+      "revoked",
+      "restart",
+      "recovery"
+    ]
+  }
+]

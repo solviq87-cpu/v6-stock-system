@@ -1,0 +1,64 @@
+{
+  "batch": "1149-50",
+  "reviewedCommit": "f2a61ca11c3bbe129b6db970c5f6fa361d74fcea",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-bound-rules.py": "18971fb16ad85663960bdd80f25695b84616e8229b6fd8646783a129bd2bef8b",
+    "V6_BO/public/nova/stock-close-binding.mjs": "786ff37ea808390ade8eac7faca28771dbe895f6913d679734d1883eac85f0d9",
+    "V6_BO/public/nova/tianshu.html": "e7bf4ea9449707d13277b0e8045c3ec8e24987651f0321ac1533416481f6ec31",
+    "V6_BO/tests/close-study-clock.test.mjs": "a8cdbbd4d041c156de631b9f7908e7a1c3ea0a21ec139748081be5dd96664b0e"
+  },
+  "reviewedAt": "2026-12-22T06:07:40+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅同股快照共享、规则读屏和判据。历史回放，移动为触控浏览器。未签盘中时效、实盘命中或训练。",
+  "impactReview": "个股分析冻结报价身份，日线与 C29 对照。双端同批读取和错值恢复实测，原规则目录和判据未改。",
+  "evidenceSHA256": {
+    "fayo-1149-bound-rules.json": "1a163076315e2eb01f0ce905905e89deda455856a7199fc27fde76acd0402a36",
+    "fayo-1149-scan-detail-chain.json": "9f81309f8bd9f318cb1351d88ec2357d25b24f953fc11db6bccb5ba94284ff41",
+    "fayo-1149-close-order.json": "593b4a1fe6c31e4fa906bb04e7489b8fba2284a4a24da712f8233e630187ec4d",
+    "fayo-1149-rule-criteria.json": "20687879f9fed56e6186dc6429f72f5afe9460fbd7ec2e6e82036e8c0b900909",
+    "fayo-1149-rules-turnover.json": "604d66cb8e8eab0ddeee5a90e48a53968a59f75cf7ebc0ac22140d5a607dd853",
+    "fayo-1149-session-rules.json": "2f6bf8c0971b04861b145578aeb2c9db5f7b23b84d8c1e99ef3d96c56ff77eff"
+  },
+  "items": [
+    {
+      "id": "MD11",
+      "subject": "同证券时点口径快照跨模块及设备共享",
+      "group": "统一收盘快照",
+      "decision": "正式验收",
+      "finding": "600797 腾讯 12/21 9.45 元。桌面与移动从搜索进入分析、日线与 C29，和原命中池、评分池、十四条件使用相同批次、证券、价格、报价及收件时点、报价凭据。跨页错值拒绝，双角色三股迟到隔离。只验快照共享，盘中时效另验。",
+      "evidence": [
+        "fayo-1149-bound-rules.json",
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-close-order.json"
+      ]
+    },
+    {
+      "id": "C29",
+      "subject": "36 规则 · 各规则观察记录与正式选股分列，未运行、无证据和零命中分列",
+      "group": "36 规则卡",
+      "decision": "正式验收",
+      "finding": "两端 600797 各独立核 100 个判据，错价或错时清除，重读恢复。原两宽各展开 36 条，002077 有 3 条研究候选，600292 无候选，证据不足分别 21 和 25。仅查看身份未执行，页面与正式选股分列。",
+      "evidence": [
+        "fayo-1149-bound-rules.json",
+        "fayo-1149-rule-criteria.json",
+        "fayo-1149-rules-turnover.json",
+        "fayo-1149-session-rules.json"
+      ]
+    },
+    {
+      "id": "EV03",
+      "subject": "36规则逐条展示与独立判据",
+      "group": "逐条证据",
+      "decision": "正式验收",
+      "finding": "原 002077、600292 各 36 条可展开，按目录逐项对照单位、运算符、阈值、证据可知时间、缺值及状态。再以同一 600797 跨端逐条复算，原行情与报价凭据对齐。未将未知当作未命中。",
+      "evidence": [
+        "fayo-1149-bound-rules.json",
+        "fayo-1149-rule-criteria.json",
+        "fayo-1149-rules-turnover.json",
+        "fayo-1149-session-rules.json"
+      ]
+    }
+  ]
+}

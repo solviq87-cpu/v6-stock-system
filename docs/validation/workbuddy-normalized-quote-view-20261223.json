@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-02",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "parentCommit": "adfbd229d03b5643bebcde0ee7c57223d64446dd",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "清单【行情源扩展授权及执行顺序】③ 价量与板块：统一规范行情视图、单位与复权身份、同批一致性",
+  "taskRefs": ["清单③统一规范行情视图", "清单③真实缺失保留unknown/陈旧/合法休市/真零", "清单③竞价虚拟撮合价及数量不是实际成交", "清单③15:10观察门非15:30之后最终成交量认证", "清单③先核实时钟、证券日历、单位和同批一致性"],
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "differences": [
+    "新增 V6_BO/src/core/normalized-quote-view.js 导出 normalizedQuoteView：price/volume/turnover/upRatio/speed 规范视图，缺失字段一律 null 并列入 missing，不补价、量、时间或涨速",
+    "非法数值（负价、NaN、Infinity、字符串速度）直接拒绝，不修复；upRatio/speed 允许负值，price/volume/turnover 保持非负",
+    "auctionIndicative 为真时 executedPrice 与 finalVolumeCertified 均为 false：竞价虚拟撮合价及数量不是实际成交",
+    "finalVolumeCertified 仅在显式证据、observed 状态且 volume 有效时为真：15:10 观察门不等于最终成交量认证",
+    "新增 batchConsistency：按批次检查 unit / adjust / tradingDay 混用，输出 UNIT_MIX / ADJUST_MIX / TRADING_DAY_MIX；非法行计入 invalid 不静默丢弃",
+    "时钟分类复用既有 src/core/market-snapshot-quote-time.js，未重复实现；逐股身份复用 src/core/source-coverage-audit.js（WB-20261223-01），不建第二套底座",
+    "未启用新数据源、未改测试门槛、未格式化、未修改正式台账或验收分母"
+  ],
+  "businessConsumers": {
+    "status": "research-only extension, production wiring not claimed",
+    "calledBy": ["V6_BO/tests/normalized-quote-view.test.js"],
+    "reusedModules": ["src/core/source-coverage-audit.js", "src/core/data-source-lineage.js", "src/core/market-snapshot-quote-time.js"],
+    "note": "未接入正式策略、通知、风控或行情调度链路；接线须交原负责人裁定，不自报已集成"
+  },
+  "targetedTests": {
+    "command": "node --test tests/normalized-quote-view.test.js tests/source-coverage-audit.test.js tests/data-source-lineage.test.js tests/data-source-lineage-invalid-catalog.test.js tests/multi-source-publisher-lineage.test.js",
+    "tests": 53,
+    "pass": 53,
+    "fail": 0,
+    "skipped": 0,
+    "newCases": 10
+  },
+  "ci": "推送后核对真实执行、跳过及准确提交；最终仍须通过原完整门禁",
+  "rollback": "删除独立候选分支即可；dev / main / #1149 原分支、正式签收与生产均未改动",
+  "signoff": "不自行签收，交原负责人裁定"
+}

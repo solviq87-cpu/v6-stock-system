@@ -1,0 +1,148 @@
+{
+  "id": "WB-20261224-26",
+  "phase": "①基线与P0修复",
+  "scope": "回补旧版恢复控制器对已批准集合竞价分母修正版的精确迁移绑定；保留旧版迁移、双输出幂等和任意改动拒绝，不改页面业务修正或源码编辑器逻辑",
+  "baseline": {
+    "head": "12c1100a8c8ef9b5c3f5262b117dea6e27f39159",
+    "headId": "WB-20261224-25",
+    "parent": "6232ea8aecaafab0f235c2ee4db64e98b38a5ed0",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "precedingScreen": {
+    "candidate": "V6_BO/tests/complete-development.test.js 多源故障切换",
+    "tests": 10,
+    "pass": 9,
+    "fail": 1,
+    "durationMs": 1251.699,
+    "observed": "primary与backup各尝试两次，backup真实createMarketDataCenter.sync()返回updated=false，外层归类adapter-unavailable，最终mode=unavailable",
+    "directBackupProbe": {
+      "error": "研究目录须为0700",
+      "lastSuccess": null,
+      "files": [
+        "backup.json.evidence"
+      ]
+    },
+    "windowsModeProbe": {
+      "defaultDirectoryMode": "0666",
+      "requested0700ActualMode": "0666",
+      "afterChmod0700Mode": "0666"
+    },
+    "classification": "Windows Node无法以POSIX mode位满足现行私有证据目录0700门，失败发生在行情导入校验和原始存证写入之前；不归为WB-26纯逻辑修复，不删除权限断言、不跳过失败、不修改生产权限门",
+    "linuxResult": "未取得；WSL Node探针被主机策略拒绝，未重试，不外推Linux结果"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/fayo-source-editor-race.test.js V6_BO/tests/research-cache-version-parity.test.js",
+    "tests": 9,
+    "pass": 8,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 159.8652,
+    "failure": "locking the desktop session invalidates pending source reads and clears the editor: legacyController(recover)抛Unknown legacy controller",
+    "currentInputSha256": "d2929d30e20e6ed7d9efa9a1efe435887135917daba0e219dd7a022bb22bee1d",
+    "acceptedFrozenInputSha256": "f7a0d9ce37b9c61200b540a1a1020278189039f22416aac04f42ab8d9d14afd1",
+    "acceptedProtectedSha256": "4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77"
+  },
+  "rootCause": {
+    "drift": "public/assets/app.js已经由既有86f308f5修正集合竞价分母与披露，当前SHA256为d2929d30；legacy-controller仍只接受修正前f7a0d9ce输入或旧4fd5d0ad受保护输出，导致服务当前已批准页面时在迁移入口失败关闭",
+    "correctionBoundary": "既有research-cache-version-parity测试逐字固定当前d2929d30，并通过两处精确反向替换证明此外的全部字节仍等于f7a0d9ce旧版；本批没有改变该业务修正",
+    "migrationProbe": {
+      "correctedProtectedSha256": "2a08917a3facc0c6a61e50f9cad8cd560670aa63afab3ca611da66a28dc1b9f4",
+      "oldAndNewOutputsInitiallyEqual": false,
+      "newOutputAfterRemovingOnlyApprovedCorrectionSha256": "4fd5d0adc107f7a1da96489f6be3bf96cebebf10083c715e21dd2eb70285bc77",
+      "decision": "两个精确输入分别绑定两个确定的受保护输出；不把修正版错误降级成旧输出，也不仅追加拿白输入哈希而保留错误输出哈希"
+    }
+  },
+  "implementation": {
+    "controller": {
+      "file": "V6_BO/src/server/legacy-controller.js",
+      "blobBefore": "24227bfefaad7c17e175808bd6bf6815cee65dcb",
+      "blobAfter": "7551a515d07e9986a3702cb96c8b1445bba9fbd9",
+      "change": "新增d2929d30精确修正版输入与2a08917a受保护输出绑定；旧f7a0d9ce输入仍绑定4fd5d0ad；两种受保护输出均幂等返回，其他输入仍抛Unknown legacy controller"
+    },
+    "sourceRaceTest": {
+      "file": "V6_BO/tests/fayo-source-editor-race.test.js",
+      "blobBefore": "083529b0817430854da76c8e58aab1ced21c400b",
+      "blobAfter": "b70278a409c3d9bd1a0b08958be47b9a3c38b73a",
+      "change": "当前修正版页面的受保护输出期望更新为经字节边界证明的2a08917a；锁会话清理、迟到响应排除、幂等和截断拒绝原断言保留"
+    },
+    "versionParityTest": {
+      "file": "V6_BO/tests/research-cache-version-parity.test.js",
+      "blobBefore": "9622deb0574e00e864d4b6271d03965e15847f04",
+      "blobAfter": "95fa33f6a0f18dd432b657f1e90b402ec62e4948",
+      "change": "新增旧版/修正版双迁移哈希、仅两处批准修正差异、双输出幂等及两版各追加换行后仍拒绝的断言"
+    },
+    "assertionsRemovedOrRelaxed": 0,
+    "arbitraryHashAllowlistExpansion": false
+  },
+  "verification": {
+    "after": {
+      "command": "node --test V6_BO/tests/fayo-source-editor-race.test.js V6_BO/tests/research-cache-version-parity.test.js",
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 190.8022
+    },
+    "coveredBehavior": [
+      "当前d2929d30修正版可迁移并保留集合竞价分母及披露，受保护输出SHA256为2a08917a",
+      "旧f7a0d9ce输入继续迁移到4fd5d0ad，未改写历史恢复证据",
+      "新输出仅删除两处已批准修正后逐字节等于旧受保护输出",
+      "两种受保护输出再次迁移均逐字节幂等",
+      "旧版或修正版各追加一个换行均被Unknown legacy controller拒绝，截断输入拒绝断言也保留",
+      "桌面锁会话使待完成源码读取失效并清空编辑器，非当前文件迟到响应仍被排除"
+    ],
+    "syntax": {
+      "changedControllerAndParityTestNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-26后重跑完整npm test；9项联合结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行Chromium九视口、真机或视觉验证；本批覆盖真实迁移器、真实当前页面字节和Node VM源码会话反例"
+  },
+  "unchanged": {
+    "currentLegacyPage": {
+      "file": "V6_BO/public/assets/app.js",
+      "blobBeforeAndAfter": "094d291e8e2399b9ec0bb196b7e07174a2344df0",
+      "sha256BeforeAndAfter": "d2929d30e20e6ed7d9efa9a1efe435887135917daba0e219dd7a022bb22bee1d"
+    },
+    "protectedEditorImplementation": {
+      "file": "V6_BO/src/server/legacy-source-editor.js",
+      "blobBeforeAndAfter": "5daa18324a31c11e4832688444b4c51db145ae48"
+    },
+    "historicalValidationEvidence": "docs/validation/fayo-1149-legacy-runtime.json未改，继续保留旧4fd5d0ad历史回执；新2a08917a仅属本批当前修正版迁移证据",
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "completeDevelopmentFailoverFixed": false
+  },
+  "rollback": "回退WB-26独立提交恢复WB-25的legacy-controller及两份测试；先逆序回退后续依赖，保留修前8/9、修后9/9及多源0700平台诊断证据"
+}

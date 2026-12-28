@@ -3,7 +3,7 @@
 // Deliberately no watch daemon or provider calls. Scheduling, legal access and
 // durable secrets are external operator responsibilities.
 const path=require('node:path');
-const {readJson}=require('../src/core/forward-tracking-store');
+const {readBoundedJson}=require('../src/core/bounded-evidence-json');
 const {runDailyCycle}=require('../src/core/factor-daily-research-cycle');
 function parse(args){
  const [mode,configFile,...rest]=args;
@@ -15,7 +15,10 @@ function parse(args){
 }
 function main(args,{now=Date.now()}={}){
  const opts=parse(args);
- return runDailyCycle(readJson(opts.configFile),{
+ const cycle=require('../src/core/factor-daily-research-cycle').validatePaths(readBoundedJson(opts.configFile,{maxBytes:65536,rejectPublic:true,requireMode600:true,localOnly:true}));
+ const blocked=require('../src/core/factor-forward-progress').inputBlock(cycle,now,opts.mode);
+ if(blocked)return blocked;
+ return runDailyCycle(cycle,{
   mode:opts.mode,apply:opts.apply,now});
 }
 if(require.main===module){

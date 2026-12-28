@@ -1,0 +1,32 @@
+{
+  "batch": "1149-65",
+  "reviewedCommit": "1c541bf9363c4e0856d1f452bd0939513b416f4d",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "051c9c13ce41c844732a79933aba70c68c2dd378cebd0399f73ca722592858a5",
+    "V6_BO/scripts/verify-quick-declaration.py": "eb8afc16f93ed6f7ebf238eb286a95a44fe83543711a6bb8037511b672fb00fa"
+  },
+  "reviewedAt": "2026-12-22T09:34:57+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "FN029 冻结持仓页的快捷锁仓。隔离手动申报，非券商账户。",
+  "impactReview": "09:30 原 Nova 入口回读超时不计通过。另起空簿，冻结双端入口完整验证。禁用后台定时任务，未替换核价、时钟或申报接口。",
+  "evidenceSHA256": {
+    "fayo-1149-quick-declaration.json": "16fd1007ccd594397862028a70f6b2c3305fe359020f6c4ff32bfea723e05cd5",
+    "fayo-1149-book.json": "31dbbc1dc42b2c5e702744ec7389571909bbc4b214e2e031973a3dd2cced955a"
+  },
+  "items": [
+    {
+      "id": "FN029",
+      "subject": "holdings.lock · 快捷锁仓 POST /api/holdings",
+      "group": "隔离申报持仓",
+      "decision": "正式验收",
+      "finding": "600519 腾讯未复权 1495.93 元，服务端登记距原报价 4697 毫秒。桌面核对后锁 100 股，触控调整为总数 300 股，重载同一成本和来源。各提交一次并绑定原簿版本。查看会话 POST 返回 HTTP 200 但业务拒绝，股数不变。无通知。",
+      "evidence": [
+        "fayo-1149-quick-declaration.json",
+        "fayo-1149-book.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

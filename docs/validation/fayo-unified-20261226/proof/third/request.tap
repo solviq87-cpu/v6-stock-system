@@ -1,0 +1,850 @@
+TAP version 13
+# Subtest: C19 declaration linkage is local to the current Beijing day and to a complete declaration
+ok 1 - C19 declaration linkage is local to the current Beijing day and to a complete declaration
+  ---
+  duration_ms: 3.103997
+  type: 'test'
+  ...
+# Subtest: C19 uses each /api/holdings declared read even when no market quote is available
+ok 2 - C19 uses each /api/holdings declared read even when no market quote is available
+  ---
+  duration_ms: 2088.589975
+  type: 'test'
+  ...
+# Subtest: validate original rows before grouping, including cross-year volume and a genuine zero
+ok 3 - validate original rows before grouping, including cross-year volume and a genuine zero
+  ---
+  duration_ms: 12.744374
+  type: 'test'
+  ...
+# Subtest: a valid tail and matched envelope cannot hide contradictory chart rows
+ok 4 - a valid tail and matched envelope cannot hide contradictory chart rows
+  ---
+  duration_ms: 1.739561
+  type: 'test'
+  ...
+# Subtest: 同业带动性比较同一东方财富涨停批次的首封，财联社只核对同日收录
+ok 5 - 同业带动性比较同一东方财富涨停批次的首封，财联社只核对同日收录
+  ---
+  duration_ms: 20.021299
+  type: 'test'
+  ...
+# Subtest: 带动性区分同秒、覆盖不足、旧批次及缺失时点，剔除自身和其他行业
+ok 6 - 带动性区分同秒、覆盖不足、旧批次及缺失时点，剔除自身和其他行业
+  ---
+  duration_ms: 3.467936
+  type: 'test'
+  ...
+# Subtest: 集合竞价上报延迟保留原时点，同一开盘批次不按一两秒差认定先后
+ok 7 - 集合竞价上报延迟保留原时点，同一开盘批次不按一两秒差认定先后
+  ---
+  duration_ms: 0.728618
+  type: 'test'
+  ...
+# Subtest: native candles reject invalid/future sessions and prices without inventing zero volume
+ok 8 - native candles reject invalid/future sessions and prices without inventing zero volume
+  ---
+  duration_ms: 0.637981
+  type: 'test'
+  ...
+# Subtest: native monthly/yearly aggregation uses original sessions and propagates missing volume
+ok 9 - native monthly/yearly aggregation uses original sessions and propagates missing volume
+  ---
+  duration_ms: 0.887277
+  type: 'test'
+  ...
+# Subtest: native moving averages require a full warmup and never read future sessions
+ok 10 - native moving averages require a full warmup and never read future sessions
+  ---
+  duration_ms: 0.509237
+  type: 'test'
+  ...
+# Subtest: native evidence never turns numeric overflow into drawable market values
+ok 11 - native evidence never turns numeric overflow into drawable market values
+  ---
+  duration_ms: 0.408556
+  type: 'test'
+  ...
+# Subtest: native tracking is bound to exact stock and protocol; bad sources never expose return numbers
+ok 12 - native tracking is bound to exact stock and protocol; bad sources never expose return numbers
+  ---
+  duration_ms: 0.903221
+  type: 'test'
+  ...
+# Subtest: native tracking keeps unknown statuses unknown and deduplicates repeated frozen signals
+ok 13 - native tracking keeps unknown statuses unknown and deduplicates repeated frozen signals
+  ---
+  duration_ms: 0.647316
+  type: 'test'
+  ...
+# Subtest: decision brief accepts only exact original time and explicit independently verified research labels
+ok 14 - decision brief accepts only exact original time and explicit independently verified research labels
+  ---
+  duration_ms: 3.159101
+  type: 'test'
+  ...
+# Subtest: decision brief does not fabricate risk-free results, market breadth or buy calls from score alone
+ok 15 - decision brief does not fabricate risk-free results, market breadth or buy calls from score alone
+  ---
+  duration_ms: 0.418681
+  type: 'test'
+  ...
+# Subtest: same stock and frozen ID cannot publish conflicting returns in either arrival order
+ok 16 - same stock and frozen ID cannot publish conflicting returns in either arrival order
+  ---
+  duration_ms: 2.159474
+  type: 'test'
+  ...
+# Subtest: tracking rejects observation not yet known at review cutoff and reveals baseline separately
+ok 17 - tracking rejects observation not yet known at review cutoff and reveals baseline separately
+  ---
+  duration_ms: 0.282876
+  type: 'test'
+  ...
+# Subtest: archived group timing uses the existing session boundaries and original receipt cutoff
+ok 18 - archived group timing uses the existing session boundaries and original receipt cutoff
+  ---
+  duration_ms: 0.180082
+  type: 'test'
+  ...
+# Subtest: 涨停归档原因沿用同股同日的原来源，独立于入池报价来源
+ok 19 - 涨停归档原因沿用同股同日的原来源，独立于入池报价来源
+  ---
+  duration_ms: 0.76314
+  type: 'test'
+  ...
+# Subtest: a restart one second after a live match keeps the observation but never renews its live ratio
+ok 20 - a restart one second after a live match keeps the observation but never renews its live ratio
+  ---
+  duration_ms: 33.810659
+  type: 'test'
+  ...
+# Subtest: missing, conflicting and stale measurements do not turn into live or turnover multiples
+ok 21 - missing, conflicting and stale measurements do not turn into live or turnover multiples
+  ---
+  duration_ms: 3.323949
+  type: 'test'
+  ...
+# Subtest: closing ratios are dated daily multiples and remain available on archive reads
+ok 22 - closing ratios are dated daily multiples and remain available on archive reads
+  ---
+  duration_ms: 11.473659
+  type: 'test'
+  ...
+# Subtest: minute end boundaries preserve actual A-share 1m and 5m sessions
+ok 23 - minute end boundaries preserve actual A-share 1m and 5m sessions
+  ---
+  duration_ms: 1.821204
+  type: 'test'
+  ...
+# Subtest: archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write
+ok 24 - archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write
+  ---
+  duration_ms: 39.755547
+  type: 'test'
+  ...
+# Subtest: drawer refuses wrong period and duplicates with conflicting values, preserving authentic separate series
+ok 25 - drawer refuses wrong period and duplicates with conflicting values, preserving authentic separate series
+  ---
+  duration_ms: 2.69394
+  type: 'test'
+  ...
+# Subtest: drawer receipt clock rollback fences pending jobs and clears cached observations
+ok 26 - drawer receipt clock rollback fences pending jobs and clears cached observations
+  ---
+  duration_ms: 1.037444
+  type: 'test'
+  ...
+# Subtest: historical chart never overlays wrong interval or conflicting duplicate on a valid series
+ok 27 - historical chart never overlays wrong interval or conflicting duplicate on a valid series
+  ---
+  duration_ms: 6.582088
+  type: 'test'
+  ...
+# Subtest: 原 HTTP 量化与全部命中使用同批次同日突破证据，分别核对两次累计量
+ok 28 - 原 HTTP 量化与全部命中使用同批次同日突破证据，分别核对两次累计量
+  ---
+  duration_ms: 1681.424598
+  type: 'test'
+  ...
+# Subtest: home indices are one compact horizontal strip card, shared by desk and mobile
+ok 29 - home indices are one compact horizontal strip card, shared by desk and mobile
+  ---
+  duration_ms: 1.955987
+  type: 'test'
+  ...
+# Subtest: KPI row no longer铺 per-index or sentiment duplicate cards
+ok 30 - KPI row no longer铺 per-index or sentiment duplicate cards
+  ---
+  duration_ms: 1.029972
+  type: 'test'
+  ...
+# Subtest: sentiment and breadth merged into one card without repeated counts
+ok 31 - sentiment and breadth merged into one card without repeated counts
+  ---
+  duration_ms: 1.507421
+  type: 'test'
+  ...
+# Subtest: opp index chart switches index and intraday/daily without new requests
+ok 32 - opp index chart switches index and intraday/daily without new requests
+  ---
+  duration_ms: 2.460888
+  type: 'test'
+  ...
+# Subtest: search placeholder is short and the full guidance wraps below
+ok 33 - search placeholder is short and the full guidance wraps below
+  ---
+  duration_ms: 0.473894
+  type: 'test'
+  ...
+# Subtest: global fixed-bar geometry is reused, not redefined by the dedup block
+ok 34 - global fixed-bar geometry is reused, not redefined by the dedup block
+  ---
+  duration_ms: 0.234473
+  type: 'test'
+  ...
+# Subtest: quant HTTP keeps live zero and missing distinct from prior K bars and reconciles the actual scan
+ok 35 - quant HTTP keeps live zero and missing distinct from prior K bars and reconciles the actual scan
+  ---
+  duration_ms: 1852.17318
+  type: 'test'
+  ...
+# Subtest: no usable K bars never certify a zero-hit scan or a completed matches snapshot
+ok 36 - no usable K bars never certify a zero-hit scan or a completed matches snapshot
+  ---
+  duration_ms: 823.9374
+  type: 'test'
+  ...
+# Subtest: passive reads share the same pass, preserve zero, and never persist a simulated trend or a public snapshot
+ok 37 - passive reads share the same pass, preserve zero, and never persist a simulated trend or a public snapshot
+  ---
+  duration_ms: 1432.529204
+  type: 'test'
+  ...
+# Subtest: the existing server timer captures the batch without a browser and avoids duplicate work
+ok 38 - the existing server timer captures the batch without a browser and avoids duplicate work
+  ---
+  duration_ms: 1393.331793
+  type: 'test'
+  ...
+# Subtest: future and corrupt daily bars cannot enter ranking or turn the whole batch into a failure
+ok 39 - future and corrupt daily bars cannot enter ranking or turn the whole batch into a failure
+  ---
+  duration_ms: 1342.128517
+  type: 'test'
+  ...
+# Subtest: an original roster must reconcile before its denominator survives archiving
+ok 40 - an original roster must reconcile before its denominator survives archiving
+  ---
+  duration_ms: 2.569779
+  type: 'test'
+  ...
+# Subtest: cold and evicted daily bars are read from the existing cache once without replacing hot data or trusting unrelated histories
+ok 41 - cold and evicted daily bars are read from the existing cache once without replacing hot data or trusting unrelated histories
+  ---
+  duration_ms: 1212.542047
+  type: 'test'
+  ...
+# Subtest: a cold server can capture valid daily files on its own timer with no browser or network
+ok 42 - a cold server can capture valid daily files on its own timer with no browser or network
+  ---
+  duration_ms: 1754.761738
+  type: 'test'
+  ...
+# Subtest: rank across disk and memory excludes corrupt leaders before taking the top 100
+ok 43 - rank across disk and memory excludes corrupt leaders before taking the top 100
+  ---
+  duration_ms: 1388.778906
+  type: 'test'
+  ...
+# Subtest: a concurrent stock generation change during disk recovery cannot publish a mixed scan
+ok 44 - a concurrent stock generation change during disk recovery cannot publish a mixed scan
+  ---
+  duration_ms: 933.08275
+  type: 'test'
+  ...
+# Subtest: abnormal movement GET cannot start daily collection or publish a false complete denominator
+ok 45 - abnormal movement GET cannot start daily collection or publish a false complete denominator
+  ---
+  duration_ms: 1346.86386
+  type: 'test'
+  ...
+# Subtest: abnormal movement read with no usable cached history reports unknown, never zero
+ok 46 - abnormal movement read with no usable cached history reports unknown, never zero
+  ---
+  duration_ms: 1144.21798
+  type: 'test'
+  ...
+# Subtest: abnormal movement reconciles failed history inside missing, including stale receipt, basis and identity
+ok 47 - abnormal movement reconciles failed history inside missing, including stale receipt, basis and identity
+  ---
+  duration_ms: 1372.564486
+  type: 'test'
+  ...
+# Subtest: intraday move uses a fresh original tick and three preceding sessions without renewing expired daily bars
+ok 48 - intraday move uses a fresh original tick and three preceding sessions without renewing expired daily bars
+  ---
+  duration_ms: 1157.650915
+  type: 'test'
+  ...
+# Subtest: pool 08 and mobile project the same bounded move cache without advancing the scheduled producer
+ok 49 - pool 08 and mobile project the same bounded move cache without advancing the scheduled producer
+  ---
+  duration_ms: 2280.572813
+  type: 'test'
+  ...
+# Subtest: daily eviction invalidates live movement projections without mutating historical snapshots
+ok 50 - daily eviction invalidates live movement projections without mutating historical snapshots
+  ---
+  duration_ms: 8.48379
+  type: 'test'
+  ...
+# Subtest: an expired or superseded movement record stays historical for both projections
+ok 51 - an expired or superseded movement record stays historical for both projections
+  ---
+  duration_ms: 1.912531
+  type: 'test'
+  ...
+# Subtest: dated but partial closing candles stay out of pool 08 on both read and retry
+ok 52 - dated but partial closing candles stay out of pool 08 on both read and retry
+  ---
+  duration_ms: 2087.025891
+  type: 'test'
+  ...
+# Subtest: archive-only GET after reopening never starts a new scan and preserves viewer boundaries
+ok 53 - archive-only GET after reopening never starts a new scan and preserves viewer boundaries
+  ---
+  duration_ms: 1762.855856
+  type: 'test'
+  ...
+# Subtest: pool failures are neither a zero-hit archive nor a wider board fallback
+ok 54 - pool failures are neither a zero-hit archive nor a wider board fallback
+  ---
+  duration_ms: 2053.569857
+  type: 'test'
+  ...
+# Subtest: wash POST limits reused busy and fallback rows without truncating the original report
+ok 55 - wash POST limits reused busy and fallback rows without truncating the original report
+  ---
+  duration_ms: 1884.240236
+  type: 'test'
+  ...
+# Subtest: published wash read never starts the producer, even on a miss, forced request or stale publication
+ok 56 - published wash read never starts the producer, even on a miss, forced request or stale publication
+  ---
+  duration_ms: 1231.477835
+  type: 'test'
+  ...
+# Subtest: live pool evidence date follows the original quote publication, never the request or an index
+ok 57 - live pool evidence date follows the original quote publication, never the request or an index
+  ---
+  duration_ms: 5094.139424
+  type: 'test'
+  ...
+# Subtest: quant research ranking rejects unclocked, expired and source-disabled observations and expires the full cached ranking
+ok 58 - quant research ranking rejects unclocked, expired and source-disabled observations and expires the full cached ranking
+  ---
+  duration_ms: 1446.671351
+  type: 'test'
+  ...
+# Subtest: older quotes extend the public research pass without entering the original archival input
+ok 59 - older quotes extend the public research pass without entering the original archival input
+  ---
+  duration_ms: 1302.448475
+  type: 'test'
+  ...
+# Subtest: intraday HTTP: an expired feed is unknown, never empty, and invalid limits cannot poison the cache
+ok 60 - intraday HTTP: an expired feed is unknown, never empty, and invalid limits cannot poison the cache
+  ---
+  duration_ms: 963.664399
+  type: 'test'
+  ...
+# Subtest: intraday momentum admits same-session basic quote inputs for research only
+ok 61 - intraday momentum admits same-session basic quote inputs for research only
+  ---
+  duration_ms: 725.223081
+  type: 'test'
+  ...
+# Subtest: six-rule profit evidence retains precise units, zero and missing after restart
+ok 62 - six-rule profit evidence retains precise units, zero and missing after restart
+  ---
+  duration_ms: 1256.342757
+  type: 'test'
+  ...
+# Subtest: four pool POST actions require edit and reject ambiguous limits before invoking any producer
+ok 63 - four pool POST actions require edit and reject ambiguous limits before invoking any producer
+  ---
+  duration_ms: 1289.286996
+  type: 'test'
+  ...
+# Subtest: dated roster filters before ranking for all and main boards
+ok 64 - dated roster filters before ranking for all and main boards
+  ---
+  duration_ms: 1492.595788
+  type: 'test'
+  ...
+# Subtest: quant timer commits scores only after final ranking validation with an applicable roster
+ok 65 - quant timer commits scores only after final ranking validation with an applicable roster
+  ---
+  duration_ms: 1155.565402
+  type: 'test'
+  ...
+# Subtest: an unbound daily snapshot is a gap in both market scans even when its file or map key matches
+ok 66 - an unbound daily snapshot is a gap in both market scans even when its file or map key matches
+  ---
+  duration_ms: 878.980956
+  type: 'test'
+  ...
+# Subtest: C03 revocation at activation leaves no visible or durable matches and allows an authorized retry
+ok 67 - C03 revocation at activation leaves no visible or durable matches and allows an authorized retry
+  ---
+  duration_ms: 1328.205199
+  type: 'test'
+  ...
+# Subtest: same batch concurrent quant readers join one scan and respect individual limits
+ok 68 - same batch concurrent quant readers join one scan and respect individual limits
+  ---
+  duration_ms: 1331.276146
+  type: 'test'
+  ...
+# Subtest: live quant scan rejects a shortened turnover denominator and retains independent hits
+ok 69 - live quant scan rejects a shortened turnover denominator and retains independent hits
+  ---
+  duration_ms: 1410.259187
+  type: 'test'
+  ...
+# Subtest: manual wash deadline covers board fallback, drops late publication and permits the next read
+ok 70 - manual wash deadline covers board fallback, drops late publication and permits the next read
+  ---
+  duration_ms: 1808.053201
+  type: 'test'
+  ...
+# Subtest: watch uses the same closed stock identity as search, never a client name, price or unrelated batch
+ok 71 - watch uses the same closed stock identity as search, never a client name, price or unrelated batch
+  ---
+  duration_ms: 923.625845
+  type: 'test'
+  ...
+# Subtest: a zero-turnover row with no units and basis cannot inherit a shrink hit from an unbound daily series
+ok 72 - a zero-turnover row with no units and basis cannot inherit a shrink hit from an unbound daily series
+  ---
+  duration_ms: 1515.90503
+  type: 'test'
+  ...
+# Subtest: volume conversion follows the explicit unit, never ticker size or a missing-unit guess
+ok 73 - volume conversion follows the explicit unit, never ticker size or a missing-unit guess
+  ---
+  duration_ms: 1.721301
+  type: 'test'
+  ...
+# Subtest: quote amplitude rounds from the supplied decimals without losing a half or overflowing intermediate arithmetic
+ok 74 - quote amplitude rounds from the supplied decimals without losing a half or overflowing intermediate arithmetic
+  ---
+  duration_ms: 2.020783
+  type: 'test'
+  ...
+# Subtest: two active sessions, fractional minutes, lunch and close depend on original tick time
+ok 75 - two active sessions, fractional minutes, lunch and close depend on original tick time
+  ---
+  duration_ms: 34.24818
+  type: 'test'
+  ...
+# Subtest: five complete sessions exclude today and distinguish amount, turnover, daily and intraday volume
+ok 76 - five complete sessions exclude today and distinguish amount, turnover, daily and intraday volume
+  ---
+  duration_ms: 18.453542
+  type: 'test'
+  ...
+# Subtest: stale, future, missing, duplicate and cross-stock evidence cannot become a live ratio
+ok 77 - stale, future, missing, duplicate and cross-stock evidence cannot become a live ratio
+  ---
+  duration_ms: 12.585939
+  type: 'test'
+  ...
+# Subtest: observational levels use confirmed swings, respect crossing and never synthesize a target
+ok 78 - observational levels use confirmed swings, respect crossing and never synthesize a target
+  ---
+  duration_ms: 22.429366
+  type: 'test'
+  ...
+# Subtest: same-time conflicts, older arrivals, price-only ticks and separate frozen evidence
+ok 79 - same-time conflicts, older arrivals, price-only ticks and separate frozen evidence
+  ---
+  duration_ms: 47.151186
+  type: 'test'
+  ...
+# Subtest: day, month and year series keep missing volume distinct from zero and clip future history
+ok 80 - day, month and year series keep missing volume distinct from zero and clip future history
+  ---
+  duration_ms: 183.146222
+  type: 'test'
+  ...
+# Subtest: six HTTP contracts agree, reuse daily and funds requests, separate archived quotes and reject absent focus days
+ok 81 - six HTTP contracts agree, reuse daily and funds requests, separate archived quotes and reject absent focus days
+  ---
+  duration_ms: 2293.913781
+  type: 'test'
+  ...
+# Subtest: provider adapters preserve reported shares and reject blank volume, amount and turnover
+ok 82 - provider adapters preserve reported shares and reject blank volume, amount and turnover
+  ---
+  duration_ms: 12.893521
+  type: 'test'
+  ...
+# Subtest: cached quant, sector and matches reads expire a live ratio without changing the frozen observation
+ok 83 - cached quant, sector and matches reads expire a live ratio without changing the frozen observation
+  ---
+  duration_ms: 6.425484
+  type: 'test'
+  ...
+# Subtest: a dated analysis bar retains its own price without creating a current tick or an intraday ratio
+ok 84 - a dated analysis bar retains its own price without creating a current tick or an intraday ratio
+  ---
+  duration_ms: 6.161615
+  type: 'test'
+  ...
+# Subtest: chart change and range across providers use only consecutive settled qfq bars, preserving the Eastmoney report
+ok 85 - chart change and range across providers use only consecutive settled qfq bars, preserving the Eastmoney report
+  ---
+  duration_ms: 1.635623
+  type: 'test'
+  ...
+# Subtest: provisional Eastmoney bars retain their report without a settled comparison
+ok 86 - provisional Eastmoney bars retain their report without a settled comparison
+  ---
+  duration_ms: 0.475136
+  type: 'test'
+  ...
+# Subtest: 2026-10-26 000001 range at the exact half basis point rounds to 1.88%
+ok 87 - 2026-10-26 000001 range at the exact half basis point rounds to 1.88%
+  ---
+  duration_ms: 0.362866
+  type: 'test'
+  ...
+# Subtest: no reported shares cannot establish flat trading or support an incompatible amount
+ok 88 - no reported shares cannot establish flat trading or support an incompatible amount
+  ---
+  duration_ms: 31.167262
+  type: 'test'
+  ...
+# Subtest: daily adapters never manufacture zero changes, and use the prior reported close for amplitude
+ok 89 - daily adapters never manufacture zero changes, and use the prior reported close for amplitude
+  ---
+  duration_ms: 10.996345
+  type: 'test'
+  ...
+# Subtest: latest conflicting ticks remain inspectable without a selected current price
+ok 90 - latest conflicting ticks remain inspectable without a selected current price
+  ---
+  duration_ms: 5.113818
+  type: 'test'
+  ...
+# Subtest: a later cache read cannot finalize rejected daily evidence for chart, volume or research
+ok 91 - a later cache read cannot finalize rejected daily evidence for chart, volume or research
+  ---
+  duration_ms: 31.642197
+  type: 'test'
+  ...
+# Subtest: same-day history received after a market decision cannot form its prior-volume evidence
+ok 92 - same-day history received after a market decision cannot form its prior-volume evidence
+  ---
+  duration_ms: 3.017252
+  type: 'test'
+  ...
+# Subtest: later same-day close research stays outside tick-time indicators and cannot authorize usage
+ok 93 - later same-day close research stays outside tick-time indicators and cannot authorize usage
+  ---
+  duration_ms: 9.891993
+  type: 'test'
+  ...
+# Subtest: daily evidence declared unavailable at receipt cannot feed signals or historical learning
+ok 94 - daily evidence declared unavailable at receipt cannot feed signals or historical learning
+  ---
+  duration_ms: 59.593126
+  type: 'test'
+  ...
+# Subtest: a legacy daily cache without a security binding stays readable but cannot qualify research or stock-specific calculations
+ok 95 - a legacy daily cache without a security binding stays readable but cannot qualify research or stock-specific calculations
+  ---
+  duration_ms: 28.283551
+  type: 'test'
+  ...
+# Subtest: daily units and reported amounts retain contradictory evidence across projection and cannot qualify learning
+ok 96 - daily units and reported amounts retain contradictory evidence across projection and cannot qualify learning
+  ---
+  duration_ms: 10.081378
+  type: 'test'
+  ...
+# Subtest: a tick cannot turn an unknown share count into verified zero CNY or a positive amount multiple
+ok 97 - a tick cannot turn an unknown share count into verified zero CNY or a positive amount multiple
+  ---
+  duration_ms: 27.269744
+  type: 'test'
+  ...
+# Subtest: source ratio and speed remain separate from the elapsed-volume formula and linked to the tick
+ok 98 - source ratio and speed remain separate from the elapsed-volume formula and linked to the tick
+  ---
+  duration_ms: 21.101278
+  type: 'test'
+  ...
+# Subtest: stock detail isolates same-instant native speed, volume ratio and five-minute disagreements in either order
+ok 99 - stock detail isolates same-instant native speed, volume ratio and five-minute disagreements in either order
+  ---
+  duration_ms: 5.165846
+  type: 'test'
+  ...
+# Subtest: reported turnover range review keeps source evidence, quarantines ratios and never reconstructs a replacement
+ok 100 - reported turnover range review keeps source evidence, quarantines ratios and never reconstructs a replacement
+  ---
+  duration_ms: 23.95897
+  type: 'test'
+  ...
+# Subtest: dated detail uses the chart denominator, withholds across gaps and never promotes daily data to a quote
+ok 101 - dated detail uses the chart denominator, withholds across gaps and never promotes daily data to a quote
+  ---
+  duration_ms: 18.907085
+  type: 'test'
+  ...
+# Subtest: same-tick comparison binds each supplemental witness to its price, supplier and observation cutoff
+ok 102 - same-tick comparison binds each supplemental witness to its price, supplier and observation cutoff
+  ---
+  duration_ms: 14.909596
+  type: 'test'
+  ...
+# Subtest: settled reference comparison separates later adjusted evidence from signal time and rejects half-cent differences
+ok 103 - settled reference comparison separates later adjusted evidence from signal time and rejects half-cent differences
+  ---
+  duration_ms: 2.066201
+  type: 'test'
+  ...
+# Subtest: closed position omits partial, future and nonconsecutive bars and excludes focus from box
+ok 104 - closed position omits partial, future and nonconsecutive bars and excludes focus from box
+  ---
+  duration_ms: 8.012533
+  type: 'test'
+  ...
+# Subtest: scan intake never promotes an early receipt on a later read, or retains another identity
+ok 105 - scan intake never promotes an early receipt on a later read, or retains another identity
+  ---
+  duration_ms: 17.722
+  type: 'test'
+  ...
+# Subtest: scan intake validates the whole archive before dispatch and reports bounded failure classes
+ok 106 - scan intake validates the whole archive before dispatch and reports bounded failure classes
+  ---
+  duration_ms: 1726.249864
+  type: 'test'
+  ...
+# Subtest: closing scanners can archive only exact unadjusted original quotes known by publication
+ok 107 - closing scanners can archive only exact unadjusted original quotes known by publication
+  ---
+  duration_ms: 6.277961
+  type: 'test'
+  ...
+# Subtest: selected stock keeps the five-session turnover denominator distinct and expires the live ratio
+ok 108 - selected stock keeps the five-session turnover denominator distinct and expires the live ratio
+  ---
+  duration_ms: 14.494101
+  type: 'test'
+  ...
+# Subtest: scan intake reuses a receipt published while another symbol was loading
+ok 109 - scan intake reuses a receipt published while another symbol was loading
+  ---
+  duration_ms: 512.175806
+  type: 'test'
+  ...
+# Subtest: scan intake validates the first writer after an in-flight publication
+ok 110 - scan intake validates the first writer after an in-flight publication
+  ---
+  duration_ms: 834.34395
+  type: 'test'
+  ...
+# Subtest: bounded daily backfill skips attempted gaps without counting them as retained
+ok 111 - bounded daily backfill skips attempted gaps without counting them as retained
+  ---
+  duration_ms: 1553.706442
+  type: 'test'
+  ...
+# Subtest: eligible backfill preserves too-short listings as gaps without spending a provider slot
+ok 112 - eligible backfill preserves too-short listings as gaps without spending a provider slot
+  ---
+  duration_ms: 1154.477067
+  type: 'test'
+  ...
+# Subtest: reported close half-step requires the same trend result, aligned prices and rounded volume
+ok 113 - reported close half-step requires the same trend result, aligned prices and rounded volume
+  ---
+  duration_ms: 16.12398
+  type: 'test'
+  ...
+# Subtest: TianShu consumes the existing edit session through the original client and a real local HTTP backend
+ok 114 - TianShu consumes the existing edit session through the original client and a real local HTTP backend
+  ---
+  duration_ms: 2295.56764
+  type: 'test'
+  ...
+# Subtest: a revoked session clears private DOM and storage and returns to the original authentication entry
+ok 115 - a revoked session clears private DOM and storage and returns to the original authentication entry
+  ---
+  duration_ms: 1398.078709
+  type: 'test'
+  ...
+# Subtest: logout actually ends the local session and cross-origin API bases cannot receive its token
+ok 116 - logout actually ends the local session and cross-origin API bases cannot receive its token
+  ---
+  duration_ms: 1059.850073
+  type: 'test'
+  ...
+# Subtest: native authentication returns only to the fixed TianShu live entry after an accepted role snapshot
+ok 117 - native authentication returns only to the fixed TianShu live entry after an accepted role snapshot
+  ---
+  duration_ms: 1.279516
+  type: 'test'
+  ...
+# Subtest: real local editor writes work and viewer denials preserve the valid view session
+ok 118 - real local editor writes work and viewer denials preserve the valid view session
+  ---
+  duration_ms: 1616.505134
+  type: 'test'
+  ...
+# Subtest: push self-test uses the session transport and requires explicit acceptance without sending externally
+ok 119 - push self-test uses the session transport and requires explicit acceptance without sending externally
+  ---
+  duration_ms: 943.561491
+  type: 'test'
+  ...
+# Subtest: formal aliases serve the exact TianShu document and use real APIs without a live query
+ok 120 - formal aliases serve the exact TianShu document and use real APIs without a live query
+  ---
+  duration_ms: 1426.937964
+  type: 'test'
+  ...
+# Subtest: demonstration mode requires an explicit choice and remains marked as simulation
+ok 121 - demonstration mode requires an explicit choice and remains marked as simulation
+  ---
+  duration_ms: 1418.276028
+  type: 'test'
+  ...
+# Subtest: a nested URL parameter cannot accidentally select demonstration mode
+ok 122 - a nested URL parameter cannot accidentally select demonstration mode
+  ---
+  duration_ms: 1347.920412
+  type: 'test'
+  ...
+# Subtest: C13 keeps missing configuration unknown and never copies recovery identifiers into its summary
+ok 123 - C13 keeps missing configuration unknown and never copies recovery identifiers into its summary
+  ---
+  duration_ms: 1400.853301
+  type: 'test'
+  ...
+# Subtest: all 250 matching stocks and every hit remain accessible through pinned read-only pages
+ok 124 - all 250 matching stocks and every hit remain accessible through pinned read-only pages
+  ---
+  duration_ms: 22.476063
+  type: 'test'
+  ...
+# Subtest: pagination is never silently mixed across two snapshots
+ok 125 - pagination is never silently mixed across two snapshots
+  ---
+  duration_ms: 4.630156
+  type: 'test'
+  ...
+# Subtest: reject invalid data, malicious cursors and unsupported board without replacing current snapshot
+ok 126 - reject invalid data, malicious cursors and unsupported board without replacing current snapshot
+  ---
+  duration_ms: 9.449745
+  type: 'test'
+  ...
+# Subtest: freezes projected data and refuses forged sensitive fields
+ok 127 - freezes projected data and refuses forged sensitive fields
+  ---
+  duration_ms: 0.486322
+  type: 'test'
+  ...
+# Subtest: source timestamps remain unknown and scope is never promoted to all strategies or full market
+ok 128 - source timestamps remain unknown and scope is never promoted to all strategies or full market
+  ---
+  duration_ms: 0.556338
+  type: 'test'
+  ...
+# Subtest: optional public completed-scan archive restores every paginated match after cold restart
+ok 129 - optional public completed-scan archive restores every paginated match after cold restart
+  ---
+  duration_ms: 27.148817
+  type: 'test'
+  ...
+# Subtest: corrupt or future persisted all-matches data fails closed without exposing parser contents
+ok 130 - corrupt or future persisted all-matches data fails closed without exposing parser contents
+  ---
+  duration_ms: 3.103796
+  type: 'test'
+  ...
+# Subtest: all-matches pages bind the frozen stock batch to its Shanghai day, never the read clock
+ok 131 - all-matches pages bind the frozen stock batch to its Shanghai day, never the read clock
+  ---
+  duration_ms: 1.691108
+  type: 'test'
+  ...
+# Subtest: a late completion cannot rewind a newer six-rule page set or its persisted archive
+ok 132 - a late completion cannot rewind a newer six-rule page set or its persisted archive
+  ---
+  duration_ms: 8.40362
+  type: 'test'
+  ...
+# Subtest: six-rule page clocks reject earlier source batches even after later processing
+ok 133 - six-rule page clocks reject earlier source batches even after later processing
+  ---
+  duration_ms: 0.594345
+  type: 'test'
+  ...
+# Subtest: malformed or repeated rule evidence never changes the active batch or its cursor
+ok 134 - malformed or repeated rule evidence never changes the active batch or its cursor
+  ---
+  duration_ms: 0.599473
+  type: 'test'
+  ...
+# Subtest: a finished match list does not certify missing inputs, legacy counters or contradictory receipts
+ok 135 - a finished match list does not certify missing inputs, legacy counters or contradictory receipts
+  ---
+  duration_ms: 7.257984
+  type: 'test'
+  ...
+# Subtest: SYS42 store rejects modified rows and preserves unreadable files across a new in-memory batch
+ok 136 - SYS42 store rejects modified rows and preserves unreadable files across a new in-memory batch
+  ---
+  duration_ms: 15.884268
+  type: 'test'
+  ...
+# Subtest: SYS42 a stale writer never replaces an external revision discovered after startup
+ok 137 - SYS42 a stale writer never replaces an external revision discovered after startup
+  ---
+  duration_ms: 23.939463
+  type: 'test'
+  ...
+# Subtest: rank duration is inclusive, never renewed by page load or a contradictory receipt
+ok 138 - rank duration is inclusive, never renewed by page load or a contradictory receipt
+  ---
+  duration_ms: 0.711862
+  type: 'test'
+  ...
+# Subtest: FLOW03 saved list checksum survives restart without reviving the old cursor or leaking into a new scan
+ok 139 - FLOW03 saved list checksum survives restart without reviving the old cursor or leaking into a new scan
+  ---
+  duration_ms: 12.677307
+  type: 'test'
+  ...
+# Subtest: SYS16 SYS42 two simultaneous first writers cannot both report durable success
+ok 140 - SYS16 SYS42 two simultaneous first writers cannot both report durable success
+  ---
+  duration_ms: 185.289745
+  type: 'test'
+  ...
+1..140
+# tests 140
+# suites 0
+# pass 140
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54016.907151

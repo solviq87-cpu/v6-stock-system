@@ -1,0 +1,31 @@
+{
+  "day": "2026-12-18",
+  "roles": {
+    "edit": {
+      "code": "688192",
+      "width": 1440,
+      "condition": "2",
+      "filtered": 90,
+      "loaded": 150,
+      "restored": [
+        "browser-back",
+        "forward",
+        "in-page-back"
+      ],
+      "snapshot": "d16ddebc0da9cd5a4400d9cf"
+    },
+    "view": {
+      "code": "688192",
+      "width": 390,
+      "condition": "2",
+      "filtered": 90,
+      "loaded": 150,
+      "restored": [
+        "browser-back",
+        "forward",
+        "in-page-back"
+      ],
+      "snapshot": "d16ddebc0da9cd5a4400d9cf"
+    }
+  }
+}

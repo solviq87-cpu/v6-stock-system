@@ -1,0 +1,36 @@
+{
+  "batch": "1149-104",
+  "reviewedCommit": "edf95819c15f9663ab13a92d34bb2d14be8fa945",
+  "reviewedAt": "2026-12-22T19:07:13+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "MD27 逐指标依赖及影响反查",
+  "impactReview": "原字段及计算未改。沿用 600519 五日收盘独立复算，补逐项双宽选择、异常反查跳转及实际读取恢复。",
+  "testedSHA256": {
+    "V6_BO/public/nova/card-audit.mjs": "be0bf9eedc7552d8de27c595bcb0148fcd1b125f896e9f432454956b577282a6",
+    "V6_BO/public/nova/field-dependencies.mjs": "dde1ec5da223bd9185c0393fcb42615dfc99918cbd0ba820d25326f5e3df7009",
+    "V6_BO/public/nova/muse-wiring-field-semantics.mjs": "0e9a01028e1b833ebce1b2dc927e25f944ef9e9a0be0fe145cc3ddf9df93046c",
+    "V6_BO/public/nova/muse-wiring-registry.mjs": "b8bf655ecbd68dcb3cf635c889107b3ba43a29daeb10a2c4e75bda9e7ddc92dd",
+    "V6_BO/scripts/verify_fields170.py": "9c6e0edf30f2d19993befde9e901f5ce59b4f9bc565438ddd00fbcffead31e09",
+    "V6_BO/test/card-audit.test.mjs": "f76c3b8401c27141f43d03df95d22489e38052a67db07950d2cff7f11d32c180"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-fields158.json": "b0715faf09007c8bdac5a19f6c3df377f4dfff4ecb8b69a15722cb6f18ba6fa8",
+    "fayo-1149-fields170.json": "5b9acf74e7cd6d29bbc388f9a86120cb54dc88df6fcc553f408498b8d53897fc"
+  },
+  "items": [
+    {
+      "id": "MD27",
+      "subject": "逐指标依赖、接口、计算及异常影响反查",
+      "group": "诊断页",
+      "decision": "正式验收",
+      "finding": "原 268 项与台账逐项核对，1440 和 390 宽逐个选择核对接口、计算、时效、影响、父项及关联跳转信息。市值与仓位双向切换，融资反查两融总额。真实 12/22 快照版本四卡读取，受控中断后无旧结果，重读恢复。",
+      "evidence": [
+        "fayo-1149-fields158.json",
+        "fayo-1149-fields170.json"
+      ],
+      "exception": "仅签反查能力。23 卡 32 路径 297 读及 118 写映射，写契约禁止提交，未将映射计为实值通过。390 为浏览器窄屏。"
+    }
+  ]
+}

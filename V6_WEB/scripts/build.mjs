@@ -1,9 +1,12 @@
 import {build} from 'esbuild';
-import {writeFile, mkdir} from 'node:fs/promises';
+import {membershipBuild} from './membership-build.mjs';
+import {readFile, writeFile, mkdir} from 'node:fs/promises';
 
 await mkdir('dist/assets', {recursive: true});
 await build({
   entryPoints: ['src/index.mjs'],
+  plugins: [membershipBuild],
+  banner: {js: '/*! @noble/hashes\n' + (await readFile('node_modules/@noble/hashes/LICENSE', 'utf8')).replaceAll('\r', '') + '*/'},
   bundle: true,
   format: 'iife',
   globalName: 'V6Research',

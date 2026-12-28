@@ -1,0 +1,92 @@
+{
+  "day": "2026-12-18",
+  "routes": {
+    "/api/research/workspace": "已读取"
+  },
+  "fields": [],
+  "card": {
+    "receipt": {
+      "schemaVersion": 1,
+      "mode": "research-workspace",
+      "view": "archive",
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "productionWeightsChanged": false,
+      "asOf": 1797755525188,
+      "runId": "d197ace790b48cfd469d7aff3671c9d6e15747fe0a96faac7b034538b31efe44",
+      "recordedAt": 1797755514206,
+      "analysisAt": 1797755513809,
+      "symbol": "002077",
+      "provider": "tencent",
+      "tradeDate": "2026-12-18",
+      "observationHash": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+      "version": "435cd4bd54f8949eca7a40bb9344285a1718cd92e3cf05621e891cfd888c5d21",
+      "total": 1,
+      "priceBasis": "unadjusted",
+      "bars": 120,
+      "lastBar": {
+        "close": 14.63,
+        "date": "2026-12-18",
+        "high": 14.88,
+        "knownAt": 1797733904590,
+        "low": 14.16,
+        "open": 14.54,
+        "priceBasis": "unadjusted",
+        "provider": "tencent",
+        "source": "tencent",
+        "volume": 78121300
+      },
+      "attributionState": "unknown",
+      "comparisonState": "unknown",
+      "deliveryStage": "awaiting-original-admission",
+      "gatewayAccepted": false,
+      "receiverConfirmed": false
+    },
+    "facts": [
+      "002077 · 腾讯 · 2026-12-18 未复权收盘 14.63 元 · 120 根日线 · 已封存 1 版 · 版本 d197ace790b4 · 原始证据 1863a52921e8",
+      "行业归因 证据不足 · 主线对照 证据不足 · 通知 等待原规则准入 · 未确认实收"
+    ],
+    "reason": "已读取"
+  },
+  "ordered": [
+    "d197ace790b48cfd469d7aff3671c9d6e15747fe0a96faac7b034538b31efe44",
+    "45275e92b98bb975c05e19e1010e7b1779d0f1ae1fe12854e513fb61112827be"
+  ],
+  "cutoff": 1797755515509,
+  "priorAt": 1797755512925,
+  "priorCount": 1,
+  "empty": {
+    "schemaVersion": 1,
+    "mode": "research-workspace",
+    "view": "archive",
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "productionWeightsChanged": false,
+    "status": "empty",
+    "symbol": "600519",
+    "asOf": 1797755510760,
+    "total": 0,
+    "availability": "not-present"
+  },
+  "denied": [
+    "anonymous",
+    "viewer",
+    "duplicate",
+    "mixed-export",
+    "future",
+    "conflict"
+  ],
+  "reused": "45275e92b98bb975c05e19e1010e7b1779d0f1ae1fe12854e513fb61112827be",
+  "export": {
+    "runId": "45275e92b98bb975c05e19e1010e7b1779d0f1ae1fe12854e513fb61112827be",
+    "symbol": "600519",
+    "asOf": 1797755523302,
+    "sha256": "2239b8c33a9e23e574b41d7d98d7c26450378cdadead0dfa03ca74109750b657",
+    "observationHash": "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01",
+    "bars": 120,
+    "lastClose": 1516.44,
+    "canTrade": false
+  }
+}

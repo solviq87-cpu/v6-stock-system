@@ -1,0 +1,36 @@
+{
+  "batch": "1149-04",
+  "reviewedCommit": "3f4294328721a18401b8c562179be5902fef2d86",
+  "reviewedAt": "2026-12-21T22:05:35+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。原动作验收，非用户亲签。",
+  "scope": "原 L113 历史刷新动作及回读。保留 000586 旧档回源失败，不以其他标的代认该股成功。无真机、实时或全量持久化结论。",
+  "impactReview": "复用 RT073 权限、拒绝、腾讯新取及断线重试。新增末日核对仅作用于同花顺闭市追加行。对照 36 规则同一新浪原档摘要，核实浏览器实际渲染和下游扫描。反例仅使用临时副本。",
+  "evidenceSHA256": {
+    "fayo-1149-refresh152.json": "8e22b3766cb6e3c2479c55b7c32ab8a56afb612b2d64eaeda8470bcb9627ccdc",
+    "fayo-1149-history-window.json": "715c2087e7f87aaf75dfdd01ea248ef61da338c90418a7b664e48b04ebb90496",
+    "fayo-1149-history-conflict.json": "a466f03aacb9f006b3f258ec90ea7c45e9eb0f7c68cf707a285471eede0ab03d",
+    "fayo-1149-history-original.json": "b4b4581d210040caabe6fe799223d5fb66e23031462fa636bf064fcbef04ca64",
+    "fayo-1149-three-rules.json": "15c239f31a82ac228534efcbf9598bba4c337aa236bf705174648c87fb21a236",
+    "fayo-1149-linked-observation.json": "eb6ca028acd677a5b83e47df98c81bbc19dca10831208893a587046b52643a4a",
+    "fayo-1149-history-isolation.json": "ffb0f32dd7fce4cfe6f23c61455e24323c0d0b38318684a4968c417f84be42ab"
+  },
+  "items": [
+    {
+      "id": "FN110",
+      "subject": "historyRefresh · 刷新历史 POST /api/research/history-refresh",
+      "group": "C31",
+      "decision": "正式验收",
+      "finding": "研究工作台明确更新历史K线，双宽重试及同股回读。600000 腾讯联网新取120根后扫描，600036跨端复用长窗，600884 同花顺与新浪末日四价、22578198股一致，冲突拒绝后原件恢复，双宽扫描141根且保留前复权及原时点。",
+      "evidence": [
+        "fayo-1149-refresh152.json",
+        "fayo-1149-history-window.json",
+        "fayo-1149-history-conflict.json",
+        "fayo-1149-history-original.json",
+        "fayo-1149-three-rules.json",
+        "fayo-1149-linked-observation.json",
+        "fayo-1149-history-isolation.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "width": 1440,
+    "entry": "/",
+    "path": "GET /api/learnall-status",
+    "responses": [
+      200,
+      200
+    ],
+    "prevented": [],
+    "read": "click",
+    "table": "涨3~5%（样本 500 · 命中率 6000.0% · 提升 3）；涨3~5%（样本 500 · 命中率 60.0% · 提升 6）",
+    "rect": {
+      "client": 276,
+      "scroll": 276,
+      "screen": 1440,
+      "document": 1440
+    }
+  },
+  {
+    "width": 390,
+    "entry": "/m",
+    "path": "GET /api/learnall-status",
+    "responses": [
+      200,
+      200
+    ],
+    "prevented": [],
+    "read": "tap",
+    "table": "涨3~5%（样本 500 · 命中率 6000.0% · 提升 3）；涨3~5%（样本 500 · 命中率 60.0% · 提升 6）",
+    "rect": {
+      "client": 63,
+      "scroll": 63,
+      "screen": 390,
+      "document": 390
+    }
+  }
+]

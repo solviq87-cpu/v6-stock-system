@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: restore and post-publish clients use private deployment credentials, reject redirects and never perform interactive login
+ok 1 - restore and post-publish clients use private deployment credentials, reject redirects and never perform interactive login
+  ---
+  duration_ms: 344.167066
+  type: 'test'
+  ...
+# Subtest: all former viewer permissions are denied before the business handlers
+ok 2 - all former viewer permissions are denied before the business handlers
+  ---
+  duration_ms: 2431.919028
+  type: 'test'
+  ...
+# Subtest: reserved synchronization devices are denied interactive owner access and cannot be enrolled by password
+ok 3 - reserved synchronization devices are denied interactive owner access and cannot be enrolled by password
+  ---
+  duration_ms: 1866.323509
+  type: 'test'
+  ...
+# Subtest: H07 original snapshot restore preserves retained attempts, while missing legacy diagnostics stay unknown
+ok 4 - H07 original snapshot restore preserves retained attempts, while missing legacy diagnostics stay unknown
+  ---
+  duration_ms: 4192.18265
+  type: 'test'
+  ...
+# Subtest: two authenticated clients share persisted settings across app replacement and stale writes cannot undo them
+ok 5 - two authenticated clients share persisted settings across app replacement and stale writes cannot undo them
+  ---
+  duration_ms: 3053.292184
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15857.430594

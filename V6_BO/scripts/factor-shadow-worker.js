@@ -4,7 +4,7 @@
 // evidence, emits immutable shadow-model revisions, NEVER production weights.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {readJson,readSnapshot}=require('../src/core/forward-tracking-store');
-const {evolveShadowFactors,verifyEpisode}=require('../src/core/factor-shadow-evolution');
+const {evolveShadowFactors,verifyEpisode,shadowArchiveConsistent,monitoringArchiveConsistent}=require('../src/core/factor-shadow-evolution');
 const {verifyCanonicalManifestLineage,discoverCaptures}=require('../src/core/factor-maturity-manifest');
 const {assessGlobalTrialBudget}=require('../src/core/factor-global-trial-budget');
 const {assessShadowRuntimeHealth}=require('../src/core/factor-shadow-runtime-health');
@@ -57,7 +57,7 @@ function parse(args){
  return {mode,manifestFile,outputDir,interval,requirePreRegistration,
   autoRegisterCandidate};
 }
-function latestAccepted(dir){
+function latestAccepted(dir,now){
  if(!fs.existsSync(dir))return null;
  const names=fs.readdirSync(dir).filter(x=>/^shadow-\d{4}-\d{2}-\d{2}-[a-f0-9]{12}\.json$/.test(x));
  if(names.length>500)throw Error('研究模型归档超出单目录审计上限');
@@ -76,6 +76,10 @@ function latestAccepted(dir){
  if(accepted.length>1&&accepted[0].version===accepted[1].version&&
    accepted[0].fingerprint!==accepted[1].fingerprint)
   throw Error('存在重复研究版本编号，禁止自动选择');
+ if(accepted[0]?.factorPromotionReview&&
+    accepted[0].factorPromotionReview.packFingerprint!==accepted[0].packFingerprint)
+  throw Error('研究模型因子包与审阅回执血缘无效');
+ if(accepted[0]&&!shadowArchiveConsistent(accepted[0],now))throw Error('研究模型审阅或权限声明冲突');
  return accepted[0]||null;
 }
 /**
@@ -83,7 +87,7 @@ function latestAccepted(dir){
  * A pause must survive process restarts; missing/invalid archive evidence
  * cannot silently reset the learned model's decay state.
  */
-function latestCooldown(dir,accepted){
+function latestCooldown(dir,accepted,now){
  if(!accepted||!fs.existsSync(dir))return null;
  const names=fs.readdirSync(dir).filter(x=>/^shadow-\d{4}-\d{2}-\d{2}-[a-f0-9]{12}\.json$/.test(x));
  if(names.length>500)throw Error('冷却归档超出单目录审计上限');
@@ -107,6 +111,7 @@ function latestCooldown(dir,accepted){
       m.cooldown.sourceAcceptedFingerprint!==accepted.fingerprint))||
      !/^\d{4}-\d{2}-\d{2}$/.test(m.lastObservationDay))
    throw Error('冷却状态缺少已接受研究模型血缘');
+  if(!monitoringArchiveConsistent(m,accepted,now))throw Error('研究冷却或恢复声明与原模型冲突');
   states.push(m);
  }
  states.sort((a,b)=>b.lastObservationDay.localeCompare(a.lastObservationDay));
@@ -120,7 +125,7 @@ function latestCooldown(dir,accepted){
  * Rejected candidates count: looking at a held-out result consumes it.
  * Keep an audit chain across restarts rather than relying on in-memory state.
  */
-function latestTrial(dir,accepted){
+function latestTrial(dir,accepted,now){
  if(!fs.existsSync(dir))return null;
  const names=fs.readdirSync(dir)
   .filter(x=>/^shadow-\d{4}-\d{2}-\d{2}-[a-f0-9]{12}\.json$/.test(x));
@@ -150,6 +155,7 @@ function latestTrial(dir,accepted){
       audit.firstHoldoutDay>end||!Number.isSafeInteger(audit.trialNumber)||
       audit.trialNumber<1||audit.holdoutDays<5)))
    throw Error('试验占用日期与研究血缘不一致');
+  if(!shadowArchiveConsistent(result,now))throw Error('研究试验审阅或权限声明冲突');
   history.push({end,result,count:legacy?1:audit.trialNumber,
    previousTrialFingerprint:legacy?null:audit.previousTrialFingerprint});
  }
@@ -287,7 +293,7 @@ function registerCandidateLocked({manifest,outputDir,now,auto=false,
    if(!Number.isSafeInteger(reviewedAt)||reviewedAt<now||hash(modelOptions())!==hash(options)||
       currentResearchCodeFingerprint()!==algorithmFingerprint)
     throw Error('模型生成期间时点、配置或代码发生变化，请重新预注册');
-   const currentAccepted=latestAccepted(outputDir),currentTrial=latestTrial(outputDir,currentAccepted);
+   const currentAccepted=latestAccepted(outputDir,reviewedAt),currentTrial=latestTrial(outputDir,currentAccepted,reviewedAt);
    if((currentAccepted?.fingerprint||null)!==(accepted?.fingerprint||null)||
       (currentTrial?.fingerprint||null)!==(previousTrial?.fingerprint||null)||
       latestCandidateRegistration(outputDir,currentAccepted,currentTrial))
@@ -337,8 +343,8 @@ function registerCandidate({manifestFile,outputDir,candidateWeightsFile,
     canTrade:false,productionWeightsChanged:false};
   }
   features=registrationFeatures(manifest,features,conf.captureDir,now);
-  const accepted=latestAccepted(conf.outputDir);
-  const previousTrial=latestTrial(conf.outputDir,accepted);
+  const accepted=latestAccepted(conf.outputDir,now);
+  const previousTrial=latestTrial(conf.outputDir,accepted,now);
   return registerCandidateLocked({manifest,outputDir:conf.outputDir,now,auto,
    candidateWeightsFile,features,accepted,previousTrial});
  });
@@ -391,6 +397,10 @@ function readEpisodeReport(file){
  * inspect the prior worker and its immutable trial archives.
  */
 const HEARTBEAT_NAME='.shadow-worker-heartbeat.json';
+// scripts/factor-health.js evaluate writes the sealed input-quality diagnostic
+// into the SAME private model directory that the health command already reads.
+// Absence is an explicit "no diagnostic supplied", never fabricated evidence.
+const FACTOR_HEALTH_REPORT='factor-health-diagnostic.json';
 const {runtimeAttempt,validAttempt}=require('../src/core/fayo-final-model-review');
 function writeWatchHeartbeat(dir,{now=Date.now(),intervalMs=60000,
  outcome='tick-success',lastStatus='unknown',attempt=null}={}){
@@ -436,6 +446,21 @@ function readWatchHeartbeat(dir){
   throw Error('研究心跳内容完整性无效');
  return body;
 }
+function readFactorHealthDiagnostic(dir){
+ const file=safeNew(path.join(dir,FACTOR_HEALTH_REPORT));
+ try{
+  const stat=fs.lstatSync(file);
+  if(!stat.isFile()||stat.isSymbolicLink())
+   throw Error('因子健康诊断档案不是普通私有文件');
+ }catch(e){if(e.code==='ENOENT')return null;throw e;}
+ // Reuse the original bounded, symlink-checked private JSON reader; a
+ // malformed/oversized/substituted archive fails closed instead of being
+ // skipped, while a genuinely absent archive keeps the legacy receipt.
+ const report=readJson(file);
+ if(report?.mode!=='factor-health-diagnostic')
+  throw Error('因子健康诊断档案模式无效，拒绝跳过');
+ return report;
+}
 function runHealth({manifestFile,outputDir,now=Date.now()}={}){
  const conf=parse(['health',manifestFile,outputDir]);
  const manifest=readJson(conf.manifestFile);
@@ -457,14 +482,16 @@ function runHealth({manifestFile,outputDir,now=Date.now()}={}){
    return stat.isFile()&&!stat.isSymbolicLink();
   }catch(e){if(e.code==='ENOENT')return false;throw e;}
  });
- const accepted=latestAccepted(conf.outputDir),
-  trial=latestTrial(conf.outputDir,accepted),
-  cooldown=latestCooldown(conf.outputDir,accepted),
+ const accepted=latestAccepted(conf.outputDir,now),
+  trial=latestTrial(conf.outputDir,accepted,now),
+  cooldown=latestCooldown(conf.outputDir,accepted,now),
   registration=latestCandidateRegistration(conf.outputDir,accepted,trial),
   budget=globalTrialBudget(conf.outputDir,days),
-  pulse=readWatchHeartbeat(conf.outputDir);
+  pulse=readWatchHeartbeat(conf.outputDir),
+  factorHealth=readFactorHealthDiagnostic(conf.outputDir);
  return assessShadowRuntimeHealth({now,signalDays:days,reportFilesPresent,
-  accepted,trial,cooldown,registration,budget,pulse,manifestFingerprint:manifest.integrity});
+  accepted,trial,cooldown,registration,budget,pulse,factorHealth,
+  manifestFingerprint:manifest.integrity});
 }
 function withResearchLock(dir,work){
  const lock=safeNew(path.join(dir,'.shadow-worker.lock'));
@@ -571,9 +598,9 @@ function pendingRegistrationStatus(reg,{conf,manifest,frozen,previous,previousTr
   canTrade:false,productionWeightsChanged:false};
 }
 function evaluateOnce(conf,now,manifest){
- const previous=latestAccepted(conf.outputDir);
- const previousCooldown=latestCooldown(conf.outputDir,previous);
- const previousTrial=latestTrial(conf.outputDir,previous);
+ const previous=latestAccepted(conf.outputDir,now);
+ const previousCooldown=latestCooldown(conf.outputDir,previous,now);
+ const previousTrial=latestTrial(conf.outputDir,previous,now);
  const preRegistration=latestCandidateRegistration(conf.outputDir,previous,previousTrial);
  // A recovered-but-waiting report can retain a paused status. Only an
  // active phase (or the original sealed decay alert) is monitoring-only.

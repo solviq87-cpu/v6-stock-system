@@ -1,0 +1,68 @@
+{
+  "task": "FN111",
+  "mode": "isolated Date.now replay at original publication, no live certification",
+  "rawSha256": "df6d964f77652c6372ba73eef67a7f4e82fb1dfd74482adf0afb5ad68ecd17ca",
+  "viewerReadOnly": true,
+  "mixedOrStaleRejected": 3,
+  "screens": [
+    {
+      "width": 1440,
+      "label": "2026/12/22 09:40:11 · 盘中批次 2026/12/22 09:40:11 · 名册 5582 家 · 收到 2400 家 · 缺失 3182 家 · 当时 15 秒内有效观测 2316 家 · 决策合格 2316 家 · tencent · 仅供研究"
+    },
+    {
+      "width": 390,
+      "label": "2026/12/22 09:40:11 · 盘中批次 2026/12/22 09:40:11 · 名册 5582 家 · 收到 2400 家 · 缺失 3182 家 · 当时 15 秒内有效观测 2316 家 · 决策合格 2316 家 · tencent · 仅供研究"
+    }
+  ],
+  "response": {
+    "ok": true,
+    "verifiedLive": false,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false,
+    "marketReceipt": {
+      "snapshotVersion": "d70fff94b1c5005443695af8f4655cb2bb4b0ba96b21bf646f66f10f928c8a8d",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "publishedAt": 1797903611710
+    },
+    "asOf": 1797903611710,
+    "providers": [
+      "tencent"
+    ],
+    "matched": 2400,
+    "missing": 3182,
+    "outside": 0,
+    "excluded": {
+      "duplicate": 0,
+      "identity": 0,
+      "invalidChange": 0,
+      "untraded": 2,
+      "stale": 0,
+      "conflict": 0,
+      "unqualified": 82
+    },
+    "unbound": 0,
+    "analysis": {
+      "usable": false,
+      "reason": "市场覆盖率不足",
+      "breadth": {
+        "usable": false,
+        "reason": "市场覆盖率不足",
+        "date": "2026-12-22",
+        "source": "tencent",
+        "observed": 2316,
+        "universeSize": 5582,
+        "coverage": 0.4149,
+        "invalid": 0,
+        "qualifiedObserved": 2316,
+        "decisionCoverage": 0.4149,
+        "rejectedDecisionSymbols": 0,
+        "decisionUsable": false,
+        "decisionBreadthScore": null,
+        "decisionMissingReason": "qualified-market-coverage-insufficient"
+      },
+      "regime": null,
+      "weights": null
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "batch": "1149-60",
+  "reviewedCommit": "d04d271cff8de4f222b0ad1e823b75caf60cce9a",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-push-policy.py": "6551023150baed1d5c3c3581ed1ece119ef4908cee1a8ef81e19ffa925329d04",
+    "V6_BO/public/nova/investment-assistant-view.mjs": "66aa1555a53be527713d1b04772696ebaf02bad1dc543beea4a25cce5a4e27be",
+    "V6_BO/public/nova/tianshu.html": "5e99e38548257559f921441804eecb774beb5f6ae47e380acaef7c3010ea06de"
+  },
+  "reviewedAt": "2026-12-22T08:21:48+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅 /api/config 双卡十个读写字段。无实际通知、通道验证或整卡签收。",
+  "impactReview": "基线加所列文件。真实临时实例及原始配置接口，控制组只删回执字段或模拟只读。复用未变详细工作台权限和保存对照。启动记录用于观看隔离和版本冲突，最终写入由双端回执记录复核。",
+  "evidenceSHA256": {
+    "fayo-1149-push-policy.json": "14d5a474f5f0974f9ad83765fa991fbfdb3a96e56c4a88360490758ec190f182",
+    "fayo-1149-policy-start.json": "dd49d4ec8ae4b76fbad298535c734d8d30b0376008ea30e9a40b2d54c61e484d",
+    "fayo-1149-config-roundtrip.json": "4a090d8c7077057fba99ec9610a208ec5c5971537ce95c65955770a6abe00400",
+    "fayo-1149-preferences.json": "55784dda1f8bb3a600a20e8930d0df4d9623d5e555b75d004c68dbb195a80e51"
+  },
+  "items": [
+    {
+      "id": "FD259",
+      "subject": "C07、C25 GET /api/config revision",
+      "group": "C07、C25 读取版本",
+      "decision": "正式验收",
+      "finding": "冻结页原 GET 对照 C07、C25 展开详情。缺范围时不显示旧值。初始版本 0、保存 1，触摸端 5→6，旧版请求 409 后保留新设置。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD264",
+      "subject": "C07、C25 POST /api/config revision",
+      "group": "C07、C25 保存版本",
+      "decision": "正式验收",
+      "finding": "隔离产品在 C07 确认后保存，POST 与独立 GET 五字段一致，两卡更新。删除该回执字段不报成功。初始版本 0、保存 1，触摸端 5→6，旧版请求 409 后保留新设置。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD260",
+      "subject": "C07、C25 GET /api/config writable",
+      "group": "C07、C25 读取写入权限",
+      "decision": "正式验收",
+      "finding": "冻结页原 GET 对照 C07、C25 展开详情。缺范围时不显示旧值。可写为布尔真，观看身份不读配置。只读响应对照禁用修改。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD265",
+      "subject": "C07、C25 POST /api/config writable",
+      "group": "C07、C25 保存写入权限",
+      "decision": "正式验收",
+      "finding": "隔离产品在 C07 确认后保存，POST 与独立 GET 五字段一致，两卡更新。删除该回执字段不报成功。可写为布尔真，观看身份不读配置。只读响应对照禁用修改。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD261",
+      "subject": "C07、C25 GET /api/config investmentAssistant",
+      "group": "C07、C25 读取投资助理偏好",
+      "decision": "正式验收",
+      "finding": "冻结页原 GET 对照 C07、C25 展开详情。缺范围时不显示旧值。级别、普通提醒额度、静默时段和冷却同源。实际修改仅普通额度，15→0 和 0→7，其余偏好保持。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD266",
+      "subject": "C07、C25 POST /api/config investmentAssistant",
+      "group": "C07、C25 保存投资助理偏好",
+      "decision": "正式验收",
+      "finding": "隔离产品在 C07 确认后保存，POST 与独立 GET 五字段一致，两卡更新。删除该回执字段不报成功。级别、普通提醒额度、静默时段和冷却同源。实际修改仅普通额度，15→0 和 0→7，其余偏好保持。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD262",
+      "subject": "C07、C25 GET /api/config cfgSet",
+      "group": "C07、C25 读取服务端开关",
+      "decision": "正式验收",
+      "finding": "冻结页原 GET 对照 C07、C25 展开详情。缺范围时不显示旧值。核对五项，摘要静默分别为关和开，联动静默起止与助理一致。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD267",
+      "subject": "C07、C25 POST /api/config cfgSet",
+      "group": "C07、C25 保存服务端开关",
+      "decision": "正式验收",
+      "finding": "隔离产品在 C07 确认后保存，POST 与独立 GET 五字段一致，两卡更新。删除该回执字段不报成功。核对五项，摘要静默分别为关和开，联动静默起止与助理一致。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD263",
+      "subject": "C07、C25 GET /api/config cfgRange",
+      "group": "C07、C25 读取服务端范围",
+      "decision": "正式验收",
+      "finding": "冻结页原 GET 对照 C07、C25 展开详情。缺范围时不显示旧值。十项生效数值、上下限和提示逐项比对。共享每日消息上限 0 表示该总额不限，助理普通提醒额度 0 表示关闭。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD268",
+      "subject": "C07、C25 POST /api/config cfgRange",
+      "group": "C07、C25 保存服务端范围",
+      "decision": "正式验收",
+      "finding": "隔离产品在 C07 确认后保存，POST 与独立 GET 五字段一致，两卡更新。删除该回执字段不报成功。十项生效数值、上下限和提示逐项比对。共享每日消息上限 0 表示该总额不限，助理普通提醒额度 0 表示关闭。",
+      "evidence": [
+        "fayo-1149-push-policy.json",
+        "fayo-1149-policy-start.json",
+        "fayo-1149-config-roundtrip.json",
+        "fayo-1149-preferences.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    }
+  ]
+}

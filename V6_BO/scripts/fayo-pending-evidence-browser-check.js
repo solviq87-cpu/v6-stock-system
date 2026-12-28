@@ -39,7 +39,28 @@ async function server(data,mode){
  const currentSourceFailure=mode==='ENOSPC-current'?`S.ztReviewPool=S.ztReviewPool.map(row=>({...row,heldRecord:false,currentSourceConfirmed:true,
  sourceStatuses:Object.fromEntries((row.sources||[]).map(name=>[name,'available'])),firstSeal:row.code===${JSON.stringify(missingClock)}?null:row.firstSeal}));
  S.ztReviewPoolMeta={...S.ztReviewPoolMeta,status:'ready'};S.ztReviewPoolMeta.sources=S.ztReviewPoolMeta.sources.map(source=>({...source,status:'available'}));`:'';
- const fixture=await createFixture({count:0,serverSource:original.replace(anchor,()=>anchor+'\n'+injection+currentSourceFailure)});
+ // The private writer rejects a symlink before staging. Exercise ENOSPC at
+ // the actual write on the exclusively opened snapshot descriptor instead.
+ const extraGuard=mode.startsWith('ENOSPC')?`
+ {
+  const io=require('node:fs'),target=require('node:path').join(process.cwd(),'ztPool_snapshot.json.tmp');
+  const open=io.openSync,write=io.writeFileSync,close=io.closeSync;
+  let stage=null;
+  io.openSync=(file,flags,...rest)=>{
+   const fd=open(file,flags,...rest);
+   if(file===target&&flags==='wx')stage=fd;
+   return fd;
+  };
+  io.closeSync=fd=>{if(fd===stage)stage=null;return close(fd);};
+  io.writeFileSync=(file,...args)=>{
+   if(stage!==null&&file===stage){
+    if(process.platform==='linux'&&io.existsSync('/dev/full'))return write('/dev/full',...args);
+    throw Object.assign(Error('no space left on device'),{code:'ENOSPC'});
+   }
+   return write(file,...args);
+  };
+ }`:'';
+ const fixture=await createFixture({count:0,extraGuard,serverSource:original.replace(anchor,()=>anchor+'\n'+injection+currentSourceFailure)});
  let target=data.rows.find(row=>row.firstSeal==='092501')||data.rows[0];
  if(mode==='historical'){
   const previousDay=new Date(Date.parse(data.day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
@@ -49,17 +70,17 @@ async function server(data,mode){
  ${styles.join('\n')}<div id="notices" role="status"></div>
  <script type="module">
  import {createStockDrawer} from '/nova/market.js';
- const token=${JSON.stringify(fixture.viewerToken)},target=${JSON.stringify(target)};
- const ctx={role:'view',canEdit:false,signal:new AbortController().signal,navigate(){},notify(text){document.getElementById('notices').textContent=text;},
+ const token=window.fixtureSession,target=${JSON.stringify(target)};
+ const ctx={role:'edit',canEdit:true,signal:new AbortController().signal,navigate(){},notify(text){document.getElementById('notices').textContent=text;},
  findStock(code){return ctx.state.ztReviewPool.find(row=>row.code===code);},selectStock(){},
  async api(url,{method='GET',body,signal}={}){const response=await fetch(url,{method,signal,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});const result=await response.json();if(!response.ok||result.ok===false)throw Error(result.error||result.message||'请求失败');return result;},
  async refresh(){ctx.state=await ctx.api('/api/state');drawer.update({manual:true});}};
  ctx.state=await ctx.api('/api/state');const drawer=createStockDrawer(ctx);document.body.append(drawer.element);
  await drawer.open(target.code,{...target,poolDay:target.tradeDate});window.pendingEvidenceQa={ctx,drawer};
  </script>`;
- fs.writeFileSync(path.join(fixture.tmp,'public/nova/pending-review-qa.html'),harness);
+
  const ledger=path.join(fixture.tmp,'data','do-not-change-ledger.json');fs.mkdirSync(path.dirname(ledger),{recursive:true});fs.writeFileSync(ledger,'{"scope":"isolated-sentinel","cash":10000}');
- return {...fixture,requestedDate:target.tradeDate,styleCount:styles.length,ledger,ledgerHash:crypto.createHash('sha256').update(fs.readFileSync(ledger)).digest('hex')};
+ return {...fixture,harness,requestedDate:target.tradeDate,styleCount:styles.length,ledger,ledgerHash:crypto.createHash('sha256').update(fs.readFileSync(ledger)).digest('hex')};
 }
 
 async function run(){
@@ -75,8 +96,10 @@ async function run(){
    const errors=[],posts=[];page.on('pageerror',error=>errors.push(error.message));page.on('request',request=>{if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/refresh')posts.push(request.postDataJSON());});
    try{
     const snapshot=path.join(fixture.tmp,'ztPool_snapshot.json');fs.writeFileSync(snapshot,'original-snapshot');
-    if(example.mode.startsWith('ENOSPC'))fs.symlinkSync('/dev/full',snapshot+'.tmp');
-    await page.goto('http://127.0.0.1:'+fixture.port+'/nova/pending-review-qa.html');
+    const entry='http://127.0.0.1:'+fixture.port+'/nova/pending-review-qa.html';
+    await page.addInitScript(token=>{window.fixtureSession=token;},fixture.token);
+    await page.route(entry,r=>r.fulfill({body:fixture.harness,contentType:'text/html'}));
+    await page.goto(entry);
     assert.ok(await page.evaluate(expected=>document.styleSheets.length===expected,fixture.styleCount),'必须加载正式入口全部本地样式后再认证界面');
     await page.getByRole('button',{name:'带动性',exact:true}).click();
     await page.locator('[data-sector-leadership="pending"]').waitFor();
@@ -90,6 +113,7 @@ async function run(){
      assert.equal(await page.locator('[data-verify-review]').count(),0);
      assert.ok((await page.locator('[data-leadership-panel]').innerText()).includes('09:25:01'));
     }else if(example.mode.startsWith('ENOSPC')){
+     assert.equal(fs.existsSync(snapshot+'.tmp'),false,'failed private stage removed');
      assert.equal(result.reviewVerification.status,'failed');assert.match(result.reviewVerification.reason,/磁盘空间不足/);
      await page.getByText(/磁盘空间不足/).first().waitFor();assert.equal(fs.readFileSync(snapshot,'utf8'),'original-snapshot');
      assert.equal(await page.locator('[data-sector-leadership]').getAttribute('data-sector-leadership'),'pending');
@@ -100,9 +124,11 @@ async function run(){
      assert.equal(fs.readFileSync(snapshot,'utf8'),'original-snapshot');assert.equal(await page.locator('[data-verify-review]').count(),0);
     }
     assert.equal(posts.length,1,'重复点击只产生一次核验请求');assert.equal(posts[0].module,'review-evidence');assert.equal(posts[0].tradeDate,fixture.requestedDate);
-    const invalid=await fixture.request('/api/refresh','POST',{module:'review-evidence',tradeDate:'invalid-date'},fixture.viewerToken);
+    const invalid=await fixture.request('/api/refresh','POST',{module:'review-evidence',tradeDate:'invalid-date'},fixture.token);
     assert.equal(invalid.status,400);assert.equal(invalid.body.ok,false);
-    const state=await fixture.request('/api/state','GET',null,fixture.viewerToken);assert.deepEqual(state.body.ztPool,[],'只读补采不能填充策略池');
+    const retired=await fixture.request('/api/refresh','POST',{module:'review-evidence',tradeDate:fixture.requestedDate},fixture.viewerToken);
+    assert.equal(retired.status,403);assert.equal(retired.body.locked,true);
+    const state=await fixture.request('/api/state','GET',null,fixture.token);assert.deepEqual(state.body.ztPool,[],'只读补采不能填充策略池');
     assert.equal(crypto.createHash('sha256').update(fs.readFileSync(fixture.ledger)).digest('hex'),fixture.ledgerHash);
     assert.deepEqual(errors,[]);assert.equal(await page.locator('[data-leadership-panel]').evaluate(node=>node.scrollWidth>node.clientWidth+1),false);
     await page.screenshot({path:path.join(output,example.mode+'-'+example.width+'.png'),fullPage:true});

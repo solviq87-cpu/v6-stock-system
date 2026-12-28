@@ -52,3 +52,13 @@ test('direct holdout entry rejects fabricated no-winner and claimed holdout read
 test('valid direct holdout uses frozen winner and original parameter bounds',t=>{const a=setup(t),e=evaluate(a);const r=a.api.holdout(a.input,a.plan,e);assert.equal(r.eligible,true);assert.equal(r.selectedId,'prior4');assert.equal(held(a).length,4);assert.ok(held(a).every(c=>c.simulation.start===88&&c.simulation.end===109));});
 test('failed scoring leaves frozen registry revision and bytes unchanged',t=>{const a=setup(t,{score:d=>({...receipt(d),canTrade:true})}),r=a.api.createRegistry(a.dir);r.freeze(a.input,a.plan);const f=path.join(a.dir,'state.json'),before=fs.readFileSync(f);assert.throws(()=>r.evaluate(1),/评分回执/);assert.deepEqual(fs.readFileSync(f),before);assert.equal(r.status().revision,1);});
 test('valid registry retains evaluate/holdout idempotency, replay, promote and rollback',t=>{const a=setup(t),r=a.api.createRegistry(a.dir);a.plan.marketGateMode='required-on-promote';assert.equal(r.freeze(a.input,a.plan).revision,1);assert.equal(r.evaluate(1).evaluation.selectedId,'prior4');let calls=a.calls.length;assert.equal(r.evaluate(2).revision,2);assert.equal(a.calls.length,calls);assert.equal(r.testHoldout(2).holdout.eligible,true);calls=a.calls.length;assert.equal(r.testHoldout(3).revision,3);assert.equal(a.calls.length,calls);assert.equal(r.promote(3,{marketContext:{fixture:true}}).active,'prior4');assert.equal(r.activeProfile(4).canTrade,false);assert.equal(r.verify({replay:true}).verified,true);assert.equal(r.rollback(4).active,'baseline');});
+test('each registry operation replays training once before its own holdout, without reusing another call',t=>{
+ const a=setup(t),r=a.api.createRegistry(a.dir);
+ r.freeze(a.input,a.plan);
+ r.evaluate(1);
+ for(const replay of [()=>r.testHoldout(2),()=>r.verify({replay:true}),()=>r.promote(3),()=>r.activeProfile(4)]){
+  a.calls.length=0;
+  replay();
+  assert.deepEqual(a.calls.map(c=>c.simulation.end),[65,87,87,65,87,87,109,109,109,109]);
+ }
+});

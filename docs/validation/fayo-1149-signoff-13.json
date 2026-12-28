@@ -1,0 +1,170 @@
+{
+  "batch": "1149-13",
+  "reviewedCommit": "8cf6243caaee066f8be27ea571d45895ede5338b",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-book-restore.py": "08fa4e4e82b0ddc74bc76e1fa4c8a178af98430d27ddda158a07ec27a11f6115",
+    "V6_BO/holdings.js": "8c57a629a5f0f20538d398d1233e77cd964b31437f10837961d129302d8eb10a",
+    "V6_BO/public/nova/operations.js": "6aca4975160e6e6aeb8ef71b1c293fe96ddaface58c31ffd52d2f9a89a175910",
+    "V6_BO/scripts/check-close-workbench.py": "5229a8666d8deb72e3cb460d360a1fe0d5971e2b60a58ed239415f333cc3a102",
+    "V6_BO/server.js": "b7673d213a756ae79747269e4f2680c5821f36b8a798e3f9b09fcbb4a952188d",
+    "V6_BO/tests/holdings-display-read.test.js": "16cc2a1d9d5f43871f7107ea1e3b4f1ec7522d50ab3e72830d1f626197e9f06d"
+  },
+  "reviewedAt": "2026-12-21T23:13:38+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "限原手工申报资产簿，真实产品入口及临时隔离数据，历史报价作录入依据。未验证券商持仓、真实发送或实体手机，不外推 FN029、FN032、FD113 及整卡。",
+  "impactReview": "原申报核对仍适用，更新、删除及批量删除沿用原页面证据。本批在历史页绑定恢复版本，重新核对超时估值隔离、跨页资金变动、冲突拒绝、正常恢复与独立重启。",
+  "evidenceSHA256": {
+    "fayo-1149-book-restore.json": "9a006247c594846d399a03d112d263e2363c6128694fbc13fbec45ea3d37dae4",
+    "fayo-1149-book-risk.json": "5c1d88fc26138f8e55676f68e34ca48f0ca1d21ad7658546cfab6a87bcf52acc",
+    "fayo-1149-book.json": "31dbbc1dc42b2c5e702744ec7389571909bbc4b214e2e031973a3dd2cced955a",
+    "fayo-1149-integrated.json": "fa372ac417b222f56323ec64a189052b20c089c637c004eeb4d890aa66615ccb"
+  },
+  "items": [
+    {
+      "id": "FN021",
+      "subject": "holdings.read · 读取持仓 GET /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原持仓页编辑读取 600000，重启重新授权后静默、锁定和版本一致，观看拒绝。估值跨版只显示新申报，价格未知。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json",
+        "fayo-1149-integrated.json"
+      ]
+    },
+    {
+      "id": "FN022",
+      "subject": "holdings.add · 新增持仓 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原表单以腾讯留存的未复权价格申报 100 股，页面回显，磁盘及重启后同股同成本。非成交。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN023",
+      "subject": "holdings.update · 编辑持仓 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "调整持仓表单将 100 股改为 200 股，成功关闭表单且盘上文件一致，非法数量拒绝。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN024",
+      "subject": "holdings.remove · 删除持仓 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原页面取消移除保留三条，确认后由三条到两条，历史界面核对变更。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN025",
+      "subject": "holdings.removeMany · 批量删除持仓 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "两条勾选删除至零，历史页核对两条移除及原快照恢复。当前版本另核过期恢复拒绝。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN026",
+      "subject": "holdings.clear · 清空持仓 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "取消清空不写，确认后保留配置并产生备份。原私密清空提醒入口触发一次，临时实例无通道。恢复后持仓与新配置均保留。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN027",
+      "subject": "holdings.mute · 持仓静默 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "暂停提醒收到 muted 真值，按钮变为恢复提醒，快照恢复及独立启动仍为静默。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN028",
+      "subject": "holdings.setlocked · 持仓锁定 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原持仓页锁定后可见解除锁定，恢复并重启后仍锁定，不含依赖盘中报价的新建快捷锁仓。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN030",
+      "subject": "holdings.capital · 总资金 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原风险页录入资金 10000，更新与读回一致。过期恢复拒绝且重读恢复后保留新资金，重启版本一致。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "FN031",
+      "subject": "holdings.cfg · 风控参数 POST /api/holdings",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原风险页仓位上限 75 回显，101 拒绝。快照恢复后新参数与总资金均保留，独立启动版本一致。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "RT017",
+      "subject": "/api/holdings 路由权限及异常边界 GET E、POST E",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "读写权限、非法视图与方法、错误数量、断线重读及撤权隔离。原声明页与风险页写入和恢复核对，非盘中策略结论。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    },
+    {
+      "id": "RT018",
+      "subject": "/api/holdings/ops 路由权限及异常边界 GET E",
+      "group": "C08/C09",
+      "decision": "正式验收",
+      "finding": "原变更页核对流水及备份，匿名和观看拒绝，非法条数及错误方法拒绝。断线重试、原流水损坏保护与独立进程回读核对。",
+      "evidence": [
+        "fayo-1149-book.json",
+        "fayo-1149-book-risk.json",
+        "fayo-1149-book-restore.json"
+      ]
+    }
+  ]
+}

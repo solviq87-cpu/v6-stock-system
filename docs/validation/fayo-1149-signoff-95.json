@@ -1,0 +1,54 @@
+{
+  "batch": "1149-95",
+  "reviewedCommit": "6ce293ae95fafdef9a18ee27ab60ec9e4ff642d1",
+  "reviewedAt": "2026-12-22T17:27:27+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "四卡收盘归档字段及已交付的本机候选包。",
+  "impactReview": "沿用原10条命中、午间无归档及首包核验。补同一原始名册单只000521非命中、回执乱序撤回及双端恢复。交付件锁定6ce293ae，后续包独立复核。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "5c5f624120926f3bd381a90fc14f52efb8629ee642dc92673f93304ae3fc1434",
+    "V6_BO/scripts/verify-close-receipt.py": "332ce3068a65ea105e9ed6d51bffc93e55d4160eb172196ce7ad899c2c0ae7e5",
+    "V6_BO/scripts/verify-1149-batch-order.py": "9ac6888f8d82b1a3cbac3c536e7ff68fb8e3c2bc8bf2778da00b634826ec1d04",
+    "V6_BO/scripts/verify-upgrade-replay.py": "6346b6be1a8d8594ada2b9e0b32d5243d64e2697611af16415d2a721d25201e8"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-close-receipt.json": "4a4e4468b3d6b884a463f520567b2d91bde1cd70e7c40189eac00cf242f13668",
+    "fayo-1149-close-one-nonhit.json": "cd09382b0c9c730d34dac855304a4d1bce07a2187eab76f87d746b59c4179c10",
+    "fayo-1149-lunch-entry.json": "159bdf8b7ad2a09ad07173fe73c57a9b8b77ed2a6f7aeb58f9a4c8ffd68937f6",
+    "fayo-1149-batch-order.json": "d11ce453368e93ae27244a42f8d055904b886b47909218ddf9cd25b73b1a4bc3",
+    "fayo-1149-package-6ce293ae.json": "2dd74819c2d98ccb34a0369d8633cb44882eb48ceedf858df773c8ac007c57b0",
+    "fayo-1149-close-partial.json": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603",
+    "fayo-1149-bundle164.json": "9ab6d701195f51cc958c4e120977d68e947a08ea3410055956c27386a07f4560"
+  },
+  "items": [
+    {
+      "id": "FD150",
+      "subject": "C01、C02、C17、C38 GET /api/state closeSession.cards",
+      "group": "原始验收对象独立核验",
+      "decision": "正式验收",
+      "finding": "12月22日原档隔离回放，C01/C02/C17/C38 同批逐卡逐值比对，编辑7组、只读4组。26只实评10命中与仅000521实评0命中均标覆盖未确认，未取得同日归档的池不报零。",
+      "evidence": [
+        "fayo-1149-close-receipt.json",
+        "fayo-1149-close-one-nonhit.json",
+        "fayo-1149-lunch-entry.json",
+        "fayo-1149-batch-order.json"
+      ],
+      "exception": "非自然跨收盘或全市场覆盖验收。"
+    },
+    {
+      "id": "OUT01",
+      "subject": "交付有版本、哈希、受测步骤及回退说明的可部署包",
+      "group": "原始验收对象独立核验",
+      "decision": "正式验收",
+      "finding": "6ce293ae 本机候选运行包有完整提交号、归档摘要、清单、启动与回退说明。与58b8e08d独立解包，核文件和权限，以12月21日同一收盘原档核双身份13命中及25评分。",
+      "evidence": [
+        "fayo-1149-package-6ce293ae.json",
+        "fayo-1149-close-partial.json",
+        "fayo-1149-bundle164.json"
+      ],
+      "exception": "只验收可部署包交付。未签发安装程序、未在Windows实装、未部署，不代表全功能通过。"
+    }
+  ]
+}

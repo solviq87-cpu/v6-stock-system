@@ -1,0 +1,64 @@
+{
+  "reportSHA256": "0400090bc256cb314f0d55d34a2d15991aadc77ce254b2d2a19f7356b8d41744",
+  "batches": [
+    {
+      "width": 390,
+      "at": 1798005030870,
+      "version": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+      "rows": 50,
+      "count": 255,
+      "fields": [
+        "boardFallback",
+        "count",
+        "freezeUnavailable",
+        "marketFrozen",
+        "note",
+        "snapshotDay",
+        "snapshotRetained"
+      ],
+      "snapshotSha256": "52fedd2d81c68d52bdbcb5c6b0933b4824c4a9f1ec2954689dc7fe5820467964",
+      "recordedBodySha256": "21c7da3cafc1af94218f46512e98042f5ebc2876edafaf1e6dbe47affa15c271",
+      "observedAt": 1798005049402
+    },
+    {
+      "width": 390,
+      "at": 1798006265542,
+      "version": "89c4b524a4d21954551b08684969a90fd09064b6ed122bb6a392ef0ec3229fac",
+      "rows": 50,
+      "count": 232,
+      "fields": [
+        "boardFallback",
+        "count",
+        "freezeUnavailable",
+        "marketFrozen",
+        "note",
+        "snapshotDay",
+        "snapshotRetained"
+      ],
+      "snapshotSha256": "9417adad4cadf67d5e3ad9978bfad14e474aca942ce3f731270fc58e9323798f",
+      "recordedBodySha256": "5879db2d479f7c85868a6ad0ad73c6d682e59653668d2d0bbfb4cbd8ce288fcc",
+      "observedAt": 1798006286350
+    },
+    {
+      "width": 390,
+      "at": 1798007435065,
+      "version": "8a5dde121c45077f97149f2445b23ee09962bf4f22ca105e4d5a6e9b023bab9f",
+      "rows": 50,
+      "count": 242,
+      "fields": [
+        "boardFallback",
+        "count",
+        "freezeUnavailable",
+        "marketFrozen",
+        "note",
+        "snapshotDay",
+        "snapshotRetained"
+      ],
+      "snapshotSha256": "77dc44c3b70a0c22a388f76302848e3ae5387b31fe429b7e51987cfed6fe455a",
+      "recordedBodySha256": "936ec23f1d91caa87364a2721351bc16e28a261c6aefd1d082ca657dfac6a4bd",
+      "observedAt": 1798007450428
+    }
+  ],
+  "instantVerified": false,
+  "limits": "仅原始390视口与行情输入、记录价、原因及回执字段。未重算评分，未取得1440同批或独立即时价。"
+}

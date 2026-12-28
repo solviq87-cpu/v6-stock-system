@@ -1,0 +1,83 @@
+{
+  "scope": "historical retained observations only",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "day": "2026-12-18",
+  "sectorFunds": null,
+  "leaders": [
+    {
+      "sector": "IT服务Ⅱ",
+      "count": 4,
+      "maxLb": 2,
+      "lbSum": 5,
+      "points": 13
+    },
+    {
+      "sector": "通信设备",
+      "count": 3,
+      "maxLb": 3,
+      "lbSum": 6,
+      "points": 12
+    },
+    {
+      "sector": "电力",
+      "count": 4,
+      "maxLb": 1,
+      "lbSum": 4,
+      "points": 12
+    },
+    {
+      "sector": "消费电子",
+      "count": 2,
+      "maxLb": 3,
+      "lbSum": 5,
+      "points": 9
+    },
+    {
+      "sector": "化学制药",
+      "count": 3,
+      "maxLb": 1,
+      "lbSum": 3,
+      "points": 9
+    }
+  ],
+  "pages": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "day": "2026-12-18",
+      "text": "数据不完整\n未留存 2026-12-18 带来源、人民币单位与实际取得时间的板块快照；本次读取不触发补采\n无可核验的同日板块主力净额\n核验交易日\n2026-12-18\n收盘主线\n2026-12-18 东财封板池行业 · IT服务Ⅱ 4 只（最高 2 板）、通信设备 3 只（最高 3 板）、电力 4 只（最高 1 板）、消费电子 2 只（最高 3 板）、化学制药 3 只（最高 1 板） · 按封板数×2加连板数之和排序，非完整板块成分表\n历史批次\nd16ddebc0da9cd5a4400d9cf\n摘录范围\n封板 50 只 · 炸板 17 只 · 2026-12-20T00:02:03.428Z\n所选证券 300078\n思创智联 · IT服务Ⅱ · 封板\nIT服务Ⅱ · 封板\n300078 思创智联 002609 捷顺科技 002368 太极股份 002642 荣联科技\n通信设备 · 封板\n002583 海能达 000586 汇源通信 002017 东信和平\n电力 · 封板\n002617 露笑科技 600868 梅雁吉祥 600396 华电辽能 600719 大连热电\n消费电子 · 封板\n002045 国光电器 002660 茂硕电源\n化学制药 · 封板\n300086 康芝药业 000566 海南海药 002693 双成药业\n上证指数 · 腾讯\n3619.74 · 0.1% · 原报价 2026-12-18T08:14:27.000Z · 历史观察\n深证成指 · 腾讯\n10722.55 · -0.84% · 原报价 2026-12-18T08:14:06.000Z · 历史观察\n创业板指 · 腾讯\n2338.39 · -1.19% · 原报价 2026-12-18T08:14:21.000Z · 历史观察\n科创50 · 腾讯\n1343.9 · 0.28% · 原报价 2026-12-18T08:14:09.000Z · 历史观察",
+      "detail": {
+        "code": "300078",
+        "source": "ths",
+        "rows": 100,
+        "readout": "最新一根 2026-12-18 · 开 2.39 高 2.74 低 2.39 收 2.74 元（日K · 前复权 · ths）",
+        "last": 2.74
+      },
+      "wrongSnapshotRejected": true,
+      "calls": [
+        "/api/reference-indexes",
+        "/api/decision-sector-context?date=2026-12-18",
+        "/api/research/public-sectors?scope=close&day=2026-12-18",
+        "/api/reference-indexes",
+        "/api/decision-sector-context?date=2026-12-18",
+        "/api/research/public-sectors?scope=close&day=2026-12-18",
+        "/api/reference-indexes",
+        "/api/decision-sector-context?date=2026-12-18",
+        "/api/research/public-sectors?scope=close&day=2026-12-18"
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "day": "2026-12-18",
+      "text": "数据不完整\n未留存 2026-12-18 带来源、人民币单位与实际取得时间的板块快照；本次读取不触发补采\n无可核验的同日板块主力净额\n核验交易日\n2026-12-18\n收盘主线\n2026-12-18 东财封板池行业 · IT服务Ⅱ 4 只（最高 2 板）、通信设备 3 只（最高 3 板）、电力 4 只（最高 1 板）、消费电子 2 只（最高 3 板）、化学制药 3 只（最高 1 板） · 按封板数×2加连板数之和排序，非完整板块成分表\n历史批次\nd16ddebc0da9cd5a4400d9cf\n上证指数 · 腾讯\n3619.74 · 0.1% · 原报价 2026-12-18T08:14:27.000Z · 历史观察\n深证成指 · 腾讯\n10722.55 · -0.84% · 原报价 2026-12-18T08:14:06.000Z · 历史观察\n创业板指 · 腾讯\n2338.39 · -1.19% · 原报价 2026-12-18T08:14:21.000Z · 历史观察\n科创50 · 腾讯\n1343.9 · 0.28% · 原报价 2026-12-18T08:14:09.000Z · 历史观察",
+      "detail": null,
+      "wrongSnapshotRejected": false,
+      "calls": [
+        "/api/reference-indexes",
+        "/api/decision-sector-context?date=2026-12-18"
+      ]
+    }
+  ],
+  "notifications": 0
+}

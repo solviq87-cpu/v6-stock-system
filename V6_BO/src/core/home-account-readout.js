@@ -3,7 +3,7 @@
 // All inputs are read through the same private sources as the full workspaces.
 // Return only facts shown on the homepage; do not serialize account snapshots.
 function confirmedPositions(manual, now) {
-  if (!Number.isSafeInteger(manual?.revision) || !Array.isArray(manual.positions)) throw Error('无法读取确认成交持仓');
+  if (!Number.isSafeInteger(manual?.revision) || manual.revision < 0 || !Array.isArray(manual.positions)) throw Error('无法读取确认成交持仓');
   if (!manual.positions.every(p => p?.userConfirmed === true && Number.isSafeInteger(p.quantity) && p.quantity >= 0)) throw Error('持仓身份或数量缺失');
   const held = manual.positions.filter(p => p.quantity > 0);
   const times = manual.positions.map(p => p.lastFillAt).filter(t => Number.isSafeInteger(t) && t > 0 && t <= now);
@@ -12,7 +12,9 @@ function confirmedPositions(manual, now) {
 }
 function ledgerAccount(account, id, now) {
   if (account?.accountId !== id || account.mode !== 'authoritative-paper-readonly-projection' ||
-      account.paperOnly !== true || !Array.isArray(account.events) || account.events.length !== account.eventCount) throw Error('模拟流水无法核对');
+      account.paperOnly !== true || typeof account.authoritative !== 'boolean' ||
+      !Number.isSafeInteger(account.accounting?.droppedTradeCount) || account.accounting.droppedTradeCount < 0 ||
+      !Array.isArray(account.events) || account.events.length !== account.eventCount) throw Error('模拟流水无法核对');
   const {events} = account;
   const last = events.reduce((best, event) => {
     if (!event.tradeDate || event.tradeDate > new Date(now+28800000).toISOString().slice(0,10) || !['BUY','SELL'].includes(event.side) || !/^\d{6}$/.test(event.code) ||
@@ -26,7 +28,8 @@ function ledgerAccount(account, id, now) {
 }
 function assistantDelivery(page, now) {
   if (page?.scope !== 'assistant-scheduled-reports-v1' || page.readOnly !== true || page.receiverConfirmed !== false ||
-      !Array.isArray(page.rows) || !Number.isSafeInteger(page.capturedTransitions)) throw Error('通知回执无法核对');
+      !Array.isArray(page.rows) || !Number.isSafeInteger(page.capturedTransitions) ||
+      page.rows.length !== Math.min(100,page.capturedTransitions)) throw Error('通知回执无法核对');
   const rows = page.rows;
   if (rows.some(r => !Number.isSafeInteger(r.at) || r.at <= 0 || r.at > now)) throw Error('通知回执时点无效');
   const last = status => rows.find(r => r.status === status)?.at ?? null;

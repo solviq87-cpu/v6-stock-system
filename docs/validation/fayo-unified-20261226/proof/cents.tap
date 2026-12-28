@@ -1,0 +1,430 @@
+TAP version 13
+# Subtest: separate cash and shares availability dates are independent idempotent authority commits
+ok 1 - separate cash and shares availability dates are independent idempotent authority commits
+  ---
+  duration_ms: 146.387995
+  type: 'test'
+  ...
+# Subtest: rights debit cost, fractional net cash and delisting preserve cash and cost invariants
+ok 2 - rights debit cost, fractional net cash and delisting preserve cash and cost invariants
+  ---
+  duration_ms: 93.990628
+  type: 'test'
+  ...
+# Subtest: future or mismatched settlement, insufficient cash and outstanding order never modify authority
+ok 3 - future or mismatched settlement, insufficient cash and outstanding order never modify authority
+  ---
+  duration_ms: 147.322571
+  type: 'test'
+  ...
+# Subtest: provider-authorized distributed shares are sellable in their explicit available session
+ok 4 - provider-authorized distributed shares are sellable in their explicit available session
+  ---
+  duration_ms: 87.152941
+  type: 'test'
+  ...
+# Subtest: position-ledger-backtest applies explicit delisting settlement without a fabricated market sale
+ok 5 - position-ledger-backtest applies explicit delisting settlement without a fabricated market sale
+  ---
+  duration_ms: 17.214704
+  type: 'test'
+  ...
+# Subtest: research-v2-position-ledger-backtest applies explicit delisting settlement without a fabricated market sale
+ok 6 - research-v2-position-ledger-backtest applies explicit delisting settlement without a fabricated market sale
+  ---
+  duration_ms: 7.58996
+  type: 'test'
+  ...
+# Subtest: explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks
+ok 7 - explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks
+  ---
+  duration_ms: 129.9501
+  type: 'test'
+  ...
+# Subtest: delisting realized losses participate in the main account consecutive-loss gate
+ok 8 - delisting realized losses participate in the main account consecutive-loss gate
+  ---
+  duration_ms: 123.283271
+  type: 'test'
+  ...
+# Subtest: raw vendor response row hash links one settlement but never certifies its actual payment or exchange truth
+ok 9 - raw vendor response row hash links one settlement but never certifies its actual payment or exchange truth
+  ---
+  duration_ms: 16.791151
+  type: 'test'
+  ...
+# Subtest: late report capture cannot be backfilled to become an earlier known historical ex-date
+ok 10 - late report capture cannot be backfilled to become an earlier known historical ex-date
+  ---
+  duration_ms: 6.517647
+  type: 'test'
+  ...
+# Subtest: effective cash pay date is not silently treated as an ex-rights date
+ok 11 - effective cash pay date is not silently treated as an ex-rights date
+  ---
+  duration_ms: 4.489772
+  type: 'test'
+  ...
+# Subtest: unknown row IDs or different provider names never manufacture vendor evidence
+ok 12 - unknown row IDs or different provider names never manufacture vendor evidence
+  ---
+  duration_ms: 9.706841
+  type: 'test'
+  ...
+# Subtest: reparsed summary and raw byte hash must agree: changed dates/IDs cannot be accepted
+ok 13 - reparsed summary and raw byte hash must agree: changed dates/IDs cannot be accepted
+  ---
+  duration_ms: 13.214913
+  type: 'test'
+  ...
+# Subtest: absent or incomplete dividend source preserves unknown status without any entitlement
+ok 14 - absent or incomplete dividend source preserves unknown status without any entitlement
+  ---
+  duration_ms: 2.837504
+  type: 'test'
+  ...
+# Subtest: operator announcement date is not proof of vendor publication instant
+ok 15 - operator announcement date is not proof of vendor publication instant
+  ---
+  duration_ms: 3.166349
+  type: 'test'
+  ...
+# Subtest: read-only CLI writes a new private audit file and refuses overwriting existing evidence
+ok 16 - read-only CLI writes a new private audit file and refuses overwriting existing evidence
+  ---
+  duration_ms: 239.619561
+  type: 'test'
+  ...
+# Subtest: replaying one settlement event twice cannot manufacture two independent source confirmations
+ok 17 - replaying one settlement event twice cannot manufacture two independent source confirmations
+  ---
+  duration_ms: 7.353033
+  type: 'test'
+  ...
+# Subtest: different event IDs cannot double-count a single archived cash entitlement
+ok 18 - different event IDs cannot double-count a single archived cash entitlement
+  ---
+  duration_ms: 4.155604
+  type: 'test'
+  ...
+# Subtest: one vendor row may link distinct cash/share roles, but cannot certify amounts or share availability
+ok 19 - one vendor row may link distinct cash/share roles, but cannot certify amounts or share availability
+  ---
+  duration_ms: 1.70001
+  type: 'test'
+  ...
+# Subtest: dividend report cannot prove rights subscription, delisting proceeds or fractional cash settlement
+ok 20 - dividend report cannot prove rights subscription, delisting proceeds or fractional cash settlement
+  ---
+  duration_ms: 2.134515
+  type: 'test'
+  ...
+# Subtest: source row captured before its claimed publication instant must not satisfy point-in-time support
+ok 21 - source row captured before its claimed publication instant must not satisfy point-in-time support
+  ---
+  duration_ms: 1.307879
+  type: 'test'
+  ...
+# Subtest: a row claiming vendor publication tomorrow cannot be treated as observed today
+ok 22 - a row claiming vendor publication tomorrow cannot be treated as observed today
+  ---
+  duration_ms: 4.130119
+  type: 'test'
+  ...
+# Subtest: buy partial fill then cancel releases only the unfilled reservation
+ok 23 - buy partial fill then cancel releases only the unfilled reservation
+  ---
+  duration_ms: 6.840673
+  type: 'test'
+  ...
+# Subtest: fully filled buy consumes reservation once and cannot be filled twice
+ok 24 - fully filled buy consumes reservation once and cannot be filled twice
+  ---
+  duration_ms: 1.183193
+  type: 'test'
+  ...
+# Subtest: sell order reserves sellable shares and partial fill updates reservation correctly
+ok 25 - sell order reserves sellable shares and partial fill updates reservation correctly
+  ---
+  duration_ms: 2.055607
+  type: 'test'
+  ...
+# Subtest: sell proceeds, fee, tax and realized pnl reconcile after complete lifecycle
+ok 26 - sell proceeds, fee, tax and realized pnl reconcile after complete lifecycle
+  ---
+  duration_ms: 2.259514
+  type: 'test'
+  ...
+# Subtest: rejects duplicate ids, invalid sides, fractional lots, invalid dates and overfills
+ok 27 - rejects duplicate ids, invalid sides, fractional lots, invalid dates and overfills
+  ---
+  duration_ms: 6.61232
+  type: 'test'
+  ...
+# Subtest: insufficient available cash cannot create a reservation
+ok 28 - insufficient available cash cannot create a reservation
+  ---
+  duration_ms: 0.350007
+  type: 'test'
+  ...
+# Subtest: open sell reservation remains respected across a trading-day advance
+ok 29 - open sell reservation remains respected across a trading-day advance
+  ---
+  duration_ms: 0.621736
+  type: 'test'
+  ...
+# Subtest: lifecycle fill ledger reconciles against cash, realized pnl and FIFO position snapshot
+ok 30 - lifecycle fill ledger reconciles against cash, realized pnl and FIFO position snapshot
+  ---
+  duration_ms: 4.511516
+  type: 'test'
+  ...
+# Subtest: better-price full buy releases unused cash reservation
+ok 31 - better-price full buy releases unused cash reservation
+  ---
+  duration_ms: 1.090192
+  type: 'test'
+  ...
+# Subtest: trading day cannot be replayed backwards or repeated to bypass T+1
+ok 32 - trading day cannot be replayed backwards or repeated to bypass T+1
+  ---
+  duration_ms: 1.038704
+  type: 'test'
+  ...
+# Subtest: partial buy cancellation records actual released cash and preserves reconciled account
+ok 33 - partial buy cancellation records actual released cash and preserves reconciled account
+  ---
+  duration_ms: 0.778132
+  type: 'test'
+  ...
+# Subtest: unsafe order amount is rejected without mutating the ledger
+ok 34 - unsafe order amount is rejected without mutating the ledger
+  ---
+  duration_ms: 0.33253
+  type: 'test'
+  ...
+# Subtest: A/B paper books reject fractional-cent crossings without rounding a buy up or a sell down
+ok 35 - A/B paper books reject fractional-cent crossings without rounding a buy up or a sell down
+  ---
+  duration_ms: 8.899354
+  type: 'test'
+  ...
+# Subtest: a rejected order cannot pin the account day or alter its stated price
+ok 36 - a rejected order cannot pin the account day or alter its stated price
+  ---
+  duration_ms: 0.443067
+  type: 'test'
+  ...
+# Subtest: partial fills maintain the weighted average without rounding intermediate prices
+ok 37 - partial fills maintain the weighted average without rounding intermediate prices
+  ---
+  duration_ms: 0.264208
+  type: 'test'
+  ...
+# Subtest: an absent legacy defensive control remains open but explicit malformed values never release defense
+ok 38 - an absent legacy defensive control remains open but explicit malformed values never release defense
+  ---
+  duration_ms: 7.188085
+  type: 'test'
+  ...
+# Subtest: inherited defensive control is not a persisted approval record
+ok 39 - inherited defensive control is not a persisted approval record
+  ---
+  duration_ms: 2.485113
+  type: 'test'
+  ...
+# Subtest: a valid hash chain cannot be created by an unapproved defensive release
+ok 40 - a valid hash chain cannot be created by an unapproved defensive release
+  ---
+  duration_ms: 1.144774
+  type: 'test'
+  ...
+# Subtest: a persisted correctly hashed open event without explicit approval is rejected
+ok 41 - a persisted correctly hashed open event without explicit approval is rejected
+  ---
+  duration_ms: 0.641957
+  type: 'test'
+  ...
+# Subtest: clock rollback cannot append a release or rewrite the existing defense
+ok 42 - clock rollback cannot append a release or rewrite the existing defense
+  ---
+  duration_ms: 0.718923
+  type: 'test'
+  ...
+# Subtest: persisted valid hashes cannot certify a regressed or invalid defense timestamp
+ok 43 - persisted valid hashes cannot certify a regressed or invalid defense timestamp
+  ---
+  duration_ms: 2.235777
+  type: 'test'
+  ...
+# Subtest: legacy and legitimate restricted and approved open records remain valid including equal timestamps
+ok 44 - legacy and legitimate restricted and approved open records remain valid including equal timestamps
+  ---
+  duration_ms: 1.367089
+  type: 'test'
+  ...
+# Subtest: malformed corporate collections report a structured mismatch rather than throwing or vanishing
+ok 45 - malformed corporate collections report a structured mismatch rather than throwing or vanishing
+  ---
+  duration_ms: 4.044501
+  type: 'test'
+  ...
+# Subtest: corporate event identity must be explicit, nonblank, valid and unique
+ok 46 - corporate event identity must be explicit, nonblank, valid and unique
+  ---
+  duration_ms: 4.268959
+  type: 'test'
+  ...
+# Subtest: valid corporate events and absent legacy corporate history remain compatible
+ok 47 - valid corporate events and absent legacy corporate history remain compatible
+  ---
+  duration_ms: 1.186517
+  type: 'test'
+  ...
+# Subtest: nonrecord holding maps cannot masquerade as empty positions
+ok 48 - nonrecord holding maps cannot masquerade as empty positions
+  ---
+  duration_ms: 1.093446
+  type: 'test'
+  ...
+# Subtest: terminal order identity is validated even without active reservations
+ok 49 - terminal order identity is validated even without active reservations
+  ---
+  duration_ms: 0.874727
+  type: 'test'
+  ...
+# Subtest: the original settlement writer creates a reconciled grant for distributions and subscriptions
+ok 50 - the original settlement writer creates a reconciled grant for distributions and subscriptions
+  ---
+  duration_ms: 2.4835
+  type: 'test'
+  ...
+# Subtest: corporate lot acquisition date must match its own settlement despite a valid stock and aggregate quantity
+ok 51 - corporate lot acquisition date must match its own settlement despite a valid stock and aggregate quantity
+  ---
+  duration_ms: 3.022261
+  type: 'test'
+  ...
+# Subtest: a grant cannot be inflated by relabelling opening shares while the total position still matches
+ok 52 - a grant cannot be inflated by relabelling opening shares while the total position still matches
+  ---
+  duration_ms: 0.4449
+  type: 'test'
+  ...
+# Subtest: multiple lots cannot collectively exceed the same grant even when each lot is within the grant
+ok 53 - multiple lots cannot collectively exceed the same grant even when each lot is within the grant
+  ---
+  duration_ms: 0.722067
+  type: 'test'
+  ...
+# Subtest: an exact split of a grant or a conservative later availability date remains compatible
+ok 54 - an exact split of a grant or a conservative later availability date remains compatible
+  ---
+  duration_ms: 0.315776
+  type: 'test'
+  ...
+# Subtest: distributed shares cannot overflow safe integer quantities in either settlement consumer
+ok 55 - distributed shares cannot overflow safe integer quantities in either settlement consumer
+  ---
+  duration_ms: 6.345106
+  type: 'test'
+  ...
+# Subtest: inconsistent or malformed opening lot quantities cannot be hidden by a matching aggregate statement
+ok 56 - inconsistent or malformed opening lot quantities cannot be hidden by a matching aggregate statement
+  ---
+  duration_ms: 2.20427
+  type: 'test'
+  ...
+# Subtest: rights subscription cannot overflow aggregate cost basis even when each amount is representable
+ok 57 - rights subscription cannot overflow aggregate cost basis even when each amount is representable
+  ---
+  duration_ms: 0.946265
+  type: 'test'
+  ...
+# Subtest: the exact share boundary and ordinary rights settlement retain cash, quantity and basis conservation
+ok 58 - the exact share boundary and ordinary rights settlement retain cash, quantity and basis conservation
+  ---
+  duration_ms: 2.262427
+  type: 'test'
+  ...
+# Subtest: aggregate cent basis must round-trip without silently changing one cent inside the safe integer range
+ok 59 - aggregate cent basis must round-trip without silently changing one cent inside the safe integer range
+  ---
+  duration_ms: 2.876001
+  type: 'test'
+  ...
+# Subtest: unknown research opening balances cannot become zero or erase the original position
+ok 60 - unknown research opening balances cannot become zero or erase the original position
+  ---
+  duration_ms: 1.251154
+  type: 'test'
+  ...
+# Subtest: new money contract preserves explicit zero and canonical cent numbers including binary 0.29
+ok 61 - new money contract preserves explicit zero and canonical cent numbers including binary 0.29
+  ---
+  duration_ms: 15.034791
+  type: 'test'
+  ...
+# Subtest: new money contract rejects explicit fractions of cents, unsafe cents and unsupported versions
+ok 62 - new money contract rejects explicit fractions of cents, unsafe cents and unsupported versions
+  ---
+  duration_ms: 4.416711
+  type: 'test'
+  ...
+# Subtest: rights and delisting equations compare integer cents without one-cent tolerance
+ok 63 - rights and delisting equations compare integer cents without one-cent tolerance
+  ---
+  duration_ms: 9.315669
+  type: 'test'
+  ...
+# Subtest: the original holding basis sums lot cents before matching and tolerates only derived binary representation
+ok 64 - the original holding basis sums lot cents before matching and tolerates only derived binary representation
+  ---
+  duration_ms: 2.273434
+  type: 'test'
+  ...
+# Subtest: stored money inspection preserves legacy unknowns, detects only supported facts and never certifies external payments
+ok 65 - stored money inspection preserves legacy unknowns, detects only supported facts and never certifies external payments
+  ---
+  duration_ms: 2.064068
+  type: 'test'
+  ...
+# Subtest: stored opening cash inspection separates proved half-cent amounts from unknown legacy binary representation
+ok 66 - stored opening cash inspection separates proved half-cent amounts from unknown legacy binary representation
+  ---
+  duration_ms: 0.953616
+  type: 'test'
+  ...
+# Subtest: settlement refuses an unrepresentable final cent before publishing the authority snapshot
+ok 67 - settlement refuses an unrepresentable final cent before publishing the authority snapshot
+  ---
+  duration_ms: 789.314216
+  type: 'test'
+  ...
+# Subtest: reset rejects a new half-cent opening before archiving a valid legacy account
+ok 68 - reset rejects a new half-cent opening before archiving a valid legacy account
+  ---
+  duration_ms: 34.147308
+  type: 'test'
+  ...
+# Subtest: setInitial rejects a new half-cent opening before archiving a valid legacy account
+ok 69 - setInitial rejects a new half-cent opening before archiving a valid legacy account
+  ---
+  duration_ms: 30.858
+  type: 'test'
+  ...
+# Subtest: a renamed entitlement cannot be used to build the cent boundary or change a prior amount
+ok 70 - a renamed entitlement cannot be used to build the cent boundary or change a prior amount
+  ---
+  duration_ms: 47.348724
+  type: 'test'
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1591.018191

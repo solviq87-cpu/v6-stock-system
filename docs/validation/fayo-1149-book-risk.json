@@ -1,0 +1,48 @@
+{
+  "scope": "temporary-declaration-only",
+  "recovered": true,
+  "denied": [
+    [
+      "anonymous",
+      "?view=declared"
+    ],
+    [
+      "anonymous",
+      "/ops"
+    ],
+    [
+      "anonymous",
+      ""
+    ],
+    [
+      "anonymous",
+      "/restore"
+    ],
+    [
+      "viewer",
+      "?view=declared"
+    ],
+    [
+      "viewer",
+      "/ops"
+    ],
+    [
+      "viewer",
+      ""
+    ],
+    [
+      "viewer",
+      "/restore"
+    ]
+  ],
+  "invalidPreserved": true,
+  "cancelled": true,
+  "settingsPreserved": true,
+  "actions": [
+    "add",
+    "capital",
+    "cfg",
+    "clear"
+  ],
+  "backupCount": 1
+}

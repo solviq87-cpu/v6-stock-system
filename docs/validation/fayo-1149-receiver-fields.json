@@ -1,0 +1,100 @@
+{
+  "day": "2026-12-18",
+  "views": [
+    {
+      "width": 390,
+      "role": "view",
+      "initial": {
+        "fields": {
+          "status": "available",
+          "revision": 0,
+          "preferences": {
+            "popup": false,
+            "sound": false,
+            "desktop": false,
+            "minimumPriority": 3
+          },
+          "focus": []
+        },
+        "screen": "观看 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 3 · 设置可用 · 版本 0 · 雷达关注 0 只。雷达关注与自选价格条件分别保存。自选条件仅编辑可读。",
+        "codes": "本身份雷达关注代码 · 暂无"
+      },
+      "confirmed": {
+        "fields": {
+          "status": "available",
+          "revision": 1,
+          "preferences": {
+            "popup": false,
+            "sound": false,
+            "desktop": false,
+            "minimumPriority": 2
+          },
+          "focus": []
+        },
+        "screen": "观看 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 2 · 设置可用 · 版本 1 · 雷达关注 0 只。雷达关注与自选价格条件分别保存。自选条件仅编辑可读。",
+        "codes": "本身份雷达关注代码 · 暂无"
+      }
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "initial": {
+        "fields": {
+          "status": "available",
+          "revision": 2,
+          "preferences": {
+            "popup": false,
+            "sound": false,
+            "desktop": false,
+            "minimumPriority": 2
+          },
+          "focus": [
+            "002077"
+          ]
+        },
+        "screen": "编辑 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 2 · 设置可用 · 版本 2 · 雷达关注 1 只。雷达关注与自选价格条件分别保存。",
+        "codes": "本身份雷达关注代码 · 002077"
+      },
+      "confirmed": {
+        "fields": {
+          "status": "available",
+          "revision": 3,
+          "preferences": {
+            "popup": false,
+            "sound": false,
+            "desktop": false,
+            "minimumPriority": 1
+          },
+          "focus": [
+            "002077"
+          ]
+        },
+        "screen": "编辑 · 雷达接收设置 · 页面关、声音关、浏览器关 · 最低优先级 1 · 设置可用 · 版本 3 · 雷达关注 1 只。雷达关注与自选价格条件分别保存。",
+        "codes": "本身份雷达关注代码 · 002077"
+      }
+    }
+  ],
+  "peer": {
+    "status": "available",
+    "revision": 3,
+    "preferences": {
+      "popup": false,
+      "sound": false,
+      "desktop": false,
+      "minimumPriority": 2
+    },
+    "focus": []
+  },
+  "unavailable": {
+    "fields": {
+      "status": "unavailable",
+      "revision": null,
+      "preferences": null,
+      "focus": null
+    },
+    "screen": "编辑 · 雷达接收设置 · 不可用，请重新读取。雷达关注与自选价格条件分别保存。",
+    "codes": "本身份雷达关注代码待核对"
+  },
+  "recovered": true,
+  "notifications": 0
+}

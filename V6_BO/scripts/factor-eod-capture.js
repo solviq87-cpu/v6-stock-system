@@ -6,6 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const {readJson}=require('../src/core/forward-tracking-store');
 const {captureFactorEpisode}=require('../src/core/factor-evidence-capture');
+const {adverse}=require('../src/core/factor-capture-provenance');
 const {writeNew,safeNew}=require('./factor-shadow-evolution');
 const chinaDay=t=>new Date(t+8*3600000).toISOString().slice(0,10);
 function parse(args){
@@ -55,6 +56,9 @@ function runOnce({picksFile,marketFile,factorFile,outputDir,now=Date.now()}={}){
   if(!Number.isSafeInteger(picks?.asOf)||picks.asOf<=0)
    throw Error('选股时点无效');
   const day=chinaDay(picks.asOf),files=filesFor(outputDir,day);
+  // Check explicit input contradictions even on an exact replay of an older receipt.
+  if(adverse(picks,'picksFile')||adverse(market,'historyFile')||adverse(factorSnapshot,'factorsFile'))
+   throw Error('冻结研究的来源、证券、权限或采集时点冲突');
   const inputFingerprint=hash({picks,market,factorSnapshot});
   if(fs.existsSync(files.receiptFile)){
    // The receipt is published last. Same evidence may be retried after the

@@ -24,7 +24,7 @@ wsl --install -d Ubuntu-24.04
 
 ```sh
 sudo apt-get update
-sudo apt-get install python3 python3-venv curl util-linux ca-certificates
+sudo apt-get install python3 python3-venv curl util-linux ca-certificates tar xz-utils
 ```
 
 另需 Linux 版 Node 22.6 或以上（本项目验证使用 Node 22.23.5）。已有版本可直接使用；没有时，在解压包所在的 Ubuntu 目录显式运行：
@@ -51,9 +51,11 @@ bash install-node.sh --offline-dir "/path/to/offline-runtime"
 
 1. **Initialize**：检查 manifest 和每个源码文件，再创建全新 `~/.tian-shu-local`。如果目录已存在，拒绝覆盖，保留其中账户和历史。
 2. **Smoke**：初验启动，跳过后台采集；检查 HTTP、依赖、源 SHA 和本机模式。
-3. **Open**：从 Windows 打开 `http://127.0.0.1:8787/`，先设置开发者密码。
+3. **Open** 从 Windows 打开 `http://127.0.0.1:8787/`。首次设置时，用本人 WSL 账户在本机读取 `~/.tian-shu-local/run/owner-setup-token`，将内容填入“私有初始化凭证”，再设置所有者密码并登记此设备。该文件在首次启动时创建，仅限本人读取。禁止把凭证粘贴到链接、日志或聊天中。已有账户启动时忽略该文件。
 4. **Stop**：停止本安装的进程。
 5. **Start**：启动本机研究服务。配置仍为 replica，两个模拟盘自动运行保持关闭，没有预置外发凭据；不会接管旧云端账户或自动推送。
+
+本机副本保持行情只读。正常启动与 Smoke 均不继承终端中的同花顺密钥、标的列表或额度文件路径。请勿把 `credentials.env`、额度文件或备份复制进安装包、程序目录或手机页面。自动采集只在获准的主实例上配置，副本的启动成功不代表实时行情已接通。
 
 Smoke 会恢复本安装已保存的本地快照，但不启动行情采集或外发；历史快照仍保留原日期。健康检查的单次请求最多1秒，启动检查同时服从剩余等待时限；慢速零碎响应或中途断开会返回不健康。`health-not-ready` 后保留本安装的进程记录，可先 Status 排查、再 Stop，不自动删账户或强杀其他进程。`running` 只表示进程存在，还应检查 `health` 字段。
 
@@ -75,6 +77,8 @@ Status、Start 或 Stop 返回 `process-inspection-failed` 时，表示暂时无
 依赖和所有私有状态都留在 WSL Linux 主目录中，不放到 `/mnt/c` 共享目录。不要将整个运行目录上传 Git、聊天或公开网盘。不要只备份 `app/data`：登录、配置、模拟盘和历史还位于应用根目录等位置。**已有安装不能重新 Initialize，也不能通过 git pull 覆盖 app**；新版独立 updater 的操作见下文。账户迁移与主写者切换仍需独立核对。
 
 ## 2.1 检查更新、暂停与只读审计
+
+应用更新需要同一 Ubuntu 中的 Git、Node.js 和 npm。先运行 `git --version`，缺少时可从 Ubuntu 官方软件源安装 `git`。本包安装的私有 Node 自带 npm，更新器仅在隔离验证目录使用它。若使用已有 Node，请确认同一环境能运行 `npm --version`。离线 Node 安装包只解决运行时依赖，更新仍需访问已获准的源码、CI 和锁定依赖来源。
 
 启动器菜单的「Check GitHub update」默认只检查，不停止或替换当前服务。PowerShell 支持：
 

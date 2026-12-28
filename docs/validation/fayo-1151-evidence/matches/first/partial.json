@@ -1,0 +1,67 @@
+{
+  "sha": "01e80dbc4c996d6e77f99a85ec82638882604dc8",
+  "fixture": "synthetic upstreams, original studio server and Phoenix pages with real temporary owner",
+  "name": "partial",
+  "now": 1794808800000,
+  "role": "edit",
+  "oldViewer": 403,
+  "before": {
+    "status": "not-ready",
+    "ok": false
+  },
+  "quant": {
+    "count": 2,
+    "complete": false,
+    "asOf": 1794808800000,
+    "id": "79fe9b6235ab83e6d6799b61"
+  },
+  "api": {
+    "ok": true,
+    "asOf": 1794808800000,
+    "snapshotId": "79fe9b6235ab83e6d6799b61",
+    "complete": false,
+    "matchListComplete": true,
+    "count": 2,
+    "items": 2,
+    "zero": false,
+    "received": 3,
+    "evaluated": 2,
+    "historyGaps": 1,
+    "coverage": false,
+    "rule5": "not-evaluated",
+    "baseUntil": 1794809399000,
+    "live": false,
+    "signals": 3,
+    "coverageDay": "2026-11-16"
+  },
+  "ui": [
+    {
+      "width": 390,
+      "status": "研究快照",
+      "content": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n2026-11-16 · 已显示 2 / 2 只 · 六条件信号 3 / 3 条 · 扫描 2 只\n\n隔离测试0600000\n条件 2 · 条件2：缩量上涨·换手率倍数1·未收盘日线价10.40 守五日线10.08；条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%\n10.40\n+4.00%\n观察\n入选 全部命中池\n量比 未知\n证据分 44\n证据 未知\n研究命中 · 非即时确认\n2026-11-16 13:59:59 北京时间 · te",
+      "notes": [
+        [
+          "poolTabs",
+          "精选\n盘中命中\n趋势\n连板接力\n精选与扫描（5池）\n系统精选live\n量化候选live\n全部命中live\n全市场扫描live\n十四条件live\n盘中与短线（6池）\n趋势形态（6池）\n连板接力（5池）"
+        ]
+      ],
+      "overflow": false,
+      "errors": [],
+      "expired": "已过期"
+    },
+    {
+      "width": 1440,
+      "status": "研究快照",
+      "content": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读\n\n2026-11-16 · 已显示 2 / 2 只 · 六条件信号 3 / 3 条 · 扫描 2 只\n\n隔离测试0600000\n条件 2 · 条件2：缩量上涨·换手率倍数1·未收盘日线价10.40 守五日线10.08；条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%\n10.40\n+4.00%\n观察\n入选 全部命中池\n量比 未知\n证据分 44\n证据 未知\n研究命中 · 非即时确认\n2026-11-16 13:59:59 北京时间 · te",
+      "notes": [
+        [
+          "poolTabs",
+          "精选\n盘中命中\n趋势\n连板接力\n精选与扫描（5池）\n系统精选live\n量化候选live\n全部命中live\n全市场扫描live\n十四条件live\n盘中与短线（6池）\n趋势形态（6池）\n连板接力（5池）"
+        ]
+      ],
+      "overflow": false,
+      "errors": [],
+      "expired": "已过期"
+    }
+  ]
+}

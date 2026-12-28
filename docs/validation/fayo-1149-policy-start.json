@@ -1,0 +1,31 @@
+{
+  "paths": [
+    {
+      "role": "view",
+      "width": 390,
+      "privateRoutes": 0,
+      "configReads": 0,
+      "diagnostics": true,
+      "settingsMatched": true,
+      "writes": 0,
+      "errors": 0
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "privateRoutes": 20,
+      "configReads": 1,
+      "diagnostics": true,
+      "settingsMatched": true,
+      "writes": 0,
+      "errors": 0
+    }
+  ],
+  "pushCalls": 0,
+  "capZero": true,
+  "conflict": 409,
+  "conflictingCapPreserved": true,
+  "unchangedQuietAndCooldown": true,
+  "viewerConfigDenied": true,
+  "scope": "isolated clean install, no real account"
+}

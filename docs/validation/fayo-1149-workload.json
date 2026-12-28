@@ -1,0 +1,40 @@
+{
+  "path": "/api/research/stock-observation-status",
+  "recovered": true,
+  "receipt": {
+    "ok": true,
+    "scope": "local-archive-counts",
+    "asOf": 1797734743273,
+    "monitorRunning": false,
+    "queued": 0,
+    "running": 0,
+    "done": 0,
+    "failed": 0,
+    "total": 0,
+    "due": 0,
+    "followups": {
+      "pending": 4,
+      "completed": 0,
+      "unresolved": 0,
+      "total": 4,
+      "due": 0
+    },
+    "triggerCertified": false,
+    "exactlyOnce": false,
+    "researchOnly": true,
+    "canTrade": false,
+    "canNotify": false
+  },
+  "diagnostics": {
+    "routes": [
+      "已读取"
+    ],
+    "state": "ready"
+  },
+  "visible": true,
+  "denied": [
+    "anonymous",
+    "viewer",
+    "POST"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "task": "RT024",
+      "path": "/api/learn-fused",
+      "method": "GET",
+      "role": "E",
+      "anonymous": "denied",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "badBody": 400,
+      "offline": {
+        "error": "TypeError"
+      },
+      "online": {
+        "status": 200,
+        "ok": true
+      },
+      "recovered": "no-samples",
+      "noStore": true,
+      "trackedStoresUnchanged": true
+    },
+    {
+      "task": "RT052",
+      "path": "/api/reference-strategy-stats",
+      "method": "GET",
+      "role": "V",
+      "anonymous": "denied",
+      "viewer": "restricted-read",
+      "unsupported": 405,
+      "duplicate": 400,
+      "badBody": 400,
+      "offline": {
+        "error": "TypeError"
+      },
+      "online": {
+        "status": 200,
+        "ok": true
+      },
+      "recovered": "unavailable-counts",
+      "noStore": true,
+      "trackedStoresUnchanged": true
+    },
+    {
+      "task": "RT075",
+      "path": "/api/research/learning-runtime",
+      "method": "GET",
+      "role": "E",
+      "anonymous": "denied",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "badBody": 400,
+      "offline": {
+        "error": "TypeError"
+      },
+      "online": {
+        "status": 200,
+        "ok": true
+      },
+      "recovered": "needs-data",
+      "noStore": true,
+      "trackedStoresUnchanged": true
+    },
+    {
+      "task": "RT075",
+      "path": "/api/research/learning-runtime",
+      "method": "POST",
+      "role": "E",
+      "anonymous": "denied",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "badBody": 400,
+      "offline": {
+        "error": "TypeError"
+      },
+      "online": {
+        "status": 200,
+        "ok": true
+      },
+      "recovered": "needs-data",
+      "noStore": true,
+      "trackedStoresUnchanged": true
+    },
+    {
+      "task": "RT091",
+      "path": "/api/risk-workbench",
+      "method": "GET",
+      "role": "E",
+      "anonymous": "denied",
+      "viewer": "denied",
+      "unsupported": 405,
+      "duplicate": 400,
+      "badBody": 400,
+      "offline": {
+        "error": "TypeError"
+      },
+      "online": {
+        "status": 200,
+        "ok": true
+      },
+      "recovered": "incomplete-evidence",
+      "noStore": true,
+      "trackedStoresUnchanged": true
+    }
+  ],
+  "pushCalls": 0,
+  "live": false
+}

@@ -1,0 +1,38 @@
+{
+  "reportSHA256": "360cb5730d8a095130896b6205d9c06baec024c21085c2d5e8d2cbb9a1d6c178",
+  "rows": [
+    {
+      "version": "0d6291dfba5048d7ee39da97cd3ab8e82588d4eb10f1003a6b0b3a9edf81591d",
+      "eligible": 5582,
+      "within15": 1300,
+      "receivedLate": 267,
+      "expiredWaiting": 4015,
+      "missing": 0
+    },
+    {
+      "version": "0187e11b15d2dfa7e679101c4ba88429cae52eaa94ade04e129c4eb7ed8317a3",
+      "eligible": 3600,
+      "within15": 537,
+      "receivedLate": 120,
+      "expiredWaiting": 2943,
+      "missing": 1982
+    },
+    {
+      "version": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+      "eligible": 5582,
+      "within15": 3870,
+      "receivedLate": 400,
+      "expiredWaiting": 1312,
+      "missing": 0
+    },
+    {
+      "version": "00c6b9a23e520990359b15b7729d023b52578c8d6cd08fb0372ef286ba1014f7",
+      "eligible": 5582,
+      "within15": 2543,
+      "receivedLate": 429,
+      "expiredWaiting": 2610,
+      "missing": 0
+    }
+  ],
+  "fullStrategyVerified": false
+}

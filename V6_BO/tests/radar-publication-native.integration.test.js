@@ -106,7 +106,7 @@ test('original committed 5581-member publication runs every native queue member 
 });
 
 test('native publication coverage keeps missing, outside, duplicate, stale and monitor-replaced members distinct',async t=>{
- const f=fixture(t,100),rows=Array.from({length:99},(_,i)=>quote(i,i===0?{quoteAt:at-16000}:{}));
+ const f=fixture(t,100),rows=Array.from({length:99},(_,i)=>quote(i,i===0?{quoteAt:at-600001}:{}));
  rows.push(quote(9999),quote(1));
  assert.equal(f.api.setAllStocks(rows),true);
  f.api.observePublicRadarQuotes([quote(98,{quoteAt:at-50})],'original-monitor');

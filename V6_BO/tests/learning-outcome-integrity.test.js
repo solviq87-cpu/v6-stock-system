@@ -7,7 +7,8 @@ const feed=()=>({src:'synthetic',adjust:'qfq',receivedAt:now,rows:[bar('2026-11-
 test('requires the exact supported next session, finalized complete bars and known basis',()=>{
  const signal={date:'20261109'};assert.equal(I.usableBars(signal,feed(),now).target,'2026-11-10');
  for(const mutate of [k=>k.rows[1].date='2026-11-12',k=>k.rows[1].volume=0,k=>delete k.rows[1].close,k=>k.adjust=null,k=>k.receivedAt=Date.parse('2026-11-10T14:00:00+08:00')]){const k=feed();mutate(k);assert.equal(I.usableBars(signal,k,now),null);}
- assert.equal(I.nextDay('20270104'),null);
+ assert.equal(I.nextDay('20270104'),'2027-01-05');
+ assert.equal(I.nextDay('20280104'),null);
 });
 test('legacy outcomes remain present but quarantined; current proof must match calendar',()=>{
  const s={date:'20261109',nd:{date:'20261112',hit:true,nextPct:5,maxGain:5,closeGain:2,openGap:0}};
@@ -38,7 +39,7 @@ test('real next-day function preserves a legacy result and only replaces it with
 test('shared operation prevents concurrent manual and automatic runs and reports failed save',async()=>{
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8'),start=src.indexOf('let learningOperation = '),end=src.indexOf('// ── 全A股走势自主学习引擎',start),code=src.slice(start,end);
  let release;const task=new Promise(r=>{release=r});
- const ctx={S:{learn:{signals:[]}},LearningIntegrity:I,isLiveSample:()=>true,seedLearnFromHistoryImpl:()=>task,resolveSignalsDeepImpl:async()=>{throw Error('sensitive path');}};
+ const ctx={S:{learn:{signals:[]}},LearningIntegrity:I,LearningSampleAudit:require('../src/core/learning-sample-audit'),isLiveSample:()=>true,seedLearnFromHistoryImpl:()=>task,resolveSignalsDeepImpl:async()=>{throw Error('sensitive path');}};
  vm.runInNewContext(code+';globalThis.seed=seedLearnFromHistory;globalThis.force=resolveSignalsDeep;globalThis.status=learningStatus',ctx);
  const first=ctx.seed();await assert.rejects(ctx.force(),{code:'LEARNING_BUSY'});release({added:0});await first;
  await assert.rejects(ctx.force(),/sensitive path/);const status=ctx.status();assert.equal(status.operation.state,'failed');assert.equal(status.operation.error,'学习任务未完成，请稍后重试');assert.ok(!JSON.stringify(status).includes('sensitive path'));
@@ -60,7 +61,8 @@ test('real auction repair preserves malformed old data and uses final same-day b
 test('deep receipt counts actual successful fetches, not requested codes',async()=>{
  const src=fs.readFileSync(require.resolve('../server.js'),'utf8'),code=src.slice(src.indexOf('async function resolveSignalsDeepImpl('),src.indexOf('// One shared lock'));
  const sigs=[{code:'600000'},{code:'600001'}],klines=new Map();
- const ctx={S:{learn:{signals:sigs},klines},LearningIntegrity:{hasOutcome:()=>false},resolveWithKline:()=>false,resolveNextDay:()=>false,
+ const ctx={S:{learn:{signals:sigs},klines},LearningIntegrity:{hasOutcome:()=>false,dueForDeepReview:()=>true},
+ KLINE_CACHE:__dirname,require:require('node:module').createRequire(require.resolve('../server.js')),resolveWithKline:()=>false,resolveNextDay:()=>false,
  em:{pool:async(codes,fn)=>Promise.all(codes.map(fn)),fetchKline:async code=>code==='600000'?{rows:[{}]}:null},klineSet:(c,k)=>klines.set(c,k)};
  vm.runInNewContext(code+';globalThis.run=resolveSignalsDeepImpl',ctx);const r=await ctx.run(2);assert.equal(r.attempted,2);assert.equal(r.fetched,1);assert.equal(r.pending,2);
 });
@@ -152,4 +154,92 @@ test('B22 timestamp-only withdrawals invalidate original labels and keep all los
   const k=feed(),row=location==='feed'?k:location==='base'?k.rows[0]:location==='target'?k.rows[1]:(k.rows[0].quality={});row.withdrawnAt=now;
   const before=structuredClone(k);assert.equal(I.usableBars(negative,k,now),null,location);assert.deepEqual(k,before);
  }
+});
+
+test('historical seeding keeps failed writes retryable and does not count the same session twice',async()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=src.slice(src.indexOf('function resolveNextDay('),src.indexOf('\n}',src.indexOf('function resolveNextDay('))+2)+'\n'+src.slice(src.indexOf('async function seedLearnFromHistoryImpl'),src.indexOf('async function resolveSignalsDeepImpl'));
+ const stock={...feed(),name:'test',rows:Array.from({length:10},(_,i)=>bar('2026-10-'+(10+i))).concat(feed().rows)};
+ stock.rows[10].pct=10;
+ const saved={signals:[]}, S={learn:saved,klines:new Map(Array.from({length:50},(_,i)=>[String(600000+i),stock]))};
+ let ok=false,writes=0;
+ const ctx={S,LEARN_SIGNAL_LIMIT:2600,Date:{now:()=>now},A:{isLimitUp:(_code,_name,pct)=>pct===10,isOneLineBoard:()=>false},LearningIntegrity:I,
+   normDate:v=>v,HIT_THR:3,pruneSignals(){},recomputeBuckets(options){assert.equal(options.historyOnly,true);},saveLearn(){writes++;return ok;}};
+ vm.runInNewContext(body+';globalThis.seed=seedLearnFromHistoryImpl',ctx);
+ await assert.rejects(ctx.seed(),/保存失败/);
+ assert.equal(S.learn,saved);assert.equal(saved.signals.length,0);
+ ok=true;
+ assert.equal((await ctx.seed()).added,50);
+ assert.equal((await ctx.seed()).added,0);
+ assert.equal(writes,2);
+ assert.equal(S.learn.signals.length,50);
+ ctx.LEARN_SIGNAL_LIMIT=50;
+ assert.equal((await ctx.seed()).capacityReached,true);
+ assert.equal(writes,2);
+});
+
+test('reviewed outcomes publish exactly once after save, retaining concurrent signals and refusing removed inputs',()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const start=src.indexOf('function publishReviewedSignals('),end=src.indexOf('function resolveSignals()',start);
+ const original={code:'002077'},addition={code:'600519'},review={...original,nd:{hit:true}};
+ const state={signals:[original,addition],scoreThreshold:75},events=[];
+ const ctx={S:{learn:state},_empCache:{t:1},uniqueMaturedLearning:()=>ctx.S.learn.signals.filter(s=>s.nd).length,
+  recomputeBuckets({record}){ctx.S.learn.scoreThreshold=76;record('outcome');},
+  saveLearn(){events.push('save');return false;},noteLearnChange:k=>events.push(k),
+  invalidatePushLearnCache(){events.push('invalidate');},similarSelfOptimize(){events.push('adjust');}};
+ vm.runInNewContext(src.slice(start,end),ctx);
+ const run=()=>ctx.publishReviewedSignals([original],[review]);
+ assert.throws(run,/保存失败/);
+ assert.equal(ctx.S.learn,state);assert.equal(state.scoreThreshold,75);
+ assert.equal(ctx._empCache.t,1);assert.deepEqual(events,['save']);
+ ctx.saveLearn=()=>{events.push('saved');return true;};
+ assert.equal(run(),true);
+ assert.equal(ctx.S.learn.signals[1],addition);
+ assert.deepEqual(events,['save','saved','invalidate','outcome','adjust']);
+ assert.throws(run,/原始样本已变化/);
+ assert.equal(events.length,5);
+});
+
+test('retained same-day and next-session labels wait for both finality and original receipt',()=>{
+ const date='2026-11-10',close=Date.parse(date+'T15:10:00+08:00');
+ const result={date,nextPct:0,maxGain:1,closeGain:0,openGap:null,hit:false,limitUp:false};
+ for(const same of [true,false]){
+  const outcome=structuredClone(result);
+  outcome.integrity={version:'calendar-final-ohlcv-v1',targetDate:date};
+  const row=same?{type:'auczt',date,resolved:outcome}:{type:'trendsig',date:'20261109',nd:outcome};
+  const check=(at,state)=>{
+   assert.equal(I.statusCategory(row,at),state);
+   assert.equal(I.hasOutcome(row,at),state==='matured');
+   assert.equal(I.outcomeWindow(row,same,at),state);
+  };
+  check(close-1,'pending');check(close,'matured');
+  outcome.integrity.receivedAt=close+20000;
+  check(close,'pending');check(close+20000,'matured');
+  outcome.knownAt=close+50000;
+  check(close+30000,'pending');check(close+50000,'matured');
+  outcome.integrity.receivedAt=close-1;
+  check(close+50000,'invalid');
+  outcome.integrity.receivedAt='bad';
+  check(close+50000,'invalid');
+ }
+});
+
+test('next-morning auction retry uses the original final bar and keeps its receipt time',()=>{
+ const src=fs.readFileSync(require.resolve('../server.js'),'utf8');
+ const body=src.slice(src.indexOf('function resolveWithKline('),src.indexOf('// ⚠️ 口径分离'));
+ const readAt=Date.parse('2026-11-10T09:45:00+08:00');
+ class Morning extends Date{static now(){return readAt}getHours(){return 9}getMinutes(){return 45}}
+ const resolve=vm.runInNewContext(body+'\nresolveWithKline',{Date:Morning,LearningIntegrity:I,
+  normDate:d=>String(d).replace(/-/g,''),A:{isLimitUp:()=>false},HIT_THR:3});
+ const s={date:'20261109',code:'600000',price:10,type:'auczt'};
+ const history=feed();
+ history.receivedAt=Date.parse('2026-11-09T16:00:00+08:00');
+ history.rows[1].high=20;
+ assert.equal(resolve(s,history),true);
+ assert.equal(s.resolved.date,'20261109');
+ assert.equal(s.resolved.maxGain,10);
+ assert.equal(s.resolved.integrity.receivedAt,history.receivedAt);
+ assert.equal(I.validSameDay(s,history.receivedAt-1),false);
+ assert.equal(I.validSameDay(s,readAt),true);
+ assert.equal(resolve(s,history),false);
 });

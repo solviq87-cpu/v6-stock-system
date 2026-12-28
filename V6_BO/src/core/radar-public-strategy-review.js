@@ -1,5 +1,19 @@
 'use strict';
+const {isPublicDiscovery}=require('./intraday-discoveries');
 // Public journal review only; not a new strategy evaluator, trade gate or ranker.
+const {originalRuleFamily}=require('./radar-rule-execution');
+const {historicalReceiptOK}=require('./historical-market-receipt');
+// Compare only a single priced, same-version group. A family is a
+// classification, never evidence of independent predictive performance.
+function familyReview(rules,blocked){
+ if(blocked||rules.length<2||rules.some(r=>!positive(r.price)||r.state==='conflict'||
+    r.version!==rules[0].version||r.source!==rules[0].source||r.price!==rules[0].price||
+    r.quoteAt!==rules[0].quoteAt||r.state!==rules[0].state))return null;
+ const families=rules.map(r=>originalRuleFamily(r.id));
+ if(families.some(f=>!f))return null;
+ return {ruleCount:rules.length,distinctFamilies:new Set(families).size,
+  scope:rules[0].state,rankingModified:false};
+}
 const instant=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
 const dayOf=v=>instant(v)?new Date(v+28800000).toISOString().slice(0,10):null;
 const dayValid=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(Date.parse(v+'T00:00:00Z')).toISOString().slice(0,10)===v;
@@ -7,7 +21,7 @@ const str=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=160;
 const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteConflict=false}={}){
- if(row?.publicMarketDiscovery!==true)return null;
+ if(!isPublicDiscovery(row))return null;
  const atDay=v=>instant(v)&&instant(now)&&v<=now&&dayOf(v)===day;
  const known=archiveAvailable===true&&dayValid(day)&&instant(now)&&typeof row.code==='string'&&/^\d{6}$/.test(row.code);
  const base={schemaVersion:1,scope:'original-public-journal-strategy-review',day:dayValid(day)?day:null,
@@ -22,12 +36,35 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
     !Number.isSafeInteger(parts[0]?.revision)||parts[0].revision<1)return base;
  const p=parts[0],raw=p.strategyEvidence;
  if(!Array.isArray(raw)||raw.length>24)return base;
+ // A fresh quote may predate the revision carrying a renewed rule hit.
+ // firstSeenAt survives such revisions and cannot substitute for observedAt.
+ if(Object.hasOwn(p,'observedAt')&&!atDay(p.observedAt))return base;
+ if(Object.hasOwn(row,'observedAt')&&(!atDay(row.observedAt)||
+    Object.hasOwn(p,'observedAt')&&p.observedAt!==row.observedAt))return {...base,familyReview:null};
+ if(Object.hasOwn(p,'firstDiscoveredAt')&&(!atDay(p.firstDiscoveredAt)||p.firstDiscoveredAt>(p.observedAt??now))||
+    Object.hasOwn(p,'firstQuoteAt')&&(!atDay(p.firstQuoteAt)||p.firstQuoteAt>(p.firstDiscoveredAt??p.observedAt??now)))return {...base,familyReview:null};
  const conflicts=new Set(),groups=new Map(),byId=new Map(),rules=[],quoteGroups=new Map();
  let missing=0;
+ const revisionAt=p.observedAt??row.observedAt??now;
+ if(!historicalReceiptOK(p,revisionAt))conflicts.add('original-rule-receipt-conflict');
+ if(raw.length&&(!str(p.strategyVersion)||Object.hasOwn(row,'strategyVersion')&&row.strategyVersion!==p.strategyVersion))
+  conflicts.add('record-rule-version-mismatch');
  if(quoteConflict===true||p.kind==='conflict'||row.kind==='conflict')conflicts.add('original-quote-conflict');
  if(row.currentValid===true&&(row.kind!=='observed'||p.kind!=='observed'))conflicts.add('inconsistent-current-state');
  for(const hit of raw){
   if(!str(hit?.id)||!str(hit?.version)||!str(hit?.source)||!atDay(hit?.quoteAt)||!atDay(hit?.firstSeenAt)){missing++;continue;}
+  if(p.observedAt!=null&&(hit.quoteAt>p.observedAt||hit.firstSeenAt>p.observedAt)){
+   missing++;conflicts.add('rule-after-revision');continue;
+  }
+  if(!historicalReceiptOK(hit,revisionAt)){
+   missing++;conflicts.add('original-rule-receipt-conflict');continue;
+  }
+  if(Object.hasOwn(hit,'price')&&!positive(hit.price)){
+   missing++;conflicts.add('invalid-rule-price');continue;
+  }
+  if(['code','symbol'].some(k=>Object.hasOwn(hit,k)&&hit[k]!==row.code)){
+   missing++;conflicts.add('original-rule-security-conflict');continue;
+  }
   const key=JSON.stringify([hit.id,hit.version]),identity=JSON.stringify([hit.source,hit.quoteAt]);
   if(!byId.has(hit.id))byId.set(hit.id,new Set());
   byId.get(hit.id).add(hit.version);
@@ -47,7 +84,7 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  }
  const currentClock=dayOf(now)===day&&atDay(row.currentQuoteAt)&&now-row.currentQuoteAt<=15000&&str(row.currentQuoteSource)&&
   typeof row.currentPrice==='number'&&Number.isFinite(row.currentPrice)&&row.currentPrice>0;
- const confirmed=conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
+ const confirmed=!missing&&conflicts.size===0&&row.kind==='observed'&&p.kind==='observed'&&row.currentValid===true&&currentClock;
  for(const [key,g]of groups){
   const ambiguous=g.identities.size!==1||g.prices.size>1||byId.get(g.id).size!==1||(str(p.strategyVersion)&&p.strategyVersion!==g.version);
   const sample=g.identities.size===1?[...g.identities.values()][0]:null;
@@ -76,6 +113,6 @@ function projectPublicStrategyReview(row,{day,now,archiveAvailable=true,quoteCon
  return {...base,available:true,priority,reason,archivedRuleCount:rules.length,currentAlignedRuleCount:alignedCount,
   archivedOnlyRuleCount:rules.filter(r=>r.state==='archive-only').length,missingEvidenceCount:missing,
   quoteGroups:[...quoteGroups.values()].map(q=>({source:q.source,quoteAt:q.quoteAt,ruleCount:q.ruleKeys.size})).sort((a,b)=>a.quoteAt-b.quoteAt||a.source.localeCompare(b.source)),
-  rules,conflicts:[...conflicts].sort(),confluence};
+  rules,conflicts:[...conflicts].sort(),confluence,familyReview:familyReview(rules,invalid||conflicts.size||missing)};
 }
 module.exports={projectPublicStrategyReview};

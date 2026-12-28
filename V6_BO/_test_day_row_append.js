@@ -36,7 +36,7 @@ function rowsEnding(date, close) {
   return out;
 }
 const REF = { code: '001219', name: '青岛食品', price: 10.95, open: 10.1, high: 11.0, low: 9.9,
-  volume: 2000000, amount: 21000000, turnover: 12.5, pct: 9.5, preClose: 10 };
+  volume: 2000000, volumeUnit: 'shares', amount: 21000000, turnover: 12.5, pct: 9.5, preClose: 10 };
 const MAP = new Map([['001219', REF]]);
 
 group('[1] 缺当日行 → 按快照追加一根（价格/量/额/换手全取真值）');
@@ -125,6 +125,13 @@ group('[7] 快照自身不自洽（high < close）→ 不补');
   const k = { src: 'ths', rows: rowsEnding('2026-10-27', 10) };
   em.appendDayRow('001219', k, NOW, new Map([['001219', Object.assign({}, REF, { high: 10.5 })]]));
   ok(k.rows.length === 3, 'high 10.5 < close 10.95 → 不信快照，不补');
+}
+
+{
+  const k = {src:'ths', rows:rowsEnding('2026-10-27',10)};
+  const {volumeUnit,...ambiguous}=REF;
+  em.appendDayRow('001219',k,NOW,new Map([['001219',ambiguous]]));
+  ok(k.rows.length===3&&!k.dayRowAppended,'未声明成交量单位和来源，不猜测股或手');
 }
 
 group('[8] 计数可观测（巡检/面板能数出今天补了多少根）');

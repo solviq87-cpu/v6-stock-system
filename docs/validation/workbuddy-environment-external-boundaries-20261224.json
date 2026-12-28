@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-ENV-01",
+  "capturedAt": "2026-12-24T11:04:55+08:00",
+  "purpose": "集中登记剩余宿主、网络及外部真值边界，使独立业务开发继续推进；本文件不是新的验收分母，不把局部候选、合成数据或测试通过数改写为原1229项签收。",
+  "baseline": {
+    "localBranch": "workbuddy/fayo-wb04-local-20261223",
+    "head": "cc34d84a925c2a8a9ec456a1de76513b10f1ef26",
+    "candidatePr": 1150,
+    "candidateBranch": "workbuddy/fayo-lineage-coverage-20261223",
+    "lastKnownRemoteHead": "2d67736b9781e85008aac971fdd3e88a72bd3065",
+    "remoteObservedAt": "2026-12-24T11:20:20+08:00",
+    "candidateStateAtLastRead": "open draft; 未合并、未部署",
+    "remoteChecks": {
+      "total": 47,
+      "completed": 47,
+      "success": 36,
+      "skipped": 11,
+      "failed": 0,
+      "pending": 0,
+      "note": "条件跳过不计通过；per-commit/verify等结果不替代完整Linux回归、真实资料或正式业务验收"
+    },
+    "candidateMetadata": "PR标题及正文仍写WB-20261223-01～08，未反映已推送至WB-41；后续候选推送时须同步更新，不回写历史验证结果"
+  },
+  "fullWindowsBaseline": {
+    "id": "WB-18",
+    "topLevelResults": 17782,
+    "nodeSummaryTests": 17794,
+    "pass": 14069,
+    "fail": 3653,
+    "cancelled": 31,
+    "skipped": 41,
+    "durationMs": 1620618.0656,
+    "tapSha256": "ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899",
+    "evidence": "docs/validation/workbuddy-p0-full-regression-glob-20261224.json",
+    "interpretation": "WB-19至WB-41局部修复不按测试数机械扣减该基线；按用户指令，完整回归留到适用阶段集中执行。"
+  },
+  "openHostAndToolchainBoundaries": [
+    {
+      "id": "ENV-WIN-FLOCK",
+      "category": "第③阶段系统锁前置",
+      "observed": "Windows宿主缺少系统util-linux flock；已有缓存内容变化、DTL agent、studio等路径在进入后续业务断言前被阻断。",
+      "evidence": [
+        "docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json"
+      ],
+      "handling": "保留withAccountLock及原安全门；不使用mock锁、空锁或删除反例转绿。适用Linux/依赖齐备环境集中复核。",
+      "businessMainlineBlocked": false
+    },
+    {
+      "id": "ENV-WIN-PRIVATE-MODES",
+      "category": "私有目录与文件语义",
+      "observed": "Windows宿主不能按Unix语义体现0700/0600；物理回环governor两个私有状态持久化用例仍为8/10中的两项失败。",
+      "evidence": [
+        "docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json",
+        "docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json"
+      ],
+      "handling": "不放宽0700/0600门，不把chmod调用或测试跳过当成持久化安全结论；留待POSIX适用环境验证。",
+      "businessMainlineBlocked": false
+    },
+    {
+      "id": "ENV-WIN-SYMLINK",
+      "category": "文件身份与符号链接反例",
+      "observed": "原生文件符号链接创建出现EPERM/WinError 1314，部分缓存安全反例尚未进入实际list/read/store断言。",
+      "evidence": [
+        "docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json"
+      ],
+      "handling": "保留O_NOFOLLOW、路径/描述符身份核验和符号链接拒绝断言；在具备创建权限的适用环境集中执行。",
+      "businessMainlineBlocked": false
+    },
+    {
+      "id": "ENV-WIN-RELEASE-COMPAT",
+      "category": "发布兼容验证宿主",
+      "observed": "隔离R2发布测试调用process.getuid，Windows返回process.getuid is not a function；该结果不是Linux Node 22发布兼容通过。",
+      "evidence": [
+        "docs/validation/workbuddy-windows-directory-sync-20261224.json"
+      ],
+      "handling": "不按Windows失败推断发布业务逻辑失败，也不写成通过；准确候选SHA仍须Linux Node 22适用回归和发布兼容核验。",
+      "businessMainlineBlocked": false
+    },
+    {
+      "id": "ENV-NET-GITHUB",
+      "category": "远端只读核对与后续普通推送",
+      "observed": "最近一次获取最新origin/dev失败：RPC failed; curl 7 CONNECT tunnel failed, response 502；fatal: expected flush after ref listing。",
+      "latestPushAttempt": {
+        "at": "2026-12-24T11:53:22+08:00",
+        "command": "git push origin 29befab32f3673abb045db97b4bc2dbad4725ef5:refs/heads/workbuddy/fayo-lineage-coverage-20261223",
+        "result": "failed; CONNECT tunnel failed, response 502",
+        "localCandidatesRetained": [
+          "cc34d84a925c2a8a9ec456a1de76513b10f1ef26",
+          "29befab32f3673abb045db97b4bc2dbad4725ef5"
+        ],
+        "remoteHeadRemain": "2d67736b9781e85008aac971fdd3e88a72bd3065",
+        "forceUsed": false,
+        "retryLoopUsed": false
+      },
+      "evidence": [
+        "本轮命令实读记录；WB-16至WB-41此前已成功正常快进推送，不据本次fetch失败撤销该事实"
+      ],
+      "handling": "不反复重试占用业务主线，不使用force，不把历史dev SHA写成当前实时状态；后续需要推送或核对时重新实读。",
+      "businessMainlineBlocked": false
+    },
+    {
+      "id": "ENV-PY-AND-FIXTURES",
+      "category": "可选模型依赖与本地fixture启动",
+      "observed": "此前已登记部分Python模型依赖和本地fixture启动边界，本业务批次未重新执行、未改变其结果。",
+      "evidence": [
+        "docs/validation/fayo-1149-handoff-latest.md"
+      ],
+      "handling": "集中到对应研究/模型适用阶段核验；不安装新增付费依赖，不用假fixture结果替代真实模型或业务验收。",
+      "businessMainlineBlocked": false
+    }
+  ],
+  "containedHostBoundaries": [
+    {
+      "id": "ENV-WIN-DIRECTORY-SYNC",
+      "status": "已对明确平台不支持错误做局部边界处理，未等同全部持久化验收",
+      "evidence": [
+        "docs/validation/workbuddy-windows-directory-sync-20261224.json",
+        "docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json"
+      ],
+      "unchangedGate": "仅Windows目录句柄EPERM/EINVAL/EISDIR按不支持处理；文件fsync、替换读回、EIO及其他真实I/O错误仍失败关闭。"
+    }
+  ],
+  "externalTruthBoundaries": [
+    {
+      "id": "EXT-REAL-MARKET-AND-DENOMINATOR",
+      "missing": "真实授权行情、真实全市场名册/分母、原时点及首次可知时间、自然盘中和完整收盘样本",
+      "rule": "合成夹具只可验证算法、分页、去重及拒绝路径；不能冒充真实全市场覆盖、供应商认证或业务签收。"
+    },
+    {
+      "id": "EXT-REAL-IDENTITY-AND-DEVICE",
+      "missing": "真实登录回包、双角色实际权限、真机与正式页面逐按钮/逐值/逐证据验收",
+      "rule": "隔离UI和工程样例不替代真实身份、实际产品或真机签收。"
+    },
+    {
+      "id": "EXT-MATURATION-AND-SETTLEMENT",
+      "missing": "自然成熟窗口、真实冻结决策、到期后效、实际到账及同起点基准证据",
+      "rule": "未到期、缺档、未发布、未运行、失败、不适用和零值分别保留，不补零、不提前计算正式效果。"
+    },
+    {
+      "id": "EXT-DEPLOYMENT-AND-EXTERNAL-EFFECTS",
+      "missing": "合并、生产部署、真实通知、真实账户/成交及生产连续性证据",
+      "rule": "当前执行线未获授权实施这些外部效果；不得通过测试或本地HTTP结果宣称已经完成。"
+    }
+  ],
+  "businessBoundaryFindings": {
+    "C03": {
+      "state": 2,
+      "signed": false,
+      "codeInspectionConclusion": "同批短线非空候选已有_shortline.js生产链；quant/matches已有完整零命中推导与快照/分页合同。最低C03不应另建七池或制造零命中，当前缺自然盘中正向与真实完整范围证据。其余五池是否必须各自零命中可达须由原条款所有者裁定，不强行补true。",
+      "reuse": [
+        "V6_BO/_shortline.js shortlineCandidates/shortlineResult",
+        "V6_BO/src/core/candidate-scan-coverage.js quantCoverage",
+        "V6_BO/src/core/v6-matches-snapshot.js publish/page",
+        "V6_BO/public/nova/pool-receipt.mjs verifiedEmptyPool/emptyPoolOutcome"
+      ],
+      "targetedVerification": {
+        "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+        "tests": 40,
+        "pass": 32,
+        "fail": 8,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 21228.6097,
+        "notPassed": true,
+        "observedBoundaries": [
+          "muse-c03-receipts的VM缺少shortlineScope，历史响应断言未执行",
+          "closing-card-snapshot六项持久化/恢复相关断言失败；完整零命中集成在archived.value=null处停止，之前quantCoverage正向/反例断言已执行",
+          "shortline-close一项studio fixture以fatal-runtime退出"
+        ],
+        "handling": "不把32项通过写成整组通过，不在本批修Windows或VM宿主、不删除失败、不改生产七池；集中留待适用阶段复核。"
+      },
+      "externalEvidenceRequired": [
+        "自然连续竞价中的同批非空短线候选",
+        "真实完整范围零命中及完整名册/分母",
+        "双宽实读和实体手机证据"
+      ]
+    }
+  },
+  "unchangedLedger": {
+    "signed": 949,
+    "candidate": 43,
+    "pendingIntegration": 123,
+    "development": 64,
+    "marketPending": 8,
+    "externalBlocked": 42,
+    "total": 1229
+  },
+  "nextApplicableVerification": "独立业务增量仅运行受影响定向和相邻合同；在对应阶段集中执行Linux Node 22、系统锁、私有权限、符号链接、完整回归、发布兼容及真实业务验收。",
+  "prohibitedShortcuts": [
+    "不删除、跳过或改写有效验收期望",
+    "不模拟安全门或降低权限来制造通过",
+    "不把局部测试数转成1229项完成数",
+    "不合并、不部署、不实发、不交易、不新增费用、不自行签收"
+  ]
+}

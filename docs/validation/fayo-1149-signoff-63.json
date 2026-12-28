@@ -1,0 +1,56 @@
+{
+  "batch": "1149-63",
+  "reviewedCommit": "a1dd0493e23bbe0ffd4edb87824d7452f982be1c",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/tianshu.html": "8fb4b59fb20186d079c5513d70441cde5a3beef091d75078de8ee95b7ce052da",
+    "V6_BO/scripts/verify-frozen-return.py": "9c3abab93685278cd28734432d63f141b407405be3a9d2b3e25111c24759fec2"
+  },
+  "reviewedAt": "2026-12-22T09:20:39+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "扫描列表筛选、展开、个股往返。限交互，不计自然盘中或全市场行情覆盖。",
+  "impactReview": "原 Nova 导航实测仅作补充。冻结页原入口重新操作，真实 12/21 收盘档，隔离服务端和浏览器分别回放 12/22 09:05 和 09:06 起的盘前时间，未改变历史行情。",
+  "evidenceSHA256": {
+    "fayo-1149-frozen-return.json": "a02891b1f72485d8e84a2ac23378a8483702eb1208b3dcce521313624e27ee5b",
+    "fayo-1149-scan-navigation.json": "ca8bc3600e64c3841176f7326ba913a6ffae900593b5e0060356f0057d284d2b"
+  },
+  "items": [
+    {
+      "id": "ACT02",
+      "subject": "筛选 · 双端真实操作与状态校验",
+      "group": "扫描列表交互",
+      "decision": "正式验收",
+      "finding": "从实际扫描回包逐股重算条件 2 命中集合，双端 40 行筛至 24 行。代码、顺序与页面一致，无重复。",
+      "evidence": [
+        "fayo-1149-frozen-return.json",
+        "fayo-1149-scan-navigation.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "ACT04",
+      "subject": "展开 · 双端真实操作与状态校验",
+      "group": "扫描列表交互",
+      "decision": "正式验收",
+      "finding": "两端展开 600797，条件 2 命中依据及查看个股可见，折叠后不可见。桌面从 23.25 增至 349.5 像素，触控从 46.5 增至 814.5。再次展开可进入个股。",
+      "evidence": [
+        "fayo-1149-frozen-return.json",
+        "fayo-1149-scan-navigation.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    },
+    {
+      "id": "ACT07",
+      "subject": "返回 · 双端真实操作与状态校验",
+      "group": "扫描列表交互",
+      "decision": "正式验收",
+      "finding": "从条件 2 进入 600797，浏览器返回、前进和页内返回。两端恢复同一批次、池、筛选、可见代码序列、展开行，滚动位置分别为 295 和 899 像素。换池后前进不恢复旧详情。",
+      "evidence": [
+        "fayo-1149-frozen-return.json",
+        "fayo-1149-scan-navigation.json"
+      ],
+      "exception": "用户免手机实机，390 为触控浏览器。"
+    }
+  ]
+}

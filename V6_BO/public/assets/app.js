@@ -1488,6 +1488,8 @@ function forceRefreshToLatest() {
   u.searchParams.set('_v', Date.now());
   u.searchParams.set('_r', Math.random().toString(36).slice(2));
   const go = () => { location.replace(u.toString()); };
+  // Recovery documents must never unregister the active product's worker.
+  if (location.pathname.startsWith('/legacy/')) return go();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
       if (!regs || !regs.length) { go(); return; }
@@ -1698,7 +1700,10 @@ async function checkAppVer() {
   try {
     st = await fetch('/api/lock/status?v=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
   } catch (e) { return false; } // 自检失败不影响正常进入
-  if (!st || typeof st.appVer !== 'string' || !st.appVer || st.appVer === APP_VER) return false;
+  // The recovery controller is pinned independently of the active Nova release.
+  const recoveryVersion = st?.recoveryAppVer;
+  if (typeof recoveryVersion !== 'string' || !/^[0-9]{8}[a-z]{2}$/.test(recoveryVersion) || recoveryVersion === APP_VER) return false;
+  if (location.pathname.startsWith('/legacy/') && new URL(location.href).searchParams.has('_r')) return false;
 
   const busy = draftHas();                       // 有草稿 = 用户很可能还在编辑
   const typing = document.activeElement &&
@@ -1706,12 +1711,12 @@ async function checkAppVer() {
   draftSnap();                                   // 无论如何先把字存住，刷新也不丢
   if (busy || typing) {
     // 不打断正在编辑的人：给一条提示条，他自己点更新（更新前同样会先存草稿）
-    topBar('🆕 有新版本 <b>' + st.appVer + '</b>（当前页 ' + APP_VER + '）· 你正在输入的内容<b>已暂存</b>，点右侧按钮更新后会自动填回' +
+    topBar('🆕 有新版本 <b>' + recoveryVersion + '</b>（当前页 ' + APP_VER + '）· 你正在输入的内容<b>已暂存</b>，点右侧按钮更新后会自动填回' +
       ' <button class="btn" style="padding:3px 10px;font-size:12px;margin-left:8px" onclick="applyUpdate()">立即更新</button>' +
       ' <button class="btn ghost" style="padding:3px 10px;font-size:12px" onclick="hideTopBar()">稍后</button>', { warn: true });
     return false;                                // 不 return true —— 让后面的登录/渲染流程照常跑完
   }
-  console.log('[版本自检] 本地 ' + APP_VER + ' ≠ 服务端 ' + st.appVer + ' → 刷新到最新版（已暂存草稿）');
+  console.log('[版本自检] 本地 ' + APP_VER + ' ≠ 服务端 ' + recoveryVersion + ' → 刷新到最新版（已暂存草稿）');
   draftSnap();
   forceRefreshToLatest();
   return true;
@@ -2915,13 +2920,16 @@ function renderPaper(suf, p, mirror) {
   //    现在由渲染方统一拼出来：副本身份 + 运行态 + 策略参数，一行说清楚。
   if (info) info.textContent = (mirror ? '🖥 副本实例 · 模拟盘由线上运行（此处为同步过来的账） · ' : '') +
     `${p.enabled && !mirror ? '▶ 自动交易中' : (mirror ? '' : '⏸ 已暂停')} · 初始 ${(p.initial / 10000).toFixed(0)} 万 · ${suf === 'Pool' ? '新进池买入·止盈8%/止损-3%·收益联动' : '涨停预选买入·止盈10%/止损-3%·收益联动'}`;
-  const pnl = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${v}</span>`;
+  const amount = v => Number.isFinite(v) ? v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+  const pnl = v => Number.isFinite(v) ? `<span class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${v > 0 ? '+' : ''}${v}</span>` : '—';
   document.getElementById('pp' + suf + 'Summary').innerHTML =
-    `<span class="tag">总资产 <b>${Math.round(p.equity).toLocaleString()}</b></span>` +
-    `<span class="tag">总收益 ${pnl(p.totalPnl)}（<b class="${p.totalPct > 0 ? 'up' : p.totalPct < 0 ? 'down' : ''}">${p.totalPct > 0 ? '+' : ''}${p.totalPct}%</b>）</span>` +
+    `<span class="tag">总资产 <b>${amount(p.equity)}</b></span>` +
+    `<span class="tag">总收益 ${pnl(p.totalPnl)}（<b class="${p.totalPct > 0 ? 'up' : p.totalPct < 0 ? 'down' : ''}">${Number.isFinite(p.totalPct) ? (p.totalPct>0?'+':'') + p.totalPct + '%' : '—'}</b>）</span>` +
     `<span class="tag">已实现盈亏 ${pnl(p.realized)}</span>` +
-    `<span class="tag">现金 <b>${Math.round(p.cash).toLocaleString()}</b></span>` +
-    `<span class="tag">持仓市值 ${Math.round(p.marketValue).toLocaleString()}</span>` +
+    `<span class="tag">现金 <b>${amount(p.cash)}</b>${p.cash<0?' · 余额异常':''}</span>` +
+    `<span class="tag">持仓市值 ${amount(p.marketValue)}</span>` +
+    (!Number.isFinite(p.equity) ? '<span class="tag">估值待核 · 请检查报价与账本</span>' :
+      p.valuationDay ? `<span class="tag">按 ${esc(p.valuationDay)} 盘后价格估值</span>` : '') +
     `<span class="tag">持仓 ${(p.positions || []).length} 只</span>` +
     // ⛔ 2026-10-08 补（cz 轮）：账户余额与逐笔流水是两份独立记录的账，以前从没对过。
     //    对不上时（改过本金 / 回拉把两套来源的流水归并 / 有成交没写进流水）以前完全看不出来，
@@ -2950,14 +2958,14 @@ function renderPaper(suf, p, mirror) {
   const valuationLabel = x => {
     const q=x.valuationQuote;
     if(!q)return '估值来源或时点未知';
-    if(q.valuationKind==='cost-basis')return '按成本估值 · 无报价';
+    if(q.valuationKind==='cost-basis')return '按成本估值的参考价 · 无报价，浮盈待核';
     if(q.valuationKind==='carried-mark')return '沿用上次价 · 时点未知';
     const source=({eastmoney:'东财',tencent:'腾讯',sina:'新浪',ths:'同花顺'})[q.quoteSource]||'未标明来源';
     const status=({'recent-unverified':'近时点未认证',stale:'原报价较旧',future:'时序异常',unknown:'原时点未知'})[q.quoteStatus]||'时点未知';
-    return `${source} · ${status} · 仅估值`;
+    return `${source} · ${q.tradeDate ? q.tradeDate+' · ' : ''}${status} · ${x.valuationIssue || '仅估值'}`;
   };
   document.getElementById('pp' + suf + 'Pos').innerHTML = '<tr><th>股票</th><th>买入价</th><th>估值价</th><th>盈亏</th><th>盈亏%</th><th>股数</th><th>持有</th><th>买入理由</th></tr>' +
-    (pos.length ? pos.map(x => `<tr${x.bad ? ' style="background:#fff5f5"' : ''}><td><b class="kl-link" onclick="openKline('${x.code}')" title="点开看K线：成本/止损/止盈线、买卖点、做T/锁仓、量能/大单资金/洗盘出货判定">${x.name}</b> <span class="muted">${x.code}</span>${x.bad ? ' <span class="tag" style="background:#ffe3e3;color:#c92a2a">⚠️利空</span>' : ''}</td><td>${x.buyPrice}</td><td>${x.lastPrice}<div class="muted" style="font-size:11px">${esc(valuationLabel(x))}</div></td><td>${pnl(x.pnl)}</td><td class="${x.pnlPct > 0 ? 'up' : x.pnlPct < 0 ? 'down' : ''}">${x.pnlPct > 0 ? '+' : ''}${x.pnlPct}%</td><td>${x.shares}</td><td>${x.days==null?'日期未知':x.days+'交易日'}</td><td class="muted">${x.reason || ''}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">暂无持仓（等待新信号触发自动买入）</td></tr>');
+    (pos.length ? pos.map(x => `<tr${x.bad ? ' style="background:#fff5f5"' : ''}><td><b class="kl-link" onclick="openKline('${x.code}')" title="点开看K线：成本/止损/止盈线、买卖点、做T/锁仓、量能/大单资金/洗盘出货判定">${x.name}</b> <span class="muted">${x.code}</span>${x.bad ? ' <span class="tag" style="background:#ffe3e3;color:#c92a2a">⚠️利空</span>' : ''}</td><td>${Number.isFinite(x.buyPrice) ? x.buyPrice : '—'}</td><td>${Number.isFinite(x.lastPrice) && x.lastPrice>0 ? x.lastPrice : '—'}<div class="muted" style="font-size:11px">${esc(valuationLabel(x))}</div></td><td>${Number.isFinite(x.pnl) ? pnl(x.pnl) : '—'}</td><td class="${x.pnlPct > 0 ? 'up' : x.pnlPct < 0 ? 'down' : ''}">${Number.isFinite(x.pnlPct) ? (x.pnlPct > 0 ? '+' : '') + x.pnlPct + '%' : '—'}</td><td>${x.shares}</td><td>${x.days==null?'日期未知':x.days+'交易日'}</td><td class="muted">${x.reason || ''}</td></tr>`).join('') : '<tr><td colspan="8" class="muted">暂无持仓（等待新信号触发自动买入）</td></tr>');
   const tr = (p.trades || []).slice(0, 12);
   // ⛔ du 轮：同一份流水在系统里其实是三个数 —— 这里只画 12 笔、接口只给 30 笔、
   //    而对账按全量算。不把真实总数标出来，用户会以为看到的就是全部。
@@ -3128,7 +3136,9 @@ function arOutcomeBadges(o) {
 // 纯函数、不碰 DOM —— 守门 _test_auction_review.js 直接 eval 真跑（⛔ 别引入 esc/sign/cls 等
 // 文件内其他符号，沙箱没有它们，一引就整段 ReferenceError）。
 function arAggregate(items) {
-  const list = (items || []).filter(x => x && x.outcome);
+  const primary=(items||[]).filter(x=>x&&x.outcome&&x.tier!=='sub');
+  const list=primary.filter(x=>x.reviewScope==='opening');
+  const indicative=primary.filter(x=>x.reviewScope==='indicative').length;
   const rs = list.filter(x => !x.outcome.pending);   // 只统计已出次日结果的
   const n = rs.length;
   const ds = list.map(x => x.date).filter(d => /^\d{8}$/.test(d)).sort();
@@ -3137,6 +3147,7 @@ function arAggregate(items) {
   let h = '<div style="border:1px solid var(--line,#e5e8ec);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--card,#fff)">';
   h += '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px"><b>🎯 聚合口径</b><span style="font-size:12px;color:#c92a2a">日内型信号 · 冲高兑现，非次日持股依据</span></div>';
   h += '<div class="muted" style="font-size:11.5px;margin:3px 0 8px">窗口 ' + win + ' 共 ' + list.length + ' 条留档，其中 ' + n + ' 条已出次日结果（T+1 收盘后可见；未出结果的不计入、不按 0 命中算）' + (n > 0 && n < 10 ? ' · ⚠ 样本 &lt;10，比率噪声大' : '') + '</div>';
+  if(primary.length>list.length)h+='<p>撮合前指示价 '+indicative+' 条，时点待核 '+(primary.length-indicative-list.length)+' 条，均不计入开盘样本。</p>';
   // ⛔ dz+ 轮（决策表 D9）：必须写明样本来源 —— 这些票是「每日 09:25 竞价强势池」，
   //    不是全市场。不写这一句，读者会把「强势池命中率」当成「全市场竞价命中率」放大解读。
   h += '<div class="muted" style="font-size:11.5px;margin:-4px 0 8px">样本来源：每日 09:25 竞价强势池（当天筛出来的几十只），<b>不是全市场基线</b> —— 比率只在这批票内部可比。</div>';

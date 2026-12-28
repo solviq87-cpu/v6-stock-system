@@ -1,0 +1,95 @@
+{
+  "complete": false,
+  "reason": "TAP结束摘要包含失败用例",
+  "runner": 1,
+  "writer": 0,
+  "startedAt": 1798278174000,
+  "finishedAt": 1798279176462,
+  "concurrency": 2,
+  "runtime": "v22.23.4",
+  "platform": "linux",
+  "arch": "x64",
+  "sha256": "1648fe15d80216492b341e700c4552512d9d220a155389aaa151e751e1c710ca",
+  "failures": [
+    {
+      "number": 35,
+      "title": "before calendar was first observed or outside 2026 coverage, audit status remains unavailable",
+      "duration_ms": "7.897452",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/a-share-session-coverage.test.js:126:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 3380,
+      "title": "DTL original80 saved evidence remains verifiable through the full regression entry",
+      "duration_ms": "994.266615",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/dtl-evidence-integrity.test.js:7:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 3381,
+      "title": "DTL continuity rejects candidate drift, reassigned audit and damaged historical bytes",
+      "duration_ms": "134.223207",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/dtl-evidence-integrity.test.js:21:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 8488,
+      "title": "original bundled calendar refuses a weekday beyond its coverage",
+      "duration_ms": "4.704286",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/ifind-stock-quote.test.js:34:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 11979,
+      "title": "WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）",
+      "duration_ms": "119.849933",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/per-item-acceptance-1229.test.mjs:37:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 12748,
+      "title": "M9 server 防御：publishedAt/watch.items/study.facts（源码断言）",
+      "duration_ms": "12.763381",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/phoenix-round2-fix.test.mjs:199:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 17732,
+      "title": "committed sw.js hash matches precache content (stale-hash gate)",
+      "duration_ms": "13.881572",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:11:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_ASSERTION",
+      "nested": false,
+      "timeout": false
+    },
+    {
+      "number": 17733,
+      "title": "CLI --check passes on the committed tree and writes nothing",
+      "duration_ms": "41.629392",
+      "location": "/home/runner/work/v6-stock-system/v6-stock-system/V6_BO/tests/sw-cache-version.test.js:22:1",
+      "failureType": "testCodeFailure",
+      "code": "ERR_TEST_FAILURE",
+      "nested": false,
+      "timeout": false
+    }
+  ]
+}

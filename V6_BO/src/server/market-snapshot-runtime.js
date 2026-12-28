@@ -3,6 +3,7 @@ const {createHash}=require('node:crypto');
 const {writeRecoverableMarketSnapshot,assertMarketSnapshotRecoverable}=require('./market-snapshot-commit');
 
 const digest=text=>createHash('sha256').update(text).digest('hex');
+const snapshotVersionOf=({at,rows})=>digest(JSON.stringify({at,rows}));
 const accepted=rows=>Array.isArray(rows)&&rows.length>=100;
 function originalTimes(rows,at){
  let latestOriginalQuoteAt=null,unknownOriginalRows=0;
@@ -70,7 +71,7 @@ function createMarketSnapshotRuntime({file,fetchRows,publish,now=Date.now,
    fail('failed','MARKET_SNAPSHOT_SAVE_FAILED');throw error;
   }
   if(!accepted(snapshot?.rows))throw Error('MARKET_SNAPSHOT_INVALID');
-  const version=digest(JSON.stringify({at:snapshot.at,rows:snapshot.rows}));
+  const version=snapshotVersionOf(snapshot);
   if(snapshot.snapshotVersion!=null&&snapshot.snapshotVersion!==version)throw Error('MARKET_SNAPSHOT_VERSION_MISMATCH');
   const at=now();
   // A read after restart proves the bytes are available; it does not invent
@@ -84,4 +85,4 @@ function createMarketSnapshotRuntime({file,fetchRows,publish,now=Date.now,
   scope:'original-universe-acquisition-save-publication',tradePermissionCertified:false};}
  return {save,refresh,observeRecovery,status};
 }
-module.exports={createMarketSnapshotRuntime};
+module.exports={createMarketSnapshotRuntime,snapshotVersionOf};

@@ -1,0 +1,85 @@
+{
+ "node": "v22.23.4",
+ "at": "2026-12-26T10:56:49.620Z",
+ "runs": [
+  {
+   "reference": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+   "compared": "fe1b4ea12b6dbe29e6381cdee883fdd897a8856f",
+   "diagnostic": {
+    "before": "d5830cb910a4d52873fe1ab8dc8f2e07dd4eae319f59396e5121e73f067fffa9",
+    "after": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525",
+    "counts": [
+     456,
+     456
+    ],
+    "changes": [
+     {
+      "path": "analysis.js",
+      "previous": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+      "current": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+     },
+     {
+      "path": "src/core/corporate-settlements.js",
+      "previous": "8cc22098e0ce7939af9dfea39c81451585545304db250f0524ce2c38d7dad78c",
+      "current": "f962a127beaa3f7407975122038c5f31f3a90953e5aadbb3f496c05a705044e5"
+     },
+     {
+      "path": "src/core/market-request-governor.js",
+      "previous": "8493f69cc172dcc840e71d35f724d4008a41680f244066e4cbb871d82f2865d7",
+      "current": "5b7add44a38fa495d9cfa529cbfb876da9adc3612f57dc2af64d7174e9713d49"
+     },
+     {
+      "path": "src/core/paper-application-service.js",
+      "previous": "17f18ce0695946b69a0a127852414b7376bd19dedab75738380bfa8bcd10046d",
+      "current": "d04bd500b0cf018a672335758e467b35fa86a2fff7ba7feb837b02eaefc07fcc"
+     },
+     {
+      "path": "src/core/paper-fill-evidence.js",
+      "previous": "d430d2e53daff8967fda7367e155cf8d83d7ac83aa3b47d0a80a3672a6c7361f",
+      "current": "1509e071683f2ed3fdb06a776c4b851dd7ebeac333a74c181e757da1c6f712d0"
+     },
+     {
+      "path": "src/core/research-calendar-source.js",
+      "previous": "4ba1c258fc4300cba247e057d05e9c44967747488a450ecdd6f3ec3ebd59b948",
+      "current": "40058597161221e8a74988ec8b0b7d9106b68a5b8550f44ed4e2f723a1ecce84"
+     },
+     {
+      "path": "src/core/trading-fees.js",
+      "previous": "c7b73f8c91aef8f68eaa9b268f085d71d0b1f9acde844d9648149cb7f594b94c",
+      "current": "0b58fb09582d11f519eb89df10697afa07a99b66b202069c86554808c9b44fc8"
+     },
+     {
+      "path": "src/core/trend-pool-order.js",
+      "previous": "e8affe432f7f114a19edac59cfb88248503e9ec3086da06e6acf1b225aed900f",
+      "current": "e0cc03aec00ff8039e42c103859bc28e6788e6b84dcf39726ad92bd4e911b88e"
+     },
+     {
+      "path": "src/server/repair-pattern-observation-reader.js",
+      "previous": "e575a30b488231f41ac139321d2a9412de592102e83789e91eefc1510cf9e882",
+      "current": "464c7cc6025233dc0544e74b4cf82c62203302c788e068cd5f38053e32ed94c3"
+     }
+    ]
+   },
+   "signal": {
+    "before": "208e0cdcc37d667fa4d1a3d6944ecb61a667a6c9209d965d447566da90c61df9",
+    "after": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e",
+    "counts": [
+     25,
+     25
+    ],
+    "changes": [
+     {
+      "path": "analysis.js",
+      "previous": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+      "current": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+     },
+     {
+      "path": "server.js",
+      "previous": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+      "current": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+     }
+    ]
+   }
+  }
+ ]
+}

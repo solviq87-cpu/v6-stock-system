@@ -1,0 +1,611 @@
+TAP version 13
+# Subtest: write actions are disabled per card on the GET-only page
+ok 1 - write actions are disabled per card on the GET-only page
+  ---
+  duration_ms: 4.974654
+  type: 'test'
+  ...
+# Subtest: read actions stay enabled (no false disabling of GET reads)
+ok 2 - read actions stay enabled (no false disabling of GET reads)
+  ---
+  duration_ms: 0.810791
+  type: 'test'
+  ...
+# Subtest: guard is wired into mountPanel with handoff and sensitive-form lock
+ok 3 - guard is wired into mountPanel with handoff and sensitive-form lock
+  ---
+  duration_ms: 1.150093
+  type: 'test'
+  ...
+# Subtest: batch J wiring: form locks, C34 auth, C33 source, C05 unmatched, input font
+ok 4 - batch J wiring: form locks, C34 auth, C33 source, C05 unmatched, input font
+  ---
+  duration_ms: 0.808858
+  type: 'test'
+  ...
+# Subtest: research-extensions precedence and read-only locks
+ok 5 - research-extensions precedence and read-only locks
+  ---
+  duration_ms: 0.31881
+  type: 'test'
+  ...
+# Subtest: batch L wiring: write-form inputs locked, read inputs kept, candidate parity
+ok 6 - batch L wiring: write-form inputs locked, read inputs kept, candidate parity
+  ---
+  duration_ms: 5.820118
+  type: 'test'
+  ...
+# Subtest: 缺陷1：267 笔明确标记模拟成交，132 笔平仓不冒充次日复盘，原复盘引擎逐笔真实历史次日核对
+ok 7 - 缺陷1：267 笔明确标记模拟成交，132 笔平仓不冒充次日复盘，原复盘引擎逐笔真实历史次日核对
+  ---
+  duration_ms: 1.994503
+  type: 'test'
+  ...
+# Subtest: 缺陷2：原因子独立计算公式、真实输入、来源证据、去冗余与样本外增益逐项验证
+ok 8 - 缺陷2：原因子独立计算公式、真实输入、来源证据、去冗余与样本外增益逐项验证
+  ---
+  duration_ms: 2.087834
+  type: 'test'
+  ...
+# Subtest: 缺陷3：109 天按当日可知数据逐日真实学习、版本留痕、审批与回滚，无未来数据污染
+ok 9 - 缺陷3：109 天按当日可知数据逐日真实学习、版本留痕、审批与回滚，无未来数据污染
+  ---
+  duration_ms: 1.744417
+  type: 'test'
+  ...
+# Subtest: 缺陷4：恢复原八阶段×3 共 24 核验点，逐项真实业务验收，R01–R24 不再冒充
+ok 10 - 缺陷4：恢复原八阶段×3 共 24 核验点，逐项真实业务验收，R01–R24 不再冒充
+  ---
+  duration_ms: 0.517189
+  type: 'test'
+  ...
+# Subtest: WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/核验点查询
+ok 11 - WB-128 正式只读入口复用同一主链门禁，可按摘要/阶段/核验点查询
+  ---
+  duration_ms: 8759.724399
+  type: 'test'
+  ...
+# Subtest: 凤凰真实字段联调、运行时调用链与冻结接口均未削弱
+ok 12 - 凤凰真实字段联调、运行时调用链与冻结接口均未削弱
+  ---
+  duration_ms: 0.542867
+  type: 'test'
+  ...
+# Subtest: WB-128 闭环证据落盘且与真实运行时输出一致
+ok 13 - WB-128 闭环证据落盘且与真实运行时输出一致
+  ---
+  duration_ms: 22.59879
+  type: 'test'
+  ...
+# Subtest: 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+ok 14 - 真实调用图：节点/边/环逐项等于独立遍历，摘要可复现，字面量解析为纯函数
+  ---
+  duration_ms: 299.109279
+  type: 'test'
+  ...
+# Subtest: 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+ok 15 - 真实计数：定时器/缓存/请求原语逐项等于独立源码统计，Node 定时器生命周期无孤儿
+  ---
+  duration_ms: 227.665646
+  type: 'test'
+  ...
+# Subtest: 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+ok 16 - 全市场重复请求：真实调用点与实参作用域，物理读取互异且默认作用域由 singleFlight 合并
+  ---
+  duration_ms: 21.671523
+  type: 'test'
+  ...
+# Subtest: 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+ok 17 - 最小去重：真实重复解析工作量与单一来源接线方案逐边等价
+  ---
+  duration_ms: 27.658313
+  type: 'test'
+  ...
+# Subtest: 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+ok 18 - 实测性能：真实边集上的耗时与工作量，去重减少解析次数而非减少请求
+  ---
+  duration_ms: 0.353892
+  type: 'test'
+  ...
+# Subtest: 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+ok 19 - 冻结指纹真实复算：456 诊断、25 信号、SEEDS=26，审计模块不入闭包，server.js 字节不变
+  ---
+  duration_ms: 182.801517
+  type: 'test'
+  ...
+# Subtest: 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+ok 20 - 只读与聚合入口：聚合字段来自真实遍历/计数/复算，调用不改动任何源码字节
+  ---
+  duration_ms: 984.074535
+  type: 'test'
+  ...
+# Subtest: the recovery fix leaves all other Phoenix signal dependencies byte-identical
+ok 21 - the recovery fix leaves all other Phoenix signal dependencies byte-identical
+  ---
+  duration_ms: 37.305971
+  type: 'test'
+  ...
+# Subtest: 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+ok 22 - 1151 单次回放缓存仅改变一个诊断依赖，反向还原 WB129 的 456 文件摘要
+  ---
+  duration_ms: 182.253659
+  type: 'test'
+  ...
+# Subtest: Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+ok 23 - Before aligned tracing, manual wash and watch identity bindings are the only deltas from the frozen 93f0c765 signal manifest
+  ---
+  duration_ms: 207.381265
+  type: 'test'
+  ...
+# Subtest: the aligned first callback changes only the timer adapter in the frozen Phoenix server
+ok 24 - the aligned first callback changes only the timer adapter in the frozen Phoenix server
+  ---
+  duration_ms: 85.306673
+  type: 'test'
+  ...
+# Subtest: reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+ok 25 - reconcile the two full immutable inventories with the historical tree and reject non-reviewed drift
+  ---
+  duration_ms: 427.731279
+  type: 'test'
+  ...
+# Subtest: 一、唯一六类策略配置与七段原组件：每段原模块独立可调用、可组合、版本留痕
+ok 26 - 一、唯一六类策略配置与七段原组件：每段原模块独立可调用、可组合、版本留痕
+  ---
+  duration_ms: 17.958652
+  type: 'test'
+  ...
+# Subtest: 二、参数只读自唯一配置：改配置即改变原模块真实结果，不写回正式权重/阈值
+ok 27 - 二、参数只读自唯一配置：改配置即改变原模块真实结果，不写回正式权重/阈值
+  ---
+  duration_ms: 0.48454
+  type: 'test'
+  ...
+# Subtest: 三、阶段④ 原选股/决策/盘中入选证据：真实档案回包、决策台账与真实反例
+ok 28 - 三、阶段④ 原选股/决策/盘中入选证据：真实档案回包、决策台账与真实反例
+  ---
+  duration_ms: 0.4976
+  type: 'test'
+  ...
+# Subtest: 四、风险四件套：高分股被原风险模块独立拦截、预算/退出/参与率真实生效
+ok 29 - 四、风险四件套：高分股被原风险模块独立拦截、预算/退出/参与率真实生效
+  ---
+  duration_ms: 0.778312
+  type: 'test'
+  ...
+# Subtest: 五、模拟成交/拒绝/部分成交→持仓/账本：原账本真实状态、审计与三方对账
+ok 30 - 五、模拟成交/拒绝/部分成交→持仓/账本：原账本真实状态、审计与三方对账
+  ---
+  duration_ms: 1.273539
+  type: 'test'
+  ...
+# Subtest: 六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复盘引擎并保留原版本
+ok 31 - 六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复盘引擎并保留原版本
+  ---
+  duration_ms: 0.778022
+  type: 'test'
+  ...
+# Subtest: 七、研究状态每股/每实验隔离、组件替换/重启不串股不重复事件
+ok 32 - 七、研究状态每股/每实验隔离、组件替换/重启不串股不重复事件
+  ---
+  duration_ms: 2.315918
+  type: 'test'
+  ...
+# Subtest: 八、A4 收盘链：四类采集顺序、休市跳过、部分日线失败提前退出
+ok 33 - 八、A4 收盘链：四类采集顺序、休市跳过、部分日线失败提前退出
+  ---
+  duration_ms: 27.504311
+  type: 'test'
+  ...
+# Subtest: 九、A4 回补后同版恢复、强势/突破池与标签统计、错日/重复不解锁、重跑不重复
+ok 34 - 九、A4 回补后同版恢复、强势/突破池与标签统计、错日/重复不解锁、重跑不重复
+  ---
+  duration_ms: 73.933064
+  type: 'test'
+  ...
+# Subtest: 十、A4 收盘名册分母：错日/同一股票重复记录由原 auditClose 真实拒绝
+ok 35 - 十、A4 收盘名册分母：错日/同一股票重复记录由原 auditClose 真实拒绝
+  ---
+  duration_ms: 13.776332
+  type: 'test'
+  ...
+# Subtest: 十一、未闭合段如实标注，不拿硬拒绝/模拟/描述性冒充完成；边界与证据路径齐全
+ok 36 - 十一、未闭合段如实标注，不拿硬拒绝/模拟/描述性冒充完成；边界与证据路径齐全
+  ---
+  duration_ms: 2.033063
+  type: 'test'
+  ...
+# Subtest: 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+ok 37 - 一、acceptance.verification 暴露同一 24 核验点的互斥真实状态与实际证据路径
+  ---
+  duration_ms: 181.306162
+  type: 'test'
+  ...
+# Subtest: 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+ok 38 - 二、24 核验点逐项绑定真实运行时/原模块实际计算或真实回包结果，弱判据不得单独构成通过
+  ---
+  duration_ms: 1.169302
+  type: 'test'
+  ...
+# Subtest: 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+ok 39 - 三、点名的四项弱判据已换成原业务完成条件，且未满足项如实保留
+  ---
+  duration_ms: 0.716519
+  type: 'test'
+  ...
+# Subtest: 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+ok 40 - 四、原八阶段唯一顺序、24 核验点口径与 1229 项分母/四类正式登记不变
+  ---
+  duration_ms: 16.611211
+  type: 'test'
+  ...
+# Subtest: 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+ok 41 - 五、既有 wb127/wb128 只读入口与真实业务验收不回归
+  ---
+  duration_ms: 9538.929271
+  type: 'test'
+  ...
+# Subtest: 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+ok 42 - 七、四项正式登记真实回读与 106 项逐号纠正接入台账：953/1229、剩余 276、三类互斥
+  ---
+  duration_ms: 3.935148
+  type: 'test'
+  ...
+# Subtest: 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+ok 43 - 六、实质核验结果可复算且完全通过才登记（不伪造、不擅自签收）
+  ---
+  duration_ms: 3090.658544
+  type: 'test'
+  ...
+# Subtest: 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+ok 44 - 八、执行书第48行 13 个未完全闭合实质对象逐项落地，状态互斥且分母/八阶段不变
+  ---
+  duration_ms: 46.401894
+  type: 'test'
+  ...
+# Subtest: 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+ok 45 - 九、partitionEvidence 真实发现机制、验证依据与未预填边界
+  ---
+  duration_ms: 4.218294
+  type: 'test'
+  ...
+# Subtest: 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+ok 46 - 十、20 个分区全部 landed-verified 且文件/键/证据/哈希逐项可核
+  ---
+  duration_ms: 1797.473297
+  type: 'test'
+  ...
+# Subtest: S3-K3 requires both independent restores, the exact server and private-read denial
+ok 47 - S3-K3 requires both independent restores, the exact server and private-read denial
+  ---
+  duration_ms: 7.141828
+  type: 'test'
+  ...
+# Subtest: S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+ok 48 - S6-K3 cold restore retains later inspections and rejects an incomplete or unrelated copy
+  ---
+  duration_ms: 315.956975
+  type: 'test'
+  ...
+# Subtest: 共同祖先 6defad00 由本地 git merge-base / cat-file / is-ancestor 真实核证
+ok 49 - 共同祖先 6defad00 由本地 git merge-base / cat-file / is-ancestor 真实核证
+  ---
+  duration_ms: 25.762225
+  type: 'test'
+  ...
+# Subtest: 整合候选完整父图、九次凤凰提交逐文件及双方同路径原件核证
+ok 50 - 整合候选完整父图、九次凤凰提交逐文件及双方同路径原件核证
+  ---
+  duration_ms: 239.164226
+  type: 'test'
+  ...
+# Subtest: 麒麟侧 22 提交清单：git rev-list / git log 与解析结果逐项一致
+ok 51 - 麒麟侧 22 提交清单：git rev-list / git log 与解析结果逐项一致
+  ---
+  duration_ms: 12.001697
+  type: 'test'
+  ...
+# Subtest: 凤凰侧 9 提交清单：GitHub API 首父链形状与共同祖先锚点核证
+ok 52 - 凤凰侧 9 提交清单：GitHub API 首父链形状与共同祖先锚点核证
+  ---
+  duration_ms: 0.3585
+  type: 'test'
+  ...
+# Subtest: 麒麟文件改动面：git diff --name-status -M 独立重算 59 项（57 A + 2 M）
+ok 53 - 麒麟文件改动面：git diff --name-status -M 独立重算 59 项（57 A + 2 M）
+  ---
+  duration_ms: 19.210045
+  type: 'test'
+  ...
+# Subtest: 凤凰文件改动面：9 提交 stats 独立并集 55 项，与 buildPhoenixSurface 一致
+ok 54 - 凤凰文件改动面：9 提交 stats 独立并集 55 项，与 buildPhoenixSurface 一致
+  ---
+  duration_ms: 2.079021
+  type: 'test'
+  ...
+# Subtest: 潜在冲突面清单为空：两方路径交集独立重算 = []，双方独有面 59 / 55
+ok 55 - 潜在冲突面清单为空：两方路径交集独立重算 = []，双方独有面 59 / 55
+  ---
+  duration_ms: 1.756697
+  type: 'test'
+  ...
+# Subtest: 凤凰九窗口 / C01–C40 / 22 池相关文件未被麒麟分支覆盖
+ok 56 - 凤凰九窗口 / C01–C40 / 22 池相关文件未被麒麟分支覆盖
+  ---
+  duration_ms: 35.422765
+  type: 'test'
+  ...
+# Subtest: 麒麟 WB126–128 新增文件：git log --name-status 独立重算 16 项，全部不与凤凰冲突
+ok 57 - 麒麟 WB126–128 新增文件：git log --name-status 独立重算 16 项，全部不与凤凰冲突
+  ---
+  duration_ms: 1.212536
+  type: 'test'
+  ...
+# Subtest: 两方保护证明：每方必须保留成果、可回滚共存方式、不合并 dev 的约束均为真实计算
+ok 58 - 两方保护证明：每方必须保留成果、可回滚共存方式、不合并 dev 的约束均为真实计算
+  ---
+  duration_ms: 0.776319
+  type: 'test'
+  ...
+# Subtest: 无损集成条件结论：六项条件全部来自真实核证，且明确列出仍需原负责人裁决的冲突面
+ok 59 - 无损集成条件结论：六项条件全部来自真实核证，且明确列出仍需原负责人裁决的冲突面
+  ---
+  duration_ms: 0.362065
+  type: 'test'
+  ...
+# Subtest: 纯函数真实行为：解析、冲突分类、链形状、缺证据时不自报通过（负例）
+ok 60 - 纯函数真实行为：解析、冲突分类、链形状、缺证据时不自报通过（负例）
+  ---
+  duration_ms: 1.133357
+  type: 'test'
+  ...
+# Subtest: A1 原账本：同日买 100 后试卖被拒，下一合法交易日 T+1 解除，休市日不被认证为交易日
+ok 61 - A1 原账本：同日买 100 后试卖被拒，下一合法交易日 T+1 解除，休市日不被认证为交易日
+  ---
+  duration_ms: 4.63366
+  type: 'test'
+  ...
+# Subtest: A1 原账本：卖单冻结、部分成交、撤单、重新申报，总持仓=可用+冻结+不可用且账务守恒
+ok 62 - A1 原账本：卖单冻结、部分成交、撤单、重新申报，总持仓=可用+冻结+不可用且账务守恒
+  ---
+  duration_ms: 9.699981
+  type: 'test'
+  ...
+# Subtest: A1 费用/现金/市值独立复算与重复回放不重复记账（含真实负例）
+ok 63 - A1 费用/现金/市值独立复算与重复回放不重复记账（含真实负例）
+  ---
+  duration_ms: 10.166994
+  type: 'test'
+  ...
+# Subtest: A1 订单状态机幂等与账本对账真实负例
+ok 64 - A1 订单状态机幂等与账本对账真实负例
+  ---
+  duration_ms: 13.048905
+  type: 'test'
+  ...
+# Subtest: A1 公司行动按 PIT 处理、现金分红应收/实收时间分开、除权零碎股与复权价真实负例
+ok 65 - A1 公司行动按 PIT 处理、现金分红应收/实收时间分开、除权零碎股与复权价真实负例
+  ---
+  duration_ms: 9.697408
+  type: 'test'
+  ...
+# Subtest: A2 涨跌停方向、封板解除、缺价/全部 NaN 与特殊证券不推定可交易
+ok 66 - A2 涨跌停方向、封板解除、缺价/全部 NaN 与特殊证券不推定可交易
+  ---
+  duration_ms: 3.125047
+  type: 'test'
+  ...
+# Subtest: A2 20/30cm/特殊证券按当日规则、零量、除权整手、保守滑点与流动性真实负例
+ok 67 - A2 20/30cm/特殊证券按当日规则、零量、除权整手、保守滑点与流动性真实负例
+  ---
+  duration_ms: 35.578841
+  type: 'test'
+  ...
+# Subtest: 原风险配置阈值非 null 的真实负例：保护生效而非函数被调用
+ok 68 - 原风险配置阈值非 null 的真实负例：保护生效而非函数被调用
+  ---
+  duration_ms: 1.744738
+  type: 'test'
+  ...
+# Subtest: 模拟盈亏不能当真实成交、最优 K 线成交不能冒确定历史
+ok 69 - 模拟盈亏不能当真实成交、最优 K 线成交不能冒确定历史
+  ---
+  duration_ms: 1.638608
+  type: 'test'
+  ...
+# Subtest: 聚合入口可被既有真实调用链 require 且返回原模块真实结果
+ok 70 - 聚合入口可被既有真实调用链 require 且返回原模块真实结果
+  ---
+  duration_ms: 240.149204
+  type: 'test'
+  ...
+# Subtest: 一、原因子注册与消费者真实接线：保留研究 ID/语义名，公开公式不冒充原业务因子
+ok 71 - 一、原因子注册与消费者真实接线：保留研究 ID/语义名，公开公式不冒充原业务因子
+  ---
+  duration_ms: 5.060082
+  type: 'test'
+  ...
+# Subtest: 二、独立公式与 public-factor-features.js 原消费者真实复算逐值一致，缺真实成交额如实 unavailable
+ok 72 - 二、独立公式与 public-factor-features.js 原消费者真实复算逐值一致，缺真实成交额如实 unavailable
+  ---
+  duration_ms: 27.876489
+  type: 'test'
+  ...
+# Subtest: 三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策
+ok 73 - 三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策
+  ---
+  duration_ms: 2.877604
+  type: 'test'
+  ...
+# Subtest: 四、原自动盘后队列真实闭环：预注册、两套原期限成熟标签、漂移分离、持久试验留账与真实预算
+ok 74 - 四、原自动盘后队列真实闭环：预注册、两套原期限成熟标签、漂移分离、持久试验留账与真实预算
+  ---
+  duration_ms: 11.217476
+  type: 'test'
+  ...
+# Subtest: 五、原风险配置边界与真实负例：阈值非 null 时保护真实生效、交易受限、成交限制与 PIT 复核
+ok 75 - 五、原风险配置边界与真实负例：阈值非 null 时保护真实生效、交易受限、成交限制与 PIT 复核
+  ---
+  duration_ms: 13.785645
+  type: 'test'
+  ...
+# Subtest: 六、WB-128 已通过成果完整继承，不回退不降级
+ok 76 - 六、WB-128 已通过成果完整继承，不回退不降级
+  ---
+  duration_ms: 2.123859
+  type: 'test'
+  ...
+# Subtest: WB-129 凤凰定版候选真实 HTTP 联调与 DOM/字段证据核对
+    # Subtest: 1 同一隔离环境真实 HTTP 取回凤凰定版候选网页与前端静态资源
+    ok 1 - 1 同一隔离环境真实 HTTP 取回凤凰定版候选网页与前端静态资源
+      ---
+      duration_ms: 62.231485
+      type: 'test'
+      ...
+    # Subtest: 2 「后端契约字段存在」与「真实前端 DOM 显示」严格分离
+    ok 2 - 2 「后端契约字段存在」与「真实前端 DOM 显示」严格分离
+      ---
+      duration_ms: 14693.356072
+      type: 'test'
+      ...
+    # Subtest: 3 阶段⑦ 九窗口 / 22 池四组 / C01–C40 / 身份区分 的可核证据与未通过项
+    ok 3 - 3 阶段⑦ 九窗口 / 22 池四组 / C01–C40 / 身份区分 的可核证据与未通过项
+      ---
+      duration_ms: 26003.311246
+      type: 'test'
+      ...
+    # Subtest: 4 八组后端接口要求的真实 HTTP 请求-响应与前端声明字段逐项联调
+    ok 4 - 4 八组后端接口要求的真实 HTTP 请求-响应与前端声明字段逐项联调
+      ---
+      duration_ms: 12670.160584
+      type: 'test'
+      ...
+    # Subtest: 5 真实 DOM 操作场景（切股三连切/双端触控/折叠/刷新倒计时/跨日/身份切换/空值真零/底部遮挡）边界
+    ok 5 - 5 真实 DOM 操作场景（切股三连切/双端触控/折叠/刷新倒计时/跨日/身份切换/空值真零/底部遮挡）边界
+      ---
+      duration_ms: 20.567634
+      type: 'test'
+      ...
+    # Subtest: 6 结论落盘：真实联调覆盖与未覆盖项如实登记，不伪造签收
+    ok 6 - 6 结论落盘：真实联调覆盖与未覆盖项如实登记，不伪造签收
+      ---
+      duration_ms: 730.099046
+      type: 'test'
+      ...
+    1..6
+ok 77 - WB-129 凤凰定版候选真实 HTTP 联调与 DOM/字段证据核对
+  ---
+  duration_ms: 56952.461047
+  type: 'test'
+  ...
+# Subtest: 因子独立公式/单位/来源与真实档案绑定，缺真实成交额不得补造
+ok 78 - 因子独立公式/单位/来源与真实档案绑定，缺真实成交额不得补造
+  ---
+  duration_ms: 9.866351
+  type: 'test'
+  ...
+# Subtest: 逐日截面 RankIC 与成熟标签：与 WB128 原验证运行时独立复算逐因子一致
+ok 79 - 逐日截面 RankIC 与成熟标签：与 WB128 原验证运行时独立复算逐因子一致
+  ---
+  duration_ms: 385.641311
+  type: 'test'
+  ...
+# Subtest: 缺 IC 不补 0、样本不足不当中性、多期限未成熟标签单列
+ok 80 - 缺 IC 不补 0、样本不足不当中性、多期限未成熟标签单列
+  ---
+  duration_ms: 211.198537
+  type: 'test'
+  ...
+# Subtest: 未来算子正控制必须被捕捉：全量/截断前缀对比、有限掩码与逐格误差
+ok 81 - 未来算子正控制必须被捕捉：全量/截断前缀对比、有限掩码与逐格误差
+  ---
+  duration_ms: 73.224039
+  type: 'test'
+  ...
+# Subtest: 当日可知前缀负控制：真实面板输入末日恒等于截面日，且有限值不来自未来
+ok 82 - 当日可知前缀负控制：真实面板输入末日恒等于截面日，且有限值不来自未来
+  ---
+  duration_ms: 262.850253
+  type: 'test'
+  ...
+# Subtest: 预注册冻结样本外：训练折内拟合、留出未窥视、标签不跨界、原试验预算不变
+ok 83 - 预注册冻结样本外：训练折内拟合、留出未窥视、标签不跨界、原试验预算不变
+  ---
+  duration_ms: 47.523662
+  type: 'test'
+  ...
+# Subtest: 滚动多行情：折宽由真实留出天数与原五期限推导，训练不含折内日、折间不重叠
+ok 84 - 滚动多行情：折宽由真实留出天数与原五期限推导，训练不含折内日、折间不重叠
+  ---
+  duration_ms: 0.631731
+  type: 'test'
+  ...
+# Subtest: 去同义消融与残差 IC：原冗余模块真实返回、训练折内拟合、共线噪音不作证据
+ok 85 - 去同义消融与残差 IC：原冗余模块真实返回、训练折内拟合、共线噪音不作证据
+  ---
+  duration_ms: 0.495116
+  type: 'test'
+  ...
+# Subtest: 消融净收益：原边际贡献模块真实判定、四变体对照、标签跨度 purge 不补 0
+ok 86 - 消融净收益：原边际贡献模块真实判定、四变体对照、标签跨度 purge 不补 0
+  ---
+  duration_ms: 1333.106098
+  type: 'test'
+  ...
+# Subtest: 成本压力及回撤：原账本整数分费用公式重算，压力单调、零成交不记收益
+ok 87 - 成本压力及回撤：原账本整数分费用公式重算，压力单调、零成交不记收益
+  ---
+  duration_ms: 1.100498
+  type: 'test'
+  ...
+# Subtest: 稳定性、多市场阶段与防过拟合：原统计模块真实返回，无自报通过
+ok 88 - 稳定性、多市场阶段与防过拟合：原统计模块真实返回，无自报通过
+  ---
+  duration_ms: 0.546423
+  type: 'test'
+  ...
+# Subtest: 16 策略家族/64 候选目录按原文件择优复用，六形态/十四条件/36规则/22池完整保留
+ok 89 - 16 策略家族/64 候选目录按原文件择优复用，六形态/十四条件/36规则/22池完整保留
+  ---
+  duration_ms: 911.045969
+  type: 'test'
+  ...
+# Subtest: 缺数据拒绝准入：真实总市值/成交额缺项不补造，趋势不追高与风险优先保留
+ok 90 - 缺数据拒绝准入：真实总市值/成交额缺项不补造，趋势不追高与风险优先保留
+  ---
+  duration_ms: 50.362247
+  type: 'test'
+  ...
+# Subtest: 独立增量增益未证实不晋级，且正控制/过拟合/稳定性/消融共同裁定
+ok 91 - 独立增量增益未证实不晋级，且正控制/过拟合/稳定性/消融共同裁定
+  ---
+  duration_ms: 0.378891
+  type: 'test'
+  ...
+# Subtest: 纯函数确定性：同一真实档案两次因果审计逐格一致，不写盘不联网
+ok 92 - 纯函数确定性：同一真实档案两次因果审计逐格一致，不写盘不联网
+  ---
+  duration_ms: 46.514932
+  type: 'test'
+  ...
+# Subtest: a matching filename and a reserialized unsafe rollback cannot verify any daily report
+ok 93 - a matching filename and a reserialized unsafe rollback cannot verify any daily report
+  ---
+  duration_ms: 25.727511
+  type: 'test'
+  ...
+# Subtest: budget only sees its date prefix and counts the inspection day once, not every later day
+ok 94 - budget only sees its date prefix and counts the inspection day once, not every later day
+  ---
+  duration_ms: 26.497691
+  type: 'test'
+  ...
+1..94
+# tests 100
+# suites 0
+# pass 100
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91477.273434

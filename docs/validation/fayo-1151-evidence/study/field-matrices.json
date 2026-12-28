@@ -1,0 +1,320 @@
+{
+  "scope": "Separate archived browser views for two historical days. Variants and reads overlap. Do not sum them, promote missing fields, claim live or physical device verification, or treat these read receipts as write acceptance.",
+  "receipts": [
+    {
+      "path": "docs/validation/fayo-1151-browser/cards-f9779aec.json",
+      "sha256": "9930fd68ac466088f7581082932a151be20a363e14db4e4a0716917caa32dc4c",
+      "day": "2026-12-22",
+      "revision": null,
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 230,
+        "stale": 4,
+        "missing": 41,
+        "ok-null": 17,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 59,
+        "业务条件未满足": 6,
+        "数据异常": 2,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/configured-cards.json",
+      "sha256": "d7624da6edb0fa5ae294027744461cd67f87dbe060000d7f38a3aa4fa70686f7",
+      "day": "2026-12-22",
+      "revision": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 238,
+        "stale": 4,
+        "missing": 33,
+        "ok-null": 17,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 58,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/matrix3.json",
+      "sha256": "2b1ace05f25e9565c6e79ce8894bcd1bdcae285125a4bc03ca0d4d388c436ce4",
+      "day": "2026-12-22",
+      "revision": "a846db3347735896dd44eb0e9f4457e0cd351610",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 230,
+        "stale": 4,
+        "missing": 41,
+        "ok-null": 17,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 56,
+        "业务条件未满足": 8,
+        "数据异常": 2,
+        "HTTP 503": 2
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-33e7d725/matrix/after.json",
+      "sha256": "2e5d5973025ccd959f6ee05353eedf907e88ffdefcaa08f1edc1a24b6939c53d",
+      "day": "2026-12-22",
+      "revision": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 234,
+        "stale": 4,
+        "missing": 30,
+        "ok-null": 24,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 58,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-33e7d725/matrix/before.json",
+      "sha256": "88fcac1ccefefbff9342d1eec237493a5a715c73a1b2d1ba7e1000d15598b2d1",
+      "day": "2026-12-22",
+      "revision": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 220,
+        "stale": 4,
+        "missing": 44,
+        "ok-null": 24,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 57,
+        "数据异常": 1,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-4d7a387a/restore/input.json",
+      "sha256": "5185cd97025bd235e4d8d6d7fbe7620bcdf86ceb6fd990c2ed250bf0e0f17f53",
+      "day": "2026-12-22",
+      "revision": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 242,
+        "stale": 4,
+        "missing": 30,
+        "ok-null": 16,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 58,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-4d7a387a/restore/no-config.json",
+      "sha256": "64da7ef3b2799d643976844aab04c1496596cb5aaa105f042faf9f00efc8978f",
+      "day": "2026-12-22",
+      "revision": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 234,
+        "stale": 4,
+        "missing": 30,
+        "ok-null": 24,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 58,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-4d7a387a/restore/retrieved.json",
+      "sha256": "87d6f8b860cadf25556ed8b46a5e55b98ea1ed86329daba66c30512bf7336a72",
+      "day": "2026-12-22",
+      "revision": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 217,
+        "missing": 59,
+        "ok-null": 16,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 55,
+        "业务条件未满足": 10,
+        "数据异常": 1,
+        "HTTP 422": 1,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-4d7a387a/restore/with-chart.json",
+      "sha256": "d5affcf98028a7c8363cca335d4eabba1fb4a149b5c6fe3ec374f095c71b0105",
+      "day": "2026-12-22",
+      "revision": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 242,
+        "stale": 4,
+        "missing": 30,
+        "ok-null": 16,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 58,
+        "业务条件未满足": 9,
+        "HTTP 503": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-4d7a387a/sector/matrix.json",
+      "sha256": "dbbb5cd8e64372efe159af4922a11613108c9b6e495484ee49cc7b42f5e3927d",
+      "day": "2026-12-25",
+      "revision": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 200,
+        "stale": 4,
+        "missing": 74,
+        "ok-null": 14,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 56,
+        "业务条件未满足": 7,
+        "数据异常": 5
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/combined.json",
+      "sha256": "6972aebb6dffc86092599314de59cf1813d85642a23cec33685d3e00ae8f5d63",
+      "day": "2026-12-25",
+      "revision": "79330c887717589ad616d877f7855ad2f4033106",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 210,
+        "stale": 4,
+        "missing": 63,
+        "ok-null": 15,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 57,
+        "业务条件未满足": 8,
+        "数据异常": 2,
+        "HTTP 422": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/full-final.json",
+      "sha256": "9741ff461d1a006ce8c4948ae021c123b1725b80be8dc7046233c009c93508b9",
+      "day": "2026-12-25",
+      "revision": "79330c887717589ad616d877f7855ad2f4033106",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 196,
+        "stale": 4,
+        "missing": 78,
+        "ok-null": 14,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 55,
+        "业务条件未满足": 8,
+        "数据异常": 4,
+        "HTTP 422": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-79330c88/closing/missing-final.json",
+      "sha256": "fb815c0cd450dd823341ada3fa77015757ca8df0f0b099bf2f9b01cce8f751ed",
+      "day": "2026-12-25",
+      "revision": "79330c887717589ad616d877f7855ad2f4033106",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 196,
+        "stale": 4,
+        "missing": 78,
+        "ok-null": 14,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 55,
+        "业务条件未满足": 8,
+        "数据异常": 4,
+        "HTTP 422": 1
+      }
+    },
+    {
+      "path": "docs/validation/fayo-1151-browser/review-82203c67/combined-current.json",
+      "sha256": "1cf5e5423ae315d82121261d6d16093b64f895b84bd1c7819acb1ebaa55d0941",
+      "day": "2026-12-25",
+      "revision": "82203c67b4e1b54c928e968d3b60ff10d089a8cb",
+      "cards": 40,
+      "routeCount": 68,
+      "fieldCount": 297,
+      "fields": {
+        "ok": 210,
+        "stale": 4,
+        "missing": 63,
+        "ok-null": 15,
+        "ok-empty": 4,
+        "invalid": 1
+      },
+      "routes": {
+        "已读取": 59,
+        "业务条件未满足": 8,
+        "数据异常": 1
+      }
+    }
+  ]
+}

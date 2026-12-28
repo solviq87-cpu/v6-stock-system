@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-75",
+ "workItem": "研究档案页 scorecard 分支接回成本压力敏感性 / 同口径配对比较 / 检测信号摄入三类既有回执",
+ "capturedAt": "2026-12-24T19:20:00+08:00",
+ "baselineHead": "44658d5",
+ "scope": "V6_BO/public/nova/research-records.js（独占改）、新增 V6_BO/tests/research-records-cost-stress-readout.test.mjs（9 用例）、新增本证据。纯前端只读增量：不新增接口/请求/阈值/状态枚举/第二套引擎，不改后端、缓存投影或正式签收状态。",
+ "rootCause": "V6_BO/src/core/research-workspace.js:252-253 的 workspaceView 已算出 scorecard.stress（两组假设成本 {feeBps:16,slippageBps:30,sellTaxBps:5} 与 {feeBps:32,slippageBps:50,sellTaxBps:5}，经 research-workspace-analytics.js:110 scorecards 以 sensitivity 模式重算 groups，带 evaluationMode 与独立 specificationHash）；:254 的 pairedComparison（research-workspace-diagnostics.js#pairedComparison）、:255 的 detectionSignalIntake 也整份随回执返回，public/nova/research-card-archive.mjs:3 verifyArchiveView 不剥字段。但 public/nova/research-records.js:444 的 scorecard 分支只渲染 view.scorecard?.groups 与 limitations，前端对三字段实测 0 消费。",
+ "modules": [
+  {
+   "id": "WB-75-A",
+   "workItem": "scorecard 分支追加只读投影",
+   "consumer": "public/nova/research-records.js:141 renderRecords → :191-215 read() → /api/research/workspace?<query>（server.js:29457 → src/server/research-workspace-job.js:378 W.workspaceView）→ verifyArchiveView → view → render() 的 scorecard 分支；:543 在既有 card('策略前向成绩') 之后 body.append(costStressReadout(view))。",
+   "implementation": "research-records.js:144-240 新增 costStressProjection / pairedComparisonProjection / detectionIntakeProjection 与导出 costStressReadout，沿用既有 card/detail/facts/row/value/n/clock helper。严格校验：assumptions 三个 bps 为有限非负且 <=1000、stress 为数组且 groups 每项为对象、evaluationMode 非空字符串、specificationHash 64hex、scope.asOf 与各 asOf 不晚于 view.asOf、全部数值字段有限或 null、pairedComparison.status 属于既有四态（not-selected/unmatched-inputs/matched-frozen-input/unavailable）、detectionSignalIntake 的 schemaVersion/kind/status/三个数组/asOf/counts/adoption 结构合法；任一不符整块「未知」+ 可核原因，不补零、不重算成本口径、不与原 groups 相加或共分母。展示两组假设成本及其 groups 的 system/version/regime/horizon/provider/evaluationMode/specificationHash/平均价格变化/成本后估计/同口径超额/原始/通过/拒绝/未知/待到期/缺少后续证据/受阻；pairedComparison 保留 unavailable 的「旧记录结构不完整，不能比较数值」语义、仅列举原字段不推断增益；detectionSignalIntake 仅按原字段做描述性列举（状态/计数/原因/采纳清单），不生成阈值、晋级、通知或交易入口。固定说明：假设成本压力敏感性非真实成本、不改变正式权重或交易资格。既有 card('策略前向成绩')、card('模型前向评测')、forecastHorizonView 与其它 activeTab 分支、read()/query()/imports 逐字不变，verifyArchiveView 合同未动，仅 1 次 workspace GET。",
+   "before": "git show HEAD 覆盖独占生产文件后新测试 9 项 2 pass / 7 fail（#1-6,#9 失败，#7,#8 通过）。",
+   "after": "恢复修复版 9 pass / 0 fail。",
+   "test": "tests/research-records-cost-stress-readout.test.mjs（9 用例）：夹具由 research-workspace-analytics.js#scorecards、research-workspace-diagnostics.js#pairedComparison 与 reviewDetectionSignalIntake 真实输出构造；断言两组压力展示、assumptions/groups/时间/64hex 伪造与非有限值一律未知不补零、unavailable 分支不推断增益、原三处整树文本与 HEAD 基线 IDENTICAL、read()/query()/imports 逐字不变、调用仅 1 次 workspace GET、无「已认证增益/胜率/可成交」措辞。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理独立复跑新测试 9/9/0，复核 diff 确认仅 :144-240 新增 helper 与 :543 一处 body.append，既有分支与文案无改动。",
+  "adjacent": "实现代理 node --test 四文件组合（fayo-r-forecast-coverage-view、research-card-archive、stage4-research-lineage-ui、stage4-research-lineage）21 中 16 pass / 5 fail，修前(HEAD)与修后失败编号逐条一致 #16,#17,#18,#19,#21，均为 Windows 0700/0600/EPERM symlink/HTTP 夹具门，不计通过、未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-06；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check 通过（failures=[]）、git diff --check 通过、两文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "tradeoffs": [
+  "规格摘要只核 64hex 形态，不重算成本口径、不认证外部来源或增益；缺项一律未知。",
+  "pairedComparison 的 unavailable 分支保留原「旧记录结构不完整，不能比较数值」文案，避免把旧档数值洗成可比结论。",
+  "纯前端只读消费既有回执，不改 verifyArchiveView 的字段剥离合同、不改后端 workspaceView 或任何 core 文件。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "public/nova/research-records.js 不在 policyFiles(16)/SEEDS(26)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 任一名单，也不在 diagnosticImplementationManifest 的 455 文件闭包内；实现代理实测修前/HEAD 与修后 fingerprint 同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356（并行 WB-77 闭包内文件导致相对 44658d5 的变化），本文件自身零指纹影响。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/research-workspace.js、research-workspace-analytics.js、research-workspace-diagnostics.js、server.js、public/nova/research-card-archive.mjs 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-records.js 的 :144-240 与 :543 一处调用，删除新增测试与本文档即可恢复旧 scorecard 分支；不涉及历史档案、账户文件、通知或部署。"
+}

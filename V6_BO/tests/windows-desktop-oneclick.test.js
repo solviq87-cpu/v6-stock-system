@@ -62,3 +62,13 @@ test('exact-SHA host bundle includes new controllers as launchers', () => {
   assert.match(builder, /files\.update\(launchers\)/);
   assert.match(builder, /SHA256SUMS\.txt/);
 });
+
+test('only normal healthy mode opens the application, and owned interrupted launches can still be stopped',()=>{
+  const status = desktop.slice(desktop.indexOf('function Get-State'), desktop.indexOf('function Startup-Arguments'));
+  assert.match(status,/\$r\.Result\.mode -cin @\('normal','smoke'\).*\$r\.Result\.health -is \[bool\]/);
+  assert.match(status,/if \(-not \$r\.Result\.health\)[^{]*\{\s*return .*State='unhealthy'/);
+  assert.match(status,/if \(\$r\.Result\.mode -ceq 'smoke'\)[^{]*\{\s*return .*State='smoke'/);
+  assert.match(desktop,/\$open\.Enabled=\(\$state\.State -eq 'running'\)/);
+  assert.match(desktop,/\$stop\.Enabled=\(\$state\.State -in @\('running','smoke','unhealthy'\)\)/);
+  assert.match(desktop,/\$start\.Add_Click\(\{ \$null=Run-Button 'Start'; Refresh-State/);
+});

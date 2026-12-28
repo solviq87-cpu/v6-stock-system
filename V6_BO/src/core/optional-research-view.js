@@ -37,11 +37,24 @@ function announcementView(source,report){
   withdrawnAnnouncements:documents.filter(doc=>doc.entry.retracted).map(doc=>doc.entry)};
 }
 
+function stockFlowView(report,source){
+ const block=source.data?.flows,rows=block?.records;
+ if(source.provider!=='efinance'||source.status!=='observed'||block?.status!=='observed'||
+    (source.data.upstream!=null&&source.data.upstream!=='eastmoney')||!Array.isArray(rows))return null;
+ const row=rows.at(-1),day=row?.['日期'],net=row?.['主力净流入'];
+ if(!row||row['股票代码']!==report.code||!Number.isFinite(net)||
+    [report,source,source.data,block,row].some(x=>negativeMetadata(x)||disputed(x)||hasWithdrawal(x)||!knownMetadata(x,0,report.observedAt))||
+    typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||
+    new Date(day).toISOString().slice(0,10)!==day||day>new Date(report.observedAt+28800000).toISOString().slice(0,10)||
+    rows.some((v,i)=>i<rows.length-1&&v?.['股票代码']===report.code&&v['日期']>=day))return null;
+ return {code:report.code,date:day,observedAt:report.observedAt,netNative:net,unit:'供应商原始单位，未独立核验'};
+}
+
 function optionalResearchView(file,now=Date.now()){
  const catalog=require('../../config/data-source-catalog.json').sources.map(x=>({id:x.id,adapter:x.adapter,upstream:x.upstream,access:x.access}));
  const base={catalog,status:'unconfigured',canTrade:false,verifiedLive:false,sources:[],announcements:[]};if(!file)return base;
  try{const d=readBoundedJson(file,{maxBytes:4*1024*1024});if(![1,2].includes(d.schemaVersion)||d.mode!=='optional-research-sources'||!/^\d{6}$/.test(d.code)||!instant(now)||!instant(d.observedAt)||d.observedAt>now||now-d.observedAt>86400000||d.canTrade!==false||d.verifiedLive!==false||!Array.isArray(d.sources)||d.sources.length<1||d.sources.length>5||new Set(d.sources.map(x=>x.provider)).size!==d.sources.length)throw Error('invalid');
- const sources=d.sources.map(s=>{if(!['mootdx','efinance','cninfo','ashare','baostock'].includes(s.provider)||!['observed','unavailable','timeout','permission-pending'].includes(s.status))throw Error('source');const bars=s.data?.bars,flows=s.data?.flows?.records;const last=Array.isArray(flows)?flows.at(-1):null;const flow=last&&last['股票代码']===d.code&&/^\d{4}-\d{2}-\d{2}$/.test(last['日期'])&&last['日期']<=new Date(d.observedAt+28800000).toISOString().slice(0,10)&&typeof last['主力净流入']==='number'&&Number.isFinite(last['主力净流入'])?{date:last['日期'],netNative:last['主力净流入'],unit:'供应商原始单位，未独立核验'}:null;return {provider:s.provider,status:s.status,barsCount:Array.isArray(bars)?bars.length:null,flow,upstream:s.provider==='efinance'?'eastmoney':s.provider==='mootdx'?'tdx':s.provider==='ashare'?'sina/tencent':s.provider==='baostock'?'baostock':'cninfo'};});
+ const sources=d.sources.map(s=>{if(!['mootdx','efinance','cninfo','ashare','baostock'].includes(s.provider)||!['observed','unavailable','timeout','permission-pending'].includes(s.status))throw Error('source');const bars=s.status==='observed'?s.data?.bars:null,flow=stockFlowView(d,s);return {provider:s.provider,status:s.status,barsCount:Array.isArray(bars)?bars.length:null,flow,upstream:s.provider==='efinance'?'eastmoney':s.provider==='mootdx'?'tdx':s.provider==='ashare'?'sina/tencent':s.provider==='baostock'?'baostock':'cninfo'};});
  const original=d.sources.find(s=>s.provider==='cninfo'&&s.status==='observed');
  const {announcements,withdrawnAnnouncements}=announcementView(original,d);
  return {catalog,status:'research-only',observedAt:d.observedAt,code:d.code,canTrade:false,verifiedLive:false,sources,announcements,withdrawnAnnouncements};

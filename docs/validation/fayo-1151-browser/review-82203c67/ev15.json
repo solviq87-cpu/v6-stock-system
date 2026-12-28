@@ -1,0 +1,2779 @@
+{
+ "task": "EV15",
+ "cross": [
+  "C19",
+  "C18",
+  "EV12"
+ ],
+ "base": "79330c887717589ad616d877f7855ad2f4033106",
+ "day": "2026-12-25",
+ "session": "am",
+ "index": "074a4ebf6e2b49621800f2fe291244e91f65f72d131ba94246f329d43b7852ff",
+ "mode": "Offline, unmodified 25 Dec AM receipts in isolated native server. Archived trigger times are not current quotes. No alerts, trade, issuer or policy attribution.",
+ "source": {
+  "server.js": "896ee3d3557e3a863e517e7140c3268a3e5f28c829f227768258750842b6cc1e",
+  "src/core/news-signal-evidence.js": "a3850012c24024866821542459c9bcde845c89f04bd94af135269afd0676848b",
+  "src/core/production-signal-journal.js": "9c64fb9e981504b8de0ce62dd46ca46c62f5dae90d10935d001f388eb2a685dc",
+  "src/core/news-evidence-journal.js": "13ae6c5e7772c28af6b481376aa4b142472e2e93b570bbbff3bc2db17e06f9c5",
+  "src/core/fund-batch-archive.js": "a4bc0a57f8d3dee98baeb42eed60350989ef4328cc72142d6892aa44e35c12bd",
+  "public/nova/event-research.mjs": "82a8c02aee701306f2121a3247278a6f3d469951b6a32d21e17d2615a0876221",
+  "public/nova/research.js": "132f950fdbf25abc7b754d4138f7a0a391819f07da9607f64e991166edf31c2f"
+ },
+ "funds": {
+  "603906": {
+   "cutoff": 1798169335324,
+   "signalId": "525973cf52c5b96759148f726647323583de0e026476fbfcaee933d0372fe313",
+   "visible": 99,
+   "last": "b368a8f03029a38b7152448845e8e944bdf04da2fa4e6f2beccd82f60fee6d89",
+   "recordedAt": 1798169293008,
+   "observation": {
+    "code": "603906",
+    "reason": "outside-supplied-scope"
+   },
+   "response": "494a26f1be8d4cb97732d8a256d1aafad5339406d4a284b40474fd66bbd11d45"
+  },
+  "002212": {
+   "cutoff": 1798169302198,
+   "signalId": "342056bd7e604f61bf511ad51013fc45e5cf7345528d279293a256f7632fb0cc",
+   "visible": 99,
+   "last": "b368a8f03029a38b7152448845e8e944bdf04da2fa4e6f2beccd82f60fee6d89",
+   "recordedAt": 1798169293008,
+   "observation": {
+    "code": "002212",
+    "reason": "outside-supplied-scope"
+   },
+   "response": "18716cbf7ff878b814365d2b040ada2cad617ef2b97e17503e766ed3cfa4a793"
+  },
+  "603906-at-first-trigger": {
+   "response": "41dfd55e8a18cdceed1ca01e21be7606959cf1f51159b397fdd2767052522352",
+   "cutoff": 1798165083514,
+   "id": "586950e78cdf7849dd914b4bb2ac4f6248b65790bf61756d264b9b0d01a5964c",
+   "visible": 42,
+   "archiveHash": "2743c0e56981650efa69f9c33a37f53dfc24212de6c6d0a39e59536155e3febc",
+   "at": 1798164987935,
+   "observation": {
+    "code": "603906",
+    "exchange": "SSE",
+    "valid": false,
+    "timely": false,
+    "reason": "not-attempted",
+    "zero": false,
+    "timelyZero": false,
+    "batchReason": "NOT_STARTED_SOURCE_RESTRICTED",
+    "retrievedAt": null,
+    "sourceTimestamp": null,
+    "estimateCNY": null,
+    "dependencies": [
+     {
+      "id": "big-money-fallback",
+      "required": true
+     }
+    ]
+   },
+   "excludedNext": {
+    "recordedAt": 1798165088182,
+    "hash": "ee7266de5f02fb2ab388512acd7ce7a6756ec53ebe4d68c66e69ef5a6a86e503"
+   }
+  }
+ },
+ "signals": {
+  "002104": {
+   "response": "8fc0a4c1d00fb6fd45472cc7f0a98577d0a95413fefb440906ce11e61327683f",
+   "total": 8,
+   "excludedRadar": 0,
+   "rows": [
+    {
+     "signalId": "cc8deb382a6b433e4df201f2912d77cceba555a6089770281416c42ce8ca0ed0",
+     "archiveHash": "1a9d5446676dd361ddddbffd7c2be71cf1b6647987d48f840718954e3b8322b0",
+     "type": "ztsent",
+     "triggerAt": 1798162986691,
+     "sequence": 208,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 12
+    },
+    {
+     "signalId": "ccf3e529c44d5ff59bee6c0af5f5a2db6c24e0acb272b48b846e567097670392",
+     "archiveHash": "1cf03df6fd0d5068c7d7183fee18d4a26eede435113b0a0a7be6beb43507e133",
+     "type": "auczt",
+     "triggerAt": 1798162193545,
+     "sequence": 203,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "d325c2c86ce906f72aa2d0fe1dbff7dbd04eea31e3dccb37a3b410775c2eb629",
+     "archiveHash": "b44f5557f48779f05efe2b0d259c91df3ab5f6b6204154a609884de949cda896",
+     "type": "auczt",
+     "triggerAt": 1798162174647,
+     "sequence": 203,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "041863309f3e5641c707fcf454486db5a1613a28fc2c4a5c4f197f558980e141",
+     "archiveHash": "0434da69ee3d04bfccbc5a0dbd7eb87ad1500793b3bee1b313a47ce1a65ced14",
+     "type": "auczt",
+     "triggerAt": 1798162150567,
+     "sequence": 202,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "3561edc9dc04c4037b702a6e2257d8577b4a441d8b7bae451ee5ae1652e4c0ab",
+     "archiveHash": "3553e050da8adc1e077df9c52d098e56cc64151f7b29b4adf856fc55c7f60d52",
+     "type": "auczt",
+     "triggerAt": 1798162125504,
+     "sequence": 202,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "7f6ff956909a7d440183006ed3d1941df71dde8c90d0230face41435832887f4",
+     "archiveHash": "475d2aba551c768436e2bae0e37c3d33dbc889ba2c139b6eed71a32a22e20486",
+     "type": "auczt",
+     "triggerAt": 1798162075057,
+     "sequence": 202,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "51f2dc0b473e4d2d3c73e1bcf67b74bfb7d48a8cf15246451f4d234da82ba917",
+     "archiveHash": "5674dd12f7b322b70f4187348f734d6de2395a5546c2a3f30a9cbe272a629146",
+     "type": "auczt",
+     "triggerAt": 1798162056741,
+     "sequence": 202,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "a5562abd337c442e469dbcc1b758c8a5b73b5889147504b9b9f477da6e6244cd",
+     "archiveHash": "1313e0d58af6e7f2a064210467a38f7bdf02337ff3a86193bf09e22503356d5f",
+     "type": "auczt",
+     "triggerAt": 1798162053388,
+     "sequence": 202,
+     "refs": [
+      160
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    }
+   ]
+  },
+  "002212": {
+   "response": "153db4b931ba76a0d6e0c191db86baaa383d2e9e9d8f8c0adf796a342e70a8b1",
+   "total": 135,
+   "excludedRadar": 68,
+   "rows": [
+    {
+     "signalId": "1b0ae8057180b0edafd51c535cd9a127e834f1efe04c5fec285a367a4907d05c",
+     "archiveHash": "3685ebfcbced82af3c54227cdf903aee5c440c1092e074cdf16f36ba75752822",
+     "type": "zt",
+     "triggerAt": 1798169302217,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 99
+    },
+    {
+     "signalId": "342056bd7e604f61bf511ad51013fc45e5cf7345528d279293a256f7632fb0cc",
+     "archiveHash": "0e1765cf3f2385669fea43497e66d007c403eb8eec2e15c9e53012a773ab6ef3",
+     "type": "涨停",
+     "triggerAt": 1798169302198,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 99
+    },
+    {
+     "signalId": "8e21344d612081b11edd807407a1e42fc9be21210498be4a75831ed665f9d0c8",
+     "archiveHash": "027585c5de171213c8b1daf125a20df2651ac4e4925fb3a8a58ae34073a9881c",
+     "type": "zt",
+     "triggerAt": 1798169118307,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 96
+    },
+    {
+     "signalId": "a9cc336e6e732a41ed6696af0eaeac8ca7efdcd94789ce123268c9fae2c64574",
+     "archiveHash": "3d8734b5eb8ebce24f9c53d520815721b5f1edf1b049ea68e2110411374c89eb",
+     "type": "涨停",
+     "triggerAt": 1798169118280,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 96
+    },
+    {
+     "signalId": "6271912b6c79a3efd6fda71d661ebcf5585098582ec57a4eae376447f0022e16",
+     "archiveHash": "7afbc20bbf160c5c6af42541f042eae9ace5cb429d659f96a81c9408a37fb148",
+     "type": "zt",
+     "triggerAt": 1798168937333,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 93
+    },
+    {
+     "signalId": "8561d914f7ef2e203ffd15a8b8f2a42ccbd8c9fb25523b222c673a1b2ffe3326",
+     "archiveHash": "988d143409598f43d58dcf86473cbcde9ff49e336ba8ef2d31316ecf288cb18e",
+     "type": "涨停",
+     "triggerAt": 1798168937303,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 93
+    },
+    {
+     "signalId": "148176377a47cb42fa4207aa1aadd078babf6c4ebdea2bf18934932bc9fc8699",
+     "archiveHash": "5749c7da2873fe815e1f41fe50c72bc4201a27d77f26372b378018207c167aa2",
+     "type": "zt",
+     "triggerAt": 1798168756234,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 90
+    },
+    {
+     "signalId": "dacd1039d4d29e1dba2da7a8f454d24a07b6fa4c3de93432d43862b25e62511d",
+     "archiveHash": "de6a05cbb6c35df0230998d9e176bddbee746fcd0534af2f4bea6adadb602aa1",
+     "type": "涨停",
+     "triggerAt": 1798168756209,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 90
+    },
+    {
+     "signalId": "d504ee9a9c466e666aab96f7ab954adf99f641a5e6966bf70dca8f0c6c0d6bca",
+     "archiveHash": "5299f5a1993425908126050dd5a07b9ba0faeca8a89b19903c2676ae18b00010",
+     "type": "zt",
+     "triggerAt": 1798168571038,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 88
+    },
+    {
+     "signalId": "013c72c0800620302045719f85cc2443a7d64d456295975fe533279d75b6997b",
+     "archiveHash": "b5360f8653fe4c850958ff1df9669385874f0dd80ddb453c7a37adb32674c3cc",
+     "type": "涨停",
+     "triggerAt": 1798168571025,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 88
+    },
+    {
+     "signalId": "389e1f6b4032a048fe4eb3426e5ff61928f09fd3de1d7c6e722e5136e361dd92",
+     "archiveHash": "7eaf84c8198cfcd45c8230f7c5516c717513b3f64922515706628d6f6d125170",
+     "type": "zt",
+     "triggerAt": 1798168387210,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 86
+    },
+    {
+     "signalId": "29231510e0068d5e837da59b51b551dba5fdf12344083cd7fd04972371592e87",
+     "archiveHash": "9587cb3ceb9211a3ffd854c66e45020e3642851ed5afb95339d825d520f22b79",
+     "type": "涨停",
+     "triggerAt": 1798168387174,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 86
+    },
+    {
+     "signalId": "fd2a96a7988808c01310634ab633a428c2e450ec1c40f36155d9bc90119b6c1c",
+     "archiveHash": "fe31c0f17e85dba885bf998e61196cb5dc94e137641abed4155f9d258e9d0274",
+     "type": "zt",
+     "triggerAt": 1798168205398,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 84
+    },
+    {
+     "signalId": "b232588a9a30003526332694f17d22dccb4b2fb2b40665e070f2692b4bfa53ff",
+     "archiveHash": "89bfd9940f26a6da47fd56e4626e4c16993679aa1ae31db0afb293b918919fe7",
+     "type": "涨停",
+     "triggerAt": 1798168205357,
+     "sequence": 265,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 84
+    },
+    {
+     "signalId": "d61f412d76687f69aefc9df9c64a052fba5d83a1f19f471e72850e645273e7e4",
+     "archiveHash": "d258f903e7ec23dde38f588eb832e11c58928e240c0f7e676efa5da7129212d4",
+     "type": "zt",
+     "triggerAt": 1798168021960,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 82
+    },
+    {
+     "signalId": "ff0f4c5c4f48be4cf727f1d0f3d8790644a6eea29836984a8af6018e6a883aae",
+     "archiveHash": "851dc357e6acd3e13d6252c0e4299874eec6de3f57bf2c8c0dc65075c56baa75",
+     "type": "涨停",
+     "triggerAt": 1798168021928,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 82
+    },
+    {
+     "signalId": "61127a84247383b4fc501182db728d31d6c88f37cc122eb73b8b7a65a55887af",
+     "archiveHash": "9b5bc7f43e775555881abd5aef9fa690b8dcdfc5dfdcb46081ebc265f73bb685",
+     "type": "zt",
+     "triggerAt": 1798167841312,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 80
+    },
+    {
+     "signalId": "ed56307e9c734e3e77e61be30e7c1d332267fedbb0f07afd83a7af3728e1c23c",
+     "archiveHash": "4cb04a0da8c772cdb193326a6ad8028583e20c934f57f4347700730187d904fc",
+     "type": "涨停",
+     "triggerAt": 1798167841244,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 80
+    },
+    {
+     "signalId": "148df0aceb3c66a94d227c9089fed38d2bfc2c079c192f5444d1107205817cf0",
+     "archiveHash": "76e516e496b06e2029e38d038b9f6a4adb6a3c91b7cb7d5d7abdc41ecfcd40f2",
+     "type": "zt",
+     "triggerAt": 1798167658318,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 77
+    },
+    {
+     "signalId": "041611420f1965184279d27d85e8ff69f21ecf5eca33d8e03bc21411c856279a",
+     "archiveHash": "6e9af77f53c9146c03f46478e193d31d00ca7e7c73f911d5d5be5d1c5c49c0ce",
+     "type": "涨停",
+     "triggerAt": 1798167658272,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 77
+    },
+    {
+     "signalId": "994d690d1e919ccfd4ca34cbffb11d33a189f6dbb7aa97a112890ff38f22908d",
+     "archiveHash": "379ed04f01a9024d8b6fe65ede4cca180624724fc699a8d4904f86393a7cec42",
+     "type": "zt",
+     "triggerAt": 1798167474988,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 75
+    },
+    {
+     "signalId": "f054a5b129f14186dedaabf7aa5535ff18c4c39b2379c9fc13665a9f073c6d87",
+     "archiveHash": "e5a04e708d5961a78be853c084ca1fea94427ac47b03587a6875de8e90008964",
+     "type": "涨停",
+     "triggerAt": 1798167474943,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 75
+    },
+    {
+     "signalId": "e2cd3a8029c2c5fc9380edaba64e272a2f23811fa8565665175c6981d9e50ef3",
+     "archiveHash": "32510ae146349f685207fc3c085ad86c631ddecbd15285195153b2e305751653",
+     "type": "zt",
+     "triggerAt": 1798167291204,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 72
+    },
+    {
+     "signalId": "0e98415ee119647aaab968395fee3fc5f2e7002d2bd343cf1ef6d1b148c3ea4a",
+     "archiveHash": "2a8c7b45f2e6e67875bbe1e4eac210691021e16db09e5c88bb94101d042ed794",
+     "type": "涨停",
+     "triggerAt": 1798167291180,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 72
+    },
+    {
+     "signalId": "fd74d42b107a19b624e1cfe27c5286001066a61ed89b17f09ee402c3fc18f863",
+     "archiveHash": "929ca988db719d4b270994fb00c7f6e00d4b0de864314214f54110be1359c5fb",
+     "type": "zt",
+     "triggerAt": 1798167106928,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 69
+    },
+    {
+     "signalId": "a561788617347f5340adb20b96e759efc1b10fe791e9bd5e633d66b658727f59",
+     "archiveHash": "cca7a8fe7fee9819be2d57b7b12aa9aef1ca259479ba26c40370a57d0369c888",
+     "type": "涨停",
+     "triggerAt": 1798167106896,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 69
+    },
+    {
+     "signalId": "34459a090fb36da0e9a9c5e450b18106a5b51b2c7747413915de15a6ae9c59c4",
+     "archiveHash": "3664753c793c8b3dadc6cace1576833893e825a33c5963b002ef8cb8f62034eb",
+     "type": "zt",
+     "triggerAt": 1798166925485,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 65
+    },
+    {
+     "signalId": "8cf63f3879fc890b9ee6dc217d27f052ca1156eb020b8c1f9ad4b84f409b3977",
+     "archiveHash": "59c6dfebc54785f946dd98583232817b4099f184d51ae9215368098f2e78cb11",
+     "type": "涨停",
+     "triggerAt": 1798166925424,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 65
+    },
+    {
+     "signalId": "fafd8f49ec75320e2a8974b442ad548983cabe30a24a84d86d9094fd07e55044",
+     "archiveHash": "ce33983fb03fddc48f6c3572ce57cad58e2e1a3acbbe008ce0b29409f8ad71b8",
+     "type": "zt",
+     "triggerAt": 1798166742891,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 62
+    },
+    {
+     "signalId": "6b9201e5f92e5fb46427f2c0ccdffebfa65b414d675c1728f53abddad4ae6832",
+     "archiveHash": "3090ce3289599a6d8d7541320f1b448c2e2ec39f6e18b83d1b7e7c9c26bfd87c",
+     "type": "涨停",
+     "triggerAt": 1798166742855,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 62
+    },
+    {
+     "signalId": "88a60616e795dab31c4748efcfdf317b5af2c81247cc54720ba7d6fc1bd0b90b",
+     "archiveHash": "b28c95ed82b4ca760d8e6e470ef7f39c36491bb8b0820195d5c74676f2676f90",
+     "type": "zt",
+     "triggerAt": 1798166562301,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 60
+    },
+    {
+     "signalId": "d823b2316ad2a91a2aba41bdab8ac9950ca4ac270ac927cbeb39f5f2e01733ee",
+     "archiveHash": "9bf20ddac98ce42075612aa323721db979f163a3004a93279f4452a05a0615a1",
+     "type": "涨停",
+     "triggerAt": 1798166562268,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 60
+    },
+    {
+     "signalId": "f648d6e4295102e710d84096a8b5bc098035ed3613628ad426c9d82e75292e78",
+     "archiveHash": "a0cd9640a34e18748a4ef13b1ad0af305ec46ac7f3db1e42e892325a33519e99",
+     "type": "zt",
+     "triggerAt": 1798166379085,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 56
+    },
+    {
+     "signalId": "40f0ae6dcdcf2389e269d48720a91fe41a8c2faf4abd87a2548dbfedde9ccdfd",
+     "archiveHash": "6f2f03660294139748c3b2b097d7fa0f729928feced4c34794513457a21dc51c",
+     "type": "涨停",
+     "triggerAt": 1798166379038,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 56
+    },
+    {
+     "signalId": "9140edaaf5504959d26ea5e0f948b31b6b80385ce1f0ef590a1c810b8e4df7af",
+     "archiveHash": "be87c34b1c8682470fb88a07431cde71d1b5d0edac9d7213da7737bade56d2dd",
+     "type": "zt",
+     "triggerAt": 1798166196241,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 54
+    },
+    {
+     "signalId": "b5e04ad088b114966c40918b87c14f53578a5bf4469201bca1f3eec0b44b6116",
+     "archiveHash": "89b8956df8043b371d37fe3acd9d484e43ba9190bfe4474445adc109da0eb17c",
+     "type": "涨停",
+     "triggerAt": 1798166196213,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 54
+    },
+    {
+     "signalId": "b2356a986bd4cecf64a5afedaed6bab6ff4b6deae361f3fc4da00541d0b02f5a",
+     "archiveHash": "78fab6fe23e494ca62f913ff3e6a66a397ca25a5ad0b94f979c676035daeeb12",
+     "type": "zt",
+     "triggerAt": 1798166009140,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 52
+    },
+    {
+     "signalId": "f6ad1a78c2cec8066ee9e8e526f0d2060b15ce2a72c4fa2b087d17dd81b883dc",
+     "archiveHash": "9ec4073f05f74c742ad555642191e04fccc4eed4f17be008e5da2612bc589662",
+     "type": "涨停",
+     "triggerAt": 1798166009056,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 52
+    },
+    {
+     "signalId": "6328888754b1007ae0e029a57788bff4cea1de95e94836c1cb34976d975ceebb",
+     "archiveHash": "34f54fd4767b76e21ac6763d61c7a450352f32cfdb6031a77503eb5e348d4fed",
+     "type": "zt",
+     "triggerAt": 1798165821859,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 50
+    },
+    {
+     "signalId": "b87ad74425e98bd58e9a8d134d7269d5fd5b3e74f8d3eb621f6cf7bf73c0b563",
+     "archiveHash": "d581019e93587a727f04bdf7cef4fe4e979e92e89e96e31085f08e7ae1d09197",
+     "type": "涨停",
+     "triggerAt": 1798165821831,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 50
+    },
+    {
+     "signalId": "2dac26f7bec9be17143ea5cdf0aa85fcaa2a21ceded88ddbbd2c3efc61ee2633",
+     "archiveHash": "54ebdfd01bd8c4ffeb1dd8a6016ddc5870a9246941e0bcd00378df5208bc0499",
+     "type": "zt",
+     "triggerAt": 1798165639359,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 48
+    },
+    {
+     "signalId": "716849b1f7fba96538b8cfcee3ba393102dc0f16439330c5a7dce285bfdc4c7f",
+     "archiveHash": "b69281c8a66c01042f0d31065b68a81d5b0d057d08d351f20369a2e234ea8293",
+     "type": "涨停",
+     "triggerAt": 1798165639329,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 48
+    },
+    {
+     "signalId": "8482894d112881a5f9c1eb948b37576569c8642cc231123521e36604eb5b0a5b",
+     "archiveHash": "c7686e3ee667de3128a72940a8113856b23b240065b0e1705d0f9a19adbef9af",
+     "type": "zt",
+     "triggerAt": 1798165454728,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 46
+    },
+    {
+     "signalId": "83114ecaea193953353f7dfe4ef343d4b702bc44e0f0ef11f7420cb77340caa0",
+     "archiveHash": "6a336155d4cd8bbde1f3f0cb7c1e665a2614184c9f24f745279adb64314e6a23",
+     "type": "涨停",
+     "triggerAt": 1798165454703,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 46
+    },
+    {
+     "signalId": "c765ee9a23cda2c49d91629b354f8395748fae9f70b6a1bbd62ce749d7ee053b",
+     "archiveHash": "b6212f6de66d3ff9af6921623eeedc6eb86ea86ef376b6d099341c04873cc4f8",
+     "type": "zt",
+     "triggerAt": 1798165272241,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 45
+    },
+    {
+     "signalId": "ff591cc8cebdcc62a0896f2c874ba4459dd6baaea3e8f38513617ef15608efdb",
+     "archiveHash": "ef65ee4ba5898d520ee8244681f661e16c0e50b34ff92aa650724a8039b2aa9a",
+     "type": "涨停",
+     "triggerAt": 1798165272201,
+     "sequence": 250,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 45
+    },
+    {
+     "signalId": "3f11481daf174d37d1fbb3d82013a189cb7c982d8c7486ceb131d1931a1ee135",
+     "archiveHash": "040ada281ed962891e87ba3efa669ad110b38003fcf7f779bf6089fdcdc5e6f1",
+     "type": "zt",
+     "triggerAt": 1798165086799,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 42
+    },
+    {
+     "signalId": "e6add822be2665c32bb7108bb23335f5a5db5bdaa64d355ebcf2de8a6d24ac86",
+     "archiveHash": "c4859e3547166884f64c5496fe5c68b18c911568b41a7abe48a14dd624b74468",
+     "type": "涨停",
+     "triggerAt": 1798165086735,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 42
+    },
+    {
+     "signalId": "ac73bb25759c0add52a5331b6e6e2e9e6c398ce0ce2435cbd8256a92838edf80",
+     "archiveHash": "2becca909560143a9d4f4cb3288b53bdb99a3b63103763767851d2fdd69b0f64",
+     "type": "zt",
+     "triggerAt": 1798164905519,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 41
+    },
+    {
+     "signalId": "a6696a533f12dadf1015db78d605ef7eeef5573cc3131c563c1c9eee046d5885",
+     "archiveHash": "7befd80e2d6aaf3cd04681ad749fc261c57af221ce73b71e8be7d3b73c9abac2",
+     "type": "涨停",
+     "triggerAt": 1798164905402,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 41
+    },
+    {
+     "signalId": "78ff9dfefd2260ebc84c074594d38548cfebc3402d85dd0ef31d613c4e2cb2df",
+     "archiveHash": "cd6739b1e5cf1bb59277fb2d016c8a140461ba993765e72bc6f706ec1c32d682",
+     "type": "zt",
+     "triggerAt": 1798164721947,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 38
+    },
+    {
+     "signalId": "09547770cf0858c6355523df1cb24a62cf59761a47cef052ef71410ec3ebdd01",
+     "archiveHash": "21c603a89c776d757ad4a5bed1669b587b9ec8b3e17f65df955d67c4af70be63",
+     "type": "涨停",
+     "triggerAt": 1798164721817,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 38
+    },
+    {
+     "signalId": "c63752af77bbfc2221be0dac51e601a7c7d287f3e1b0c3525523681f5a63a7f6",
+     "archiveHash": "1596f3ed15336b0000a0b9a585b3d3b6280ed609949f4d951fbf77bcb4b20349",
+     "type": "zt",
+     "triggerAt": 1798164538094,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 35
+    },
+    {
+     "signalId": "0dab0fdbc066d1f2ac6c374001b9463c461a3a306dd9d5ab0534cfb9c338fa0a",
+     "archiveHash": "44a6c656725501a055ce5fa4d26fb7aa85304c530dc4ddbae1924c43380aafdd",
+     "type": "涨停",
+     "triggerAt": 1798164538068,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 35
+    },
+    {
+     "signalId": "ba72616da36c175301329785625ae84eaa6c841d8a868c0721df0afab8e602cf",
+     "archiveHash": "adad727229c956be9ff55af0f7587a6b0fbc4ce4f6d7392215fe9501cf2f01d8",
+     "type": "zt",
+     "triggerAt": 1798164355071,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 33
+    },
+    {
+     "signalId": "f786ecf25d668e1bbf9552377f90d8019434a0b2b706955f59ae7d25a3492072",
+     "archiveHash": "6737aa7b37eb43075082159b1347fe5130d1179899c3189c39c668c376c4a902",
+     "type": "涨停",
+     "triggerAt": 1798164355001,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 33
+    },
+    {
+     "signalId": "9c562f2f9f4ae24bb77a5694afcd6d7041c165a3f9e77967621eedf1025b62a0",
+     "archiveHash": "e69431783dba9dcc958befe7852291c6f124def66889ff06edc7bdeef6124a4f",
+     "type": "zt",
+     "triggerAt": 1798164172780,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 31
+    },
+    {
+     "signalId": "14f717803c2138cffe3f08fa0e35b6fd4d714e4d51997fe55f57e022d9cf9680",
+     "archiveHash": "65a27b93003fca4e55f4a12b084cb0f1c084458586d0fce0f141bd22d137f596",
+     "type": "涨停",
+     "triggerAt": 1798164172739,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 31
+    },
+    {
+     "signalId": "1339857c78b32b6d5e79e8332525cae558616e5a604df8f3bddf81c531210865",
+     "archiveHash": "43709c0d3f9f6aea7fab99e2262b2530f45153428db59201864ff9ecfd3e75d4",
+     "type": "zt",
+     "triggerAt": 1798163989428,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 28
+    },
+    {
+     "signalId": "45af4471886e33a47d4ffe888ab246ca955314ce7665858b8d9d66ab915dea91",
+     "archiveHash": "c4148f832f037458af7e3c1c7969c765a00d401e5569c5c52a35543523b0ff49",
+     "type": "涨停",
+     "triggerAt": 1798163989369,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 28
+    },
+    {
+     "signalId": "1797430babeeba6285006d5f0aa6cb2211576bbd442a097e55fe9f085dd3d7a3",
+     "archiveHash": "88ed313d5caa2040c2d5872a36f1fcd3ac5120aba2e817e4f1becb7f12f98e46",
+     "type": "zt",
+     "triggerAt": 1798163808507,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 25
+    },
+    {
+     "signalId": "b26a4622a7207833b6767880c11a57629a7763c96af61b4c473a5f39247887d1",
+     "archiveHash": "ff234ff0f1891324c60570dce3663e21d6749fec0bdc4c86abf76a174a8f26b8",
+     "type": "涨停",
+     "triggerAt": 1798163808474,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 25
+    },
+    {
+     "signalId": "33d6a0907d6ef0a1fb5747c85e2df8742db04c37bea239dde095123eb1e65074",
+     "archiveHash": "f5f65d2a579626817a454b6f1bd11610c11042066219dd8082238fff49aae0aa",
+     "type": "zt",
+     "triggerAt": 1798163627787,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 22
+    },
+    {
+     "signalId": "f242a3e6c33e77a7b3fc366845a88ff2f88ffcd73a5c2b16f0b8a08460c66c6b",
+     "archiveHash": "4585ee18acad84088591e5de2b279a13452552e6cf3b062e7ac79ad54d06d637",
+     "type": "涨停",
+     "triggerAt": 1798163627734,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 22
+    },
+    {
+     "signalId": "41649a0c09ba6e3bcc36e30c186f33fa958436eee22db76285dc97475005f342",
+     "archiveHash": "399a1bf0401f7ced2cbe68f241d9038ec83fc1afb8d4c0e4eb0a97361ca67d7d",
+     "type": "zt",
+     "triggerAt": 1798163445940,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 19
+    },
+    {
+     "signalId": "3e15d57fa98ba453d105a92e0c5b0b0601dce5c51f4dae4b112debb00528bdfd",
+     "archiveHash": "1a9f48d37ffc4f4ebca209a27293a16e4dab398a7beecb6b2d20fcb9d0a0415b",
+     "type": "涨停",
+     "triggerAt": 1798163445853,
+     "sequence": 218,
+     "refs": [
+      114,
+      215
+     ],
+     "suppressed": [
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 19
+    },
+    {
+     "signalId": "06fca21b1116696495cbaec32cad477c40c7f1b99d3a6c7cfdfd91685b8467ae",
+     "archiveHash": "683c5bcc17848655125511cc95da57a0cadf5a025a30d0c826c0293fdd21c256",
+     "type": "ztsent",
+     "triggerAt": 1798162309531,
+     "sequence": 203,
+     "refs": [],
+     "suppressed": [
+      "NO_NEWS_VERSION_KNOWN_AT_TRIGGER"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 2
+    }
+   ]
+  },
+  "603906": {
+   "response": "82de8be44f235b4ee8fbb364449f939a180604086836557963fa6fc26abb54cc",
+   "total": 30,
+   "excludedRadar": 15,
+   "rows": [
+    {
+     "signalId": "4ad8981c4659aa82238cb96817a34dceb1ada0dab91e2f1d0582d633bb4a3501",
+     "archiveHash": "15ec2de885dc5ef43abfe9521dfb98abf9c3a47c0eec48397f693c69f72b0949",
+     "type": "zt",
+     "triggerAt": 1798169335357,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 99
+    },
+    {
+     "signalId": "525973cf52c5b96759148f726647323583de0e026476fbfcaee933d0372fe313",
+     "archiveHash": "e2a24f50a86e170210b37d078f967328d97f3aa5d6a319b58c62c7d89c515f4e",
+     "type": "涨停",
+     "triggerAt": 1798169335324,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 99
+    },
+    {
+     "signalId": "79f2f86995f9ad214ee96b5736fafa561fa89f9bd1f900a42fdd89899bd8f1a2",
+     "archiveHash": "085981ce6433014a759ac8d61afae35290d810887a9dfa3c7e1117d1416941b0",
+     "type": "zt",
+     "triggerAt": 1798169151209,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 96
+    },
+    {
+     "signalId": "b7b4a4d370007cdcc00515ee8e9e6b7ee53a4a860ed0c40844585510cb983050",
+     "archiveHash": "02cbaddca25dcf68dd74ff2e126e7aeffe2bb563bca855a3d77dec7e813eb565",
+     "type": "涨停",
+     "triggerAt": 1798169151130,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 96
+    },
+    {
+     "signalId": "20c416f87bb5556ea9e122181360e544b60948daa5774275d78335251e996364",
+     "archiveHash": "11e60162694749436c5ddb4c4a03f5feb8f32990f6e11c8d1944e87156bc2c41",
+     "type": "zt",
+     "triggerAt": 1798168967332,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 93
+    },
+    {
+     "signalId": "f53c4ac61b47de6263fbd7e37575ae4be783d5588e8f7b9a56dd94032b2b6c0c",
+     "archiveHash": "cd4d1c78620ee7ad01c948799b49f83656d67b30a519785f9aebaf8f0d3b3c9f",
+     "type": "涨停",
+     "triggerAt": 1798168967313,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 93
+    },
+    {
+     "signalId": "771de09bd69aecf01ab3090b5cf82e0c91e6f6ad7cedb1359662a957e0f6f406",
+     "archiveHash": "0bf01b815c2d1a577d663b904a05a00601024a7f89752eb2c99d9b541084172b",
+     "type": "zt",
+     "triggerAt": 1798168782273,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 91
+    },
+    {
+     "signalId": "08e51484b2978fa030e5151fe7c33cfda878aed8875b76d3ff618af65af83b9b",
+     "archiveHash": "917c9cbb49e98bff19a136957597e02137ab52a729a21da18b3a63ef61be790e",
+     "type": "涨停",
+     "triggerAt": 1798168782243,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 91
+    },
+    {
+     "signalId": "603fa6a62bf6fb27f9c291c94260e26fc02de06bf0b5996a54750aa9cf4babb4",
+     "archiveHash": "dc96bf6b93622e97d1052ceb8710be017cf5ca98cc7c8079bd9b88fcef37d1f7",
+     "type": "zt",
+     "triggerAt": 1798168596439,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 88
+    },
+    {
+     "signalId": "f82ad138e6bb2b58c5f3d8982bd9d715204108d76cf5b3fe9efda5e608764fac",
+     "archiveHash": "341f4f89921d09821493a1d748df7ed5fa3c3393ebc2e27819726494c3f07a35",
+     "type": "涨停",
+     "triggerAt": 1798168596416,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 88
+    },
+    {
+     "signalId": "c0689322b8b2af04f7f4774a11f6fd813ce676f2d8c6a48b308e45c0cc6d5ac0",
+     "archiveHash": "538975e793cbe410a0f23d317be3374068d5d1022277766a4e764c87693641c7",
+     "type": "zt",
+     "triggerAt": 1798168413114,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 87
+    },
+    {
+     "signalId": "8d3e5a954d59663de9a04ec6c398af68814b9ebfeebca17dd21cb8d66f4c9dbd",
+     "archiveHash": "5782de7e29574598dde6c7c2c6f8e16f228834609f655b78a096d8c6ebd70086",
+     "type": "涨停",
+     "triggerAt": 1798168413049,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 87
+    },
+    {
+     "signalId": "f2fcbfaf3c2e2b07356fc6f7f9cccb925c38d1593ee6ff16c1acbc3b099708fd",
+     "archiveHash": "c3435f136c079a5bae5d01eace9375c43aae9b392f496f43af3d4df057e41dcc",
+     "type": "zt",
+     "triggerAt": 1798168231831,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 85
+    },
+    {
+     "signalId": "2321c189b8ec6a7e50deab937286083087d0b5509bebea893718edd2bc53836e",
+     "archiveHash": "0f73823b830f21ce3dcb666a6037981300bd2213ea049d3270c54afee353245e",
+     "type": "涨停",
+     "triggerAt": 1798168231801,
+     "sequence": 265,
+     "refs": [
+      221,
+      264
+     ],
+     "suppressed": [
+      "SECURITY_REMOVED",
+      "UNKNOWN_OR_INVALID_REVISION_TIME",
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 1,
+     "knownBatches": 85
+    },
+    {
+     "signalId": "586950e78cdf7849dd914b4bb2ac4f6248b65790bf61756d264b9b0d01a5964c",
+     "archiveHash": "cf7bb4d75bd8165530411464210d9fd9914081743da0c3c367dd0c78a0e9e2f0",
+     "type": "ztsent",
+     "triggerAt": 1798165083514,
+     "sequence": 218,
+     "refs": [],
+     "suppressed": [
+      "NO_NEWS_VERSION_KNOWN_AT_TRIGGER"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 42
+    }
+   ]
+  },
+  "000573": {
+   "response": "7205dca1b3b2dc810789fb935689a0bac709fc441313f881c774a89eccecfa89",
+   "total": 7,
+   "excludedRadar": 0,
+   "rows": [
+    {
+     "signalId": "fa12386a7fa535b24df837dc4dcec8dfcd7dfc6ad4d0b81e13a45543b87314aa",
+     "archiveHash": "40de2782b2674cb05f9eb8fe3b90b1040af3743a466f3171dd319bf6a242cd47",
+     "type": "auczt",
+     "triggerAt": 1798162193551,
+     "sequence": 203,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "fdf3d9635633ce97311a93ebe8877ec0589da57a2d7f7d5cfb5a057a54d560ef",
+     "archiveHash": "daecdb3966a69922bc29781a3b7be9b5e18f5a4c56832a78ee0da98706602a41",
+     "type": "auczt",
+     "triggerAt": 1798162174655,
+     "sequence": 203,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "a822b05ea87c9eb4e07674bf5cbda1bc3249e86c9b7918fe5f1e5b83a1f62f5b",
+     "archiveHash": "c0008b8a3cc12f4fffd9f92354d4663ca7764f489486f902206ef0181ba2b68d",
+     "type": "auczt",
+     "triggerAt": 1798162150572,
+     "sequence": 202,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "0f64d24fc54c8d654a40b28d2f658a86cfb091f3e2c8d9b7cfaa42f487cf4160",
+     "archiveHash": "4a9ac210bdbd69f3838677b75d33c41d9402df6a98320c6138703cc32f182a96",
+     "type": "auczt",
+     "triggerAt": 1798162125551,
+     "sequence": 202,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "583b51235c298b59fd9aa5b4ab6c0bf68eeed80617cf2904b4c91dbec5d33363",
+     "archiveHash": "a96f89d50ae9a1f6bfd91032872aa747374ea0695e236f24db1e36589cd6e402",
+     "type": "auczt",
+     "triggerAt": 1798162075064,
+     "sequence": 202,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "01235a438c96c5fc726064382d696c9c652c116a3213ae9bbd08d24e130f5386",
+     "archiveHash": "2ea055fe51526b28914efe09a2a16fcedcb9d21fb46fe0cfcce9335920a7a72b",
+     "type": "auczt",
+     "triggerAt": 1798162056746,
+     "sequence": 202,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    },
+    {
+     "signalId": "39258bba68e65a2d99e86cfd76cd0e1288c1d730376e8951ad56869375aacaff",
+     "archiveHash": "664489b8976e8d37ff16aeb4c573189d8d5b4b2b877c017463d86ef2a59e9512",
+     "type": "auczt",
+     "triggerAt": 1798162053406,
+     "sequence": 202,
+     "refs": [
+      144
+     ],
+     "suppressed": [
+      "MISSING_ORIGINAL_LINK",
+      "SUMMARY_ONLY"
+     ],
+     "missingFundSamples": 0,
+     "knownBatches": 0
+    }
+   ]
+  }
+ },
+ "readouts": [
+  {
+   "width": 1440,
+   "code": "002104",
+   "asOf": 1798162986691,
+   "versions": [
+    [
+     160,
+     "unknown"
+    ]
+   ],
+   "seq": 160,
+   "expected": "原始记录",
+   "response": "154f211b17512ae368d4634d468781304e59ea889ac8a2d4b01d976c1d9d0f02",
+   "text": "3fbcfd9e82c3009f8ab1c68ebeb8356ad0e3463f0d570d6fdd507c8bb1e0924b",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:06；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "002104",
+   "asOf": 1798165162543,
+   "versions": [
+    [
+     247,
+     "unknown"
+    ],
+    [
+     160,
+     "unknown"
+    ],
+    [
+     118,
+     "superseded"
+    ]
+   ],
+   "seq": 247,
+   "expected": "已修订",
+   "response": "57714de5d029b5d695b22e4a8451c7c1d4c150a26a45ed5d474fcfe2d2c8c996",
+   "text": "2c3c6d85bc7e7ac316760922e57672eaa02dfb5f6d6b7888d430b33406cfa022",
+   "lines": [
+    "历史研究截点 2026/12/25 10:19:22；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "603906",
+   "asOf": 1798165083514,
+   "versions": [],
+   "seq": null,
+   "expected": null,
+   "response": "954d46e6f219c538c5099cd5d8ef180223f6c2b91ccc08b2a843d69be56292f3",
+   "text": "b83658e43f81b511d6afc2716055d2dfdee4854c10d627f97ba677058b66a967",
+   "lines": [
+    "历史研究截点 2026/12/25 10:18:03；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "603906",
+   "asOf": 1798165162543,
+   "versions": [
+    [
+     221,
+     "unknown"
+    ]
+   ],
+   "seq": 221,
+   "expected": "原始记录",
+   "response": "1c7d73b0c3af4f2051f8aee91a100aea0483e4b07ce1ec6c9b71efc8bdf7009f",
+   "text": "e083655860738486f615da8bbb8e00a6bb0fbe2f515fca4aeb27026e93210464",
+   "lines": [
+    "历史研究截点 2026/12/25 10:19:22；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "603906",
+   "asOf": 1798169335357,
+   "versions": [
+    [
+     264,
+     "security-removed"
+    ],
+    [
+     221,
+     "superseded"
+    ]
+   ],
+   "seq": 264,
+   "expected": "证券关联已移除",
+   "response": "31c17298bd5490579ec7607b23225d61597092ba2d8f282353d8d7c794ba2d97",
+   "text": "20a320341c46cae3c6ef1d459b6d956dcf3f1a67a6ca5e3931f9b25e3596eecd",
+   "lines": [
+    "历史研究截点 2026/12/25 11:28:55；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 证券关联已移除",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；该截点的最新修订已移除此证券关联；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "000002",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     211,
+     "security-removed"
+    ],
+    [
+     81,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "seq": 211,
+   "expected": "证券关联已移除",
+   "response": "0e6ff8408d498b1bef08bebd9e8e46a2d696246800aa49e627f0ba0af3253ed7",
+   "text": "91f10069a0ddb2a97f357b82d336d3ff111e927ea159690f4e3c37cf5ca54d75",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 证券关联已移除",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；该截点的最新修订已移除此证券关联；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "600048",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     211,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "seq": 211,
+   "expected": "已修订",
+   "response": "93078b2fe0e33c8a5ced634a26ec0a71051b0acfdb0b838afa43d323f01641fc",
+   "text": "af9b4425921b889bd9556940b58588acc226d84494831df600ee3cfb94f53667",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 1440,
+   "code": "601288",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     210,
+     "unknown"
+    ],
+    [
+     6,
+     "superseded"
+    ]
+   ],
+   "seq": 210,
+   "expected": "已修订",
+   "response": "5ff309fc151ad0af7dd0cb89516cf49dbe8ae6c4b0e34ee60b9fbc27e1fa525f",
+   "text": "06fbfe1b76456180ec0e9b93eeaaeb67f676c31519649dfc74f1d38b9765de2c",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "002104",
+   "asOf": 1798162986691,
+   "versions": [
+    [
+     160,
+     "unknown"
+    ]
+   ],
+   "seq": 160,
+   "expected": "原始记录",
+   "response": "b13b596a558e26c14fc614becf83c2e6404fd26c7f7dd26c4f8639f4852e9c9c",
+   "text": "3fbcfd9e82c3009f8ab1c68ebeb8356ad0e3463f0d570d6fdd507c8bb1e0924b",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:06；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "002104",
+   "asOf": 1798165162543,
+   "versions": [
+    [
+     247,
+     "unknown"
+    ],
+    [
+     160,
+     "unknown"
+    ],
+    [
+     118,
+     "superseded"
+    ]
+   ],
+   "seq": 247,
+   "expected": "已修订",
+   "response": "2f3ac8dd886456627f7c472592cee212f2350f9242f9b3272cdeb565ea3e578a",
+   "text": "2c3c6d85bc7e7ac316760922e57672eaa02dfb5f6d6b7888d430b33406cfa022",
+   "lines": [
+    "历史研究截点 2026/12/25 10:19:22；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "603906",
+   "asOf": 1798165083514,
+   "versions": [],
+   "seq": null,
+   "expected": null,
+   "response": "ba2bc148097ea14381c8696e83b6022e2131b9b5a93904b0eaaf406c0ac18ff4",
+   "text": "b83658e43f81b511d6afc2716055d2dfdee4854c10d627f97ba677058b66a967",
+   "lines": [
+    "历史研究截点 2026/12/25 10:18:03；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "603906",
+   "asOf": 1798165162543,
+   "versions": [
+    [
+     221,
+     "unknown"
+    ]
+   ],
+   "seq": 221,
+   "expected": "原始记录",
+   "response": "6915a448e49d656b1fbac1ba6822e18da35e37e587e4c59624475b73f3d1499e",
+   "text": "e083655860738486f615da8bbb8e00a6bb0fbe2f515fca4aeb27026e93210464",
+   "lines": [
+    "历史研究截点 2026/12/25 10:19:22；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "603906",
+   "asOf": 1798169335357,
+   "versions": [
+    [
+     264,
+     "security-removed"
+    ],
+    [
+     221,
+     "superseded"
+    ]
+   ],
+   "seq": 264,
+   "expected": "证券关联已移除",
+   "response": "e1b234f71993c435ce47f3c713fc80a65126bce21d8207d0d744cfae7057e2ba",
+   "text": "20a320341c46cae3c6ef1d459b6d956dcf3f1a67a6ca5e3931f9b25e3596eecd",
+   "lines": [
+    "历史研究截点 2026/12/25 11:28:55；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 证券关联已移除",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；该截点的最新修订已移除此证券关联；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "000002",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     211,
+     "security-removed"
+    ],
+    [
+     81,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "seq": 211,
+   "expected": "证券关联已移除",
+   "response": "52eefe01a01cfe8222dda6c43927bf6ed4c4f51f36b5b9b23ea5a4c4e4ffda28",
+   "text": "91f10069a0ddb2a97f357b82d336d3ff111e927ea159690f4e3c37cf5ca54d75",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 证券关联已移除",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；该截点的最新修订已移除此证券关联；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。",
+    "eastmoney-fast-news · 原始记录",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "600048",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     211,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "seq": 211,
+   "expected": "已修订",
+   "response": "372bfb253a0f24c1df253d2ebaf6fa631cf54878df3d7336eb4b1093edb2b379",
+   "text": "af9b4425921b889bd9556940b58588acc226d84494831df600ee3cfb94f53667",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  },
+  {
+   "width": 390,
+   "code": "601288",
+   "asOf": 1798162994433,
+   "versions": [
+    [
+     210,
+     "unknown"
+    ],
+    [
+     6,
+     "superseded"
+    ]
+   ],
+   "seq": 210,
+   "expected": "已修订",
+   "response": "b307aee75c2d6f1b67c56d8d534a618258f385fcdf56ce95ee783725af0e6ee2",
+   "text": "06fbfe1b76456180ec0e9b93eeaaeb67f676c31519649dfc74f1d38b9765de2c",
+   "lines": [
+    "历史研究截点 2026/12/25 09:43:14；仅显示当时已归档的返回范围内版本。不是完整历史，不能用于下单。",
+    "eastmoney-fast-news · 已修订",
+    "摘要或节选",
+    "归档可知时间",
+    "原文凭证",
+    "正式披露",
+    "未独立核实",
+    "待核验事项：独立正式披露核验、主体名称及行业归属待核对；金额与有效时间必须由原文语境核验，不能由关键词认定；持仓、冻结计划及交易状态未接入本新闻投影；完整原文待核对。影响：本条仍需原证据核对，不能据此确认买卖依据。"
+   ]
+  }
+ ],
+ "boundary": [
+  {
+   "code": "601288",
+   "seq": 210,
+   "at": 1798162994432,
+   "versions": [],
+   "response": "294ed0f024ca6bf1e653463ef7fb7355ac4f78943b91b831869de044a8e39afe"
+  },
+  {
+   "code": "601288",
+   "seq": 210,
+   "at": 1798162994433,
+   "versions": [
+    [
+     210,
+     "unknown"
+    ],
+    [
+     6,
+     "superseded"
+    ]
+   ],
+   "response": "063406496ad622a509848b6d673ad8ce6f8b79b944cc732702390fd6d064d9f1"
+  },
+  {
+   "code": "000002",
+   "seq": 211,
+   "at": 1798162994432,
+   "versions": [
+    [
+     81,
+     "unknown"
+    ],
+    [
+     19,
+     "unknown"
+    ]
+   ],
+   "response": "78eb96f5b3e15a1604648c1f611066cc0ff563e31f3ffd43a70ecfa55f959a9b"
+  },
+  {
+   "code": "000002",
+   "seq": 211,
+   "at": 1798162994433,
+   "versions": [
+    [
+     211,
+     "security-removed"
+    ],
+    [
+     81,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "response": "720daef575ead92a6e02aafa5eb60d7dc1eae92d5629932eaa40ef448202aa3d"
+  },
+  {
+   "code": "600048",
+   "seq": 211,
+   "at": 1798162994432,
+   "versions": [
+    [
+     19,
+     "unknown"
+    ]
+   ],
+   "response": "bbd2ceeb54982cd5dc6b337766b3a19f246caab432bbe8d3650ae022c7a7438c"
+  },
+  {
+   "code": "600048",
+   "seq": 211,
+   "at": 1798162994433,
+   "versions": [
+    [
+     211,
+     "unknown"
+    ],
+    [
+     19,
+     "superseded"
+    ]
+   ],
+   "response": "2747469e9f418ca12b97344f6b35919a603db66783d1e397512d5b78ba800c57"
+  },
+  {
+   "code": "002104",
+   "seq": 247,
+   "at": 1798165162542,
+   "versions": [
+    [
+     160,
+     "unknown"
+    ]
+   ],
+   "response": "59e42d3dfd5ed3c3f9a1eaa12aba1ad82afa36c1bd131d30dc3cd9d4a69ffdb5"
+  },
+  {
+   "code": "002104",
+   "seq": 247,
+   "at": 1798165162543,
+   "versions": [
+    [
+     247,
+     "unknown"
+    ],
+    [
+     160,
+     "unknown"
+    ],
+    [
+     118,
+     "superseded"
+    ]
+   ],
+   "response": "ee4026c3521a0233d2e728c1172e747aea7577b5964e3c4b0aa242e0ab1ab497"
+  },
+  {
+   "code": "002212",
+   "seq": 215,
+   "at": 1798162994432,
+   "versions": [],
+   "response": "ce976fe35c70cb0757a4bbef76e4f70ec186e13230d0209c7e52b79013475620"
+  },
+  {
+   "code": "002212",
+   "seq": 215,
+   "at": 1798162994433,
+   "versions": [
+    [
+     215,
+     "unknown"
+    ],
+    [
+     114,
+     "superseded"
+    ]
+   ],
+   "response": "7664440dac1ba2ee0a5a3942a73ea51286e2e9a8081b9652226086869e78caff"
+  },
+  {
+   "code": "603906",
+   "seq": 221,
+   "at": 1798165162542,
+   "versions": [],
+   "response": "e393c18d8529805b7d9931359ca2e66d5f70b334521fa0215832159053050ebe"
+  },
+  {
+   "code": "603906",
+   "seq": 221,
+   "at": 1798165162543,
+   "versions": [
+    [
+     221,
+     "unknown"
+    ]
+   ],
+   "response": "0894fffa0e1f1d2fd0b168c047859fe77a85ae37752f22d9ab80fefef85d6b14"
+  },
+  {
+   "code": "603906",
+   "seq": 264,
+   "at": 1798168165133,
+   "versions": [
+    [
+     221,
+     "unknown"
+    ]
+   ],
+   "response": "5f8d2875aacdbd3dafa4863e4ff94518bc93a693a1f940172bdd375fc3fc375f"
+  },
+  {
+   "code": "603906",
+   "seq": 264,
+   "at": 1798168165134,
+   "versions": [
+    [
+     264,
+     "security-removed"
+    ],
+    [
+     221,
+     "superseded"
+    ]
+   ],
+   "response": "f72ca40dd1959a842dba8f15f2bf38c003cb31b3ae05007efe2a809444165899"
+  }
+ ],
+ "viewDenied": {
+  "/api/signals/evidence?code=002104&date=2026-12-25": 200,
+  "/api/research/news-evidence?symbol=002104": 200,
+  "/api/research/deep/capital-policy": 403
+ },
+ "capitalPolicy": {
+  "response": "8684cf2a2d60350069d008e2c5aacdffccc900910cf7c1af8c2695a4a5c59d66",
+  "stages": [],
+  "reportAt": null,
+  "scope": "No report loaded in the clean copy. Public summaries alone do not constitute declared policy evidence."
+ },
+ "news": {
+  "6": {
+   "eventHash": "a7109d43d49f4299c721854ba1d2f4d70d0841d0ddc995b3cacc6d7b79658c32",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798153259000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [
+    "601398"
+   ],
+   "supersedes": null,
+   "eventId": "202612243963683855",
+   "bodyScope": "provider-summary",
+   "bodyHash": "c5af01a0c602b9da1b59ad3fa17869082e00066f94d66238dcd0bcad4c61db6b",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "19": {
+   "eventHash": "55954a4d85b00c944a713ae0718b6b14e63c3934e1a5ebddc9371c8952c501c5",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798139085000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [
+    "000002",
+    "600048"
+   ],
+   "supersedes": null,
+   "eventId": "202612243963680930",
+   "bodyScope": "provider-summary",
+   "bodyHash": "7f284275ea65e7d6c96e5cc64060c9f5d74db4adafdd3c7f80d2f8a0155b671f",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "114": {
+   "eventHash": "88e2816ba4a845de7870b862e7ad7f7d4158a11944a2573c65eb497128a2882c",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798157820000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [],
+   "supersedes": null,
+   "eventId": "202612253963955070",
+   "bodyScope": "provider-summary",
+   "bodyHash": "8e3580418f0ba1c8d1114288dfa40dae00163247b0f09c990fa04cc2d1add4e3",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "118": {
+   "eventHash": "ec9dda10c69ca8631e854bb2bebb6ab4494249b1f7d868263583eb58cb48170a",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798157646000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [],
+   "supersedes": null,
+   "eventId": "202612253963958442",
+   "bodyScope": "provider-summary",
+   "bodyHash": "18ce2ffe361f71d0f3e2d15562ffbece7b4576424bdc1c484cc55234695b2151",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "144": {
+   "eventHash": "5d557f2d23bc493639f42cfae90825679507df887efa6f8079e9a523eb6a094e",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798122992000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [
+    "000573"
+   ],
+   "supersedes": null,
+   "eventId": "202612243963666927",
+   "bodyScope": "provider-summary",
+   "bodyHash": "b900bcc4be1bfb9128ff913c57490b94a2efe0b5cc98870f4993775143c875ce",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "160": {
+   "eventHash": "0e2a4fbedf2926b7ef75712429e18c0201d99b08b7847e86555c7659e0a0ee39",
+   "recordedAt": 1798161307348,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798111929000,
+   "receivedAt": 1798161307348,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [
+    "002104"
+   ],
+   "supersedes": null,
+   "eventId": "202612243963516056",
+   "bodyScope": "provider-summary",
+   "bodyHash": "d0730abb4b52b7433353361c6f8f537da079c1600672d8ec03d85e4cd41e3bf3",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "210": {
+   "eventHash": "d9df4e5124c40d8dccb5dbd94ea8d1a0e2c24dbf41fb8a7499e69beb4e095f11",
+   "recordedAt": 1798162994433,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798153259000,
+   "receivedAt": 1798162994433,
+   "revisedAt": null,
+   "kind": "revised",
+   "securities": [
+    "601288",
+    "601398"
+   ],
+   "supersedes": "a7109d43d49f4299c721854ba1d2f4d70d0841d0ddc995b3cacc6d7b79658c32",
+   "eventId": "202612243963683855",
+   "bodyScope": "provider-summary",
+   "bodyHash": "c5af01a0c602b9da1b59ad3fa17869082e00066f94d66238dcd0bcad4c61db6b",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "UNKNOWN_SOURCE_REVISION_TIME",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "211": {
+   "eventHash": "c1ad9f7fd545071fe43b3bb624b5ab28a5c4ead2b4b1edd92bc4d8b6c5704da9",
+   "recordedAt": 1798162994433,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798139085000,
+   "receivedAt": 1798162994433,
+   "revisedAt": null,
+   "kind": "revised",
+   "securities": [
+    "600048"
+   ],
+   "supersedes": "55954a4d85b00c944a713ae0718b6b14e63c3934e1a5ebddc9371c8952c501c5",
+   "eventId": "202612243963680930",
+   "bodyScope": "provider-summary",
+   "bodyHash": "7f284275ea65e7d6c96e5cc64060c9f5d74db4adafdd3c7f80d2f8a0155b671f",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "UNKNOWN_SOURCE_REVISION_TIME",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "215": {
+   "eventHash": "4f3b3d9b539745eee58d359c11cef19ca40d7f2c996e350a77ee17a1959a5294",
+   "recordedAt": 1798162994433,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798157820000,
+   "receivedAt": 1798162994433,
+   "revisedAt": null,
+   "kind": "revised",
+   "securities": [
+    "002212",
+    "688225"
+   ],
+   "supersedes": "88e2816ba4a845de7870b862e7ad7f7d4158a11944a2573c65eb497128a2882c",
+   "eventId": "202612253963955070",
+   "bodyScope": "provider-summary",
+   "bodyHash": "8e3580418f0ba1c8d1114288dfa40dae00163247b0f09c990fa04cc2d1add4e3",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "UNKNOWN_SOURCE_REVISION_TIME",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "221": {
+   "eventHash": "0d16765d822990a5ba357c4f44434db4d16482792fc2f237dd52c1e1de6217b5",
+   "recordedAt": 1798165162543,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798165049000,
+   "receivedAt": 1798165162543,
+   "revisedAt": null,
+   "kind": "original",
+   "securities": [
+    "603906"
+   ],
+   "supersedes": null,
+   "eventId": "202612253964205123",
+   "bodyScope": "provider-summary",
+   "bodyHash": "05026e231e87e96a0ab54b6821670d2dd5813517ae717ac51fbd25ae6c8ba01a",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "247": {
+   "eventHash": "f449af6f53b95d6c452ba64deb4143cab2e93dce85edcd134ed9d536a7987410",
+   "recordedAt": 1798165162543,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798157646000,
+   "receivedAt": 1798165162543,
+   "revisedAt": null,
+   "kind": "revised",
+   "securities": [
+    "002017",
+    "002104"
+   ],
+   "supersedes": "ec9dda10c69ca8631e854bb2bebb6ab4494249b1f7d868263583eb58cb48170a",
+   "eventId": "202612253963958442",
+   "bodyScope": "provider-summary",
+   "bodyHash": "18ce2ffe361f71d0f3e2d15562ffbece7b4576424bdc1c484cc55234695b2151",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "UNKNOWN_SOURCE_REVISION_TIME",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  },
+  "264": {
+   "eventHash": "dcae5edb12b2fbdb75e4adf74248b12c6933fdf7bd8b2b80d621fb7f604a7ec3",
+   "recordedAt": 1798168165134,
+   "source": "eastmoney-fast-news",
+   "publishedAt": 1798165049000,
+   "receivedAt": 1798168165134,
+   "revisedAt": null,
+   "kind": "revised",
+   "securities": [],
+   "supersedes": "0d16765d822990a5ba357c4f44434db4d16482792fc2f237dd52c1e1de6217b5",
+   "eventId": "202612253964205123",
+   "bodyScope": "provider-summary",
+   "bodyHash": "05026e231e87e96a0ab54b6821670d2dd5813517ae717ac51fbd25ae6c8ba01a",
+   "uncertainty": [
+    "SOURCE_NOT_INDEPENDENTLY_VERIFIED",
+    "LOCAL_CLOCK_NOT_ATTESTED",
+    "UNKNOWN_SOURCE_REVISION_TIME",
+    "MISSING_ORIGINAL_LINK",
+    "SUMMARY_ONLY"
+   ]
+  }
+ },
+ "limits": [
+  "No official issuer bulletin or policy declaration with attributed source, source revision time and archival provenance. News association is contextual only.",
+  "No usable fund row in 100 archived attempts. Suppression, not neutral money flow.",
+  "Historical gate and association revision only, no new real-time observation, real notification, physical devices or trading."
+ ],
+ "signed": false,
+ "counts": {
+  "allSignalEndpointRows": 180,
+  "excludedRadarStatus": 83,
+  "withNewsBinding": 97,
+  "transportCutoffs": 14,
+  "domQueries": 16,
+  "fundBatches": 100,
+  "fundRows": 0
+ },
+ "note": "603906 在首次触发前已发稿，但本地入档晚 79029 毫秒，未绑定。资金第 42 批因来源限制未发请求，第 43 批入档晚 4668 毫秒。此后 14 次触发的关联均已撤回。002104 的 8 笔原始信号未采纳之后才追加代码的第 247 号记录。仅证明原始摘要何时可见以及不合格证据被排除。",
+ "interfaces": [
+  "GET /api/signals/evidence",
+  "GET /api/research/news-evidence",
+  "GET /api/research/deep/capital-policy",
+  "/nova/index.html#/lab/evidence",
+  "scripts/audit-archived-funds.js --day"
+ ],
+ "reproduce": "git archive 79330c88:V6_BO public src config scripts strategies server *.js package.json package-lock.json (quote *.js), extract in pin. Bash run.sh original.json, then node pin/scripts/audit-archived-funds.js /workspace/live/2026-12-25/am/fund-batch-archive --day 2026-12-25 1798165083514 603906 >early.json and python finish.py. Relative output times and response SHA reflect a single run.",
+ "verifiedScripts": {
+  "test.py": "36e3adce22880e9aa47c5e66b819b9b38852cb79f41a06dbb2227ae435a0f546",
+  "run.sh": "bf74cca426e730ae23d460471c84bab6e611c52fc42803ad16af8239930d5590",
+  "finish.py": "3e3cf8dd52ab7fb46e49e6b237234af279bfc82d706237e57cda55918c9675e2"
+ }
+}

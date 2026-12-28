@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const {createScheduledTrace}=require('../../src/core/runtime-trace');
 function install(ctx,source,id,intervalMs){
- const declaration=source.match(/^function tracedInterval\(name,fn,ms\)\{[^\n]+\}$/m);
+ const declaration=source.match(/^(?:function tracedInterval\(name,fn,ms\)\{return setInterval\(_scheduleTrace\.wrap\(name,fn,ms\),ms\);\}|function tracedInterval\(name,fn,ms,schedule=setInterval\)\{return schedule\(_scheduleTrace\.wrap\(name,fn,ms\),ms\);\})$/m);
  assert.ok(declaration,'production tracedInterval declaration must exist');
  const trace=createScheduledTrace();
  assert.equal(trace.expect([{id,intervalMs,maxRunMs:900000}]),true);

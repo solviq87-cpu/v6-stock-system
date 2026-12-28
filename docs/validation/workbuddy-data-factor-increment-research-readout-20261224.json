@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-86",
+ "workItem": "dataFactorIncrement80j / incrementalStudy / runEvidence80p 最终评价只读回执接进原研究页",
+ "capturedAt": "2026-12-24T20:57:43+08:00",
+ "baselineHead": "9ac1290",
+ "scope": "V6_BO/public/nova/research.js（:421-574，154 行纯新增）、新增 V6_BO/tests/research-data-factor-increment-readout.test.mjs（233 行，6 测试）、新增本证据。未改 src/core/complete-workbench.js、src/core/factor-shadow-evolution.js（在 policyFiles(16)+455 闭包内）、server.js、三处文档或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/complete-workbench.js:175-185,196-237 产出 finalEvaluation80.dataFactorIncrement80j（4 个 sha256 已核验 artifacts、dataKinds 全 unknown-not-proved、incrementalStudy status unknown|descriptive-only、canTrade/autoPromotion/productionWeightsChanged=false）与 runEvidence80p；V6_BO/src/core/factor-shadow-evolution.js:908-929 为纯投影。public/ 下 dataFactorIncrement80j|incrementalStudy|runEvidence80p 字面消费者为 0；V6_BO/public/nova/research.js:420 对 mode==='integrated-research' 只调 :136-160 的 comparisonCoverage（仅消费 80e）。实测 runCompleteWorkbench 常规输入即得完整 80j。",
+ "modules": [
+  {
+   "id": "WB-86-A",
+   "workItem": "renderReport 集成研究分支追加只读回执段",
+   "consumer": "public/nova/research.js:1339/1435/1472/1473 → POST /api/research/complete-run → server.js:30057 → src/server/research-worker.js:4 → runCompleteWorkbench → :285 renderReport → :420 comparisonCoverage → :574 新增调用 → 原研究页。",
+   "implementation": ":425 dataFactorIncrementReadout(report)：形状门 mode/kind/status、64hex 指纹、枚举、有限数值、权限 flags；:426 整段未知盒（可核原因 + flags 未知）；:539 门汇总；:541 正式只读回执（facts 回显 canTrade/autoPromotion/productionWeightsChanged=否、artifacts 原样 id/verified/sha256/summary、dataKinds、incrementalStudy 的 reason/missingKinds 或 kinds 的 pairedSamples/meanPairedDifferencePct/verdict + limitations、80p rows）；:574 调用。无 innerHTML/fetch/定时器/btn/download，沿用既有 DOM helper 与 textContent；:420 与既有文案、渲染顺序逐字不变，未触碰 WB-68 的 market-judgment 段。",
+   "before": "git show HEAD:V6_BO/public/nova/research.js 覆盖后新测试 6 项 0 pass / 6 fail（#1-#6）。",
+   "after": "恢复修复版（cmp 逐字验证）6 pass / 0 fail；主代理统一红态覆盖 4 个已跟踪生产文件后 18 项 1 pass / 17 fail，恢复后 18/18/0。",
+   "test": "tests/research-data-factor-increment-readout.test.mjs（6 测试）：复用 complete-workbench-multi-window-display.test.mjs:10 的 make() 生成真实 80j（runCompleteWorkbench），沿用 research.js 既有 vm/DOM harness（含真实 comparisonCoverage/projectMarketJudgment 切片）；含 descriptive-only 配对原件、80j unknown 分支、16 个伪造/非法指纹/非有限数值/枚举/缺字段整段未知用例、既有段落顺序、无新增请求/控件。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff 为 154 insertions / 0 deletions、独立复跑新测试 6/6/0、确认 :420 与既有渲染顺序未动。",
+  "adjacent": "相邻三文件组合修复版与 HEAD 基线均 22/20/2，失败编号 5、7 逐条一致（均为『研究目录须为0700』Windows 0700 夹具门）；含新测试组合 28 项：修复版 26/2（仅 5、7）、HEAD 基线 20/8（5、7 + 23-28）。额外 research.js 邻近 4 测试组两态均 28/26/2、失败 1、2 相同（studio fixture fatal-runtime、offline startup /nova/industry-horizon-readout.mjs，属既有/在途环境门）。主代理 12 文件相邻大组合两树同为 93/50/43、失败编号逐条一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-09；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check exit=0、failures=[]；git diff --check=0；两个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）均不含 public/nova/research.js；干净 HEAD 导出实测 diagnosticImplementationManifest 455 文件、fingerprint 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356，research.js 不在闭包。当前工作树因并行 WB-87 在闭包内改 src/server/research-workspace-job.js 呈 456 文件 / 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4；把 research.js 在 HEAD 版与修复版间互换两次指纹同为 8ed5dc7b…，证明本批不产生指纹变化。src/core/factor-shadow-evolution.js 字节不变（sha256=9d0f309828b22b98ecf6c79617135330dd4b71f96d9c916b37b8b5eb3ea6ea18）。",
+  "distinction": "本批既无 implementationFingerprint 变化、也无 policyFiles 预注册算法源码指纹失效；指纹变化完全由并行 WB-87 产生，已在 UNIFIED-09 按既有 fail-closed 登记。"
+ },
+ "tradeoffs": [
+  "沿用既有 DOM helper 与整段未知盒，unknown 保留 reason 与 missingKinds、不把未知写成 0 或肯定结论，descriptive-only 才列配对样本与 verdict。",
+  "16 类伪造/非法指纹/非有限值/枚举/缺字段一律整段未知，避免把 80j 描述性证据写成晋级或交易结论。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时、studio fixture fatal-runtime、offline startup 与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/complete-workbench.js、src/core/factor-shadow-evolution.js、server.js、public/research.html 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 public/nova/research.js 的 :421-574 新增块，删除新增测试与本文档即可恢复旧研究页；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

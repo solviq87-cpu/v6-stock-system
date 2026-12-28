@@ -7,7 +7,7 @@ const time=x=>Number.isSafeInteger(x)&&x>=946684800000&&x<4102444800000;
 const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(Date.parse(x)).toISOString().slice(0,10)===x;
 const chinaDay=x=>new Date(x+28800000).toISOString().slice(0,10);
 const genuine=x=>x&&typeof x==='object'&&!Array.isArray(x)&&!['simulated','synthetic','fixture','mock','testSample','conflict','sourceConflict','withdrawn','revoked','retracted','superseded','invalidated','canTrade','canTrain','canNotify','verifiedLive'].some(k=>x[k]===true);
-const security=x=>typeof x==='string'&&/^(?:sh\.(?:600|601|603|605|688|689)\d{3}|sz\.(?:000|001|002|003|300|301)\d{3})$/.test(x);
+const security=x=>typeof x==='string'&&/^(?:sh\.(?:600|601|603|605|688|689)\d{3}|sz\.(?:000|001|002|003|300|301)\d{3}|sz\.302132)$/.test(x);
 function projectBaoStockSecurityBasic(input){
  if(!genuine(input)||input.provider!=='baostock'||input.interface!=='query_stock_basic'||
     !time(input.receivedAt)||!time(input.asOf)||input.receivedAt>input.asOf||

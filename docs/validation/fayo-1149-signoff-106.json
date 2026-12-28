@@ -1,0 +1,39 @@
+{
+  "batch": "1149-106",
+  "reviewedCommit": "d15413e964750ad967f60f2f9fc3b0f12befa6c5",
+  "reviewedAt": "2026-12-22T19:25:25+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "SYS03 证券标识、同名区分和历史行业归属",
+  "impactReview": "复用日线证券身份校验和交易板块判别器。只读历史样本与原观测接口，按交易所、六位代码、当日行业截面及上市区间绑定。只为明确标记的历史样本补充描述，原评分与策略不读此投影。",
+  "testedSHA256": {
+    "V6_BO/public/nova/research.js": "c10c5fc4307e3e54803e3d92e79a7dfa4f17c6b20d5c7488a0ebabea0654cae9",
+    "V6_BO/src/core/historical-universe.js": "ff6c69c19c42463af98cac781e05e85b30a77bd7023dd50ee5c1029ac96017cd",
+    "V6_BO/src/core/kline-source-continuity.js": "a9bbb8509934ff2b08d35322fb9a3cf50d01da66852f51cb46c804eaa5ed1ec5",
+    "V6_BO/src/core/a-share-price-limit.js": "e440eecb835773535521ed4f32076c77c7a37b6a39019a985968bfa0e7017835",
+    "V6_BO/src/core/observed-market-regime.js": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+    "V6_BO/scripts/verify-historical-identity.py": "f93fb525e74552ed1c9176b0da40df69980bb349a382ac5c35c5c5c5b81a5a6a",
+    "V6_BO/tests/observed-market-regime.test.js": "61f8afddd31cbee5ce062c097639627cac83f14fa27c32d60c13298c97317024"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-volume-readout.json": "2534dfd9f24279e01e440ce5a98f091b367f84191451a7f98637e1c050351baf",
+    "fayo-1149-history-observation-conflict.json": "6840b6cc2863df09b80371e5e6f06784d44bd4a82dd6a11bb9c32246ae79f62b",
+    "fayo-1149-historical-identity.json": "7aa93aa8934c3aee6cd0c50b0c6bd96c16b0bb4d1b80fb33689df6d4709bb672"
+  },
+  "items": [
+    {
+      "id": "SYS03",
+      "subject": "市场证券标识与同名消歧，板块行业历史归属",
+      "group": "历史证券身份",
+      "decision": "正式验收",
+      "finding": "编辑 1440、390 触控从原卡导入沪深 2010-06-30 和 2014-03-31 两期数据，逐项对照交易所代码、同名及行业。东方明珠 600637、600832 不串股，百联股份主档名从两条到一条，深市 000002 独立。匿名及查看拒绝。重复、冲突别名、退市、跨日均有隔离测试。",
+      "evidence": [
+        "fayo-1149-volume-readout.json",
+        "fayo-1149-history-observation-conflict.json",
+        "fayo-1149-historical-identity.json"
+      ],
+      "exception": "主档名只作检索，不代表历史当日简称。FREE_DATA_v0 日期截面不证明当时首次可知，不外推为全市场历史名册、历史概念板块覆盖或 SYS04 通过。390 为浏览器触控。"
+    }
+  ]
+}

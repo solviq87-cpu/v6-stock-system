@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-50",
+  "workItem": "回测风控证据门、行情传输退避接线与决策版本回显清洗",
+  "capturedAt": "2026-12-24T14:04:00+08:00",
+  "baselineHead": "e4e3d1fdc075858244266058ab3e3599c2f038c7",
+  "scope": "三处互不重叠的生产门禁/接线闭合，另附 C37 阶段性统一复验证据；不改正式阈值、schema、签收状态或历史冻结档。",
+  "modules": [
+    {
+      "id": "WB-50-A",
+      "workItem": "风险否决不得把未知/伪造证据补成中性 0（回测风控、风险否决高于收益评分）",
+      "rootCause": "V6_BO/src/core/risk-filter.js 的 filterCandidate 原用 Number(c.avgTurnover||0) 与 Number(c.riskScore||0) 比较，NaN/Infinity/字符串/对象/数组/null/undefined 会得 NaN 或 0 使比较恒 false，未知证据直接通过；minTurnover/maxRiskScore 为 NaN/Infinity/-1/'1e7'/'75'/101 也可关掉否决。",
+      "implementation": "V6_BO/src/core/risk-filter.js:8-10,16-23 严格数值校验：成交额与门槛须为有限非负数，风险分与 maxRiskScore 须为有限数且在 0..100；门槛无效显式拒绝，minTurnover>0 时成交额未知或不足归入『流动性不足或证据未知』，风险分未知归入『综合风险评分未知或无效』，其余沿用原『综合风险过高』。ST/退市、停牌、涨停封死与 allowLimitUpLocked 原语义逐项保留。",
+      "consumer": "V6_BO/scripts/strategy-smoke.js:5,12（npm run smoke:strategy）真实调用该生产模块；修后输出 ok:true, finalScore:80.08, regime:trend。",
+      "before": "node --test V6_BO/tests/fayo-risk-filter-unknown-evidence.test.js → 3 项 1 通过 2 失败",
+      "after": "同命令 3/3；npm run smoke:strategy --silent 通过",
+      "adjacent": "node --test V6_BO/tests/dtl-data-receipt-readiness.test.js V6_BO/tests/phase4-candidate-liquidity.test.js V6_BO/tests/phase4-candidate-priority-integrity.test.js V6_BO/tests/phase4-strategy-input-integrity.test.js → 43/43；子代理另复验 portfolio-risk-linkage 等四文件 39/39"
+    },
+    {
+      "id": "WB-50-B",
+      "workItem": "历史行情导入的物理传输失败接入既有供应商退避门（稳定性演练：超时/失败→可控恢复并保留错误原因）",
+      "rootCause": "V6_BO/src/core/market-data-center.js 的 createMarketDataCenter.sync 用 governor.run(sourceUrl, receive) 预约物理请求，但 receive 从未接收或上报 receipt；503/超时等失败在 complete(false) 因 started=false 被 settleCircuit 早退，failures 永不累加、退避门不打开，持续故障绕过退避重复打原行情源且无错误原因。既有门在 market-request-governor.js:306-307（failureLimit=3, recoveryDelay=30000）、:388 settleCircuit、:628-636 receipt.fetchStart/fetchStatus。对照 public-market.js:88-93 与 quote-cross-check.js:61-63 已正确接线。",
+      "implementation": "V6_BO/src/core/market-data-center.js:161,167-171：receive 改为 async receipt，在 fetchImpl 前调用 receipt?.fetchStart?.()，在 checkResponse 前调用 receipt?.fetchStatus?.(response?.status)；可选链兼容不传 receipt 的注入 governor，429/403 仍走原 checkResponse 持久冷却，仅 5xx/超传输超时计入传输退避。",
+      "consumer": "createMarketDataCenter.sync() 外部历史行情导入链本身，复用原 createMarketRequestGovernor，未新增引擎/依赖/接口。",
+      "before": "node --test V6_BO/tests/market-data-center-circuit-wiring.test.js → 3 项 0 通过 3 失败；governor.measure(EM).circuit.failures=0（期望 3）、resumeAt=null、第 4 次 sync 仍物理发送",
+      "after": "同命令 3/3：持续 503 打开退避门并拒绝第 4 次物理发送，退避到期只放 1 次可控探测且失败后延长退避，无 HTTP 状态的超时同样计入；lastFailureStatus 保留原因，其它供应商族不受牵连",
+      "adjacent": "主代理用 git show HEAD 同文件覆盖做基线对照：6 文件 87 项组合修前/修后同为 49 通过 38 失败，38 个失败编号完全一致（既有 Windows 0600/0700、symlink、flock、共享 start marker 门），无新增失败"
+    },
+    {
+      "id": "WB-50-C",
+      "workItem": "决策版本回显清洗（接口交接：旧和未知不得准入、同一原发布版本到各接口一致）",
+      "rootCause": "WB-49 让 decisionIdentity 仅在完整小写 sha256 时纳入 ruleFingerprint，但 V6_BO/src/core/decision-center.js:305 仍原样回显 state.decisionRuleFingerprint||null；非法字符串会被回显为已知版本，而身份层按未知处理，卡片与冻结链看到不一致的版本证据。",
+      "implementation": "V6_BO/src/core/decision-center.js 新增 publishedRuleFingerprint：仅 typeof string 且 /^[a-f0-9]{64}$/ 时回显，否则 null；两处 decisionIdentity 调用仍传原值并由其自身校验，未改其它判定或 schema。",
+      "consumer": "V6_BO/src/core/daily-pick-review.js:115-116 的冻结链（pick-review-protocol.registration 要求 64hex，否则 registration=null）与 value.ruleFingerprint 落档；下游 review-case-contract.js、strategy-health-monitor.js 按哈希或 null 消费。",
+      "before": "在 V6_BO/tests/decision-identity-version.test.js 第 4 例追加 board.ruleFingerprint 必须为 null 的断言后 3/4（1 失败）",
+      "after": "同命令 4/4；35/35 组合（含 C37 汇总与两个生产者）通过；fayo-decision-model 31/32，唯一失败为既有『研究目录须为0700』门，修前修后一致"
+    }
+  ],
+  "verification": {
+    "combinedTargeted": {
+      "command": "node --test V6_BO/tests/decision-identity-version.test.js V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/fayo-risk-filter-unknown-evidence.test.js V6_BO/tests/market-data-center-circuit-wiring.test.js V6_BO/tests/strategy-evidence-replay.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/tests/phase4-candidate-liquidity.test.js",
+      "tests": 46,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "projectCheck": "npm --prefix V6_BO run check 通过，failures=[]；node --check 与 git diff --check 通过",
+    "unifiedRecheck": "docs/validation/workbuddy-c37-unified-recheck-20261224.json：C37 入选总账与冻结卡片双向一致性、版本与证据校验八文件 85 项 61 通过 24 失败，24 项全部为既有 0700/flock 前置门，业务断言未执行；附 WB-48/49 与远端门禁关联记录",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "boundaries": {
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "allowLimitUpLocked 仍为调用方显式声明的例外",
+      "旧档无 ruleFingerprint 时 decisionId 逐位保持原冻结哈希"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "三个模块分别回退各自生产文件与新增测试即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

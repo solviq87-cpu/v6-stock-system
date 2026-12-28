@@ -1,0 +1,70 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "sha256": "b31c60993cb5489948cffcc4108c8d6883c9d40cef3a9facdaec2ea2b9493f6a",
+  "files": 2728,
+  "controls": 26,
+  "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+  "node": "v22.23.4",
+  "production": false,
+  "signed": false,
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "seen": {
+        "status": 200,
+        "gate": {
+          "eligible": false,
+          "reasons": [
+            "MISSING_OR_CONFLICTING_SECTOR_EVIDENCE",
+            "MISSING_INDEX_WEIGHT_EVIDENCE",
+            "MISSING_FOUR_INDEX_CONTEXT",
+            "INSUFFICIENT_MARKET_FORECAST_SAMPLES",
+            "MISSING_TRADABILITY_EVIDENCE"
+          ],
+          "sector": null,
+          "sectorRef": null,
+          "weightRef": null
+        },
+        "market": {
+          "usable": false,
+          "regime": "unknown"
+        },
+        "reopened": "计算结束 · f777a006 · 开始 2026/12/26 14:04:39 · 结束 2026/12/26 14:04:40 · 耗时 122 毫秒",
+        "run": {
+          "id": "f777a006-22fe-452e-8d9b-436199f63508",
+          "state": "completed",
+          "startedAt": 1798265079924,
+          "finishedAt": 1798265080046
+        },
+        "responseHash": "0540f61f54ebe8ab64e3bbf2919ec0a1f25ddaf19472dba52a43aae28a87d9f8",
+        "inputHash": "0360fe4185268a5107e077e7340e1dda8201835442d5646b0b7ada838581b0c8"
+      }
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "seen": {
+        "restricted": true,
+        "posted": false
+      }
+    }
+  ],
+  "mode": "temporary Chromium plus Node Linux from unchanged Windows host payload",
+  "ids": [
+    "C30",
+    "FN095",
+    "RT058"
+  ],
+  "sourceHash": "3ecc8b9c8101abafba4463f2a28c4d09ac1f5676a3efba80e354866b9d006a03",
+  "symbol": "600884",
+  "observedAt": 1797933137845,
+  "asOf": "2026-12-22",
+  "bars": 120,
+  "scope": "original observation, isolated imported research only, no weights or out-of-sample claim"
+}

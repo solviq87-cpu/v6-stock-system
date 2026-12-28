@@ -63,3 +63,22 @@ test('original private account consumer marks malformed status unknown while pre
  assert.equal(observe({canNotify:'false'}).equity,100095,'invalid notification permission cannot erase a separately usable valuation');
  assert.equal(fs.readFileSync(authority,'utf8'),before);
 });
+test('a delayed provider alias or malformed delay flag vetoes publication, snapshots and watch alerts',()=>{
+ const {baseQuoteEligibility}=require('../src/core/quote-observation-view');
+ for(const patch of [{source:'tencent-delayed'}, {source:'Tencent:delay'}, {source:'tencent/delayed'},{source:' tencent-delayed '},
+  {source:'tencent.delay'},{source:'tencent delayed'},{delayed:'true'}, {isDelayed:1}, {delayed:null}]){
+  const q={...quote(),...patch};
+  for(const input of [q,{...quote(),...snapshot(q)}]){
+   assert.equal(watchConditionAlert(item,input,{now}),null,JSON.stringify(patch));
+   assert.equal(use(input,now).canTrade,false);
+   assert.equal(use(input,now).canNotify,false);
+   assert.equal(baseQuoteEligibility(input,now).screeningEligible,false);
+   assert.equal(view(input,now).quoteAt,q.quoteAt);
+  }
+ }
+ for(const patch of [{delayed:false,isDelayed:false},{source:'eastmoney-delayed',fundsSource:'eastmoney-delayed'}]){
+  const q={...quote(),...patch};
+  assert.ok(watchConditionAlert(item,q,{now}));
+  assert.equal(baseQuoteEligibility(q,now).screeningEligible,true);
+ }
+});

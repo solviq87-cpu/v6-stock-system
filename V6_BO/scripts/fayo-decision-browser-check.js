@@ -319,8 +319,14 @@ async function run(){
      assert.equal(await page.locator('.fy-decision-card').count(),0,rejected+' never produces cards');
      assert.match(await page.locator('.fy-decision-empty').innerText(),/等待有效决策数据/);
      assert.match(await page.locator('.fy-brief-times').innerText(),/决策时点待核验/);
-     await page.getByText('市场简报与完整判断依据',{exact:true}).click();
-     assert.equal(await page.locator('.fy-brief-hero h2').innerText(),'等待决策数据');
+     // The shell can restore this disclosure after the previous rejected receipt.
+     const brief=page.locator('details.fy-market-brief');
+     const summary=brief.getByText('市场简报与完整判断依据',{exact:true});
+     await summary.waitFor({state:'visible'});
+     if(!await brief.evaluate(node=>node.open))await summary.click();
+     const headline=brief.locator('.fy-brief-hero h2');
+     await headline.waitFor({state:'visible'});
+     assert.equal(await headline.innerText(),'等待决策数据');
      report.rejections.push({path:viewport.path,case:rejected,text:await page.locator('.fy-decision-empty').innerText()});
     }
     mode='valid';phase('empty');await page.reload({waitUntil:'domcontentloaded'});
@@ -351,7 +357,8 @@ async function run(){
    }finally{if(held)try{await held.route.abort();}catch{}await context.close();}
   }
   const viewerDecision=(await fixture.request('/api/decision-center','GET',null,fixture.viewerToken)).body;
-  assert.equal(Object.hasOwn(viewerDecision,'executionChecklist'),false,'the real public decision endpoint omits private execution facts');
+  assert.equal(viewerDecision.locked,true);
+  assert.equal(Object.hasOwn(viewerDecision,'executionChecklist'),false,'retired viewers have no access to decisions');
   for(const endpoint of ['/api/paper/execution-score?date='+day,'/api/paper/execution-report?date='+day]){
    const denied=await fixture.request(endpoint,'GET',null,fixture.viewerToken);
    assert.equal(denied.body?.ok,false,'the original editor gate denies '+endpoint);
@@ -368,11 +375,11 @@ async function run(){
    await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    try{
     await page.goto(origin+viewport.path,{waitUntil:'domcontentloaded'});
-    await page.getByText('编辑身份可查看执行状态',{exact:true}).waitFor();
+    await page.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await page.locator('[data-execution-code]').count(),0,'viewer home has no private stock states');
-    assert.equal(await page.getByRole('button',{name:/确认成交持仓.*仅编辑可见/}).isDisabled(),true);
+    assert.equal(await page.getByRole('button',{name:/确认成交持仓/}).count(),0);
     await page.goto(origin+viewport.path+'#/assets/paper',{waitUntil:'domcontentloaded'});
-    await page.getByText('这是你的私人工作区',{exact:true}).waitFor();
+    await page.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await page.locator('[data-execution-evidence]').count(),0);
     assert.deepEqual(privateReads,[],'viewer navigation never requests private paper evidence');
     report.privateViews.push({path:viewport.path,width:viewport.width,privateReads:0,privateExecutionRows:0});

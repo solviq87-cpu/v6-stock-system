@@ -1,0 +1,50 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "b1549b9b89ad017d73cd0adce77f5c74693e7ba10368dcb099301dc0d44c384d",
+    "utc": "2026-12-26T13:29:56.247181+00:00",
+    "phase": "restore"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "snapshotId": "501e16b7edf2518a48facf2c",
+        "totalStocks": 51,
+        "nextCursor": "NTAxZTE2YjdlZGYyNTE4YTQ4ZmFjZjJjOjUw",
+        "offset": 0,
+        "archiveStatus": "restored"
+      },
+      "stamp": "历史快照",
+      "hint": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%",
+      "errors": [],
+      "pageTwo": {
+        "injected": "clean",
+        "stamp": "未发布",
+        "content": "量化六条件扫描快照尚未发布，命中数未知",
+        "nextButton": 0,
+        "stockRemains": false
+      }
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "snapshotId": "501e16b7edf2518a48facf2c",
+        "totalStocks": 51,
+        "nextCursor": "NTAxZTE2YjdlZGYyNTE4YTQ4ZmFjZjJjOjUw",
+        "offset": 0,
+        "archiveStatus": "restored"
+      },
+      "stamp": "历史快照",
+      "hint": "读取结果 · 六条件 · 历史快照 · 收到 51 行，已评估 51 只，本批输入齐全 · 重启后已核对原档\n\n2026-11-16 · 已显示 50 / 51 只 · 扫描 51 只\n\n隔离标的0600001\n测试一；测试二\n10.00\n+1.00%",
+      "errors": [],
+      "pageTwo": {
+        "injected": "corrupt",
+        "stamp": "原档异常",
+        "content": "命中原档未通过校验，已停止展示。请核对原档后重读",
+        "nextButton": 0,
+        "stockRemains": false
+      }
+    }
+  }
+}

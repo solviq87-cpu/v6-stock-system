@@ -1,0 +1,85 @@
+{
+  "RT051": {
+    "anonymousLocked": true,
+    "connectionReset": true,
+    "accountsUnchanged": true,
+    "noPush": true,
+    "inputSHA256": "263cde3b7c71b26b265aa7ce11d2fe11cece1b7cea4f253d6e224e846de4a3e2",
+    "viewer": 403,
+    "method": 405,
+    "malformed": 400,
+    "invalid": 400,
+    "retry": 200,
+    "private": true,
+    "job": false,
+    "fingerprint": "4fb0f422bb4f4c053c5ea2e1fa685a8b5064c5dd19bc7e9dae9456fc6fa0aff3",
+    "mode": "native-daily-research",
+    "coverage": {
+      "fourteen": {
+        "evaluated": 0,
+        "unknown": 240
+      },
+      "bazi": {
+        "evaluated": 0,
+        "unknown": 240
+      },
+      "gpt": {
+        "evaluated": 0,
+        "unknown": 240
+      },
+      "python": {
+        "evaluated": 0,
+        "unknown": 240
+      }
+    },
+    "exportMatches": true,
+    "clearedAfterEdit": true,
+    "jobVerified": false,
+    "canTrade": false,
+    "verifiedLive": false
+  },
+  "RT064": {
+    "anonymousLocked": true,
+    "connectionReset": true,
+    "accountsUnchanged": true,
+    "noPush": true,
+    "inputSHA256": "263cde3b7c71b26b265aa7ce11d2fe11cece1b7cea4f253d6e224e846de4a3e2",
+    "viewer": 403,
+    "method": 405,
+    "malformed": 400,
+    "invalid": 422,
+    "retry": 200,
+    "private": true,
+    "job": true,
+    "fingerprint": "4fb0f422bb4f4c053c5ea2e1fa685a8b5064c5dd19bc7e9dae9456fc6fa0aff3",
+    "mode": "integrated-research",
+    "coverage": null,
+    "exportMatches": true,
+    "clearedAfterEdit": true,
+    "jobVerified": true,
+    "canTrade": false,
+    "verifiedLive": false
+  },
+  "RT058": {
+    "anonymousLocked": true,
+    "connectionReset": true,
+    "accountsUnchanged": true,
+    "noPush": true,
+    "inputSHA256": "2de322f88cd4fc6b09aa58e38a14e0bd2254114a6509d990906e08f6df439d11",
+    "viewer": 403,
+    "method": 405,
+    "malformed": 400,
+    "invalid": 422,
+    "retry": 200,
+    "private": true,
+    "job": true,
+    "fingerprint": "3e5e3cd14c564fbefb9c0defe7484a87ad5903121a61803a006c1173dc2b793c",
+    "mode": "adaptive-market-research",
+    "coverage": null,
+    "exportMatches": true,
+    "clearedAfterEdit": true,
+    "jobVerified": true,
+    "canTrade": false,
+    "verifiedLive": false
+  }
+}

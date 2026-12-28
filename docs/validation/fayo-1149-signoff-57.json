@@ -1,0 +1,107 @@
+{
+  "batch": "1149-57",
+  "reviewedCommit": "714718861f4572baf9dc41768a4f9c35380d6fdf",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-declaration-terms.py": "fa9545f6a462fc9f79d1660c8de460f2e3843c4031c606f2de1eddc8594985fe",
+    "V6_BO/public/nova/account-readout.mjs": "ccd9064a4ff131f1ac198e6dc447bdb682ee7515db2e7b9fca5e59302c1856ef",
+    "V6_BO/public/nova/operations.js": "6dc99abec2282f4f0cecd9eee451abc91b1d6426477feecb4814915fe664882f",
+    "V6_BO/public/nova/tianshu.html": "20ccb8a813442a3f4ef6072672c3a8c4155f497534a4d993bc6ed52aafa7e896",
+    "V6_BO/tests/fayo-account-readout.test.mjs": "02ad7539842052befb8ba755f48e878977ded8d4e632b0aa9627055cf03a8372"
+  },
+  "reviewedAt": "2026-12-22T08:01:22+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "申报资金、四项配置和两个权限标志。不含真实持仓、估值、风险结果、整卡及实发。",
+  "impactReview": "基线加所列文件，跨卡重验同版配置与回读。旧申报证据仅辅助区分券商和申报口径。空簿后按腾讯历史收盘价申报 600276，非真实持仓。",
+  "evidenceSHA256": {
+    "fayo-1149-declaration-terms.json": "ff00c2d0bf20a5c7173a01456016293fb0f6c8c09610ea189e3a2f60380536ef",
+    "fayo-1149-declared-scope.json": "a9bd9e5378846bf121a8cb92df2768e92a4010ac72ecbbcb2667583485ca2bc9"
+  },
+  "items": [
+    {
+      "id": "FD103",
+      "subject": "C07、C08、C09 GET /api/holdings summary.capital",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "申报资金 9876.54 元按分展示。零元标未设，缺字段未知。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD107",
+      "subject": "C07、C08、C09 GET /api/holdings cfg.maxPosPct",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "总仓位上限 67.5% 与实存零分别展示，不当作单票限额。缺值未知。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD108",
+      "subject": "C07、C08、C09 GET /api/holdings cfg.stopPct",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "止损按 7.5 正幅度输入，后端 -7.5% 原值跨卡一致，零与未知分开。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD109",
+      "subject": "C07、C08、C09 GET /api/holdings cfg.reducePct",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "减仓预警按 3.5 正幅度输入，后端 -3.5% 原值跨卡一致，零与未知分开。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD110",
+      "subject": "C07、C08、C09 GET /api/holdings cfg.takePct",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "止盈 16.5% 与实存零分别展示。缺值未知。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD111",
+      "subject": "C07、C08、C09 GET /api/holdings brokerVerified",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "原始 brokerVerified 为布尔 false，三卡明确未经券商核验。移除该字段后权限待核验。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    },
+    {
+      "id": "FD112",
+      "subject": "C07、C08、C09 GET /api/holdings canTrade",
+      "group": "C07、C08、C09 手工申报资金、风险边界与权限",
+      "decision": "正式验收",
+      "finding": "原始 canTrade 为布尔 false，三卡明确不可交易。移除该字段后权限待核验。 仅申报簿。隔离原风险表单保存，独立 GET 核对版本，桌面和触摸浏览器的冻结及详情入口均核过展示。缺字段为浏览器故障对照。",
+      "evidence": [
+        "fayo-1149-declaration-terms.json",
+        "fayo-1149-declared-scope.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    }
+  ]
+}

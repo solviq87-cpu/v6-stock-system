@@ -182,3 +182,18 @@ test('long-running accounts retain bounded event references without losing conti
   assert.equal(h.status,'observed');assert.equal(h.comparisonCount,1);
   assert.ok(h.observedMaxDrawdownPct>0);
 });
+
+test('same price and timestamp cannot hide a second unusable or disputed account mark in either order',t=>{
+ const f=fixture(t);f.buy();
+ const original=f.quote();
+ assert.equal(observe(f,{quotes:{600000:[original,{...original}]}}).status,'complete');
+ for(const fields of [{quoteSourceConflict:true},{quoteSourceConflict:'yes'},{receivedAt:f.now+1},{symbol:'600001'},{canTrade:false},{mode:'historical-bars'}]){
+  const other={...original,...fields};
+  for(const rows of [[original,other],[other,original]]){
+   const result=observe(f,{quotes:{600000:rows}});
+   assert.equal(result.equity,null,JSON.stringify(fields));
+   assert.equal(result.positions[0].quote.quoteStatus,'conflict');
+   assert.ok(result.positions[0].reasons.includes('QUOTE_SOURCE_CONFLICT'));
+  }
+ }
+});

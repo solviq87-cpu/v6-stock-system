@@ -35,6 +35,8 @@ test('reference and local-only candidates do not obtain execution rights',()=>{
 test('real registry resolves 51 skills, 50 governance items and 20 health dimensions without health claims',()=>{
  const r=run(['status']);assert.equal(r.candidateCount,51);assert.equal(r.governanceCount,50);assert.equal(r.healthCount,20);
  assert.equal(r.runtimeVerifiedCount,0);assert.equal(r.productionVerifiedCount,0);
+ assert.match(r.health.find(x=>x.id===12).title,/已停用.*历史回执/);
+ assert.match(r.health.find(x=>x.id===13).title,/本人私密飞书.*绑定/);
  assert.ok(r.items.every(x=>!x.productionVerified));assert.ok(r.health.every(x=>x.observedAt===null));assert.deepEqual(r.externalActions,[]);
  const s=skillsRun(['all']);assert.deepEqual(s.plannedInstalls,[]);assert.deepEqual(s.plannedExternalCalls,[]);assert.deepEqual(s.plannedEnables,[]);
  assert.ok(s.candidates.every(x=>x.externalProposalDecision.allowed===false));

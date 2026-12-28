@@ -1,0 +1,120 @@
+{
+  "seed": [
+    {
+      "code": "600000",
+      "mktcap": 2800000000
+    },
+    {
+      "code": "600001",
+      "mktcap": 39000000000
+    },
+    {
+      "code": "600002",
+      "mktcap": 120,
+      "mktcapUnit": "亿元"
+    },
+    {
+      "code": "600003",
+      "mktcap": 10000000000,
+      "retracted": true
+    },
+    {
+      "code": "600004",
+      "mktcap": 13000000000,
+      "exchange": "SZSE"
+    },
+    {
+      "code": "600005",
+      "mktcap": 10000000000,
+      "floatCap": 15000000000
+    }
+  ],
+  "route": "/api/decision-center/visuals",
+  "sha": "209b5716c6c8d336abb079c8bb455ed2fd4c9e92",
+  "calls": [
+    {
+      "role": "view",
+      "status": 200,
+      "day": "2026-12-28",
+      "ok": true,
+      "heatmap": {
+        "status": "observed",
+        "items": [
+          {
+            "code": "600001",
+            "name": "隔离1",
+            "sector": null,
+            "marketCapYuan": 39000000000,
+            "pct": 0,
+            "price": 10,
+            "day": "2026-12-28",
+            "source": "tencent",
+            "quoteAt": 1798424981233,
+            "knownAt": 1798424983233
+          },
+          {
+            "code": "600000",
+            "name": "隔离0",
+            "sector": null,
+            "marketCapYuan": 2800000000,
+            "pct": 0,
+            "price": 10,
+            "day": "2026-12-28",
+            "source": "tencent",
+            "quoteAt": 1798424981233,
+            "knownAt": 1798424983233
+          }
+        ],
+        "inputCount": 6,
+        "observedCount": 2,
+        "excluded": 4,
+        "source": "逐股供应商原始快照",
+        "scope": "当前全市场快照内有同日、市值与来源证据的股票",
+        "note": "面积按总市值（元），红涨绿跌；缺证据的股票不进入图中。"
+      },
+      "canTrade": false
+    },
+    {
+      "role": "edit",
+      "status": 200,
+      "day": "2026-12-28",
+      "ok": true,
+      "heatmap": {
+        "status": "observed",
+        "items": [
+          {
+            "code": "600001",
+            "name": "隔离1",
+            "sector": null,
+            "marketCapYuan": 39000000000,
+            "pct": 0,
+            "price": 10,
+            "day": "2026-12-28",
+            "source": "tencent",
+            "quoteAt": 1798424981233,
+            "knownAt": 1798424983233
+          },
+          {
+            "code": "600000",
+            "name": "隔离0",
+            "sector": null,
+            "marketCapYuan": 2800000000,
+            "pct": 0,
+            "price": 10,
+            "day": "2026-12-28",
+            "source": "tencent",
+            "quoteAt": 1798424981233,
+            "knownAt": 1798424983233
+          }
+        ],
+        "inputCount": 6,
+        "observedCount": 2,
+        "excluded": 4,
+        "source": "逐股供应商原始快照",
+        "scope": "当前全市场快照内有同日、市值与来源证据的股票",
+        "note": "面积按总市值（元），红涨绿跌；缺证据的股票不进入图中。"
+      },
+      "canTrade": false
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "batch": "1149-54",
+  "reviewedCommit": "c6fdf3599301cd3903218d6074da94aff5510b5b",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-daily-cursor.py": "3125893beb0c9e725779c73ad09d3d936da79191700297a37eede4d1f0d2be82",
+    "V6_BO/scripts/verify-daily-rejections.py": "04563532008cce3a1115861a8996f7886216a16ee0dc62be7657cc719c1b0432",
+    "V6_BO/public/nova/market.js": "c1c46e99106f0158a1f0b93d724ef67a74f5e43fa3b60885f66344f16931eb26",
+    "V6_BO/public/nova/stock-chart-periods.mjs": "9a4379d265149c4b075809254415d0aa1547adb4266e54fd6c94dce3cfdce153",
+    "V6_BO/public/nova/stock-timeline.js": "10eda306fc8efb6552df4193589de6d0250de2caa0a5f40341ee589229b3a109",
+    "V6_BO/tests/kline-history-pagination.test.js": "c5485dd21d02bc85dc7669d0062881bb5754e30b2d6af9bd1d388e584bb25875"
+  },
+  "reviewedAt": "2026-12-22T07:29:07+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C06 股票研究面板四项日线读取字段，不含整卡、科创板逐笔或真实零成交额。",
+  "impactReview": "本批核验版本由 reviewedCommit 加 reviewedChangesSHA256 所列文件组成。日线原回执和失败对照分开。重验两端出现变化的逐根读数和分页，复用未受影响的旧档学习资格及报价单位证据。",
+  "evidenceSHA256": {
+    "fayo-1149-daily-cursor.json": "68d720e31df5af1ebc94c1973ac2c1c62aab2a3d87c88d79ce6d32021b64e68d",
+    "fayo-1149-daily-rejections.json": "86a6e7a8d727a22a5ed3e9a0f3bca4317036707e5a45432d5341fe702462e1b7",
+    "fayo-1149-volume-readout.json": "2534dfd9f24279e01e440ce5a98f091b367f84191451a7f98637e1c050351baf",
+    "fayo-1149-chart-learning.json": "2db116ddab22c8360956804c2b4ae3b2c7799dfa9a24ca6f2a2c107e59ad5432"
+  },
+  "items": [
+    {
+      "id": "FD024",
+      "subject": "C06 GET /api/kline rows[].volume",
+      "group": "C06 股票研究面板日线原始字段与分页",
+      "decision": "正式验收",
+      "finding": "688008 腾讯 250 根、600276 同花顺 140 根带证券身份的日线。编辑 1440 和只读 390 从全局搜索进原抽屉，每根核对原股数、接口手数及点读股数。末根分别为 15467952 股和 46608781 股。删量不补零，改单位单行提示冲突。只签日线，不代替 MD21 逐笔。",
+      "evidence": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json",
+        "fayo-1149-volume-readout.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD027",
+      "subject": "C06 GET /api/kline hasMore",
+      "group": "C06 股票研究面板日线原始字段与分页",
+      "decision": "正式验收",
+      "finding": "双端 688008 首批 240 根 hasMore 为真，有加载入口。断网、分页标志缺失、游标及版本异常均拒绝拼接，保留已核页供重试。相同游标重试后原档最后 10 根 hasMore 为假，起点不可再取。600276 单页 140 根直接到起点。",
+      "evidence": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-chart-learning.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD028",
+      "subject": "C06 GET /api/kline nextEnd",
+      "group": "C06 股票研究面板日线原始字段与分页",
+      "decision": "正式验收",
+      "finding": "下一页截止 20251224 不含该日。双端核对可见提示、四次拒绝后相同 end 重试、连续性摘要与十根旧日线。拼接 250 根逐日同原档，无遗漏、重复。末页 nextEnd 明确为 null，未保留旧入口。",
+      "evidence": [
+        "fayo-1149-daily-cursor.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD032",
+      "subject": "C06 GET /api/kline dataQuality.amountMethod",
+      "group": "C06 股票研究面板日线原始字段与分页",
+      "decision": "正式验收",
+      "finding": "同花顺带身份原档的来源实报和腾讯按收盘价乘股数估算分列，逐根金额、方法和来源栏两端同原件。混入不同方法后来源栏待核、受影响行金额未知。只签 amountMethod，FD025 实报零值尚缺。",
+      "evidence": [
+        "fayo-1149-daily-cursor.json",
+        "fayo-1149-daily-rejections.json",
+        "fayo-1149-chart-learning.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    }
+  ]
+}

@@ -36,14 +36,24 @@ async function reviewDetailOf(code, date, deps) {
   }
   // 次日K线：信号日之后第一个交易日那根
   try {
-    const rows = klineRows ? await klineRows(code) : [];
-    const nd = nextTradingRowAfter(rows, ds);
-    out.nextDayK = nd
-      ? { available: true, date: String(nd.date), open: nd.open, close: nd.close, high: nd.high, low: nd.low, volume: nd.volume, pct: (typeof nd.pct === 'number' ? nd.pct : null) }
-      : { available: false, reason: '次日尚未交易（复盘生成时次日K线还未产生；历史复盘可回看）' };
+    // Production shares the finalized calendar check with the auction log.
+    // A later session cannot fill a missing next trading day.
+    if(deps?.readOutcome){
+      const o=await deps.readOutcome(code,out.name,ds);
+      out.nextDayK=o?.pending===false
+        ? {available:true,date:o.date,open:o.open,high:o.high,low:o.low,close:o.close,volume:o.volume,pct:o.closePct*100}
+        : {available:false,reason:o?.reason||'次日行情待核验'};
+    }else{
+      const rows = klineRows ? await klineRows(code) : [];
+      const nd = nextTradingRowAfter(rows, ds);
+      out.nextDayK = nd
+        ? { available: true, date: String(nd.date), open: nd.open, close: nd.close, high: nd.high, low: nd.low, volume: nd.volume, pct: (typeof nd.pct === 'number' ? nd.pct : null) }
+        : { available: false, reason: '次日尚未交易（复盘生成时次日K线还未产生；历史复盘可回看）' };
+    }
   } catch (e) {
     out.nextDayK = { available: false, reason: 'K线未取到', error: e && e.message };
   }
+  out.missingReason=out.nextDayK.available?null:out.nextDayK.reason;
   return out;
 }
 

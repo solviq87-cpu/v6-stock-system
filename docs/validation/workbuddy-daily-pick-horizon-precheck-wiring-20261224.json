@@ -1,0 +1,53 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-87",
+ "workItem": "pickReviewHorizonPrecheck 到期 horizon 只读预检接进 15s 真实调度链",
+ "capturedAt": "2026-12-24T20:57:43+08:00",
+ "baselineHead": "9ac1290",
+ "scope": "V6_BO/src/server/research-workspace-job.js（:188-189、:212-219）、V6_BO/src/server/daily-pick-runtime.js（:16-51、:66、:102-104、:202）、新增 V6_BO/tests/daily-pick-horizon-precheck-wiring.test.js（6 tests）、新增本证据。未改 server.js、src/core/pick-review-precheck.js、三处文档或其它代理独占文件；无新增定时器/调度/接口/请求。",
+ "rootCause": "V6_BO/src/core/pick-review-precheck.js:21-61 仅被 tests/batch40-rerun-review.test.js:144 调用；T+ 到期 horizon 只读预检（due/冻结档是否存在/下一次 sweep 日/优先级槽/无外部定时器声明）已实现，但 15s 调度链完全不读它。",
+ "modules": [
+  {
+   "id": "WB-87-A",
+   "workItem": "worker 同一次读取追加只读预检 + runtime 只读形状校验进 status()",
+   "consumer": "server.js:25504 tracedInterval('daily-pick-review') → src/server/daily-pick-runtime.js:54 sweep('daily-pick-update') → src/server/research-workspace-job.js:187-211 → result.result 在 daily-pick-runtime.js:63-64 校验/消费，status() 在 :161（现 :202）。",
+   "implementation": "research-workspace-job.js:188-189 把 api.dateList(p.root) 提为 availableDays、dueReviewDay 复用同一次名册读；:212-219 在 return 前追加 output.horizonPrecheck=require('../core/pick-review-precheck').pickReviewHorizonPrecheck({tradeDates:dates,availableDays,through:p.through,prioritySlot:p.prioritySlot,after:p.after})，try/catch→null，复用同一次日历读、同一次名册、同一请求时点，不新增读取或写入。daily-pick-runtime.js:16-51 新增 PRECHECK_KEYS/ROW/TRIGGER 精确 allowlist + validHorizonPrecheck（schemaVersion/scope/through/calendarSessions/priorityHorizon/horizons 逐行 due 与 cohortFrozen/status 一致性、dueHorizons/missingCohorts 派生一致、nextSweepDay、automaticTrigger 必须为 in-process-interval 15000ms 且 externalTimerDeployed=false、writes/acceptanceClaimed/canTrade 全 false）；:66 horizonPrecheck=null、:102-104 result.result 校验后只读赋值（不符→null）、:202 status() 增 horizonPrecheck。既有 sweep/冻结/复盘判定逐字未动。",
+   "before": "git show HEAD 覆盖两个独占生产文件后新测试 6 项 0 pass / 6 fail（#1-#6，为 status().horizonPrecheck 缺失与 HEAD 源码无接线字面，非 0700 环境门）。",
+   "after": "恢复修复版（cmp 逐字验证）6 pass / 0 fail；主代理统一红态覆盖 4 个已跟踪生产文件后 18 项 1 pass / 17 fail，恢复后 18/18/0。",
+   "test": "tests/daily-pick-horizon-precheck-wiring.test.js（6 tests，纯 node:test + createDailyPickRuntime 注入 job 回执 + 源码字面接线断言，无 fixture/权限门/网络）：status() 读出预检、既有 sweep/status 精确形状、伪造预检 fail-closed 不改 sweep、缺预检保持未知不阻断原 sweep、worker 源码接线、runtime 形状校验与 status 暴露。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核两个生产文件 git diff，确认 worker 只在同一次读取上追加只读字段、runtime 用精确 allowlist + fail-closed null、既有 sweep/冻结/复盘判定未动；独立复跑新测试 6/6/0。",
+  "adjacent": "HEAD 基线/红/绿三态一致：batch40-rerun-review 4/2/2（失败 2、3 为『研究目录须为0700』Windows 环境门）、pick-review-horizons 3/3/0、intelligent-trading-day-workflows 6/6/0；三文件组合 13/11/2（失败 2、3）；含新测试组合红 19/11/8（2,3 + 5-10）、绿 19/17/2（2,3），差异只来自新测试 6 项。主代理 12 文件相邻大组合两树同为 93/50/43、失败编号逐条一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-09；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check 通过（failures=[]）；git diff --check 通过；三个改动文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "本批是唯一产生诊断实现指纹变化的批次。四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）均不含 research-workspace-job.js；HEAD 的 diagnosticImplementationManifest({root}) 为 455 文件、research-workspace-job.js IN，daily-pick-runtime.js 与 pick-review-precheck.js OUT，旧 implementationFingerprint=5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356。改后新 implementationFingerprint=8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4、闭包 456 文件：新增 require 边把 pick-review-precheck.js 拉入闭包（其依赖 a-share-calendar.js / pick-review-horizons.js 原本已在闭包内）。实测 assertDiagnosticImplementationFingerprint(旧值) 抛 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE：旧诊断复用按 intelligence-evolution.js:352 既有 fail-closed 需重跑。",
+  "distinction": "与 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹失效是不同机制；本批未动 policyFiles 名单、intelligence-evolution.js 或任何 SEEDS 去『修复』指纹，未改 server.js（在 signal-rule-manifest FILES 名单内）。另两并行代理的 public/nova/research.js 与 src/server/risk-workbench-runtime.js 均 OUT 闭包，不影响指纹。"
+ },
+ "tradeoffs": [
+  "只描述到期 cohort，精确 allowlist 排除外部定时器声明与 executed/traded 等额外 flag，杜绝把 due 写成已执行或成交；不符保持 null 未知、try/catch fail-closed。",
+  "复用同一次日历读/名册读/请求时点，不新增读取、写入、定时器或调度，既有 sweep/冻结/复盘判定逐字不变。",
+  "implementationFingerprint 变化按既有 fail-closed 机制如实登记并要求重跑旧诊断复用，不绕过、不改写判定。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举/定时器，不改正式权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/core/pick-review-precheck.js、src/core/a-share-calendar.js、src/core/pick-review-horizons.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 research-workspace-job.js:188-189/:212-219 与 daily-pick-runtime.js:16-51/:66/:102-104/:202，删除新增测试与本文档即可恢复旧调度链；implementationFingerprint 恢复后闭包回到 455 文件、旧诊断复用按既有 fail-closed 规则自然恢复。不涉及历史档案、账户文件、通知或部署。"
+}

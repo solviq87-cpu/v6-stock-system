@@ -1,0 +1,1285 @@
+{
+  "day": "2026-12-21",
+  "historyFiles": {
+    "000158": "f731fe8219993ddbd5a61b9e03d17625a99b1b60b66ef7a84ae5a4a7937db3ae",
+    "000521": "6b9ad48b3966c9c47de363800e57a1e25d39a0f761cae52ae251bd8354a1565b",
+    "000525": "6397a76ab2b36d8e025ecdaa9e6761e3b5eacbec54b95a448b2f710f2a7dc012",
+    "000530": "700e43fbbe752abbe6bc7c63699fcc4392595246b6db51fbdc492f398174459f",
+    "000572": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+    "000586": "1a00d5c980b641e28e46c3588ead9a178b1369a18c4dc2a523f248a28d121d85",
+    "000678": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+    "000721": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+    "000818": "524e5410980c0ae9367e71d2ea5c93f7102c8e6fa892c75f2a016ec42051bae2",
+    "002017": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+    "002031": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+    "002045": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+    "002086": "0e016b7d1e6839e9a297880443f48c29bc159d63b7efac8704f531c52925c33e",
+    "002104": "85d37e95fed4722adb2ca7c80ee87c609520bb9dabb931f56bfc364af409b67e",
+    "002119": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+    "002163": "8c5f2716d3854c54f6b4a96e4cbc2f5d36f2585ed1bb433cddd4df5d6dfa11ec",
+    "002197": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+    "002242": "206da5439a6f932009edc4e0bd3cfc70b2fb82465181b7ffc6e1f8e0bf9b9ebb",
+    "002268": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+    "002467": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+    "002565": "7da7e835f22288fbd28c53e31dc82e5fee983a36e01ec492dbcaf063a33f74b1",
+    "002642": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+    "002685": "70bc009d9e7992fe4ba2544b257d338a6b80f0e308c41a06b53a0f7bc70226fe",
+    "002724": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+    "600276": "1c2d9a870cf029f56bc19693647212953abb2a142f8fd0f2c9f31b82a5bc8ee3",
+    "600376": "fa57486748d1559dbeba5ad2c5d20a0ca9013bde3f53e3095076738c9760679e",
+    "600410": "3a24aec6f2c040978bb549dd915155aa669ba5feea1a092ed1ee4b177fe21bd8",
+    "600797": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+    "600884": "6689070defc0de2fb72a4826e704a3e6f1acfef01859c11face3449bb06a4676",
+    "603278": "b16594ac5dd57ac0a89bd200c4a288eb636184eca6958b73a2e01b36796e4fee",
+    "603690": "38725ed108e7ebddfb9b0ec4a6babf0c9db10072daa282c354d01deeb894a5e9"
+  },
+  "rawHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "snapshot": "77ffbe63516d384061f9301d",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 3001,
+    "invalidHistory": 0,
+    "evaluated": 30,
+    "prescreened": 566,
+    "scored": 29,
+    "rankingCut": 1458,
+    "matched": 14,
+    "marketTurnoverInputs": 0,
+    "turnoverInputs": 0
+  },
+  "rules": [
+    {
+      "id": 1,
+      "hits": 0,
+      "misses": 24,
+      "unknown": 6
+    },
+    {
+      "id": 2,
+      "hits": 5,
+      "misses": 25,
+      "unknown": 0
+    },
+    {
+      "id": 3,
+      "hits": 0,
+      "misses": 0,
+      "unknown": 30
+    },
+    {
+      "id": 4,
+      "hits": 0,
+      "misses": 0,
+      "unknown": 30
+    },
+    {
+      "id": 5,
+      "hits": 0,
+      "misses": 10,
+      "unknown": 20
+    },
+    {
+      "id": 6,
+      "hits": 9,
+      "misses": 21,
+      "unknown": 0
+    }
+  ],
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "kind": "matches",
+      "rows": [
+        {
+          "code": "002045",
+          "price": 14.81,
+          "score": 30.03,
+          "historyHash": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002724",
+          "price": 12.75,
+          "score": 30.009999999999998,
+          "historyHash": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600797",
+          "price": 9.45,
+          "score": 30.009999999999998,
+          "historyHash": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002268",
+          "price": 29.65,
+          "score": 27.54,
+          "historyHash": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002467",
+          "price": 8.23,
+          "score": 26.47,
+          "historyHash": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002642",
+          "price": 11.75,
+          "score": 25.95,
+          "historyHash": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002197",
+          "price": 9.45,
+          "score": 25.82,
+          "historyHash": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002119",
+          "price": 23.1,
+          "score": 25.38,
+          "historyHash": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002017",
+          "price": 19.17,
+          "score": 23.85,
+          "historyHash": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000721",
+          "price": 10.83,
+          "score": 19.84,
+          "historyHash": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002163",
+          "price": 6.87,
+          "score": 21.78,
+          "historyHash": "8c5f2716d3854c54f6b4a96e4cbc2f5d36f2585ed1bb433cddd4df5d6dfa11ec",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000572",
+          "price": 3.55,
+          "score": 17.43,
+          "historyHash": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002031",
+          "price": 5.63,
+          "score": 17.08,
+          "historyHash": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000678",
+          "price": 18.8,
+          "score": 20.64,
+          "historyHash": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "scopeText": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 30 · 缺失 3001 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5574 · 预筛换手输入 0/566 · 已知命中 14 · 预筛中已评分 29/566 · 只读，未完成全市场认证",
+      "completeForScope": false,
+      "asOf": 1797846419841
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "kind": "scores",
+      "rows": [
+        {
+          "code": "002242",
+          "price": 35.42,
+          "score": 45,
+          "historyHash": "206da5439a6f932009edc4e0bd3cfc70b2fb82465181b7ffc6e1f8e0bf9b9ebb",
+          "hit": [],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000521",
+          "price": 5.34,
+          "score": 41,
+          "historyHash": "6b9ad48b3966c9c47de363800e57a1e25d39a0f761cae52ae251bd8354a1565b",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "603278",
+          "price": 12.12,
+          "score": 41,
+          "historyHash": "b16594ac5dd57ac0a89bd200c4a288eb636184eca6958b73a2e01b36796e4fee",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000158",
+          "price": 18.79,
+          "score": 36,
+          "historyHash": "f731fe8219993ddbd5a61b9e03d17625a99b1b60b66ef7a84ae5a4a7937db3ae",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000530",
+          "price": 10.59,
+          "score": 36,
+          "historyHash": "700e43fbbe752abbe6bc7c63699fcc4392595246b6db51fbdc492f398174459f",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000572",
+          "price": 3.55,
+          "score": 36,
+          "historyHash": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002031",
+          "price": 5.63,
+          "score": 36,
+          "historyHash": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002467",
+          "price": 8.23,
+          "score": 36,
+          "historyHash": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000818",
+          "price": 12.43,
+          "score": 35,
+          "historyHash": "524e5410980c0ae9367e71d2ea5c93f7102c8e6fa892c75f2a016ec42051bae2",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002565",
+          "price": 9.69,
+          "score": 35,
+          "historyHash": "7da7e835f22288fbd28c53e31dc82e5fee983a36e01ec492dbcaf063a33f74b1",
+          "hit": [],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002197",
+          "price": 9.45,
+          "score": 34,
+          "historyHash": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002642",
+          "price": 11.75,
+          "score": 34,
+          "historyHash": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000678",
+          "price": 18.8,
+          "score": 33,
+          "historyHash": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600410",
+          "price": 21,
+          "score": 32,
+          "historyHash": "3a24aec6f2c040978bb549dd915155aa669ba5feea1a092ed1ee4b177fe21bd8",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002119",
+          "price": 23.1,
+          "score": 31,
+          "historyHash": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600376",
+          "price": 3.61,
+          "score": 31,
+          "historyHash": "fa57486748d1559dbeba5ad2c5d20a0ca9013bde3f53e3095076738c9760679e",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000721",
+          "price": 10.83,
+          "score": 30,
+          "historyHash": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002017",
+          "price": 19.17,
+          "score": 30,
+          "historyHash": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002685",
+          "price": 7.28,
+          "score": 30,
+          "historyHash": "70bc009d9e7992fe4ba2544b257d338a6b80f0e308c41a06b53a0f7bc70226fe",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002724",
+          "price": 12.75,
+          "score": 29,
+          "historyHash": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000525",
+          "price": 5.51,
+          "score": 27,
+          "historyHash": "6397a76ab2b36d8e025ecdaa9e6761e3b5eacbec54b95a448b2f710f2a7dc012",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002104",
+          "price": 10.97,
+          "score": 27,
+          "historyHash": "85d37e95fed4722adb2ca7c80ee87c609520bb9dabb931f56bfc364af409b67e",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "600797",
+          "price": 9.45,
+          "score": 24,
+          "historyHash": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002045",
+          "price": 14.81,
+          "score": 23,
+          "historyHash": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002163",
+          "price": 6.87,
+          "score": 23,
+          "historyHash": "8c5f2716d3854c54f6b4a96e4cbc2f5d36f2585ed1bb433cddd4df5d6dfa11ec",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "603690",
+          "price": 21.16,
+          "score": 21,
+          "historyHash": "38725ed108e7ebddfb9b0ec4a6babf0c9db10072daa282c354d01deeb894a5e9",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002086",
+          "price": 5.77,
+          "score": 20,
+          "historyHash": "0e016b7d1e6839e9a297880443f48c29bc159d63b7efac8704f531c52925c33e",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002268",
+          "price": 29.65,
+          "score": 20,
+          "historyHash": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600276",
+          "price": 45.17,
+          "score": 11,
+          "historyHash": "1c2d9a870cf029f56bc19693647212953abb2a142f8fd0f2c9f31b82a5bc8ee3",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        }
+      ],
+      "scopeText": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 30 · 缺失 3001 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5574 · 预筛换手输入 0/566 · 已知命中 14 · 预筛中已评分 29/566 · 只读，未完成全市场认证",
+      "completeForScope": false,
+      "asOf": 1797846419841
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "kind": "matches",
+      "rows": [
+        {
+          "code": "002045",
+          "price": 14.81,
+          "score": 30.03,
+          "historyHash": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002724",
+          "price": 12.75,
+          "score": 30.009999999999998,
+          "historyHash": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600797",
+          "price": 9.45,
+          "score": 30.009999999999998,
+          "historyHash": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002268",
+          "price": 29.65,
+          "score": 27.54,
+          "historyHash": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002467",
+          "price": 8.23,
+          "score": 26.47,
+          "historyHash": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002642",
+          "price": 11.75,
+          "score": 25.95,
+          "historyHash": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002197",
+          "price": 9.45,
+          "score": 25.82,
+          "historyHash": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002119",
+          "price": 23.1,
+          "score": 25.38,
+          "historyHash": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002017",
+          "price": 19.17,
+          "score": 23.85,
+          "historyHash": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000721",
+          "price": 10.83,
+          "score": 19.84,
+          "historyHash": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002163",
+          "price": 6.87,
+          "score": 21.78,
+          "historyHash": "8c5f2716d3854c54f6b4a96e4cbc2f5d36f2585ed1bb433cddd4df5d6dfa11ec",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000572",
+          "price": 3.55,
+          "score": 17.43,
+          "historyHash": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002031",
+          "price": 5.63,
+          "score": 17.08,
+          "historyHash": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000678",
+          "price": 18.8,
+          "score": 20.64,
+          "historyHash": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "scopeText": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 30 · 缺失 3001 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5574 · 预筛换手输入 0/566 · 已知命中 14 · 预筛中已评分 29/566 · 只读，未完成全市场认证",
+      "completeForScope": false,
+      "asOf": 1797846419841
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "kind": "scores",
+      "rows": [
+        {
+          "code": "002242",
+          "price": 35.42,
+          "score": 45,
+          "historyHash": "206da5439a6f932009edc4e0bd3cfc70b2fb82465181b7ffc6e1f8e0bf9b9ebb",
+          "hit": [],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000521",
+          "price": 5.34,
+          "score": 41,
+          "historyHash": "6b9ad48b3966c9c47de363800e57a1e25d39a0f761cae52ae251bd8354a1565b",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "603278",
+          "price": 12.12,
+          "score": 41,
+          "historyHash": "b16594ac5dd57ac0a89bd200c4a288eb636184eca6958b73a2e01b36796e4fee",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000158",
+          "price": 18.79,
+          "score": 36,
+          "historyHash": "f731fe8219993ddbd5a61b9e03d17625a99b1b60b66ef7a84ae5a4a7937db3ae",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000530",
+          "price": 10.59,
+          "score": 36,
+          "historyHash": "700e43fbbe752abbe6bc7c63699fcc4392595246b6db51fbdc492f398174459f",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "000572",
+          "price": 3.55,
+          "score": 36,
+          "historyHash": "ae9ea51d3bc7f335a206a00ee06df7f01d0735caf9dde6148adda29b36c7d007",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002031",
+          "price": 5.63,
+          "score": 36,
+          "historyHash": "ae7f5a5100feda54c1d7649ec409c353ba88213596011b408c25098c223cc604",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002467",
+          "price": 8.23,
+          "score": 36,
+          "historyHash": "599a184a104bd4a7af444a3916b584b63abb8a10c7b59ae61a5b7f3db8f72bff",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000818",
+          "price": 12.43,
+          "score": 35,
+          "historyHash": "524e5410980c0ae9367e71d2ea5c93f7102c8e6fa892c75f2a016ec42051bae2",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002565",
+          "price": 9.69,
+          "score": 35,
+          "historyHash": "7da7e835f22288fbd28c53e31dc82e5fee983a36e01ec492dbcaf063a33f74b1",
+          "hit": [],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002197",
+          "price": 9.45,
+          "score": 34,
+          "historyHash": "9de43668776a8d4ed2e8773c5c4a4ec89b2eec64a5ffa76ec9b61fa801c3ef9b",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002642",
+          "price": 11.75,
+          "score": 34,
+          "historyHash": "5001eecf7d1ab3ed9d07d1f7cf2cc477f9d70557e1c77b5094e9333c82a4003c",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000678",
+          "price": 18.8,
+          "score": 33,
+          "historyHash": "e2cfd00197d5b99c9051c9a340959db5ad1da231047cac72164f6447af81c663",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600410",
+          "price": 21,
+          "score": 32,
+          "historyHash": "3a24aec6f2c040978bb549dd915155aa669ba5feea1a092ed1ee4b177fe21bd8",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002119",
+          "price": 23.1,
+          "score": 31,
+          "historyHash": "17e1616a15807bb4a770ae6e2b80364b730c800d6a52cd31a0eef1de76af5fb8",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600376",
+          "price": 3.61,
+          "score": 31,
+          "historyHash": "fa57486748d1559dbeba5ad2c5d20a0ca9013bde3f53e3095076738c9760679e",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000721",
+          "price": 10.83,
+          "score": 30,
+          "historyHash": "9f825d655a183a003f0ed71004516c389ab6b9d4dfc4031ebd5c35c5ab29ea98",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002017",
+          "price": 19.17,
+          "score": 30,
+          "historyHash": "cd59682239935089661ba2540f033b2d24f610f93d915c17a1ffd783fa363ea0",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            1,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002685",
+          "price": 7.28,
+          "score": 30,
+          "historyHash": "70bc009d9e7992fe4ba2544b257d338a6b80f0e308c41a06b53a0f7bc70226fe",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002724",
+          "price": 12.75,
+          "score": 29,
+          "historyHash": "661c3fff4249bf4c741713e0d4f05f021f1001e1378d831285dab1f810b2028c",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "000525",
+          "price": 5.51,
+          "score": 27,
+          "historyHash": "6397a76ab2b36d8e025ecdaa9e6761e3b5eacbec54b95a448b2f710f2a7dc012",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002104",
+          "price": 10.97,
+          "score": 27,
+          "historyHash": "85d37e95fed4722adb2ca7c80ee87c609520bb9dabb931f56bfc364af409b67e",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "600797",
+          "price": 9.45,
+          "score": 24,
+          "historyHash": "1a64afd3fee98d742058e4d66e7c762ba52936a9d934e1205cb55505a46ccc51",
+          "hit": [
+            2
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002045",
+          "price": 14.81,
+          "score": 23,
+          "historyHash": "341d0c573fe30688717e3ece49925b357b872ade6e9edb42cd7e5b0e47e557ba",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002163",
+          "price": 6.87,
+          "score": 23,
+          "historyHash": "8c5f2716d3854c54f6b4a96e4cbc2f5d36f2585ed1bb433cddd4df5d6dfa11ec",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "603690",
+          "price": 21.16,
+          "score": 21,
+          "historyHash": "38725ed108e7ebddfb9b0ec4a6babf0c9db10072daa282c354d01deeb894a5e9",
+          "hit": [],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "002086",
+          "price": 5.77,
+          "score": 20,
+          "historyHash": "0e016b7d1e6839e9a297880443f48c29bc159d63b7efac8704f531c52925c33e",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        },
+        {
+          "code": "002268",
+          "price": 29.65,
+          "score": 20,
+          "historyHash": "25809f9b59b3e925e6da1a6f56044f4952fcccd8ec96031ac867c20c59b78a50",
+          "hit": [
+            6
+          ],
+          "unknown": [
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "code": "600276",
+          "price": 45.17,
+          "score": 11,
+          "historyHash": "1c2d9a870cf029f56bc19693647212953abb2a142f8fd0f2c9f31b82a5bc8ee3",
+          "hit": [],
+          "unknown": [
+            3,
+            4
+          ]
+        }
+      ],
+      "scopeText": "2026-12-21 收盘复算 · 行情 5574/5582 · 日线通过 30 · 缺失 3001 · 不符 0 · 按原规则排除 2543 · 板块范围外 0 · 缺流通市值 0 · 全市场两日换手输入 0/5574 · 预筛换手输入 0/566 · 已知命中 14 · 预筛中已评分 29/566 · 只读，未完成全市场认证",
+      "completeForScope": false,
+      "asOf": 1797846419841
+    }
+  ],
+  "historicalOnly": true,
+  "completeForScope": false,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

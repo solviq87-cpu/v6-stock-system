@@ -1,0 +1,113 @@
+{
+  "id": "WB-112 / workbuddy-intelligence-decay-reasons-20261225",
+  "batch": "2026-12-25 并行实现批次（impl-wb112-decay-reasons，general-purpose-2）",
+  "head": "cd7751090e8a3344eba55b50e156fba23448cd6e",
+  "rootCause": "V6_BO/public/nova/intelligence-view.mjs:494 仅用 (report.governance?.decay?.reasons||[]).map(r=>r.meaning).join('；') 把治理衰减原因拼成一句，无严格门、无逐项 code/scope/evidence/factorIds 明细；非法 reasons 会被直接当成页面文案输出。生产者 fayo-research-governance.js:377-385 已产出五类结构化原因并在 :388 挂为 decay:{status:'unverified',reasons,verifiedDecay:false}，但 L2 面板未逐项只读回显。",
+  "realConsumerChain": [
+    "V6_BO/src/core/fayo-research-governance.js:377-385 产出 governance.decay.reasons[]（五类 code/scope/evidence/factorIds/meaning）",
+    "V6_BO/src/core/fayo-research-governance.js:388 挂为 decay:{status:'unverified',reasons,verifiedDecay:false,drift,executionDeviation:null,causalAttribution:null}",
+    "V6_BO/src/core/intelligence-research.js:1042-1047 buildGovernance -> governance.probabilityResearch / modelLibraryRights -> report.governance",
+    "V6_BO/server.js:15461/15473/31274 intelligence-research job（action:'intelligence-research'）",
+    "V6_BO/public/nova/intelligence-view.mjs createIntelligenceCenter -> load -> /api/decision-center/research -> researchPanels -> panel('L2 · 策略健康与模型治理') -> governanceDriftReadout(report)",
+    "参考严格门：intelligence-view.mjs:238-279 driftRejection 与 :281-305 governanceDriftReadout"
+  ],
+  "changes": [
+    {
+      "file": "V6_BO/public/nova/intelligence-view.mjs",
+      "range": "281-354",
+      "kind": "纯追加",
+      "detail": "新增 DECAY_REASON_CODES（五类白名单+原 scope）、DECAY_REASON_FIELDS（逐类精确键集）、DECAY_REASON_MAX=5、DECAY_REASON_NOTE 固定标注；decayReasonRejection(report) 严格门；导出纯投影 decayReasonsReadout(report)；decayReasonLine 与导出 decayReasonsView(report)（h('dl')/h('dt')/h('dd') 逐项只读，不新增 details/table/控件）"
+    },
+    {
+      "file": "V6_BO/public/nova/intelligence-view.mjs",
+      "range": "361,380",
+      "kind": "既有两处 h('div',{},...) 调用仅追加尾参数",
+      "detail": "governanceDriftReadout 的 unknown / 合法两分支末尾追加 decayReasonsReadout(report).status==='readout'?decayReasonsView(report):null；门不符时 h() 跳过 null，不新增任何节点"
+    },
+    {
+      "file": "V6_BO/tests/intelligence-decay-reasons-readout.test.mjs",
+      "range": "1-335",
+      "kind": "新增",
+      "detail": "6 项测试：合法五类逐项明细（含合法漂移分支）/ 25 个负例（非法 code、缺字段、超长数组、status 取反、标志位取反等）/ 门不符不新增 L2 节点 / 真实链 buildIntelligenceResearch / 源码纯追加门 / 指纹与四名单冻结"
+    },
+    {
+      "file": "V6_BO/docs/validation/workbuddy-intelligence-decay-reasons-20261225.json",
+      "kind": "新增证据"
+    }
+  ],
+  "contractGate": {
+    "codes": ["DATA_QUALITY_GAP", "INSUFFICIENT_MATCHED_SAMPLES", "FACTOR_DISTRIBUTION_SHIFT", "FACTOR_IC_DETERIORATION", "COST_PRESSURE"],
+    "scopes": ["current-research-input", "same-symbol-disjoint-holdout", "matched-factor-definition", "same-definition-hfq-label-effect-not-certified", "verified-settlements"],
+    "checks": [
+      "governance.mode === 'fayo-research-governance-readonly' 且 schemaVersion===1",
+      "canTrade / canApprove / canNotify / productionWeightsChanged / decay.verifiedDecay 全部 ===false，否则 key+' 不是 false'",
+      "decay.status 仅 'unverified'",
+      "reasons 必须为数组且长度 <=5、code 白名单且不重复、scope 与原生产者逐字一致",
+      "逐类精确键集合：DATA_QUALITY_GAP=[code,evidence,meaning,scope]；INSUFFICIENT_MATCHED_SAMPLES / COST_PRESSURE=[code,meaning,scope]；FACTOR_DISTRIBUTION_SHIFT / FACTOR_IC_DETERIORATION=[code,factorIds,meaning,scope]",
+      "meaning 为非空字符串；evidence 为非空 [{label,value:finite}] 数组；factorIds 为非空非空字符串数组",
+      "任一不符 decayReasonsReadout 返回 status:'unknown' + 可核 reason + reasons:[]；decayReasonsView 输出「治理衰减原因未知 · 可核原因：…」，L2 不追加节点"
+    ],
+    "noZeroFill": "门不符时 reasons=[]、无 dl/dt/dd、无 table、无控件、不把非法 reasons 当文案输出",
+    "fixedNote": "衰减未验证；不等于因果归因、权重认证或晋级结论",
+    "authority": "沿用既有 verifiedDecay:false 口径；不新增端点、请求、定时器、控件、写入、第二套引擎或新卡片；不生成衰减已验证/因果归因/晋级/交易/通知结论"
+  },
+  "existingAssertionSync": {
+    "changed": [],
+    "reason": "逐行核对后无需同步：既有四份 intelligence-view 测试的标题序列（model-history-candidates-detail.test.mjs:260-265、governance-drift-readout.test.mjs:188-191、attempt-coverage-readout.test.mjs:227-231/243-248、industry-horizon-readout.test.mjs:266-270）与 table 计数、HEAD_L2_TEXT / DRIFT_TEXT 整树文本均保持逐字不变；新明细只在严格门通过时追加到既有 governanceDriftReadout detail 内，既有夹具 reasons 缺 scope/factorIds 故一律走 unknown，不产生新节点。",
+    "verified": [
+      "tests/intelligence-view-model-history-candidates-detail.test.mjs:260-265 L2 details 标题序列与 WB-98 绿态一致",
+      "tests/intelligence-view-model-history-candidates-detail.test.mjs:176 block 内 table 数==1",
+      "tests/intelligence-view-governance-drift-readout.test.mjs:41/182/188-191/203",
+      "tests/intelligence-view-attempt-coverage-readout.test.mjs:113/225/227-231/243-248",
+      "tests/intelligence-view-industry-horizon-readout.test.mjs:44/255/259/266-270/278",
+      "tests/intelligence-view-model-history-readout.test.mjs:111/292（非所有权文件，实测未受影响）"
+    ],
+    "titleSequenceUnchanged": true,
+    "newTableTags": 0,
+    "newTopLevelDetailsTitles": 0
+  },
+  "redGreen": {
+    "method": "以 git show HEAD:V6_BO/public/nova/intelligence-view.mjs 覆盖生产文件做红态，恢复修复版后用 cmp 与 git diff 确认逐字一致；备份/恢复一律绝对路径（C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/intelligence-view.mjs.wb112.head|.fixed|.bak）",
+    "red": {"pass": 1, "fail": 5, "failedNumbers": [1, 2, 3, 4, 5], "onlyPassed": [6]},
+    "green": {"pass": 6, "fail": 0},
+    "command": "node --test tests/intelligence-decay-reasons-readout.test.mjs",
+    "cmpRestored": true
+  },
+  "adjacentCombination": {
+    "ownedExisting": {"files": 4, "tests": 23, "pass": 23, "fail": 0},
+    "combination": {
+      "files": ["tests/intelligence-view-model-history-readout.test.mjs", "tests/intelligence-view-model-history-candidates-detail.test.mjs", "tests/intelligence-view-governance-drift-readout.test.mjs", "tests/intelligence-view-attempt-coverage-readout.test.mjs", "tests/intelligence-view-industry-horizon-readout.test.mjs", "tests/intelligence-decay-reasons-readout.test.mjs", "tests/governance-factor-attempt-coverage-readout.test.mjs", "tests/governance-industry-horizon-readout.test.js", "tests/intelligence-research.test.js"],
+      "tests": 79, "pass": 79, "fail": 0
+    },
+    "failedNumbers": [],
+    "preExistingRegisteredFailures": "无；基线（HEAD）5 个 intelligence-view 测试 30/30 通过，相邻组合无既有登记失败",
+    "scope": "只跑针对性测试，未跑全量测试"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"cwd": "V6_BO", "exitCode": 0, "failures": []},
+    "gitDiffCheck": {"exitCode": 0},
+    "syntax": {"node --check V6_BO/public/nova/intelligence-view.mjs": 0, "node --check V6_BO/tests/intelligence-decay-reasons-readout.test.mjs": 0},
+    "diffNumstat": {"V6_BO/public/nova/intelligence-view.mjs": "78 insertions / 2 deletions"}
+  },
+  "fingerprintAndLists": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4", "unchanged": true},
+    "SEEDS": 26,
+    "policyFiles": 16,
+    "researchWorkspaceFiles": 24,
+    "signalRuleManifestFILES": 25,
+    "buildSignalRuleSourceManifest": {"files": 25, "status": "complete", "sorted": true},
+    "independentMeasurement": "cd V6_BO && node -e 直接调用 diagnosticImplementationManifest({root}) 与 buildSignalRuleSourceManifest(root) 实测，零指纹/名单代价；新测试 test 6 以显式 ROOT 复验"
+  },
+  "boundary": [
+    "只改所有权范围内文件：intelligence-view.mjs、新增 intelligence-decay-reasons-readout.test.mjs、新增证据 JSON；四份既有 intelligence-view 测试未改一字",
+    "同批其他代理的 V6_BO/public/nova/research.js、V6_BO/public/nova/deep-research.js 及其证据/测试文件未触碰",
+    "不 git add / commit / push、不跑全量测试、不安装依赖",
+    "严格门不符时不向 L2 追加任何节点，故既有 HEAD_L2_TEXT / DRIFT_TEXT / 标题序列测试合同无需变更；「整段未知 · 可核原因」由导出纯门 decayReasonsReadout 与导出视图 decayReasonsView 共同提供并逐例断言",
+    "既有 :494 衰减线索一句按「既有调用与渲染顺序逐字未动」要求保持原样，未纳入本次严格门；新明细不把非法 reasons 当文案输出"
+  ],
+  "unfinished": [
+    "未把 :494 的单句 reasons.map(r=>r.meaning).join('；') 纳入新严格门（会改变 4+ 份既有整树文本合同，含非所有权文件 intelligence-view-model-history-readout.test.mjs:111/292）；如需覆盖应作为独立批次与测试合同变更处理",
+    "未提交、未推送；证据 JSON 与新增测试为工作树候选",
+    "未跑全量回归（按要求仅跑针对性测试组合）"
+  ]
+}

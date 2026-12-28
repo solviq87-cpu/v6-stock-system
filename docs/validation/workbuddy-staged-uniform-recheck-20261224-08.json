@@ -1,0 +1,103 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-09",
+ "workItem": "WB-86～88（三项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T20:57:43+08:00",
+ "head": "9ac1290（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求每批开始前拉取并核对最新远端版本、原任务台账和本地未推送成果，保留其他代理的有效改动；自动识别下一项依赖满足的任务直接开发；本批达适用验收标准后正常提交并上传 PR #1150 原候选分支、核对远端 SHA，再自动接续下一批。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。本批含一次真实的诊断实现指纹变化，按既有 fail-closed 规则如实登记。",
+ "preflight": {
+  "remotePull": "git fetch origin 成功；git ls-remote origin refs/heads/workbuddy/fayo-lineage-coverage-20261223 = 9ac12901f9e844cc39005211bfd4600dee0f63f5，与本地 HEAD 一致，GitHub API list_commits 读回 WB-81～85 六条提交 SHA/message 与本地一致，本地无未推送提交。",
+  "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+  "localUnpushed": "批前工作树干净；本批为三个并行实现代理的 7 个有效改动（4 M + 3 未跟踪新文件），逐一核对文件所有权互不重叠，全部保留并统一整合；无强推、无覆盖、无重复开发。",
+  "nextItemSelection": "UNIFIED-08 与 fayo-1149-handoff-latest.md 已登记的 3 项下一批备料（第一路 C4 的 80j 前端回执、第二路候选3 的 pickReviewHorizonPrecheck 接线、第二路候选4 的 notificationDedupAudit）依赖均已满足且文件所有权互不重叠，本批直接开发为 WB-86～88，无需重新侦察。"
+ },
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/research-data-factor-increment-readout.test.mjs V6_BO/tests/daily-pick-horizon-precheck-wiring.test.js V6_BO/tests/risk-workbench-notification-dedup-audit.test.js",
+   "result": {
+    "tests": 18,
+    "pass": 18,
+    "fail": 0,
+    "skipped": 0
+   },
+   "note": "3 个本批新增测试文件（6+6+6 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照：WB-86 6 项 0/6→6/0、WB-87 6 项 0/6→6/0、WB-88 6 项 1/5→6/0。主代理另做统一红态复核：以 git show HEAD 覆盖 4 个已跟踪生产文件，18 项 1 pass / 17 fail；恢复后 cmp 逐字验证并复跑 18/18/0。"
+  },
+  {
+   "id": "adjacent-combination",
+   "command": "node --test V6_BO/tests/dtl-final-evaluation-consumer.test.js V6_BO/tests/dtl-final-evaluation-evidence.test.js V6_BO/tests/dtl-defect-batch-c.test.js V6_BO/tests/complete-workbench-multi-window-display.test.mjs V6_BO/tests/batch40-rerun-review.test.js V6_BO/tests/pick-review-horizons.test.js V6_BO/tests/intelligent-trading-day-workflows.test.js V6_BO/tests/notification-dedup-audit.test.js V6_BO/tests/risk-workbench-runtime-notifications.test.js V6_BO/tests/notification-delivery-view.test.js V6_BO/tests/ops-consumer-status.test.js V6_BO/tests/daily-pick-review-defect-batch-a.test.js",
+   "result": {
+    "tests": 93,
+    "pass": 50,
+    "fail": 43,
+    "skipped": 0
+   },
+   "baseline": "HEAD 9ac1290 独立基线工作树跑完全相同命令同为 93/50/43，失败编号 11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,32,34,59,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93 逐条一致",
+   "classification": "43 项均为既有 Windows 0700/0600、util-linux flock（22 项）、symlink、目录 fsync、隔离 HTTP/私有夹具超时与私有配置锁等环境门，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {
+    "tests": 86,
+    "pass": 62,
+    "fail": 24,
+    "skipped": 0
+   },
+   "baseline": "HEAD 9ac1290 独立基线工作树同为 86/62/24；失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+   "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {
+    "tests": 40,
+    "pass": 33,
+    "fail": 7,
+    "skipped": 0
+   },
+   "baseline": "HEAD 9ac1290 独立基线工作树同为 40/33/7；失败编号 13,14,16,22,27,29,38 逐条一致",
+   "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check 各新增/改动文件",
+   "result": "ok=true、failures=[]；git diff --check=0；7 个新增/改动代码文件 node --check 全通过"
+  },
+  {
+   "id": "baseline-method",
+   "command": "git -c core.longpaths=true worktree add --detach .baseline-wb86 9ac1290 → 在基线树与修复树跑完全相同的相邻组合、C37、C03 命令并逐条比对失败编号 → 本地 .git/info/exclude 排除临时基线目录",
+   "result": "三组数字与失败编号集逐条一致，证实本批三项增量为纯附加、无回归；Windows 长路径日志需 core.longpaths=true 才能展开基线工作树，未改仓库配置"
+  }
+ ],
+ "batches": [
+  "WB-86 dataFactorIncrement80j / incrementalStudy / runEvidence80p 最终评价只读回执接进原研究页 renderReport",
+  "WB-87 pickReviewHorizonPrecheck 到期 horizon 只读预检接进 15s 真实调度链（含 runtime 精确 allowlist 与 status() 暴露）",
+  "WB-88 notification-dedup-audit 预留去重只读审计接进风险工作台 report.runtime"
+ ],
+ "implementationFingerprint": {
+  "detail": "本批存在一次真实的诊断实现指纹变化，完全由 WB-87 产生：HEAD 9ac1290 基线树实测 455 文件、fingerprint 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356；修复树实测 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4。原因是 WB-87 在闭包内 src/server/research-workspace-job.js:212 新增 require('../core/pick-review-precheck')，把 src/core/pick-review-precheck.js 拉入闭包（其依赖 a-share-calendar.js / pick-review-horizons.js 原本已在闭包内）。实测 assertDiagnosticImplementationFingerprint(旧值) 抛 DIAGNOSTIC_IMPLEMENTATION_UNAVAILABLE：intelligence-evolution.js:352 的旧诊断复用按既有 fail-closed 失效、需重跑。WB-86 与 WB-88 的生产文件均 OUT 闭包，实测互换其 HEAD/修复版两次指纹相同，不产生变化。四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）均不含本批任何生产文件，server.js 在 signal-rule-manifest FILES 名单内未被触碰。",
+  "distinction": "与 factor-candidate-prereg.js 的 policyFiles 预注册算法源码指纹失效是不同机制；未改 policyFiles 名单、intelligence-evolution.js 或任何 SEEDS 去『修复』指纹，也未跑诊断复用来绕过 fail-closed。此变化属接线自然结果，不是错误，按既有规则如实登记。"
+ },
+ "reconDecisions": [
+  "UNIFIED-08 登记的 3 项下一批备料已全部由 WB-86～88 执行，备料清零；下一批需重新侦察识别下一项依赖已满足的未完成任务。",
+  "WB-87 闭包由 455 变 456 是新增 require 边的诊断实现清单自然扩展，非模块冲突；主代理沿完整业务链复核确认 worker 复用同一次日历/名册/时点、runtime 用精确 allowlist + fail-closed null，既有 sweep/冻结/复盘判定逐字未动。",
+  "既有排除项（strategy-report.js#buildStrategyReport、30.c/30.h 注册表扩展、板块成员接线、指数广度背离接天气/仓位上限、center-history.js:133、intelligence-visuals.js:77、iFinD 挂起传输、evidence-followup-executor.js 的 RESEARCH-ISOLATED 锁）按原条件保留。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失（22 项）、目录 fsync/fsync EPERM、私有配置与锁、隔离 HTTP/私有夹具超时、studio fixture fatal-runtime、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批三项均为「既有能力/回执接进原真实用户路径或原调度/风险工作台链」的正向增量；三项各带红→绿对照，主代理另做统一红态覆盖（18 项 1/17→18/0）与 HEAD 9ac1290 独立基线工作树的相邻/C37/C03 失败编号逐条一致比对，最终定向复验无新增业务失败。WB-87 使诊断实现闭包 455→456、implementationFingerprint 5256ca6a…→8ed5dc7b…，旧诊断复用按既有 fail-closed 需重跑，已如实登记且未绕过；四份名单与正式签收状态不变。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

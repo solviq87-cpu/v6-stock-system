@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-81",
+ "workItem": "修复 ETF 月报档案 archiveStatus 状态门过严导致合法 partial 回执整块丢失",
+ "capturedAt": "2026-12-24T20:30:00+08:00",
+ "baselineHead": "28df3d3",
+ "scope": "V6_BO/public/nova/etf-monthly-facts.mjs（:4 单行）、新增 V6_BO/tests/etf-monthly-facts-partial-archive.test.mjs（6 用例）、新增本证据。未改 server.js、src/core 下任何生产者、capital-policy-workspaces.mjs 或其它代理独占文件；无新接口/请求/阈值/状态枚举/依赖。",
+ "rootCause": "public/nova/etf-monthly-facts.mjs:4 原写 report.archiveStatus!=='available' 即 return []，直接丢弃整块月报档案。但 src/core/capital-policy-readout.js:24-35 只要 archiveReady 就产出合法 monthly（逐行 status==='verified-latest-receipt'），archiveStatus 原样取 localArchive.status；src/core/market-data-evidence.js:385,392,434,436 的真实枚举为 unconfigured/missing-archive/empty/available/partial/unavailable，其中 partial 表示「仅部分范围通过核验」且仍带合法已核验行。public/nova/capital-policy-workspaces.mjs:21-25 的 overview 门不限 archiveStatus、archiveStates:11 含 partial，故 etfPanels:38-52 会展示月报档案，但 :42 的 changes.length?section('相邻月份成交额',...) 因 monthlyFacts 返回 [] 整块消失。实测 capitalPolicyReadout(source,background{status:'partial',两条相邻月合法 szse-fund 行},now) 得 archiveStatus:'partial'、monthly:2，monthlyFacts(got)=[]；仅把 archiveStatus 强制 'available' 即得 '159901 · 2023-09 成交 100 万元 · 2023-10 成交 110 万元 · 环比 10.00%'。",
+ "modules": [
+  {
+   "id": "WB-81-A",
+   "workItem": "状态门最小放宽",
+   "consumer": "GET /api/research/deep/capital-policy → src/server/deep-research-http.js:17,24-26 → server.js:29920-29927 readCapitalPolicy → capitalPolicyReadout → public/nova/app.js:563 / muse-live.js:397,420 → capital-policy-workspaces.mjs:5,21,36,38-52 renderCapitalPolicy/etfPanels → monthlyFacts。",
+   "implementation": ":4 改为 !['available','partial'].includes(report.archiveStatus)，单行最小放宽；逐行 month/documentId/archiveHash/availableAt/records、flags、相邻月/指数身份与既有反例分支一字未动。只给 available/partial 放行，不给 unconfigured/missing-archive/empty/unavailable 放行；不补零、不把 partial 表述为完全通过核验。",
+   "before": "git show HEAD:V6_BO/public/nova/etf-monthly-facts.mjs 覆盖后新测试 6 项 5 pass / 1 fail（#1 partial 档案仍带相邻月合法已核验回执）。",
+   "after": "恢复修复版（cmp 逐字验证）6 pass / 0 fail；主代理统一红态覆盖 5 个生产文件后 28 项 8 pass / 20 fail，恢复后 28/28/0。",
+   "test": "tests/etf-monthly-facts-partial-archive.test.mjs（6 用例）：仿 capital-policy-workspaces.test.js:8-25 的 status:'partial' 夹具构造 2023-09/2023-10 两条合法 szse-fund 行，断言 monthlyFacts(capitalPolicyReadout(...)) 非空且等于上述环比文本；复刻 :50-59 既有反例仍 []；unconfigured/missing-archive/empty/unavailable/forged-status 仍 []；partial 下伪造 archiveHash('z'*64) 及 documentId/month/availableAt/index/turnoverWan 破坏仍 []；模式与 canTrade/canNotify/researchOnly 标志破坏仍 []。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff 仅 :4 一行、独立复跑新测试 6/6/0；沿业务链复核 capital-policy-readout.js 与 market-data-evidence.js 的枚举、capital-policy-workspaces.mjs 的 overview/archiveStates 门，确认缺陷与修复落在唯一前端消费者。",
+  "adjacent": "单项：capital-policy-workspaces.test.js 4/4/0；szse-etf-monthly.test.js 4/3/1（#4『研究目录须为0700』既有环境门）；dtl-capital-evidence-boundaries.test.js 7/7/0。四文件组合 21 项：HEAD 态 19/2（#12 新测试红态、#21 0700 门）、修复版 20/1（仅 #21），除预期消失的 #12 外失败编号逐条一致。主代理 19 文件相邻大组合修复树与 HEAD 28df3d3 独立基线同为 155/134/21，失败编号逐条一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-08；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check exit=0、ok=true、failures=[]、436 前端模块语法通过；git diff --check=0；两个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "实测 diagnosticImplementationManifest({root}) 修复树与 HEAD 基线树同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件不变；四份名单（policyFiles 16、SEEDS 26、research-workspace.js:15 files 24、signal-rule-manifest.js:5 FILES 25）均不含 etf-monthly-facts.mjs 与 capital-policy-readout.js。闭包含 market-data-evidence.js（只读未改）、不含 capital-policy-workspaces.mjs。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；旧诊断复用不受影响。"
+ },
+ "tradeoffs": [
+  "只放宽前端状态门到后端已存在的 partial 枚举，不改后端正式回执合同；不给其它四个非就绪枚举放行。",
+  "沿用既有逐行校验与 flags 门，partial 下伪造 archiveHash/月份/标志仍一律 []，不因放宽状态门而降低证据强度。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/core/capital-policy-readout.js、src/core/market-data-evidence.js、public/nova/capital-policy-workspaces.mjs 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 etf-monthly-facts.mjs:4 一行、删除新增测试与本文档即可恢复旧状态门；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

@@ -1,0 +1,556 @@
+{
+ "scanned": [
+  "HANDOFF.md",
+  "DEPLOYMENT.md",
+  "docs/validation/fayo-1149-handoff-latest.md",
+  "docs/validation/fayo-1149-phoenix-muse-handoff-20261225.md",
+  "docs/validation/workbuddy-archive-shrinkage-consumer-20261224.json",
+  "docs/validation/workbuddy-attempt-coverage-governance-readout-20261224.json",
+  "docs/validation/workbuddy-attempt-coverage-l2-readout-20261224.json",
+  "docs/validation/workbuddy-c03-pool-receipt-closure-20261224.json",
+  "docs/validation/workbuddy-c37-arrival-selected-bound-20261224.json",
+  "docs/validation/workbuddy-c37-decision-ledger-20261224.json",
+  "docs/validation/workbuddy-c37-frozen-revision-outcomes-20261224.json",
+  "docs/validation/workbuddy-c37-manual-nonexecution-identity-20261224.json",
+  "docs/validation/workbuddy-c37-manual-settlement-identity-20261224.json",
+  "docs/validation/workbuddy-c37-review-readout-execution-20261224.json",
+  "docs/validation/workbuddy-c37-unified-recheck-20261224.json",
+  "docs/validation/workbuddy-candidate-factor-registry-20261223.json",
+  "docs/validation/workbuddy-close-sequence-consumer-20261224.json",
+  "docs/validation/workbuddy-closing-snapshot-adverse-gate-20261224.json",
+  "docs/validation/workbuddy-complete-workbench-descriptive-research-20261224.json",
+  "docs/validation/workbuddy-counterexample-hardening-20261223.json",
+  "docs/validation/workbuddy-daily-pick-horizon-precheck-wiring-20261224.json",
+  "docs/validation/workbuddy-data-factor-increment-research-readout-20261224.json",
+  "docs/validation/workbuddy-decision-center-scan-receipt-gate-20261224.json",
+  "docs/validation/workbuddy-deep-risk-lifecycle-readout-20261224.json",
+  "docs/validation/workbuddy-dtl-rerun-readiness-registry-20261224.json",
+  "docs/validation/workbuddy-eight-core-opportunity-workbench-readout-20261224.json",
+  "docs/validation/workbuddy-environment-external-boundaries-20261224.json",
+  "docs/validation/workbuddy-environment-matrix-research-readout-20261224.json",
+  "docs/validation/workbuddy-environment-strategy-registry-readout-20261224.json",
+  "docs/validation/workbuddy-etf-monthly-partial-archive-fix-20261224.json",
+  "docs/validation/workbuddy-evidence-workbench-reverse-evidence-20261224.json",
+  "docs/validation/workbuddy-evolution-group-shrinkage-readout-20261224.json",
+  "docs/validation/workbuddy-expectation-gap-adverse-gate-20261224.json",
+  "docs/validation/workbuddy-factor-purification-visuals-20261224.json",
+  "docs/validation/workbuddy-final-evaluation-80de-projections-20261224.json",
+  "docs/validation/workbuddy-fingerprint-and-market-cap-ruling-20261225.json",
+  "docs/validation/workbuddy-governance-drift-readout-20261224.json",
+  "docs/validation/workbuddy-governance-horizon-readout-20261224.json",
+  "docs/validation/workbuddy-historical-adverse-evidence-gate-20261224.json",
+  "docs/validation/workbuddy-hithink-hotstandby-20261225.json",
+  "docs/validation/workbuddy-ifind-quote-circuit-wiring-20261224.json",
+  "docs/validation/workbuddy-industry-horizon-frontend-readout-20261224.json",
+  "docs/validation/workbuddy-intelligence-view-model-history-20261224.json",
+  "docs/validation/workbuddy-live-market-flat-reply-judgment-20261224.json",
+  "docs/validation/workbuddy-market-governance-integration-20261223.json",
+  "docs/validation/workbuddy-market-judgment-readout-20261224.json",
+  "docs/validation/workbuddy-market-missing-field-gate-20261224.json",
+  "docs/validation/workbuddy-md08-session-evidence-hardening-20261223.json",
+  "docs/validation/workbuddy-multi-window-workbench-consumer-20261224.json",
+  "docs/validation/workbuddy-normalized-quote-view-20261223.json",
+  "docs/validation/workbuddy-notification-identity-review-wiring-20261224.json",
+  "docs/validation/workbuddy-opportunity-radar-adverse-scan-gate-20261224.json",
+  "docs/validation/workbuddy-p0-assistant-quota-durability-20261224.json",
+  "docs/validation/workbuddy-p0-browser-feed-mirror-20261224.json",
+  "docs/validation/workbuddy-p0-calendar-explicit-clock-20261224.json",
+  "docs/validation/workbuddy-p0-full-regression-glob-20261224.json",
+  "docs/validation/workbuddy-p0-fund-batch-vm-scan-guard-20261224.json",
+  "docs/validation/workbuddy-p0-historical-session-mirror-20261224.json",
+  "docs/validation/workbuddy-p0-history-budget-sync-20261224.json",
+  "docs/validation/workbuddy-p0-integrated-run-durability-20261224.json",
+  "docs/validation/workbuddy-p0-ledger-python-utf8-20261224.json",
+  "docs/validation/workbuddy-p0-legacy-audit-contract-20261224.json",
+  "docs/validation/workbuddy-p0-legacy-controller-migration-20261224.json",
+  "docs/validation/workbuddy-p0-macro-missing-module-20261224.json",
+  "docs/validation/workbuddy-p0-market-proxy-vm-closure-20261224.json",
+  "docs/validation/workbuddy-p0-offline-eager-graph-20261224.json",
+  "docs/validation/workbuddy-p0-offline-kit-fixture-bytes-20261224.json",
+  "docs/validation/workbuddy-p0-persistent-cache-durability-20261224.json",
+  "docs/validation/workbuddy-p0-policy-loader-windows-path-20261224.json",
+  "docs/validation/workbuddy-p0-python-directory-sync-20261224.json",
+  "docs/validation/workbuddy-p0-selection-conflict-admission-20261224.json",
+  "docs/validation/workbuddy-p0-six-photo-directory-sync-20261224.json",
+  "docs/validation/workbuddy-p0-six-photo-vm-require-20261224.json",
+  "docs/validation/workbuddy-p0-state-card-fixture-20261224.json",
+  "docs/validation/workbuddy-p0-strategy-pack-read-interceptor-20261224.json",
+  "docs/validation/workbuddy-p0-sw-cache-hash-20261224.json",
+  "docs/validation/workbuddy-p0-tap-host-path-20261224.json",
+  "docs/validation/workbuddy-p0-traced-scheduler-fixture-20261224.json",
+  "docs/validation/workbuddy-p0-watch-journal-sync-20261224.json",
+  "docs/validation/workbuddy-p0-windows-npm-artifact-path-20261224.json",
+  "docs/validation/workbuddy-paper-session-adverse-gate-20261224.json",
+  "docs/validation/workbuddy-pattern-environment-workbench-readout-20261224.json",
+  "docs/validation/workbuddy-portfolio-defense-readout-20261224.json",
+  "docs/validation/workbuddy-public-factor-consumer-20261224.json",
+  "docs/validation/workbuddy-public-history-fourth-circuit-20261224.json",
+  "docs/validation/workbuddy-radar-crossday-clock-20261224.json",
+  "docs/validation/workbuddy-radar-fact-adverse-gate-20261224.json",
+  "docs/validation/workbuddy-raw-close-calendar-hardening-20261223.json",
+  "docs/validation/workbuddy-readiness-dtl-frontend-readout-20261224.json",
+  "docs/validation/workbuddy-readiness-dtl-registry-gaps-20261224.json",
+  "docs/validation/workbuddy-reference-stats-publication-gate-20261224.json",
+  "docs/validation/workbuddy-research-interaction-reverse-evidence-20261224.json",
+  "docs/validation/workbuddy-research-records-cost-stress-readout-20261224.json",
+  "docs/validation/workbuddy-risk-center-governance-readout-20261224.json",
+  "docs/validation/workbuddy-risk-circuit-version-20261224.json",
+  "docs/validation/workbuddy-risk-workbench-dedup-audit-20261224.json",
+  "docs/validation/workbuddy-risk-workbench-dedup-audit-frontend-20261224.json",
+  "docs/validation/workbuddy-roster-bound-breadth-20261223.json",
+  "docs/validation/workbuddy-shadow-runtime-receipt-health-gate-20261224.json",
+  "docs/validation/workbuddy-source-coverage-audit-20261223.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-02.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-03.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-04.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-05.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-06.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-07.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-08.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-09.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-10.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-11.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-12.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-13.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224-14.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261224.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261225-15.json",
+  "docs/validation/workbuddy-staged-uniform-recheck-20261225-16.json",
+  "docs/validation/workbuddy-strategy-admission-identity-20261224.json",
+  "docs/validation/workbuddy-strategy-classification-draft-20261225.md",
+  "docs/validation/workbuddy-strategy-dashboard-rules-readout-20261224.json",
+  "docs/validation/workbuddy-strategy-evidence-visibility-20261224.json",
+  "docs/validation/workbuddy-terminal-workbench-schedule-trace-20261224.json",
+  "docs/validation/workbuddy-total-market-cap-wiring-20261225.json",
+  "docs/validation/workbuddy-transport-circuit-wiring-20261224.json",
+  "docs/validation/workbuddy-upstream-clock-hardening-20261223.json",
+  "docs/validation/workbuddy-windows-directory-sync-20261224.json"
+ ],
+ "totalRefs": 1256,
+ "resolved": 1218,
+ "broken": [
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 55,
+   "ref": "docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 55,
+   "ref": "docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 55,
+   "ref": "docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 55,
+   "ref": "docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 69,
+   "ref": "docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 69,
+   "ref": "docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-research-interaction-task-schema-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-interaction-task-schema-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-research-strategy-registry-readout-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-strategy-registry-readout-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 83,
+   "ref": "docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 91,
+   "ref": "docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 91,
+   "ref": "docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 99,
+   "ref": "docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 99,
+   "ref": "docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 99,
+   "ref": "docs/validation/workbuddy-research-interaction-task-schema-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-interaction-task-schema-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 99,
+   "ref": "docs/validation/workbuddy-research-strategy-registry-readout-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-strategy-registry-readout-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "HANDOFF.md",
+   "line": 99,
+   "ref": "docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 37,
+   "ref": "../workbuddy-staged-uniform-recheck-20261225-15.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/workbuddy-staged-uniform-recheck-20261225-15.json，目标文件不存在；可达替代：docs/validation/workbuddy-staged-uniform-recheck-20261225-15.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 37,
+   "ref": "workbuddy-deep-research-acceptance-readout-20261225.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 37,
+   "ref": "workbuddy-intelligence-decay-reasons-20261225.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-intelligence-decay-reasons-20261225.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-intelligence-decay-reasons-20261225.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 37,
+   "ref": "workbuddy-research-ledger-diff-readout-20261225.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-ledger-diff-readout-20261225.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-ledger-diff-readout-20261225.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 48,
+   "ref": "workbuddy-phoenix-handoff-field-mapping-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 60,
+   "ref": "workbuddy-complete-workbench-run-evidence80p-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 60,
+   "ref": "workbuddy-evidence-workbench-task-schema-receipt-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 60,
+   "ref": "workbuddy-readiness-dtl-receipt-rows-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 60,
+   "ref": "workbuddy-terminal-workbench-timing-breakdown-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 70,
+   "ref": "workbuddy-final-evaluation-ledger-diff-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 70,
+   "ref": "workbuddy-tianshu-readiness-trace-text-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 80,
+   "ref": "workbuddy-intelligence-model-history-candidates-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 80,
+   "ref": "workbuddy-readiness-worker-admission-frontend-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 80,
+   "ref": "workbuddy-research-interaction-task-schema-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-interaction-task-schema-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 80,
+   "ref": "workbuddy-research-strategy-registry-readout-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-research-strategy-registry-readout-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "line": 80,
+   "ref": "workbuddy-terminal-workbench-market-publication-20261224.json",
+   "reason": "Markdown 链接按相对/根路径解析为 docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json，目标文件不存在；可达替代：V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json；已按可达替代做最小链接文本修正（见 fixed）"
+  }
+ ],
+ "fixed": [
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-research-interaction-task-schema-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)"
+  },
+  {
+   "file": "DEPLOYMENT.md",
+   "old": "(docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-research-interaction-task-schema-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)"
+  },
+  {
+   "file": "HANDOFF.md",
+   "old": "(docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)",
+   "new": "(V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(../workbuddy-staged-uniform-recheck-20261225-15.json)",
+   "new": "(workbuddy-staged-uniform-recheck-20261225-15.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-deep-research-acceptance-readout-20261225.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-deep-research-acceptance-readout-20261225.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-intelligence-decay-reasons-20261225.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-intelligence-decay-reasons-20261225.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-research-ledger-diff-readout-20261225.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-research-ledger-diff-readout-20261225.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-phoenix-handoff-field-mapping-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-complete-workbench-run-evidence80p-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-complete-workbench-run-evidence80p-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-evidence-workbench-task-schema-receipt-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-readiness-dtl-receipt-rows-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-terminal-workbench-timing-breakdown-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-terminal-workbench-timing-breakdown-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-final-evaluation-ledger-diff-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-final-evaluation-ledger-diff-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-tianshu-readiness-trace-text-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-tianshu-readiness-trace-text-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-intelligence-model-history-candidates-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-readiness-worker-admission-frontend-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-research-interaction-task-schema-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-research-strategy-registry-readout-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-research-strategy-registry-readout-20261224.json)"
+  },
+  {
+   "file": "docs/validation/fayo-1149-handoff-latest.md",
+   "old": "(workbuddy-terminal-workbench-market-publication-20261224.json)",
+   "new": "(../../V6_BO/docs/validation/workbuddy-terminal-workbench-market-publication-20261224.json)"
+  }
+ ],
+ "newlyResolvableAfterMerge": [],
+ "unchangedPolicy": "证据数值/指纹/结论一律未改",
+ "notes": "核查口径：scanned 共 125 份交接/证据文档中本地 Markdown 链接目标与含 / 的 docs/validation/、V6_BO/ 路径引用（含花括号展开）按引用文件相对目录、仓库根与 V6_BO/ 前缀解析。totalRefs/resolved 为修正前本地 Markdown 链接口径（1256/1218），broken 38 条为确认指向不存在文件的证据链接，全部经 Edit 最小修正，修正后复验 1256/1256 可达。a77917d4 合并相对第一父提交新增 127 个 #1149 证据文件，扫描范围内无任何引用指向这些文件名，故 newlyResolvableAfterMerge 为空。另有 19 处证据 JSON command 字段中的 V6_BO/test/producer-review-readout.test.mjs 与 2 处 DEPLOYMENT.md 运行时数据路径为历史命令/运行时数据文本而非链接，按约束不改证据数值/指纹/结论，保留原值。"
+}

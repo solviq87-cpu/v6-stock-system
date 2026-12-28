@@ -1,0 +1,44 @@
+{
+  "localOnly": true,
+  "deliveries": [
+    {
+      "mode": "reject",
+      "status": "failed",
+      "label": "发送失败",
+      "crossSessionDenied": true,
+      "expires": 300
+    },
+    {
+      "mode": "disconnect",
+      "status": "unknown",
+      "label": "受理状态未知",
+      "crossSessionDenied": true,
+      "expires": 300
+    },
+    {
+      "mode": "accept",
+      "status": "accepted",
+      "label": "网关已受理，终端收件待确认",
+      "crossSessionDenied": true,
+      "expires": 300
+    },
+    {
+      "mode": "accept",
+      "status": "accepted",
+      "label": "网关已受理，终端收件待确认",
+      "crossSessionDenied": true,
+      "expires": 239
+    }
+  ],
+  "revokedDenied": true,
+  "wrongSessionDenied": true,
+  "originalPreserved": true,
+  "failedCodeDenied": true,
+  "rotatedCodeDenied": true,
+  "retrySeconds": 60,
+  "sameTicket": true,
+  "confirmedOnce": true,
+  "ownershipVerified": false,
+  "restarted": true,
+  "at": "2026-12-22T07:13:59.967103+00:00"
+}

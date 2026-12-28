@@ -101,27 +101,43 @@ function workspaceKnowledge(workspace,{symbol,provider,date,asOf}){
 
 // A late first receipt may explain today's formation. It never becomes an
 // earlier trading signal. Keep an uninterrupted calendar segment for replay.
-function causalHistory(stock,tradeDates){
+function causalHistory(stock,tradeDates,audit={}){
+ Object.assign(audit,{total:stock.bars.length,onTime:0,late:0,unverified:0,replay:0});
  const dates=new Map(tradeDates.map((date,index)=>[date,index]));
  let segment=[],best=[];
  for(const bar of stock.bars){
-  const last=dayEnd(bar.date),known=bar.priceKnownAt??bar.knownAt;
-  if(!dates.has(bar.date)||!usableBar(bar)||!timeOK(known)||known>last||known<closeAt(bar.date)){
+  const last=dayEnd(bar.date),known=bar.priceKnownAt===undefined?bar.knownAt:bar.priceKnownAt;
+  // A later amount revision can leave an earlier, independently archived price intact.
+  const first=bar.firstObservedAt;
+  const validFirst=first===undefined||timeOK(first)&&first===bar.knownAt&&known<=first;
+  if(!dates.has(bar.date)||!usableBar(bar)||!validFirst||!timeOK(known)||known<closeAt(bar.date)){
+   audit.unverified++;segment=[];continue;
+  }
+  if(known>last){
+   audit.late++;
    segment=[];continue;
   }
+  audit.onTime++;
   if(segment.length&&dates.get(bar.date)!==dates.get(segment.at(-1).date)+1)segment=[];
   const visible={date:bar.date,knownAt:known,open:bar.open,high:bar.high,low:bar.low,close:bar.close,volume:bar.volume};
   for(const [time,fields] of [
    ['amountKnownAt',['amount']],['statusKnownAt',['suspended','tradable','isST','market','ipoNoLimit']],
-   ['corporateActionKnownAt',['corporateAction']],['limitKnownAt',['limitUpPrice','limitReferencePrice','noPriceLimit','limitPct']]
+   ['corporateActionKnownAt',['corporateAction']],['limitKnownAt',['limitUpPrice','limitDownPrice','upperLimit','lowerLimit','limitReferencePrice','noPriceLimit','limitPct']]
   ]){
-   if(!Number.isSafeInteger(bar[time])||bar[time]>last)continue;
+   if(!timeOK(bar[time])||bar[time]>last){
+    // Withhold late values, but do not turn a known gap into permission
+    // to infer an ordinary session from yesterday's close.
+    if((time==='limitKnownAt'||time==='corporateActionKnownAt')&&fields.some(k=>bar[k]!==undefined))
+     visible[time]=null;
+    continue;
+   }
    for(const field of fields)if(bar[field]!==undefined)visible[field]=bar[field];
    visible[time]=bar[time];
   }
   segment.push(visible);
   if(segment.length>=32&&(!best.length||segment.at(-1).date>=best.at(-1).date))best=segment.slice();
  }
+ audit.replay=best.length;
  return best.length?{source:'imported',origin:'v6-observation',provider:stock.provider,asOf:best.at(-1).date,
    priceBasis:'unadjusted',tradingDates:best.map(b=>b.date),strictHistoricalStatus:true,
    stocks:[{symbol:stock.symbol,name:stock.name,provider:stock.provider,priceBasis:'unadjusted',feed:{source:'imported',timestamp:best.at(-1).knownAt},bars:best}]}:null;
@@ -136,7 +152,46 @@ function currentMeasures(stock){
  if(bars.length>=20)values.push({name:'最近20根收盘均价',value:+(bars.slice(-20).reduce((s,b)=>s+b.close,0)/20).toFixed(2),unit:'元'});
  return values;
 }
-function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicReview,canPersist=()=>true,clock=Date.now,fetchHistory=fetchResearchHistory,
+// Preserve both sets of native verdicts. A family representative is chosen by
+// research36 itself, never re-ranked or added to the four-system assessment.
+function automaticSynthesis(decision,research36,features,requestedDay){
+ const {symbol,tradeDate,asOf,provider,priceBasis,systems,decisionAssessment:assessment,evidence}=decision;
+ const {families,evaluations,inputHash,configHash,pipeline,labClose}=research36;
+ const last=decision.bars.at(-1);
+ if(research36.code!==symbol||research36.asOf!==asOf||last?.date!==tradeDate||
+    assessment.canTrade!==false||research36.canTrade!==false||research36.canNotify!==false||
+    priceBasis!=='unadjusted'||!timeOK(last.knownAt)||last.knownAt>asOf)return null;
+ const labels=require('../../strategies/research36.json').families;
+ const representatives=families.filter(f=>f.selected).map(f=>{
+  const selected=evaluations.find(r=>r.id===f.selected&&r.family===f.family&&r.status==='research_candidate');
+  return {family:f.family,label:labels[f.family],id:selected.id,name:selected.name,
+   invalidation:selected.invalidation,redundant:f.redundant,checks:selected.checks};
+ });
+ const describe=ids=>systems.filter(s=>ids.includes(s.id)).map(s=>s.label);
+ const basis=labClose?.code===symbol&&labClose.day===tradeDate&&labClose.asOf===asOf&&
+  labClose.source===provider&&labClose.observationHash===pipeline.observationHash&&labClose.close===last.close&&
+  timeOK(labClose.knownAt)&&labClose.knownAt<=asOf?labClose:null;
+ // Report observations by period, even when stale for a specific rule. The
+ // rule's original missing/staleness gate is the only authority for a match.
+ const disclosures=[];
+ for(const [field,label,unit] of [['revenueGrowthPct','单季营收同比','%'],['earningsGrowthPct','单季归母净利润同比','%'],
+    ['operatingCashPerShare','每股经营现金流','元'],['debtAssetsPct','资产负债率','%'],['roePct','加权净资产收益率','%']]){
+  const v=features[field];
+  if(v?.code===symbol&&v.source==='eastmoney-financials'&&Number.isFinite(v.value)&&
+    dayOK(v.publicationDate)&&v.publicationDate<=tradeDate&&dayOK(v.updatedDate)&&v.updatedDate<=tradeDate&&
+    timeOK(v.recordedAt)&&v.recordedAt<=asOf)disclosures.push({field,label,displayUnit:unit,...v});
+ }
+ return {scope:'automatic-close-evidence',symbol,tradeDate,requestedDay,asOf,provider,priceBasis,
+  close:last.close,knownAt:last.knownAt,basis,disclosures,representatives,assessment,
+  support:describe(assessment.support),opposition:describe(assessment.opposition),unresolved:describe(assessment.unresolved),
+  // These are unmet predicates, not sell signals. Preserve rule IDs so the
+  // reader can locate the original numeric comparison and source timestamp.
+  unmet:evaluations.filter(r=>r.status==='not_matched').map(({id,name})=>({id,name})),
+  insufficient:evaluations.filter(r=>r.status==='insufficient_data').map(({id,name})=>({id,name})),
+  evidence,observationHash:pipeline.observationHash,inputHash,configHash,
+  researchOnly:true,canTrade:false,canNotify:false,canTrain:false,verifiedLive:false};
+}
+function createAutomaticResearch({paths,getDay,defaultSymbol,closeInputs,closeMember,publicReview,canPersist=()=>true,clock=Date.now,fetchHistory=fetchResearchHistory,
  readStored=readObservedStock,retain=retainStockObservation,calendar=readResearchCalendar,
  readBundle=readResearchEvidenceBundle,readWorkspace=workspaceView}){
  const cache=new Map(),pending=new Map();
@@ -171,7 +226,10 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   });
   const dates=[...new Set([day,...records.map(x=>x.record?.stock?.bars?.at(-1)?.date),...extraDates].filter(dayOK))].sort();
   const members=dates.map(date=>{if(closeMember)reuse.closeMemberReaderCalls++;return {date,value:closeMember?.(symbol,date)??null};});
-  const data=immutableResult({records,bundles,workspaces,members,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
+  // Include the exact retained generation in the reuse key. An in-flight
+  // refresh or loss of the batch must invalidate the prior calculation.
+  const retained=closeInputs?.(symbol,day,asOf)??null;
+  const data=immutableResult({records,bundles,workspaces,members,retained,calendar:{tradeDates:cal?.tradeDates??[],metadata:cal?.metadata??null,status:cal?.status??null}});
   return {data,errors,capturedAt:asOf,revision:createHash('sha256').update(JSON.stringify(data)).digest('hex')};
   }catch(error){reuse.inputValidationFailures++;throw error;}
  }
@@ -203,7 +261,14 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
      throw Error('原行情或同源归档有无效研究证据，拒绝封存');
     stock={...fresh.stock,name:fresh.stock.name||snapshot.data.members.find(x=>x.date===day)?.value?.name||symbol};source='公开行情补采';
     // Keep the earliest proven receipt for unchanged price bars across sessions.
-    record=canPersist()?retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context:{sourceEvidence:fresh.provenance,units:fresh.units}}):{stock,observationHash:fresh.rawHash};
+    if(canPersist()){
+     const context={sourceEvidence:fresh.provenance,units:fresh.units};
+     if(stock.provider==='sina'&&fresh.rawEvidence){
+      if(fresh.rawEvidence.sha256!==fresh.provenance?.rawHash)throw Error('日线原始响应与来源不符');
+      context.rawEvidence=require('../core/stock-observation-research').archiveRawEvidence(options.observationRoot,fresh.rawEvidence);
+     }
+     record=retain(options.observationRoot,{stock,observedAt:fresh.retrievedAt,context});
+    }else record={stock,observationHash:fresh.rawHash};
     if(record.stock){if(!stockMatches(record.stock,symbol,stock.provider))throw Error('封存研究证券身份不一致');stock=record.stock;}
    }else{record=saved[0];stock=record?.stock;}
    const capturedAt=clock();if(!timeOK(capturedAt)||capturedAt<received)throw Error('研究时钟发生倒退');
@@ -226,7 +291,7 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   if(!bars.length)throw Error(symbol+' 的可核对收盘记录正在同步');
   stock={...stock,bars};const date=bars.at(-1).date;
   const tradeDates=snapshot.data.calendar.tradeDates;
-  const history=causalHistory(stock,tradeDates),member=snapshot.data.members.find(x=>x.date===date)?.value;
+  const historyAudit={},history=causalHistory(stock,tradeDates,historyAudit),member=snapshot.data.members.find(x=>x.date===date)?.value;
   if(snapshot.errors.has('bundle/'+stock.provider))throw snapshot.errors.get('bundle/'+stock.provider);
   const candidateBundle=snapshot.data.bundles.find(x=>x.provider===stock.provider)?.bundle;
   // The archive's visible decision clock and exact identity travel together.
@@ -234,7 +299,26 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    timeOK(candidateBundle.decisionAt)&&candidateBundle.decisionAt<=asOf&&
    (candidateBundle.recordedAt==null||timeOK(candidateBundle.recordedAt)&&candidateBundle.recordedAt>=candidateBundle.decisionAt&&candidateBundle.recordedAt<=asOf)?candidateBundle:null;
   const publicContext=bundle?.marketContext?.source==='eastmoney'&&bundle.marketContext.tradeDate===date?bundle.marketContext:undefined;
-  const marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
+  let marketContext=bundle?.marketContext?.tradeDate===date?bundle.marketContext:publicContextView(publicContext,asOf);
+  const retained=snapshot.data.retained;
+  const paired=retained&&date===day&&retained.day===day&&retained.code===symbol&&
+    timeOK(retained.knownAt)&&retained.knownAt<=snapshot.capturedAt&&retained.knownAt<=asOf&&
+    /^[a-f0-9]{24}$/.test(retained.snapshotId)&&retained.close===bars.at(-1).close&&
+    stock.priceBasis==='unadjusted'&&retained.canTrade===false&&retained.canNotify===false;
+  let statements;
+  if(paired&&!marketContext?.financials&&!marketContext?.cash&&retained.financials){
+   const fields=require('../core/public-stock-financials').financialFeatures(retained.financials,{code:symbol,asOf:retained.knownAt});
+   const cf=retained.cash,op=fields.operatingCashToProfit;
+   if(Object.keys(fields).length){
+    const cash=op&&cf?.code===symbol&&cf.reportDate===op.reportDate&&cf.publicationDate===op.publicationDate&&
+      cf.source==='eastmoney-cashflow'&&cf.unit==='CNY'&&Number.isFinite(cf.value)&&
+      timeOK(cf.availableAt)&&cf.availableAt<=retained.knownAt&&cf.recordedAt===cf.availableAt&&
+      cf.evidenceId===cf.rawHash+':'+retained.financials.datasets.period.rawHash+':'+cf.reportDate+':freeCashflow'?cf:null;
+    marketContext={...marketContext,financials:retained.financials,...(cash?{cash}:{})};
+    statements={symbol,day,snapshotId:retained.snapshotId,knownAt:retained.knownAt,
+     fields:{...fields,...(cash?{freeCashflow:cash}:{})},researchOnly:true,canTrade:false,canNotify:false};
+   }
+  }
   if(snapshot.errors.has('workspace/'+stock.provider))throw snapshot.errors.get('workspace/'+stock.provider);
   const workspace=snapshot.data.workspaces.find(x=>x.provider===stock.provider),version=workspace?.selectedRun;
   const inputs={};
@@ -250,12 +334,16 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
    if(Object.keys(fields).length)inputs.fourteenEvidence={symbol,date,knownAt:member.knownAt,source:'v6.close-watch',stock:fields};
   }
   reuse.decisionComputations++;
-  const decision=buildWorkspaceDecision({stock,asOf,marketContext},inputs,{publicHistory:true,includePatternReadout:true});
   const observationHash=record?.observationHash||record?.observations?.at(-1)?.observationHash;
+  const decision=buildWorkspaceDecision({stock,asOf,marketContext,observation:{observationHash},
+   evidenceBundle:bundle?.observationHash===observationHash?bundle:null},inputs,{publicHistory:true,includePatternReadout:true});
   reuse.patternComputations++;
-  const research36=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true}).result;
-  return {revision:snapshot.revision,raw:{symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
-   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
+  const {result:research36,input}=compileObservation({stock,asOf,marketContext,observation:{observationHash}},{tradingDates:tradeDates,publicHistory:true,
+   closeIndex:paired&&!marketContext?.indices?retained.benchmark:null});
+  if(statements)research36.pipeline.statements=statements;
+  const synthesis=automaticSynthesis(decision,research36,input.stock.features,day);
+  return {revision:snapshot.revision,observationHash,raw:{observationHash,synthesis,symbol,name:stock.name||symbol,source,provider:stock.provider,tradeDate:date,requestedDay:day,asOf,stock,
+   observations:currentMeasures(stock),publicReview:publicReview?.(symbol,date,clock())||null,history,historyAudit,tradeDates,publicContext,systems:decision.systems,patternReadout:decision.patternReadout,research36,
    knowledgeContext:{...(workspace?.knowledge??workspaceKnowledge(null,{symbol,provider:stock.provider,date,asOf})),asOf:snapshot.capturedAt,scope:'original-index-known-at-original-decision-and-valid-at-snapshot-cutoff'},canTrade:false}};
  }
  async function automatic(symbol){
@@ -275,6 +363,15 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   const flight=pending.get(key);
   if(flight){
    if(at<flight.startedAt)throw Error('研究时钟发生倒退');
+   if(flight.superseded){
+    // Drain a pre-capture load before re-reading its archived inputs.
+    // Earlier readers still receive the original failure. The new generation
+    // waits for settlement only, then revalidates the clock and all inputs.
+    await flight.work.catch(()=>undefined);
+    const resumed=clock();
+    if(!timeOK(resumed)||resumed<at)throw Error('研究时钟发生倒退');
+    return automatic(symbol);
+   }
    reuse.inFlightJoins++;
    const result=await flight.work,observed=clock();
    if(!timeOK(observed)||observed<result.asOf)throw Error('研究时钟发生倒退');
@@ -283,18 +380,78 @@ function createAutomaticResearch({paths,getDay,defaultSymbol,closeMember,publicR
   if(pending.size>=6)throw Error('已有研究数据正在同步，请稍候');
   reuse.loads++;
   // Publish a shared flight before the load starts, even if an injected reader throws.
-  const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision})=>{
+  const job={startedAt:at,symbol};
+  const work=Promise.resolve().then(()=>load(symbol,day,options,at,snapshot)).then(({raw,revision,observationHash})=>{
    const completedAt=clock();if(!timeOK(completedAt)||completedAt<raw.asOf)throw Error('研究时钟发生倒退');
    const value=immutableResult(raw);
    // Bind reuse to the exact snapshot consumed by the local computations.
-   cache.set(JSON.stringify([scope,revision]),{value,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
+   if(!job.superseded)cache.set(JSON.stringify([scope,revision]),{value,observationHash,completedAt,until:completedAt+(value.tradeDate===day?300000:30000)});
    if(cache.size>48)cache.delete(cache.keys().next().value);
    return value;
   }).catch(error=>{reuse.loadFailures++;throw error;}).finally(()=>pending.delete(key));
-  pending.set(key,{work,startedAt:at});return work;
+  job.work=work;pending.set(key,job);return work;
  }
+ // Reuse only a warm, explicitly requested research result. No fetch,
+ // chart publication, TTL extension or fallback to a different revision.
+ automatic.cachedDaily=symbol=>{
+  try{
+   if(!codeOK(symbol)||!cache.size)return null;
+   const now=clock(),day=getDay(),options=paths(),scope=scopedKey(symbol,day,options);
+   if(!timeOK(now)||!dayOK(day))return null;
+   const hit=Array.from(cache.entries()).reverse().find(([key,entry])=>
+    entry.value.symbol===symbol&&entry.value.tradeDate===day&&JSON.parse(key)[0]===scope)?.[1];
+   if(!hit?.observationHash||hit.completedAt>now||hit.until<=now)return null;
+   // The admitted worker rechecks these rows against retained source bytes.
+   const stock=hit.value.stock;
+   const src={eastmoney:'em',tencent:'tx',sina:'sina'}[stock.provider];
+   if(!src||stock.priceBasis!=='unadjusted'||stock.bars.at(-1)?.date!==day)return null;
+   return {originalArchive:true,cachedAt:hit.completedAt,observationHash:hit.observationHash,volumeUnit:'shares',
+    code:symbol,name:stock.name,src,provider:stock.provider,frequency:'1d',receivedAt:stock.observedAt,
+    priceBasis:stock.priceBasis,rows:stock.bars};
+  }catch{return null;}
+ };
+ // A newly archived supplier report may post-date a cached analysis. Never
+ // move the old decision clock forward or mutate a result being reviewed.
+ automatic.afterPublicCapture=report=>{
+  const at=report?.retrievedAt,symbol=report?.stockFlow?.symbol;
+  if(report?.source!=='eastmoney'||!dayOK(report.tradeDate)||!timeOK(at)||at>clock()||
+     report.researchOnly!==true||report.canTrade!==false||report.canNotify!==false||
+     symbol!=null&&!codeOK(symbol))return;
+  for(const [key,{value}] of cache)
+   if((!symbol||symbol===value.symbol)&&value.asOf<at)cache.delete(key);
+  for(const job of pending.values())
+   if((!symbol||symbol===job.symbol)&&job.startedAt<at)job.superseded=true;
+ };
  // Counts reflect this existing runtime's real calls, not estimated network traffic.
  Object.defineProperty(automatic,'reuseStats',{value:()=>Object.freeze({...reuse,activeLoads:pending.size,cachedResults:cache.size,scope:'automatic-evidence-process-local'}),enumerable:false});
  return automatic;
 }
 module.exports={createAutomaticResearch,causalHistory};
+
+// Dated measurements and rule coverage have separate denominators from
+// knowledge retrieval. Keep insufficient evaluations visible and unscored.
+function closeMeasurements(result,symbol,day,now=Date.now()){
+ const stock=result?.stock,r=result?.research36,provider=result?.provider;
+ if(!codeOK(symbol)||!dayOK(day)||!result||result.symbol!==symbol||result.tradeDate!==day||
+    result.requestedDay!==day||result.canTrade!==false||!timeOK(result.asOf)||result.asOf>now||
+    !stockMatches(stock,symbol,provider)||invalidHistoryStock(stock,symbol,provider)||
+    !timeOK(stock.observedAt)||stock.observedAt<closeAt(day)||stock.observedAt>result.asOf||
+    stock.bars.length<20||stock.bars.at(-1).date!==day||
+    stock.bars.some(b=>!timeOK(b.knownAt)||b.knownAt>result.asOf||b.knownAt<closeAt(b.date)||
+      !Number.isFinite(b.close)||b.close<=0||!Number.isFinite(b.volume)||b.volume<0)||
+    r?.code!==symbol||r.asOf!==result.asOf||r.researchOnly!==true||r.canTrade!==false||
+    r.canNotify!==false||r.productionWeightsChanged!==false||!Array.isArray(r.evaluations)||r.evaluations.length!==36||
+    ![r.inputHash,r.configHash].every(hash=>/^[a-f0-9]{64}$/.test(hash)))return null;
+ const byRule={matched:[],research_candidate:[],not_matched:[],insufficient_data:[]},seen=new Set();
+ for(const rule of r.evaluations){
+  if(!Object.hasOwn(byRule,rule?.status)||rule.productionEnabled!==false||rule.canTrade!==false||
+    typeof rule.id!=='string'||!rule.id||seen.has(rule.id))return null;
+  seen.add(rule.id);
+  byRule[rule.status].push(rule.id);
+ }
+ return {symbol,day,asOf:r.asOf,provider,priceBasis:stock.priceBasis,barCount:stock.bars.length,
+  through:stock.bars.at(-1).date,observedAt:stock.observedAt,observations:currentMeasures(stock),
+  byRule,...(r.pipeline?.statements?{statements:r.pipeline.statements}:{}),inputHash:r.inputHash,configHash:r.configHash,knowledgeIncluded:false,
+  scope:'closing-measurements',researchOnly:true,canTrade:false,canNotify:false,canTrain:false};
+}
+module.exports.closeMeasurements=closeMeasurements;

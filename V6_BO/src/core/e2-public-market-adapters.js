@@ -7,7 +7,7 @@ const clock=n=>Number.isSafeInteger(n)&&n>=946684800000&&n<4102444800000;
 const label=(x,max=128)=>typeof x==='string'&&x.trim()&&x.length<=max&&!/[\x00-\x1f\x7f]/.test(x)?x.trim():null;
 const day=x=>{if(typeof x!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x)||!Number.isFinite(Date.parse(x)))return null;return new Date(Date.parse(x)).toISOString().slice(0,10)===x?x:null;};
 const cnDay=at=>new Date(at+28800000).toISOString().slice(0,10);
-const aShare=(code,exchange)=>typeof code==='string'&&(exchange==='SH'?/^(?:600|601|603|605|688|689)\d{3}$/:exchange==='SZ'?/^(?:000|001|002|003|300|301)\d{3}$/:/^(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}$/).test(code);
+const aShare=(code,exchange)=>typeof code==='string'&&(exchange==='SH'?/^(?:600|601|603|605|688|689)\d{3}$/:exchange==='SZ'?/^(?:000|001|002|003|300|301)\d{3}$|^302132$/:/^(?:600|601|603|605|688|689|000|001|002|003|300|301)\d{3}$|^302132$/).test(code);
 const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const bad=x=>!record(x)||['simulated','synthetic','mock','fixture','testSample','retracted','revoked','withdrawn','invalidated','superseded','conflict','sourceConflict','canTrade','canNotify','canTrain','verifiedLive'].some(k=>x[k]===true);
 function numeric(x,{min=-1e15,max=1e15,integer=false}={}){

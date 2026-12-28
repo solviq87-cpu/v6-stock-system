@@ -1,0 +1,41 @@
+{
+  "scope": "isolated pairing, no channels, no external delivery",
+  "setupCalls": 2,
+  "readCallsToPush": 0,
+  "count": 4,
+  "rowsDigest": "9394845ba7eae957c531b6709c51a2abdcff79517a21f860137b2f5ef583eeb8",
+  "anonymousDenied": true,
+  "viewerDenied": true,
+  "duplicate": 400,
+  "post": 405,
+  "unchangedAfterRecovery": true,
+  "views": [
+    {
+      "width": 390,
+      "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+      "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+      "omissionsRejected": [
+        "count",
+        "shown",
+        "sentToday",
+        "log"
+      ],
+      "beijingTimesMatched": 4,
+      "titlesMatched": 4
+    },
+    {
+      "width": 1440,
+      "all": "流水总数 4 · 本次读取 4 · 今日外发 0（含结果未知，不代表送达）",
+      "filtered": "流水总数 4 · 本次读取 0 · 今日外发 0（含结果未知，不代表送达）",
+      "omissionsRejected": [
+        "count",
+        "shown",
+        "sentToday",
+        "log"
+      ],
+      "beijingTimesMatched": 4,
+      "titlesMatched": 4
+    }
+  ],
+  "physicalDevice": false
+}

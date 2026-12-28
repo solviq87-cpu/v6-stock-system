@@ -1,0 +1,93 @@
+{
+  "node": "v24.22.3",
+  "now": 1797812200000,
+  "day": "2026-12-18",
+  "readCost": {
+    "attempts": 1,
+    "completeBufferReads": 257,
+    "completeBufferBytes": 14100526
+  },
+  "history": {
+    "sha256": "6cc04b9a5c2f77798a12bddcca9432463610b9f71dcea22584d30a8f561b8928",
+    "before": {
+      "ms": [
+        434.31,
+        287.66,
+        344.11,
+        296.21,
+        312.05,
+        416.99,
+        308.78
+      ],
+      "medianMs": 312.05
+    },
+    "after": {
+      "ms": [
+        549.56,
+        251.39,
+        306.77,
+        259.63,
+        231.52,
+        327.61,
+        396.29
+      ],
+      "medianMs": 306.77
+    }
+  },
+  "review": {
+    "sha256": "a9595ec82f90a5269d8b6f5d46c9df7bd0e20fc2b3ffaea3a89d0420483960c5",
+    "before": {
+      "ms": [
+        444.18,
+        432.74,
+        486.36,
+        555.14,
+        438.55,
+        468.45,
+        569.02
+      ],
+      "medianMs": 468.45
+    },
+    "after": {
+      "ms": [
+        331.26,
+        302.23,
+        373.37,
+        428.15,
+        424.25,
+        411.79,
+        470.81
+      ],
+      "medianMs": 411.79
+    }
+  },
+  "baseline": "e36c06696bba53d88a785230632a777517d4160a",
+  "ui": {
+    "widths": [
+      1440,
+      390
+    ],
+    "day": "2026-12-18",
+    "lastHash": "c7d63d5ce223a9fc66e17535bc3b18be5555e2177dcdae4c89cf0cbecc1d1e58",
+    "unchanged": true,
+    "viewerDenied": true,
+    "publications": 183,
+    "counts": {
+      "status": "observed-publications",
+      "publications": 74,
+      "sourceRowCount": 222,
+      "uniqueSignalVersions": 171,
+      "repeatedRows": 51,
+      "selected": 171,
+      "currentSelected": 3,
+      "superseded": 168,
+      "missing": 0,
+      "withdrawn": 0,
+      "incomplete": 0,
+      "contra": 0
+    },
+    "firstRegistrations": 171,
+    "notifications": 0,
+    "central": "no-freeze"
+  }
+}

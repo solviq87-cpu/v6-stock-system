@@ -1,0 +1,64 @@
+{
+  "task": "SYS02",
+  "previous": "fayo-1149-close-workers.json",
+  "date": "2026-12-18",
+  "version": "8e851856f53c34aa5a25f0fbddb77f723516a0bdfa96f544d2e598be36c3671e",
+  "universeSize": 5582,
+  "observed": 5577,
+  "received": 1797722175957,
+  "admitted": 0,
+  "prior": "CANDIDATE_SNAPSHOT_DAY",
+  "closed": [
+    "2026-10-02T10:00",
+    "2026-12-19T10:00",
+    "2026-12-21T09:14",
+    "2026-12-21T11:30",
+    "2026-12-21T12:59",
+    "2026-12-21T15:41"
+  ],
+  "boundaries": [
+    [
+      "09:29",
+      "09:30"
+    ],
+    [
+      "11:29",
+      "11:30"
+    ],
+    [
+      "14:56",
+      "14:57"
+    ],
+    [
+      "14:59",
+      "15:00"
+    ],
+    [
+      "15:40",
+      "15:41"
+    ],
+    [
+      "10:10",
+      "10:09"
+    ]
+  ],
+  "results": [
+    "CANDIDATE_SCAN_INPUT_CHANGED",
+    "CANDIDATE_WINDOW_CLOSED"
+  ],
+  "retiredSnapshot": "d16ddebc0da9cd5a4400d9cf",
+  "probes": 1,
+  "networkCalls": 0,
+  "unchanged": true,
+  "page": {
+    "at": "2026-12-21T01:53:24.268563+08:00",
+    "day": "2026-12-18",
+    "snapshot": "d16ddebc0da9cd5a4400d9cf",
+    "marketFrozen": true,
+    "note": "休市读取已保存的盘中卡片；复盘、一进二和二进三可独立更新",
+    "readback": "d16ddebc0da9cd5a4400d9cf",
+    "first": "688049",
+    "pushCalls": 0
+  },
+  "scope": "真实历史、隔离页面与受控时钟，未进行自然盘中验证"
+}

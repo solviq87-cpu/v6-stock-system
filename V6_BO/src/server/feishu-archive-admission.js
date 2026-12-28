@@ -14,7 +14,7 @@ const failedAfter={ok:false,msg:'送达结果未知：发送回执未能持久�
 
 function createFeishuArchiveAdmission({capture,text,binding,clock=Date.now,id=crypto.randomBytes(16).toString('hex')}={}){
  if(typeof capture!=='function'||typeof text!=='string'||!text||Buffer.byteLength(text)>8*1024*1024||
-  !['public','private','email'].includes(binding?.recipientClass)||typeof clock!=='function'||!/^[a-f0-9]{32}$/.test(id))throw TypeError('invalid notification archive admission');
+  binding?.recipientClass!=='private'||typeof clock!=='function'||!/^[a-f0-9]{32}$/.test(id))throw TypeError('invalid notification archive admission');
  const capturedAt=binding.capturedAt;if(!instant(capturedAt))throw TypeError('invalid notification archive clock');
  const scope=Object.freeze({schemaVersion:1,eventId:id,recipientClass:binding.recipientClass,
   channelRevision:revision(binding.channelRevision),authorityRevision:revision(binding.authorityRevision),authorityEpoch:revision(binding.authorityEpoch),
@@ -39,7 +39,7 @@ function createFeishuArchiveAdmission({capture,text,binding,clock=Date.now,id=cr
    if(queued||terminal||!persist('queued',null,0))return false;queued=true;
    return typeof options.onQueued==='function'?options.onQueued(info):true;
   },beforeSend(){
-   if(!queued||terminal||faulted||attempt>=3||attempt&&receipts.get(attempt)!=='rejected')return {ok:false,why:failedBefore.msg};
+   if(!queued||terminal||faulted||attempt!==0)return {ok:false,why:failedBefore.msg};
    eligibilityCheckedAt=null;approvedAttempt=0;
    if(!persist('reserved',null,attempt+1))return {ok:false,why:failedBefore.msg};
    attempt++;
@@ -141,7 +141,9 @@ function archivedDailyReportHold(archive,{matches,day,dayOf,isOutRecord}={}){
  });
  for(const [id,rows]of groups){
   const state=readArchivedFeishuAdmission(rows,id);if(!state.ok)throw Error('daily archive state invalid');
-  if(state.attemptCount>0&&state.status!=='rejected')held=true;
+  // An explicit gateway refusal still consumed the single permitted
+  // dispatch. A local veto before transport has no gateway receipt.
+  if(state.attemptCount>0&&(state.status!=='rejected'||state.gatewayStatus==='rejected'))held=true;
  }
  return held;
 }

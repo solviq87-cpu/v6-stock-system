@@ -1,0 +1,1368 @@
+{
+  "scope": "Historical browser crosswalk only. No live market, physical device or signoff.",
+  "inputs": {
+    "fayo-1149-browser-review.json": "3cb05da48117febefb5f5b5be795edd7b80df7ff301e8bb71ac1095f3f509e7d",
+    "fayo-1149-development.json": "1fee6187e893285465fda03a7fc95e6747d76a340845172b5e1e6a32387ffb2e",
+    "fayo-1149-matrix218.json": "80850225579120ffd1c9fef66ee43ce2f28fb4cdd5fe8ea86cbd7356f2c06eba",
+    "matrix3.json": "2b1ace05f25e9565c6e79ce8894bcd1bdcae285125a4bc03ca0d4d388c436ce4"
+  },
+  "candidate": {
+    "baseVersion": "a846db3347735896dd44eb0e9f4457e0cd351610",
+    "changes": {
+      "public/nova/card-audit.mjs": "01acac70cfadb3193637180aa5b05015cf74f2baaf998996f1d66c5a7803c298",
+      "public/nova/muse-wiring-state.mjs": "2834f6be5e4d2434257eb725e263fb0374068692c53b79e05b9824f78b9f1857",
+      "scripts/check-close-workbench.py": "079499249b0af42a6cd3d8b7f58e58597ff9b1a365734b541e2ed68069c7a006",
+      "scripts/phoenix_card_dom.py": "dab15b3ded73e0af0d5ba4e42149fc87ec633436a95f384a937c5cc96df8e6d0",
+      "scripts/verify-card-pass.py": "39bca168a77142fec02a1fdc17c922c835c464238652941c9aab86100c8f23b5",
+      "scripts/verify-issuer-transcript.py": "96209ba40db8fb0ddaa009931e90b32c44a5198a13c87e610322469d4b83e820",
+      "scripts/verify_issuer228.py": "54d108d01a13e162ec56a27f545fe732218f979cfc8b90c1665f948a4b94b400",
+      "tests/unified-empty-acquisition-http.test.js": "9248d42255fbf856df7c2c45f2f8e11ec3eb6ae3fa5e62ace1b3c735f608259c"
+    },
+    "day": "2026-12-22",
+    "snapshot": "0e68cff9016f842566b44e8f",
+    "archiveReplay": "2026-12-22T22:50:00+08:00",
+    "totals": {
+      "read": 56,
+      "exactFields": 230
+    }
+  },
+  "sameSnapshot": false,
+  "counts": {
+    "priorCumulative": {
+      "ok": 105,
+      "stale": 4,
+      "ok-null": 4,
+      "missing": 14,
+      "invalid": 1
+    },
+    "matrix218": {
+      "ok": 78,
+      "stale": 4,
+      "missing": 41,
+      "ok-null": 4,
+      "invalid": 1
+    },
+    "candidate": {
+      "ok": 78,
+      "stale": 4,
+      "missing": 41,
+      "ok-null": 4,
+      "invalid": 1
+    }
+  },
+  "unresolvedIDs": [
+    "FD017",
+    "FD047",
+    "FD092",
+    "FD101",
+    "FD117",
+    "FD118",
+    "FD119",
+    "FD137",
+    "FD138",
+    "FD148",
+    "FD155",
+    "FD156",
+    "FD157",
+    "FD158",
+    "FD159",
+    "FD160",
+    "FD161",
+    "FD176",
+    "FD182",
+    "FD197",
+    "FD200",
+    "FD214",
+    "FD215",
+    "FD216",
+    "FD217",
+    "FD218",
+    "FD219",
+    "FD220",
+    "FD226",
+    "FD229",
+    "FD244"
+  ],
+  "rows": [
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "snapshotDay",
+      "id": "FD136",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "dashboard.observedAt",
+      "id": "FD137",
+      "original": "missing",
+      "priorCumulative": "stale",
+      "matrix218": "stale",
+      "candidate": "stale"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "dashboard.indices[]",
+      "id": "FD138",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "dashboard.mood.upRatio",
+      "id": "FD139",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "dashboard.rows[]",
+      "id": "FD140",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "opportunityRadar.items[]",
+      "id": "FD141",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.note",
+      "id": "FD142",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.rzBalance",
+      "id": "FD143",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.rqBalance",
+      "id": "FD144",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.totalBalance",
+      "id": "FD145",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.date",
+      "id": "FD146",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.partial",
+      "id": "FD147",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "external.items.margin.sourceQuoteAt",
+      "id": "FD148",
+      "original": "missing",
+      "priorCumulative": "ok-null",
+      "matrix218": "ok-null",
+      "candidate": "ok-null"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "closeSession",
+      "id": "FD149",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C01",
+      "route": "/api/state",
+      "field": "closeSession.cards",
+      "id": "FD150",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "snapshotDay",
+      "id": "FD136",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "dashboard.observedAt",
+      "id": "FD137",
+      "original": "missing",
+      "priorCumulative": "stale",
+      "matrix218": "stale",
+      "candidate": "stale"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "dashboard.indices[]",
+      "id": "FD138",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "dashboard.mood.upRatio",
+      "id": "FD139",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "dashboard.rows[]",
+      "id": "FD140",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "opportunityRadar.items[]",
+      "id": "FD141",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.note",
+      "id": "FD142",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.rzBalance",
+      "id": "FD143",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.rqBalance",
+      "id": "FD144",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.totalBalance",
+      "id": "FD145",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.date",
+      "id": "FD146",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.partial",
+      "id": "FD147",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "external.items.margin.sourceQuoteAt",
+      "id": "FD148",
+      "original": "missing",
+      "priorCumulative": "ok-null",
+      "matrix218": "ok-null",
+      "candidate": "ok-null"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "closeSession",
+      "id": "FD149",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C02",
+      "route": "/api/state",
+      "field": "closeSession.cards",
+      "id": "FD150",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/quant-picks",
+      "field": "count",
+      "id": "FD179",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/quant-picks",
+      "field": "boardFallback",
+      "id": "FD180",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/quant-picks",
+      "field": "items[].currentCardObservation.quote",
+      "id": "FD182",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/auction-resonance",
+      "field": "count",
+      "id": "FD197",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/auction-resonance",
+      "field": "boardFallback",
+      "id": "FD198",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/auction-resonance",
+      "field": "items[].currentCardObservation.quote",
+      "id": "FD200",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/intraday-strong",
+      "field": "count",
+      "id": "FD226",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/intraday-strong",
+      "field": "boardFallback",
+      "id": "FD227",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/intraday-strong",
+      "field": "items[].currentCardObservation.quote",
+      "id": "FD229",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/wash-trend",
+      "field": "count",
+      "id": "FD244",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/wash-trend",
+      "field": "boardFallback",
+      "id": "FD245",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "day",
+      "id": "FD214",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "sealedN",
+      "id": "FD215",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "preN",
+      "id": "FD216",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "preRate",
+      "id": "FD217",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "items[].code",
+      "id": "FD218",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "items[].via",
+      "id": "FD219",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/preseal",
+      "field": "items[].result",
+      "id": "FD220",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/shortline",
+      "field": "generatedAt",
+      "id": "FD117",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/shortline",
+      "field": "timing",
+      "id": "FD118",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/shortline",
+      "field": "cycle",
+      "id": "FD119",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "snapshotId",
+      "id": "FD167",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "totalScanned",
+      "id": "FD168",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "totalStocks",
+      "id": "FD169",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "totalSignals",
+      "id": "FD170",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "hasMore",
+      "id": "FD171",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "nextCursor",
+      "id": "FD172",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "items[]",
+      "id": "FD173",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "items[].hit[].id",
+      "id": "FD174",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "items[].hit[].text",
+      "id": "FD175",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "completeForScope",
+      "id": "FD176",
+      "original": "missing",
+      "priorCumulative": "invalid",
+      "matrix218": "invalid",
+      "candidate": "invalid"
+    },
+    {
+      "card": "C03",
+      "route": "/api/v6/matches",
+      "field": "liveCertified",
+      "id": "FD177",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C06",
+      "route": "/api/analyze",
+      "field": "paperHidden",
+      "id": "FD047",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C07",
+      "route": "/api/holdings",
+      "field": "items[]",
+      "id": "FD101",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C07",
+      "route": "/api/holdings",
+      "field": "valuationStatus",
+      "id": "FD102",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C07",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].code",
+      "id": "FD159",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C07",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].name",
+      "id": "FD160",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C07",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].condition",
+      "id": "FD161",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C08",
+      "route": "/api/holdings",
+      "field": "items[]",
+      "id": "FD101",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C08",
+      "route": "/api/holdings",
+      "field": "valuationStatus",
+      "id": "FD102",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C09",
+      "route": "/api/holdings",
+      "field": "items[]",
+      "id": "FD101",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C09",
+      "route": "/api/holdings",
+      "field": "valuationStatus",
+      "id": "FD102",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C11",
+      "route": "/api/push-log",
+      "field": "log[]",
+      "id": "FD013",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C11",
+      "route": "/api/push-log",
+      "field": "result",
+      "id": "FD017",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "snapshotDay",
+      "id": "FD136",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "dashboard.observedAt",
+      "id": "FD137",
+      "original": "missing",
+      "priorCumulative": "stale",
+      "matrix218": "stale",
+      "candidate": "stale"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "dashboard.indices[]",
+      "id": "FD138",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "dashboard.mood.upRatio",
+      "id": "FD139",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "dashboard.rows[]",
+      "id": "FD140",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "opportunityRadar.items[]",
+      "id": "FD141",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.note",
+      "id": "FD142",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.rzBalance",
+      "id": "FD143",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.rqBalance",
+      "id": "FD144",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.totalBalance",
+      "id": "FD145",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.date",
+      "id": "FD146",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.partial",
+      "id": "FD147",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "external.items.margin.sourceQuoteAt",
+      "id": "FD148",
+      "original": "missing",
+      "priorCumulative": "ok-null",
+      "matrix218": "ok-null",
+      "candidate": "ok-null"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "closeSession",
+      "id": "FD149",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C17",
+      "route": "/api/state",
+      "field": "closeSession.cards",
+      "id": "FD150",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C18",
+      "route": "/api/research/deep/capital-policy",
+      "field": "result",
+      "id": "FD096",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C18",
+      "route": "/api/research/deep/capital-policy",
+      "field": "result.mode",
+      "id": "FD097",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C18",
+      "route": "/api/research/deep/capital-policy",
+      "field": "result.researchOnly",
+      "id": "FD098",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C18",
+      "route": "/api/research/deep/capital-policy",
+      "field": "result.canNotify",
+      "id": "FD099",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C18",
+      "route": "/api/research/deep/capital-policy",
+      "field": "result.canTrade",
+      "id": "FD100",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.day",
+      "id": "FD152",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.status",
+      "id": "FD153",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.asOf",
+      "id": "FD154",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].code",
+      "id": "FD155",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].freezeHash",
+      "id": "FD156",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].price",
+      "id": "FD157",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C23",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].windows[]",
+      "id": "FD158",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C24",
+      "route": "/api/research/evidence-workbench",
+      "field": "result.templates[]",
+      "id": "FD092",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.day",
+      "id": "FD152",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.status",
+      "id": "FD153",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.asOf",
+      "id": "FD154",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].code",
+      "id": "FD155",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].freezeHash",
+      "id": "FD156",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].price",
+      "id": "FD157",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C37",
+      "route": "/api/decision-center/pick-review",
+      "field": "result.rows[].windows[]",
+      "id": "FD158",
+      "original": "missing",
+      "priorCumulative": "missing",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "snapshotDay",
+      "id": "FD136",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "dashboard.observedAt",
+      "id": "FD137",
+      "original": "missing",
+      "priorCumulative": "stale",
+      "matrix218": "stale",
+      "candidate": "stale"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "dashboard.indices[]",
+      "id": "FD138",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "dashboard.mood.upRatio",
+      "id": "FD139",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "dashboard.rows[]",
+      "id": "FD140",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "opportunityRadar.items[]",
+      "id": "FD141",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.note",
+      "id": "FD142",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.rzBalance",
+      "id": "FD143",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.rqBalance",
+      "id": "FD144",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.totalBalance",
+      "id": "FD145",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.date",
+      "id": "FD146",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.partial",
+      "id": "FD147",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "external.items.margin.sourceQuoteAt",
+      "id": "FD148",
+      "original": "missing",
+      "priorCumulative": "ok-null",
+      "matrix218": "ok-null",
+      "candidate": "ok-null"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "closeSession",
+      "id": "FD149",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/state",
+      "field": "closeSession.cards",
+      "id": "FD150",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "ok",
+      "candidate": "ok"
+    },
+    {
+      "card": "C38",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].code",
+      "id": "FD159",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C38",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].name",
+      "id": "FD160",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C38",
+      "route": "/api/fast-stock-moves/watch",
+      "field": "items[].condition",
+      "id": "FD161",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    },
+    {
+      "card": "C40",
+      "route": "/api/research/evidence-workbench",
+      "field": "result.templates[]",
+      "id": "FD092",
+      "original": "missing",
+      "priorCumulative": "ok",
+      "matrix218": "missing",
+      "candidate": "missing"
+    }
+  ]
+}

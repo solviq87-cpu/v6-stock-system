@@ -1,0 +1,112 @@
+{
+  "scope": "disposable local agent with no current-day input or model",
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "emptyUnconfigured": true,
+  "state": {
+    "stage": "reflection",
+    "status": "needs-data",
+    "nextAction": "provide-current-day-authorized-source",
+    "sourceDay": null,
+    "captureDays": 0,
+    "shadowStatus": null,
+    "version": null,
+    "eventFingerprint": "e53355d7893826a863380705e11529422df6954a6fcf8ff0f5ab826a0aba42cc",
+    "checkTime": 1797773995198,
+    "researchOnly": true,
+    "canTrade": false,
+    "productionWeightsChanged": false
+  },
+  "factors": [
+    "qlib_cord20",
+    "qlib_vsumd20",
+    "qlib_wvma20",
+    "amihud_illiq20_rmb"
+  ],
+  "browser": [
+    {
+      "width": 1440,
+      "route": "strategies",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "route": "strategies",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "e53355d7893826a863380705e11529422df6954a6fcf8ff0f5ab826a0aba42cc"
+    },
+    {
+      "width": 1440,
+      "route": "learning",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "route": "learning",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "e53355d7893826a863380705e11529422df6954a6fcf8ff0f5ab826a0aba42cc"
+    },
+    {
+      "width": 390,
+      "route": "strategies",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "route": "strategies",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "e53355d7893826a863380705e11529422df6954a6fcf8ff0f5ab826a0aba42cc"
+    },
+    {
+      "width": 390,
+      "route": "learning",
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "route": "learning",
+      "role": "edit",
+      "requests": [
+        "GET",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "recovered": true,
+      "invalidJournalRejected": true,
+      "digest": "e53355d7893826a863380705e11529422df6954a6fcf8ff0f5ab826a0aba42cc"
+    }
+  ],
+  "pushCalls": 0
+}

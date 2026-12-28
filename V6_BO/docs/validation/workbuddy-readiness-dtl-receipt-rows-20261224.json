@@ -1,0 +1,108 @@
+{
+  "id": "WB-20261224-109",
+  "batch": "WB-109 候选 C / P3（独立候选分支）",
+  "title": "dtlDataReceiptReadiness.rows[] 逐行只读明细接入原系统就绪面板并交付红→绿证据",
+  "date": "2026-12-24",
+  "head": "e5089e7f9d1fc88e519f0eaaca2908702aaedea2",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb109-dtl-rows",
+  "rootCause": {
+    "summary": "后端已产出 41 项 CATALOG×status 的 dtlDataReceiptReadiness.rows[]（17 行检查回执），前端投影 public/nova/readiness-diagnostics.mjs:218-243 用严格门逐项核验 rows 后在 :235-241 投影 dtlDataReceiptReadiness 时丢弃 rows；原系统就绪面板 public/nova/operations.js:2030-2040 只显示 counts 条数。grep -rn \"dtlDataReceiptReadiness.rows\" public/ = 0，构成「后端逐项数组已产出、前端只显示条数」的同链展示强度不一致/零消费者缺口，非后端或投影缺口。",
+    "gapType": "零消费者的既有逐项回执数组（前端只读展示链）",
+    "before": "public/nova/operations.js:2025 起 dtl-receipts 面板含三项 facts/notice 与 WB-99 七列 gaps 表，但不含 rows 明细；:2042+ 为 WB-101 worker-admission 段。",
+    "notModified": ["public/nova/readiness-diagnostics.mjs（WB-101 已改、硬性排除，只读；本任务逐字未改）", "src/", "server.js", "public/nova/terminal-workbench.js", "public/nova/evidence-workbench.mjs", "public/assets/complete-workbench.js", "public/nova/tianshu.html", "任何闭包 IN 文件与四份名单", "正式台账/分母/签收状态"]
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/src/core/dtl-data-receipt-readiness.js", "line": "64（CATALOG）、296-350（checkOne）、342-350（assessDtlDataReceiptReadiness 返回 rows/counts/fingerprint）", "role": "生产者：41 条件 / 17 检查逐行回执，四状态枚举、未知证据键、64hex fingerprint"},
+    {"file": "V6_BO/src/core/system-readiness.js", "line": "8-11（publicDtlReadiness）、413（dtlDataReceiptReadiness 挂回执）", "role": "把 unknownEvidenceKeys 换成 unknownEvidenceKeyCount 后连同 rows 一并写入原回执"},
+    {"file": "V6_BO/server.js", "line": "31038（GET /api/system/readiness）", "role": "既有端点返回同一份私有 systemReadiness 回执"},
+    {"file": "V6_BO/public/nova/readiness-diagnostics.mjs", "line": "218-243", "role": "严格门逐项核验 dtl.rows（17 键、4 状态、counts 算术、64hex），但 :235-241 投影时丢弃 rows（本次逐字未改）"},
+    {"file": "V6_BO/public/nova/operations.js", "line": "2008（projectReadinessDiagnostics(ctx.state?.systemReadiness)）、2041-2068（新增）", "role": "原面板沿用 :2008 已读到的原始回执，直接从 ctx.state?.systemReadiness?.dtlDataReceiptReadiness.rows 自建同形严格门后有界只读展示"}
+  ],
+  "changes": [
+    {"file": "V6_BO/public/nova/operations.js", "lines": ":2040 尾部 ')),'→'),'；:2041-2068 新增 28 行（29 插入 / 1 删除；文件 2187→2215 行，202362→205549 字节）", "detail": "dtl-receipts details 内、WB-99 七列 gaps 表之后追加只读 IIFE：顶层 17 键与逐行 14 键精确白名单、schemaVersion/scope/asOf(d.asOf)/九项 flags、非负安全整数、64hex fingerprint、四状态枚举、rows.length===checkCount 且 <=128、counts 逐状态与总算术自洽；任一不符整段 fail-closed 为「DTL 数据回执准备逐行明细未取得或校验失败，逐项字段待核验，不能显示为零。」；空 rows 显示「原数据回执准备逐行明细为空（检查 0）」只读提示；合法时 table(...rows.slice(0,128)) 七列（原检查键/状态/原条件编号/类别/原 owner/待补证据/原核对动作）。不改 :2008 读取点、不改投影返回对象、不动三项 facts/notice、不动 WB-99 七列 gaps 段与 WB-101 worker-admission 段、不新增请求/端点/定时器/控件/innerHTML。"},
+    {"file": "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs", "lines": "1-314（新增）", "detail": "import.meta.url 显式解析 V6_BO/仓库根（无 process.cwd()）；复用两份既有 DOM/面板 harness 与真实 dtlDataReceiptReadiness 夹具；9 个测试覆盖 17 行逐行有界展示、四状态枚举、17 键/14 键白名单与多余键、64hex/counts 算术/flags/非负整数负例、128 行边界与 129 行/空 rows、既有七列 gaps 与 worker-admission 段逐字/顺序不变、纯展示源码门（剥离后与 HEAD 逐字一致）、真实消费者链、HEAD_REQUESTS 与指纹/四名单冻结。"},
+    {"file": "V6_BO/tests/readiness-dtl-registry-gaps-readout.test.mjs", "lines": ":236-245、:257-258、:270-271（13 插入 / 5 删除）", "detail": "仅同步受新增 rows 表影响的精确结构断言（详见 existingAssertionSync）；HEAD_BASELINE/HEAD_REQUESTS/deepEqual 语义全部保留，未删断言、未放宽门。"},
+    {"file": "V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json", "lines": "新增", "detail": "本证据文件。"}
+  ],
+  "existingAssertionSync": {
+    "reason": "新增 rows 只读表使 dtl-receipts details 内 table/tr/th 精确计数由 1/3/7 变为 2/21/14（withRows 两行夹具），空 gaps 与伪造注册表场景由 0 变为 1（仅 rows 表）。属真实测试合同变更，不是环境门或条件跳过。",
+    "changedLines": [
+      "tests/readiness-dtl-registry-gaps-readout.test.mjs:236-245：原 :236 `tags(block,'table').length===1` / :237 `tags(block,'tr').length===3` / :241 `tags(block,'th').length===7` 改为按 tables[0]（原 gaps 表）保持 7 th / 3 tr 不变，另加 tables.length===2、block tr===3+18、block th===7+7 三项精确断言；所有比较仍为 strictEqual 定值。",
+      "tests/readiness-dtl-registry-gaps-readout.test.mjs:257-258：空 gaps 的 table 计数 0→1，并新增 doesNotMatch(/原注册键|处理约定/) 证明仍无七列 gaps 表。",
+      "tests/readiness-dtl-registry-gaps-readout.test.mjs:270-271：伪造注册表场景 table 计数 0→1，并新增 doesNotMatch(/原注册键|处理约定/)。"
+    ],
+    "unchangedVerified": [
+      "tests/readiness-dtl-frontend-readout.test.mjs:49-51（17 键逐值一致 + counts）、:82-87（rows 伪造负例）、:126 HEAD_BASELINE、:175/:206 HEAD_REQUESTS：逐项检查后一字未改，全部通过；HEAD_REQUESTS 仍是 ['/api/lock/status','/api/lock/phone','/api/diag','/api/settings/feishu']。",
+      "tests/readiness-dtl-registry-gaps-readout.test.mjs:145（pick(q) deepEqual HEAD_BASELINE）、HEAD_REQUESTS：未改，通过。",
+      "tests/readiness-worker-admission-frontend-readout.test.mjs:88（HEAD_BASELINE）、:297（dtl 段仍一处）、:346 已登记的既有 HEAD 漂移门失败：一字未改，未擅自修好或放宽。",
+      "tests/readiness-dtl-frontend-readout.test.mjs:53 `assert.equal(d.rows,undefined)`（投影仍丢弃 rows）与 :129 顶层 15 键断言保持不变，本次不改投影对象，避免触发 HEAD_BASELINE/pick(p) 精确键断言。"
+    ],
+    "notLoosening": "所有原有 deepEqual/HEAD_BASELINE/HEAD_REQUESTS 与「不得补造表/控件/请求」语义均保留；新增断言只增加精确约束（scoped gaps 表 7 列/3 行、总数定值、doesNotMatch 文案），把 0→1 的计数改动伴随「仍无七列 gaps 表」的反向门。"
+  },
+  "strictGate": {
+    "source": "复刻 public/nova/readiness-diagnostics.mjs:218-243 的 dtl 严格门，在面板侧自建同形门（不调用投影的 rows，直接取原始回执）",
+    "topKeys": 17,
+    "rowKeys": 14,
+    "statuses": ["waiting-receipt", "waiting-data", "ready-to-consume", "invalid-receipt"],
+    "conditions": ["schemaVersion===1", "scope==='dtl-data27-receipt14-preparation-only'", "asOf===d.asOf（投影后的回执 asOf）", "acceptanceClaimed/completeCoverage/actualDispatch===false", "researchOnly===true", "canTrade/canNotify/canTrain/productionCertified===false", "conditionCount/checkCount/unknownEvidenceKeyCount 为非负安全整数", "fingerprint /^[a-f0-9]{64}$/", "rows 数组且 length===checkCount 且 <=128", "每行精确 14 键白名单且 status 属四态枚举", "counts 键属四态、值非负安全整数、求和===checkCount、逐状态===rows.filter 计数"],
+    "bounded": "receipt.rows.slice(0,128) 传入既有 table 助手",
+    "failClosed": "任一不符整段待核验，不补零、不上私有 rows、不显示已就绪可派发/已验收/可交易；空 rows 仅显示只读提示，不让步为已就绪",
+    "io": "不新增端点、请求、定时器、控件、innerHTML；沿用既有 table/notice/el 与 known/date"
+  },
+  "redGreen": {
+    "method": "cp 保存修复版到仓库外 /tmp/wb109-operations-fixed.js（205549 字节）；git show HEAD:V6_BO/public/nova/operations.js > V6_BO/public/nova/operations.js 覆盖做红态（202362 字节，git show | cmp 逐字一致 RED_HEAD_IDENTICAL）；跑新测试记录失败；cp 恢复后 cmp 逐字一致（CMP_OK，205549 字节）再跑得绿态。HEAD=e5089e7 未改、未跳过此步。",
+    "red": {"state": "HEAD 原 public/nova/operations.js", "tests": 9, "pass": 2, "fail": 7, "failedIds": [1, 2, 3, 4, 5, 6, 7], "passedIds": [8, 9], "failedNames": ["WB109-01 真实 41 条件 × 17 行回执逐行有界展示，且请求集合/面板形状不变", "WB109-02 四状态枚举逐行通过同一严格门，counts 与 rows 逐状态自洽", "WB109-03 顶层 17 键 / 逐行 14 键白名单、多余键与缺键一律整段待核验", "WB109-04 64hex fingerprint、范围/版本/asOf/flags 与非负安全整数严格门", "WB109-05 128 行有界边界放行，129 行与空 rows 均不补零/不显示已就绪", "WB109-06 既有七列 gaps 段与 WB-101 worker-admission 段逐字/顺序不变", "WB109-07 纯展示源码门"], "note": "红态通过的两项为真实消费者链与指纹/四名单冻结（与新增段无关的既有不变量）。"},
+    "cmp": "cmp /tmp/wb109-operations-fixed.js V6_BO/public/nova/operations.js → CMP_OK",
+    "green": {"tests": 9, "pass": 9, "fail": 0, "negativeVariants": "36 组 mutate 负例 + 5 个伪造状态 + 129 行/空 rows/缺失回执 + 128 行合法边界", "fourStatuses": 4, "boundedRows": 128}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/readiness-dtl-frontend-readout.test.mjs tests/readiness-dtl-registry-gaps-readout.test.mjs tests/readiness-worker-admission-frontend-readout.test.mjs tests/fayo-ux-readiness-gaps.test.mjs tests/fayo-readiness-diagnostics.test.mjs tests/system-readiness-dtl-rerun-registry.test.js tests/tianshu-readiness-trace-text.test.mjs",
+    "beforeChange": {"tests": 51, "pass": 46, "fail": 5, "failedIds": [27, 37, 41, 43, 48]},
+    "afterChange": {"tests": 51, "pass": 46, "fail": 5, "failedIds": [27, 37, 41, 43, 48]},
+    "withNewTest": {"command": "同上命令追加 tests/readiness-dtl-data-receipt-rows-display.test.mjs", "tests": 60, "pass": 55, "fail": 5, "failedIds": [36, 46, 50, 52, 57], "note": "失败名称逐条与 7 文件组合一致，编号整体 +9 仅因新增测试占位"},
+    "failureIdsIdentical": true,
+    "existingFailuresRegistered": [
+      {"id": 27, "name": "三处生产改动剥离后与 HEAD 逐字一致，新增段落不含请求/定时器/innerHTML", "file": "tests/readiness-dtl-registry-gaps-readout.test.mjs:276", "reason": "既有 HEAD 漂移门：src/core/system-readiness.js 前缀与 git show HEAD 版本逐字比对失败，与 WB-109 无关"},
+      {"id": 37, "name": "两处生产改动剥离后与 HEAD 逐字一致，新增段不含请求/定时器/innerHTML", "file": "tests/readiness-worker-admission-frontend-readout.test.mjs:346", "reason": "团队已登记的既有 HEAD 漂移门失败；未修好、未放宽，失败行号改动前后同为 :346"},
+      {"id": 41, "name": "WB-84 pre-existing readiness fields equal the HEAD baseline field by field", "reason": "既有 HEAD 基线漂移，与本次改动无关"},
+      {"id": 43, "name": "WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀", "reason": "既有 WB-106 登记失败，与本次改动无关"},
+      {"id": 48, "name": "WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数", "reason": "既有 WB-106 登记失败，与本次改动无关"}
+    ],
+    "headBaseline": {"dir": ".baseline-wb105/V6_BO", "head": "5adcd2478188bec47b881990f4af2a9d54878d28", "command": "同一组合去掉该基线不存在的 tests/tianshu-readiness-trace-text.test.mjs（6 文件）", "tests": 41, "pass": 38, "fail": 3, "failedIds": [27, 37, 41], "comparison": "与当前 HEAD 组合前三项失败编号及名称逐条一致；当前 HEAD 多出的 43/48 来自该基线尚不存在的 WB-106 测试文件，属既有登记失败。"},
+    "note": "既有环境门/基线失败如实登记，不作条件跳过、不计通过；新增段未引入任何新的失败编号。"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "ok": true, "failures": []},
+    "gitDiffCheck": {"exit": 0, "output": ""},
+    "nodeCheck": {"V6_BO/public/nova/operations.js": "OK", "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs": "OK", "V6_BO/tests/readiness-dtl-registry-gaps-readout.test.mjs": "OK"},
+    "ownedFilesOnly": ["V6_BO/public/nova/operations.js", "V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs", "V6_BO/tests/readiness-dtl-registry-gaps-readout.test.mjs", "V6_BO/docs/validation/workbuddy-readiness-dtl-receipt-rows-20261224.json"],
+    "otherAgentsFiles": "git status 中 public/assets/complete-workbench.js、public/nova/evidence-workbench.mjs、public/nova/terminal-workbench.js、tests/evidence-workbench-reverse-evidence-contract.test.mjs 及三份新增测试/证据为同批其它代理独占改动，本代理均未触碰。",
+    "note": "未做条件跳过、未跑无差别全量测试、未安装依赖、未 git add/commit/push。"
+  },
+  "fingerprintAndLists": {
+    "call": "diagnosticImplementationManifest({root:'C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO'})",
+    "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "lists": {"policyFiles": 16, "SEEDS": 26, "files": 24, "FILES": 25},
+    "listSources": ["src/core/factor-candidate-prereg.js:106", "src/core/evolution-diagnostic-version.js:7", "src/core/research-workspace.js:15", "src/core/signal-rule-manifest.js:4"],
+    "closureNote": "public/nova/operations.js 不在 456 文件闭包 IN 名单；新增测试 WB109-09 在红态与绿态均复验 456/fingerprint/四份名单不变。",
+    "unchanged": ["456 闭包 IN 名单", "正式台账/分母/签收状态", "四份名单"]
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noProjectionOrBackendChanges": true,
+    "noNewEndpoints": true,
+    "noNewRequests": true,
+    "noNewTimers": true,
+    "noNewControls": true,
+    "noInnerHtml": true,
+    "noFormalLedgerOrDenominatorOrSignoffChanges": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "zeroNewCost": true,
+    "noMergeDeployPublishLiveTrade": true,
+    "noCommitCreated": true
+  },
+  "unfinished": []
+}

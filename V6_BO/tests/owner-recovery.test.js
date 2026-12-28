@@ -29,14 +29,14 @@ test('OS owner enrollment stores only a private purpose-bound digest and preserv
   assert.equal(consume(file,account,'reset-password',code,1000),true);
   assert.equal(consume(file,account,'reset-password',code,1000),false);
 });
-test('replacement and expiration retire old codes; purposes can be enrolled independently', {skip:!supported}, t => {
+test('replacement and expiration retire old codes; only account recovery can be enrolled', {skip:!supported}, t => {
   const {file,account}=fixture(t);
   const a=enroll(file,'reset-password',100), b=enroll(file,'reset-password',100);
-  const bot=enroll(file,'change-feishu',100);
+  for(const purpose of ['change-feishu','sensitive-settings'])assert.throws(()=>enroll(file,purpose,100),/reset-password/);
   assert.equal(consume(file,account,'reset-password',a.code,101),false);
   assert.equal(consume(file,account,'reset-password',b.code,100+timeout),false);
-  assert.equal(consume(file,account,'change-feishu',bot.code,99),false);
-  assert.equal(consume(file,account,'change-feishu',bot.code,101),true);
+  assert.equal(consume(file,account,'reset-password',b.code,99),false);
+  assert.equal(consume(file,account,'change-feishu',b.code,101),false);
 });
 test('enrollment rejects writable or linked authority paths and automatic non-TTY issuance', {skip:!supported}, t => {
   const {base,file}=fixture(t);
@@ -133,4 +133,29 @@ test('a rollback handle cannot release a later reservation or be used twice', {s
  assert.equal(old.release(),false);assert.equal(consume(file,account,'reset-password',code,1001),false);
  assert.equal(newer.release(),true);assert.equal(newer.release(),false);
  assert.equal(consume(file,account,'reset-password',code,1002),true);
+});
+
+test('an emergency reset cannot overwrite a newer device revocation on the private volume', {skip:!supported}, async t=>{
+  const {createFixture}=require('./helpers/v6-studio-fixture');
+  const volume=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-owner-volume-'));
+  let server;
+  t.after(async()=>{if(server)await server.close();fs.rmSync(volume,{recursive:true,force:true});});
+  server=await createFixture({count:0,privateSettingsDir:volume});
+  const file=path.join(volume,'access.json');
+  const key=enroll(file,'reset-password');
+  const persisted=JSON.parse(fs.readFileSync(file));
+  const [device]=Object.keys(persisted.devices);
+  assert.ok(device);
+  // A second commit to the disposable volume occurred after this reader loaded it.
+  delete persisted.devices[device];
+  persisted.revoked={...persisted.revoked,[device]:Date.now()};
+  const updated=JSON.stringify(persisted);
+  require('../src/server/settings-paths').writePrivateSettings(file,updated);
+  const result=await server.request('/api/lock/reset-pwd','POST',{
+    recoveryCode:key.code,newPassword:require('node:crypto').randomBytes(24).toString('hex')
+  },'');
+  assert.equal(result.body.ok,false);
+  assert.equal(Object.hasOwn(result.body,'token'),false);
+  assert.ok(fs.readFileSync(file,'utf8')===updated);
+  assert.equal(consume(file,persisted,'reset-password',key.code),true);
 });

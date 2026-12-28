@@ -1,0 +1,98 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-UNIFIED-05",
+ "workItem": "WB-70～73（四项真实业务增量 + 两处消费者读回断言同步）后的阶段性统一复验（只读定向，不替代正式验收）",
+ "capturedAt": "2026-12-24T18:45:00+08:00",
+ "head": "fcd69aa（修复树为未提交工作树，提交后 HEAD 见提交记录）",
+ "purpose": "按用户要求做阶段性统一复验而非把局部通过当作全系统验收；只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+ "checks": [
+  {
+   "id": "new-and-modified-tests",
+   "command": "node --test V6_BO/tests/complete-workbench-multi-window-readout.test.js V6_BO/tests/complete-workbench-multi-window-display.test.mjs V6_BO/tests/evolution-group-shrinkage-readout.test.js V6_BO/tests/evolution-group-shrinkage-display.test.mjs V6_BO/tests/intelligence-view-governance-drift-readout.test.mjs V6_BO/tests/strategy-dashboard-rules-readout.test.mjs",
+   "result": {
+    "tests": 49,
+    "pass": 49,
+    "fail": 0,
+    "skipped": 0
+   },
+   "note": "6 个本批新增测试文件（24+6+8+3+4+4 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照：WB-71 30 项 2/28→30/0、WB-70 11 项 2/9→11/0、WB-72 4 项 0/4→4/0、WB-73 4 项 1/3→4/0"
+  },
+  {
+   "id": "adjacent-combination",
+   "command": "node --test V6_BO/tests/research-validation-suite.test.js V6_BO/tests/historical-execution-price-basis.test.js V6_BO/tests/research-stage4-validation-review.test.js V6_BO/tests/research-stage4-validation-boundaries.test.js V6_BO/tests/research-stage4-group-e.test.js V6_BO/tests/research-stage4-statistical-boundaries.test.js V6_BO/tests/research-governance-cache.test.js V6_BO/tests/tianshu-ui-integration.test.js V6_BO/tests/fayo-ux-acceptance-group1.test.mjs V6_BO/tests/intelligence-research.test.js",
+   "result": {
+    "tests": 106,
+    "pass": 106,
+    "fail": 0,
+    "skipped": 0
+   },
+   "baseline": "HEAD fcd69aa 独立基线工作树跑完全相同命令同为 106/106/0",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C37-unified-recheck",
+   "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+   "result": {
+    "tests": 86,
+    "pass": 62,
+    "fail": 24,
+    "skipped": 0
+   },
+   "baseline": "HEAD 独立基线工作树同为 86/62/24；失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+   "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生 ECONNREFUSED，业务断言未执行、不计通过",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "C03-targeted",
+   "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+   "result": {
+    "tests": 40,
+    "pass": 33,
+    "fail": 7,
+    "skipped": 0
+   },
+   "baseline": "HEAD 独立基线工作树同为 40/33/7；失败编号 13,14,16,22,27,29,38 逐条一致",
+   "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+   "delta": "无新增失败"
+  },
+  {
+   "id": "project-check",
+   "command": "npm run check（cd V6_BO）；git diff --check；node --check 各新增/改动文件",
+   "result": "ok=true、failures=[]、433 前端模块语法核验通过；git diff --check=0；node --check 全通过"
+  },
+  {
+   "id": "baseline-method",
+   "command": "git -c core.longpaths=true worktree add --detach .baseline-wb70 fcd69aa → 在基线树与修复树跑完全相同的相邻组合、C37、C03 命令并逐条比对失败编号 → git worktree remove（提交前清理）",
+   "result": "三组数字与失败编号集逐条一致，证实本批四项增量为纯附加、无回归；Windows 长路径日志需 core.longpaths=true 才能展开基线工作树，未改仓库配置"
+  }
+ ],
+ "batches": [
+  "WB-70 阶段4 E03 分组层级收缩 / E07 样本权重三口径接进 /api/research/evolution 与原演化页详情面板",
+  "WB-71 离线多窗口样本外评估接进 /api/research/complete-run 与原交互研究工作台",
+  "WB-72 governance.decay.drift 配对漂移接进智能中心 L2 · 策略健康与模型治理",
+  "WB-73 /api/strategy/dashboard 逐策略判据接进天枢策略引擎分解页",
+  "readbackAlignment tests/stage4-validation-wiring-http.test.js 与 scripts/fayo-evolution-browser-check.js 两处 9→11 项同序读回断言同步"
+ ],
+ "implementationFingerprint": {
+  "detail": "WB-70 的 research-stage4-validation-review.js 在 diagnosticImplementationManifest 的 455 文件闭包内，指纹 c87cfa52…→541fb4a8b931d4ac111287c0747200bbc8219ef1c310a6f2cd3fd77deb12878c；旧诊断复用按 intelligence-evolution.js:352 既有 fail-closed 失效需重跑。两个新增读回断言文件不在闭包、不在四份名单，复核后闭包仍 455 文件、指纹不变。",
+  "distinction": "与 factor-candidate-prereg.js 的 policyFiles 预注册源码指纹失效不同；本批未改 policyFiles 名单内任何文件、未改 intelligence-evolution.js 或任何 SEEDS 文件"
+ },
+ "reconDecisions": [
+  "recon-fusion-next 候选2 已由 WB-73 执行；候选1（complete-workbench.js#stockDetail 接回 volatilityResearch/sequenceResearch/publicFactorResearch）因与在途 WB-71 同文件所有权冲突，登记为下一批优先项",
+  "strategy-report.js#buildStrategyReport 明确排除：零生产消费者且可接入点只在 signal-FILES / workspace files 名单内，改动会触发历史预注册 fail-closed",
+  "recon-fusion-next2 与 recon-risk-next2 共 6 个新候选（风险中心治理回执、live-market 工作台扁平回执、行业多期限 IC 前端回执、成本压力与配对比较只读回执、attemptCoverage 治理回执、深研风险生命周期）已登记为再下一批备料，未在本批执行"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时（stage4-validation-wiring-http.test.js 在 createFixture 即 fatal-runtime 退出）、浏览器回读检查需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "conclusion": "本批四项均为「既有能力接进原真实用户路径 / 原研究入口」的正向增量，各自带主代理式红绿对照、相邻组合与 HEAD 独立基线工作树的失败编号逐条一致；另补齐两处 9→11 项原消费者读回断言以消除本批引入的 Linux CI 回归。最终定向复验无新增业务失败、无新增指纹名单风险。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

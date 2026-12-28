@@ -17,3 +17,21 @@ test('risk assessments count unresolved rows exactly, unknown is never safe',asy
 test('risk chart breaks original observations at gaps, retains exact drawdown values',async()=>{const {riskEquityChartRuns:f}=await api;const r=fixture(),before=JSON.stringify(r),v=f(r);assert.deepEqual(v.equityRuns.map(g=>g.map(p=>p.value)),[[100,90],[92,93]]);assert.deepEqual(v.drawdownRuns.map(g=>g.map(p=>p.value)),[[10],[8,7]]);assert.equal(JSON.stringify(r),before);});
 test('missing valuation, new segment and elapsed gap break without interpolation',async()=>{const {riskEquityChartRuns:f}=await api;const r=fixture(),h=r.equityHistory.history;h.gaps=[];Object.assign(h.points[1],{equity:null,drawdownPct:null,segment:null});h.points[3].segment=2;assert.deepEqual(f(r).equityRuns.map(g=>g.map(p=>p.value)),[[100],[92],[93]]);});
 test('wrong history identity, duplicate or future observation, invalid drawdown stay unavailable',async()=>{const {riskEquityChartRuns:f}=await api;for(const change of [r=>r.equityHistory.accountId='pre',r=>r.equityHistory.history.accountEpoch=hash,r=>r.equityHistory.history.points[1].at=r.equityHistory.history.points[0].at,r=>{const h=r.equityHistory.history;h.points[3].at=now+1;h.to=now+1;},r=>r.equityHistory.history.points[1].drawdownPct=-1]){const r=fixture();change(r);assert.equal(f(r),null);}});
+test('SYS41 uses the largest complete holding and only its own same-epoch receipts',async()=>{
+ const {riskHoldingConcentration:f}=await api;
+ const r=fixture(),position=(symbol,price)=>({symbol,quantity:2,price,marketValue:price*2,evidenceStatus:'available',
+  quote:{quoteSource:'tencent',quoteAt:now-15000,observedPrice:price,quoteStatus:'recent-unverified',missingReason:null}});
+ r.equity.positions=[position('600884',10),position('603228',20)];
+ r.equity.coverage={positions:2,pricedPositions:2};
+ const news=(code,id,accountEpoch=epoch)=>({rootCauseId:'news/holding/'+id,canTrade:false,canNotify:false,sourceAt:now,
+  references:{holdingSymbols:[code],accountEpoch,eventHash:id.repeat(64),receivedAt:now-1,recordedAt:now}});
+ r.risks.push(news('603228','a'),news('603228','a'),news('600884','b'),news('603228','c',hash));
+ assert.deepEqual(f(r),{code:'603228',pct:40,links:1,lastKnownAt:now});
+ r.selectedCode='600884';
+ assert.equal(f(r).links,0);
+ for(const patch of [{symbol:'603228'},{quantity:1},{marketValue:null},{quote:null},{price:NaN}]){
+  const copy=structuredClone(r);
+  Object.assign(copy.equity.positions[0],patch);assert.equal(f(copy),null);
+ }
+ r.equity.positions[0].quote.quoteAt--;assert.equal(f(r),null);
+});

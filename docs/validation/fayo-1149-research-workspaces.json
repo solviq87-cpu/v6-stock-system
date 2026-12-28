@@ -1,0 +1,128 @@
+{
+  "scenario": "isolated native browsers, retained Tencent bars and retained Eastmoney news journal",
+  "widths": {
+    "1440": {
+      "C24": {
+        "day": "2026-12-18",
+        "bars": 120,
+        "run": "335a19a11821ae724d5d0852e71230718fe8045e439aa89ebd382abf6016ff93",
+        "templateRevision": 1
+      },
+      "FN079": {
+        "symbols": [
+          "002077",
+          "600519"
+        ],
+        "barCounts": [
+          120,
+          120
+        ],
+        "provider": "tencent",
+        "observationHashes": [
+          "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+          "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01"
+        ]
+      },
+      "C40": {
+        "symbols": [
+          "600519",
+          "002077"
+        ],
+        "versions": [
+          4,
+          0,
+          0
+        ],
+        "source": "eastmoney-fast-news",
+        "event": "3b6042eaf0e77c7ebc17117e108eac90de5011f8c453f1b83da891da63202d3d",
+        "replayRows": 14,
+        "replayRun": "335a19a11821ae724d5d0852e71230718fe8045e439aa89ebd382abf6016ff93"
+      },
+      "FN085": {
+        "symbolsAndRevisions": [
+          [
+            "002077",
+            1
+          ],
+          [
+            "600519",
+            0
+          ]
+        ],
+        "linkedBars": 120,
+        "linkedDay": "2026-12-18"
+      },
+      "FN092": {
+        "status": "unconfigured",
+        "captureDays": 0,
+        "version": null
+      },
+      "pageErrors": []
+    },
+    "390": {
+      "C24": {
+        "day": "2026-12-18",
+        "bars": 120,
+        "run": "20201b51e6e57b1a8eed68874bf4d62f8a0937e3e2a69687747032146975ea95",
+        "templateRevision": 1
+      },
+      "FN079": {
+        "symbols": [
+          "002077",
+          "600519"
+        ],
+        "barCounts": [
+          120,
+          120
+        ],
+        "provider": "tencent",
+        "observationHashes": [
+          "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+          "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01"
+        ]
+      },
+      "C40": {
+        "symbols": [
+          "600519",
+          "002077"
+        ],
+        "versions": [
+          4,
+          0,
+          0
+        ],
+        "source": "eastmoney-fast-news",
+        "event": "3b6042eaf0e77c7ebc17117e108eac90de5011f8c453f1b83da891da63202d3d",
+        "replayRows": 14,
+        "replayRun": "20201b51e6e57b1a8eed68874bf4d62f8a0937e3e2a69687747032146975ea95"
+      },
+      "FN085": {
+        "symbolsAndRevisions": [
+          [
+            "002077",
+            2
+          ],
+          [
+            "600519",
+            0
+          ]
+        ],
+        "linkedBars": 120,
+        "linkedDay": "2026-12-18"
+      },
+      "FN092": {
+        "status": "unconfigured",
+        "captureDays": 0,
+        "version": null
+      },
+      "pageErrors": []
+    }
+  },
+  "routes": {
+    "/api/research/stock-observations": "已读取",
+    "/api/research/stock-memory": "已读取",
+    "/api/research/agent-status": "已读取",
+    "/api/research/news-evidence": "已读取"
+  },
+  "fields": []
+}

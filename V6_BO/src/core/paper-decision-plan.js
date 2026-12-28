@@ -2,7 +2,9 @@
 
 // This adapter never changes sizing, exits, cash or positions. A confirmed plan
 // can only call the existing paperBuy path, then report its committed fill.
-const {quoteSourceAllowsUse,quoteObservationView} = require('./quote-observation-view');
+const {decisionSourceVeto,decisionWindow}=require('./decision-quote-receipt');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
+const {quoteSourceAllowsUse,quoteObservationView,quoteSnapshotFields,quoteConstraintsBlock} = require('./quote-observation-view');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {observedPlanPath}=require('./research-opportunity-review');
 const {executionTimeOf} = require('./paper-fill-evidence');
@@ -27,6 +29,32 @@ function validatePlan(plan, now) {
   return plan;
 }
 
+// Restrict the existing authority with its explicit source declarations.
+// Never infer omitted fields on a legacy receipt or use a later receipt to
+// repair evidence unavailable when the original decision was calculated.
+// The separate direct-confirmation and feedback gates own exact clock joins.
+function authorityWindow(card,at){
+  if(!card||typeof card!=='object'||Array.isArray(card))return null;
+  const q=card.quoteBasis,anchor=card.strategyBasis;
+  const calculated=card.calculatedAt??at;
+  const fields={quoteSource:'source',price:'price',quoteAt:'quoteAt',receivedAt:'receivedAt',quoteMode:'mode'};
+  if(q!=null&&(typeof q!=='object'||Array.isArray(q)||q.quoteSource!=null&&q.quoteSource!==q.source||
+    Object.entries(fields).some(([k,key])=>card[k]!=null&&q[key]!=null&&card[k]!==q[key])))return null;
+  const parts=[{...card,quoteAt:card.quoteAt??q?.quoteAt,quoteSource:card.quoteSource??q?.source,price:card.price??q?.price}];
+  if(q)parts.push({...q,quoteSource:q.source});
+  if(anchor!=null)parts.push(anchor);
+  for(const part of parts){
+    if(!part||typeof part!=='object'||Array.isArray(part)||part.code!=null&&part.code!==card.code||
+       part.symbol!=null&&part.symbol!==card.code||part.tradeDate!=null&&part.tradeDate!==card.day||
+       part.suspended===true||part.tradable===false||part.halt===true||marketEvidenceAdverse(part))return null;
+    const receipt=quoteSnapshotFields({...part,code:card.code});
+    if(receipt.sourceConflict||receipt.canTrade===false||receipt.canNotify===false||
+       quoteConstraintsBlock(receipt,calculated)||receipt.quoteAvailableAt!=null&&!Number.isSafeInteger(calculated)||
+       receipt.validUntil!=null&&(!Number.isSafeInteger(at)||receipt.validUntil<at))return null;
+  }
+  return decisionWindow(parts);
+}
+
 // Re-evaluate the frozen quotation on the decision clock. Old plans may lack
 // price or receipt fields; their optional linkage and monetary uses differ.
 function frozenFeedbackQuote(plan, entryAt) {
@@ -34,7 +62,7 @@ function frozenFeedbackQuote(plan, entryAt) {
   if (!stamp(entryAt)) return null;
   try { validatePlan(plan, entryAt); } catch { return null; }
   const frozenAt = Date.parse(plan.frozenAt), basis = plan.decisionEvidence, q = basis.quoteBasis;
-  if (aShareCalendarDate(frozenAt) !== plan.intendedDate || !stamp(basis.calculatedAt) || basis.calculatedAt > frozenAt ||
+  if (!authorityWindow(basis,frozenAt) || aShareCalendarDate(frozenAt) !== plan.intendedDate || !stamp(basis.calculatedAt) || basis.calculatedAt > frozenAt ||
       !stamp(basis.strategyAt) || basis.strategyAt > basis.calculatedAt ||
       !stamp(q?.quoteAt) || q.quoteAt > basis.calculatedAt || basis.calculatedAt - q.quoteAt > 15000 ||
       aShareCalendarDate(q.quoteAt) !== plan.intendedDate || typeof q.source !== 'string' || !q.source.trim() ||
@@ -73,10 +101,12 @@ function bindAuthoritativePlan(plan,card) {
   if(plan.code!==p.code||plan.intendedDate!==p.intendedDate||plan.entryMin!==p.entryMin||
     plan.entryMax!==p.entryMax||plan.stop!==p.stop||plan.target!==p.target||plan.maxPosition!==p.maxPosition)
     throw Error('冻结计划与服务器决策不一致');
+  const bounds=authorityWindow(card,Date.parse(plan.frozenAt));
+  if(!bounds)throw Error('服务器决策报价时点或用途冲突，未冻结计划');
   plan.decisionAuthority=card.authority;plan.decisionId=card.decisionId;
-  plan.decisionEvidence={authority:card.authority,decisionId:card.decisionId,code:card.code,day:card.day,
+  plan.decisionEvidence=structuredClone({...bounds,authority:card.authority,decisionId:card.decisionId,code:card.code,day:card.day,
     calculatedAt:card.calculatedAt,strategyAt:card.strategyAt,quoteBasis:card.quoteBasis,strategyBasis:card.strategyBasis,
-    plan:{...card.plan}};
+    plan:{...card.plan}});
   return plan;
 }
 
@@ -186,6 +216,14 @@ function executeDecisionPlan({input, plan, now=Date.now(), day=aShareCalendarDat
       quote.provider!=null&&quote.quoteSource!=null&&quote.provider!==quote.quoteSource ||
       quote.timestamp!=null&&quote.timestamp!==quoteAt)
     throw Error('原始报价只读、来源冲突或时点不一致');
+  // A later independent print may replace the original observation.
+  // Reuse of the original print, however, keeps its original expiry.
+  const frozenAt=Date.parse(plan.frozenAt);
+  const samePrint=quoteAt<frozenAt||quoteAt===plan.decisionEvidence.quoteBasis?.quoteAt;
+  const frozen=authorityWindow(plan.decisionEvidence,samePrint?now:frozenAt);
+  const current=authorityWindow(authoritative,now);
+  if(!frozen||!current||decisionSourceVeto(candidate,now,{anchor:true}))
+    throw Error('原候选或服务器决策报价已过期、撤回或用途冲突');
   if (!finite(equity) || equity <= 0 || !finite(account.cash) || account.cash < 0 ||
       !Number.isSafeInteger(policy?.maxPos) || policy.maxPos < 1) throw Error('原账户预算尚未完成核对');
   const allocationPct = Math.min(account.cash,equity/policy.maxPos*.98)/equity*100;
@@ -194,7 +232,8 @@ function executeDecisionPlan({input, plan, now=Date.now(), day=aShareCalendarDat
   // Bind the exact original account and quote on the real server plan path.
   // Legacy read-only observers continue to use their existing callback.
   if(requireEntryBinding===true){
-    const binding=require('./paper-plan-entry-binding').createPlanEntryBinding({plan,card:authoritative,book:checkedBook,quote,now});
+    const {validUntil}=decisionWindow(samePrint?[candidate,current,frozen]:[candidate,current]);
+    const binding=require('./paper-plan-entry-binding').createPlanEntryBinding({plan,card:authoritative,book:checkedBook,quote,now,validUntil});
     buy(candidate,reasonOf(plan),binding);
   }else buy(candidate,reasonOf(plan));
   // The original synchronous callback may commit a few milliseconds after

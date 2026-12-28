@@ -4,6 +4,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const {journal}=require('../src/server/diagnostic-journal');
+function temporaryJournal(t){
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'client-diagnostic-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return {clientJournal:journal(dir),read:()=>fs.readFileSync(path.join(dir,'client_errors.jsonl'),'utf8')};
+}
 const diagnostics = require('../src/server/client-error-diagnostics');
 const source = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 function route(start, next) {
@@ -78,19 +84,21 @@ test('diagnostic stack preserves source locations without URL secrets', () => {
   assert.ok(!serialized.includes('fixture-fragment')); assert.match(result.stack, /example\.test\/nova\/app\.js/);
   assert.equal(result.msg, 'Failed to fetch'); assert.equal(result.where, 'refresh');
 });
-test('anonymous error route sanitizes both persisted diagnostics and console output', async () => {
-  let saved = '', logged = '', response;
+test('anonymous error route sanitizes both persisted diagnostics and console output', async t => {
+  const {clientJournal,read}=temporaryJournal(t);
+  let logged = '', response;
   const context = {
     p: '/api/client-error', __dirname: '/fixture',
     body: JSON.stringify({ msg: 'password=fixture-password Bearer fixture-bearer', stack: 'GET https://example.test/api?token=fixture-token#fixture-fragment', where: 'sharecode=fixture-share', url: 'https://example.test/nova/?token=fixture-url#fixture-hash' }),
     res: {}, Date,
-    fs: { existsSync: () => false, appendFileSync: (_, line) => { saved += line; } },
+    clientJournal,
     require: name => name === './src/server/client-error-diagnostics' ? diagnostics : require(name),
     console: { error: (...args) => { logged += args.join(' '); } },
     json: (_, value) => { response = value; }
   };
   await vm.runInNewContext('(async()=>{' + clientError + '})()', context);
   assert.equal(response.ok, true);
+  const saved=read();
   assert.ok(saved.length > 0); assert.ok(logged.length > 0);
   for (const marker of ['fixture-password', 'fixture-bearer', 'fixture-token', 'fixture-fragment', 'fixture-share', 'fixture-url', 'fixture-hash']) {
     assert.ok(!saved.includes(marker), marker + ' persisted');
@@ -123,18 +131,20 @@ test('diagnostics remove path credentials including encoded webhook routes', () 
   }
   assert.equal(diagnostics.diagnosticUrl('https://example.test/nova/hooks.js'), 'https://example.test/nova/hooks.js');
 });
-test('original anonymous error route never persists or logs webhook path credentials', async () => {
+test('original anonymous error route never persists or logs webhook path credentials', async t => {
   for (const url of secretPathUrls) {
-    let saved = '', logged = '';
+    const {clientJournal,read}=temporaryJournal(t);
+    let logged = '';
     const context = {
       p: '/api/client-error', __dirname: '/fixture', res: {}, Date,
       body: JSON.stringify(Object.fromEntries(['msg','stack','where','ua','url'].map(k => [k, url]))),
-      fs: { existsSync: () => false, appendFileSync: (_, line) => { saved += line; } },
+      clientJournal,
       require: name => name === './src/server/client-error-diagnostics' ? diagnostics : require(name),
       console: { error: (...args) => { logged += args.join(' '); } },
       json: () => {}
     };
     await vm.runInNewContext('(async()=>{' + clientError + '})()', context);
+    const saved=read();
     assert.ok(saved.length && logged.length);
     assert.ok(!saved.includes('fixture-path-secret'), 'credential persisted');
     assert.ok(!logged.includes('fixture-path-secret'), 'credential logged');

@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-56",
+  "workItem": "稳定性：公共历史日K curl 物理链的同根因第4链接入既有退避门回执",
+  "capturedAt": "2026-12-24T15:43:59+08:00",
+  "baselineHead": "362f6da",
+  "scope": "WB-55 已闭合三条 governor.run 消费链，但 public-stock-history.js 自有 curl 传输（:62 requestPublicStockJson）的 task 仍忽略冻结 receipt，:230 注入 requestJson 适配器的 request 同样忽略。本批只在该文件与其新增测试内闭合，不改 governor、schema、阈值、历史冻结档或正式签收。",
+  "rootCause": "market-request-governor.js 的 receipt 只在 start(kind)/response(status)/endWire 或 fetchStart/fetchStatus 被任务上报后，settleCircuit 才把 wireStatus 与 started 传入；:388 if(!started&&!probe)return。生产默认物理链 requestPublicStockJson 的 `governor.run(target,async()=>...)` 完全不上报，持续 503/无 HTTP 头传输失败时 circuit.failures=0 且反复物理发送。",
+  "consumer": "requestPublicStockJson → createResearchRequest（:79 governor.run）→ fetchPublicStockHistory（:217）。真实消费者：src/research/shortline-v6-data.js:3,335（/api/shortline）、src/research/public-history-fallback.js:3,6 → automatic-research.js:6 与 close-stock-details.js:3、src/core/stock-observation-research.js:4,157、src/core/history-receipt-projection.js:6,58、scripts/replay-archived-history.js:7,25。:230 的 `requestJson!==requestPublicStockJson && requestGovernor` 仅为测试注入适配器路径，生产默认走 :79 物理链，不产生双重预约。",
+  "modules": [
+    {
+      "id": "WB-56-A",
+      "workItem": "requestPublicStockJson 的 curl 传输按 receipt 合同上报",
+      "implementation": "V6_BO/src/core/public-stock-history.js:79 task 改为 `async receipt=>`；curl 执行前 `receipt?.start?.('curl')`；:90 responseHeaders 失败分支先 `receipt?.endWire?.()` 再抛 wireError||error；本地解码与 checkResponse 之前 `receipt?.endWire?.()`；:97 构造 response 后 `receipt?.response?.(metadata.status)`。保持既有 --fail 不用、429/403 有界字节保留、timeout/oversized fail-closed 语义。",
+      "before": "持续 503：physical curl 5 次、transports.curl.attempts=0、historyCircuit.failures=0、openings=0、resumeAt=null",
+      "after": "3 次失败后 transports.curl.attempts/responses=3、unobservedDispatches=0、historyCircuit.failures=3、openings=1、resumeAt 有值，第 4/5 次被 MARKET_RESTRICTED 拒绝不再物理发送；circuit（非 history 族）保持 0，说明原 host 隔离仍生效",
+      "test": "V6_BO/tests/public-stock-history-circuit-wiring.test.js（9 用例）：持续 503、无 HTTP 头传输失败由 start/endWire 计入、退避到期只放行一次探测且失败后延长、429/403 原 cooldown 不回归、东财 historyCircuit 只影响本族、:230 适配器两条、默认物理分支一次预约且成功路径证据完整"
+    },
+    {
+      "id": "WB-56-B",
+      "workItem": ":230 注入适配器由 fetchStart/fetchStatus 计入退避门",
+      "implementation": "V6_BO/src/core/public-stock-history.js:236 `request=async receipt=>`，先 `receipt?.fetchStart?.()`，拿到 response 后 `receipt?.fetchStatus?.(response?.status)`，再返回 `checkResponse(governor,target,response)`；`governor.run(target,request)` 条件不变。",
+      "before": "注入 503 或无状态传输失败时 historyCircuit.failures=0、resumeAt=null",
+      "after": "注入 503 计入 historyCircuit（failures=3、openings=1），无状态传输失败计入 circuit（failures=3、openings=1）；fetchStart 不产生 curl 传输观察，unobservedDispatches=3 属既有 :627-628 设计，未编造 HTTP 状态",
+      "test": "同新增测试第 8、9 条（:230 适配器 503 / 无状态失败 / 默认物理分支证据）"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD 的两个生产文件覆盖工作区，运行三个相关测试文件后恢复",
+      "before": "25 项 13 通过 12 失败（public-stock-history-circuit-wiring 9 项全失败、factor-shadow-runtime-health #14 #15、factor-health-worker-consumer #3）",
+      "after": "public-stock-history-circuit-wiring 9/9、factor-shadow-runtime-health + factor-health-worker-consumer 16/16"
+    },
+    "adjacent": "12 文件相邻组合 90/90、0 skipped：public-stock-history-circuit-wiring、public-stock-history、shortline-v6-data、research-curl-circuit-wiring、eastmoney-snapshot-circuit-wiring、market-failover-circuit-wiring、market-data-center-circuit-wiring、phase4-market-failover-recovery、fayo-final-model-review、factor-health-runtime-consumer、factor-shadow-runtime-health、factor-health-worker-consumer",
+    "offlineFixture": "Module._compile 覆写 node:child_process / node:fs/promises / marketRequests，假时钟、内存文件、stateFile:null、minIntervalMs:0；无网络、无真实 curl 成功依赖、无磁盘私有状态",
+    "projectCheck": "npm run check 通过 failures=[]；git diff --check=0；node --check 五个改动/新增文件通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "curl 的 start/endWire/response 全部在 checkResponse 之前上报，兼顾现有 429/403 cooldown 与 5xx 传输退避，未新增强制重试或改超时",
+    ":230 适配器使用 fetchStart/fetchStatus 而非 curl 传输合同，unobservedDispatches=3 属 governor 既有设计（只有物理链断言为 0），未改写计数语义",
+    "默认物理分支仍只有 requestPublicStockJson 内层一次 governor.reserve，未引入双重预约"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 夹具超时与网络 502/schannel 按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不改正式阈值、schema、策略权重、风险门、试验预算、预注册或历史冻结档",
+      "403/429 checkResponse cooldown、MARKET_RESTRICTED、WB-48 olderThanPersisted、WB-50-B 与 WB-55 三条链接线均未破坏"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/src/core/public-stock-history.js 与新增测试即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

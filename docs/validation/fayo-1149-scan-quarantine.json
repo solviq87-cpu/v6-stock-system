@@ -1,0 +1,148 @@
+{
+  "day": "2026-12-22",
+  "code": "603728",
+  "sha256": "8deae11d2bf260f10e2da4323984c0c05dd5f35d62e240600955f13309247fd8",
+  "stages": [
+    {
+      "step": "original",
+      "snapshot": "a4e1d4d29bbbec6a01406d98",
+      "counts": {
+        "roster": 5582,
+        "observed": 5574,
+        "unobserved": 8,
+        "outsideBoard": 0,
+        "excludedByPolicy": 2587,
+        "missingCapital": 0,
+        "missingHistory": 2754,
+        "invalidHistory": 0,
+        "evaluated": 233,
+        "prescreened": 503,
+        "scored": 225,
+        "rankingCut": 1500,
+        "matched": 33,
+        "marketTurnoverInputs": 9,
+        "turnoverInputs": 4
+      },
+      "screens": [
+        {
+          "diagnostic": "实评 233 · 日线缺失 2754 · 不符隔离 0 · 评分 225 · 已知命中 33 · 批次 a4e1d4d29bbbec6a01406d98",
+          "transportRecovered": false,
+          "role": "edit",
+          "width": 1440,
+          "rowCount": 50,
+          "visible": true,
+          "unaffected": 49,
+          "rejectedCursor": null,
+          "hash": "4a750de6bcbacb3f4f33462112a9c76a3fa11fe7efa609bc63630cd345675b53"
+        },
+        {
+          "diagnostic": "实评 233 · 日线缺失 2754 · 不符隔离 0 · 评分 225 · 已知命中 33 · 批次 a4e1d4d29bbbec6a01406d98",
+          "transportRecovered": false,
+          "role": "view",
+          "width": 390,
+          "rowCount": 50,
+          "visible": true,
+          "unaffected": 49,
+          "rejectedCursor": null,
+          "hash": "4a750de6bcbacb3f4f33462112a9c76a3fa11fe7efa609bc63630cd345675b53"
+        }
+      ],
+      "cursor": "scores-a4e1d4d29bbbec6a01406d98-50"
+    },
+    {
+      "step": "truncated",
+      "snapshot": "9f005c75ccbb660b40828159",
+      "counts": {
+        "roster": 5582,
+        "observed": 5574,
+        "unobserved": 8,
+        "outsideBoard": 0,
+        "excludedByPolicy": 2587,
+        "missingCapital": 0,
+        "missingHistory": 2754,
+        "invalidHistory": 1,
+        "evaluated": 232,
+        "prescreened": 503,
+        "scored": 224,
+        "rankingCut": 1500,
+        "matched": 33,
+        "marketTurnoverInputs": 9,
+        "turnoverInputs": 4
+      },
+      "screens": [
+        {
+          "diagnostic": "实评 232 · 日线缺失 2754 · 不符隔离 1 · 评分 224 · 已知命中 33 · 批次 9f005c75ccbb660b40828159",
+          "transportRecovered": true,
+          "role": "edit",
+          "width": 1440,
+          "rowCount": 50,
+          "visible": false,
+          "unaffected": 49,
+          "rejectedCursor": 200,
+          "hash": "62238d16e551f4d9a7012f30155e992e395f3fdab8cce9eda1e93a82ba982578"
+        },
+        {
+          "diagnostic": "实评 232 · 日线缺失 2754 · 不符隔离 1 · 评分 224 · 已知命中 33 · 批次 9f005c75ccbb660b40828159",
+          "transportRecovered": true,
+          "role": "view",
+          "width": 390,
+          "rowCount": 50,
+          "visible": false,
+          "unaffected": 49,
+          "rejectedCursor": 200,
+          "hash": "62238d16e551f4d9a7012f30155e992e395f3fdab8cce9eda1e93a82ba982578"
+        }
+      ],
+      "cursor": "scores-9f005c75ccbb660b40828159-50"
+    },
+    {
+      "step": "restored",
+      "snapshot": "a4e1d4d29bbbec6a01406d98",
+      "counts": {
+        "roster": 5582,
+        "observed": 5574,
+        "unobserved": 8,
+        "outsideBoard": 0,
+        "excludedByPolicy": 2587,
+        "missingCapital": 0,
+        "missingHistory": 2754,
+        "invalidHistory": 0,
+        "evaluated": 233,
+        "prescreened": 503,
+        "scored": 225,
+        "rankingCut": 1500,
+        "matched": 33,
+        "marketTurnoverInputs": 9,
+        "turnoverInputs": 4
+      },
+      "screens": [
+        {
+          "diagnostic": "实评 233 · 日线缺失 2754 · 不符隔离 0 · 评分 225 · 已知命中 33 · 批次 a4e1d4d29bbbec6a01406d98",
+          "transportRecovered": false,
+          "role": "edit",
+          "width": 1440,
+          "rowCount": 50,
+          "visible": true,
+          "unaffected": 49,
+          "rejectedCursor": null,
+          "hash": "4a750de6bcbacb3f4f33462112a9c76a3fa11fe7efa609bc63630cd345675b53"
+        },
+        {
+          "diagnostic": "实评 233 · 日线缺失 2754 · 不符隔离 0 · 评分 225 · 已知命中 33 · 批次 a4e1d4d29bbbec6a01406d98",
+          "transportRecovered": false,
+          "role": "view",
+          "width": 390,
+          "rowCount": 50,
+          "visible": true,
+          "unaffected": 49,
+          "rejectedCursor": null,
+          "hash": "4a750de6bcbacb3f4f33462112a9c76a3fa11fe7efa609bc63630cd345675b53"
+        }
+      ],
+      "cursor": "scores-a4e1d4d29bbbec6a01406d98-50"
+    }
+  ],
+  "notifications": 0,
+  "physicalDevice": false,
+  "live": false
+}

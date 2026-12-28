@@ -1,0 +1,72 @@
+{
+  "day": "2026-12-18",
+  "snapshotId": "a1e815f9c3c8484ecbfec5d5",
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 215,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "chartable": 5538,
+  "paths": [
+    {
+      "width": 1440,
+      "pool": "matches",
+      "code": "688049",
+      "price": 48.39,
+      "quoteAt": 1797581693000,
+      "snapshot": "a1e815f9c3c8484ecbfec5d5",
+      "receipt": "28dccbc441cd3b9bc089eec4e7dcc97c66f5ef3dca1de03687e9b386bb155284",
+      "fourteen": 14,
+      "states": {
+        "research_candidate": 5,
+        "not_matched": 10,
+        "insufficient_data": 21
+      }
+    },
+    {
+      "width": 390,
+      "pool": "scores",
+      "code": "002077",
+      "price": 14.63,
+      "quoteAt": 1797581694000,
+      "snapshot": "a1e815f9c3c8484ecbfec5d5",
+      "receipt": "8112baf9f725a85e7e62549182582a95905e7ec509130995e7de81b6b37b8abb",
+      "fourteen": 14,
+      "states": {
+        "research_candidate": 3,
+        "not_matched": 12,
+        "insufficient_data": 21
+      }
+    }
+  ],
+  "marks": {
+    "code": "002077",
+    "day": "2026-12-18",
+    "snapshot": "a1e815f9c3c8484ecbfec5d5",
+    "historicalOnly": true
+  },
+  "watch": "002077",
+  "initialBook": {
+    "records": 0,
+    "valuationStatus": "empty"
+  },
+  "book": {
+    "code": "002077",
+    "shares": 100,
+    "cost": 14.63,
+    "brokerVerified": false,
+    "temporary": true
+  }
+}

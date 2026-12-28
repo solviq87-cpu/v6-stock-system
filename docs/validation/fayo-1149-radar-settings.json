@@ -1,0 +1,60 @@
+{
+  "day": "2026-12-21",
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "status": "not-yet-observed",
+      "frame": "0|",
+      "settings": {
+        "status": "available",
+        "revision": 0,
+        "preferences": {
+          "popup": false,
+          "sound": false,
+          "desktop": false,
+          "minimumPriority": 3
+        },
+        "focus": []
+      },
+      "states": [
+        [
+          "result.receiver.status",
+          "ok"
+        ],
+        [
+          "result.receiver.revision",
+          "ok"
+        ],
+        [
+          "result.receiver.focus",
+          "ok"
+        ],
+        [
+          "result.receiver.preferences.minimumPriority",
+          "ok"
+        ]
+      ],
+      "reason": "已读取 · 已核对接收设置，扫描结果尚未核实",
+      "facts": [
+        "2026-12-18 · 滞后披露 · 沪深两融余额 22186.61 亿元（不含北交所） · 沪市 11708.71 亿元（上交所） · 深市 10477.90 亿元（东财转报）",
+        "2026-12-18 · 滞后披露 · 沪深两融（不含北交所）",
+        "2026-12-18 · 滞后披露 · 沪深两融余额 22186.61 亿元（不含北交所） · 沪市 11708.71 亿元（上交所） · 深市 10477.90 亿元（东财转报）",
+        "融资余额 2190104549235 元 · 融券余额 28556337172 元 · 合计 2218660886407 元",
+        "沪深同日完整披露 · 源报价时间为空 · 日频披露，非实时行情",
+        "采集 2026-12-21 19:17:13 北京时间 · 仅供查看",
+        "接收设置版本 0，最低提醒优先级 3，关注 0 只。",
+        "当前证券未列入关注范围。",
+        "雷达扫描尚无完整观察证据，不能据此判断市场零命中。"
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "calls": 0,
+      "reason": "仅编辑角色可读，查看者不发请求"
+    }
+  ],
+  "pushCalls": 0,
+  "physicalDevice": false
+}

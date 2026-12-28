@@ -1,4 +1,6 @@
+import {monthlyFacts} from './etf-monthly-facts.mjs';
 import {h, section, field, empty, note, table, dateTime, money, button, safeLink, updateReadout} from './ui.js';
+import {policyTimeline} from './phoenix-card-readouts.mjs';
 import {newsRows} from './market-evidence.js';
 
 const endpoint='/api/research/deep/capital-policy';
@@ -21,23 +23,39 @@ function overview(report, now){
     report.canTrade===false && report.canNotify===false && report.researchOnly===true;
 }
 function etfPanels(report,ctx){
-  const windows=array(report.windows),latest=windows[0];
+  const windows=array(report.windows).filter(r=>known(report.reportAt,report.asOf)&&known(r?.startAt,report.reportAt)&&
+    r.endAt===r.startAt+300000&&r.endAt<=report.reportAt&&typeof r.source==='string'&&r.source.trim()&&
+    [r.broadFunds,r.industryFunds].every(n=>Number.isSafeInteger(n)&&n>0)&&
+    [r.broadAmountCny,r.industryAmountCny].every(n=>Number.isFinite(n)&&n>=0)&&
+    r.amountUnit==='CNY'&&r.estimated!==true&&r.amountEstimated!==true&&
+    (r.amountMethod===undefined||r.amountMethod==='reported')&&
+    (r.firstKnownAt==null||known(r.firstKnownAt,report.reportAt)&&r.firstKnownAt>=r.endAt));
+  const latest=windows[0];
+  const available=r=>r.firstKnownAt==null?'未判定':dateTime(r.firstKnownAt);
+  const share=r=>{
+    const total=r.broadAmountCny+r.industryAmountCny;
+    return r.firstKnownAt!=null&&Number.isFinite(total)&&total>0&&r.industryAmountShare===+(r.industryAmountCny/total).toFixed(8)?
+      (r.industryAmountShare*100).toFixed(2)+'%':'未判定';
+  };
   const minute=latest?h('div',{class:'fy-stack'},
     h('dl',{class:'fy-facts'},fact('宽基 ETF 成交额',money(latest.broadAmountCny)+' 元'),fact('行业 ETF 成交额',money(latest.industryAmountCny)+' 元'),
-      fact('覆盖基金',latest.broadFunds+' 只宽基 / '+latest.industryFunds+' 只行业')),
-    note(latest.source+' · '+dateTime(latest.startAt)+' — '+dateTime(latest.endAt)),
+      fact('行业 ETF 成交占比',share(latest)),fact('覆盖基金',latest.broadFunds+' 只宽基 / '+latest.industryFunds+' 只行业')),
+    note(latest.source+' · '+dateTime(latest.startAt)+' — '+dateTime(latest.endAt)+' · 最早可知 '+available(latest)),
+    note('占比按同一窗口内已核对的宽基和行业 ETF 成交总额计算，仅代表所列样本。'),
     detail('对照已披露份额变化',
       array(latest.shares).length?table([{label:'基金',key:'fund'},{label:'相邻交易日份额变化（份）',key:'change'}],latest.shares):empty('同期份额披露待取得'),
       note('一级净申赎及交易主体待独立证据。')),
     windows.length>1?detail('其他可比窗口',table([{label:'窗口结束',value:r=>dateTime(r.endAt)},{label:'宽基（元）',value:r=>money(r.broadAmountCny)},
-      {label:'行业（元）',value:r=>money(r.industryAmountCny)},{label:'来源',key:'source'}],windows.slice(1))):null):
+      {label:'行业（元）',value:r=>money(r.industryAmountCny)},{label:'行业成交占比',value:share},
+      {label:'来源',key:'source'},{label:'最早可知',value:available}],windows.slice(1))):null):
     empty('尚无可比的五分钟成交窗口','等待同一来源、同一时段的宽基和行业 ETF 成交记录。');
-  const months=array(report.monthly);
+  const months=array(report.monthly),changes=monthlyFacts(report);
   return h('div',{class:'fy-stack'},
     section('宽基与行业资金','五分钟二级成交 · 仅研究',minute),
+    changes.length?section('相邻月份成交额','深交所月报 · 同一基金及跟踪指数，仅反映二级市场成交，净申赎未知。',...changes.map(line=>note(line))):null,
     section('ETF 月度档案','按原披露期展示深交所证券成交月报。',months.length?months.map(m=>
       detail(m.month+' 月报 · '+m.records.length+' 条观察记录',
-        note('原始发布时间未知 · 本地入档 '+dateTime(m.availableAt)),
+        note('原始发布时间未知 · 首次可知 '+(known(m.firstKnownAt,m.availableAt)?dateTime(m.firstKnownAt):'未判定')+' · 本地入档 '+dateTime(m.availableAt)),
         m.records.length?table([{label:'基金',value:r=>[r.symbol,r.name].filter(Boolean).join(' ')},
           {label:'跟踪指数',value:r=>r.index||'未知'},{label:'成交额（万元）',value:r=>r.turnoverWan??'未知'}],m.records):empty('本报告期未列入所选基金'),
         m.documentId?safeLink('https://docs.static.szse.cn/www/market/periodical/month/'+m.documentId,'查看深交所月报原表'):null)):
@@ -51,11 +69,16 @@ function securityLinks(codes,ctx){
     button(code,event=>ctx.selectStock(code,ctx.findStock?.(code),event.currentTarget),'quiet'))):null;
 }
 function policyPanels(report,ctx){
-  const stages=array(report.stages);
-  return section('政策进展','按归档时点核对发布、执行、延期与撤回。',stages.length?stages.map(s=>
+  const {stages,rejected}=policyTimeline(report);
+  return section('政策进展','按归档时点核对发布、执行、延期与撤回。',
+    rejected?note('政策阶段时点或字段未核平，相关记录未展示。'):null,stages.length?stages.map(s=>
     detail((stageNames[s.stage]||'阶段待核验')+' · '+s.policyId,
       h('dl',{class:'fy-facts'},fact('来源状态',declarationNames[s.status]||'未知'),fact('来源',s.source||'未知'),
-        fact('原文发布时间',s.publishedAt?dateTime(s.publishedAt):'未知'),fact('归档时间',dateTime(s.declaredAt)),fact('原文生效日期',s.effectiveDate||'未知')),
+        fact('原文首发',s.originalPublishedAt?dateTime(s.originalPublishedAt):'未知'),
+        fact('本版发布',s.publishedAt?dateTime(s.publishedAt):'未知'),
+        fact('本版接收',s.sourceReceivedAt?dateTime(s.sourceReceivedAt):'未知'),
+        fact('资讯入档',s.newsRecordedAt?dateTime(s.newsRecordedAt):'未知'),
+        fact('声明归档',dateTime(s.declaredAt)),fact('原文生效日期',s.effectiveDate||'未知')),
       s.status==='current-declaration'?securityLinks(s.securities,ctx):null,officialLink(s.url,'核对原文'))):
     empty('政策实施证据待核验','取得原文、可知时间与关联证券后，显示政策进展。'),
     button('核对原研究档案',()=>ctx.navigate('lab','desk')));

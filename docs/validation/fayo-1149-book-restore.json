@@ -1,0 +1,53 @@
+{
+  "scope": "temporary-declaration-only",
+  "sourceSHA256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "input": {
+    "code": "600000",
+    "quoteSource": "tencent",
+    "price": 10.5,
+    "quoteAt": 1797840560000,
+    "priceBasis": "unadjusted"
+  },
+  "actions": [
+    "add",
+    "mute",
+    "setlocked",
+    "clear",
+    "capital",
+    "cfg",
+    "restore"
+  ],
+  "widths": [
+    1440,
+    390
+  ],
+  "capital": 10000,
+  "maxPosPct": 75,
+  "shares": 100,
+  "locked": true,
+  "muted": true,
+  "staleStatus": 409,
+  "missingVersion": 409,
+  "invalid": [
+    "?view=declared&view=declared",
+    "?view=bad",
+    "/ops?n=501",
+    "/ops?n=2&n=1",
+    "/ops?n=2x",
+    "/ops?n=0"
+  ],
+  "methodsRejected": 3,
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "noChangeOnRejection": true,
+  "restartedRevision": "4787b60d794f992b5fcb02863438e4dcb03eb4e7d59cefaac90fe1a391ae9697",
+  "journalMatched": true,
+  "expiredSessionDenied": true,
+  "readRetry": 2,
+  "loginHooks": "",
+  "clearHookCalls": 1,
+  "restoreHookCalls": 0,
+  "channelConfigured": false
+}

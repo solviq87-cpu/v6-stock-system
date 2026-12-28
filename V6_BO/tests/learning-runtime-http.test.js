@@ -58,8 +58,11 @@ global.fetch=()=>{throw Error('fixture fetch denied');};
   assert.equal(registryCalls,0);
   hold=true;const pending=new Promise(resolve=>held=resolve);const first=request(p,{token:editor,method:'POST',body:{probeModel:true}});await pending;
   r=await request(p,{token:editor});assert.equal(r.code,503);assert.equal(r.body.ok,false);
+  assert.equal(r.body.reason,'busy');assert.equal(r.body.capacity.active,1);
+  assert.equal(r.body.capacity.hostCapacityCertified,false);assert.equal(r.body.lastSuccessfulCheck,null);
   const oldStatus=await request(p,{token:editor,route:'/api/research/agent-status'});assert.equal(oldStatus.body.ok,true);
   release();release=null;r=await first;assert.equal(r.code,200);assert.equal(r.body.result.overall,'unconfigured');assert.equal(r.body.result.model.status,'verified');assert.equal(r.body.result.model.inferenceVerified,false);assert.equal(r.body.result.readOnly,true);assert.equal(registryCalls,1);
+  assert.equal(r.body.result.productionReady,null);assert.equal(r.body.result.lastSuccessfulCheck,null);
   assert.match(r.headers['cache-control'],/no-store/);assert.equal(JSON.stringify(r.body).includes(root),false);assert.equal(JSON.stringify(r.body).includes('http://'),false);
   r=await request(p,{token:editor});assert.equal(r.body.result.model.status,'not-probed');assert.equal(registryCalls,1);assert.equal(fs.existsSync(violations),false);
  }finally{

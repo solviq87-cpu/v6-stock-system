@@ -1,0 +1,307 @@
+{
+  "moduleSHA256": "94f6392ebf0f4d3e103bf28a00a2f5d14d743168a07cafa301e05344d5adb583",
+  "revision": "cc22e8af747ce09ef18cce573b47c0d40d34c37e",
+  "t": {
+    "code": "002617",
+    "name": "露笑科技",
+    "day": "2026-12-21",
+    "quoteAt": 1797816120000,
+    "knownAt": 1797816163860,
+    "receivedAt": 1797816163860,
+    "price": 5.98,
+    "preClose": 5.7,
+    "openPct": 4.91,
+    "source": "东方财富竞价分时"
+  },
+  "valid": {
+    "code": "002617",
+    "price": 5.98,
+    "preClose": 5.7,
+    "tradeDate": "2026-12-21",
+    "priceBasis": "unadjusted",
+    "quoteAt": 1797816148859,
+    "receivedAt": 1797816153860,
+    "sector": "隔离对照",
+    "listedDate": "20110905",
+    "floatCap": 3500000000,
+    "mktcap": 35000000000
+  },
+  "cases": {
+    "valid": {},
+    "old": {
+      "tradeDate": "2026-12-18",
+      "quoteAt": 1797577140000
+    },
+    "futureReport": {
+      "receivedAt": 1797816163861
+    },
+    "futureSource": {
+      "sourceAt": 1797816163861
+    },
+    "futureKnown": {
+      "knownAt": 1797816163861
+    },
+    "validBase": {
+      "quoteFreshness": "stale",
+      "quoteMissingReason": "stale",
+      "canNotify": false,
+      "baseAnalysisAllowed": true
+    },
+    "withdrawn": {
+      "withdrawn": true
+    },
+    "conflict": {
+      "preClose": 5.71
+    },
+    "priorSession": {
+      "quoteAt": 1797815699000
+    },
+    "wrongCode": {
+      "code": "600000"
+    },
+    "misordered": {
+      "receivedAt": 1797816148858
+    },
+    "unknown": {
+      "floatCap": null
+    },
+    "hugeTotal": {
+      "mktcap": 36000000000
+    },
+    "smallTotal": {
+      "mktcap": 4000000000
+    },
+    "conflictingIdentity": {
+      "symbol": "600000"
+    },
+    "badFloat": {
+      "floatCap": -1
+    }
+  },
+  "result": [
+    {
+      "label": "valid",
+      "quoteSource": "eastmoney",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "old",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureReport",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureSource",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureKnown",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "validBase",
+      "quoteSource": "eastmoney",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "withdrawn",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "conflict",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "priorSession",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "wrongCode",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "label": "misordered",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "unknown",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "label": "hugeTotal",
+      "quoteSource": "eastmoney",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "smallTotal",
+      "quoteSource": "eastmoney",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "conflictingIdentity",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "badFloat",
+      "quoteSource": "eastmoney",
+      "expected": null,
+      "actual": -1,
+      "ok": false
+    },
+    {
+      "label": "valid",
+      "quoteSource": "tencent",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "old",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureReport",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureSource",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "futureKnown",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "validBase",
+      "quoteSource": "tencent",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "withdrawn",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "conflict",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "priorSession",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "wrongCode",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "label": "misordered",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "unknown",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": null,
+      "ok": true
+    },
+    {
+      "label": "hugeTotal",
+      "quoteSource": "tencent",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "smallTotal",
+      "quoteSource": "tencent",
+      "expected": 3500000000,
+      "actual": 3500000000,
+      "ok": true
+    },
+    {
+      "label": "conflictingIdentity",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": 3500000000,
+      "ok": false
+    },
+    {
+      "label": "badFloat",
+      "quoteSource": "tencent",
+      "expected": null,
+      "actual": -1,
+      "ok": false
+    }
+  ]
+}

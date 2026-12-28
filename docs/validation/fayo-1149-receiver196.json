@@ -1,0 +1,41 @@
+{
+  "paths": [
+    {
+      "code": "002724",
+      "day": "2026-12-21",
+      "role": "view",
+      "width": 390,
+      "total": 13,
+      "mark": {
+        "id": "cc558473f35f5a12a1bbf5b8d2f489d047c0d4e049d82261cfaca459d70a8d5e",
+        "version": "cc558473f35f5a12a1bbf5b8d2f489d047c0d4e049d82261cfaca459d70a8d5e:2"
+      },
+      "unread": 12,
+      "separate": [],
+      "revision": 1,
+      "conflict": 409,
+      "readAfterReload": true
+    },
+    {
+      "code": "002491",
+      "day": "2026-12-21",
+      "role": "edit",
+      "width": 1440,
+      "total": 13,
+      "mark": {
+        "id": "03030b1f98e0d09cf86ed570fff8f10178aaffc080c8abfc2b7c10b3753bc7fd",
+        "version": "03030b1f98e0d09cf86ed570fff8f10178aaffc080c8abfc2b7c10b3753bc7fd:3"
+      },
+      "unread": 12,
+      "separate": [
+        "002724"
+      ],
+      "revision": 2,
+      "conflict": 409,
+      "readAfterReload": true
+    }
+  ],
+  "publicRecords": 245,
+  "unchanged": true,
+  "pushCalls": 0
+}

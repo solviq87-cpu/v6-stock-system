@@ -1,0 +1,92 @@
+{
+  "batch": "1149-32",
+  "reviewedCommit": "57c09f4b0788eaa080e7dbaf1c01c3151c8155c6",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-diag-fields.py": "ecbe2dc6097a083a5bfb01e381017772360b208f9cdd07c446d122e1bf5a3f5c",
+    "V6_BO/public/nova/tianshu.html": "48d1ba25173d5ce49b9c9c84cd830a46d96c4c9d07d66f30b78f277db3d409f4"
+  },
+  "reviewedAt": "2026-12-22T02:59:20+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "只签列出的五个字段。FD003 仍缺实体设备，FD007 缺获授权的实收正例。没有发送通知，不签设备或整卡。",
+  "impactReview": "原诊断接口、权限和数值口径未变，两个入口共用已取得的六批应答。旧证据仅作补充。断线清除，异常不冒充成功。",
+  "evidenceSHA256": {
+    "fayo-1149-diag-fields.json": "fc2fc06d806397bb79d90be267564379cff5a82ebae90f67ef5aec90cfaa9022",
+    "fayo-1149-diag-financial-page.json": "32a463682adbec0dec86db50f76e1c34edb0b135401e748bb88076baaecbb62a",
+    "fayo-1149-diag-financial-source.json": "18051f697a7e7d648db4c438bd7e42997eb937d45d66147d1dd8acf405c92d3a",
+    "fayo-1149-diagnostics-batch.json": "f6bde4f3381f24b48e9512d6213597c3ab9904302b34649cd2ba4e04f1fa0c81",
+    "fayo-1149-financial.json": "8170a9767434d61b0ed3a001c5960bacfccc60a7d8d10a7148935727414c7b4a"
+  },
+  "items": [
+    {
+      "id": "FD001",
+      "subject": "C01、C12 GET /api/diag ok",
+      "group": "C01 与 C12 同批诊断字段",
+      "decision": "正式验收",
+      "finding": "原应答正常 true 及财报源异常 false 都逐字核对，断开请求清除旧状态。两角色分别经桌面1440与触控390操作，两卡逐值对照同一份 GET /api/diag，无二次请求。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-financial.json"
+      ]
+    },
+    {
+      "id": "FD002",
+      "subject": "C01、C12 GET /api/diag at",
+      "group": "C01 与 C12 同批诊断字段",
+      "decision": "正式验收",
+      "finding": "逐批核对原毫秒值与 UTC 日期时间，诊断时点不作行情时点。两角色分别经桌面1440与触控390操作，两卡逐值对照同一份 GET /api/diag，无二次请求。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-financial.json"
+      ]
+    },
+    {
+      "id": "FD004",
+      "subject": "C01、C12 GET /api/diag backoff",
+      "group": "C01 与 C12 同批诊断字段",
+      "decision": "正式验收",
+      "finding": "展开退避对象逐值对照四源及原始零值，复用来源排队和冷却读回。两角色分别经桌面1440与触控390操作，两卡逐值对照同一份 GET /api/diag，无二次请求。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-financial.json"
+      ]
+    },
+    {
+      "id": "FD005",
+      "subject": "C01、C12 GET /api/diag dayGuard",
+      "group": "C01 与 C12 同批诊断字段",
+      "decision": "正式验收",
+      "finding": "展开守卫完整字段，丢弃、重建等计数真零与末次时点空值分别保留。两角色分别经桌面1440与触控390操作，两卡逐值对照同一份 GET /api/diag，无二次请求。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-financial.json"
+      ]
+    },
+    {
+      "id": "FD006",
+      "subject": "C01、C12 GET /api/diag financial",
+      "group": "C01 与 C12 同批诊断字段",
+      "decision": "正式验收",
+      "finding": "缺档、真实来源错误、东财同季披露页有值三态核对。2026-09-30 报告期、更新日期、采集时间、5家样本及来源逐项对应，保留原采集归一化档。两角色分别经桌面1440与触控390操作，两卡逐值对照同一份 GET /api/diag，无二次请求。",
+      "evidence": [
+        "fayo-1149-diag-fields.json",
+        "fayo-1149-diag-financial-page.json",
+        "fayo-1149-diag-financial-source.json",
+        "fayo-1149-diagnostics-batch.json",
+        "fayo-1149-financial.json"
+      ]
+    }
+  ]
+}

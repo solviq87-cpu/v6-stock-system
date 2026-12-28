@@ -47,27 +47,29 @@ test('public initial setup requires a private capability and cannot be disabled 
     assert.equal(initialSetupAuthorized(req(undefined, { 'x-v6-setup-token': setupSecret }), {}, configured), true);
     assert.equal(initialSetupAuthorized(req(), { setupToken: 'é'.repeat(setupSecret.length) }, configured), false);
   }
-  assert.equal(initialSetupAuthorized(req(), {}, { QD_CLOUD: '1' }), true, 'existing private Windows onboarding preserved');
+  for (const env of [{QD_CLOUD:'1'},{},{QD_REQUIRE_SETUP_TOKEN:'0'}])
+    assert.equal(initialSetupAuthorized(req(), {}, env),false,'loopback and cloud require explicit setup capability');
 });
 
 function setupFixture({ persisted = true, access = null, env = { RENDER: 'true', QD_SETUP_TOKEN: setupSecret } } = {}) {
   const source = fs.readFileSync(process.env.V6_SECURITY_BASELINE_SOURCE || require.resolve('../server.js'), 'utf8');
   const start = source.indexOf("  if (p === '/api/lock/setup' && req.method === 'POST') {");
-  const end = source.indexOf('// 自动识别：', start);
+  const end = source.indexOf("  if ((p === '/api/lock/unlock'", start);
+  const helpers=source.slice(source.indexOf('function ownerAuthInput('),source.indexOf('function confirmDevice('));
   assert.ok(start > 0 && end > start);
   const context = {
     accessSecret: access, PWD_MAXLEN: 200, ACCESS_FILE: 'fixture-access.json', _runtimeMK: '', writes: 0,
     crypto: require('node:crypto'), hashPwd: () => 'synthetic-password-hash',
     preparePrincipalIdentity:require('../src/server/assistant-principal-identity').preparePrincipalIdentity,
-    hasDev: () => !!context.accessSecret?.hash, hasView: () => !!context.accessSecret?.view,
-    isLocalReq: () => true, roleOf: () => 'edit', issueToken: () => 'synthetic-session-token',
+    hasDev: () => !!context.accessSecret?.hash, _devGen:()=>0, process:{env:{}},
+    roleOf: () => 'edit', issueToken: () => 'synthetic-session-token',
     confirmAccountSetting: () => true, invalidateSensitiveOtp() {},
-    saveAccess: () => { context.writes++; return persisted; },
+    saveAccessOrRestore: previous => { context.writes++; if(!persisted)context.accessSecret=previous; return persisted; },
     initialSetupAuthorized: (request, body) => initialSetupAuthorized(request, body, env),
     json: (response, body) => { response.end(JSON.stringify(body)); }
   };
   vm.createContext(context);
-  vm.runInContext('this.route = function(req,res,body) { const p="/api/lock/setup";\n' + source.slice(start, end) + '\n}', context);
+  vm.runInContext(helpers+'this.route = function(req,res,body) { const p="/api/lock/setup",authInput=ownerAuthInput(p,body);if(!authInput)return json(res,{ok:false});\n' + source.slice(start, end) + '\n}', context);
   return context;
 }
 
@@ -108,7 +110,7 @@ test('actual setup route blocks anonymous public account takeover before memory 
   assert.equal(fixture.writes, 1);
 });
 
-test('failed initial editor or viewer setup restores the previously durable account and issues no session', async () => {
+test('failed initial owner setup or disabled viewer request preserves the previously durable account and issues no session', async () => {
   const editor = setupFixture({ persisted: false });
   const denied = await serveSetup(editor, { password: 'fixture-password', setupToken: setupSecret });
   assert.equal(denied.body.ok, false); assert.equal(denied.body.token, undefined);

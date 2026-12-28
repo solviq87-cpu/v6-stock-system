@@ -13,56 +13,89 @@
   .holdings_ops.json 持仓变更流水
 
 怎么用：
-  python _fetch_online_data.py                 # 会提示输入开发者口令
-  python _fetch_online_data.py --token e4_xxx  # 已有长期设备令牌时直接用
-  python _fetch_online_data.py --out D:\\tmp   # 先落到别的目录看看
-
-⛔ 拿回来的东西含真实凭据，只在自己电脑上用。
+  python _fetch_online_data.py --out D:\tmp
+  交互输入已登记恢复令牌，或由安全部署环境提供 QD_RESTORE_TOKEN。
+  仅从指定 HTTPS 站点读取导出数据，不创建新账户或设备。
 """
 import argparse
 import getpass
 import json
 import os
-import ssl
+import urllib.parse
+import stat
+import tempfile
 import sys
 import urllib.request
 
 HOST = os.environ.get("QD_HOST", "https://quant-dashboard-77614.app.workbuddy.host").rstrip("/")
-FP = "FRESTORE01"          # 可读指纹，方便事后在面板里认出并撤销这一条
 
 
-def _post(host, path, obj):
-    req = urllib.request.Request(
-        host + path,
-        data=json.dumps(obj).encode("utf-8"),
-        headers={"Content-Type": "application/json", "Connection": "close"},
-        method="POST",
-    )
-    ctx = ssl.create_default_context()
-    with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
-        return json.loads(r.read().decode("utf-8"))
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
 
 
-def _get(host, path):
-    req = urllib.request.Request(host + path, headers={"Connection": "close"})
-    ctx = ssl.create_default_context()
-    with urllib.request.urlopen(req, timeout=60, context=ctx) as r:
-        return json.loads(r.read().decode("utf-8"))
+def read_sync_export(host, token):
+    u = urllib.parse.urlsplit(host)
+    if (u.scheme != "https" or not u.hostname or u.username is not None or
+            u.password is not None or u.query or u.fragment or u.path not in ("", "/")):
+        raise ValueError("业务导出必须使用可信 HTTPS 站点")
+    if not isinstance(token, str) or not token or not token.isascii() or not token.isprintable() or " " in token:
+        raise ValueError("需要已登记的恢复或同步凭据")
+    req = urllib.request.Request(host.rstrip("/") + "/api/sync/export",
+                                 headers={"Connection": "close"})
+    req.add_unredirected_header("X-QD-Token", token)
+    with urllib.request.build_opener(_NoRedirect()).open(req, timeout=60) as r:
+        return json.load(r)
 
 
-def login(host, pwd):
-    r = _post(host, "/api/lock/unlock", {"password": pwd, "role": "auto", "fp": FP, "name": "restore"})
-    if not r.get("ok"):
-        raise SystemExit("登录失败：%s" % (r.get("error") or r))
-    if r.get("role") != "edit":
-        raise SystemExit("这个口令是「观看」权限，拉不回数据。请用开发者口令。")
-    return r.get("deviceToken") or r.get("token")
+def write_news_projection(path, incoming):
+    # Keep only this host's pending checkpoint. Install the projection atomically
+    # so an interrupted import cannot erase a pending retry.
+    if not isinstance(incoming, dict):
+        raise ValueError("新闻投影格式异常")
+    key = "pendingLocalJournalTip"
+    news = {k: v for k, v in incoming.items() if k != key}
+
+    def identity():
+        try:
+            info = os.lstat(path)
+        except FileNotFoundError:
+            return None
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("本机新闻投影路径异常")
+        return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    def install(target, data):
+        fd, stage = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".news.json-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if identity() != before:
+                raise RuntimeError("本机新闻投影已更新，请重新同步")
+            os.replace(stage, target)
+        finally:
+            if os.path.exists(stage):
+                os.unlink(stage)
+
+    before = identity()
+    if before is not None:
+        with open(path, "rb") as src:
+            raw = src.read()
+        try:
+            current = json.loads(raw)
+        except (ValueError, UnicodeError):
+            current = None
+        if isinstance(current, dict) and key in current:
+            news[key] = current[key]
+        install(path + ".bak", raw)
+    install(path, json.dumps(news, ensure_ascii=False, indent=2).encode("utf-8"))
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--token", default="", help="长期设备令牌，不给就用口令登录")
-    ap.add_argument("--password", default="", help="开发者口令（不给就交互式输入）")
     ap.add_argument("--out", default=".", help="写到哪个目录，默认当前目录")
     ap.add_argument("--replica", action="store_true",
                     help="显示副本部署提醒，导入保留节点本机配置")
@@ -70,16 +103,13 @@ def main():
     a = ap.parse_args()
     host = a.host.rstrip("/")
 
-    tok = (a.token or "").strip()
-    if not tok:
-        pwd = a.password or getpass.getpass("开发者口令（输入不显示）：")
-        tok = login(host, pwd.strip())
-        print("登录成功，已取得令牌")
-
-    print("正在从 %s 拉取业务数据 ..." % HOST)
-    d = _get(host, "/api/sync/export?token=" + tok)
+    if os.environ.get("QD_RESTORE_TOKEN") and host != HOST:
+        raise SystemExit("禁止向其他站点转发预置恢复令牌")
+    tok = os.environ.get("QD_RESTORE_TOKEN") or getpass.getpass("已登记的恢复令牌：")
+    print("正在从已指定站点读取业务数据 ...")
+    d = read_sync_export(host, tok)
     if not d.get("ok"):
-        raise SystemExit("导出失败：%s" % (d.get("error") or "需要开发者权限"))
+        raise SystemExit("导出失败，请核对已登记的恢复凭据")
 
     out = os.path.abspath(a.out)
     os.makedirs(out, exist_ok=True)
@@ -93,6 +123,11 @@ def main():
             print("  跳过 %s（线上也没有）" % name)
             continue
         p = os.path.join(out, name)
+        if name == "news.json":
+            write_news_projection(p, val)
+            n += 1
+            print("  %s" % name)
+            continue
         if os.path.exists(p):
             try:
                 os.replace(p, p + ".bak")
@@ -110,10 +145,7 @@ def main():
     print("完成：%d 个文件 → %s" % (n, out))
     print("线上版本：%s" % d.get("appVer", "?"))
     print()
-    print("注意：access.json 里的「找回手机号」不在导出范围内（涉及隐私），")
-    print("      恢复后请在面板「开发者锁」里重新绑定一次，否则「忘记密码」用不了。")
-    print()
-    print("注意：这次登录会在线上设备台账留一条 " + FP + "，用完记得在面板里撤销掉。")
+    print("恢复仅更新业务文件，不更改本机凭据和原有设备授权。")
     return 0
 
 

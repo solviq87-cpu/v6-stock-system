@@ -4,7 +4,7 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),
  os=require('node:os'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const {paginateKlineRows}=require('../src/core/kline-read-pagination');
+const {paginateKlineRows,pageContinuity}=require('../src/core/kline-read-pagination');
 const {aggregate}=require('../public/assets/picks-periods');
 const root=path.resolve(__dirname,'../public');
 const out=process.env.V6_UI_QA_DIR||fs.mkdtempSync(path.join(os.tmpdir(),'v6-three-k-'));
@@ -58,6 +58,8 @@ const server=http.createServer((req,res)=>{
    await page.route('**/api/kline?**',async r=>{
     const url=new URL(r.request().url()),end=url.searchParams.get('end')||'';
     const pageData=paginateKlineRows(series,{n:url.searchParams.get('n'),end});
+    const eligible=end?series.filter(row=>row.date.replaceAll("-","")<end.replaceAll("-","")):series;
+    pageData.continuity=pageContinuity(eligible,pageData,url.searchParams.get("code"),"day",{src:"fixture"});
     if(end)await new Promise(resolve=>setTimeout(resolve,160)); // Inspect partial first period before paging finishes.
     return r.fulfill({status:200,contentType:'application/json',
       body:JSON.stringify({ok:true,code:url.searchParams.get('code'),...pageData})});

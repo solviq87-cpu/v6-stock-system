@@ -1,0 +1,3959 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-124 · 凤凰（MUSE）缺失的后端接口：22 条待指派路由真实指派、42 条契约接口面与可自主缺口收口",
+  "date": "2026-12-25",
+  "inheritedHead": "f38286a3188f3f55edbf716707335fa6b8df301d",
+  "method": "直接由 V6_BO/public/nova/muse-backend-contract.mjs 的 backendContractList() 机器派生 42 条契约，按凤凰权威接口索引 API.json 的 cards[].targetRoutes 逐条指派并核实当前 server.js 真实存在；不臆造路由、不改 server.js、不改冻结名单与指纹、不新增 HTTP 路由、不重复开发。",
+  "source": {
+    "contracts": "V6_BO/public/nova/muse-backend-contract.mjs · backendContractList()",
+    "clauses": "V6_BO/public/nova/muse-backend-contract.mjs · CONTRACT_CLAUSES",
+    "phoenixApiIndex": "docs/validation/fayo-muse-handoff-20261215/API.json",
+    "serverSource": "V6_BO/server.js（只读，逐条核实路由存在）",
+    "existingEvidence": "docs/validation/fayo-wb124-per-number-acceptance-closure-20261225.json"
+  },
+  "contractSummary": {
+    "fieldContracts": 20,
+    "missingRouteContracts": 22,
+    "gapIdsCovered": 74,
+    "gapIdsUnique": 74,
+    "sensitiveFields": 19,
+    "awaitingEvidence": 21,
+    "awaitingSourceRoute": 10,
+    "formallyAcceptedNew": 0,
+    "totalContracts": 42,
+    "clauseCount": 6,
+    "contractIds": [
+      "BC-P2A-01",
+      "BC-P2A-02",
+      "BC-P2A-03",
+      "BC-P2A-04",
+      "BC-P2A-05",
+      "BC-P2A-06",
+      "BC-P2A-07",
+      "BC-P2A-08",
+      "BC-P2A-09",
+      "BC-P2A-10",
+      "BC-P2A-11",
+      "BC-P2A-12",
+      "BC-P2A-13",
+      "BC-P2A-14",
+      "BC-P2A-15",
+      "BC-P2A-16",
+      "BC-P2A-17",
+      "BC-P2A-18",
+      "BC-P2A-19",
+      "BC-P2A-20",
+      "BC-P1A-C03",
+      "BC-P1A-EV09",
+      "BC-P1A-EV10",
+      "BC-P1A-EV12",
+      "BC-P1A-C26",
+      "BC-P1A-C04",
+      "BC-P1A-C18",
+      "BC-P1A-C19",
+      "BC-P1A-R14",
+      "BC-P1A-R15",
+      "BC-P1A-R17",
+      "BC-P1A-R18",
+      "BC-P1A-R20",
+      "BC-P1A-R22",
+      "BC-P1A-C22",
+      "BC-P1A-C31",
+      "BC-P1A-C37",
+      "BC-P1A-C39",
+      "BC-P1A-REVIEW09",
+      "BC-P1A-REVIEW11",
+      "BC-P1A-REVIEW12",
+      "BC-P1A-REVIEW13"
+    ],
+    "acceptance": "not-formally-accepted"
+  },
+  "clauses": [
+    {
+      "id": "envelope",
+      "text": "回包信封：顶层 ok 为严格布尔；业务拒绝用 ok:false+error{code,message}，不得 ok:true 与 error 并存；嵌套业务 ok（如 conditions[].ok）不作信封拒绝。"
+    },
+    {
+      "id": "null-semantics",
+      "text": "缺失语义：无数据用 null 或省略并注明，严禁用 0/空串/旧日期冒充；有效零与未运行/未判定须可区分。"
+    },
+    {
+      "id": "freshness",
+      "text": "时点：回包带数据时点与交易日字段，旧快照须标 stale/快照日，不得冒充实时。"
+    },
+    {
+      "id": "permission",
+      "text": "权限：逐字段权限字母（V/M/E/A）由后端给出角色真值；未授权回明确拒绝信封，不回空数据冒充无数据。"
+    },
+    {
+      "id": "sensitive",
+      "text": "敏感：口令/令牌/设备标识只回掩码或不透明值，明文永不进回包；配置类字段注明可写范围与修订号。"
+    },
+    {
+      "id": "evidence",
+      "text": "验收证据：每契约附脱敏真回包样本一份（含 null/拒绝各一例），前端以样本逐字段复核后才算接通。"
+    }
+  ],
+  "contracts": [
+    {
+      "contractId": "BC-P2A-01",
+      "kind": "field-contract",
+      "route": "/api/auction-resonance",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD196",
+        "FD200"
+      ],
+      "fields": [
+        {
+          "id": "FD196",
+          "path": "items[]",
+          "type": "candidate",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        },
+        {
+          "id": "FD200",
+          "path": "items[].currentCardObservation.quote",
+          "type": "observation | null",
+          "permission": "M",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-02",
+      "kind": "field-contract",
+      "route": "/api/config",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD259",
+        "FD260",
+        "FD261",
+        "FD262",
+        "FD263"
+      ],
+      "fields": [
+        {
+          "id": "FD259",
+          "path": "revision",
+          "type": "non-negative integer",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD260",
+          "path": "writable",
+          "type": "boolean",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD261",
+          "path": "investmentAssistant",
+          "type": "preferences",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=preferences"
+        },
+        {
+          "id": "FD262",
+          "path": "cfgSet",
+          "type": "server settings",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=server settings"
+        },
+        {
+          "id": "FD263",
+          "path": "cfgRange",
+          "type": "server ranges",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=server ranges"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域",
+        "敏感字段掩码规则，明文不进回包的保证"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-03",
+      "kind": "field-contract",
+      "route": "/api/decision-center/pick-review",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD157",
+        "FD158"
+      ],
+      "fields": [
+        {
+          "id": "FD157",
+          "path": "result.rows[].price",
+          "type": "price | null",
+          "permission": "E",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "type-stated",
+          "gap": "wire08定键/单位/样本"
+        },
+        {
+          "id": "FD158",
+          "path": "result.rows[].windows[]",
+          "type": "window",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=window"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-04",
+      "kind": "field-contract",
+      "route": "/api/diag",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD006",
+        "FD004",
+        "FD005"
+      ],
+      "fields": [
+        {
+          "id": "FD006",
+          "path": "financial",
+          "type": "object | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object | null"
+        },
+        {
+          "id": "FD004",
+          "path": "backoff",
+          "type": "object | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object | null"
+        },
+        {
+          "id": "FD005",
+          "path": "dayGuard",
+          "type": "object | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object | null"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-05",
+      "kind": "field-contract",
+      "route": "/api/fast-stock-moves/watch",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD160",
+        "FD161"
+      ],
+      "fields": [
+        {
+          "id": "FD160",
+          "path": "items[].name",
+          "type": "string",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "type-stated",
+          "gap": "wire08定键/单位/样本"
+        },
+        {
+          "id": "FD161",
+          "path": "items[].condition",
+          "type": "price condition, may be omitted",
+          "permission": "E",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "type-stated",
+          "gap": "对象/行契约 type=price condition, may be omitted"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "可空字段 null/省略/有效零三者的区分口径"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-06",
+      "kind": "field-contract",
+      "route": "/api/holdings",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD101",
+        "FD105"
+      ],
+      "fields": [
+        {
+          "id": "FD101",
+          "path": "items[]",
+          "type": "holding",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=holding"
+        },
+        {
+          "id": "FD105",
+          "path": "summary.market",
+          "type": "CNY | null",
+          "permission": "E",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "type-stated",
+          "gap": "wire08定键/单位/样本"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-07",
+      "kind": "field-contract",
+      "route": "/api/intraday-strong",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD225",
+        "FD229"
+      ],
+      "fields": [
+        {
+          "id": "FD225",
+          "path": "items[]",
+          "type": "candidate",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        },
+        {
+          "id": "FD229",
+          "path": "items[].currentCardObservation.quote",
+          "type": "observation | null",
+          "permission": "M",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-08",
+      "kind": "field-contract",
+      "route": "/api/kline",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD024",
+        "FD025"
+      ],
+      "fields": [
+        {
+          "id": "FD024",
+          "path": "rows[].volume",
+          "type": "number | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        },
+        {
+          "id": "FD025",
+          "path": "rows[].amount",
+          "type": "number | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-09",
+      "kind": "field-contract",
+      "route": "/api/lock/devices",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD080",
+        "FD081",
+        "FD082",
+        "FD083",
+        "FD084"
+      ],
+      "fields": [
+        {
+          "id": "FD080",
+          "path": "items[].id",
+          "type": "opaque device id",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD081",
+          "path": "items[].role",
+          "type": "edit | view",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD082",
+          "path": "items[].ts",
+          "type": "epoch ms",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD083",
+          "path": "items[].idleLeftHours",
+          "type": "number | null",
+          "permission": "E",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD084",
+          "path": "viewIdleHours",
+          "type": "number",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "权限/配置后端真值"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域",
+        "敏感字段掩码规则，明文不进回包的保证"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-10",
+      "kind": "field-contract",
+      "route": "/api/lock/phone",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD077",
+        "FD078",
+        "FD079"
+      ],
+      "fields": [
+        {
+          "id": "FD077",
+          "path": "bound",
+          "type": "boolean",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD078",
+          "path": "masked",
+          "type": "masked string | null",
+          "permission": "A",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD079",
+          "path": "ownershipVerified",
+          "type": "false",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "敏感字段掩码规则，明文不进回包的保证"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-11",
+      "kind": "field-contract",
+      "route": "/api/lock/status",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD048",
+        "FD049",
+        "FD050",
+        "FD051",
+        "FD052",
+        "FD053"
+      ],
+      "fields": [
+        {
+          "id": "FD048",
+          "path": "role",
+          "type": "edit | view | null",
+          "permission": "A",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD049",
+          "path": "hasPassword",
+          "type": "boolean",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD050",
+          "path": "hasViewPassword",
+          "type": "boolean",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD051",
+          "path": "hasBoundPhone",
+          "type": "boolean",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD052",
+          "path": "boundPhone",
+          "type": "masked string | null",
+          "permission": "A",
+          "nullable": true,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        },
+        {
+          "id": "FD053",
+          "path": "appVer",
+          "type": "string",
+          "permission": "A",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": true,
+          "unitStatus": "type-stated",
+          "gap": "权限/配置后端真值"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "敏感字段掩码规则，明文不进回包的保证"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-12",
+      "kind": "field-contract",
+      "route": "/api/opportunity-radar/receiver",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD126"
+      ],
+      "fields": [
+        {
+          "id": "FD126",
+          "path": "result.receiver.focus",
+          "type": "array<symbol> | null",
+          "permission": "V",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=array<symbol> | null"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-13",
+      "kind": "field-contract",
+      "route": "/api/push-log",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD013",
+        "FD017"
+      ],
+      "fields": [
+        {
+          "id": "FD013",
+          "path": "log[]",
+          "type": "delivery",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=delivery"
+        },
+        {
+          "id": "FD017",
+          "path": "result",
+          "type": "plan notice detail only",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": false,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=plan notice detail only"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-14",
+      "kind": "field-contract",
+      "route": "/api/quant-picks",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD178",
+        "FD182"
+      ],
+      "fields": [
+        {
+          "id": "FD178",
+          "path": "items[]",
+          "type": "candidate",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        },
+        {
+          "id": "FD182",
+          "path": "items[].currentCardObservation.quote",
+          "type": "observation | null",
+          "permission": "M",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-15",
+      "kind": "field-contract",
+      "route": "/api/research/deep/capital-policy",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD096"
+      ],
+      "fields": [
+        {
+          "id": "FD096",
+          "path": "result",
+          "type": "object",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-16",
+      "kind": "field-contract",
+      "route": "/api/research/evidence-workbench",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD091",
+        "FD092"
+      ],
+      "fields": [
+        {
+          "id": "FD091",
+          "path": "result",
+          "type": "mode-specific object",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=mode-specific object"
+        },
+        {
+          "id": "FD092",
+          "path": "result.templates[]",
+          "type": "template in templates mode",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=template in templates mode"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-17",
+      "kind": "field-contract",
+      "route": "/api/shortline",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD116",
+        "FD118",
+        "FD119"
+      ],
+      "fields": [
+        {
+          "id": "FD116",
+          "path": "candidates[]",
+          "type": "candidate",
+          "permission": "V",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        },
+        {
+          "id": "FD118",
+          "path": "timing",
+          "type": "object",
+          "permission": "V",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object"
+        },
+        {
+          "id": "FD119",
+          "path": "cycle",
+          "type": "object",
+          "permission": "V",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-18",
+      "kind": "field-contract",
+      "route": "/api/state",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD138",
+        "FD140",
+        "FD141",
+        "FD149",
+        "FD150"
+      ],
+      "fields": [
+        {
+          "id": "FD138",
+          "path": "dashboard.indices[]",
+          "type": "observation",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "wire08定键/单位/样本"
+        },
+        {
+          "id": "FD140",
+          "path": "dashboard.rows[]",
+          "type": "candidate",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        },
+        {
+          "id": "FD141",
+          "path": "opportunityRadar.items[]",
+          "type": "signal",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=signal"
+        },
+        {
+          "id": "FD149",
+          "path": "closeSession",
+          "type": "object | null",
+          "permission": "M",
+          "nullable": true,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object | null"
+        },
+        {
+          "id": "FD150",
+          "path": "closeSession.cards",
+          "type": "object",
+          "permission": "M",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=object"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "可空字段 null/省略/有效零三者的区分口径",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-19",
+      "kind": "field-contract",
+      "route": "/api/v6/matches",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD173"
+      ],
+      "fields": [
+        {
+          "id": "FD173",
+          "path": "items[]",
+          "type": "candidate",
+          "permission": "V",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P2A-20",
+      "kind": "field-contract",
+      "route": "/api/wash-trend",
+      "method": null,
+      "methodStatus": "to-be-confirmed-by-backend（注册表含 GET/POST 变体）",
+      "ids": [
+        "FD243"
+      ],
+      "fields": [
+        {
+          "id": "FD243",
+          "path": "items[]",
+          "type": "candidate",
+          "permission": "E",
+          "nullable": false,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "对象/行契约 type=candidate"
+        }
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C03",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C03 机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+      "ids": [
+        "C03"
+      ],
+      "fields": [
+        {
+          "id": "C03",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C03",
+          "path": "pools",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "pools7",
+        "dayMatch"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-EV09",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "EV09 学习池13和全市场池14补充模型和学习档案",
+      "ids": [
+        "EV09"
+      ],
+      "fields": [
+        {
+          "id": "EV09",
+          "path": "poolId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV09",
+          "path": "modelVersion",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV09",
+          "path": "learningProfileDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "poolIn:13|14"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-EV10",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "EV10 系统精选518/55输入与失效隔离追踪",
+      "ids": [
+        "EV10"
+      ],
+      "fields": [
+        {
+          "id": "EV10",
+          "path": "inputCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV10",
+          "path": "keptCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV10",
+          "path": "invalidatedCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "sumParts:keptCount,invalidatedCount=inputCount"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-EV12",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "EV12 接力05、06、07分开核对真实封单和晋级",
+      "ids": [
+        "EV12"
+      ],
+      "fields": [
+        {
+          "id": "EV12",
+          "path": "poolId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV12",
+          "path": "sealedAmount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV12",
+          "path": "promoted",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "EV12",
+          "path": "sealVerified",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "poolIn:05|06|07",
+        "promotionNeedsSeal"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C26",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C26 数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响",
+      "ids": [
+        "C26"
+      ],
+      "fields": [
+        {
+          "id": "C26",
+          "path": "code",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C26",
+          "path": "provider",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C26",
+          "path": "mode",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C26",
+          "path": "impactChecked",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "codeMatch",
+        "stateIn:mode=read-archive|capture|import"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C04",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C04 竞价复盘 · 同代码与竞价日核对冻结信号、日线字段和下个交易日，缺档显示原因",
+      "ids": [
+        "C04"
+      ],
+      "fields": [
+        {
+          "id": "C04",
+          "path": "code",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C04",
+          "path": "auctionDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C04",
+          "path": "frozenSignal",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C04",
+          "path": "nextTradingDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "codeMatch",
+        "dateOrder:auctionDay<nextTradingDay"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C18",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C18 ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录",
+      "ids": [
+        "C18"
+      ],
+      "fields": [
+        {
+          "id": "C18",
+          "path": "amount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C18",
+          "path": "unit",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C18",
+          "path": "source",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C18",
+          "path": "clockAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C18",
+          "path": "isEstimate",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C18",
+          "path": "claimedAsTrade",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "estimateNotTrade"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C19",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C19 政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断",
+      "ids": [
+        "C19"
+      ],
+      "fields": [
+        {
+          "id": "C19",
+          "path": "publishedAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C19",
+          "path": "knownAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C19",
+          "path": "source",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C19",
+          "path": "withdrawn",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C19",
+          "path": "conclusion",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "dateOrder:publishedAt<=knownAt",
+        "withdrawnNoConclusion"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R14",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R14 R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R14"
+      ],
+      "fields": [
+        {
+          "id": "R14",
+          "path": "runId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R14",
+          "path": "logLines",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R14",
+          "path": "lastLineAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R14",
+          "path": "startedAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "dateOrder:startedAt<=lastLineAt"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R15",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R15 R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R15"
+      ],
+      "fields": [
+        {
+          "id": "R15",
+          "path": "strategyId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R15",
+          "path": "params",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R15",
+          "path": "scanning",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R15",
+          "path": "lastScanAt",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "scanState"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R17",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R17 R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R17"
+      ],
+      "fields": [
+        {
+          "id": "R17",
+          "path": "strategyId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R17",
+          "path": "factors",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R17",
+          "path": "totalScore",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "factorSum"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R18",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R18 R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R18"
+      ],
+      "fields": [
+        {
+          "id": "R18",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R18",
+          "path": "signalCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R18",
+          "path": "hitCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R18",
+          "path": "claimedHitRate",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "denom",
+        "rateRecalc"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R20",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R20 R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R20"
+      ],
+      "fields": [
+        {
+          "id": "R20",
+          "path": "rows",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R20",
+          "path": "rankedBy",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "rankSorted"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-R22",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "R22 R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）",
+      "ids": [
+        "R22"
+      ],
+      "fields": [
+        {
+          "id": "R22",
+          "path": "desktopOk",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R22",
+          "path": "mobileOk",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R22",
+          "path": "sameDataDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R22",
+          "path": "desktopDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "R22",
+          "path": "mobileDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "dayEq:desktopDay=mobileDay"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C22",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C22 历史回测 · 核对任务身份和结果归属，查询取消不能显示已停止后台作业",
+      "ids": [
+        "C22"
+      ],
+      "fields": [
+        {
+          "id": "C22",
+          "path": "taskId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C22",
+          "path": "resultTaskId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C22",
+          "path": "cancelQueried",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C22",
+          "path": "claimedStopped",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "taskMatch",
+        "cancelNotStopped"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C31",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C31 缓存磁盘实验 · 区分扫描、缓存及持久化，写入须确认并回读，失败保留原状态",
+      "ids": [
+        "C31"
+      ],
+      "fields": [
+        {
+          "id": "C31",
+          "path": "scanState",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C31",
+          "path": "cacheState",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C31",
+          "path": "persisted",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C31",
+          "path": "writeConfirmed",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C31",
+          "path": "readbackOk",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C31",
+          "path": "priorStateKept",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "writeNeedsReadback"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C37",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C37 决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+      "ids": [
+        "C37"
+      ],
+      "fields": [
+        {
+          "id": "C37",
+          "path": "decisionId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "batchId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "version",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "denominator",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "selected",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "rejected",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "pending",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C37",
+          "path": "arrived",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "sumParts:selected,rejected,pending=denominator"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-C39",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "C39 投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达",
+      "ids": [
+        "C39"
+      ],
+      "fields": [
+        {
+          "id": "C39",
+          "path": "mode",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C39",
+          "path": "historyAvailable",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C39",
+          "path": "historyShownEmpty",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "C39",
+          "path": "deliveredClaimed",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "assistantStates"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-REVIEW09",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "REVIEW09 09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+      "ids": [
+        "REVIEW09"
+      ],
+      "fields": [
+        {
+          "id": "REVIEW09",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW09",
+          "path": "denominator",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW09",
+          "path": "selected",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW09",
+          "path": "hitCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "denom",
+        "hitLeSelected"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-REVIEW11",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "REVIEW11 11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+      "ids": [
+        "REVIEW11"
+      ],
+      "fields": [
+        {
+          "id": "REVIEW11",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW11",
+          "path": "strategyId",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW11",
+          "path": "sampleSize",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW11",
+          "path": "winCount",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW11",
+          "path": "claimedWinRate",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "denom",
+        "rateRecalc"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-REVIEW12",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "REVIEW12 12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+      "ids": [
+        "REVIEW12"
+      ],
+      "fields": [
+        {
+          "id": "REVIEW12",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW12",
+          "path": "planDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW12",
+          "path": "watchCodes",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "dateOrder:day<planDay",
+        "dedupList"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    },
+    {
+      "contractId": "BC-P1A-REVIEW13",
+      "kind": "missing-route",
+      "route": null,
+      "method": null,
+      "methodStatus": "awaiting-assignment",
+      "title": "REVIEW13 13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+      "ids": [
+        "REVIEW13"
+      ],
+      "fields": [
+        {
+          "id": "REVIEW13",
+          "path": "day",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW13",
+          "path": "archiveDay",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        },
+        {
+          "id": "REVIEW13",
+          "path": "source",
+          "type": null,
+          "permission": null,
+          "nullable": null,
+          "needsSubkeys": true,
+          "sensitive": false,
+          "unitStatus": "to-be-confirmed-by-backend-sample",
+          "gap": "无路由登记，字段类型/单位/权限未定"
+        }
+      ],
+      "acceptanceChecks": [
+        "dateOrder:archiveDay<=day"
+      ],
+      "decisionsNeeded": [
+        "后端指派路由与方法，或指明复用的既有路由+字段路径",
+        "请求参数（代码/日期/分页等）与权限字母",
+        "逐必需字段的类型、单位、可空性"
+      ],
+      "clauses": [
+        "envelope",
+        "null-semantics",
+        "freshness",
+        "permission",
+        "sensitive",
+        "evidence"
+      ],
+      "backendMustProvide": [
+        "脱敏真回包样本（含 null 与拒绝各一例）",
+        "逐字段权限字母的角色真值与未授权回包形态",
+        "对象/行字段的子键清单：每子键名、类型、单位、可空性",
+        "类型未定单位的字段补单位与取值域"
+      ],
+      "acceptance": "not-formally-accepted"
+    }
+  ],
+  "missingRouteResolution": {
+    "total": 22,
+    "routeAssigned": 9,
+    "awaitingBackendRuling": 13,
+    "assignedIds": [
+      "C03",
+      "C26",
+      "C04",
+      "C18",
+      "C19",
+      "C22",
+      "C31",
+      "C37",
+      "C39"
+    ],
+    "awaitingIds": [
+      "EV09",
+      "EV10",
+      "EV12",
+      "R14",
+      "R15",
+      "R17",
+      "R18",
+      "R20",
+      "R22",
+      "REVIEW09",
+      "REVIEW11",
+      "REVIEW12",
+      "REVIEW13"
+    ],
+    "assignedRoutesVerifiedInServerJs": true,
+    "noFabricatedRoute": true,
+    "items": [
+      {
+        "id": "C03",
+        "contractId": "BC-P1A-C03",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/quant-picks",
+          "/api/auction-resonance",
+          "/api/intraday-strong",
+          "/api/wash-trend",
+          "/api/preseal",
+          "/api/shortline",
+          "/api/v6/matches"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "机会池（七池）",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "EV09",
+        "contractId": "BC-P1A-EV09",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "EV10",
+        "contractId": "BC-P1A-EV10",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "EV12",
+        "contractId": "BC-P1A-EV12",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C26",
+        "contractId": "BC-P1A-C26",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/research/stock-observation-status",
+          "/api/research/stock-observations",
+          "/api/research/stock-memory",
+          "/api/research/observe-stock",
+          "/api/research/public-sectors",
+          "/api/research/sector-capture-relations",
+          "/api/research/eastmoney-breadth",
+          "/api/research/decision-pipeline",
+          "/api/research/import-workbook"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "数据采集与研究证据",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C04",
+        "contractId": "BC-P1A-C04",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/auction-log",
+          "/api/auction-review",
+          "/api/review-detail"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "竞价复盘",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C18",
+        "contractId": "BC-P1A-C18",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/research/deep/capital-policy"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "ETF 及大资金",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C19",
+        "contractId": "BC-P1A-C19",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/research/news-evidence",
+          "/api/stock-news-risk"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "政策事件与新闻公告",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R14",
+        "contractId": "BC-P1A-R14",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R15",
+        "contractId": "BC-P1A-R15",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R17",
+        "contractId": "BC-P1A-R17",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R18",
+        "contractId": "BC-P1A-R18",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R20",
+        "contractId": "BC-P1A-R20",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "R22",
+        "contractId": "BC-P1A-R22",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C22",
+        "contractId": "BC-P1A-C22",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/backtest",
+          "/api/backtest/result",
+          "/api/research/paper-account"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "历史回测",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C31",
+        "contractId": "BC-P1A-C31",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/research/cache-scan",
+          "/api/research/cache-ledger",
+          "/api/research/disk-save",
+          "/api/research/disk-scan",
+          "/api/research/disk-ledger",
+          "/api/research/history-refresh"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "缓存磁盘实验",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C37",
+        "contractId": "BC-P1A-C37",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/decision-center",
+          "/api/decision-center/pick-review",
+          "/api/decision-center/account-summary"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "决策中心与每日选股复盘",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "C39",
+        "contractId": "BC-P1A-C39",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [
+          "/api/investment-assistant",
+          "/api/investment-assistant/history"
+        ],
+        "assignmentSource": "docs/validation/fayo-muse-handoff-20261215/API.json cards[].targetRoutes",
+        "cardTitle": "投资助手",
+        "routeVerifiedInServerJs": true,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "route-assigned-from-phoenix-api-index",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "REVIEW09",
+        "contractId": "BC-P1A-REVIEW09",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "REVIEW11",
+        "contractId": "BC-P1A-REVIEW11",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "REVIEW12",
+        "contractId": "BC-P1A-REVIEW12",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      },
+      {
+        "id": "REVIEW13",
+        "contractId": "BC-P1A-REVIEW13",
+        "kind": "missing-route",
+        "requiredFields": [],
+        "checks": [],
+        "assignedRoutes": [],
+        "assignmentSource": null,
+        "cardTitle": null,
+        "routeVerifiedInServerJs": false,
+        "methodStatus": "to-be-confirmed-by-backend",
+        "status": "awaiting-backend-ruling",
+        "noFabricatedRoute": true,
+        "formallyAcceptedNew": 0
+      }
+    ]
+  },
+  "awaitingRealPayload": {
+    "total": 21,
+    "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数",
+    "sourceRouteMissing": [
+      "EV08",
+      "C02",
+      "C17",
+      "REVIEW06",
+      "REVIEW07",
+      "C24",
+      "C30",
+      "C32",
+      "EV06",
+      "REVIEW10"
+    ],
+    "items": [
+      {
+        "id": "EV08",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "poolId",
+          "rowCount",
+          "poolState"
+        ],
+        "checks": [
+          "stateIn:poolState=not-run|unjudged|zero-hit|has-rows",
+          "zeroConsistent"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN085",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/stock-memory",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "code",
+          "memoryDay",
+          "source"
+        ],
+        "checks": [
+          "route",
+          "codeMatch"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN015",
+        "kind": "awaiting-real-payload",
+        "route": "/api/kline-marks",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "code",
+          "day",
+          "marks"
+        ],
+        "checks": [
+          "route",
+          "codeMatch",
+          "marksDay"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN079",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/stock-observations",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "code",
+          "rows"
+        ],
+        "checks": [
+          "route",
+          "codeMatch",
+          "rowsCode"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN080",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/stock-observation-status",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "queued",
+          "running",
+          "failed",
+          "done"
+        ],
+        "checks": [
+          "route",
+          "nonNeg"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN084",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/news-evidence",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "code",
+          "publishedAt",
+          "knownAt",
+          "source"
+        ],
+        "checks": [
+          "route",
+          "codeMatch",
+          "dateOrder:publishedAt<=knownAt"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "C02",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "batchId",
+          "indices",
+          "upCount",
+          "downCount",
+          "sampleTotal",
+          "updatedAt"
+        ],
+        "checks": [
+          "sumParts:upCount,downCount<=sampleTotal"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "C17",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "sectorDay",
+          "constituentFrom",
+          "constituentTo",
+          "indexDay"
+        ],
+        "checks": [
+          "dateOrder:constituentFrom<=sectorDay",
+          "dateOrder:sectorDay<=constituentTo",
+          "dayEq:sectorDay=indexDay"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN081",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/public-sectors",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "sectorId",
+          "archiveDay",
+          "source"
+        ],
+        "checks": [
+          "route"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "REVIEW06",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "day",
+          "themes"
+        ],
+        "checks": [
+          "themesRanked"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "REVIEW07",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "day",
+          "leaders"
+        ],
+        "checks": [
+          "leadersRanked"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "C24",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "mode",
+          "original",
+          "source",
+          "unavailableReason"
+        ],
+        "checks": [
+          "modeFirst"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "C30",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "taskId",
+          "progressPct",
+          "failed",
+          "finishedAt",
+          "pageClosed",
+          "claimedTerminated"
+        ],
+        "checks": [
+          "pctRange",
+          "closeNotTerminate"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "C32",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "capacityOk",
+          "rejectReason",
+          "lastSuccessAt",
+          "experimentReady",
+          "productionReady"
+        ],
+        "checks": [
+          "capacityStates"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "EV06",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "conclusionDay",
+          "chartValues",
+          "rawValues"
+        ],
+        "checks": [
+          "valuesMatch"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN076",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/workspace",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "page",
+          "pageSize",
+          "total",
+          "items"
+        ],
+        "checks": [
+          "route",
+          "pageBounds",
+          "countRows"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN092",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/agent-status",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "agentState",
+          "heartbeatAt",
+          "nowAt"
+        ],
+        "checks": [
+          "route",
+          "heartbeatFresh"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN094",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/adaptive-latest",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "runId",
+          "finishedAt",
+          "status"
+        ],
+        "checks": [
+          "route",
+          "stateIn:status=done|running|failed|none"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN100",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/learning-runtime",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "runtimeReady",
+          "conditions"
+        ],
+        "checks": [
+          "route"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "FN102",
+        "kind": "awaiting-real-payload",
+        "route": "/api/research/capabilities",
+        "method": "GET",
+        "requiredFields": [
+          "route",
+          "capacity",
+          "used",
+          "unit"
+        ],
+        "checks": [
+          "route",
+          "denom2:used<=capacity"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": false,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      },
+      {
+        "id": "REVIEW10",
+        "kind": "awaiting-real-payload",
+        "route": null,
+        "method": null,
+        "requiredFields": [
+          "day",
+          "cohortSize",
+          "stillValid",
+          "claimedRate"
+        ],
+        "checks": [
+          "denom",
+          "rateRecalc2"
+        ],
+        "extractorWired": true,
+        "sourceRouteMissing": true,
+        "evidenceRemaining": "登录真实回包逐卡+正式入口挂载取数"
+      }
+    ]
+  },
+  "autonomousGapClosure": {
+    "total": 3,
+    "ids": [
+      "R01",
+      "R02",
+      "R07"
+    ],
+    "backendInterfaceContractSurface": "V6_BO/src/core/phoenix-backend-interface.cjs（新增，OUT 闭包/非四份名单）",
+    "autonomousResult": "后端接口契约面已提供，真实新版页面及结果证据仍按外部/真机条件单独保留",
+    "formallyAcceptedNew": 0,
+    "items": [
+      {
+        "id": "R01",
+        "group": "candidateReview47",
+        "conditions": [
+          {
+            "text": "真实运行证据待后台，取得新版真实页面及结果证据",
+            "category": "backendInterfaceGap"
+          }
+        ]
+      },
+      {
+        "id": "R02",
+        "group": "candidateReview47",
+        "conditions": [
+          {
+            "text": "真实运行证据待后台，取得新版真实页面及结果证据",
+            "category": "backendInterfaceGap"
+          }
+        ]
+      },
+      {
+        "id": "R07",
+        "group": "candidateReview47",
+        "conditions": [
+          {
+            "text": "真实运行证据待后台，取得新版真实页面及结果证据",
+            "category": "backendInterfaceGap"
+          }
+        ]
+      }
+    ]
+  },
+  "interfaceModule": {
+    "file": "V6_BO/src/core/phoenix-backend-interface.cjs",
+    "exports": [
+      "loadInterfaceBundle",
+      "interfaceById",
+      "buildEnvelope",
+      "summary"
+    ],
+    "implementsClauses": [
+      "envelope",
+      "null-semantics",
+      "freshness",
+      "permission",
+      "sensitive",
+      "evidence"
+    ],
+    "newHttpRoutes": 0,
+    "serverJsModified": false,
+    "frozenFingerprintChanged": false
+  },
+  "frozenInterfaceRecheck": {
+    "diagnosticImplementationManifestFingerprint": "43ee211c0078445f61ce7a6849290f3276ae49b39a284fcf462ad11116799b3e",
+    "buildSignalRuleSourceManifestFingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11",
+    "filesInClosure": 456,
+    "signalFiles": 25,
+    "seeds": 26,
+    "serverJsLiteralRouteCount": 163
+  },
+  "ledger": {
+    "unique": "docs/validation/fayo-168-20261217/items.csv",
+    "rows": 1229,
+    "sixStateDenominators": {
+      "正式签收": 949,
+      "候选完成": 47,
+      "已完成开发、等待集成": 121,
+      "已完成开发、等待交易时段验证": 8,
+      "仍需实际开发": 62,
+      "外部条件阻断": 42
+    },
+    "denominatorUnchanged": true,
+    "signedNotRedone": 949
+  },
+  "boundaries": [
+    "1229 项唯一台账与 949/62/121/47/8/42 六类分母、原验收标准不变；949 已签收不重做",
+    "零新增费用、不合并 dev、不部署生产、不实发通知、不实盘交易、不擅自正式签收",
+    "不臆造后端接口冒充已存在、不新增 HTTP 路由、不改 server.js 与冻结名单/指纹、不重复开发",
+    "真实交易时段、未来观察期及外部授权/真机条件单独保留，不重复消耗积分"
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "issue": 168,
+  "sourceCommit": "bf4e25982794cfa68e1776142f69df6786b40b49",
+  "checkCommit": "da0f170f1cfd68ad3c8ab1b98a4bb037a45e7534",
+  "serverSha256": "b999f7cefdfb7f3fba6980be9a581cd66d477b6c5c0a5ec129b2e8222c2e8ccd",
+  "sourceReview": "review-bf4e25982.json",
+  "priorRemote": {
+    "head": "21a09a42048187022ceecf6ea351abae03c043da",
+    "ci": 52298403581,
+    "ui": 52298403364,
+    "passed": 19756,
+    "failed": 7,
+    "failedNames": [
+      "L01 quant cache cannot return a different stock publication as the current result",
+      "the actual backend decision model imports from a directory containing no public tree",
+      "DTL original80 saved evidence remains verifiable through the full regression entry",
+      "DTL continuity rejects candidate drift, reassigned audit and damaged historical bytes",
+      "WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内容核验，非路径存在）",
+      "offline privacy gate enforces current fail-closed private-notification policy",
+      "六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复盘引擎并保留原版本"
+    ]
+  },
+  "isolated": {
+    "node": "22.23.4",
+    "network": "loopback and isolated test interfaces",
+    "sourceCheck": "npm run check",
+    "command": "cd V6_BO && node --test --test-concurrency=2 tests/auction-resonance-read-isolation.test.js tests/audit-archived-funds-dated.test.mjs tests/backend-shared-model-boundary.test.js tests/close-review-seal-float-cap-readout.test.mjs tests/complete-workbench-cost-stress-display.test.mjs tests/complete-workbench-cost-stress.test.mjs tests/complete-workbench-run-evidence80p-display.test.mjs tests/deep-research-acceptance-readout.test.mjs tests/dtl-evidence-integrity.test.js tests/eight-point-watch-journal-receipt.test.mjs tests/evidence-workbench-task-schema-receipt.test.mjs tests/fayo-integration-http-1229.test.js tests/final-evaluation-80de-projections.test.js tests/final-evaluation-ledger-diff-readout.test.js tests/history-session-inventory-limit-gate.test.mjs tests/intelligence-decay-reasons-readout.test.mjs tests/intraday-quote-runtime-1229.test.mjs tests/per-item-acceptance-1229.test.mjs tests/phoenix-backend-interface-1229.test.mjs tests/phoenix-backend-runtime-1229.test.mjs tests/private-send-audit-consistency.test.js tests/readiness-dtl-data-receipt-rows-display.test.mjs tests/research-interaction-task-schema-wiring.test.js tests/research-ledger-diff-readout.test.mjs tests/research-runner-walk-forward-v2.test.mjs tests/research-strategy-registry-readout.test.mjs tests/risk-workbench-runtime-readout.test.mjs tests/source-version-integrity.test.js tests/terminal-workbench-timing-breakdown-readout.test.mjs tests/tianshu-readiness-mapping-readout.test.mjs tests/tianshu-readiness-trace-text.test.mjs tests/total-market-cap-wiring.test.mjs tests/wb125-final-closure-1229.test.mjs tests/wb129-architecture-audit.test.mjs tests/wb129-baseline-p0-audit.test.mjs tests/wb129-c03-c37-closure.test.mjs tests/wb129-closure-substance.test.mjs tests/wb129-intraday-consumers.test.mjs tests/wb129-strategy-pools.test.mjs tests/wb129-upstream-license-dailyk.test.mjs",
+    "passed": 311,
+    "failed": 0,
+    "skipped": 0,
+    "originalFailuresMatched": 44,
+    "priorFailuresMatched": 7,
+    "tianShu": {
+      "command": "node scripts/tianshu-live-browser-check.cjs",
+      "passedWidths": [
+        360,
+        1440
+      ],
+      "testedServerSha256": "b999f7cefdfb7f3fba6980be9a581cd66d477b6c5c0a5ec129b2e8222c2e8ccd"
+    },
+    "originals": [
+      "devices",
+      "notifications"
+    ],
+    "pairedRestoreLocation": "../b999f7ce",
+    "originalCasesPassed": {
+      "competition_source": {
+        "isolated": true,
+        "controls": 4,
+        "negative": 19,
+        "hits": {
+          "competition": [],
+          "scorecards": []
+        }
+      },
+      "native_match_cutoff": {
+        "isolated": true,
+        "controls": 5,
+        "negative": 20,
+        "leaked": []
+      },
+      "candidate_projection": {
+        "isolated": true,
+        "positive": 4,
+        "negative": 20,
+        "counts": {
+          "visible": 0,
+          "bought": 0,
+          "both": 0
+        },
+        "hits": {
+          "visible": [],
+          "bought": [],
+          "both": []
+        }
+      },
+      "capital_model": {
+        "isolated": true,
+        "rounds": 2,
+        "latest": 10,
+        "retained": [
+          29,
+          200,
+          500
+        ],
+        "trainingRows": 260,
+        "priceModelsAndOriginalUnchanged": true,
+        "chinaValueStandalonePercentile": true
+      }
+    },
+    "olderTargetedCases": {
+      "account_source_layers": {
+        "isolated": true,
+        "controls": 6,
+        "negative": 16,
+        "hits": {
+          "settle": [],
+          "manual": []
+        }
+      },
+      "manual_source": {
+        "isolated": true,
+        "controls": 10,
+        "negative": 36,
+        "hits": []
+      },
+      "settlement_source": {
+        "isolated": true,
+        "controls": 4,
+        "negative": 16,
+        "hits": []
+      },
+      "sync_deadline": {
+        "isolated": true,
+        "controls": 8,
+        "negative": 8,
+        "hits": []
+      },
+      "board_source": {
+        "isolated": true,
+        "controlsPerPool": 7,
+        "negativePerPool": 33,
+        "counts": {
+          "pre": 0,
+          "buzhang": 0
+        },
+        "leaked": {
+          "pre": [],
+          "buzhang": []
+        }
+      },
+      "wash_source": {
+        "isolated": true,
+        "controls": 9,
+        "negative": 20,
+        "counts": {
+          "post": 0,
+          "read": 0,
+          "visible": 0
+        },
+        "hits": {
+          "post": [],
+          "read": [],
+          "visible": []
+        }
+      }
+    }
+  },
+  "scope": "仅为隔离验证。无实发、无真实委托、无生产部署。原号签收以 #168 为准，不替代自然行情、真实设备、前向观察或正式策略资格。"
+}

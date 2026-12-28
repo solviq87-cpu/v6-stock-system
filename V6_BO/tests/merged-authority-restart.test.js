@@ -32,12 +32,17 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
  for(const rel of ['server.js','src','strategies','public','package.json'])if(fs.existsSync(path.join(source,rel)))copy(rel);
  for(const f of fs.readdirSync(source))if(f.endsWith('.js')&&f!=='server.js')copy(f);
  const salt=crypto.randomBytes(16).toString('hex');
- fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{}}));
- const calendarDate=new Date(Date.now()+8*3600000).toISOString().slice(0,10);fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
+ let device=crypto.randomBytes(32).toString('hex');
+ fs.writeFileSync(path.join(tmp,'access.json'),JSON.stringify({salt,hash:crypto.scryptSync('isolated-test-password',salt,32).toString('hex'),devices:{[crypto.createHash('sha256').update(device).digest('hex')]:{role:'edit',fp:'restart-test'}}}));
+ // Keep all three isolated server boots and simulated quotes on the same
+ // continuous-session clock. Real timers, sockets and process exits still run.
+ const calendarDate='2026-11-05';
+ const {preload:clock,now}=require('./helpers/isolated-trading-clock')(tmp,calendarDate+'T09:30:10+08:00');
+ fs.writeFileSync(path.join(tmp,'test-calendar.json'),JSON.stringify({schemaVersion:1,exchange:'SSE',source:'test-only-not-official',from:calendarDate,to:calendarDate,sessions:[{date:calendarDate,open:true}]}));
 
  let child,logs='';
  const start=async()=>{
-  child=spawn(process.execPath,['server.js'],{cwd:tmp,env:{...process.env,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json')},stdio:['ignore','pipe','pipe']});
+  child=spawn(process.execPath,['--require',clock,'server.js'],{cwd:tmp,env:{...process.env,PORT:String(p),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1',V6_TRADING_CALENDAR_FILE:path.join(tmp,'test-calendar.json')},stdio:['ignore','pipe','pipe']});
   child.stdout.on('data',d=>logs+=d);child.stderr.on('data',d=>logs+=d);
   for(let i=0;i<100;i++){
    if(child.exitCode!==null)throw Error('server exited '+logs.slice(-1500));
@@ -47,21 +52,35 @@ test('main HTTP process killed after partial fill recovers one authority, cancel
   throw Error('server not ready '+logs.slice(-1500));
  };
  const stop=async()=>{if(!child||child.exitCode!==null||child.signalCode!==null)return;const closed=new Promise(r=>child.once('exit',r));child.kill('SIGKILL');await closed;};
- const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'restart-test'});assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.token;};
+ const login=async()=>{const r=await request(p,'/api/lock/unlock','POST',{password:'isolated-test-password',role:'edit',fp:'restart-test'},device);assert.equal(r.body.ok,true,JSON.stringify(r.body));device=r.body.deviceToken;return r.body.token;};
  try{
   await start();let token=await login();
   const command=async b=>{const r=await request(p,'/api/research/order-account','POST',{accountId:'pool',...b},token);assert.equal(r.body.ok,true,JSON.stringify(r.body));return r.body.result;};
   await command({action:'submit',order:{orderId:'restart300',symbol:'600000',side:'buy',quantity:300,limitPrice:10,tradeDate:calendarDate}});
-  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:Date.now(),volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
+  const quote={symbol:'600000',source:'simulated',tradeDate:calendarDate,timestamp:now(),volumeUnit:'shares',volume:10000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true};
   const fill={action:'fill',orderId:'restart300',eventId:'restart100',quote};
+  const before=await command({action:'read'});
+  const denied=await request(p,'/api/research/order-account','POST',{accountId:'pool',...fill,
+   quote:{...quote,timestamp:Date.parse(calendarDate+'T09:29:59+08:00')}},token);
+  assert.equal(denied.body.ok,false);
+  assert.match(denied.body.error,/连续竞价/);
+  assert.deepEqual(await command({action:'read'}),before);
   const partial=await command(fill);assert.equal(partial.orders.restart300.state.status,'partial');assert.equal(partial.account.cash,98995);assert.equal(partial.account.positions['600000'].quantity,100);
   await stop();await start();token=await login();
   assert.deepEqual(await command({action:'read'}),partial);
   assert.deepEqual(await command(fill),partial);
   const conflict=await request(p,'/api/research/order-account','POST',{accountId:'pool',...fill,quote:{...quote,price:10.01}},token);assert.equal(conflict.body.ok,false);assert.deepEqual(await command({action:'read'}),partial);
+  const pending=(await request(p,'/api/paper/ledger','GET',null,token)).body.paper.pool.accounting;
+  assert.equal(pending.cashEvidence.status,'reconciled');
+  assert.equal(pending.cashEvidence.fingerprint,partial.fingerprint);
+  assert.ok(pending.reservedCash>=2000);
+  assert.equal(pending.availableCash+pending.reservedCash,98995);
   const cancelled=await command({action:'cancel',orderId:'restart300',eventId:'restart-cancel'});assert.equal(cancelled.orders.restart300.state.status,'canceled');
   const legacy=await request(p,'/api/paper','GET',null,token);assert.equal(legacy.body.paper.pool.cash,98995);assert.equal(legacy.body.paper.pool.positions[0].shares,100);
   const view=await request(p,'/api/paper/ledger','GET',null,token);assert.equal(view.body.ok,true,JSON.stringify(view.body));assert.equal(view.body.paper.pool.accounting.cash,98995);assert.equal(view.body.paper.pool.events[0].eventId,'restart100');
+  assert.equal(view.body.paper.pool.accounting.reservedCash,0);
+  assert.equal(view.body.paper.pool.accounting.availableCash,98995);
+  assert.equal(view.body.paper.pool.accounting.cashEvidence.fingerprint,cancelled.fingerprint);
   // This quantity is affordable only once the cancelled 200-share reservation is released.
   await command({action:'submit',order:{orderId:'released-cash',symbol:'600001',side:'buy',quantity:9800,limitPrice:10,tradeDate:calendarDate}});
   const final=await command({action:'read'});await stop();

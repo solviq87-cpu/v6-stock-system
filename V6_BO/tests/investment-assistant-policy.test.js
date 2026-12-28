@@ -149,10 +149,10 @@ test('source files changing between fingerprint and require are rejected by the 
   const f=fixture(),filename=require.resolve('../src/server/investment-assistant-policy');
   const script=fs.readFileSync(filename,'utf8'),isolated={exports:{}};let reads=0;
   const localRequire=name=>name==='node:fs'?{
-    existsSync:file=>file.endsWith('/push-admission-policy.js')||file.endsWith('/push-content-safety.js'),
+    existsSync:file=>/[\\/]push-admission-policy\.js$/.test(file)||/[\\/]push-content-safety\.js$/.test(file),
     readFileSync:()=>Buffer.from(++reads<=2?'isolated-before':'isolated-after')}
-    :name.endsWith('/push-admission-policy.js')?f.loaded.admission
-    :name.endsWith('/push-content-safety.js')?f.loaded.content
+    :/[\\/]push-admission-policy\.js$/.test(name)?f.loaded.admission
+    :/[\\/]push-content-safety\.js$/.test(name)?f.loaded.content
     :name==='../core/a-share-calendar'?require('../src/core/a-share-calendar'):require(name);
   vm.runInNewContext('(function(require,module,exports,__dirname){'+script+'\n})',
     {Buffer,Promise},{filename})(localRequire,isolated,isolated.exports,'/isolated-rule-fixture');

@@ -7,7 +7,7 @@ const fixture=require('./fayo-browser-check'),{server}=fixture;
 const fallback=server.listeners('request')[0],streams=new Set();let stream=null,learning=17,learningReads=0,stateReads=0,pushVersion=1,historyReads=0,quantFailed=false,quantIncomplete=false;
 let priceEvidence=null;
 function priceDashboard(){
- return dashboardView({stocksAt:priceEvidence.publishedAt,stocks:[priceEvidence.current],candidatePool:[priceEvidence.record]},null,Date.now());
+ return dashboardView({stocksAt:priceEvidence.publishedAt,stocks:[priceEvidence.current],candidatePool:[priceEvidence.record]},null,priceEvidence.now);
 }
 server.removeAllListeners('request');
 server.on('request',(req,res)=>{
@@ -17,11 +17,16 @@ server.on('request',(req,res)=>{
   res.on('close',()=>{streams.delete(res);if(stream===res)stream=null;});return;
  }
  if(path==='/api/learn-status'&&req.method==='GET'){
-  learningReads++;res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,counts:{total:learning,pending:0,matured:learning,invalid:0}}));return;
+  learningReads++;res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,status:{
+   outcomeVersion:'calendar-final-ohlcv-v1',operation:{state:'idle'},
+   evidenceReview:{canTrade:false,independentlyVerifiedStrategyEffect:null},
+   counts:{total:learning,live:learning,pending:0,matured:learning,invalid:0,backtest:0,posthoc:0,void:0,malformed:0}
+  }}));return;
  }
  if(path==='/api/state'){
   stateReads++;const value=fixture.state();value.snapshotSchemaVersion=1;value.sessionRole='edit';value.marketClock={day:fixture.phase==='empty'?'2026-11-15':'2026-11-13',trading:false};value.pushLogRevision={boot:1,revision:pushVersion};
-  if(priceEvidence)value.dashboard=priceDashboard();
+  if(priceEvidence)Object.assign(value,{now:priceEvidence.now,trading:true,isSnapshot:false,snapshotRetained:false,
+   marketClock:{day:priceEvidence.day,trading:true},dashboard:priceDashboard()});
   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(value));return;
  }
  if(path==='/api/quant-picks'&&priceEvidence){
@@ -62,7 +67,9 @@ const emit=type=>{assert.ok(streams.size);for(const target of streams)target.wri
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.fy-pool-board .fy-stock-card').count(),0);
     assert.doesNotMatch(await page.locator('.fy-main').innerText(),/当前范围已完成筛选，0只/,'missing, refused, unavailable, contradictory and null receipts cannot claim a completed zero');
-    await page.waitForFunction(()=>/完整扫描回执|尚无该日策略归档/.test(document.querySelector('.fy-main')?.textContent||''));
+    const expected=metadata.freezeUnavailable?'尚无该日策略归档':
+     metadata.count>0?'回执不完整或记录冲突':'未取得完整扫描回执';
+    await page.locator('.fy-main').getByText('量化候选 · 2026-11-13 · 未判定 · '+expected,{exact:true}).waitFor();
    }
    quantIncomplete=false;emit('strategy');await page.waitForFunction(()=>document.querySelectorAll('.fy-pool-board .fy-stock-card').length===8);
    cases.push({width,kind:'retained empty metadata without scan receipt stays unknown',unprovenZeroRejected:true,negativeVariants:unproven,recoveredRows:8});
@@ -88,16 +95,22 @@ const emit=type=>{assert.ok(streams.size);for(const target of streams)target.wri
   }
   // Two independent browser stores consume the same committed backend
   // projection. The adjusted record is deliberately different from raw price.
-  fixture.phase='normal';const publishedAt=Date.now(),day=new Date(publishedAt+28800000).toISOString().slice(0,10);
+  // The common fixture is a retained, closed-session snapshot. Only B05/L38
+  // exercises a live publication. Give both readers the same simulated clock.
+  fixture.phase='normal';const day='2026-11-13',publishedAt=Date.parse(day+'T10:30:00+08:00');
   const record={...fixture.stocks[0],price:8.25,pct:1,quoteAt:publishedAt-1000,vendorQuoteAt:publishedAt-1000,
    receivedAt:publishedAt-500,poolDay:day,quoteSource:'tencent',source:'tencent',adjust:'qfq',quoteMode:'historical'};
-  priceEvidence={publishedAt,day,record,current:{code:record.code,price:14.56,pct:2,quoteAt:publishedAt-1000,receivedAt:publishedAt-500,
+  priceEvidence={publishedAt,day,now:publishedAt,record,current:{code:record.code,price:14.56,pct:2,quoteAt:publishedAt-1000,receivedAt:publishedAt-500,
    quoteSource:'tencent',priceBasis:'unadjusted',quoteMode:'public-live-unverified',canTrade:true,canNotify:true}};
   const readers=[];
   for(const width of [390,1366]){
    const context=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-   await context.addInitScript(()=>{localStorage.setItem('qd_device','fayo-synthetic-session');localStorage.setItem('qd_role','edit');});
+   await context.addInitScript(now=>{
+    localStorage.setItem('qd_device','fayo-synthetic-session');localStorage.setItem('qd_role','edit');
+    const D=Date;globalThis.__publishedMarketClock=now;
+    globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[globalThis.__publishedMarketClock]));}static now(){return globalThis.__publishedMarketClock;}};
+   },publishedAt);
    const page=await context.newPage();await page.goto(origin+(width===390?'/m':'/')+'#/opportunities/quant');
    const card=page.locator('.fy-pool-board .fy-stock-card').first();
    await card.locator('[data-price-role="current"] strong').filter({hasText:'14.56'}).waitFor();
@@ -106,10 +119,15 @@ const emit=type=>{assert.ok(streams.size);for(const target of streams)target.wri
    readers.push({context,page,card,width});
   }
   const sameRead=await Promise.all(readers.map(r=>r.card.locator('.fy-stock-prices').innerText()));assert.equal(sameRead[0],sameRead[1]);
-  priceEvidence.current.retractedAt=Date.now();emit('signal');
+  priceEvidence.current.retractedAt=priceEvidence.now;emit('signal');
   for(const r of readers){await r.card.locator('[data-price-role="current"] strong').filter({hasText:'待核验'}).waitFor();assert.equal(await r.card.locator('[data-price-role="record"] strong').innerText(),'8.25');}
   await readers[0].context.close();
-  delete priceEvidence.current.retractedAt;priceEvidence.current.quoteAt=Date.now()-16000;priceEvidence.current.receivedAt=Date.now()-15000;emit('signal');
+  delete priceEvidence.current.retractedAt;priceEvidence.now+=16000;
+  const peer=readers[1].page;
+  await peer.evaluate(now=>{globalThis.__publishedMarketClock=now;},priceEvidence.now);
+  const expired=peer.waitForResponse(r=>new URL(r.url()).pathname==='/api/state');
+  emit('signal');const stale=(await (await expired).json());
+  assert.equal(stale.now,priceEvidence.now);assert.equal(stale.dashboard.rows[0].currentQuote,null);
   await readers[1].page.getByRole('button',{name:'刷新云端数据',exact:true}).click();
   assert.equal(await readers[1].card.locator('[data-price-role="current"] strong').innerText(),'待核验');
   assert.equal(await readers[1].card.locator('[data-price-role="record"] strong').innerText(),'8.25');

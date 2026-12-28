@@ -1,0 +1,67 @@
+{
+  "scope": "isolated loopback copy only; no executed changes or production files",
+  "pools": {
+    "quant-picks": {
+      "anonymousLocked": true,
+      "viewWriteDenied": true,
+      "invalidRejected": 7,
+      "recoveredReads": [
+        "view",
+        "edit"
+      ],
+      "missingArchiveNotZero": true
+    },
+    "intraday-strong": {
+      "anonymousLocked": true,
+      "viewWriteDenied": true,
+      "invalidRejected": 7,
+      "recoveredReads": [
+        "view",
+        "edit"
+      ],
+      "missingArchiveNotZero": true
+    },
+    "auction-resonance": {
+      "anonymousLocked": true,
+      "viewWriteDenied": true,
+      "invalidRejected": 7,
+      "recoveredReads": [
+        "view",
+        "edit"
+      ],
+      "missingArchiveNotZero": true
+    }
+  },
+  "widths": {
+    "1440": {
+      "file": "themeMap.json",
+      "downloadMatchesRead": true,
+      "cancelUnchanged": true,
+      "changedOnlyWhitespace": true,
+      "saveReadback": true,
+      "backupVerified": true,
+      "staleRejected": true,
+      "invalidRejected": true,
+      "fullCount": 526,
+      "exportMatches": true
+    },
+    "390": {
+      "file": "themeMap.json",
+      "downloadMatchesRead": true,
+      "cancelUnchanged": true,
+      "changedOnlyWhitespace": true,
+      "saveReadback": true,
+      "backupVerified": true,
+      "staleRejected": true,
+      "invalidRejected": true,
+      "fullCount": 526,
+      "exportMatches": true
+    }
+  },
+  "source": {
+    "anonymousDenied": true,
+    "viewDenied": true,
+    "ambiguousDenied": true,
+    "viewerEditorHidden": true
+  }
+}

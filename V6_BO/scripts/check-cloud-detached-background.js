@@ -4,6 +4,22 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),cryp
 const http=require('node:http'),net=require('node:net'),{spawn}=require('node:child_process');
 const source=path.resolve(__dirname,'..'),fixtureProvider=require('../tests/helpers/cloud-center-history-fixture.cjs');
 const history=require('../src/core/center-history'),journal=require('../src/core/research-workspace-store');
+const wallTime=process.env.FAYO_VERIFY_REAL_INTERVAL==='1';
+async function visitAndClose(port){
+ const {chromium}=require('playwright');
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true});
+ try{
+  for(const [width,route] of [[1440,'/'],[390,'/m']]){
+   const page=await browser.newPage({viewport:{width,height:844},hasTouch:width===390});
+   const origin='http://127.0.0.1:'+port;
+   await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+   const response=await page.goto(origin+route,{waitUntil:'domcontentloaded'});
+   assert.equal(response.status(),200);
+   await page.locator('body').waitFor({state:'visible'});
+  }
+  assert.equal(browser.contexts().length,2);
+ }finally{await browser.close();}
+}
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const targetDay='2026-11-24',initialAt=Date.parse(targetDay+'T16:00:00+08:00');
 
@@ -28,18 +44,24 @@ async function stop(child){
  const exited=new Promise(resolve=>child.once('exit',resolve));child.kill('SIGKILL');await exited;
 }
 async function until(check,description){
- for(let attempt=0;attempt<160;attempt++){const result=await check();if(result)return result;await delay(50);}
+ for(let attempt=0;attempt<(wallTime?640:160);attempt++){const result=await check();if(result)return result;await delay(wallTime?250:50);}
  assert.fail(typeof description==='function'?description():description);
 }
 function instrumentIsolatedCopy(fixture){
  const file=path.join(fixture.root,'server.js'),code=fs.readFileSync(file,'utf8');
  const listen=code.indexOf('onListen: () => {'),start=code.indexOf("    if (process.env.V6_ISOLATED_BOOT_SMOKE !== '1') {",listen);
  const end=code.indexOf('\n  }\n});\nconst inManualPush',start);
- const registration=code.split('\n').filter(line=>line.includes('setInterval(')&&line.includes('decisionBackground().tick()'));
+ const registration=code.split('\n').filter(line=>line.includes("tracedInterval('decision-background',")&&line.includes('decisionBackground().tick()'));
  assert.equal(registration.length,1);assert.ok(listen>=0&&start>listen&&end>start);
  // Test-only boot isolation: preserve the original timer line and all business
  // functions, while avoiding unrelated collectors/notifications in this copy.
- fs.writeFileSync(file,code.slice(0,start)+registration[0]+'\n'+code.slice(end));
+ // The observer wraps the callback. Tag only this synchronous registration
+ // rather than matching Function.toString() on the wrapper or every 60s job.
+ const selected=[
+  "    _scheduleTrace.expect([{id:'decision-background',intervalMs:60000,maxRunMs:900000}]);",
+  "    global.__observeResearchTimer=true;",registration[0],"    delete global.__observeResearchTimer;"
+ ].join('\n');
+ fs.writeFileSync(file,code.slice(0,start)+selected+'\n'+code.slice(end));
  // This is a public, versioned permission/lineage catalogue, never private configuration.
  fs.copyFileSync(path.join(source,'config','data-source-registry-2026.json'),path.join(fixture.root,'config','data-source-registry-2026.json'));
  fs.copyFileSync(path.join(source,'config','intelligence-center.json'),path.join(fixture.root,'config','intelligence-center.json'));
@@ -61,9 +83,9 @@ if(wt.isMainThread){
  }};
  const interval=setInterval;
  global.setInterval=(fn,ms,...args)=>{
-  if(String(fn).includes('decisionBackground().tick()')){
+  if(global.__observeResearchTimer===true){
    timers++;if(ms!==60000)throw Error('unexpected production timer interval');
-   return interval(()=>{Atomics.add(clock,0,60000n);fn(...args);},100);
+   return interval(()=>{Atomics.add(clock,0,60000n);fn(...args);},${wallTime?60000:100});
   }
   return interval(fn,ms,...args);
  };
@@ -149,9 +171,13 @@ test('full isolated server original research timer persists with zero HTTP clien
  assert.equal(beforeBrowser.timers,1);assert.ok(beforeBrowser.workerStarts>=2,'actual pending-read and capture Workers ran');
  assert.equal((await anonymousGet(port,'/api/lock/status')).status,200);
  assert.equal((await anonymousGet(port,'/')).status,200);
+ if(wallTime)await visitAndClose(port);
  const disconnected=await until(async()=>{const state=await first.observe();return state.connections===0&&state;},'HTTP connections did not close');
+ const detachedAt=Date.now();
  const countAtDisconnect=targetEvents(fixture.root,codes).length;
  const continued=await until(async()=>{const state=await first.observe();return targetEvents(fixture.root,codes).length>=countAtDisconnect+2&&state;},'original timer stopped after HTTP clients disconnected');
+ const detachedMs=Date.now()-detachedAt;
+ if(wallTime)assert.ok(detachedMs>=60000);
  assert.equal(continued.connections,0);assert.equal(continued.requests,disconnected.requests);assert.equal(continued.logins,0);
  await until(async()=>{const state=await first.observe();return state.background?.running===false;},'background did not settle before abrupt restart');
  await stop(first.child);
@@ -168,7 +194,7 @@ test('full isolated server original research timer persists with zero HTTP clien
  const calls=fs.readFileSync(path.join(fixture.root,'fixture-source-calls.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
  assert.ok(calls.every(row=>row.threadId>0),'only actual Workers ran the synthetic source adapters');
  for(const code of fingerprints.keys())assert.equal(calls.filter(row=>row.pid===recovered.pid&&row.code===code).length,0,'restart does not recollect completed symbols');
- t.diagnostic(JSON.stringify({scope:'isolated-full-server-selected-original-timer',timerIntervalMs:60000,acceleratedIntervalMs:100,
+ t.diagnostic(JSON.stringify({scope:'isolated-full-server-selected-original-timer',timerIntervalMs:60000,acceleratedIntervalMs:wallTime?null:100,detachedMs,browserWidths:wallTime?[1440,390]:[],fixtureMarketClock:true,
   originalWorkers:true,originalAuthorization:true,originalPersistence:true,fixtureSources:true,requestsBeforeFirstSave:0,
   loginRequests:0,continuedWithoutClients:true,restartedProcess:true,preservedRecords:saved.length,resumedRecords:current.length-saved.length,
   productionCertified:false,physicalComputerShutdownVerified:false}));

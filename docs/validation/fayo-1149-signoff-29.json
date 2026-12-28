@@ -1,0 +1,200 @@
+{
+  "batch": "1149-29",
+  "reviewedCommit": "e744b15a7b8c70645cdff8faaf6f7403adb20c19",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-close-zero-hits.py": "488747e571b961a14b26d98bb25fb5446c2542eabfe3f083af1b04620fb81252",
+    "V6_BO/scripts/verify-two-scan-routes.py": "0ed56c39d8e5204f69cc5b84d78f45d372b0d4516f39ac7f93db1b9a2848ef93",
+    "V6_BO/public/nova/close-scan-panel.mjs": "7c451bdf97b902565d1ccae66fcf0a76904fb069345685fa9a00a4ec525223f1",
+    "V6_BO/server.js": "d207b83c8c81727bcabd7ae6b8bf96dd29eefbe0bbc0c69379b0a9ccaa5b8b25",
+    "V6_BO/tests/fayo-home-account-readout.test.js": "ceb1b124d42fed03078659da2285fa2ad543972dcf7cba1378807a8939ea39fd"
+  },
+  "reviewedAt": "2026-12-22T02:12:32+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签已列的读取操作、权限边界和字段。2026-12-21 历史复算，390 查看模拟和 1440 编辑。未签真机、盘中名单、全市场完整性 FD176、收益或整张卡。",
+  "impactReview": "新版本在服务端合并查询范围校验，分页算法未改。冻结页分别显示复算、命中证券和条件次数。核对两个正式入口、分页重组、错批、逐字段缺失和真实单股空结果。旧 12 月 18 日批次仅证明原翻页和断线恢复，不合并分母。",
+  "evidenceSHA256": {
+    "fayo-1149-close-input-gap.json": "f9c0b43c187f4ec0fb5242375beac6213e8c7226bdbcd558468178b1ec3b2f69",
+    "fayo-1149-close-zero-hits.json": "0aa3a918dfa1a4175c391c94b9a7fa97b09cf9d23ca4a3477aac9b171e9024f1",
+    "fayo-1149-native-pool-pages.json": "41b562643265476a738f172b7d90838e5936e9317b283c5146768e68d7e2a134",
+    "fayo-1149-paging.json": "b1730464d411e7cf967c277781c552b1ce610eeb6e7bd38409e01bb9e32f3ab8",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-two-scan-routes.json": "510de9833d775683ab3aa7651bbc06841d8ccd7c1df0b6b4d505f2dd97446ec9",
+    "fayo-1149-upgrade-replay.json": "50af6d77d68958fa9d7400a4208a97344b28a8bd423d1c515e793d1f5d1e0ef7"
+  },
+  "items": [
+    {
+      "id": "FN009",
+      "subject": "matches · 全部命中分页 GET /api/v6/matches",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "从 C03 全部命中打开同日原六条件，16 只与分页顺序、原始报价凭据、逐条条件一致。原入口 215 只跨页和中断重试记录保留。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FN018",
+      "subject": "strategyDashboard · 策略仪表盘 GET /api/strategy/dashboard",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "C20 读取同日独立评分 30 只，与逐页接口原序、原始报价和条件逐行一致。14 只与命中名单重叠，逐只报价凭据相同。复用旧版 510 只分页重试及现版评分对照。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-upgrade-replay.json"
+      ]
+    },
+    {
+      "id": "RT101",
+      "subject": "/api/strategy/dashboard 路由权限及异常边界 GET V",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "评分路由匿名锁定，编辑及查看均按版本读取。非 GET 拒绝，四类无效参数 400，拒绝错批和命中游标，重试首屏不变。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "RT104",
+      "subject": "/api/v6/matches 路由权限及异常边界 GET V",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "命中路由匿名锁定，编辑及查看共用同批查询。错误方法 405，四类错误范围 400，拒绝评分及错批游标。重试无副作用。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-read-roles.json"
+      ]
+    },
+    {
+      "id": "FD167",
+      "subject": "C03 GET /api/v6/matches snapshotId",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "状态、原始分页和冻结页批次相同。不同快照游标与缺批次均拒绝。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD168",
+      "subject": "C03 GET /api/v6/matches totalScanned",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "本批复算 34 只，逐页与已计算分母一致。单股样本复算 1 只。缺日线无计算时沿用未判定，不按全市场数量填充。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD169",
+      "subject": "C03 GET /api/v6/matches totalStocks",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "命中 16 只与逐页去重代码和两端实际显示一致。000521 单样本无已知命中，仍保留范围缺口。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD170",
+      "subject": "C03 GET /api/v6/matches totalSignals",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "累计每只股票的命中条件得到 16 次，与规则汇总和冻结页一致。000521 真实空列表为 0 次，缺值拒绝。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD171",
+      "subject": "C03 GET /api/v6/matches hasMore",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "5 条一页直到末页逐次核对 hasMore，首屏已读完和零命中均为 false。复用原双端加载更多及重试。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD172",
+      "subject": "C03 GET /api/v6/matches nextCursor",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "逐页核对不透明游标的来源、批次和位置，末页明确 null，缺键拒绝。原归档翻页保留相同游标恢复记录。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-paging.json",
+        "fayo-1149-native-pool-pages.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD173",
+      "subject": "C03 GET /api/v6/matches items[]",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "分页合并 16 条与页面回包逐项相同，双角色逐行展开核原报价凭证。单股样本合法空数组与漏传分开。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD174",
+      "subject": "C03 GET /api/v6/matches items[].hit[].id",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "核对每一项条件编号、六条判据顺序与已核实命中。缺编号拒绝，空列表不生成条件。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD175",
+      "subject": "C03 GET /api/v6/matches items[].hit[].text",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "核对每条条件原文与同一批次判据及实际展开文本。删除原文后拒绝展示。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    },
+    {
+      "id": "FD177",
+      "subject": "C03 GET /api/v6/matches liveCertified",
+      "group": "C03 命中与 C20 评分读取",
+      "decision": "正式验收",
+      "finding": "两种权限的收盘回包 liveCertified 明确为 false，面板标注未经实时认证，缺字段拒绝。",
+      "evidence": [
+        "fayo-1149-two-scan-routes.json",
+        "fayo-1149-close-zero-hits.json",
+        "fayo-1149-close-input-gap.json"
+      ]
+    }
+  ]
+}

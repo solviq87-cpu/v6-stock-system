@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "sha": "362a0802b64468a437e8b1f29bafefee45adb5f1",
+    "ui": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4",
+    "utc": "2026-12-26T13:28:52.637670+00:00",
+    "phase": "clean"
+  },
+  "roles": {
+    "edit": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "读取失败",
+      "hint": "服务未接受本次读取，请核对查询条件",
+      "errors": []
+    },
+    "view": {
+      "status": 200,
+      "body": {
+        "ok": false,
+        "status": "not-ready",
+        "error": "尚无已完成的量化六条件扫描快照",
+        "scope": "quant-picks-six-rules"
+      },
+      "stamp": "读取失败",
+      "hint": "服务未接受本次读取，请核对查询条件",
+      "errors": []
+    }
+  }
+}

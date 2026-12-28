@@ -167,20 +167,23 @@ function emUrl(day,kind){
     dpt:'wz.ztzt',Pageindex:'0',pagesize:'1000',sort:kind==='down'?'fund:asc':'zs:desc',date:day.replaceAll('-','')});
 }
 async function requestText(url){return (await requestResearchBytes(url,{timeoutMs:4500})).raw.toString('utf8');}
-function defaults(clock){
+async function fetchVerifiedThsBook(day){
+  const first=JSON.parse(await requestText(thsUrl(day,1)));
+  const pages=[first],n=first?.data?.page?.count;
+  if(!count(n)||n>10||asDay(first.data.date)!==day)return;
+  for(let i=2;i<=n;i++)pages.push(JSON.parse(await requestText(thsUrl(day,i))));
+  return thsBook(pages,day);
+}
+function defaults(clock,archive){
   return {
-    async ths(day){
-      const first=JSON.parse(await requestText(thsUrl(day,1)));
-      const pages=[first],n=first?.data?.page?.count;
-      if(!count(n)||n>10||asDay(first.data.date)!==day)return;
-      for(let i=2;i<=n;i++)pages.push(JSON.parse(await requestText(thsUrl(day,i))));
-      return thsBook(pages,day);
-    },
+    ths:fetchVerifiedThsBook,
     async agu(day){return aguBook(await requestText('https://agu-app.com/daily/'+day),day,clock());},
     async ladder(day){const page=await require('./dabanke-requests').fetchDabankePage('https://www.dabanke.com/index-'+day.replaceAll('-','')+'.html');return ladderChanges(page.raw.toString('utf8'),day,page.receivedAt??clock());},
     async east(day,kind){
       if(kind==='sealed'||kind==='broken')return fetchReviewLimitPool(day,kind);
-      const sourceUrl=emUrl(day,kind),j=JSON.parse(await requestText(sourceUrl)),d=j?.data;
+      const sourceUrl=emUrl(day,kind);
+      const closed=clock()>=Date.parse(day+'T15:10:00+08:00');
+      const j=archive&&closed?(await archive.collect(day,kind)).j:JSON.parse(await requestText(sourceUrl)),d=j?.data;
       if(j.rc!==0||asDay(d?.qdate)!==day||!count(d.tc)||!Array.isArray(d.pool)||d.pool.length!==d.tc||!d.pool.every(r=>symbol(r?.c))||new Set(d.pool.map(r=>r.c)).size!==d.tc)return;
       const attrs={source:'东方财富'+(kind==='down'?'跌停池':'昨日涨停表现池'),scope:emScope,sourceUrl,tradeDate:day};
       if(kind==='down')return {...attrs,n:d.tc};
@@ -190,8 +193,8 @@ function defaults(clock){
   };
 }
 
-function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={}){
-  const readers={...defaults(clock),...providers},cache=new Map();
+function createMarketBackfill({previousTradeDay,clock=Date.now,providers={},archive}={}){
+  const readers={...defaults(clock,archive),...providers},cache=new Map();
   async function readPacket(kind,day,arg){
     const key=[kind,day,arg].join('/'),now=clock(),old=cache.get(key);
     if(old&&(old.pending||old.until>now))return old.promise;
@@ -404,4 +407,4 @@ function createMarketBackfill({previousTradeDay,clock=Date.now,providers={}}={})
     return {rows,evidence,missing,sources:[...sources,...failures.values()]};
   };
 }
-module.exports={createMarketBackfill,thsBook,aguBook,ladderChanges};
+module.exports={fetchVerifiedThsBook,tags,emUrl,createMarketBackfill,thsBook,aguBook,ladderChanges};

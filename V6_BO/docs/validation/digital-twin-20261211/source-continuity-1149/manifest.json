@@ -1,0 +1,30 @@
+{
+  "V6_BO/public/nova/published-research-view.mjs": {
+    "archive": "6211738a0e2018c9ce33d24bb5429d7d687a79a92669557fdcc07d4fdb0d943d",
+    "audit": "154717cd5caf8ceb04900ac2f76dc3b993011c48dd55d4b92971e8cd9073636b",
+    "base": "02c1915e6500d7c60d323a0934764d95f368b9319c2ed32ad7d4191342ced15c",
+    "candidate": "c9b77ebb9636e069e8072b2917feddf7ddbc2e41f77738863fc7164b0103bb7e",
+    "source": "0fa43daceee45040cefb0544a737ce0c5d0099b0"
+  },
+  "V6_BO/src/core/complete-workbench.js": {
+    "archive": "93382d9956993a9599fab8c34e2afd0164e5637693a5b844fcc31f41ea676fcc",
+    "audit": "c583fa8d91537f113121ef1665a322c824976e167b7b626cd993754306546952",
+    "base": "fac848bf66d869aec43cf9c044fcc6ec24ceeb60b2deaa92d421cfe5c4f5e91c",
+    "candidate": "15fcde41f10c5785add9d4f49b858c94bc1039018b8dcaf5b4bf916307f8caa8",
+    "source": "0fa43daceee45040cefb0544a737ce0c5d0099b0"
+  },
+  "V6_BO/src/core/factor-shadow-evolution.js": {
+    "archive": "6d4bec1584ebf77b4ede36736aceb618d6c1c42acb818532849576b24efc0712",
+    "audit": "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21",
+    "base": "f94737bcfdd54508eae426c8bfae20c35995058a77fba91b72d66f1141024860",
+    "candidate": "5ac67d1d701296c83d4024e57ebb4f4f7395682494d4c5b081ede0b1ac328509",
+    "source": "0fa43daceee45040cefb0544a737ce0c5d0099b0"
+  },
+  "V6_BO/src/core/learning-outcome-integrity.js": {
+    "archive": "0b4fbd26b13177722453b5fbd062cd543b458438daeab2d8fb45adb43a0a9a56",
+    "audit": "361ad03c4bf84eb9a0ae000c221de65d235edddc4808e6e655e16f5bb4719b24",
+    "base": "c29d02a9bd1455c4869f75f63fb5d0285067d9cfa9e67090c7c7801c2f00ca0b",
+    "candidate": "b2eea8eb998b4ba76ea1335002e82cc704b356c57db0e0626f2d57494f8d3e9b",
+    "source": "0fa43daceee45040cefb0544a737ce0c5d0099b0"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "pages": [
+    {
+      "width": 390,
+      "digest": "04d3afaaa122a22f47fbcde9e2531fdeac75c3993d87815f7c61c4ac96423475",
+      "missing": [
+        "002045 · qlib_cord20",
+        "002045 · qlib_vsumd20",
+        "002045 · qlib_wvma20",
+        "002045 · amihud_illiq20_rmb",
+        "600519 · qlib_cord20",
+        "600519 · qlib_vsumd20",
+        "600519 · qlib_wvma20",
+        "600519 · amihud_illiq20_rmb"
+      ],
+      "display": "模型与因子核对\n\n本次计算仅用于研究。\n\n当前本地模型\n未启用\n样本外验证\n未取得与本次输入和模型对应的验证报告\n缺失因子\n002045 · qlib_cord20、002045 · qlib_vsumd20、002045 · qlib_wvma20、002045 · amihud_illiq20_rmb、600519 · qlib_cord20、600519 · qlib_vsumd20、600519 · qlib_wvma20、600519 · amihud_illiq20_rmb\n未启用功能\n本次禁止自动晋级和交易\n\n读取时间 · 2026/12/21 05:58:33\n\n研究试验 · 私有研究任务未配置\n\n本地模型 · 未启用",
+      "lostPreflightCleared": true
+    },
+    {
+      "width": 1440,
+      "digest": "04d3afaaa122a22f47fbcde9e2531fdeac75c3993d87815f7c61c4ac96423475",
+      "missing": [
+        "002045 · qlib_cord20",
+        "002045 · qlib_vsumd20",
+        "002045 · qlib_wvma20",
+        "002045 · amihud_illiq20_rmb",
+        "600519 · qlib_cord20",
+        "600519 · qlib_vsumd20",
+        "600519 · qlib_wvma20",
+        "600519 · amihud_illiq20_rmb"
+      ],
+      "display": "模型与因子核对\n\n本次计算仅用于研究。\n\n当前本地模型\n未启用\n样本外验证\n未取得与本次输入和模型对应的验证报告\n缺失因子\n002045 · qlib_cord20、002045 · qlib_vsumd20、002045 · qlib_wvma20、002045 · amihud_illiq20_rmb、600519 · qlib_cord20、600519 · qlib_vsumd20、600519 · qlib_wvma20、600519 · amihud_illiq20_rmb\n未启用功能\n本次禁止自动晋级和交易\n\n读取时间 · 2026/12/21 05:58:35\n\n研究试验 · 私有研究任务未配置\n\n本地模型 · 未启用"
+    }
+  ],
+  "notifications": 0,
+  "day": "2026-12-18"
+}

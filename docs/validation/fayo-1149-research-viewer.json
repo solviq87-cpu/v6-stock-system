@@ -1,0 +1,39 @@
+{
+  "views": [
+    {
+      "entry": "/",
+      "card": "C21",
+      "editorActions": 0,
+      "writes": 0,
+      "privateReads": 0,
+      "permissionLabel": true
+    },
+    {
+      "entry": "/",
+      "card": "C30",
+      "editorActions": 0,
+      "writes": 0,
+      "privateReads": 0,
+      "permissionLabel": true
+    },
+    {
+      "entry": "/m",
+      "card": "C21",
+      "editorActions": 0,
+      "writes": 0,
+      "privateReads": 0,
+      "permissionLabel": true
+    },
+    {
+      "entry": "/m",
+      "card": "C30",
+      "editorActions": 0,
+      "writes": 0,
+      "privateReads": 0,
+      "permissionLabel": true
+    }
+  ],
+  "pushCalls": 0,
+  "editorModelDisabled": true,
+  "editorMonitors": 2
+}

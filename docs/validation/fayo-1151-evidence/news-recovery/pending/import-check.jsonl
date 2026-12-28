@@ -1,0 +1,14 @@
+{"mode": "_sync_local_after_publish", "fault": "none", "imported": true, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "fsync-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "publish-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "backup-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "changed-before-publish", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "symlink", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_sync_local_after_publish", "fault": "hardlink", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "none", "imported": true, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "fsync-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "publish-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "backup-failed", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "changed-before-publish", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "symlink", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}
+{"mode": "_fetch_online_data", "fault": "hardlink", "imported": false, "originalPendingOrNewerRetained": true, "noPrivateConfigUpdate": true, "temporaryRemoved": true}

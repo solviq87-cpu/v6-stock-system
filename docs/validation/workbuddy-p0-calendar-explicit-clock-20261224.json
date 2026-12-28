@@ -1,0 +1,114 @@
+{
+  "id": "WB-20261224-27",
+  "phase": "①基线与P0修复",
+  "scope": "修正日历重载测试遗漏的显式成熟时钟，并补目标日最终时点前仍拒绝的反例；不改变生产日历、标签成熟或行情证据规则",
+  "baseline": {
+    "head": "defc241d6302407ca33da64b2470636f84275ffa",
+    "headId": "WB-20261224-26",
+    "parent": "12c1100a8c8ef9b5c3f5262b117dea6e27f39159",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "singleFile": {
+      "tests": 6,
+      "pass": 5,
+      "fail": 1,
+      "durationMs": 243.3298
+    },
+    "jointCommand": "node --test V6_BO/tests/fayo-calendar-reload.test.js V6_BO/tests/learning-outcome-integrity.test.js V6_BO/tests/learning-contract-boundaries.test.js V6_BO/tests/learning-relay-base-integrity.test.js",
+    "tests": 35,
+    "pass": 34,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 481.235,
+    "failure": "outcome eligibility follows corrected dates, never substitutes a later available bar: validNext(signal)返回false而非true",
+    "boundary": "失败发生在纯显式日历及标签时钟断言，不涉及0700/0600、flock、符号链接、外部网络或真实账户"
+  },
+  "rootCause": {
+    "fixtureTarget": "2027-01-04",
+    "fixtureNow": "2027-01-05T16:00:00+08:00",
+    "actualProbeNow": "2026-12-23T23:13:10.994Z",
+    "omission": "usableBars(signal,feed,now)已经使用显式2027-01-05时钟，但随后validNext(signal)漏传同一now，默认落回Date.now()；真实宿主尚在2026-12-24，目标日尚未到15:10最终时点",
+    "probe": {
+      "defaultOutcomeWindow": "pending",
+      "explicitOutcomeWindow": "matured",
+      "defaultValidNext": false,
+      "explicitValidNext": true,
+      "beforeFinalValidNext": false
+    },
+    "decision": "只修正测试调用的时钟契约，不放宽生产最终时点门，也不把系统时间改到未来"
+  },
+  "implementation": {
+    "file": "V6_BO/tests/fayo-calendar-reload.test.js",
+    "blobBefore": "a0756d79da01e12d31b0ce249b00fa41e7eed41b",
+    "blobAfter": "081812d13f8ad291a28640e928617cb98cd621f9",
+    "change": "有效标签与无效日历两处validNext均传入同一显式now；新增2027-01-04T15:09:59+08:00时仍返回false的成熟前反例",
+    "productionFilesChanged": [],
+    "assertionsRemovedOrRelaxed": 0,
+    "assertionsAdded": 1
+  },
+  "verification": {
+    "after": {
+      "command": "node --test V6_BO/tests/fayo-calendar-reload.test.js V6_BO/tests/learning-outcome-integrity.test.js V6_BO/tests/learning-contract-boundaries.test.js V6_BO/tests/learning-relay-base-integrity.test.js",
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 396.9752
+    },
+    "coveredBehavior": [
+      "初始缺档恢复、原子跨年扩展、无效替换与删除失效、同大小同mtime纠正及操作员换文件均真实执行",
+      "目标2027-01-04缺bar时不得借用2027-01-05的较晚可用bar，补齐精确目标bar后才返回target=2027-01-04",
+      "目标日15:09:59仍未成熟，显式2027-01-05 16:00成熟后validNext=true",
+      "日历损坏后即使使用同一成熟时钟validNext仍为false",
+      "原标签结构、证据质量、身份、回执时点、中继状态和失效边界共35项全部通过"
+    ],
+    "syntax": {
+      "changedTestNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-27后重跑完整npm test；35项联合结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "本批无页面改动，未执行Chromium九视口、真机或视觉验证"
+  },
+  "unchanged": {
+    "productionCalendarAndOutcomeRules": {
+      "file": "V6_BO/src/core/learning-outcome-integrity.js",
+      "blobBeforeAndAfter": "469c3e776e1020d5b987cbdfd6e41772e2ca33c2"
+    },
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "calendarFiles": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-27独立提交恢复WB-26的日历测试；先逆序回退后续依赖，保留修前34/35、修后35/35及显式时钟探针证据"
+}

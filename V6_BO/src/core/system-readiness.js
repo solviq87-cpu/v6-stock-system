@@ -9,6 +9,66 @@ function publicDtlReadiness(asOf,evidence){
  const {unknownEvidenceKeys,...view}=assessDtlDataReceiptReadiness({asOf,evidence});
  return {...view,unknownEvidenceKeyCount:unknownEvidenceKeys.length};
 }
+// WB-99: the registry's per-key gaps are the original catalogue rows already
+// reported to the scheduled rerun. Only an exact seven-field allowlist is
+// projected; any forged key, enum, duplicate or fixed string fails the whole
+// registry closed instead of inventing a consumer, a row or a zero.
+const DTL_RERUN_GAP_KEYS=['key','conditionIds','owner','kind','missingActions','gap','resolution'];
+const DTL_RERUN_GAP='no-original-consumer-in-repo';
+const DTL_RERUN_GAP_RESOLUTION='catalog owner registers consume/withdraw in code review';
+const dtlRerunGapText=v=>typeof v==='string'&&v.length>0&&v.length<=200&&
+ !/[\x00-\x1f\x7f]/.test(v)&&!/^[a-f0-9]{64}$/.test(v);
+function projectDtlRerunGapRows(gaps){
+ if(!Array.isArray(gaps)||gaps.length>128)return null;
+ const seen=new Set(),rows=[];
+ for(const g of gaps){
+  if(!g||typeof g!=='object'||Array.isArray(g)||
+   Object.keys(g).length!==DTL_RERUN_GAP_KEYS.length||
+   !DTL_RERUN_GAP_KEYS.every(k=>Object.hasOwn(g,k))||
+   !dtlRerunGapText(g.key)||seen.has(g.key)||
+   !Array.isArray(g.conditionIds)||g.conditionIds.length<1||g.conditionIds.length>32||
+   !g.conditionIds.every(dtlRerunGapText)||
+   new Set(g.conditionIds).size!==g.conditionIds.length||
+   !dtlRerunGapText(g.owner)||!dtlRerunGapText(g.kind)||
+   !Array.isArray(g.missingActions)||g.missingActions.length<1||g.missingActions.length>2||
+   !g.missingActions.every(a=>a==='consume'||a==='withdraw')||
+   new Set(g.missingActions).size!==g.missingActions.length||
+   g.gap!==DTL_RERUN_GAP||g.resolution!==DTL_RERUN_GAP_RESOLUTION)return null;
+  seen.add(g.key);
+  rows.push({key:g.key,conditionIds:[...g.conditionIds],owner:g.owner,kind:g.kind,
+   missingActions:[...g.missingActions],gap:g.gap,resolution:g.resolution});
+ }
+ return rows;
+}
+// DTL rerun consumer-registration completeness rides on the same in-repo
+// registry the scheduled rerun already uses; this read boundary only projects
+// an allowlisted, fail-closed summary of that original report. A require that
+// throws, an invalid registry, or any field that is not the exact original
+// shape/enum projects null instead of a zero-filled or accepted-looking row.
+// The lazy require keeps the registry engine single and avoids a load cycle.
+function projectDtlRerunConsumerRegistry(){
+ let report;
+ try{report=require('./dtl-rerun-schedule').dtlRerunRegistryReport();}
+ catch{return null;}
+ if(!report||typeof report!=='object'||Array.isArray(report))return null;
+ const{schemaVersion,scope,registryValid,totalKeys,registeredConsume,
+  registeredWithdraw,fullyRegistered,gaps,acceptanceClaimed,canTrade,
+  researchOnly}=report;
+ const gapRows=Array.isArray(gaps)?projectDtlRerunGapRows(gaps):null;
+ const nat=value=>Number.isSafeInteger(value)&&value>=0;
+ if(schemaVersion!==1||scope!=='dtl-rerun-consumer-registry-report'||
+   registryValid!==true||![totalKeys,registeredConsume,registeredWithdraw,
+   fullyRegistered].every(nat)||!Array.isArray(gaps)||!nat(gaps.length)||
+   acceptanceClaimed!==false||canTrade!==false||researchOnly!==true||
+   fullyRegistered+gaps.length!==totalKeys||
+   registeredConsume>totalKeys||registeredWithdraw>totalKeys||
+   fullyRegistered>registeredConsume||fullyRegistered>registeredWithdraw||!gapRows)
+  return null;
+ return{schemaVersion:1,scope:'dtl-rerun-consumer-registry-report',
+  registryValid:true,totalKeys,registeredConsume,registeredWithdraw,
+  fullyRegistered,gapCount:gaps.length,acceptanceClaimed:false,canTrade:false,
+  researchOnly:true,gaps:gapRows};
+}
 const PROTOCOL='fayo-system-readiness-v1';
 // Static requirements are separate from live component receipts. Build once from
 // the existing read-only registry; a missing deployment file remains unknown.
@@ -185,6 +245,23 @@ function buildSelfCheck(components){
  return {scope:'original-runtime-receipts-only',status:selfCheckState(modules.map(m=>m.status)),
   modules,counts,productionCertified:false,tradePermissionCertified:false};
 }
+// Nominal callback deadlines only. A callback can skip collection outside trading
+// hours or on a busy producer. Never derive publication success from its return.
+function callbackDeadlines(trace,now){
+ if(!['warming','callbacks-observed','fault'].includes(trace.status))return [];
+ const {countdownState,REFRESH_LAYERS}=require('./refresh-cadence');
+ const rows=[];
+ for(const layer of ['focus','sectorFlow','allMarket']){
+  const spec=REFRESH_LAYERS[layer];
+  const task=trace.tasks.find(t=>t.id===spec.producer.toLowerCase());
+  if(!task||task.intervalMs!==spec.producerMs||task.dropped||
+     !['callback-returned','callback-running','callback-rejected'].includes(task.status))continue;
+  const {lastStartedAt,nextDueAt}=countdownState(layer,{lastStartedAt:task.lastCallbackAt,now});
+  if(!Number.isSafeInteger(nextDueAt))continue;
+  rows.push({layer,lastStartedAt,nextDueAt,status:task.status,businessSuccessCertified:false});
+ }
+ return rows;
+}
 // Exact pre-existing cadence keys, never arbitrary caller-supplied metadata.
 const cadenceKeys=['limit-up-clock','cls-review-pool','industry-flow','concept-flow','limit-down-count'];
 function projectSourceCadenceHealth(input,now){
@@ -337,7 +414,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
  ];
  return {schemaVersion:1,protocol:PROTOCOL,asOf:now,version:typeof version==='string'?version.slice(0,80):null,
   instanceRole:replica?'replica':'primary',components,dependencies,runtimeTrace,scheduleTrace,selfCheck:buildSelfCheck(components),
-  sourceCadenceHealth,
+  sourceCadenceHealth,callbackDeadlines:callbackDeadlines(scheduleTrace,now),
   requirementMapping:requirementMapping?JSON.parse(JSON.stringify(requirementMapping)):null,
   localWorkflowReceipts:localWorkflowReceipts&&localWorkflowReceipts.observedAt<=now?JSON.parse(JSON.stringify(localWorkflowReceipts)):null,
   evidenceGapLedger:buildEvidenceGapLedger({components,dependencies,asOf:now,replica:Boolean(replica)}),
@@ -351,6 +428,7 @@ function buildSystemReadiness({now=Date.now(),version=null,replica=false,session
    'evidence-invalid','evidence-loaded'].includes(dtlEvidenceStatus)
    ?dtlEvidenceStatus:null,
   dtlDataReceiptReadiness:dtlEvidence===null?null:publicDtlReadiness(now,dtlEvidence),
+  dtlRerunConsumerRegistry:projectDtlRerunConsumerRegistry(),
   readOnly:true,canTrade:false,canNotify:false,writesAccount:false};
 }
 // A fixed declared lane is not necessarily an available admission slot.

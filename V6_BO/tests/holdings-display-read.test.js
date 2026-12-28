@@ -15,7 +15,7 @@ test('the native declared book remains readable while supplier valuation is held
      return codes.filter(code=>code!=='600005').map(code=>({code,price:11,mainInflow:1}));
    };`;
  assert.ok(original.includes(anchor));
- const fixture=await createFixture({count:2,serverSource:original.replace(anchor,anchor+suppliers)});
+ const fixture=await createFixture({enrolled:['bounded-book-reader'],count:2,serverSource:original.replace(anchor,anchor+suppliers)});
  const release=()=>fs.writeFileSync(path.join(fixture.tmp,'release-valuation'),'1');
  t.after(async()=>{release();await fixture.close();});
  const api=fixture.request,endpoint='/api/holdings?view=declared';
@@ -30,11 +30,11 @@ test('the native declared book remains readable while supplier valuation is held
  assert.equal(items[0].canNotify,false);assert.deepEqual(items[0].acts,[]);assert.equal(summary.profit,null);assert.ok(allTags.includes('隔离分组'));
  assert.ok(fs.existsSync(path.join(fixture.tmp,'valuation-started')));
  const viewer=await api(endpoint,'GET',null,fixture.viewerToken);assert.equal(viewer.body.items,undefined);
- const login=(await api('/api/lock/unlock','POST',{password:fixture.password,role:'edit',fp:'bounded-book-reader'},'')).body;
+ const login=(await fixture.relogin('bounded-book-reader')).body;
  assert.ok(login.deviceToken);
  const pending=api(endpoint,'GET',null,login.token);
  const key=crypto.createHash('sha256').update(login.deviceToken).digest('hex');
- assert.equal((await api('/api/lock/revoke','POST',{id:key})).body.revoked,1);
+ assert.equal((await api('/api/lock/revoke','POST',{confirm:true,id:key})).body.revoked,1);
  assert.equal((await pending).body.items,undefined);
  const replacement=api(endpoint);
  assert.equal((await api('/api/holdings','POST',{action:'remove',code:item.code})).body.ok,true);
@@ -42,9 +42,14 @@ test('the native declared book remains readable while supplier valuation is held
  release();
  const changed=await replacement;
  assert.equal(changed.body.ok,true);assert.deepEqual(changed.body.items.map(i=>i.code),[other.code]);
+ assert.equal(changed.body.valuationStatus,'pending');
+ assert.equal(changed.body.items[0].price,null);
+ assert.equal(changed.body.items[0].canNotify,false);
  const full=await api('/api/holdings');
+ assert.equal(changed.body.declarationRevision,full.body.declarationRevision);
+ assert.equal(full.body.valuationStatus,'valued');assert.equal(full.body.brokerVerified,false);
  assert.equal(full.body.items[0].code,other.code);assert.equal(full.body.items[0].price,11);
- const updated=await api(endpoint);assert.equal(updated.body.valuationStatus,undefined);assert.equal(updated.body.items[0].price,11);
+ const updated=await api(endpoint);assert.equal(updated.body.valuationStatus,'valued');assert.equal(updated.body.items[0].price,11);
  assert.equal((await api('/api/holdings','POST',{action:'add',item:{...other,code:'600005'}})).body.ok,true);
  const incomplete=(await api(endpoint)).body;
  assert.equal(incomplete.valuationStatus,'incomplete');
@@ -53,4 +58,7 @@ test('the native declared book remains readable while supplier valuation is held
  assert.equal(known.price,11);assert.equal(known.profitAmt,0);assert.equal(known.weight,null);
  assert.equal(incomplete.summary.market,null);assert.equal(incomplete.summary.profit,null);
  assert.equal(incomplete.summary.count,2);
+ const waited=(await api('/api/holdings')).body;
+ assert.equal(waited.valuationStatus,'incomplete');
+ assert.equal(waited.summary.market,null);assert.equal(waited.summary.profit,null);
 });

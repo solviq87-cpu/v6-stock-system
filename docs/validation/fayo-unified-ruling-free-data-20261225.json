@@ -1,0 +1,153 @@
+{
+  "title": "合法免费历史行情与跨年官方日历补齐核实（统一裁决第 3 条）",
+  "date": "2026-12-25",
+  "head": "9d2e293b1bd747fef36c00af5da61ac0f3811703",
+  "zeroCost": true,
+  "noNewServer": true,
+  "noPaidService": true,
+  "noProductionDataChange": true,
+  "officialCrossYearCalendar": {
+    "source": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+    "url": "https://www.gov.cn/gongbao/2026/issue_13106/202611/content_7086651.html",
+    "publisher": "国务院办公厅",
+    "publicationDate": "2026-11-05",
+    "crossYear": "2027",
+    "authoritativeOriginalObtained": true,
+    "holidayRanges": [
+      {
+        "name": "元旦",
+        "from": "2027-01-01",
+        "to": "2027-01-03",
+        "days": 3
+      },
+      {
+        "name": "春节",
+        "from": "2027-02-05",
+        "to": "2027-02-13",
+        "days": 9
+      },
+      {
+        "name": "清明节",
+        "from": "2027-04-03",
+        "to": "2027-04-05",
+        "days": 3
+      },
+      {
+        "name": "劳动节",
+        "from": "2027-05-01",
+        "to": "2027-05-05",
+        "days": 5
+      },
+      {
+        "name": "端午节",
+        "from": "2027-06-09",
+        "to": "2027-06-09",
+        "days": 1
+      },
+      {
+        "name": "中秋节",
+        "from": "2027-09-15",
+        "to": "2027-09-15",
+        "days": 1
+      },
+      {
+        "name": "国庆节",
+        "from": "2027-10-01",
+        "to": "2027-10-07",
+        "days": 7
+      }
+    ],
+    "makeUpWorkdays": [
+      "2027-01-31",
+      "2027-02-14",
+      "2027-05-08",
+      "2027-09-26",
+      "2027-10-09"
+    ],
+    "limitation": "国务院节假日安排不等同交易所休市安排；本轮已取得沪深交易所休市通知并补齐 2027 研究日历，但 BSE 2027 原站证据未取得，sourceAuthenticated/verifiedExternal/tradeEligible/runtimeEligible/realTime 全部保持 false，计划日期不证明行情可用或可交易",
+    "exchangeNoticeStatus": "已取得沪深 2027 年部分节假日休市安排权威原文（上证函〔2026〕4229号、深证会〔2026〕492号，均 2026-12-23 发布）；按原系统格式补齐 V6_BO/config/research-calendar-2027.json（365 日显式 sessions / 243 交易日），2026 内置日历与冻结接口不变，跨年切换 5/5 测试通过；详见 docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+    "exchangeNotices": [
+      {
+        "exchange": "SSE",
+        "documentId": "上证函〔2026〕4229号",
+        "publicationDate": "2026-12-23",
+        "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+        "rawHash": "sha256:90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c"
+      },
+      {
+        "exchange": "SZSE",
+        "documentId": "深证会〔2026〕492号",
+        "publicationDate": "2026-12-23",
+        "url": "https://www.stcn.com/xinpi/jg-detail.html?id=10140063",
+        "rawHash": "sha256:545468498fbdb89f24fedf8c1c356a403335e04bc0a4939f603acc61a9948fb7",
+        "note": "证券时报信披平台转载的深交所通知原文，如实标注来源类型"
+      }
+    ],
+    "calendarFile": "V6_BO/config/research-calendar-2027.json",
+    "crossYearSwitchVerified": true
+  },
+  "freeHistorySources": [
+    {
+      "id": "tencent-fqkline",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=sh600519,day,2026-12-01,2026-12-25,30,qfq",
+      "zeroCost": true,
+      "legalPublicSource": true,
+      "httpStatus": 200,
+      "bytes": 3191,
+      "sha256": "87d0728dac14e93f7c5d4567f0ab48cb48e29ec96741f836ef6d13fda0d2cee0",
+      "status": "reachable",
+      "observation": "只读探测，未写入生产数据、未落盘行情库",
+      "sample": {
+        "symbol": "sh600519",
+        "bars": 18,
+        "first": "2026-12-01",
+        "last": "2026-12-24",
+        "fields": "date/open/close/high/low/volume",
+        "adjust": "qfq"
+      }
+    },
+    {
+      "id": "sina-kline",
+      "url": "https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_/CN_MarketDataService.getKLineData?symbol=sh600519&scale=240&datalen=30",
+      "zeroCost": true,
+      "legalPublicSource": true,
+      "httpStatus": 200,
+      "bytes": 7304,
+      "sha256": "e7d1aec50776d8c3a881f1813f9da491a8a566df28f1b1460615d02b63be52ac",
+      "status": "reachable",
+      "observation": "只读探测，未写入生产数据、未落盘行情库",
+      "sample": {
+        "symbol": "sh600519",
+        "bars": 30,
+        "first": "2026-11-16",
+        "last": "2026-12-25",
+        "fields": "day/open/high/low/close/volume/ma*",
+        "adjust": "unadjusted-as-published"
+      }
+    },
+    {
+      "id": "eastmoney-push2his",
+      "url": "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=1.600519&fields1=f1,f2,f3&fields2=f51,f52,f53&klt=101&fqt=1&beg=20260101&end=20261231&lmt=10",
+      "zeroCost": true,
+      "legalPublicSource": true,
+      "status": "unstable",
+      "reason": "Remote end closed connection without response",
+      "observation": "本次探测失败，不重试失败通道，不据此生成或回填任何数据"
+    }
+  ],
+  "fullMarketStatus": "未宣称全市场补齐：仅完成来源合法性、可达性与字段口径核实；全市场历史名册与逐日行情仍属 42 项外部条件（04.a / 04.b），不采购、不解除权限限制",
+  "relationToC39": "C39 中「优先在原入口积累新合法日线/冻结证据」现具备来源条件，但仍须按原验收口径取得时点、分母与失败组后才可计入，不补零、不预填全市/全策略、不替代真实样本外验证",
+  "boundaries": [
+    "零新增费用",
+    "不新增服务器或付费服务",
+    "不改正式策略权重/阈值",
+    "不擅自签收",
+    "不覆盖历史证据"
+  ],
+  "ruling3Resolution": {
+    "ruling": "【FAYO｜WB120后最终收口裁决】第 3 条",
+    "status": "calendar-source-blocker-resolved",
+    "evidence": "docs/validation/fayo-wb120-calendar-2027-closure-20261225.json",
+    "noProductionDataChange": true
+  }
+}

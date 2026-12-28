@@ -1,0 +1,672 @@
+{
+  "scope": "#168 / #1148",
+  "parent": "eeaab5cfa67a7a91aedf6530c105d8c1dc9739c1",
+  "sha256": {
+    "V6_BO/public/nova/account-readout.mjs": "6965eaa7b7bb2911cc324aa6dc40ee520febb585444c98221d25439b345134a1",
+    "V6_BO/public/nova/command-selection.mjs": "53500d1fba8fd1f5141f7b884decf15702d047947dbf38956d0898a703dc5cb5",
+    "V6_BO/public/nova/operations.js": "6ec053094bbc012591dab3b218f19ae212f490f5477f198b6e39e90e36c8918b",
+    "V6_BO/server.js": "2a4a150a22b3d22811631e009ea97bef43e9b2d09fefd68fa99b0114f3c8d3c7",
+    "V6_BO/src/core/command-selection-view.js": "1caf66540db39a9da82ff6831758d934f7ecafa4a51e1a1a38b7b9772fdc243a",
+    "V6_BO/src/core/paper-unified-view.js": "60c541e45f07e5e0b822e62606e445a10c3c287bfd39bd4ab98cd56c5b4acc19",
+    "V6_BO/src/server/exchange-roster.js": "f33d61e05f689e88b265646db5365e477edf11672d0cc83d588ea11d46fe559a",
+    "V6_BO/tests/fayo-account-readout.test.mjs": "23f731ed2a8cb83dbc38d68253c7dc70a228ad981551707dc30cec8a17910809",
+    "V6_BO/tests/fayo-shared-authority-http.test.js": "179b1f4ad6c08817b53b32912ee02997b877e612425c50e4df8032fab7c2de2f",
+    "V6_BO/tests/selection-command.test.mjs": "abb333b760f003c8a615f348e2bb2bf84486b446c7380b6436e0e27c9e4b8bae",
+    "V6_BO/public/nova/muse-live.html": "365e13d368a4e0ddb9564fe31aa927af4bb0849c33ac3b0f163c09190b261bcb",
+    "V6_BO/public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba"
+  },
+  "trial": "#1148 受测差量，入口仅 GET；无 #1149 独立脚本。12/18 只检核本地已接收前复权日线，名册内最多检查200份。12/17归档单列。浏览器触控模拟非真机，非全市排名或入池。服务器时间为Unix毫秒。",
+  "trialBrowser": {
+    "start": 1797597050185,
+    "path": "/nova/muse-live.html",
+    "ui": [
+      {
+        "width": 1440,
+        "errors": [],
+        "writes": 0,
+        "external": 0,
+        "failed": [],
+        "steps": [
+          "market",
+          "pool",
+          "select",
+          "independent",
+          "filter",
+          "detail",
+          "rules",
+          "chart",
+          "back",
+          "archive",
+          "dates",
+          "search",
+          "ok"
+        ],
+        "periods": [
+          [
+            "month",
+            6
+          ],
+          [
+            "day",
+            97
+          ]
+        ],
+        "market": [
+          "20261218",
+          5582,
+          48,
+          0
+        ],
+        "screen": {
+          "count": 2,
+          "listed": 5582,
+          "stored": 9,
+          "gaps": {
+            "identity": 3,
+            "history": 4,
+            "session": 0,
+            "excluded": 0
+          },
+          "observed": [
+            [
+              "000586",
+              true,
+              false
+            ],
+            [
+              "600000",
+              false,
+              false
+            ]
+          ]
+        },
+        "hash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+        "judgments": [
+          [
+            1,
+            "未命中"
+          ],
+          [
+            2,
+            "命中"
+          ],
+          [
+            3,
+            "未命中"
+          ],
+          [
+            4,
+            "未命中"
+          ],
+          [
+            5,
+            "未判定"
+          ],
+          [
+            6,
+            "未判定"
+          ],
+          [
+            7,
+            "未判定"
+          ],
+          [
+            8,
+            "未判定"
+          ],
+          [
+            9,
+            "未判定"
+          ],
+          [
+            10,
+            "命中"
+          ],
+          [
+            11,
+            "未判定"
+          ],
+          [
+            12,
+            "未判定"
+          ],
+          [
+            13,
+            "未命中"
+          ],
+          [
+            14,
+            "未判定"
+          ]
+        ],
+        "overflow": 0,
+        "separateArchive": true,
+        "search": "600000"
+      },
+      {
+        "width": 390,
+        "errors": [],
+        "writes": 0,
+        "external": 0,
+        "failed": [],
+        "steps": [
+          "market",
+          "pool",
+          "select",
+          "independent",
+          "filter",
+          "detail",
+          "rules",
+          "chart",
+          "back",
+          "archive",
+          "dates",
+          "search",
+          "ok"
+        ],
+        "periods": [
+          [
+            "month",
+            6
+          ],
+          [
+            "day",
+            97
+          ]
+        ],
+        "market": [
+          "20261218",
+          5582,
+          48,
+          0
+        ],
+        "screen": {
+          "count": 2,
+          "listed": 5582,
+          "stored": 9,
+          "gaps": {
+            "identity": 3,
+            "history": 4,
+            "session": 0,
+            "excluded": 0
+          },
+          "observed": [
+            [
+              "000586",
+              true,
+              false
+            ],
+            [
+              "600000",
+              false,
+              false
+            ]
+          ]
+        },
+        "hash": "9a6141f415dd0004c709b49e6fda342ee14f96ab6e434874220282aedb39e430",
+        "judgments": [
+          [
+            1,
+            "未命中"
+          ],
+          [
+            2,
+            "命中"
+          ],
+          [
+            3,
+            "未命中"
+          ],
+          [
+            4,
+            "未命中"
+          ],
+          [
+            5,
+            "未判定"
+          ],
+          [
+            6,
+            "未判定"
+          ],
+          [
+            7,
+            "未判定"
+          ],
+          [
+            8,
+            "未判定"
+          ],
+          [
+            9,
+            "未判定"
+          ],
+          [
+            10,
+            "命中"
+          ],
+          [
+            11,
+            "未判定"
+          ],
+          [
+            12,
+            "未判定"
+          ],
+          [
+            13,
+            "未命中"
+          ],
+          [
+            14,
+            "未判定"
+          ]
+        ],
+        "overflow": 0,
+        "separateArchive": true,
+        "search": "600000"
+      }
+    ],
+    "end": 1797597057439
+  },
+  "boundary": [
+    "/nova/muse-live.html 200",
+    "/api/state 200",
+    "/api/paper 403",
+    "/api/holdings 403",
+    "/api/state?token=probe 403",
+    "POST /api/paper 403"
+  ],
+  "accountScope": "FN034 模拟账户暂停与恢复。原新版 C10 仅明确跳转原编辑区，隔离服务用真实权限链操作独立空模拟账本。1440 鼠标 A、390 触控模拟 B，确认后回读版本、状态和账本，另账与订单不变。只读拒绝、取消、换账、回读中断与重启验证。 测试服务与试用端分开。未连真实账户、券商、消息或生产。",
+  "accountBrowser": {
+    "start": 1797596316110,
+    "ui": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "key": "pool",
+        "failRead": false,
+        "errors": [],
+        "blocked": [],
+        "writes": 2,
+        "observed": [
+          {
+            "key": "pool",
+            "previous": true,
+            "enabled": false,
+            "revision": 4,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": true,
+            "ledger": "8953a33b8691635914ca238f99762d8a66e6e1767ba3b52e72d4936ef6106c38"
+          },
+          {
+            "key": "pool",
+            "previous": false,
+            "enabled": true,
+            "revision": 5,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": true,
+            "ledger": "c431fe145164fccadee8b3b2c64861dc4ddc92fdaa6b8906acd1094e20e72eb4"
+          }
+        ],
+        "switched": true,
+        "opened": true,
+        "cancel": true,
+        "returned": true
+      },
+      {
+        "role": "edit",
+        "width": 390,
+        "key": "pre",
+        "failRead": false,
+        "errors": [],
+        "blocked": [],
+        "writes": 2,
+        "observed": [
+          {
+            "key": "pre",
+            "previous": true,
+            "enabled": false,
+            "revision": 4,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": true,
+            "ledger": "3e6917e9b5269526a7662975e7867293ae5b0c7d4a13562ac339643f0be56e50"
+          },
+          {
+            "key": "pre",
+            "previous": false,
+            "enabled": true,
+            "revision": 5,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": true,
+            "ledger": "df8f9728267ce845164a7de9537108b66b52a27765d704d9b9d4c7578372b20d"
+          }
+        ],
+        "switched": true,
+        "opened": true,
+        "cancel": true,
+        "returned": true
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "key": "pool",
+        "failRead": false,
+        "errors": [],
+        "blocked": [],
+        "writes": 0,
+        "observed": [],
+        "denied": true
+      },
+      {
+        "role": "view",
+        "width": 1440,
+        "key": "pre",
+        "failRead": false,
+        "errors": [],
+        "blocked": [],
+        "writes": 0,
+        "observed": [],
+        "denied": true
+      },
+      {
+        "role": "edit",
+        "width": 1440,
+        "key": "pre",
+        "failRead": true,
+        "errors": [],
+        "blocked": [],
+        "writes": 2,
+        "observed": [
+          {
+            "key": "pre",
+            "previous": true,
+            "enabled": false,
+            "revision": 6,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": false,
+            "ledger": "2528dc863559deb9c829e8c33343c3811a502f185155ed94fb625f5ee0ae5eaa"
+          },
+          {
+            "key": "pre",
+            "previous": false,
+            "enabled": true,
+            "revision": 7,
+            "otherStable": true,
+            "accountAndOrdersStable": true,
+            "verified": true,
+            "ledger": "e2388d77c08581f2f0e59dc4593beab6028a15feda407e8709f6cf529b718074"
+          }
+        ],
+        "switched": true,
+        "opened": true,
+        "cancel": true,
+        "noFalseSuccess": true,
+        "recover": true,
+        "returned": true
+      }
+    ],
+    "restart": true,
+    "end": 1797596349657
+  },
+  "isolatedWith": "3a3c668b3ddc2767d0c670ea6fb2fb7724268f76",
+  "treeBeforeWorkingDelta": "f9a6995ee86f8a8396617624c8366e6599bc5007",
+  "before": {
+    "projection": [
+      [
+        "partial",
+        "pool",
+        false
+      ],
+      [
+        "partial",
+        "pre",
+        false
+      ]
+    ],
+    "reads": [
+      "status",
+      "accountId",
+      "day",
+      "checkedAt",
+      "revision",
+      "fingerprint",
+      "source",
+      "canTrade",
+      "writesAccount"
+    ],
+    "status": [
+      "research_candidate",
+      "未判定"
+    ],
+    "pool": {
+      "ok": true,
+      "changed": true,
+      "replyKeys": [
+        "ok",
+        "enabled"
+      ],
+      "revisionGap": 1
+    },
+    "pre": {
+      "ok": true,
+      "changed": true,
+      "replyKeys": [
+        "ok",
+        "enabled"
+      ],
+      "revisionGap": 1
+    }
+  },
+  "after": {
+    "projection": [
+      [
+        "ready",
+        "pool",
+        true
+      ],
+      [
+        "ready",
+        "pre",
+        true
+      ]
+    ],
+    "reads": [
+      "status",
+      "accountId",
+      "day",
+      "checkedAt",
+      "revision",
+      "fingerprint",
+      "source",
+      "canTrade",
+      "writesAccount"
+    ],
+    "status": [
+      "research_candidate",
+      "未判定"
+    ],
+    "pool": {
+      "ok": false,
+      "changed": false,
+      "replyKeys": [
+        "ok",
+        "error"
+      ],
+      "revisionGap": 0
+    },
+    "pre": {
+      "ok": false,
+      "changed": false,
+      "replyKeys": [
+        "ok",
+        "error"
+      ],
+      "revisionGap": 0
+    }
+  },
+  "developerPanelOnly": {
+    "start": 1797596392787,
+    "screens": [
+      {
+        "role": "edit",
+        "width": 1440,
+        "writes": 0,
+        "errors": [],
+        "external": 0,
+        "calls": [
+          "/api/diag",
+          "/api/analyze",
+          "/api/state",
+          "/api/research/strategy36",
+          "/api/research/evidence-workbench",
+          "/api/research/evidence-workbench",
+          "/api/signals/evidence",
+          "/api/paper",
+          "/api/paper/ledger"
+        ],
+        "status": 200,
+        "overflow": 0,
+        "hasOpaque": true,
+        "diagError": true,
+        "head": [
+          "C06 十四条件（收盘复算）[ready] 6/14 可判 · 交易日=2026-12-18",
+          "C29 36规则 目录0条 · 判定36条（2026-12-18）",
+          "C24/C40 templates",
+          "C24/C40 evidence-gaps",
+          "C24/C40 signals",
+          "C10/C27 双模拟账户"
+        ],
+        "ready": [
+          {
+            "key": "pool",
+            "revision": 5,
+            "hash": "c431fe145164fccadee8b3b2c64861dc4ddc92fdaa6b8906acd1094e20e72eb4",
+            "availableEqualsLedger": true,
+            "zeroReserved": true
+          },
+          {
+            "key": "pre",
+            "revision": 7,
+            "hash": "e2388d77c08581f2f0e59dc4593beab6028a15feda407e8709f6cf529b718074",
+            "availableEqualsLedger": true,
+            "zeroReserved": true
+          }
+        ],
+        "rules": 36,
+        "checks": 13,
+        "matches": 2,
+        "insufficient": 34
+      },
+      {
+        "role": "edit",
+        "width": 390,
+        "writes": 0,
+        "errors": [],
+        "external": 0,
+        "calls": [
+          "/api/diag",
+          "/api/analyze",
+          "/api/state",
+          "/api/research/strategy36",
+          "/api/research/evidence-workbench",
+          "/api/research/evidence-workbench",
+          "/api/signals/evidence",
+          "/api/paper",
+          "/api/paper/ledger"
+        ],
+        "status": 200,
+        "overflow": 0,
+        "hasOpaque": true,
+        "diagError": true,
+        "head": [
+          "C06 十四条件（收盘复算）[ready] 6/14 可判 · 交易日=2026-12-18",
+          "C29 36规则 目录0条 · 判定36条（2026-12-18）",
+          "C24/C40 templates",
+          "C24/C40 evidence-gaps",
+          "C24/C40 signals",
+          "C10/C27 双模拟账户"
+        ],
+        "ready": [
+          {
+            "key": "pool",
+            "revision": 5,
+            "hash": "c431fe145164fccadee8b3b2c64861dc4ddc92fdaa6b8906acd1094e20e72eb4",
+            "availableEqualsLedger": true,
+            "zeroReserved": true
+          },
+          {
+            "key": "pre",
+            "revision": 7,
+            "hash": "e2388d77c08581f2f0e59dc4593beab6028a15feda407e8709f6cf529b718074",
+            "availableEqualsLedger": true,
+            "zeroReserved": true
+          }
+        ],
+        "rules": 36,
+        "checks": 13,
+        "matches": 2,
+        "insufficient": 34
+      },
+      {
+        "role": "view",
+        "width": 390,
+        "writes": 0,
+        "errors": [],
+        "external": 0,
+        "calls": [
+          "/api/diag",
+          "/api/analyze",
+          "/api/state"
+        ],
+        "status": 200,
+        "overflow": 0,
+        "hasOpaque": true,
+        "diagError": true,
+        "head": [
+          "C06 十四条件（收盘复算）[ready] 6/14 可判 · 交易日=2026-12-18"
+        ],
+        "denied": true
+      }
+    ],
+    "readonly": true,
+    "end": 1797596400212
+  },
+  "reviewHead": "f355c3e01366f8791326a9bd98c8ca71af47084b",
+  "review": "changes_requested。独立面板换股乱序、同账跨版本、C29流通口径和诊断异常待修。不可据单测或主入口断言独立面板通过。",
+  "targetedOnly": {
+    "select": {
+      "hash": "7101c7d5fe1d8e0938b75a7dce8182a62983ba10548278f55d21403abcbdde61",
+      "tests": 68,
+      "pass": 68,
+      "fail": 0,
+      "skipped": 0
+    },
+    "target": {
+      "hash": "3afa8b41cbe982c824ccfbc5b757e71805e3cb3ca56978e528bc1e5c12af92af",
+      "tests": 61,
+      "pass": 61,
+      "fail": 0,
+      "skipped": 0
+    },
+    "compat": {
+      "hash": "6ac12c0bb53db080395d0550de3994f5684770f15f911144d0da22e6e35cbce9",
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "skipped": 0
+    },
+    "b11": {
+      "hash": "fc450fbb15f2b55b836294c0658a108a321247f36f04be29b9d51cdf656e6d70",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    }
+  }
+}

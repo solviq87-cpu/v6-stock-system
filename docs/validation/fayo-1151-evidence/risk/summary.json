@@ -1,0 +1,101 @@
+{
+  "baseline": "1ca78963efe390c02172ecdcc1ddbb24dc1d75ba",
+  "node": "22.23.4",
+  "scope": "Disposable accounts with controlled test quotes, loopback only. No live market, real device, external delivery or broker claim.",
+  "patch": "risk-complete.patch",
+  "patchSha": "beb2d2f2730f0b9d455bf9c6b143ff7e51e7b1a7d1c6e22b3d1909f052b49d70",
+  "holdingsSha": "2aa62c9ef5cf89ed5886b14e58d29320d3e9ae68cc0d66375be9a95937aa2119",
+  "tests": {
+    "originalNewCases": {
+      "tests": 14,
+      "pass": 2,
+      "fail": 12,
+      "skipped": 0
+    },
+    "base-regressions": {
+      "tests": 175,
+      "pass": 175,
+      "fail": 0,
+      "skipped": 0
+    },
+    "base-detail-regressions": {
+      "tests": 132,
+      "pass": 132,
+      "fail": 0,
+      "skipped": 0
+    },
+    "combined-regressions": {
+      "tests": 175,
+      "pass": 175,
+      "fail": 0,
+      "skipped": 0
+    },
+    "combined-detail-regressions": {
+      "tests": 132,
+      "pass": 132,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "cadence": {
+    "focus": {
+      "producerMs": 5000,
+      "maxGapMs": 10000,
+      "producer": "market-tick"
+    },
+    "base": {
+      "producerMs": 600000,
+      "producer": "allStocks"
+    }
+  },
+  "notifyWindowInclusiveMs": 15000,
+  "clockCases": 30,
+  "revivedAlertsBefore": 18,
+  "revivedAlertsAfter": 0,
+  "browser": {
+    "before": 12,
+    "predecessor": 12,
+    "after": 22,
+    "widths": [
+      1440,
+      390
+    ],
+    "mobileDoesNotDisplayDesktopCount": true,
+    "holdingsSource": "fea30d84689c1a230c400ebb35b34f32823cf9a51768ac79c27a1a711754b89e",
+    "note": "Browser evidence immediately precedes the last in-flight sharing adjustment. The final SHA was verified separately through the original HTTP timeout and recovery test."
+  },
+  "timeout": {
+    "start": {
+      "ok": true,
+      "status": "valued",
+      "price": 10,
+      "elapsedMs": 31,
+      "stop": false,
+      "positionPct": 10
+    },
+    "hang": {
+      "ok": true,
+      "status": "pending",
+      "price": null,
+      "elapsedMs": 761,
+      "stop": false,
+      "positionPct": null
+    },
+    "resume": {
+      "ok": true,
+      "status": "valued",
+      "price": 9,
+      "elapsedMs": 7,
+      "stop": true,
+      "positionPct": 9
+    }
+  },
+  "detailCases": 11,
+  "legacy": {
+    "auditSameFailures": 14,
+    "watchGateSameError": "ENOENT at line 57",
+    "pushPrivacyPassed": 63
+  },
+  "privateHoldingPaperOrPushPosts": 0,
+  "notices": 0
+}

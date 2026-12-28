@@ -1,0 +1,142 @@
+{
+  "sha": "a5aa7fcb0b200d406e51fe56b916201583a4268c",
+  "hash": "2b70e5e765b88ae3a02b727383b3324887493299c915b08923f4a3976e3f677f",
+  "scope": "two isolated Chromium contexts, disposable owner and actual packaged backend, no market supplier or production traffic",
+  "rows": 241,
+  "first": "2026-12-28T13:09:18.737000+08:00",
+  "last": "2026-12-28T15:09:18.784000+08:00",
+  "widths": {
+    "1440": 121,
+    "390": 120
+  },
+  "badCycles": [],
+  "resources": {
+    "rss": {
+      "first": 187850752,
+      "last": 177233920,
+      "min": 159129600,
+      "max": 187850752,
+      "median": 173780992,
+      "p95": 176963584
+    },
+    "fd": {
+      "first": 36,
+      "last": 25,
+      "min": 20,
+      "max": 36,
+      "median": 20,
+      "p95": 25
+    },
+    "threads": {
+      "first": 11,
+      "last": 11,
+      "min": 11,
+      "max": 11,
+      "median": 11,
+      "p95": 11
+    },
+    "cpu": {
+      "first": 7.05,
+      "last": 156.23,
+      "min": 7.05,
+      "max": 156.23,
+      "median": 81.45,
+      "p95": 150.62
+    },
+    "readBytes": {
+      "first": 0,
+      "last": 1781760,
+      "min": 0,
+      "max": 1781760,
+      "median": 1073152,
+      "p95": 1748992
+    },
+    "writeBytes": {
+      "first": 155648,
+      "last": 12357632,
+      "min": 155648,
+      "max": 12357632,
+      "median": 6201344,
+      "p95": 12062720
+    },
+    "diskBytes": {
+      "first": 38072450,
+      "last": 38263023,
+      "min": 38072450,
+      "max": 38263023,
+      "median": 38180065,
+      "p95": 38260665
+    }
+  },
+  "requests": {
+    "/api/state": {
+      "count": 241,
+      "ms": {
+        "first": 77.4,
+        "last": 31.6,
+        "min": 16.3,
+        "max": 910.4,
+        "median": 35.2,
+        "p95": 125.1
+      },
+      "uniqueLedgerDigests": null
+    },
+    "/api/risk-workbench": {
+      "count": 241,
+      "ms": {
+        "first": 22.8,
+        "last": 11.1,
+        "min": 6.8,
+        "max": 1401,
+        "median": 17.6,
+        "p95": 497.4
+      },
+      "uniqueLedgerDigests": null
+    },
+    "/api/quant-picks?board=all&max=50": {
+      "count": 241,
+      "ms": {
+        "first": 14.7,
+        "last": 7.3,
+        "min": 4.2,
+        "max": 255.7,
+        "median": 10.1,
+        "p95": 42.5
+      },
+      "uniqueLedgerDigests": null
+    },
+    "/api/paper/ledger": {
+      "count": 241,
+      "ms": {
+        "first": 13.7,
+        "last": 6.3,
+        "min": 4.5,
+        "max": 239,
+        "median": 8.2,
+        "p95": 49.5
+      },
+      "uniqueLedgerDigests": 241
+    },
+    "/api/system/readiness": {
+      "count": 241,
+      "ms": {
+        "first": 29.4,
+        "last": 17.9,
+        "min": 9,
+        "max": 352.9,
+        "median": 14.9,
+        "p95": 54.1
+      },
+      "uniqueLedgerDigests": null
+    }
+  },
+  "completeUniverseScans": 0,
+  "realQuoteSnapshots": 0,
+  "sessions": {
+    "True": 222,
+    "False": 19
+  },
+  "elapsed": 7204.077284697003,
+  "bundle": "e6561b09f93260d44238d0584d4a7b3de73f22ad675f3fa485c6b65cc8a418f1",
+  "events": 0
+}

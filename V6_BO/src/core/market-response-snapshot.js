@@ -40,10 +40,11 @@ function validRows(rows,board){
   new Set(rows.map(row=>row.code)).size===rows.length;
 }
 const validClock=at=>Number.isSafeInteger(at)&&at>0&&at<8e15;
-function validResponse(response,board,day){
+function validResponse(response,board,day,kind){
  return object(response)&&response.board===board&&validDay(day)&&dayOf(response.asOf)===day&&
   !response.locked&&!response.needAuth&&!response.error&&!response.snapshotRetained&&!response.displayOnly&&!response.boardFallback&&
   validRows(response.items,board)&&response.items.length>0&&
+  (kind!=='quant'||require('./candidate-scan-coverage').quantHitCountAligned(response))&&
   (response.sectorView==null||Array.isArray(response.sectorView)&&response.sectorView.length<=8000&&
    Array.from(response.sectorView,(group,i)=>Object.hasOwn(response.sectorView,i)&&object(group)&&validRows(group.picks,'all')).every(Boolean));
 }
@@ -128,14 +129,14 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
    throw Error('snapshot schema or fingerprint invalid');
   for(const [key,entry] of Object.entries(parsed.entries)){
    const parts=key.split(':'),[kind,board]=parts;
-   if(parts.length!==2||!kinds.has(kind)||!boards.has(board)||!validResponse(entry?.response,board,entry?.day)){
+   if(parts.length!==2||!kinds.has(kind)||!boards.has(board)||!validResponse(entry?.response,board,entry?.day,kind)){
     report('market-response-snapshot-read');continue;
    }
    saved[key]={day:entry.day,response:sanitizeResponse(entry.response)};
   }
  }catch(error){if(error.code!=='ENOENT')report('market-response-snapshot-read');}
  function remember(kind,board,response,{day,now=clock()}={}){
-  if(!kinds.has(kind)||!boards.has(board)||!dayOf(now)||day>dayOf(now)||!validResponse(response,board,day)||response.asOf>now)return false;
+  if(!kinds.has(kind)||!boards.has(board)||!dayOf(now)||day>dayOf(now)||!validResponse(response,board,day,kind)||response.asOf>now)return false;
   const key=kind+':'+board,old=saved[key];
   if(old&&(old.day>day||(old.day===day&&old.response.asOf>=response.asOf)))return false;
   const next={day,response:sanitizeResponse(response)};
@@ -188,4 +189,4 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
  }
  return {remember,read};
 }
-module.exports={createMarketResponseSnapshot};
+module.exports={createMarketResponseSnapshot,belongs};

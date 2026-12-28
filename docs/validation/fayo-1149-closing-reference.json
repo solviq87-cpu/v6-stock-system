@@ -1,0 +1,12 @@
+{
+  "baseline": "7f40179609b68f1a11dc701883cb3810ed4a1f88",
+  "scope": "single isolated day-row reference lookup pass, not end-to-end scan",
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "at": 1797840575701,
+  "lookups": 5574,
+  "matched": 1520,
+  "reads": 1,
+  "exact": true,
+  "beforeMs": 1423,
+  "afterMs": 155
+}

@@ -1,0 +1,22 @@
+{
+  "sourceHash": "6f7391db41dd0c160401f6a05540ca6630e245283b527a1cfaa3a93d3d833f9a",
+  "checks": [
+    {
+      "phase": "cold-start-after-link",
+      "items": 20,
+      "bytesHash": "9321d291cb2240baead9949d276cc76fd394e3d37bd1ab6002baa806e1317b1e"
+    },
+    {
+      "phase": "reread-after-rename",
+      "items": 19,
+      "bytesHash": "e0b2b7ae70239f402f223ac87d4c27e4aaeffc22328bde67c8204614ffaeba91"
+    },
+    {
+      "phase": "new-page-write",
+      "items": 18,
+      "bytesHash": "202563a8be101634961df2a115430a30f3f479bd111537f5ffd14775ea395419"
+    }
+  ],
+  "notifications": 0,
+  "scope": "private watch SIGKILL only, no physical power loss"
+}

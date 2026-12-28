@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-UNIFIED-15",
+  "workItem": "WB-107～110（四项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+  "capturedAt": "2026-12-25T00:27:00+08:00",
+  "head": "e5089e7f9d1fc88e519f0eaaca2908702aaedea2",
+  "purpose": "按用户要求每批开始前核对最新远端版本、原任务台账和本地未推送成果；自动识别下一项依赖满足的任务直接开发；发现上下游接口缺口或相邻消费者门禁强度不一致时沿完整业务链追踪根因；合理并行、主代理统一整合验证；本批达适用验收标准后正常提交并上传 PR #1150 原候选分支并核对远端 SHA。统一复验只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+  "preflight": {
+    "remotePull": "批前 git ls-remote origin workbuddy/fayo-lineage-coverage-20261223 遇 schannel: server closed abruptly (missing close_notify)，按用户规则不反复重试失败通道；改用已连接的 GitHub 只读 API list_commits 独立核实远端分支 HEAD 同为 e5089e7f9d1fc88e519f0eaaca2908702aaedea2，前 4 条提交 SHA/message 与本地逐条一致，无他人新增成果被覆盖风险。",
+    "ledgerRecheck": "workbuddy-total-taskbook-20261223.txt 与 docs/validation/fayo-1149-development.json#exclusiveCounts 复核：正式签收 949、候选完成 43、已完成开发等待集成 123、已完成开发等待交易时段验证 8、仍需实际开发 64、外部条件阻断 42，合计 1229，不变。",
+    "localUnpushed": "批前本地 HEAD e5089e7f、工作树干净、无未推送提交；recon-wb107 只读侦察返回 5 候选（A/B/C/D 为零指纹/名单代价且落点互不重叠的 OUT 闭包，E 须先裁决），主代理据此派发四个互不重叠文件所有权的实现代理。",
+    "nextItemSelection": "recon-wb107 候选 A（taskSchemaReceipt → public/nova/evidence-workbench.mjs）、B（timingBreakdown.hooks[] / diagnosticIssues.groups[] → public/nova/terminal-workbench.js）、C（dtlDataReceiptReadiness.rows[] → public/nova/operations.js）、D（finalEvaluation80.runEvidence80p → public/assets/complete-workbench.js）依赖已满足、均 OUT 闭包、零指纹/名单代价，直接开发为 WB-107 / WB-108 / WB-109 / WB-110；候选 E（strategy-registry-coverage.js 为 IN 闭包，改动会变 implementationFingerprint）按原条件保留待裁决，本批不派发。"
+  },
+  "checks": [
+    {
+      "id": "new-and-modified-tests",
+      "command": "node --test V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs V6_BO/tests/terminal-workbench-timing-breakdown-readout.test.mjs V6_BO/tests/readiness-dtl-data-receipt-rows-display.test.mjs V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs",
+      "result": {"tests": 32, "pass": 32, "fail": 0, "skipped": 0},
+      "note": "4 个本批新增测试（9+6+9+8 项）；各代理以 git show HEAD:<生产文件> 覆盖做红→绿：WB-107 9 测试 0 pass / 9 fail → 9/9/0，WB-108 6 项 1 pass / 5 fail → 6/6/0，WB-109 9 项 2 pass / 7 fail → 9/9/0，WB-110 8 项 1 pass / 7 fail → 8/8/0。主代理独立统一红态：以 HEAD 版覆盖四个生产文件后 32/4/28（28 项失败），恢复修复版后 32/32/0，证明新断言依赖本批生产改动而非恒绿；恢复后 git diff --stat 与批前逐字一致（6 文件 386 insertions / 13 deletions）。"
+    },
+    {
+      "id": "adjacent-combination",
+      "result": "主代理对四项各自相邻组合独立复跑，全部与实现代理证据一致且无新增失败：WB-107 定向 5 文件组合 26/26/0（.baseline-wb105 HEAD 独立基线同 26/26/0），宽组合 38/29/9 失败编号 [1,8,9,10,11,13,15,16,18] 为既有 0700 环境门且与基线逐条一致，withNewTest 35/35/0；WB-108 九文件组合 97/95/2 失败编号 [66,71]，HEAD 覆盖对照同为 [66,71]，独立基线 87/87/0，既有 12 个 WB-100/WB-97 测试 12/12 全绿；WB-109 七文件组合 51/46/5 失败编号 [27,37,41,43,48] 改前/改后逐条一致，加新测试 60/55/5 仅 +9 位移，.baseline-wb105 六文件基线 41/38/3 前三项 [27,37,41] 逐条一致；WB-110 八文件组合 50/50/0（改前 42/42/0），额外 6 harness 28/27/1 唯一失败编号 4 与基线一致，complete-workbench-multi-window-readout.test.js 24/24/0。",
+      "classification": "[66,71] 为 tests/tianshu-readiness-trace-text.test.mjs 的既有自指基线门（以 git show HEAD:tianshu.html 取函数体，而 HEAD 已含 WB-106 的 traceSuffix）；[27,37,41,43,48] 分别为既有 HEAD 漂移门（readiness-dtl-registry-gaps-readout.test.mjs:276、readiness-worker-admission-frontend-readout.test.mjs:346、WB-84 pre-existing readiness fields、WB106-02、WB106-07）；[4] 为 complete-workbench-descriptive-research-ui.test.js:189 要求工作树相对 git show HEAD 的 historicalSelection 有新增文本；0700/flock/symlink 等为 Windows 环境门。以上均为既有登记失败，红态与 HEAD 独立基线同样失败，如实登记、不擅自修改、不作条件跳过、不计通过。",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "C37-unified-recheck",
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+      "baseline": "与 UNIFIED-13 / UNIFIED-14 的 86/62/24 及 .baseline-wb105 HEAD 独立基线一致；24 项均为『研究目录须为0700』/ util-linux flock 缺失派生",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "C03-targeted",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+      "baseline": "同 UNIFIED-13 / UNIFIED-14 的 40/33/7，失败编号 13,14,16,22,27,29,38 一致",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "project-check",
+      "command": "npm run check（cd V6_BO）；git diff --check；node --check / node --input-type=module --check 本批全部 4 个改动生产文件与 6 个改动/新增测试文件",
+      "result": "npm run check ok=true、failures=[]；git diff --check=0；4 个生产 JS/MJS 与 6 个测试文件共 10 个语法检查全部 exit=0。"
+    }
+  ],
+  "batches": [
+    "WB-107 I03 taskSchemaReceipt 严格门前端投影接进 public/nova/evidence-workbench.mjs（+62/-0）：:320-379 新增常量与 taskSchemaReceiptBlock(receipt) 纯投影，:420-421 仅在 Object.hasOwn(result,'taskSchemaReceipt') 时条件 push 第 4 块；同步 tests/evidence-workbench-reverse-evidence-contract.test.mjs 6 行（3 行断言 :84/:112/:162 + 3 行最小夹具/import/解构，夹具改用真实 taskSchemaReceiptFor()），baseline.length===2、slice(0,2)、walk 与纯函数断言全部保留。",
+    "WB-108 timingBreakdown.hooks[] / diagnosticIssues.groups[] 逐项只读明细接进 public/nova/terminal-workbench.js（+146/-1）：:554-694 新增 timingDetailGate / issueGroupsGate / timingDetailBlock 复刻 projectTimingBreakdown / projectRuntimeIssues 口径，:709 追加 ...timingDetailBlock；stamp 去重键与两既有 Gate 未改，既有文案/渲染顺序不变。",
+    "WB-109 dtlDataReceiptReadiness.rows[] 逐行段接进 public/nova/operations.js（+29/-1）：:2040 尾部括号修正，:2041-2068 在 dtl-receipts details 内追加只读 IIFE，自建 17 键 / 逐行 14 键严格门，合法时 table(...receipt.rows.slice(0,128)) 七列，不符整段待核验、空 rows 只读提示；同步 tests/readiness-dtl-registry-gaps-readout.test.mjs 的受新表影响的精确结构计数（WB-99 七列/三行门 scoped 到原 gaps 表 + 新增定值断言，HEAD_BASELINE / HEAD_REQUESTS / deepEqual 语义完全保留）。",
+    "WB-110 finalEvaluation80.runEvidence80p 只读接线接进 public/assets/complete-workbench.js（+130，900→1030 行）：:849-975 注释 + rp* 常量 + renderRunEvidence80p 纯 DOM 构造函数，:1016 在既有六 render 后追加 renderRunEvidence80p(result.finalEvaluation80?.runEvidence80p)，:1022 按既有风格补 else 分支 remove；section id=runEvidence80pSummary，固定标注『可追溯投影不等于独立验收通过；来源真实性、真实执行及独立效果仍须原验收证据』静态保留。既有 complete-workbench-*-display.test.mjs fixture 不含 finalEvaluation80，新 renderer 收到 undefined 即 return，0 行同步。"
+  ],
+  "implementationFingerprint": {
+    "detail": "主代理独立实测 diagnosticImplementationManifest({root}) = 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，闭包内 public 文件 0；四个落点 evidence-workbench.mjs / terminal-workbench.js / operations.js / complete-workbench.js 均 OUT 闭包且不在四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）；buildSignalRuleSourceManifest 25 文件 / status=complete 未变；未改 server.js、任何 IN 闭包文件或四份名单。四个新测试内含『诊断实现指纹 456 文件与四份名单冻结』断言且全绿。UNIFIED-09 登记的 WB-87 指纹变化保持原状、未绕过。",
+    "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效。"
+  },
+  "reconDecisions": [
+    "recon-wb107 候选 A/B/C/D 本批全部执行完毕；候选 E（strategy-registry-coverage.js 为 IN 闭包，改动会使 implementationFingerprint 变化）与 B/C/D 的须先裁决变体按原条件保留，不在本批派发。",
+    "WB-107 规格内在矛盾按真实测试合同处理：硬约束『仅在 Object.hasOwn(result,'taskSchemaReceipt') 时条件 push 第 4 块』与 WB-95 既有 receipt() 夹具仅 3 键冲突，代理先发消息说明方案并继续实现，最终以最小 6 行夹具/断言同步让夹具复刻 WB-94/WB-104 同一次回复必带两字段，不删断言、不放宽门。",
+    "WB-108 相邻组合两项既有失败 [66,71] 为 WB-106 后 tianshu.html 已含 traceSuffix 的自指基线门，与本改动无关；如实登记、未跳过、不计通过；既有两测试 12/12 全绿，无需同步任何断言。",
+    "WB-109 相邻组合 5 项既有 HEAD 漂移/基线失败改前/改后同为 51/46/5、失败编号 [27,37,41,43,48] 逐条一致；加新测试后 60/55/5，名称一致仅 +9 位移。同步既有测试时仅把 WB-99 七列/三行门 scoped 到原 gaps 表并补定值断言，:346 已登记 HEAD 漂移门保持失败、未修好。",
+    "WB-110 额外 6 harness 组合唯一既有失败 complete-workbench-descriptive-research-ui.test.js:189 要求工作树相对 git show HEAD 的 historicalSelection 有新增文本，基线同编号同原因，如实登记未跳过。",
+    "统一红态恢复：主代理 trap 因 cd 后相对路径失效导致一次备份恢复失败，立即用绝对路径恢复并复跑绿态 32/32/0、git diff --stat 与批前逐字一致后继续，未污染任何在途成果；此处如实登记为复核过程事件，非业务缺陷。",
+    "最新 Phoenix《A股复盘工作台-技术交接-完整版-20261224.txt》对照任务已到达，按用户『保留其他代理有效改动、不重复开发、每批真实验证后正常上传』规则，先完成本批统一复核与正常提交推送，再转入交接文件只读核查与字段/消费链映射。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失（22 项）、目录 fsync/fsync EPERM、私有配置与锁、隔离 HTTP/私有夹具超时、studio fixture、浏览器回读需 Playwright/真机，以及间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "conclusion": "本批四项均闭合了 recon-wb107 登记的只读投影缺口：I03 任务模式严格门、逐项计时明细、DTL 回执逐行段与 80.p 真实运行证据分别接进原研究工作台、终端工作台、系统就绪面板与完整工作台四条既有真实用户路径，均为既有能力接进原真实消费者，无独立函数/测试/文档式完成声明，未新增端点/请求/定时器/控件/写入。最终四新测试组合 32/32/0、统一红态 32/4/28→绿态 32/32/0、C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致，四项相邻组合无新增失败，npm run check failures=[]、git diff --check=0、10 个代码文件语法全通过，闭包 456 文件与指纹 8ed5dc7b… 不变、四份名单与正式签收状态不变。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

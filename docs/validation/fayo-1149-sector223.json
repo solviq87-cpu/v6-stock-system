@@ -1,0 +1,50 @@
+{
+  "paths": [
+    {
+      "width": 1440,
+      "calls": [
+        [
+          "public-sectors",
+          "GET",
+          200
+        ],
+        [
+          "stock-observation-status",
+          "GET",
+          200
+        ]
+      ],
+      "emptyFirst": true,
+      "closeCount": 67,
+      "snapshot": "d16ddebc0da9cd5a4400d9cf"
+    },
+    {
+      "width": 390,
+      "calls": [
+        [
+          "public-sectors",
+          "GET",
+          200
+        ],
+        [
+          "stock-observation-status",
+          "GET",
+          200
+        ]
+      ],
+      "emptyFirst": false,
+      "closeCount": 67,
+      "snapshot": "d16ddebc0da9cd5a4400d9cf"
+    }
+  ],
+  "viewerDenied": true,
+  "pushCalls": 0,
+  "archiveUnchanged": true,
+  "version": "e74cc39c33aa930a7ff573b414ce7c3cdb5dbc54b4d784d573093640a939a690",
+  "failures": [
+    503,
+    503
+  ],
+  "live": false,
+  "records": 0
+}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+bash "$here/main.sh" tests/{phoenix-focus-dashboard,fayo-holding-focus-cache,kline-history-pagination,owner-roster-search,phase4-holdings-add-risk,holdings-display-read,holdings-browser-observation,holdings-save-durability,holdings-push-state-durability,holdings-push-state-startup,manual-holding-risk-watch,manual-holding-cross-source,overnight-gap-holdings,fayo-focus-quote-confirmation,paper-original-quote-time,stock-measurements,research-card-current-quotes,closing-card-snapshot,quote-observation-view,stock-risk-missing-neutral,c-stock-risk-five-boundaries,c-stock-risk-precise-observation,c-stock-risk-source-integrity,muse-focus-receipt}.test.js tests/{search-owner-read,phoenix-stock-identity,phoenix-focus-clock,phoenix-empty-market-identity,phoenix-home-stock-fields,fayo-pulse-clocks,fayo-declared-risk-clocks,phoenix-holdings-review-settings,fayo-risk-position-evidence,holding-check-readout}.test.mjs

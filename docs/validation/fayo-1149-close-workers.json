@@ -1,0 +1,140 @@
+{
+  "withoutSectors": {
+    "day": "2026-12-18",
+    "snapshot": "db6e259d19bdcd0e42287638",
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 1,
+      "evaluated": 2970,
+      "prescreened": 510,
+      "scored": 510,
+      "rankingCut": 1487,
+      "matched": 214,
+      "marketTurnoverInputs": 5576,
+      "turnoverInputs": 510
+    },
+    "perf": {
+      "elapsedMs": 8964,
+      "cpuMs": 9944,
+      "maxRssKiB": 287260
+    },
+    "refreshCalls": 32,
+    "scanStarts": 1,
+    "subscribers": 32,
+    "readStarts": 1,
+    "aborted": 16,
+    "completed": 16,
+    "reviewed": 50,
+    "allCancelledUnpublished": true,
+    "changedSessionRejected": true,
+    "forcedTimeoutIsolated": true,
+    "shutdownReleased": true,
+    "stats": {
+      "type": "close-review",
+      "active": 0,
+      "declaredOldGenerationSizeMb": 384,
+      "admitted": 7,
+      "rejected": 0
+    },
+    "historicalOnly": true
+  },
+  "withSectors": {
+    "day": "2026-12-18",
+    "sectorOnly": [
+      {
+        "code": "600868",
+        "sector": "电力",
+        "reason": "电力 位于当日主线前五，封板 4 只，满足市值、换手、价格、均线和放量条件"
+      }
+    ],
+    "sectorInput": 67,
+    "boardLookupsPerFlight": 2,
+    "snapshot": "d16ddebc0da9cd5a4400d9cf",
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 1,
+      "evaluated": 2970,
+      "prescreened": 510,
+      "scored": 510,
+      "rankingCut": 1487,
+      "matched": 215,
+      "marketTurnoverInputs": 5576,
+      "turnoverInputs": 510
+    },
+    "perf": {
+      "elapsedMs": 7951,
+      "cpuMs": 8873,
+      "maxRssKiB": 282968
+    },
+    "refreshCalls": 32,
+    "scanStarts": 1,
+    "subscribers": 32,
+    "readStarts": 1,
+    "aborted": 16,
+    "completed": 16,
+    "reviewed": 50,
+    "allCancelledUnpublished": true,
+    "changedSessionRejected": true,
+    "forcedTimeoutIsolated": true,
+    "shutdownReleased": true,
+    "stats": {
+      "type": "close-review",
+      "active": 0,
+      "declaredOldGenerationSizeMb": 384,
+      "admitted": 7,
+      "rejected": 0
+    },
+    "historicalOnly": true
+  },
+  "page": {
+    "day": "2026-12-18",
+    "snapshot": "d16ddebc0da9cd5a4400d9cf",
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 1,
+      "evaluated": 2970,
+      "prescreened": 510,
+      "scored": 510,
+      "rankingCut": 1487,
+      "matched": 215,
+      "marketTurnoverInputs": 5576,
+      "turnoverInputs": 510
+    },
+    "priorDay": "2026-12-17",
+    "members": 67,
+    "viewerDenied": true,
+    "oneCancelled": true,
+    "readback": 25,
+    "pushCalls": 0
+  },
+  "retry": {
+    "forcedFirstDeadlineMs": 1,
+    "admissions": 2,
+    "retryDelayMs": 1006,
+    "additionalRefreshes": 100,
+    "warnings": [
+      "CLOSE_TIMEOUT"
+    ],
+    "snapshot": "d16ddebc0da9cd5a4400d9cf",
+    "active": 0,
+    "unchangedCounts": true
+  }
+}

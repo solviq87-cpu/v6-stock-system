@@ -1,0 +1,102 @@
+[
+  {
+    "location": "../unify-confirmed",
+    "node": "v22.23.4",
+    "signal": {
+      "size": 25,
+      "status": "complete",
+      "hash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e"
+    },
+    "diagnostic": {
+      "size": 456,
+      "hash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525"
+    },
+    "scoped": {
+      "src/core/auction-source-rows.js": {
+        "signal": false,
+        "diagnostic": false,
+        "sha256": "1da9a46fad89ff408b15ed85e5715f141e92f585e370bc711776b5a0c8dd3e01"
+      },
+      "analysis.js": {
+        "signal": true,
+        "diagnostic": true,
+        "sha256": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+      },
+      "src/strategy/kline-bar-validation.js": {
+        "signal": false,
+        "diagnostic": true,
+        "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17"
+      },
+      "src/core/quote-observation-view.js": {
+        "signal": true,
+        "diagnostic": true,
+        "sha256": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3"
+      },
+      "server.js": {
+        "signal": true,
+        "diagnostic": false,
+        "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+      },
+      "logic.js": {
+        "signal": true,
+        "diagnostic": false,
+        "sha256": "3d28ec6fa0b0352d587a89be4302c419f26a88292a33d6ef823d5f1bd672b0e6"
+      },
+      "src/core/intelligence-visuals.js": {
+        "signal": false,
+        "diagnostic": false,
+        "sha256": "6cac2d129102444853ea69ac3a263a08757ef9a3e133ae2a134dc110f1c3f5d0"
+      }
+    }
+  },
+  {
+    "location": ".",
+    "node": "v22.23.4",
+    "signal": {
+      "size": 25,
+      "status": "complete",
+      "hash": "c39f3884a1ee7275944a88556a954baca9e4ce96bf44cb83b366d96f60e1513e"
+    },
+    "diagnostic": {
+      "size": 456,
+      "hash": "76a314100881122a910b5ebcb36934b4e593bdc7340b5bb0b68292c8a0eaa525"
+    },
+    "scoped": {
+      "src/core/auction-source-rows.js": {
+        "signal": false,
+        "diagnostic": false,
+        "sha256": "1da9a46fad89ff408b15ed85e5715f141e92f585e370bc711776b5a0c8dd3e01"
+      },
+      "analysis.js": {
+        "signal": true,
+        "diagnostic": true,
+        "sha256": "540d84994d3458c383ba21f2c41361cd378cd8e4b1d0a988be538a6a3ada86ca"
+      },
+      "src/strategy/kline-bar-validation.js": {
+        "signal": false,
+        "diagnostic": true,
+        "sha256": "5ada64143203ce9d66483034f0110398c2f9d301c0e4de9c9bd092a3596c1b17"
+      },
+      "src/core/quote-observation-view.js": {
+        "signal": true,
+        "diagnostic": true,
+        "sha256": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3"
+      },
+      "server.js": {
+        "signal": true,
+        "diagnostic": false,
+        "sha256": "f578fef289f06e00642ceab9d01ce0556dc0084a6e1ee158af43c9a5350accd3"
+      },
+      "logic.js": {
+        "signal": true,
+        "diagnostic": false,
+        "sha256": "3d28ec6fa0b0352d587a89be4302c419f26a88292a33d6ef823d5f1bd672b0e6"
+      },
+      "src/core/intelligence-visuals.js": {
+        "signal": false,
+        "diagnostic": false,
+        "sha256": "705cd92323dac9f93c0d4105e8e10a7ac227b9ab58b97ebaddc33f44c5c5a73e"
+      }
+    }
+  }
+]

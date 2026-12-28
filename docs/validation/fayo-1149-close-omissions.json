@@ -1,0 +1,43 @@
+{
+  "day": "2026-12-18",
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "marketKnownAt": 1797722175957,
+  "diagnostic": {
+    "scope": "close-omissions-only",
+    "day": "2026-12-18",
+    "knownAt": 1797722200754,
+    "total": 5,
+    "reasons": {
+      "no-volume": 5
+    },
+    "canTrade": false,
+    "canNotify": false
+  },
+  "zeroVolume": [
+    "301611",
+    "600180",
+    "603213",
+    "603359",
+    "688311"
+  ],
+  "short": [
+    {
+      "code": "301661",
+      "bars": 9
+    }
+  ],
+  "pages": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "omissions": "名册中未纳入有量样本 5 只 · 缺有效成交量 5 只。原因核对截至北京时间 2026-12-20 07:16:40，仅供事后核对，不参与评分。补齐同日可比行情后再复核。"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "omissions": "名册中未纳入有量样本 5 只 · 缺有效成交量 5 只。原因核对截至北京时间 2026-12-20 07:16:40，仅供事后核对，不参与评分。补齐同日可比行情后再复核。"
+    }
+  ],
+  "pushCalls": 0,
+  "previous": "fayo-1149-pool-workspaces.json"
+}

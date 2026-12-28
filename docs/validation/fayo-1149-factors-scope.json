@@ -1,0 +1,40 @@
+{
+  "scope": "historical THS QFQ, original volume in lots and reported RMB turnover, no split adjustment declaration",
+  "anonymousAndViewerDenied": true,
+  "invalidRequestsRejected": 4,
+  "day": "2026-12-18",
+  "observedAt": 1797728142487,
+  "batchSha256": "04d3afaaa122a22f47fbcde9e2531fdeac75c3993d87815f7c61c4ac96423475",
+  "sources": [
+    {
+      "code": "002045",
+      "sha256": "79188ebc632af358eb2ef6ee2b4a026a7a01d91993d3867a8ba2ffcd000217ca",
+      "receivedAt": 1797727811708,
+      "lastAmount": 916563530
+    },
+    {
+      "code": "600519",
+      "sha256": "ee746f45b14c44c665ee970ab28382787a7365b8a19af9f1c1ece6c9d96f508b",
+      "receivedAt": 1797728142487,
+      "lastAmount": 5044426000
+    }
+  ],
+  "widths": {
+    "1440": {
+      "posts": 3,
+      "noAutoRetry": true,
+      "previousReceiptRejected": true,
+      "restored": true,
+      "unknownFactors": 8,
+      "verifiedLive": false
+    },
+    "390": {
+      "posts": 3,
+      "noAutoRetry": true,
+      "previousReceiptRejected": true,
+      "restored": true,
+      "unknownFactors": 8,
+      "verifiedLive": false
+    }
+  }
+}

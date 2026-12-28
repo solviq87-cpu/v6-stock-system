@@ -1,0 +1,172 @@
+{
+ "tradeDay": "2026-12-18",
+ "fetchedAt": "2026-12-19T17:51:34.034Z",
+ "remaining": 307,
+ "converted": 0,
+ "valued": 112,
+ "cardsMissing": 179,
+ "cardsUndecided": 6,
+ "candidatePublic": [
+  "C01",
+  "C02",
+  "C05",
+  "C06",
+  "C38"
+ ],
+ "lastStep": [
+  "C03",
+  "C07",
+  "C17"
+ ],
+ "c05Gate": {
+  "id": "C05",
+  "status": "complete-public-conditional",
+  "candidatePublic": true,
+  "complete": false,
+  "checks": {
+   "tradeDayMatches": true,
+   "rosterReconciled": true,
+   "segmentsReachable": true,
+   "nameSearchable": true,
+   "limitRespected": true,
+   "unknownStaysNull": true,
+   "lastSearchWins": true,
+   "adapterHonest": true
+  },
+  "failedChecks": [],
+  "items": 5582,
+  "expectedTotal": 5582,
+  "noPriceRows": 1,
+  "noPriceCodes": [
+   "301611"
+  ],
+  "tradeDay": "2026-12-18",
+  "responseVerified": false,
+  "countsAsReal": false,
+  "adapterMapped": true,
+  "signoffDelta": 0,
+  "lastStep": "登录 /api/search 真实回包逐项对账（另计）"
+ },
+ "cross": [
+  {
+   "check": "breadth-up",
+   "batch": 1631,
+   "c02": 1631
+  },
+  {
+   "check": "search-items",
+   "batch": 5582,
+   "expectedTotal": 5582,
+   "noPriceRows": 1,
+   "noPriceCodes": [
+    "301611"
+   ],
+   "c05Gate": "complete-public-conditional",
+   "c05FailedChecks": [],
+   "c06AmountFilled": 59,
+   "c06AmountError": null
+  }
+ ],
+ "errors": {},
+ "cards": [
+  {
+   "cardId": "C01",
+   "valued": 14,
+   "total": 27,
+   "closureStatus": "candidate-public",
+   "backendMissing": [
+    "/api/state 后端快照时点字段（登录真实回包逐字段核对）",
+    "/api/diag 后端诊断时点字段（登录真实回包逐字段核对）"
+   ]
+  },
+  {
+   "cardId": "C02",
+   "valued": 14,
+   "total": 20,
+   "closureStatus": "candidate-public",
+   "backendMissing": [
+    "snapshotSchemaVersion",
+    "sessionRole",
+    "closeSession",
+    "closeSession.cards",
+    "configRevisionHint"
+   ]
+  },
+  {
+   "cardId": "C03",
+   "valued": 22,
+   "total": 65,
+   "closureStatus": "last-step",
+   "backendMissing": [
+    "池成员资格/hit 规则后端真源"
+   ]
+  },
+  {
+   "cardId": "C05",
+   "valued": 5,
+   "total": 5,
+   "closureStatus": "candidate-public",
+   "backendMissing": [
+    "/api/search 登录真实回包"
+   ]
+  },
+  {
+   "cardId": "C06",
+   "valued": 23,
+   "total": 25,
+   "closureStatus": "candidate-public",
+   "backendMissing": [
+    "paperHidden 登录 /api/analyze 回包"
+   ]
+  },
+  {
+   "cardId": "C07",
+   "valued": 3,
+   "total": 21,
+   "closureStatus": "last-step",
+   "backendMissing": [
+    "/api/config revision",
+    "/api/config writable",
+    "/api/config investmentAssistant",
+    "/api/config cfgSet",
+    "/api/config cfgRange",
+    "/api/holdings items[]",
+    "/api/holdings valuationStatus",
+    "/api/holdings summary.capital",
+    "/api/holdings summary.positionPct",
+    "/api/holdings summary.market",
+    "/api/holdings summary.profit",
+    "/api/holdings cfg.maxPosPct",
+    "/api/holdings cfg.stopPct",
+    "/api/holdings cfg.reducePct",
+    "/api/holdings cfg.takePct",
+    "/api/holdings brokerVerified",
+    "/api/holdings canTrade"
+   ]
+  },
+  {
+   "cardId": "C17",
+   "valued": 14,
+   "total": 20,
+   "closureStatus": "last-step",
+   "backendMissing": [
+    "snapshotSchemaVersion",
+    "sessionRole",
+    "closeSession",
+    "closeSession.cards",
+    "configRevisionHint"
+   ]
+  },
+  {
+   "cardId": "C38",
+   "valued": 17,
+   "total": 28,
+   "closureStatus": "candidate-public",
+   "backendMissing": [
+    "/api/opportunity-radar/receiver status/revision/focus/minimumPriority（登录真实回包逐字段核对）",
+    "/api/fast-stock-moves/watch items[].condition（后端条件真值）",
+    "后端触发条件词表定版（本地词表不冒充后端支持集）"
+   ]
+  }
+ ]
+}

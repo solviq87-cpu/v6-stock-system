@@ -18,12 +18,43 @@ export function projectHoldingEquityPath(period,initialCash){
    Math.abs(r.value-r.cash-r.marketValue)>.021))return null;
  if(m.finalEquity!==rows.at(-1).value||!finite(m.returnPct)||m.returnPct!==period.markedAccountReturnPct||
   !finite(m.maxDrawdownPct)||m.maxDrawdownPct!==period.drawdownPct)return null;
- let peak=initialCash,maxDrawdown=0;
- const points=rows.map(r=>{peak=Math.max(peak,r.value);const fraction=1-r.value/peak;maxDrawdown=Math.max(maxDrawdown,fraction);return {day:r.day,value:r.value,drawdownPct:fraction*100};});
+ let peak=initialCash,maxDrawdown=0,peakDay=null,episode=null;
+ const points=rows.map(r=>{
+  if(r.value>=peak){
+   if(episode&&episode.recoveryDay===null)episode.recoveryDay=r.day;
+   peak=r.value;peakDay=r.day;
+  }
+  const fraction=1-r.value/peak;
+  if(fraction>maxDrawdown){
+   maxDrawdown=fraction;
+   episode={peakDay,troughDay:r.day,recoveryDay:null};
+  }
+  return {day:r.day,value:r.value,drawdownPct:fraction*100};
+ });
  const ret=+(100*(points.at(-1).value/initialCash-1)).toFixed(4);
  if(!finite(ret)||Math.abs(ret-m.returnPct)>1e-7||Math.abs(+(maxDrawdown*100).toFixed(4)-m.maxDrawdownPct)>1e-7)return null;
- return {points,initialCash,returnPct:m.returnPct,maxDrawdownPct:m.maxDrawdownPct};
+ return {points,episode,initialCash,returnPct:m.returnPct,maxDrawdownPct:m.maxDrawdownPct};
 }
+export function describeEpisode(path,data){
+ const e=path.episode;
+ if(!e)return '账本期间未发生回撤';
+ const ds=data.sessionDates,d=data.dataset;
+ const dated=Array.isArray(ds)&&ds.length===d?.barsPerStock&&ds[0]===d.firstDate&&ds.at(-1)===d.lastDate&&
+  ds.length>path.points.at(-1).day&&ds.every((v,i)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&(!i||v>ds[i-1]));
+ const label=i=>dated?ds[i]:'日序 '+i;
+ return '峰值 '+(e.peakDay===null?'初始资金':label(e.peakDay))+' · 谷底 '+label(e.troughDay)+' · '+
+  (e.recoveryDay===null?'期末尚未收复':'收复 '+label(e.recoveryDay));
+}
+
+function coverageNote(report){
+ const d=report?.signalExecution,c=d?.scanCoverage;
+ if(!c||d.status!=='descriptive-only'||![c.sessions,c.observations,c.unusable,c.stale,d.rankedSignals].every(x=>Number.isSafeInteger(x)&&x>=0)||
+  c.unusable+c.stale+d.rankedSignals>c.observations)return '扫描覆盖未核实';
+ const usable=c.observations-c.unusable-c.stale;
+ return '扫描 '+c.sessions+' 日 · 可评估 '+usable+'/'+c.observations+' 股日 · 质量拒绝 '+c.unusable+' · 过期 '+c.stale+
+  (usable?' · 入围 '+d.rankedSignals:' · 未判定');
+}
+
 function equityFigure(path,metric){
  const points=path.points,isDD=metric==='drawdownPct',values=points.map(p=>p[metric]);
  let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v);}
@@ -52,7 +83,7 @@ function holdingEquityDisclosure(data,initialCash){
  const paint=()=>{if(!details.open)return;const p=data.periods.find(r=>String(r.holdDays)===choice.value);if(last===p)return;last=p;
   const path=projectHoldingEquityPath(p,initialCash);
   output.replaceChildren(path?h('div',{class:'fy-stack'},h('p',{class:'fy-muted'},'原研究资金 '+format(path.initialCash)+' 元 · 期末 '+format(path.points.at(-1).value)+' 元 · 估值变化 '+format(path.returnPct)+'% · 最大回撤 '+format(path.maxDrawdownPct)+'%'),
-   equityFigure(path,'value'),equityFigure(path,'drawdownPct'),
+   h('p',{class:'fy-muted'},describeEpisode(path,data)),equityFigure(path,'value'),equityFigure(path,'drawdownPct'),
    h('p',{class:'fy-note'},'历史纸面账本估值，可能含未平仓，不代表实际成交、可实现净收益或独立样本外结果。')):
    h('p',{class:'fy-note'},'该期限未取得完整且口径一致的逐日净值，或没有原买入成交；不绘制替代曲线。'));
  };
@@ -76,6 +107,7 @@ export function renderHoldingPeriodComparison(data){
      h('div',{},h('dt',{},'全部平仓净值变化'),h('dd',{},closed===null?'未形成结果':format(closed)+'%')),
      h('div',{},h('dt',{},'纸面最大回撤'),h('dd',{},r.status!=='no-buy-fills'&&finite(r.drawdownPct)&&r.drawdownPct>=0&&r.drawdownPct<=100?format(r.drawdownPct)+'%':'未知 / 不评价')),
      h('div',{},h('dt',{},'平仓 / 仍持有'),h('dd',{},value(r.closedTrades)+' / '+value(r.openPositions)))),
+    h('p',{class:'fy-muted'},coverageNote(r.report)),
     h('small',{class:'fy-muted'},'固定参数 · 不选最佳期限'));
   })),
   table([{label:'计划持有参数',value:r=>r.holdDays+'日'},{label:'结果状态',value:r=>names[r.status]},

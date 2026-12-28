@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-UNIFIED-C37-01",
+  "workItem": "C37 入选总账与冻结卡片双向一致性、版本与证据校验阶段性统一复验",
+  "capturedAt": "2026-12-24T13:54:00+08:00",
+  "head": "e4e3d1fdc075858244266058ab3e3599c2f038c7",
+  "purpose": "按用户要求把 C37 入选总账、冻结卡片双向一致性、版本与证据校验纳入阶段性统一复验；只做只读定向复验与失败归类，不把局部通过写成全系统验收，不改正式状态或分母。",
+  "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+  "result": {
+    "tests": 85,
+    "pass": 61,
+    "fail": 24,
+    "cancelled": 0,
+    "skipped": 0,
+    "notPassed": true
+  },
+  "coverage": [
+    "入选总账与决策身份、冻结版本自身五期限回执",
+    "冻结卡片与案例索引、策略汇总的双向一致性",
+    "执行投影、人工对账/未执行同源证据与一致性合同",
+    "C37 隔离生产者与正式提取器的分母/到账口径",
+    "前端复盘读取与版本选择器证据"
+  ],
+  "failureClassification": {
+    "posixPrivateModeGate": {
+      "count": 22,
+      "error": "研究目录须为0700",
+      "origin": "V6_BO/src/core/research-workspace-store.js:34 privateRoot",
+      "handling": "既有 ENV-WIN-PRIVATE-MODES 前置门，业务断言未执行，不计通过；不放宽 0700/0600 门"
+    },
+    "flockGate": {
+      "count": 1,
+      "error": "studio fixture exited ... [fatal-runtime] uncaughtException",
+      "origin": "spawnSync('flock',['-n','3']) ENOENT（ENV-WIN-FLOCK）",
+      "handling": "保留 withAccountLock 与原安全门，一次性预置账本的绕过尝试已回退"
+    },
+    "derivedFromModeGate": {
+      "count": 1,
+      "error": "The input did not match /directory sync failure/，实际为 Error: 研究目录须为0700",
+      "handling": "同一 0700 前置门的派生失败，归入 posixPrivateModeGate 同源处理"
+    }
+  },
+  "relatedStageVerification": [
+    {
+      "id": "WB-48",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "tests": 40,
+      "pass": 33,
+      "fail": 7,
+      "note": "6 项 0600 mode 门 + 1 项 flock 门，均已集中登记"
+    },
+    {
+      "id": "WB-48 提交后",
+      "command": "node --test V6_BO/test/muse-c03-receipts.test.mjs V6_BO/tests/phase4-market-failover-recovery.test.js V6_BO/tests/factor-health-runtime-consumer.test.js V6_BO/tests/factor-health-worker-consumer.test.js V6_BO/tests/factor-shadow-runtime-health.test.js",
+      "tests": 27,
+      "pass": 27,
+      "fail": 0
+    },
+    {
+      "id": "WB-49",
+      "command": "node --test V6_BO/tests/strategy-evidence-replay.test.js V6_BO/tests/decision-identity-version.test.js V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "tests": 51,
+      "pass": 51,
+      "fail": 0
+    },
+    {
+      "id": "远端门禁",
+      "command": "PR #1150 check_runs @ e4e3d1f",
+      "total": 23,
+      "success": 12,
+      "skipped": 11,
+      "failed": 0,
+      "note": "verify、verify-web、visual-geometry、commit-status-coverage、per-sha-635bd66、per-sha-e4e3d1f 与 per-commit-evidence 均 success；条件跳过不计通过"
+    }
+  ],
+  "conclusion": "61 项可执行合同通过；24 项失败全部止于既有 POSIX 私有权限门与系统 flock 门，业务断言未执行，不能计为通过，也未据此推断生产逻辑失败。同阶段 WB-48/49 的 27/27、51/51 与远端 12 success/11 skipped/0 failed 均为定向或草稿 CI 证据，不替代完整 Linux 原门禁、真实双角色、真机与发布兼容；留待适用阶段集中复核。",
+  "boundaries": {
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "fullRegression": "未执行",
+    "merged": false,
+    "deployed": false,
+    "newCost": false
+  }
+}

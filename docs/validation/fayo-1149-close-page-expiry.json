@@ -1,0 +1,53 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "754e8ae7aaf9df0d14f8358b",
+  "until": 1797902100000,
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "codes": [
+        "002045",
+        "002724",
+        "600797",
+        "002268",
+        "002467",
+        "002642",
+        "002197",
+        "002119",
+        "002017",
+        "000721",
+        "000572",
+        "002031",
+        "000678"
+      ],
+      "lateRejected": true,
+      "visibleExpired": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "codes": [
+        "002045",
+        "002724",
+        "600797",
+        "002268",
+        "002467",
+        "002642",
+        "002197",
+        "002119",
+        "002017",
+        "000721",
+        "000572",
+        "002031",
+        "000678"
+      ],
+      "lateRejected": true,
+      "visibleExpired": true
+    }
+  ],
+  "browserClockOnly": true,
+  "historicalOnly": true,
+  "liveCertified": false,
+  "pushCalls": 0
+}

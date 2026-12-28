@@ -1,0 +1,757 @@
+{
+  "routes": {
+    "/api/state": "已读取 · 未采信 external.items(rejected)、dashboard.mood(rejected)、dashboard(unverified)、needRule(unverified)、learn(unverified)、mood(rejected)、taskState(rejected)、remedy(rejected)、doneRule(rejected)、staleState(stale)、staleRule(stale)、ztPreProg(rejected)、trendScanProg(rejected)、badNews(rejected)、goodNews(rejected)、systemReadiness(rejected)、closeSession(rejected)",
+    "/api/v6/matches": "已读取 · 历史收盘复算",
+    "/api/analyze": "已读取"
+  },
+  "fields": [
+    [
+      "C01",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "missing"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.note",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.date",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.partial",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "ok-null"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C01",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "missing"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.note",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.date",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.partial",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "ok-null"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C02",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "snapshotId",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalScanned",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalStocks",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "totalSignals",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "hasMore",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "nextCursor",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[]",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[].hit[].id",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "items[].hit[].text",
+      "ok"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "completeForScope",
+      "invalid"
+    ],
+    [
+      "C03",
+      "/api/v6/matches",
+      "liveCertified",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "missing"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.note",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.date",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.partial",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "ok-null"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C17",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "snapshotSchemaVersion",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "sessionRole",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "marketClock.day",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "marketClock.trading",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "snapshotDay",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.observedAt",
+      "stale"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.indices[]",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.mood.upRatio",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "dashboard.rows[]",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "opportunityRadar.items[]",
+      "missing"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.note",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.rzBalance",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.rqBalance",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.totalBalance",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.date",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.partial",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "external.items.margin.sourceQuoteAt",
+      "ok-null"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "closeSession",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "closeSession.cards",
+      "ok"
+    ],
+    [
+      "C38",
+      "/api/state",
+      "configRevisionHint",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "code",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "name",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "price",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "pct",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "asOf",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma5",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma10",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "ma.ma20",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "flowWhy",
+      "ok"
+    ],
+    [
+      "C06",
+      "/api/analyze",
+      "paperHidden",
+      "ok"
+    ]
+  ],
+  "day": "2026-12-18",
+  "configRevision": 1,
+  "closeScan": {
+    "historicalOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "decisionUsable": false,
+    "liveCertified": false,
+    "completeForScope": false,
+    "fullMarketVerified": false,
+    "day": "2026-12-18",
+    "knownAt": 1797732220719,
+    "snapshotId": "afe72a7984475b2d8e91eb1c",
+    "counts": {
+      "roster": 5582,
+      "observed": 5577,
+      "unobserved": 5,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2606,
+      "missingCapital": 0,
+      "missingHistory": 0,
+      "invalidHistory": 27,
+      "evaluated": 2944,
+      "prescreened": 510,
+      "scored": 504,
+      "rankingCut": 1487,
+      "matched": 214,
+      "marketTurnoverInputs": 4109,
+      "turnoverInputs": 510
+    },
+    "ruleCoverage": [
+      {
+        "id": 1,
+        "hits": 0,
+        "misses": 2937,
+        "unknown": 7
+      },
+      {
+        "id": 2,
+        "hits": 154,
+        "misses": 2790,
+        "unknown": 0
+      },
+      {
+        "id": 3,
+        "hits": 11,
+        "misses": 2933,
+        "unknown": 0
+      },
+      {
+        "id": 4,
+        "hits": 7,
+        "misses": 2937,
+        "unknown": 0
+      },
+      {
+        "id": 5,
+        "hits": 4,
+        "misses": 2786,
+        "unknown": 154
+      },
+      {
+        "id": 6,
+        "hits": 45,
+        "misses": 2899,
+        "unknown": 0
+      }
+    ],
+    "sources": {
+      "ths": 2944
+    },
+    "sectorLeaders": [
+      {
+        "sector": "IT服务Ⅱ",
+        "count": 4,
+        "maxLb": 2,
+        "lbSum": 5,
+        "points": 13
+      },
+      {
+        "sector": "通信设备",
+        "count": 3,
+        "maxLb": 3,
+        "lbSum": 6,
+        "points": 12
+      },
+      {
+        "sector": "电力",
+        "count": 4,
+        "maxLb": 1,
+        "lbSum": 4,
+        "points": 12
+      },
+      {
+        "sector": "消费电子",
+        "count": 2,
+        "maxLb": 3,
+        "lbSum": 5,
+        "points": 9
+      },
+      {
+        "sector": "化学制药",
+        "count": 3,
+        "maxLb": 1,
+        "lbSum": 3,
+        "points": 9
+      }
+    ]
+  },
+  "viewerPaperMasked": true,
+  "access": {
+    "deniedWithoutAccess": true,
+    "viewerWriteDenied": true,
+    "malformedPreserved": true,
+    "approvedOnce": true,
+    "duplicateRejected": true,
+    "deniedRetained": true,
+    "counts": [
+      1,
+      0
+    ]
+  },
+  "linked": {
+    "matches": {
+      "rows": 214,
+      "pages": 5,
+      "first": [
+        "688049 炬芯科技 · 命中分 63.18 · 收盘 48.39 元",
+        "002017 东信和平 · 命中分 50.01 · 收盘 18.46 元",
+        "002368 太极股份 · 命中分 49.98 · 收盘 14.32 元"
+      ]
+    },
+    "scores": {
+      "rows": 504,
+      "pages": 11,
+      "first": [
+        "1 · 002077 大港股份 · 综合 76（可用权重 84，缺 主力净占比） · 收盘 14.63 元",
+        "2 · 000533 顺钠股份 · 综合 72（可用权重 84，缺 主力净占比） · 收盘 10.1 元",
+        "3 · 002432 九安医疗 · 综合 70（可用权重 84，缺 主力净占比） · 收盘 63.5 元"
+      ]
+    }
+  }
+}

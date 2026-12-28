@@ -6,9 +6,11 @@ const isScore=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
 function evaluatePlaybooks(stock={}, {indicatorContext}={}){
  const bars=stock.bars,ind=barsToIndicators(bars,indicatorContext),out=[];
  const last=Array.isArray(bars)?bars.at(-1):null;
- const previous=Array.isArray(bars)?bars.at(-2):null;
  const volRatio=ind.valid?ind.volumeRatio:null;
- const ladder=ind.valid?classifyLimitLadder(stock,{indicatorContext}):{eligible:false};
+ // Every playbook consuming stage or streak requires one of these scores.
+ // A scanner's independent ladder report still runs its own full validation.
+ const needsLadder=isScore(stock.sealQualityScore)||isScore(stock.auctionQualityScore);
+ const ladder=ind.valid&&needsLadder?classifyLimitLadder(stock,{indicatorContext}):{};
  const add=(id,eligible,reason,missing=[])=>out.push({id,label:catalog.playbooks.find(p=>p.id===id).label,
    status:missing.length?'insufficient_data':eligible?'candidate':'not_matched',reason,missing,autoTrade:false});
  const history=ind.valid&&ind.bars>=27;

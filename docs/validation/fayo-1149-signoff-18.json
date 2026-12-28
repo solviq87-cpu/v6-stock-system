@@ -1,0 +1,52 @@
+{
+  "batch": "1149-18",
+  "reviewedCommit": "e77cf4c48bcec3dda5b04e91879b4669e71c3ee8",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-comparison-coverage.py": "85b9b761612985021db054ce84de966adbe1abed8af4e316bdff3126dde3d840",
+    "V6_BO/public/nova/research.js": "392f3f165350e47fa607ee9418514b141bf51f25d8356157acb8c39aa517e358",
+    "V6_BO/src/core/complete-workbench.js": "7919f66b73b8e0eee0ffeb3145be8d9cfb03dc3d3bb128ceee75dbe7a6c9c403",
+    "V6_BO/tests/dtl-final-evaluation-consumer.test.js": "96d8264701b00d7c86d0c790fec6f2b0ec98549149babfc0851f452f833a34f9"
+  },
+  "reviewedAt": "2026-12-21T23:40:05+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "只签三条研究接口原始权限、参数、断线重试、恢复及副作用边界。没有证明有效排名、当日首知、历史证券状态、收益或交易资格。",
+  "impactReview": "复用三条原路由和原工作台失败恢复记录，核对未改变其访问控制。本次完整实验调整调用方比较门槛和页面读数，补做双宽操作、用户导出和清空复核。",
+  "evidenceSHA256": {
+    "fayo-1149-comparison-coverage.json": "e997c0979327b7f49b661df8de5b8b83c8c148100ec97e8de88d5e1a2b4b2dcf",
+    "fayo-1149-research-retry.json": "4f0df24edf53fb8c26068cbbf16bade0e87193544763671879763a57bf802cba"
+  },
+  "items": [
+    {
+      "id": "RT051",
+      "subject": "/api/reference-strategy-research 路由权限及异常边界 POST E",
+      "group": "C22",
+      "decision": "正式验收",
+      "finding": "原策略对照研究。匿名锁定、观看 403、错误方法 405、格式和输入错误 400。断线重试后四套原评估各 240 条未知，导出与接口一致，修改输入后清旧。",
+      "evidence": [
+        "fayo-1149-research-retry.json"
+      ]
+    },
+    {
+      "id": "RT058",
+      "subject": "/api/research/adaptive-market 路由权限及异常边界 POST E",
+      "group": "C21",
+      "decision": "正式验收",
+      "finding": "自适应研究。匿名锁定、观看 403、方法 405、格式 400、输入 422。断线重试 200，后台任务核对并导出，编辑后清空，账户未改写。",
+      "evidence": [
+        "fayo-1149-research-retry.json"
+      ]
+    },
+    {
+      "id": "RT064",
+      "subject": "/api/research/complete-run 路由权限及异常边界 POST E",
+      "group": "C22",
+      "decision": "正式验收",
+      "finding": "完整实验。拒绝匿名、观看、错误方法及无效输入，断线后重试成功，任务与导出核对。新版追加 600884 双宽查看 54 个策略，未把不可评价记录列作落选。",
+      "evidence": [
+        "fayo-1149-research-retry.json",
+        "fayo-1149-comparison-coverage.json"
+      ]
+    }
+  ]
+}

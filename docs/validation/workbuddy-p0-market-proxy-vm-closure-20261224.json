@@ -1,0 +1,179 @@
+{
+  "id": "WB-20261224-40",
+  "capturedAtUtc": "2026-12-24T02:28:17Z",
+  "phase": "①基线与P0修复",
+  "scope": "回补market-proxy-transport测试VM对em.js真实行情传输词法闭包的抽取，使原八项传输合同实际执行；不修改生产传输、供应商限制、权限、预算或原业务断言",
+  "baseline": {
+    "head": "9752a5483a69fd86e1278a05ca7716a1dcec1244",
+    "headId": "WB-20261224-39",
+    "parent": "b6b31711f195107e83579315c7cfd396a64aec11",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "platform": "win32",
+    "worktreeCleanBeforeEdit": true
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/market-proxy-transport.test.js",
+    "tests": 8,
+    "pass": 0,
+    "fail": 8,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 247.6064,
+    "commonFailure": "ReferenceError: wireBudget is not defined",
+    "failedTests": [
+      "a native request with no socket event still expires and releases its existing supplier slot",
+      "standard HTTPS and ALL proxy settings use one bounded byte transport without leaking proxy values to argv",
+      "unproxied environments keep the native transport",
+      "native provider restrictions retain their original refusal and release the slot without another transport",
+      "proxy restrictions stop immediately without native fallback and temporary bytes are removed",
+      "redirects, transfer failures and oversized responses remain failures instead of empty successful quotes",
+      "existing JSON-only curl callers retain their parsed JSON contract",
+      "isolated daily pair checks use one governed anonymous request without impersonating another site"
+    ],
+    "note": "完整TAP曾显示该文件的连续失败段；当前WB-39 HEAD单文件复验确认八项均在各自业务合同完成前受同一VM闭包缺口影响，不把旧TAP中的部分表面错误当成当前完整分母"
+  },
+  "rootCause": {
+    "classification": "测试VM词法闭包装配缺口，不是生产wireBudget接口缺失",
+    "productionDefinitions": {
+      "file": "V6_BO/em.js",
+      "wireBudget": "生产第81行定义；无admission时保留原毫秒预算，有admission时使用剩余截止时间并在耗尽时抛出",
+      "nodeGetBytes": "生产第94行调用wireBudget，并依赖startWire、markWire及原生HTTPS/governor",
+      "curlGet": "生产第2495行调用wireBudget，并依赖startWire、markWire及有界curl/governor",
+      "provenanceState": "生产第66至75行真实定义wireMarks、wireSequence、startWire和markWire"
+    },
+    "testDefect": "原harness只抽取usesMarketProxy、nodeGetBytes和curlGet三个函数，没有抽取上述helper及状态；因此三个入口一经调用即解析不到wireBudget，后续startWire/markWire也必然缺失",
+    "whyNotProductionFix": "生产定义、调用和状态均存在；完整em.js相邻套件可直接加载并执行这些路径。本批不以生产新增全局函数、删除budget调用或空helper stub掩盖测试宿主缺口"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/tests/market-proxy-transport.test.js"
+    ],
+    "productionFilesChanged": 0,
+    "testFilesChanged": 1,
+    "testBlobBefore": "205b2ec38874f4931fb2ddd10496683641b42483",
+    "testBlobAfter": "9d8c22bfbc0dc01ac7c85911fbc43fd2e92632cf",
+    "emBlobBefore": "89253a422c89794202b07e6c0ac59fe7feffdaf7",
+    "emBlobAfter": "89253a422c89794202b07e6c0ac59fe7feffdaf7",
+    "stateExtraction": "从真实source中的const wireMarks=new WeakMap()起，截取到function focusAdmission之前，得到生产wireMarks、wireSequence、startWire、markWire及原注释；起止锚点必须存在且顺序有效",
+    "functionExtraction": "在真实状态块之后继续用既有fn抽取wireBudget、usesMarketProxy、nodeGetBytes和curlGet，保持生产函数体不变",
+    "testsAdded": 0,
+    "testsRemoved": 0,
+    "assertionsRemovedOrRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "productionBudgetChanged": false,
+    "productionProvenanceChanged": false,
+    "permissionsOrLocksChanged": false,
+    "schemaChanged": false
+  },
+  "verification": {
+    "targetFileAfter": {
+      "command": "node --test V6_BO/tests/market-proxy-transport.test.js",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 534.9595,
+      "fullFilePassed": true,
+      "explicitlyRetained": [
+        "无socket事件的原生请求仍按绝对期限超时、销毁并释放既有supplier slot",
+        "https_proxy/HTTPS_PROXY/all_proxy/ALL_PROXY使用同一有界字节传输，代理凭据不进入argv，NO_PROXY环境不被改写",
+        "无代理环境继续使用原生HTTPS，成功响应清除绝对期限",
+        "原生及代理403/429保留MARKET_RESTRICTED、释放slot且不增加另一传输",
+        "重定向、curl失败和超过8e6字节的响应均失败关闭，临时目录被清理",
+        "既有curl JSON调用仍返回解析对象而非Buffer",
+        "隔离日线双代码检查保持单次受治理匿名请求、去重、来源/tier/数据校验和BUDGET限制"
+      ]
+    },
+    "adjacentContracts": {
+      "command": "node --test V6_BO/tests/em-request-budget.test.js V6_BO/tests/em-funds-batch-recovery.test.js",
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 1253.4701,
+      "scope": "完整em.js真实governor/预算/焦点传输/派发见证及资金批量恢复相邻合同；不是外部供应商联网验收"
+    },
+    "remainingObservedContracts": {
+      "physicalLoopbackTransport": {
+        "command": "node --test V6_BO/tests/fayo-b34-physical-transport.test.js",
+        "tests": 10,
+        "pass": 8,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "durationMs": 4257.8225,
+        "remaining": [
+          "B34 actual curl 429 Retry-After persists and blocks native curl and absolute-name aliases without another wire request",
+          "B34 a real 200 response followed by corrupt persisted state is observed but never reported as publishable success"
+        ],
+        "classification": "与WB-18完整TAP相同的两个governor私有状态持久化失败；本批未修改governor、0700/0600门或这些测试，未把它们计入8/8或77/77，也不宣称其后续持久化断言已恢复",
+        "networkScope": "仅openssl生成的临时自签名证书、127.0.0.1 HTTPS及本地代理/子进程；路由适配器拒绝外部主机"
+      }
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "syntaxAndDiff": {
+      "marketProxyTransportNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "fullSuite": "未在WB-40后重跑完整npm test；8项、77项和8/10物理回环结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "当前Windows Node 22.23.4的生产源抽取、合成传输及真实本地回环结果；没有取得Linux实机、外部供应商、完整适用回归或发布兼容结论",
+    "externalEffects": "目标及77项相邻测试使用合成传输；物理传输只访问测试自建回环服务。未连接真实行情供应商、操作账户、交易、实发通知、部署或产生新费用"
+  },
+  "fullWindowsBaselineUnchanged": {
+    "id": "WB-18",
+    "planned": 17782,
+    "topLevelResults": 17782,
+    "nodeSummaryTests": 17794,
+    "pass": 14069,
+    "fail": 3653,
+    "cancelled": 31,
+    "skipped": 41,
+    "durationMs": 1620618.0656,
+    "tap": "C:/Users/28957/AppData/Local/Temp/tmp.L8HL45sWFb/full.tap",
+    "failureJson": "C:/Users/28957/AppData/Local/Temp/tmp.L8HL45sWFb/full.tap.failure.json",
+    "sha256": "ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899"
+  },
+  "unchanged": {
+    "productionMarketTransport": true,
+    "marketProxyEnvironmentSemantics": true,
+    "providerRestrictionAndBudgetRules": true,
+    "privateDirectory0700AndFile0600Gates": true,
+    "authenticationLocksAndPermissions": true,
+    "strategyAndTradingRules": true,
+    "originalEightTestsAndAssertions": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "realSupplierRequests": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "marketProxyTransportFilePassed": true,
+    "physicalLoopbackTransportFilePassed": false,
+    "phaseOneCompleted": false
+  },
+  "rollback": "回退WB-40独立提交只恢复WB-39的market-proxy-transport三函数VM抽取，并移除本批证据及三处交接；生产em.js不变。保留修前0/8、修后8/8、相邻77/77及物理回环8/10证据，后续依赖先逆序回退"
+}

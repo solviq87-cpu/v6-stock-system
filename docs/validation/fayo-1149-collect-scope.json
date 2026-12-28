@@ -1,0 +1,47 @@
+{
+  "snapshot": "278bc02945dc4f47c8751c69",
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "symbol": "600884",
+      "provider": "sina",
+      "bars": 120,
+      "day": "2026-12-21",
+      "close": 9.84,
+      "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+      "wrongSymbolRejected": true,
+      "wrongProviderRejected": true,
+      "providerCleared": true,
+      "recovered": true,
+      "writes": 0
+    },
+    {
+      "width": 1440,
+      "role": "view",
+      "privateReads": 0
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "symbol": "600884",
+      "provider": "sina",
+      "bars": 120,
+      "day": "2026-12-21",
+      "close": 9.84,
+      "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+      "wrongSymbolRejected": true,
+      "wrongProviderRejected": true,
+      "providerCleared": true,
+      "recovered": true,
+      "writes": 0
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "privateReads": 0
+    }
+  ],
+  "pushCalls": 0,
+  "scope": "实际新浪未复权原档，东方财富及记忆为空。错股与混源仅负控，未触发采集。"
+}

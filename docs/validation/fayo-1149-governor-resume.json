@@ -1,0 +1,306 @@
+{
+  "gov": {
+    "control": "loopback HTTP 503 and 429, retained Tencent record only",
+    "live": false,
+    "quoteAt": 1797581700000,
+    "code": "000001",
+    "rows": [
+      {
+        "phase": "暂停",
+        "at": 1797798878194,
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": 503,
+          "failures": 3,
+          "resumeAt": 1797798908037,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 8
+        },
+        "until": 1797798968040,
+        "http429": 1
+      },
+      {
+        "phase": "试读中",
+        "at": 1797798908147,
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": 503,
+          "failures": 3,
+          "resumeAt": 1797798908037,
+          "probing": true,
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 8
+        },
+        "until": 1797798968040,
+        "http429": 1
+      },
+      {
+        "phase": "未熔断",
+        "at": 1797798908615,
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": null,
+          "failures": 0,
+          "resumeAt": null,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 1,
+          "refused": 8
+        },
+        "until": 1797798968040,
+        "http429": 1
+      }
+    ],
+    "errors": [
+      "market HTTP 503",
+      "market HTTP 503",
+      "market HTTP 503"
+    ],
+    "blocked": [
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit"
+    ],
+    "limits": [
+      "provider-response",
+      "provider-response"
+    ],
+    "marks": [
+      {
+        "path": "/history",
+        "at": 1797798876037
+      },
+      {
+        "path": "/history",
+        "at": 1797798877036
+      },
+      {
+        "path": "/history",
+        "at": 1797798878036
+      },
+      {
+        "path": "/limit",
+        "at": 1797798878039
+      },
+      {
+        "path": "/history",
+        "at": 1797798908071
+      }
+    ]
+  },
+  "ref": {
+    "control": "controlled loopback failures followed by one normal reference-index request",
+    "live": false,
+    "rows": [
+      {
+        "phase": "暂停",
+        "at": 1797798966252,
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": 503,
+          "failures": 3,
+          "resumeAt": 1797798996080,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 0,
+          "refused": 8
+        },
+        "until": 1797799056082,
+        "http429": 1,
+        "submitted": 11,
+        "dispatched": 3,
+        "transports": {
+          "node-https": {
+            "attempts": 3,
+            "responses": 3,
+            "completedTasks": 0,
+            "rejectedTasks": 3
+          },
+          "curl": {
+            "attempts": 0,
+            "responses": 0,
+            "completedTasks": 0,
+            "rejectedTasks": 0
+          }
+        }
+      },
+      {
+        "phase": "未熔断",
+        "at": 1797798997639,
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": null,
+          "failures": 0,
+          "resumeAt": null,
+          "probing": false,
+          "openings": 1,
+          "recoveries": 1,
+          "refused": 8
+        },
+        "until": 1797799056082,
+        "http429": 1,
+        "submitted": 12,
+        "dispatched": 4,
+        "transports": {
+          "node-https": {
+            "attempts": 3,
+            "responses": 3,
+            "completedTasks": 0,
+            "rejectedTasks": 3
+          },
+          "curl": {
+            "attempts": 1,
+            "responses": 1,
+            "completedTasks": 1,
+            "rejectedTasks": 0
+          }
+        }
+      }
+    ],
+    "index": {
+      "ok": true,
+      "source": "tencent-qt",
+      "asOf": "2026-12-20T20:36:37.524Z",
+      "asOfKind": "retrieved-at-not-quote-time",
+      "crossValidated": false,
+      "items": {
+        "sh": {
+          "quoteAt": 1797581667000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797798997524,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 217330524,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 3619.74,
+          "changePct": 0.1,
+          "previousClose": 3616.04,
+          "code": "sh000001",
+          "name": "上证指数"
+        },
+        "sz": {
+          "quoteAt": 1797581646000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797798997524,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 217351524,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 10722.55,
+          "changePct": -0.84,
+          "previousClose": 10813.23,
+          "code": "sz399001",
+          "name": "深证成指"
+        },
+        "cyb": {
+          "quoteAt": 1797581661000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797798997524,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 217336524,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 2338.39,
+          "changePct": -1.19,
+          "previousClose": 2366.47,
+          "code": "sz399006",
+          "name": "创业板指"
+        },
+        "kc50": {
+          "quoteAt": 1797581649000,
+          "quoteSource": "tencent-index",
+          "source": "tencent-index",
+          "receivedAt": 1797798997524,
+          "tradeDate": "2026-12-18",
+          "mode": "index-observation",
+          "quoteAgeMs": 217348524,
+          "quoteStatus": "stale",
+          "freshness": "stale",
+          "missingReason": "stale-original-time",
+          "canTrade": false,
+          "canNotify": false,
+          "verifiedLive": false,
+          "price": 1343.9,
+          "changePct": 0.28,
+          "previousClose": 1340.12,
+          "code": "sh000688",
+          "name": "科创50"
+        }
+      },
+      "rejected": {},
+      "closeDay": "2026-12-18",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false,
+      "missing": []
+    },
+    "marks": [
+      {
+        "path": "/history",
+        "at": 1797798964089
+      },
+      {
+        "path": "/history",
+        "at": 1797798965078
+      },
+      {
+        "path": "/history",
+        "at": 1797798966079
+      },
+      {
+        "path": "/limit",
+        "at": 1797798966082
+      }
+    ],
+    "blocked": [
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit",
+      "transport-circuit"
+    ],
+    "errors": [
+      "market HTTP 503",
+      "market HTTP 503",
+      "market HTTP 503"
+    ],
+    "limits": [
+      "provider-response",
+      "provider-response"
+    ]
+  }
+}

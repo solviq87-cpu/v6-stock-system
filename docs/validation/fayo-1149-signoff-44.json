@@ -1,0 +1,54 @@
+{
+  "batch": "1149-44",
+  "reviewedCommit": "3ca5c4501a597ebede1eaaf98cb381efce92043a",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-daily-reference.py": "48bcd4eafd50bd1e0f0088c6bd9f457566f9c803733a3b8164d57d059b96c9ef",
+    "V6_BO/public/nova/research.js": "6a9ea9816c163268c80538c7c1556f45a984487f32ee1f793cab124134bc2496",
+    "V6_BO/scripts/verify-cache-workers.py": "647c3cfcd38b31ce81115f79e28adb6b8cd8837d9cd43d22826b558a56c24461",
+    "V6_BO/src/server/research-disk-operations.js": "ab3e2249ad3ba884992c0987ff5fe5e0ba095a72b38fec12bdfa6cccb4ba700c",
+    "V6_BO/src/strategy/cached-kline-adapter.js": "d58f2cfffec2270a6f8c42a49383228a380cbbbb24c267407c789286c35e8e5b",
+    "V6_BO/src/strategy/persistent-research-cache.js": "84ee5f858b4a26d4aadf9266a8b28fcbc3216c1cd5528d0cc91b85483a84934c",
+    "V6_BO/tests/research-disk-worker-isolation.test.js": "701376b0106db61734542ce0c4e7c4acd3777febb89908053547bb1d197db210"
+  },
+  "reviewedAt": "2026-12-22T05:05:21+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "核同口径前收及收盘日线展示。实测为浏览器两宽。未签实机、全来源覆盖、实时确认、公告正文或历史成交。",
+  "impactReview": "verify_price53.py 独立 Decimal 逐值核对，当前 verify-daily-reference.py 复核 chartSeries。历史展示与缓存实验只读同日来源，不将不同复权序列拼接。C31 本批补成交额说明，未调整价格或评分。",
+  "evidenceSHA256": {
+    "fayo-1149-price-receipts.json": "635edb44ba4d6ade14d48d7e91669dc7dca77b8f817d2a6771efb1336511ea0f",
+    "fayo-1149-daily-reference.json": "24cac9679f86d8a08d40f2b662e445242ea42132d66a40c0c66f8797359eb61d",
+    "fayo-1149-chart-continuity.json": "81b5017c893972e7626a778ed5739cdf62bcf07229ca332a5b02d8ae9247cbb6",
+    "fayo-1149-cross-session.json": "309ed645730e2dc7e5cf34324c5446f2ede11266f28480a3ec0c44b137cfa55d",
+    "fayo-1149-cache-amounts.json": "91fc4e1aedc9e955247e876522591ce14703cc0f5e3232bfd0d6a61eed82dc6e",
+    "fayo-1149-cache-raw-check.json": "eb3585ba5b8a9540bb120ca0fecd16eb16dbd2d4fb3586d0ecb0e12ea1d470b0"
+  },
+  "items": [
+    {
+      "id": "MD20",
+      "subject": "旧缓存及新源日涨跌额、涨幅、振幅按同口径前收计算",
+      "group": "日线回看与前收",
+      "decision": "正式验收",
+      "finding": "编辑桌面、观看窄屏逐日核对 000586、688049、600000 的 12 月 17、18 日同口径前收、涨跌额、涨幅及振幅。另用 Decimal 对当前图表投影的 36 份腾讯及同花顺档案逐对复算 3951 组，36 个首根无前收。两角色跨页同一批次延续，编辑端另验换版拒绝。",
+      "evidence": [
+        "fayo-1149-price-receipts.json",
+        "fayo-1149-daily-reference.json",
+        "fayo-1149-chart-continuity.json"
+      ]
+    },
+    {
+      "id": "MD33",
+      "subject": "公开最近有效收盘及日线，带来源日期及未知提示",
+      "group": "日线回看与前收",
+      "decision": "正式验收",
+      "finding": "双身份原图表展示 3 股收盘、日线、实际来源和接收时点，首根前收明确未知。600884 跨交易日页面分别列 12 月 18 日同花顺 9.6 元和 21 日腾讯 9.84 元，均明确仅供回看。21 日另与新浪未复权原档收盘交叉核对。",
+      "evidence": [
+        "fayo-1149-price-receipts.json",
+        "fayo-1149-chart-continuity.json",
+        "fayo-1149-cross-session.json",
+        "fayo-1149-cache-amounts.json",
+        "fayo-1149-cache-raw-check.json"
+      ]
+    }
+  ]
+}

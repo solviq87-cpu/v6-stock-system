@@ -419,6 +419,18 @@ test('decay cooldown persists, needs ten subsequent recovered days, then five un
  assert.equal(recovered.shadowWeightsChanged,false);
  assert.deepEqual(recovered.shadowWeights,previous.shadowWeights);
  assert.equal(recovered.rollbackReviewSuggested,false);
+ // Exercise archived reviews from the producer, including legacy research,
+ // the first decline, monitoring and recovery. No reconstructed weights.
+ const {validateArchivedShadowReview,validateShadowReview}=require('../src/core/shadow-rollback-executor');
+ for(const report of [previous,alert,cooling,recovered]){
+  assert.equal(typeof validateShadowReview(report.factorPromotionReview),'string');
+  assert.doesNotThrow(()=>validateArchivedShadowReview(report));
+  for(const patch of [{withdrawn:true},{trialAudit:{...report.trialAudit,status:'cancelled'}},
+    {preregistration:{...report.preregistration,revoked:true}},
+    {shadowWeightsChanged:!report.shadowWeightsChanged},
+    {holdout:{...report.holdout,candidateEvaluated:!report.holdout.candidateEvaluated}}])
+   assert.throws(()=>validateArchivedShadowReview({...report,...patch}));
+ }
  // Exactly the same evidence is not a new evolution iteration.
  assert.equal(evolveShadowFactors(ten,
   {now:finalClock,previous,previousCooldown:recovered}).fingerprint,recovered.fingerprint);
@@ -1516,4 +1528,21 @@ test('original legacy sealed decay alert without the newer gate remains a restri
  const resumed=evolveShadowFactors([...history,episode(61)],{now:finalClock,previous,previousCooldown:legacy});
  assert.equal(resumed.status,'paused-shadow-cooldown');assert.equal(resumed.cooldown.phase,'active');
  assert.equal(resumed.shadowWeightsChanged,false);
+});
+
+test('sparse shadow sections keep both five-session gaps on the original calendar',()=>{
+ const gaps=new Set([1,37,49]);
+ // Reuse the previous day's six symbols in each split. These rows have
+ // overlapping targets and cannot move a split or count as fresh outcomes.
+ const source=Array.from({length:56},(_,i)=>episode(i,{reuseSymbols:gaps.has(i)}));
+ const r=evolveShadowFactors(source,{now:finalClock});
+ assert.equal(r.excludedOrUnmaturedDays,3);
+ assert.equal(r.sampleIndependence.excludedOverlappingRows,18);
+ assert.equal(r.trainingEnd,dates[30]);
+ assert.equal(r.holdout.firstFreshDay,dates[50]);
+ assert.deepEqual([r.trainDays,r.validationDays,r.testDays],[30,7,6]);
+ assert.equal(r.productionWeightsChanged,false);
+ assert.equal(r.productionStrategyChanged,false);
+ assert.equal(evolveShadowFactors([...source].reverse(),{now:finalClock}).fingerprint,r.fingerprint);
+ assert.throws(()=>evolveShadowFactors([...source,source[1]],{now:finalClock}),/同一天/);
 });

@@ -1,0 +1,86 @@
+{
+ "schemaVersion": 1,
+ "title": "WB-125 · C16/RT013/RT015/REPORT12 四项原范围技术验收正式签收登记（提交阿音，不擅自签收）",
+ "date": "2026-12-26",
+ "inheritedHead": "9f8154b65b1bc9c02946e3c9b8f32f073580c45a",
+ "basis": "阿音已初步认可 C16、RT013、RT015、REPORT12 四项原范围技术验收依据",
+ "registrationStatus": "formal-signoff-registration-submitted",
+ "submittedTo": "阿音（技术裁决与验收）",
+ "formalSignoff": false,
+ "selfSignoff": false,
+ "total": 4,
+ "ids": [
+  "C16",
+  "RT013",
+  "RT015",
+  "REPORT12"
+ ],
+ "items": [
+  {
+   "id": "C16",
+   "group": "candidateReview47",
+   "acceptanceObject": "找回手机 · 校验绑定状态与脱敏展示。隔离验证取消、过期和错码，禁止实发",
+   "ownOriginalBasis": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。",
+   "proofs": [
+    "fayo-1149-masked-read.json",
+    "fayo-1149-phone220.json"
+   ],
+   "ayinPreliminaryRecognition": "已初步认可原范围技术验收依据",
+   "technicalAcceptancePass": true,
+   "registrationStatus": "formal-signoff-registration-submitted",
+   "formalSignoff": false,
+   "selfSignoff": false,
+   "notClaimed": "只提交正式签收确认，不擅自正式签收、不改写台账状态、不附加其他任务条件"
+  },
+  {
+   "id": "RT013",
+   "group": "candidateReview47",
+   "acceptanceObject": "/api/decision-sector-context 路由权限及异常边界 GET V",
+   "ownOriginalBasis": "只读路由原角色、匿名、错误方法、重复参数及恢复回包已核，未配置和收盘降级不作业务成功",
+   "proofs": [
+    "fayo-1149-read-roles.json"
+   ],
+   "ayinPreliminaryRecognition": "已初步认可原范围技术验收依据",
+   "technicalAcceptancePass": true,
+   "registrationStatus": "formal-signoff-registration-submitted",
+   "formalSignoff": false,
+   "selfSignoff": false,
+   "notClaimed": "只提交正式签收确认，不擅自正式签收、不改写台账状态、不附加其他任务条件"
+  },
+  {
+   "id": "RT015",
+   "group": "candidateReview47",
+   "acceptanceObject": "/api/fast-stock-moves 路由权限及异常边界 GET M",
+   "ownOriginalBasis": "原GET匿名、观看、编辑、错误方法与重复参数已核。12月23日13次真实盘中页面读取，390中断后4987毫秒恢复，46只观察、44待核。",
+   "proofs": [
+    "fayo-1149-read-roles.json"
+   ],
+   "ayinPreliminaryRecognition": "已初步认可原范围技术验收依据",
+   "technicalAcceptancePass": true,
+   "registrationStatus": "formal-signoff-registration-submitted",
+   "formalSignoff": false,
+   "selfSignoff": false,
+   "notClaimed": "只提交正式签收确认，不擅自正式签收、不改写台账状态、不附加其他任务条件"
+  },
+  {
+   "id": "REPORT12",
+   "group": "candidateReview47",
+   "acceptanceObject": "问题、根因、修复及验证",
+   "ownOriginalBasis": "本轮37条修复按原号、问题、根因、修复、提交、源文件和验证结果逐条映射。仅记录提复核。",
+   "proofs": [
+    "fayo-1149-fixes216.json"
+   ],
+   "ayinPreliminaryRecognition": "已初步认可原范围技术验收依据",
+   "technicalAcceptancePass": true,
+   "registrationStatus": "formal-signoff-registration-submitted",
+   "formalSignoff": false,
+   "selfSignoff": false,
+   "notClaimed": "只提交正式签收确认，不擅自正式签收、不改写台账状态、不附加其他任务条件"
+  }
+ ],
+ "previousSubmission": "docs/validation/fayo-wb124-formal-signoff-confirmation-20261225.md",
+ "boundaries": [
+  "正式签收状态由阿音裁定，当前 formalSignoff=false",
+  "不改写台账状态、不重复计数、不附加其他任务条件"
+ ]
+}

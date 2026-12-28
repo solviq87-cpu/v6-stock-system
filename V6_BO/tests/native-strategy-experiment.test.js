@@ -23,6 +23,46 @@ function validExecution(ctx){
  const native=runNativeDaily(h,{snapshots:resolved.snapshots||{},pythonEvidence:resolved.pythonEvidence||{},splitDay:resolved.splitDay??h.splitDay,generatedAt:resolved.generatedAt||'1970-01-01T00:00:00Z'});
  return {native,value:runUnifiedStrategyProject(h,{...resolved,experiment:undefined})};
 }
+test('STR13 51.a-d: preserve dated costs and risk in populated account and holdout archives',t=>{
+ const f=fixture(t),{experimentInput,dates,symbol,last,at}=require('./helpers/native-experiment-fixture.cjs');
+ const {history:h,options}=experimentInput(f.root),view=require('../src/core/native-strategy-experiment-view');
+ const snapshot=options.snapshots[symbol+'/'+last];
+ for(const date of dates.slice(25))options.snapshots[symbol+'/'+date]={...snapshot,
+  gptSnapshotObservedThrough:date,knownAt:at(date),observedThrough:date,marketObservedThrough:date};
+ h.stocks[0].market='main';h.maxPositionPct=5;
+ h.riskPolicy={version:'r1',maxPositionPct:6};
+ h.feeSchedules=[{version:'fixture-v1',effectiveFrom:'2024-12-01',feeBps:1,minFee:1,sellTaxBps:0}];
+ options.strategyHealth={minClosedTrades:2,maxDrawdownAlertPct:6};options.splitDay=32;
+ const r=runUnifiedStrategyProject(h,options).report,states=bytes(f.root);
+ const [registration,done]=S.readEvents(f.root),reg=registration.data;
+ const d=r.strategyDiagnostics.systems.gpt,b=r.independentPortfolios.systems.gpt;
+ assert.equal(d.holdoutTrades,36);assert.equal(d.holdoutEvidenceConsistent,true);
+ assert.equal(d.paperClosedTrades,38);assert.equal(d.liveEligible,false);
+ assert.equal(r.strategyComparison.systems[2].coverage.passed,39);
+ assert.equal(r.strategyComparison.protocol.maxPositionPct,5);
+ assert.deepEqual(r.strategyComparison.protocol.riskPolicy,h.riskPolicy);
+ assert.deepEqual(r.strategyComparison.protocol.feeSchedules,h.feeSchedules);
+ assert.ok(b.fills.every(row=>row.feeEvidence.version==='fixture-v1'));
+ assert.ok(b.fills.filter(row=>row.side==='buy').every(row=>row.qty*row.price<=50000));
+ assert.equal(E.archiveReportReadable(r,reg,done.data.matches),true);
+ assert.deepEqual(view.readNativeExperiment(f.root,{experimentId:'registered',includeReport:true}).report,r);
+ assert.equal(runUnifiedStrategyProject(h,options).experiment.reused,true);
+ for(const mutate of [x=>x.strategyComparison.protocol.feeSchedules[0].feeBps++,
+   x=>x.strategyComparison.protocol.riskPolicy.maxPositionPct++,
+   x=>x.strategyComparison.dataset.stocks++,x=>x.strategyComparison.source='substitute',
+   x=>x.strategyComparison.systems[2].coverage.passed--,x=>x.strategyComparison.totalCandidateSignals++,
+   x=>x.strategyDiagnostics.systems.gpt.review.policy.minClosedTrades--,
+   x=>x.strategyDiagnostics.systems.gpt.review.canApprove=true,x=>x.strategyDiagnostics.systems.gpt.rollingDiagnosis.verifiedDecay=true,
+   x=>x.strategyDiagnostics.systems.gpt.liveEligible=true,x=>x.strategyDiagnostics.summary.productionReady++,
+   x=>x.independentPortfolios.systems.gpt.metrics.closedTrades--]){
+  const copy=structuredClone(r);mutate(copy);
+  assert.equal(E.archiveReportReadable(copy,reg),false,mutate.toString());
+ }
+ const tampered=structuredClone(r);tampered.independentPortfolios.systems.gpt.fills[0].fees++;
+ assert.equal(E.archiveReportReadable(tampered,reg,done.data.matches),false);
+ assert.throws(()=>runUnifiedStrategyProject(h,{...options,portfolioConfig:{maxPositionPct:9}}),/同条件/);
+ assert.deepEqual(bytes(f.root),states);
+});
 test('opt-in preserves the original runner and original history/options',t=>{
  const f=fixture(t),h=history(),input=structuredClone(h),options={};
  const result=runUnifiedStrategyProject(h,options);

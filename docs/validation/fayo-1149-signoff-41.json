@@ -1,0 +1,105 @@
+{
+  "batch": "1149-41",
+  "reviewedCommit": "c32857d6713419b5a9ac2772a226b0a5f851c99f",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-momentum-speed.cjs": "114825870f650f509a46f7dd9c4cbcf78033a2df2cd93b86e2def4da24531590",
+    "V6_BO/em.js": "31e8e4b8f90f085f2f4882103017e4fba69117616a92395b37cea34288882943",
+    "V6_BO/public/nova/market.js": "ac5466a75700a31926dd2244f7580c61bbeec27b7f76fc25cb5349f7e1fdc1e4",
+    "V6_BO/public/nova/tianshu.html": "33bb70eb7fdf8f6f32e420198ff99f514e22394f41b6bfdb137d2e6d424ea180",
+    "V6_BO/server.js": "c4981ef1fd7351d4f9e7b13cfe2fd56d48cfcc5dde8d02fc6895934f51bd53ab",
+    "V6_BO/src/core/quote-observation-view.js": "b8ced276e201574c87cc2142c0a1f1cf5400a48b30a8b533d5f24f843b6d6951",
+    "V6_BO/tests/backend-pool-source-evidence.test.js": "173e1bdccfd0b88a880ea1a4e61b769520187fecfe6fa54a2789d74c4797378c",
+    "V6_BO/tests/market-consumer-contract.test.js": "7c87a1a35490f21adb0af78e753e0d8b0564a5c7e6ca97f50fc52010bde0afed"
+  },
+  "reviewedAt": "2026-12-22T04:41:38+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签 6 个编辑重算回执字段。未签命中、数量、独立报价、原生涨速覆盖、整卡或手机实机。",
+  "impactReview": "verify_momentum193 原双宽实读和主动重算。verify_momentum200 同批历史回放核对 164 只缺项。原批没有原生涨速，未用资金补涨速，变更不影响该批回执及缺项状态。poolReceiptLines 与日期、范围及归档标记逻辑未变。verify-momentum-speed.cjs 只补正负路径工程控制，不充作真实盘中数据。",
+  "evidenceSHA256": {
+    "fayo-1149-momentum193.json": "4fa94acd81244c7fd405bfc133571f106483b14bd649512ef198f0f32c3ade3b",
+    "fayo-1149-momentum200.json": "910335fa656fc309bd477c6bbebd4b25522bc09f3310a592b66c541189bb5147",
+    "fayo-1149-pool-actions.json": "1282f964d1fceee5bc4c3f35b5f3ebaa6f2ff7a03be7f590d38587437e35900c",
+    "fayo-1149-momentum-speed.json": "07ac478344f397a354d18277ba60cbdc23c24a2e1e7674a610ee810ee76aed09"
+  },
+  "items": [
+    {
+      "id": "FD236",
+      "subject": "C03 POST /api/intraday-strong boardFallback",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 boardFallback 原值 false 与页面「范围回退 否」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    },
+    {
+      "id": "FD237",
+      "subject": "C03 POST /api/intraday-strong note",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 note 原值 \"行情、必需指标或名册覆盖不完整，未能确认命中数\" 与页面「行情、必需指标或名册覆盖不完整，未能确认命中数」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    },
+    {
+      "id": "FD239",
+      "subject": "C03 POST /api/intraday-strong marketFrozen",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 marketFrozen 原值 false 与页面「收盘冻结 否」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    },
+    {
+      "id": "FD240",
+      "subject": "C03 POST /api/intraday-strong freezeUnavailable",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 freezeUnavailable 原值 false 与页面「归档缺失 否」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    },
+    {
+      "id": "FD241",
+      "subject": "C03 POST /api/intraday-strong snapshotRetained",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 snapshotRetained 原值 false 与页面「保留快照 否」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    },
+    {
+      "id": "FD242",
+      "subject": "C03 POST /api/intraday-strong snapshotDay",
+      "group": "C03 盘中动量主动重算",
+      "decision": "正式验收",
+      "finding": "两宽编辑重算逐项核对 snapshotDay 原值 \"20261221\" 与页面「2026-12-21」。原始报价批次 46af1fe2，缺涨速 164 只，命中数仍未知。",
+      "evidence": [
+        "fayo-1149-momentum193.json",
+        "fayo-1149-momentum200.json",
+        "fayo-1149-pool-actions.json",
+        "fayo-1149-momentum-speed.json"
+      ]
+    }
+  ]
+}

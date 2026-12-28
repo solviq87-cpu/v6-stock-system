@@ -102,6 +102,50 @@ test('cross-date funds remain dated estimates but cannot enter current analysis;
  assert.equal(funds({...base,mainInflow:null},at).analysisValue,null);
 });
 
+test('generic clocks cannot qualify funds carried beside a price observation',()=>{
+ const {fundsObservationView:funds}=require('../src/core/quote-observation-view');
+ const clocks={sourceTimestamp:now-1000,retrievedAt:now};
+ const base={mainInflow:0,fundsUnit:'CNY',fundsSource:'eastmoney',...clocks};
+ for(const fundsMethod of ['vendor-order-size-estimate','vendor-active-order-estimate']){
+  for(const quote of [{price:10},{quoteSource:'tencent'},{quoteAt:now-1000,receivedAt:now}]){
+   for(const missing of [{},{fundsSourceTimestamp:null,fundsRetrievedAt:null}]){
+    const flow=funds({...base,...quote,...missing,fundsMethod},now);
+    assert.equal(flow.quoteAt,null);assert.equal(flow.receivedAt,null);assert.equal(flow.value,0);
+    assert.equal(flow.analysisValue,null);assert.equal(flow.receiptAnalysisValue,null);
+    assert.equal(flow.reportedEstimateEligible,false);assert.equal(flow.missingReason,'missing-original-funds-time');
+   }
+   const originalOnly=funds({...base,...quote,fundsMethod,fundsSourceTimestamp:clocks.sourceTimestamp},now);
+   assert.equal(originalOnly.receivedAt,null);assert.equal(originalOnly.missingReason,'missing-received-time');
+   assert.equal(originalOnly.reportedEstimateEligible,false);assert.equal(originalOnly.receiptAnalysisEligible,false);
+   const receiptOnly=funds({...base,...quote,fundsMethod,fundsRetrievedAt:now},now);
+   assert.equal(receiptOnly.quoteAt,null);assert.equal(receiptOnly.analysisValue,null);
+   assert.equal(receiptOnly.reportedEstimateEligible,false);assert.equal(receiptOnly.receiptBasis,'local-receipt-only');
+   assert.equal(receiptOnly.receiptAnalysisValue,0);
+  }
+ }
+});
+
+test('legacy funds receipts and independently timed flows preserve their original clocks',()=>{
+ const {fundsObservationView:funds}=require('../src/core/quote-observation-view');
+ const legacy={mainInflow:0,unit:'CNY',source:'eastmoney',fundsMethod:'vendor-order-size-estimate',
+   sourceTimestamp:now-15000,retrievedAt:now-15000};
+ const standalone=funds(legacy,now);
+ assert.equal(standalone.analysisValue,0);assert.equal(standalone.receiptAnalysisValue,0);
+ assert.equal(standalone.reportedEstimateEligible,true);
+ assert.equal(funds({...legacy,fundsRetrievedAt:null},now).receiptAnalysisEligible,false);
+ const untimed=funds({...legacy,fundsSourceTimestamp:null},now);
+ assert.equal(untimed.analysisValue,null);assert.equal(untimed.receiptBasis,'local-receipt-only');
+ assert.equal(untimed.reportedEstimateEligible,false);
+ const mixed={...legacy,price:10,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now,
+   fundsSourceTimestamp:legacy.sourceTimestamp,fundsRetrievedAt:legacy.retrievedAt};
+ const independent=funds(mixed,now);
+ assert.equal(independent.analysisValue,0);assert.equal(independent.quoteAt,legacy.sourceTimestamp);
+ assert.equal(independent.receivedAt,legacy.retrievedAt);
+ const expired=funds(mixed,now+1);
+ assert.equal(expired.analysisValue,null);assert.equal(expired.receiptAnalysisValue,null);
+ assert.equal(expired.reportedEstimateEligible,true);
+});
+
 test('explicit non-market price bases cannot be counted as fresh market quotes across display and risk evidence',()=>{
  const {quoteUseEligibility}=require('../src/core/quote-observation-view');
  const valid={...row,price:10.32,receivedAt:now,canTrade:true,canNotify:true};
@@ -143,4 +187,41 @@ test('ordinary observed prices and dated historical marks keep their distinct di
   assert.equal(result.quoteAt,now-60000);
   assert.equal(result.canTrade,false);
  }
+});
+
+test('risk summary distinguishes retained stale ticks from unknown clocks and conflicts without restoring use',()=>{
+ const now=Date.parse('2026-12-17T17:00:00+08:00');
+ const stale={code:'600000',price:10,quoteAt:now-15001,receivedAt:now-1000,quoteSource:'tencent',quoteFreshness:'stale',canTrade:false,canNotify:false};
+ const rows=[stale,{...stale,quoteAt:null},{...stale,sourceConflict:true},{...stale,receivedAt:now+1},{...stale,quoteAt:now-1200},{...stale,simulated:true}];
+ const result=riskEvidenceView({stocks:rows},now);
+ assert.deepEqual(result.marketQuotes,{total:6,recent:0,stale:1,unknown:5,future:0,verifiedLive:false});
+ assert.equal(result.canTrade,false);
+ assert.equal(require('../src/core/quote-observation-view').quoteUseEligibility(stale,now).canNotify,false);
+});
+
+test('base quote f22 supplement keeps daily and five-minute percentages distinct',()=>{
+ const {baseQuoteEligibility,baseProviderQuoteEvidence,nativeSpeedEvidence,quoteRecordId,supplementQuoteFields}=require('../src/core/quote-observation-view');
+ const tencent={...row,quoteAt:now-50000,receivedAt:now-49000,priceBasis:'unadjusted',pct:2.4};
+ const eastmoney={...tencent,quoteSource:'eastmoney',receivedAt:now-48000,fiveMinuteChangePct:0.9};
+ const supplement=donor=>supplementQuoteFields(tencent,donor,now,'base-analysis');
+ assert.equal(baseQuoteEligibility(tencent,now).screeningEligible,true);
+
+ const percentages=supplement(eastmoney);
+ assert.equal(percentages.pct,2.4);
+ assert.equal(baseProviderQuoteEvidence(percentages,'fiveMinuteChangePct',now).value,0.9);
+ assert.equal(baseProviderQuoteEvidence(percentages,'speed',now),null);
+ assert.equal(percentages.speed,undefined);
+
+ const donor={...eastmoney,speed:0.4};
+ const supplemented=supplement(donor);
+ const speed=baseProviderQuoteEvidence(supplemented,'speed',now);
+ assert.deepEqual([speed.field,speed.unit,speed.value],['f22','percent',0.4]);
+ assert.equal(speed.recordId,quoteRecordId(donor));
+ assert.equal(speed.priceRecordId,quoteRecordId(tencent));
+ assert.equal(quoteRecordId(supplemented),quoteRecordId(tencent));
+ assert.equal(supplemented.pct,2.4);
+ assert.equal(nativeSpeedEvidence(supplemented,now),null);
+
+ assert.strictEqual(supplement({...donor,quoteFreshness:'stale'}),tencent);
+ assert.strictEqual(supplement({...donor,quoteAt:tencent.quoteAt+1000}),tencent);
 });

@@ -1,0 +1,36 @@
+[
+  {
+    "schemaVersion": 1,
+    "source": "sse.com.cn",
+    "eventId": "10841920",
+    "sourceRevisionId": "summary-90ae1b77491a42aaa8054f477da772fa3a68843eff2c59b0e5b31f2de507418c",
+    "kind": "original",
+    "supersedes": null,
+    "url": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20261223_10841920.shtml",
+    "title": "关于上海证券交易所2027年部分节假日休市安排的通知",
+    "body": "发布日期 2026-12-23，时分未披露。元旦 1 月 1 日至 3 日休市，劳动节 5 月 1 日至 5 日休市，5 月 6 日起开市。",
+    "bodyScope": "provider-summary",
+    "securities": [],
+    "publishedAt": null,
+    "receivedAt": 1798261420592,
+    "revisedAt": null
+  },
+  {
+    "schemaVersion": 1,
+    "source": "cninfo.com.cn",
+    "eventId": "1225664838",
+    "sourceRevisionId": "summary-9632e97bf4d7fe5c14ea5df8a21e934361cebd9ca77f41313f53ca39cc9bf533",
+    "kind": "original",
+    "supersedes": null,
+    "url": "https://static.cninfo.com.cn/finalpage/2026-11-11/1225664838.PDF",
+    "title": "思进智能成形装备股份有限公司关于回购股份方案实施完毕暨回购实施结果的公告",
+    "body": "公告编号 2026-044。截至 2026-11-10，公司累计回购 262 万股，方案已实施完毕。文件路径日期不作发布时间。",
+    "bodyScope": "provider-summary",
+    "securities": [
+      "003025"
+    ],
+    "publishedAt": null,
+    "receivedAt": 1798261453350,
+    "revisedAt": null
+  }
+]

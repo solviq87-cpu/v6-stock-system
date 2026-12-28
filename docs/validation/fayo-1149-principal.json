@@ -1,0 +1,136 @@
+[
+  {
+    "width": 1440,
+    "touch": false,
+    "actions": {
+      "setInitialKeep": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 3,
+          "fingerprint": "e29c0b47fb4f8c69b1910be84eb8ad38df5249b235f1484f4fac239714104902",
+          "msg": "模拟盘B·预选盘本金已修正为 121,440 元（持仓与记录保留）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 500000,
+          "initial": 121440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 3,
+          "trackingFingerprint": "e29c0b47fb4f8c69b1910be84eb8ad38df5249b235f1484f4fac239714104902"
+        }
+      },
+      "reset": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 4,
+          "fingerprint": "74be7696a2be96273cd4cebdf9137ac2203d124be1bda18f6c5a0b2132ee6d43",
+          "msg": "模拟盘B·预选盘已重置为121440元"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 121440,
+          "initial": 121440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 4,
+          "trackingFingerprint": "74be7696a2be96273cd4cebdf9137ac2203d124be1bda18f6c5a0b2132ee6d43"
+        }
+      },
+      "setInitial": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "fingerprint": "f5a0b7fbec0de7236ef4b669c773c57cf78a587c363bf3a35946f10603fa63fc",
+          "msg": "模拟盘B·预选盘本金已设为 131,440 元（持仓与交易记录已清空）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 131440,
+          "initial": 131440,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "f5a0b7fbec0de7236ef4b669c773c57cf78a587c363bf3a35946f10603fa63fc"
+        }
+      }
+    },
+    "unchanged_other": true,
+    "viewer_anonymous_mutations": "rejected",
+    "lostReplies": 0,
+    "brokerConnected": false
+  },
+  {
+    "width": 390,
+    "touch": true,
+    "actions": {
+      "setInitialKeep": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 3,
+          "fingerprint": "543c9e0d106d99850dc64c26d4c5d3bbe3bd4495b48eacc3da20df899cd535b5",
+          "msg": "模拟盘B·预选盘本金已修正为 120,390 元（持仓与记录保留）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 500000,
+          "initial": 120390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 3,
+          "trackingFingerprint": "543c9e0d106d99850dc64c26d4c5d3bbe3bd4495b48eacc3da20df899cd535b5"
+        }
+      },
+      "reset": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 4,
+          "fingerprint": "2a100d9dd04db29c73c4561fc5b84b43e2218b33c58a642cc9342b5a48e99495",
+          "msg": "模拟盘B·预选盘已重置为120390元"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 120390,
+          "initial": 120390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 4,
+          "trackingFingerprint": "2a100d9dd04db29c73c4561fc5b84b43e2218b33c58a642cc9342b5a48e99495"
+        }
+      },
+      "setInitial": {
+        "receipt": {
+          "ok": true,
+          "accountId": "pre",
+          "replica": false,
+          "revision": 5,
+          "fingerprint": "c7b441a7cd17581daefdc8d0aaf0a69c63b430c1bafab052e145360141b56bf5",
+          "msg": "模拟盘B·预选盘本金已设为 130,390 元（持仓与交易记录已清空）"
+        },
+        "readback": {
+          "accountId": "pre",
+          "cash": 130390,
+          "initial": 130390,
+          "enabled": false,
+          "tradesTotal": 0,
+          "trackingRevision": 5,
+          "trackingFingerprint": "c7b441a7cd17581daefdc8d0aaf0a69c63b430c1bafab052e145360141b56bf5"
+        }
+      }
+    },
+    "unchanged_other": true,
+    "viewer_anonymous_mutations": "rejected",
+    "lostReplies": 3,
+    "brokerConnected": false
+  }
+]

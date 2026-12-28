@@ -1,0 +1,458 @@
+{
+ "at": "2026-12-26T09:48:37.721Z",
+ "sha": "fd0242573225ffc3f93bbe9c3e71e2dd88bd15ae",
+ "node": "v22.23.4",
+ "historical": {
+  "date": [
+   "2026-12-22",
+   "morning-continuous-window"
+  ],
+  "source": "docs/validation/fayo-1149-intraday-108.json",
+  "quoteLevelCoverage": null,
+  "note": "Publication read age only. Neither the provider failure cause nor security-level freshness can be derived from the compact rolling windows.",
+  "windows": 40,
+  "publicationWithin15s": 27,
+  "publicationStale": 13,
+  "distinctStalePublications": [
+   1797903157835
+  ],
+  "staleBatches": [
+   9
+  ],
+  "staleRequests": [
+   27
+  ],
+  "stalled": [
+   {
+    "readAt": 1797903158836,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 1001,
+    "within15s": true,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903191003,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 33168,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903225163,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 67328,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903257480,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 99645,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903289993,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 132158,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903322337,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 164502,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903354755,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 196920,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903386979,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 229144,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903419480,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 261645,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903451829,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 293994,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903484583,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 326748,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903517891,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 360056,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903550456,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 392621,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903583996,
+    "asOf": 1797903157835,
+    "batches": 9,
+    "requested": 27,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 426161,
+    "within15s": false,
+    "withinFocusGap": false
+   },
+   {
+    "readAt": 1797903615996,
+    "asOf": 1797903612024,
+    "batches": 10,
+    "requested": 44,
+    "adjacent": 24,
+    "advancedReceived5To10": 9,
+    "maxGapMs": 12647,
+    "ageMs": 3972,
+    "within15s": true,
+    "withinFocusGap": false
+   }
+  ],
+  "baseReceipt": 1797903060202,
+  "stalePublicationAfterBaseMs": 97633,
+  "nextBaseReceipt": 1797903611629,
+  "finalTiming": {
+   "eligible": 878,
+   "outsideSession": 0,
+   "unverified": 0,
+   "reusedReceipt": 0,
+   "abnormalOrder": 0,
+   "received5To10": 411,
+   "sourceRepeated": 7,
+   "advancedReceived5To10": 411,
+   "receivedGapMs": {
+    "count": 827,
+    "min": 3095,
+    "max": 11307
+   },
+   "sourceAdvanceMs": {
+    "count": 820,
+    "min": 3000,
+    "max": 12000
+   },
+   "receiveDelayMs": {
+    "count": 820,
+    "min": 1700,
+    "max": 8369
+   },
+   "withoutPrevious": 51
+  }
+ },
+ "controlled": {
+  "note": "Synthetic 5s receipts on three prospective probes, not historical market data.",
+  "unheld": [
+   {
+    "ms": 0,
+    "codes": 3,
+    "continued": 0,
+    "exact5m": 0,
+    "strategies": 0
+   },
+   {
+    "ms": 95000,
+    "codes": 3,
+    "continued": 3,
+    "exact5m": 0,
+    "strategies": 0
+   },
+   {
+    "ms": 300000,
+    "codes": 3,
+    "continued": 3,
+    "exact5m": 3,
+    "strategies": 0
+   },
+   {
+    "ms": 305000,
+    "codes": 0,
+    "continued": 0,
+    "exact5m": 0,
+    "strategies": 0
+   }
+  ],
+  "held": [
+   {
+    "ms": 0,
+    "codes": 3,
+    "continued": 0,
+    "exact5m": 0,
+    "strategies": 1
+   },
+   {
+    "ms": 95000,
+    "codes": 3,
+    "continued": 2,
+    "exact5m": 0,
+    "strategies": 1
+   },
+   {
+    "ms": 300000,
+    "codes": 3,
+    "continued": 2,
+    "exact5m": 2,
+    "strategies": 1
+   },
+   {
+    "ms": 305000,
+    "codes": 1,
+    "continued": 0,
+    "exact5m": 0,
+    "strategies": 1
+   }
+  ]
+ },
+ "benchmarks": [
+  {
+   "syntheticRows": 5582,
+   "eligible": 3,
+   "unit": "ms",
+   "kind": "monitorPlan, CPU-only, mutable rows; alternating order",
+   "original": {
+    "p50": 4.573407999999972,
+    "p95": 6.8976089999999886,
+    "runs": 28
+   },
+   "candidate": {
+    "p50": 2.430309999999963,
+    "p95": 3.176894999999945,
+    "runs": 28
+   },
+   "raw": {
+    "original": [
+     4.305334000000016,
+     5.807096000000001,
+     5.868669000000068,
+     7.073904999999968,
+     4.504383000000075,
+     4.204773000000046,
+     4.027496000000042,
+     4.573407999999972,
+     6.58313499999997,
+     6.8976089999999886,
+     4.504232999999999,
+     5.9591649999999845,
+     5.183276000000092,
+     4.336431000000061,
+     5.067843000000039,
+     4.020795000000021,
+     6.367640999999935,
+     5.356155999999942,
+     4.611105000000066,
+     5.340583000000038,
+     3.0297630000000026,
+     4.191842999999949,
+     3.4679329999999027,
+     4.144452000000001,
+     4.591535000000022,
+     4.2827800000000025,
+     4.719246999999996,
+     4.15419600000007
+    ],
+    "candidate": [
+     2.2580310000000168,
+     3.1344400000000405,
+     3.0290320000000293,
+     2.6078469999999925,
+     2.902351000000067,
+     2.18602199999998,
+     3.027749999999969,
+     3.1814110000000255,
+     2.074143000000049,
+     2.430309999999963,
+     2.67325500000004,
+     2.91590199999996,
+     2.2786619999999402,
+     2.2477850000000217,
+     2.4328440000000455,
+     2.4236100000000533,
+     2.711232999999993,
+     3.0957220000000234,
+     3.176894999999945,
+     2.4191430000000764,
+     1.618787999999995,
+     2.0016239999999925,
+     1.798768999999993,
+     2.4081069999999727,
+     2.1422959999999875,
+     2.409458000000086,
+     2.9297330000000557,
+     3.0562529999999697
+    ]
+   }
+  },
+  {
+   "syntheticRows": 5582,
+   "eligible": 220,
+   "unit": "ms",
+   "kind": "monitorPlan, CPU-only, mutable rows; alternating order",
+   "original": {
+    "p50": 10.534165999999914,
+    "p95": 18.063534000000004,
+    "runs": 28
+   },
+   "candidate": {
+    "p50": 6.430414000000042,
+    "p95": 11.996321999999964,
+    "runs": 28
+   },
+   "raw": {
+    "original": [
+     13.080308999999943,
+     5.950121000000081,
+     10.534165999999914,
+     9.97718599999996,
+     9.023279000000002,
+     11.352868999999941,
+     11.968805999999972,
+     14.609837999999968,
+     13.25491199999999,
+     9.925167999999985,
+     10.619293000000084,
+     18.063534000000004,
+     20.901497999999947,
+     14.063505000000077,
+     14.663467999999966,
+     16.825390000000198,
+     8.850809000000027,
+     16.66783200000009,
+     9.320136000000048,
+     14.364522999999963,
+     10.41593799999987,
+     9.212403999999879,
+     9.591655000000173,
+     10.554806000000099,
+     8.871090000000095,
+     9.784595000000081,
+     8.995047000000113,
+     6.63697500000012
+    ],
+    "candidate": [
+     6.061419000000001,
+     5.969208999999978,
+     7.486214000000018,
+     8.115452000000005,
+     5.90014599999995,
+     6.426038000000062,
+     6.624866999999995,
+     15.465317000000027,
+     7.992557000000033,
+     7.09413399999994,
+     6.136323000000061,
+     6.430414000000042,
+     11.996321999999964,
+     6.8258599999999205,
+     8.530576999999994,
+     10.692477999999937,
+     8.093790000000126,
+     7.6165410000000975,
+     5.8111619999999675,
+     7.964613999999983,
+     5.92154800000003,
+     4.849814000000151,
+     7.092360999999983,
+     4.563623000000007,
+     5.603929999999991,
+     5.868517999999995,
+     5.670409999999947,
+     5.650028999999904
+    ]
+   }
+  }
+ ]
+}

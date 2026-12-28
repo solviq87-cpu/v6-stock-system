@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-UNIFIED-02",
+  "workItem": "WB-51～57 后的阶段性统一复验（只读定向，不替代正式验收）",
+  "capturedAt": "2026-12-24T15:43:59+08:00",
+  "head": "b252e43ad0ad8650428cf57d35d0040d9707cbf7",
+  "purpose": "按用户要求做阶段性统一复验而非把局部通过当作全系统验收；只做只读定向复验与失败归类，不改正式状态、分母或签收。",
+  "checks": [
+    {
+      "id": "C37-unified-recheck",
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "result": {"tests": 85, "pass": 61, "fail": 24, "skipped": 0},
+      "baseline": "e4e3d1f 证据 workbuddy-c37-unified-recheck-20261224.json 同为 85/61/24",
+      "classification": "23 项『研究目录须为0700』+ 1 项 flock / 目录 fsync 派生，业务断言未执行、不计通过",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "C03-targeted",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+      "baseline": "WB-48 后基线同为 33/40，失败编号 13/14/16/22/27/29/38",
+      "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock ENOENT 派生 ECONNREFUSED",
+      "delta": "失败编号逐条一致，无新增失败"
+    },
+    {
+      "id": "WB-56-57-adjacent",
+      "command": "node --test 12 文件相邻组合（public-stock-history-circuit-wiring、public-stock-history、shortline-v6-data、research-curl-circuit-wiring、eastmoney-snapshot-circuit-wiring、market-failover-circuit-wiring、market-data-center-circuit-wiring、phase4-market-failover-recovery、fayo-final-model-review、factor-health-runtime-consumer、factor-shadow-runtime-health、factor-health-worker-consumer）",
+      "result": {"tests": 90, "pass": 90, "fail": 0, "skipped": 0},
+      "delta": "无回归"
+    },
+    {
+      "id": "project-check",
+      "command": "npm run check；git diff --check；node --check 五个改动/新增文件",
+      "result": "failures=[]，空白与语法检查通过"
+    }
+  ],
+  "transport": {
+    "remoteHead": "362f6da20353cf8cc3d9c9af00130af13be64521",
+    "verifiedBy": "GitHub 只读 API list_commits（sha=分支名）与 git ls-remote 在间歇性 502 前一致；WB-56/57 尚未送达",
+    "localHead": "b252e43ad0ad8650428cf57d35d0040d9707cbf7",
+    "bundle": "wb-unpushed-wb56-57-20261224.bundle（19K，2 个增量提交，prerequisite 362f6da，目标 ref b252e43）；浅基线独立副本 git bundle verify + git fetch 完整恢复，两提交 SHA 与 tree SHA 逐条一致、fsck 干净",
+    "note": "仓库本身为 shallow；全历史基线 bundle 会缺对象，故用 uploadpack.allowReachableSHA1InWant 的 --depth=1 基线副本验证。未强推、未逐文件覆盖、未重做提交"
+  },
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 夹具超时与网络 502/schannel 集中登记保留；条件跳过不计通过；未跑全量回归、未安装依赖、未重试受阻网络排查",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "conclusion": "本阶段定向复验与既有基线一致，无新增业务失败；完整原 Linux 门禁、真实双角色、真机与盘中 8 项仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

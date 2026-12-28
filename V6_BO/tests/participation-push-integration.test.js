@@ -57,7 +57,7 @@ function scenario(t,preferences={}){
   for(const name of ['prepareRecommendationDelivery','extractStockCodes','pushAll','participationNotificationAllowed','bindParticipationRows','sendResultUnknown'])
     vm.runInContext(fn(name),c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
-  vm.runInContext(section("const FSQ = require('./feishuq.js');",'// opts.priority'),c);
+  vm.runInContext(section("const FSQ = require('./feishuq.js');",'// 将同一轮触发的信号'),c);
   f.context=c;f.config=config;
   f.quota=()=>JSON.parse(vm.runInContext('JSON.stringify(MSG_STAT)',c));
   f.advance=async delta=>{

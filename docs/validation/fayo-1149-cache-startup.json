@@ -1,0 +1,149 @@
+{
+  "pages": [
+    {
+      "width": 390,
+      "kind": "cache",
+      "invalidated": 0,
+      "inputs": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "denied": [
+        {
+          "code": "002045",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        },
+        {
+          "code": "600519",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        }
+      ],
+      "cleared": true
+    },
+    {
+      "width": 390,
+      "kind": "disk",
+      "invalidated": 0,
+      "inputs": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "denied": [
+        {
+          "code": "002045",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        },
+        {
+          "code": "600519",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        }
+      ],
+      "cleared": true
+    },
+    {
+      "width": 1440,
+      "kind": "cache",
+      "invalidated": 0,
+      "inputs": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "denied": [
+        {
+          "code": "002045",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        },
+        {
+          "code": "600519",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        }
+      ],
+      "cleared": true
+    },
+    {
+      "width": 1440,
+      "kind": "disk",
+      "invalidated": 0,
+      "inputs": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "denied": [
+        {
+          "code": "002045",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        },
+        {
+          "code": "600519",
+          "reason": "历史模拟成交必须使用未复权价格：adjust 不是 unadjusted"
+        }
+      ],
+      "cleared": true
+    }
+  ],
+  "notifications": 0
+}

@@ -1,0 +1,12 @@
+PASS retired viewer credentials cleared at cold start, legacy controllers denied
+PASS desktop owner password + isolated private OTP, 9 login widths
+PASS authenticated historical worker upgraded and account cache purged
+PASS cancel + confirm grant, phone authorization code + isolated OTP
+PASS desktop settings and holdings visible on phone, same bound owner and devices, 9 channel widths
+PASS owner-only evidence entry
+PASS desktop and mobile formal entry owner sessions
+PASS C07 desktop and mobile read the saved private preference and version
+PASS MD27 field dependencies, 258 active, 10 retired, historical rows inert
+PASS revocation confirmation + phone access denied
+PASS one-use independent owner recovery and rejected replay
+PASS private bootstrap credential and first trusted mobile device

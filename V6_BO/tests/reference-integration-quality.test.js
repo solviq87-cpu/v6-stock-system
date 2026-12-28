@@ -78,10 +78,12 @@ test('watchdog and late callbacks settle once and never retry unknown delivery',
  q.send('one',(ok,msg)=>results.push({ok,msg}));q.send('two');c.run();first(true,'late');
  assert.equal(results.length,1);assert.match(results[0].msg,/结果未知/);assert.deepEqual(sent,['one','two']);assert.equal(q.stats().retried,0);
 });
-test('retry honors minimum gap and only retries actual rate-limit responses',()=>{
- let count=0;const times=[];let c;const h=queue((_text,cb)=>{times.push(c.now());cb(++count>=3,count<3?'HTTP 429':'ok');},{minGap:5000});c=h.c;
- h.q.send('one');c.run();assert.deepEqual(times,[1000,6000,11000]);assert.equal(h.q.stats().retried,2);
- assert.equal(Q.RETRYABLE.test('code=9499 Bad Request'),false);assert.equal(Q.RETRYABLE.test('code=9499 too many request'),true);
+test('rate-limited sends honor the minimum gap between independent jobs and never retry',()=>{
+ const times=[],results=[];let c;const h=queue((text,cb)=>{times.push(c.now());cb(false,text);},{minGap:5000,retry:2});c=h.c;
+ const reasons=['HTTP 429','code=9499 Bad Request','code=9499 too many request'];
+ for(const reason of reasons)h.q.send(reason,(ok,msg)=>results.push([ok,msg]));
+ c.run();assert.deepEqual(times,[1000,6000,11000]);assert.equal(h.q.stats().retried,0);
+ assert.deepEqual(results,reasons.map(value=>[false,value]));
 });
 test('Feishu receipt requires HTTP success and consistent numeric codes',()=>{
  for(const payload of [{code:0},{StatusCode:0},{code:0,StatusCode:0}])assert.equal(receipt(200,payload).ok,true);
@@ -102,9 +104,9 @@ test('default private queue serializes actual probes and rechecks queued evidenc
    if(name==='./src/server/feishu-delivery-audit')return require('../src/server/feishu-delivery-audit');
    assert.fail('unexpected private queue dependency: '+name);
   },
-  process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuChannel:()=>({secret:'key',revision:0}), feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
+  process:{env:{V6_FEISHU_PRIVATE_SECRET:'key'}},S:{config:{}},feishuChannel:()=>({id:context.feishuSecId(),secret:'key',revision:0}), feishuSecId:()=> 'original',isReplica:()=>false,console:{warn(){},error(){}},
   prepareRecommendationDelivery:()=>({canRecommend:true}),feishuProbeSend:(id,key,text)=>{sent.push({id,key,text,at:c.now()});return new Promise(resolve=>pending.push(resolve));}});
- const a=source.indexOf('const _fsPrivateQueue ='),b=source.indexOf('// opts.priority',a);
+ const a=source.indexOf('const _fsPrivateQueue ='),b=source.indexOf('// 将同一轮触发的信号',a);
  vm.runInContext(fn('feishuProbeAuthority')+'\n'+fn('sendResultUnknown'),context);
  vm.runInContext(source.slice(a,b),context);
  const one=context.feishuSendPrivate('first',{}),two=context.feishuSendPrivate('second',{});

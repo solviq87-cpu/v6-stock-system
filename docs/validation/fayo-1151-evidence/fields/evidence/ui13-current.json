@@ -1,0 +1,107 @@
+{
+  "id": "UI13",
+  "scope": "isolated service, owner devices, original menus, no notification channels",
+  "base": "f5b480362109473f4b0a815bc43c57cdbfdabebb",
+  "views": [
+    {
+      "width": 1440,
+      "card": "C24",
+      "peer": "C40",
+      "writes": [
+        {
+          "action": "save-template",
+          "expectedRevision": 0,
+          "actual": 1,
+          "id": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "replayRevision": 1,
+          "otherDeviceEqual": true,
+          "active": 1,
+          "oldRole": 403
+        },
+        {
+          "action": "delete-template",
+          "expectedRevision": 1,
+          "actual": 2,
+          "id": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "replayRevision": 2,
+          "otherDeviceEqual": true,
+          "active": 0,
+          "oldRole": 403
+        }
+      ],
+      "changedContent": 422,
+      "replayedSaveDidNotRestore": true
+    },
+    {
+      "width": 390,
+      "card": "C40",
+      "peer": "C24",
+      "writes": [
+        {
+          "action": "save-template",
+          "expectedRevision": 0,
+          "actual": 1,
+          "id": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "replayRevision": 1,
+          "otherDeviceEqual": true,
+          "active": 1,
+          "oldRole": 403
+        },
+        {
+          "action": "delete-template",
+          "expectedRevision": 1,
+          "actual": 2,
+          "id": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+          "serverResponse": 200,
+          "replyDropped": true,
+          "doubleActivationRequests": 1,
+          "replayRevision": 2,
+          "otherDeviceEqual": true,
+          "active": 0,
+          "oldRole": 403
+        }
+      ],
+      "changedContent": 422,
+      "replayedSaveDidNotRestore": true
+    }
+  ],
+  "restart": [
+    {
+      "width": 1440,
+      "active": 0,
+      "removed": [
+        {
+          "id": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+          "revision": 2
+        },
+        {
+          "id": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "active": 0,
+      "removed": [
+        {
+          "id": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+          "revision": 2
+        },
+        {
+          "id": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+          "revision": 2
+        }
+      ]
+    }
+  ]
+}

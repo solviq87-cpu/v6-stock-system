@@ -46,6 +46,7 @@ test('actual fixture status matches its selected frontend without writing origin
    const status=await fixture.request('/api/lock/status');
    assert.equal(status.status,200);
    const expected=version(legacyFrontend?controller:service);
+   assert.equal(status.body.recoveryAppVer,version(controller),'recovery version is independent of the active entry');
    assert.equal(status.body.appVer,expected,'status describes the frontend actually served by this fixture');
    assert.equal(version(fs.readFileSync(path.join(fixture.tmp,'server.js'),'utf8')),expected);
    for(const entry of ['/','/m']){

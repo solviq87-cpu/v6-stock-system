@@ -1,0 +1,52 @@
+{"code":"initialized","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"phoneConnected":false}
+{"code":"started","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","mode":"normal","health":true,"url":"http://127.0.0.1:8787","phoneConnected":false}
+{"event": "start", "at": 1798437367312, "source": "2b9e069e71df9ab99d6e3fa38ac9049999db8186", "pid": 174350, "isolatedNetwork": true}
+{"event": "access-check", "at": 1798437367426, "phase": "setup", "roleAndPrivateHttp": [["edit", 200]], "deviceCount": 1}
+{"event": "temporary-peer", "at": 1798437367620, "index": 1, "http": 200, "ok": true, "kept": 1}
+{"event": "host", "at": 1798437367707, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798437368710, "action": "start", "preload": "after-stage-fsync", "code": "started", "health": true}
+{"event": "access-check", "at": 1798437368773, "phase": "armed-after-stage-fsync", "roleAndPrivateHttp": [["edit", 200], ["edit", 200]], "deviceCount": 2}
+{"event": "interrupted", "at": 1798437368802, "cut": "after-stage-fsync", "pid": 174401, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437368917, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "on-disk", "at": 1798437368919, "evidence": {"cut": "after-stage-fsync", "pid": 174401, "at": 1798437368784, "old": "122e6546ca413d7669fc1678311e5672152da7c28481fa595000b7d4bbf4a5e4", "next": "94ded7ed032e6ee3ba9fcc1b9727ed9a3a807eb9063dfcc3a2c31f4451df97fa", "live": "122e6546ca413d7669fc1678311e5672152da7c28481fa595000b7d4bbf4a5e4"}, "whole": true, "expected": "old", "links": 1, "privateResiduals": 1}
+{"event": "host", "at": 1798437370062, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "restarted", "at": 1798437370062, "pid": 174444, "cut": "after-stage-fsync", "unchangedAtBoot": true}
+{"event": "access-check", "at": 1798437370138, "phase": "restored-after-stage-fsync", "roleAndPrivateHttp": [["edit", 200], ["edit", 200]], "deviceCount": 2}
+{"event": "host", "at": 1798437370245, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798437371322, "action": "start", "preload": "before-rename", "code": "started", "health": true}
+{"event": "access-check", "at": 1798437371436, "phase": "armed-before-rename", "roleAndPrivateHttp": [["edit", 200], ["edit", 200]], "deviceCount": 2}
+{"event": "interrupted", "at": 1798437371456, "cut": "before-rename", "pid": 174482, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437371538, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "on-disk", "at": 1798437371540, "evidence": {"cut": "before-rename", "pid": 174482, "at": 1798437371451, "old": "f36111bd54fd7633e9429d43ca8442e058eff73b72e5c889c70ffacb63295ce2", "next": "8fb468f5a297e6971f2a66791cbbf048fd5f325a931c6181d4b67a22a7b65d0c", "live": "f36111bd54fd7633e9429d43ca8442e058eff73b72e5c889c70ffacb63295ce2"}, "whole": true, "expected": "old", "links": 2, "privateResiduals": 3}
+{"event": "host", "at": 1798437372417, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "restarted", "at": 1798437372417, "pid": 174537, "cut": "before-rename", "unchangedAtBoot": true}
+{"event": "access-check", "at": 1798437372509, "phase": "restored-before-rename", "roleAndPrivateHttp": [["edit", 200], ["edit", 200]], "deviceCount": 2}
+{"event": "host", "at": 1798437372601, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798437373665, "action": "start", "preload": "after-rename", "code": "started", "health": true}
+{"event": "access-check", "at": 1798437373754, "phase": "armed-after-rename", "roleAndPrivateHttp": [["edit", 200], ["edit", 200]], "deviceCount": 2}
+{"event": "interrupted", "at": 1798437373773, "cut": "after-rename", "pid": 174575, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437373844, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "on-disk", "at": 1798437373845, "evidence": {"cut": "after-rename", "pid": 174575, "at": 1798437373767, "old": "1dc85d91dfb779ea709b8f2aab28da30ecefa3b8eccf0d90e13c1760b12a8d94", "next": "b54b0d8147d8d04568b70b6e5f0f44f4e319be10b38733712593ef2d2f7bb001", "live": "b54b0d8147d8d04568b70b6e5f0f44f4e319be10b38733712593ef2d2f7bb001"}, "whole": true, "expected": "next", "links": 1, "privateResiduals": 4}
+{"event": "host", "at": 1798437374808, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "restarted", "at": 1798437374809, "pid": 174618, "cut": "after-rename", "unchangedAtBoot": true}
+{"event": "access-check", "at": 1798437374895, "phase": "restored-after-rename", "roleAndPrivateHttp": [["edit", 200], [null, 403]], "deviceCount": 1}
+{"event": "repeat", "at": 1798437374899, "http": 200, "ok": false, "revoked": 0}
+{"event": "temporary-peer", "at": 1798437375190, "index": 2, "http": 200, "ok": true, "kept": 1}
+{"event": "host", "at": 1798437375279, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798437376344, "action": "start", "preload": "after-dir-fsync", "code": "started", "health": true}
+{"event": "access-check", "at": 1798437376735, "phase": "armed-after-dir-fsync", "roleAndPrivateHttp": [["edit", 200], [null, 403], ["edit", 200]], "deviceCount": 2}
+{"event": "interrupted", "at": 1798437376761, "cut": "after-dir-fsync", "pid": 174671, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437376927, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "on-disk", "at": 1798437376928, "evidence": {"cut": "after-dir-fsync", "pid": 174671, "at": 1798437376755, "old": "9cc9af680f4c3b603d5453d744d0427b977e40d16c81457b7639907ff65a39f1", "next": "ffff6ba8b3d98e7e0c56fea8dccb2f832c5fe786682452672691c39322bc0a1c", "live": "ffff6ba8b3d98e7e0c56fea8dccb2f832c5fe786682452672691c39322bc0a1c"}, "whole": true, "expected": "next", "links": 1, "privateResiduals": 5}
+{"event": "host", "at": 1798437377871, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "restarted", "at": 1798437377871, "pid": 174723, "cut": "after-dir-fsync", "unchangedAtBoot": true}
+{"event": "access-check", "at": 1798437377945, "phase": "restored-after-dir-fsync", "roleAndPrivateHttp": [["edit", 200], [null, 403], [null, 403]], "deviceCount": 1}
+{"event": "repeat", "at": 1798437377950, "http": 200, "ok": false, "revoked": 0}
+{"event": "temporary-peer", "at": 1798437378228, "index": 3, "http": 200, "ok": true, "kept": 1}
+{"event": "ack", "at": 1798437378248, "http": 200, "ok": true, "revoked": 1}
+{"event": "host", "at": 1798437378422, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798437379384, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "access-check", "at": 1798437379454, "phase": "post-ack-ordinary-restart", "roleAndPrivateHttp": [["edit", 200], [null, 403], [null, 403], [null, 403]], "deviceCount": 1}
+{"event": "verified", "at": 1798437379455, "cuts": 4, "bootPid": 174851, "powerLoss": false, "normalWritesAfterRecovery": true, "privateResiduals": 5}
+{"code":"running","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"mode":"normal","health":true,"phoneConnected":false}
+{"code":"stopped","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186"}

@@ -39,9 +39,26 @@ function run(argv){
  }
  const statePath=options['--watch-state']||null;
  const previous=statePath?readWatchJournal(statePath):null;
- const report=runCompleteWorkbench(payload,
-  {previousWatchStates:previous?.states||[]});
- const flow=report.eightPointFlow;
+ const runOptions={previousWatchStates:previous?.states||[]};
+ let flow=runCompleteWorkbench(payload,runOptions).eightPointFlow;
+ if(statePath){
+  if(payload.history?.source!=='imported'||!payload.history.provider||
+     !payload.history.datasetId||flow.asOf!==payload.history.asOf||
+     flow.dimensions.testing.marketDataReviewReady!==true||
+     flow.dimensions.testing.accountReconciled!==true||
+     flow.dimensions.stock.status!=='historical-research-only')
+   throw Error('本地跨日观察池需要来源明确、公司行为核对声明及同日的导入历史证据；本轮不保存');
+  const fingerprint=crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+  const saved=commitWatchJournal(statePath,{date:flow.asOf,inputFingerprint:fingerprint,
+   states:flow.dimensions.stock.watchStates,expectedDigest:previous.digest});
+  // The committed journal is a read-only receipt passed back through the same
+  // production chain; no report field is overwritten after the run.
+  flow=runCompleteWorkbench(payload,{...runOptions,watchJournal:{
+   journal:{status:saved.reused?'same-day-reused':'local-private-saved',
+    revision:saved.revision,date:saved.date,digest:saved.digest,
+    sourceVerifiedExternally:false,canNotify:false},
+   states:saved.states}}).eightPointFlow;
+ }
  if(options['--holding-watch']){
   const local=readManualHoldingWatchFile(options['--holding-watch']);
   if(local.status!=='evaluated')throw Error('本地私有持仓风险文件不合格；不输出过期或无权限的风险数据');
@@ -54,23 +71,6 @@ function run(argv){
    warningsCount:local.counts.warningAlerts,
    privacy:'只显示汇总数量，不输出个人股票、成本、数量、报价及账户信息',
    notificationDelivered:false};
- }
- if(statePath){
-  if(payload.history?.source!=='imported'||!payload.history.provider||
-     !payload.history.datasetId||flow.asOf!==payload.history.asOf||
-     flow.dimensions.testing.marketDataReviewReady!==true||
-     flow.dimensions.testing.accountReconciled!==true||
-     flow.dimensions.stock.status!=='historical-research-only')
-   throw Error('本地跨日观察池需要来源明确、公司行为核对声明及同日的导入历史证据；本轮不保存');
-  const fingerprint=crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex');
-  const saved=commitWatchJournal(statePath,{date:flow.asOf,inputFingerprint:fingerprint,
-   states:flow.dimensions.stock.watchStates,expectedDigest:previous.digest});
-  flow.dimensions.stock.journal={status:saved.reused?'same-day-reused':'local-private-saved',
-   revision:saved.revision,date:saved.date,digest:saved.digest,
-   sourceVerifiedExternally:false,canNotify:false};
-  flow.dimensions.stock.notPersistedAcrossDates=false;
-  flow.dimensions.stock.previousStateCount=previous.states.length;
-  flow.dimensions.stock.watchStates=saved.states;
  }
  return flow;
 }

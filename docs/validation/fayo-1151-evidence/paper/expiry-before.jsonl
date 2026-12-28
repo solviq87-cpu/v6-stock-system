@@ -1,0 +1,8 @@
+{"timeInForce":["DAY"],"submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"timeInForce":{"value":"DAY"},"submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"timeInForce":null,"submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"timeInForce":42,"submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"timeInForce":"DAY ","submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"timeInForce":"DAY","submit":true,"closeReserved":0,"rejected":"委托已过期，不能继续成交","cash":2005,"events":0}
+{"timeInForce":"GTC","submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}
+{"submit":true,"closeReserved":1005,"nextDayFill":true,"cash":1000,"events":1}

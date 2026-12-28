@@ -72,23 +72,47 @@ function wanToYuan(text){
 function bseTradingDisclosures({directory,asOf=Date.now()}){
  if(!path.isAbsolute(directory)||!Number.isSafeInteger(asOf)||asOf<=0||asOf>Date.now())throw Error('交易披露路径或截点无效');
  const manifest=readBoundedJsonEvidence(path.join(directory,'disclosures.json'),policy).data;
- if(!Number.isSafeInteger(manifest.knownAt)||manifest.knownAt>Date.now()||!Array.isArray(manifest.documents)||manifest.documents.length>4)
+ // The original Python receipts use six fractional digits. Date.parse
+ // truncates beyond milliseconds. Round up so a later microsecond cannot
+ // qualify at the start of the same millisecond.
+ const instant=value=>{
+  if(Number.isSafeInteger(value))return value;
+  const m=typeof value==='string'&&/^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.(\d{1,6}))?(?:Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if(!m||!day(m[1]))return NaN;
+  return Date.parse(value)+(/[1-9]/.test((m[2]||'').slice(3))?1:0);
+ };
+ const {marketEvidenceAdverse}=require('./market-evidence-quality');
+ const validReceipt=input=>[input,input?.quality,input?.sourceReceipt,input?.feed,input?.feed?.quality].filter(x=>x!=null).every(x=>{
+  if(typeof x!=='object'||Array.isArray(x)||marketEvidenceAdverse(x,{historical:true})||x.partial===true||
+     ['status','state','feedStatus'].some(k=>/^(?:unavailable|unknown|invalid|partial|incomplete|retracted|revoked|withdrawn|superseded|invalidated|conflict|expired|stale)$/i.test(String(x[k]??'').trim())))return false;
+  const clocks=['firstKnownAt','firstObservedAt','knownAt','observedAt','capturedAt','receivedAt','availableAt','retrievedAt','revisedAt','recordedAt'];
+  return clocks.every(k=>x[k]==null||instant(x[k])>0&&instant(x[k])<=manifest.knownAt&&
+   (x.recordedAt==null||instant(x[k])<=instant(x.recordedAt)));
+ });
+ if(!Number.isSafeInteger(manifest.knownAt)||manifest.knownAt<=0||manifest.knownAt>Date.now()||!validReceipt(manifest)||
+    !Array.isArray(manifest.documents)||manifest.documents.length!==4)
   throw Error('交易披露归档身份无效');
  const readOriginal=(label)=>{
   if(typeof label!=='string'||!/^bse-seat-(?:detail(?:-page)?|222281|222301|222271)$/.test(label))throw Error('交易披露文件身份无效');
   const meta=readBoundedJsonEvidence(path.join(directory,'sources',label+'.meta.json'),policy).data;
   const compressed=require('./bounded-evidence-json').readBoundedEvidenceBytes(path.join(directory,'sources',label+'.raw.gz'),{...policy,maxBytes:1024*1024}).raw;
   const raw=require('node:zlib').gunzipSync(compressed,{maxOutputLength:1024*1024});
-  if(meta.status!==200||!meta.complete||hash(raw)!==meta.sha256||raw.length!==meta.bytes||(!Number.isFinite(Date.parse(meta.observedAt))||Date.parse(meta.observedAt)>manifest.knownAt))
+  if(meta.status!==200||meta.complete!==true||hash(raw)!==meta.sha256||raw.length!==meta.bytes||
+     typeof meta.observedAt!=='string'||!validReceipt(meta))
    throw Error('交易披露原件损坏或时点异常');
   return {meta,raw};
  };
  const unitsPage=readOriginal('bse-seat-detail-page');
  const page=new TextDecoder('utf8',{fatal:true}).decode(unitsPage.raw);
- if(unitsPage.meta.sha256!==manifest.unitsPageSha256||!page.includes('买入金额（元）')||!page.includes('卖出金额（元）')||!page.includes('成交金额（万元）'))
+ const detail=manifest.documents.find(doc=>doc?.label==='bse-seat-detail');
+ if(!detail||unitsPage.meta.method!=='GET'||
+    unitsPage.meta.url!=='https://www.bse.cn/disclosure/tradinginfodetail.html?id='+detail.id+'&gkxxlx=B'||
+    unitsPage.meta.sha256!==manifest.unitsPageSha256||!page.includes('买入金额（元）')||!page.includes('卖出金额（元）')||!page.includes('成交金额（万元）'))
   throw Error('交易披露原始单位依据不符');
  const seats=[],refs=[],summaries=[],ids=new Set();
  for(const doc of manifest.documents){
+  if(!doc||!Number.isSafeInteger(doc.id)||doc.id<=0||!validReceipt(doc)||
+     doc.label!=='bse-seat-detail'&&doc.label!=='bse-seat-'+doc.id)throw Error('交易披露归档身份无效');
   if(ids.has(doc.id))throw Error('交易披露重复');
   ids.add(doc.id);
   const {meta,raw}=readOriginal(doc.label);
@@ -118,11 +142,16 @@ function bseTradingDisclosures({directory,asOf=Date.now()}){
   summaries.push({symbol:r.zqdm,day:r.jyrq,reason:r.plyy,
    turnoverAmountCNY:wanToYuan(r.gpjyje),sourceRef:meta.sha256});
  }
+ // Even the reference list identifies the issuers. Before the whole
+ // receipt is visible, no code, count, amount or document hash is usable.
+ const base={asOf,knownAt:manifest.knownAt,source:'bse',allMarketNetInflow:null,supplierFundsEstimate:null,
+  completeDailyDisclosures:false,...FLAGS};
+ if(asOf<manifest.knownAt)return {...base,status:'not-known-at-cutoff',scope:'disclosed-seats-not-known',
+  rows:[],summaries:[],refs:[],rawSeatRecords:null,generation:null};
  const projection=groupLhbSeats({seats,receivedAt:manifest.knownAt,source:'bse',tradeDate:manifest.day});
- return {asOf,knownAt:manifest.knownAt,status:asOf<manifest.knownAt?'not-known-at-cutoff':'observed-disclosed-seats',
-  rows:asOf<manifest.knownAt?[]:[...projection.out].map(([symbol,row])=>({...row,symbol,selectedSeatNetCents:row.netBuy===null?null:row.depts.reduce((s,d)=>s+Math.round(d.buy*100)-Math.round(d.sell*100),0)})),
-  summaries:asOf<manifest.knownAt?[]:summaries,refs,source:'bse',scope:'four-explicit-disclosures-top-five-seats',
-  allMarketNetInflow:null,supplierFundsEstimate:null,completeDailyDisclosures:false,rawSeatRecords:seats.length,
-  generation:digest([refs,manifest.knownAt]),...FLAGS};
+ return {...base,status:'observed-disclosed-seats',
+  rows:[...projection.out].map(([symbol,row])=>({...row,symbol,selectedSeatNetCents:row.netBuy===null?null:row.depts.reduce((s,d)=>s+Math.round(d.buy*100)-Math.round(d.sell*100),0)})),
+  summaries,refs,scope:'four-explicit-disclosures-top-five-seats',rawSeatRecords:seats.length,
+  generation:digest([refs,manifest.knownAt])};
 }
 module.exports={readOfficialObservations,securityObservationAt,bseTradingDisclosures};

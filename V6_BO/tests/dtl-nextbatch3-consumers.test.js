@@ -1,8 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {projectRecentMarketCoverage}=require('../src/core/factor-daily-research-cycle');
-const {projectCaseFeatureEvidence,projectStrategyDegradationEvidence}=require('../src/core/evolution-research-statistics');
-const {classifyReviewCases,buildHypothesisDraft,designDefectEvidenceDigest}=require('../src/core/review-case-contract');
+const {projectCaseFeatureEvidence,projectStrategyDegradationEvidence,projectFourTypeSampleStudy,projectRecentStrategyCaseEvidence}=require('../src/core/evolution-research-statistics');
+const {classifyReviewCases,buildHypothesisDraft,designDefectEvidenceDigest,projectFourTypeHypothesisFormation}=require('../src/core/review-case-contract');
 const {projectEventOutcomeWindows}=require('../src/core/event-path-review');
 const {projectDataKindContribution}=require('../src/core/factor-shadow-evolution');
 const fp='a'.repeat(64),fp2='b'.repeat(64),fp3='c'.repeat(64);
@@ -80,6 +80,21 @@ test('41/42/44/45 case evidence: re-verified, denominator retained, design-defec
   {successPct:5,missedPct:8,horizonDays:5});
  const vr=projectCaseFeatureEvidence({classification:verifiedCls,asOf,evidenceIndex:[event]});
  assert.equal(vr.missedReasons['design-defect'].samples,1);
+ // 80.i must apply the same evidence clock and archive to the same case.
+ const context={classification:verifiedCls,
+  thresholds:{successPct:5,missedPct:8,horizonDays:5},asOf,evidenceIndex:[event],period:{from:'2026-12-10',to:'2026-12-10'}};
+ const study=overrides=>projectFourTypeSampleStudy({...context,...overrides});
+ assert.equal(projectRecentStrategyCaseEvidence(context).missedOpportunities.missedReasons['design-defect'],1);
+ assert.equal(projectFourTypeHypothesisFormation(context).types.missed.verifiedCasesPresent,1);
+ assert.deepEqual(study({}).missedReasons,vr.missedReasons);
+ for(const override of [{asOf:body.validUntil},{evidenceIndex:[]},{asOf:decidedAt}]){
+  const sample=study(override);
+  assert.equal(projectRecentStrategyCaseEvidence({...context,...override}).denominator.unverifiedExcluded,1);
+  assert.equal(projectFourTypeHypothesisFormation({...context,...override}).types.missed.verifiedCasesPresent,0);
+  assert.equal(sample.types.missed.samples,1);
+  assert.equal(sample.missedReasons['design-defect'].samples,0);
+  assert.equal(sample.missedReasons.unknown.samples,1);
+ }
  // same evidence pasted onto another case fails binding
  const pasted=classifyReviewCases(
   [row('600008','near',15,{scanStatus:'finished',designDefect:true,designDefectEvidenceRef:ref})],

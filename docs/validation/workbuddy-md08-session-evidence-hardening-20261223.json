@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-07",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "438d86ce8f753e5cd50c4b3c99b0b26f4cf82236",
+  "originalItems": ["MD08", "lineage-review-counterexamples-20261223"],
+  "scope": [
+    "MD08 诊断拆分：auditQuoteCoverage 新增 unresolvedUpstreams（已登记但 multi: 上游歧义），与 unknownSources（完全未登记）分离；未登记与歧义上游均不计独立一致、不判完整；同上游不同登记路由仍计 duplicates",
+    "quoteIdentity 封闭单位与复权枚举：unit∈{CNY,HKD,CNY/share/ratio}，adjust∈{none,unadjusted,qfq,hfq}；编造标签直接 invalid；合法异值仍在 batchConsistency 以 UNIT_MIX/ADJUST_MIX 呈现（原 MIX 测试改用合法异值 qfq，未降低断言）",
+    "normalizedQuoteView 交易阶段由原始报价时钟经 chinaMarketWindowHint 推导：sessionPhase 输出；开盘竞价（pre-open-or-auction-window）即使缺 auctionIndicative 标记也绝不 executedPrice；pre-market/lunch-break 不视为成交；连续交易、收盘竞价与盘后原价可成交",
+    "最终成交量认证新增：合法且唯一解析来源（id.upstreamKnown && closeId.upstreamKnown）+ 重新计算的收盘证据内容摘要 closeEvidenceDigest(close)===close.evidenceSha256；自报 sessionPhase/recordType 或复制元数据均不足以通过；摘要为完整性绑定而非发布方签名"
+  ],
+  "sameRootCauseReview": {
+    "normalizedQuoteView.batchConsistency.unresolvedUpstream": "语义本就涵盖未登记与歧义上游，命名正确，不重复拆分",
+    "market-governance-projection": "coverage 展开自动携带 unresolvedUpstreams，无第二份存储、无新增取数器",
+    "rosterEvidence": "真实名册证据绑定由 boundRoster（sha256/交易日/receivedAt/expected 算术）承担，WB04 已有反例"
+  },
+  "realConsumers": [
+    "src/core/market-batch-evidence.js commit 回执",
+    "server.js /api/state /api/diag",
+    "public/nova/muse-live.js quoteGovernanceReadout"
+  ],
+  "tests": {
+    "targetedSuite": {"tests": 213, "pass": 213, "fail": 0, "skipped": 0, "durationMs": 95509},
+    "newCases": [
+      "MD08 已登记歧义上游与独立双源/未登记来源三分（审计+生产投影）",
+      "MD08 两个 multi: 包装源互不一致也不重复",
+      "MD08 同上游 eastmoney+efinance 计 duplicates",
+      "单位/复权枚举正例与编造标签反例",
+      "竞价缺标记不默认成交、盘前/午休不成交、收盘竞价可成交",
+      "收盘证据缺摘要/伪造摘要/改内容/未登记来源均拒绝",
+      "真实 HTTP 价格冲突传播（/api/state、/api/diag 一致，complete=false）",
+      "真实 HTTP 过期报价保持不完整且不刷新原发布时钟"
+    ],
+    "note": "全部夹具为隔离合成样本，非真实公开行情；草稿 CI 仅为有限预检，完整 Linux 正式门禁另行复用核验"
+  },
+  "nonGoals": ["不晋级", "不交易", "不通知", "不部署", "不修改 Issue #168 正式台账", "不新增费用"],
+  "remaining": [
+    "MD08 原标准要求独立证据与实操复查，本批为反例加固，不签收",
+    "真实公开行情样本 unavailable；主备自然恢复端到端待真实样本",
+    "Windows 3 项 POSIX mode/symlink 环境用例留 Linux 正式门禁",
+    "123 待集成 / 64 待开发 / 43 候选复核分母不变"
+  ]
+}

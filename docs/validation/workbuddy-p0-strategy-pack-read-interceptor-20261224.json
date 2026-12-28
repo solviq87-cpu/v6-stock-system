@@ -1,0 +1,165 @@
+{
+  "id": "WB-20261224-41",
+  "capturedAtUtc": "2026-12-24T02:39:11Z",
+  "phase": "①基线与P0修复",
+  "scope": "修复strategy-run测试在Windows上对真实默认策略包读取的拦截路径识别，使legacy与research-v2两套扫描、排名和回测共用不可变策略快照的原合同实际执行；不修改生产策略绑定、配置、阈值或断言",
+  "baseline": {
+    "head": "e1408add9dd46ab8f8922d144cb54326d38c02fc",
+    "headId": "WB-20261224-40",
+    "parent": "9752a5483a69fd86e1278a05ca7716a1dcec1244",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "platform": "win32",
+    "worktreeCleanBeforeEdit": true
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/strategy-run.test.js",
+    "tests": 2,
+    "pass": 0,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 292.6812,
+    "failedTests": [
+      "default pack is pinned per scan, ranking and multi-session ledger",
+      "research-v2-default pack is pinned per scan, ranking and multi-session ledger"
+    ],
+    "firstFailure": {
+      "assertion": "首次scanUniverse之后assert.equal(reads,1)",
+      "expected": 1,
+      "actual": 0,
+      "line": 29
+    },
+    "note": "两套实现都在同一宿主读取计数处失败，后续扫描回执、排名、回测和脱敏断言尚未执行，不能据此宣称生产策略快照已验证或已失效"
+  },
+  "rootCause": {
+    "classification": "测试mock的Windows路径分隔符缺口，不是生产defaultPack或AsyncLocalStorage绑定缺陷",
+    "productionReadPath": "两个strategy-service均通过path.join(__dirname,'../../strategies/a-share-strategy-pack.json')生成默认路径，并在loadPack内动态调用fs.readFileSync",
+    "testDefect": "原拦截器只接受String(file).endsWith('/a-share-strategy-pack.json')；Windows真实路径使用反斜杠，因此读取被直接委托原fs.readFileSync，合成pack变更及reads递增均未发生",
+    "systemProbe": {
+      "platform": "win32",
+      "observedPath": "C:\\Users\\28957\\WorkBuddy\\2026-12-23-14-31-18\\v6-wb04-remote\\V6_BO\\strategies\\a-share-strategy-pack.json",
+      "endsWithForwardSlash": false,
+      "strategyCount": 5,
+      "note": "探针只包装fs.readFileSync以记录实际路径，随后委托真实读取；没有写文件、替换生产配置或绕过业务逻辑"
+    },
+    "productionContractPresent": [
+      "strategy-run.defaultPack在当前AsyncLocalStorage run内只加载一次并深度冻结配置",
+      "每次独立scan或rank由bind建立新run，不引入跨请求缓存",
+      "scan将本次receipt绑定到所有已评价行并拒绝不一致配置",
+      "ledgerBacktest的多次候选评价沿用其既有绑定run，空候选不额外读取"
+    ]
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/tests/strategy-run.test.js"
+    ],
+    "productionFilesChanged": 0,
+    "testFilesChanged": 1,
+    "testBlobBefore": "7d8c6af5a55d5d47194967c414eb40ce54716485",
+    "testBlobAfter": "7f8915e7009636b7dc69a97dc5e0c80b5d525155",
+    "productionBlobsUnchanged": {
+      "V6_BO/src/strategy/strategy-run.js": "fabe1d8c3ace3c71defe70e44161386f8f47de1d",
+      "V6_BO/src/strategy/strategy-service.js": "434f3f066ec450d3a887c411c0c57209f3c83068",
+      "V6_BO/src/strategy/research-v2-strategy-service.js": "1f8f1888f2d36ff4e96993b936350aa3cafd2a61"
+    },
+    "change": "仅在mock拦截前执行String(file).replaceAll('\\\\','/')，再保留原/a-share-strategy-pack.json后缀判断；非目标文件仍逐参数委托原readFileSync",
+    "testsAdded": 0,
+    "testsRemoved": 0,
+    "assertionsRemovedOrRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "strategyPackChanged": false,
+    "productionBindingChanged": false,
+    "permissionsOrLocksChanged": false,
+    "schemaChanged": false
+  },
+  "verification": {
+    "targetFileAfter": {
+      "command": "node --test V6_BO/tests/strategy-run.test.js",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 361.5309,
+      "fullFilePassed": true,
+      "explicitlyRetained": [
+        "legacy和research-v2首次扫描各只读取一次默认策略包，即使有两只候选也不混用配置",
+        "扫描内所有行的configHash与strategyBinding一致，回执含五项策略且深度冻结",
+        "screeningRecord保留本地签发的真实绑定，但不导出注入的NEVER_EXPORT私有字段",
+        "第二次独立扫描读取一次变化后的pack，配置哈希和minScore按输入变化",
+        "克隆或篡改行configHash不能伪造本地签发回执，版本不匹配继续拒绝",
+        "rankCandidates自身只读取一次，两个排名行共享同一strategyConfigHash",
+        "position-ledger-backtest的多会话评价只读取一次，空候选调用不增加读取",
+        "回测27至39仍产生13个权益时点，原数量断言未改"
+      ]
+    },
+    "adjacentContracts": {
+      "command": "node --test V6_BO/tests/strategy-pack-metadata-consumption.test.js V6_BO/tests/intelligent-linkage-feed-pool-identity.test.js",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 358.6882,
+      "scope": "真实配置版本/哈希消费者、自定义配置、候选理由和冻结筛选，以及legacy/research-v2扫描、来源冲突门、生命周期和策略证据身份"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "syntaxAndDiff": {
+      "strategyRunTestNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "fullSuite": "未在WB-41后重跑完整npm test；2项及18项定向结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "当前Windows Node 22.23.4的真实生产模块、动态fs拦截和合成输入结果；不是Linux实机、完整适用回归、真实浏览器或发布兼容验收",
+    "externalEffects": "只使用合成股票、临时内存配置副本和真实本地策略JSON读取；未连接行情供应商、操作账户、交易、实发通知、部署或产生新费用"
+  },
+  "fullWindowsBaselineUnchanged": {
+    "id": "WB-18",
+    "planned": 17782,
+    "nodeSummaryTests": 17794,
+    "pass": 14069,
+    "fail": 3653,
+    "cancelled": 31,
+    "skipped": 41,
+    "sha256": "ccca2e1262c11c84f6f5dda3baad85270d8a65bf62066ddcf3abf38b62670899"
+  },
+  "unchanged": {
+    "strategyRunProduction": true,
+    "legacyAndResearchV2Services": true,
+    "strategyPackJson": true,
+    "strategyThresholdsAndRankingRules": true,
+    "originalTwoTestsAndAssertions": true,
+    "authenticationLocksAndPermissions": true,
+    "tradingAndNotificationRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "realSupplierRequests": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "strategyRunFilePassed": true,
+    "phaseOneCompleted": false
+  },
+  "rollback": "回退WB-41独立提交只恢复WB-40测试mock的正斜杠单一路径判断，并移除本批证据及三处交接；生产策略模块不变。保留修前0/2、修后2/2及相邻18/18证据，后续依赖先逆序回退"
+}

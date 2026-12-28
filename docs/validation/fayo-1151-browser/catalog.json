@@ -1,0 +1,2069 @@
+{
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "day": "2026-12-22",
+  "views": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ]
+          ]
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "digest": "7dbc98455cc44cd93bec8f1b94a7522f551400ef189c46c5cbff875008e17414",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-sector-context",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-indexes",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "digest": "26d30a363809c927e61338469899187c8738e4c8a22655ba36f567d94655f1cc",
+          "length": 4161,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "digest": "7b8e98f0e065f11016d1592c824c86c5652670ed5892f0dd7682f75768b45621",
+          "length": 1254,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "61805977aaa803dc1f02377956edc750c490e60d5de6c7dd595ad4cd8a15ea75",
+          "length": 1581,
+          "localDateRoundTrip": "2026-12-22",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "digest": "40f890c180f13f7bd8f75d019bcb64f262bfcfe715c50b763624a864499cc60f",
+          "length": 3204,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "digest": "9b1ed6634fc51169ad8e839cf02883b3b3e0938a48bb1b76a276f10764dc798a",
+          "length": 1449,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "digest": "6eb8d9a64022a9a43138d9556137b5201c8c439530eac9173d415fb562e3c010",
+          "length": 633,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar/receiver",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "view",
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "digest": "7dbc98455cc44cd93bec8f1b94a7522f551400ef189c46c5cbff875008e17414",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-sector-context",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-indexes",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "digest": "46384e3ef2011396b6b1103ac1f83eeb469104ae2372e5f94a210af4be10d874",
+          "length": 948,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "digest": "a937fcfadc3ebf2d07d397912eb71e624a8f0db442dc0aa46254aed83dc72b88",
+          "length": 20,
+          "httpDuringView": []
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "5441a2cf42c8d179431cd8e2d90b428ac650450f9fa56bc0dcf61a5daac45f92",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "digest": "7c1c19a9a474e125119f999ed3d29854b030cf15bdff818a252b8ea4597f52be",
+          "length": 12,
+          "httpDuringView": []
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "digest": "99cd8ca729f7e97cc66d96a7a31be183092724a536943248ccc2c26c55f27f36",
+          "length": 12,
+          "httpDuringView": []
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "digest": "82875d3efd86234f2ef4a20b0bab469ad7688ae2a6318ccfd15a46a3149277a1",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "read-timeout",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/auction-log",
+              200
+            ],
+            [
+              "GET",
+              "/api/diag",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/quant-picks",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ],
+            [
+              "GET",
+              "/api/stream",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              403
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep/capital-policy",
+              200
+            ]
+          ]
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "digest": "7dbc98455cc44cd93bec8f1b94a7522f551400ef189c46c5cbff875008e17414",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-sector-context",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-indexes",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "digest": "57716b2ebb74285cced88248cbae31f6b85ea47d798401c9c5973a01f1f70d35",
+          "length": 863,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "digest": "7010a073c8ff702c126cb11419eb13f9d7b4b15f4aebcf6d9c6324bfb1da99f7",
+          "length": 1254,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "0ba6d67812bfc6266395a2ec3de95f170718995039936f909bd01e7e29fbd4e7",
+          "length": 1581,
+          "localDateRoundTrip": "2026-12-22",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "digest": "b4091fce53e4dc9d1e6a67e91a76800d9a0c12bf456849a3fc8bcd37da0a35e7",
+          "length": 3204,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "POST",
+              "/api/lock/pending-list",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "digest": "d036fe90e9ed75da60882fb895228b8684ebd747c8f4796139201f6ba9a54ac6",
+          "length": 1449,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "digest": "b807f3791e7b07395895ab5ee0ffb0e42c9c874371dbcd5d73b8534d985adc27",
+          "length": 633,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar/receiver",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "digest": "7dbc98455cc44cd93bec8f1b94a7522f551400ef189c46c5cbff875008e17414",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-sector-context",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-indexes",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "digest": "0dd364841e80789957ae9d6b6b5284a382a7ee4a05ed6e187e95535140081d78",
+          "length": 4246,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "digest": "a937fcfadc3ebf2d07d397912eb71e624a8f0db442dc0aa46254aed83dc72b88",
+          "length": 20,
+          "httpDuringView": []
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "digest": "5441a2cf42c8d179431cd8e2d90b428ac650450f9fa56bc0dcf61a5daac45f92",
+          "length": 13,
+          "httpDuringView": []
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "digest": "7c1c19a9a474e125119f999ed3d29854b030cf15bdff818a252b8ea4597f52be",
+          "length": 12,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "digest": "99cd8ca729f7e97cc66d96a7a31be183092724a536943248ccc2c26c55f27f36",
+          "length": 12,
+          "httpDuringView": []
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "digest": "82875d3efd86234f2ef4a20b0bab469ad7688ae2a6318ccfd15a46a3149277a1",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "read-timeout",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/auction-log",
+              200
+            ],
+            [
+              "GET",
+              "/api/diag",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar",
+              200
+            ],
+            [
+              "GET",
+              "/api/opportunity-radar/receiver",
+              200
+            ],
+            [
+              "GET",
+              "/api/quant-picks",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ],
+            [
+              "GET",
+              "/api/stream",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              403
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "notifications": 0,
+  "mode": "catalog",
+  "scope": "Original close archive, two browser widths only",
+  "archiveReplay": "2026-12-22T22:50:00+08:00",
+  "live": false,
+  "physicalDevice": false
+}

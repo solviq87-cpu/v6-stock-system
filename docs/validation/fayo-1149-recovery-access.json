@@ -1,0 +1,26 @@
+{
+  "scope": "isolated loopback account; Chromium offline transport and reconnect; temporary export omission restored",
+  "C34": "settings/source",
+  "disconnected": [
+    "source?file=themeMap.json",
+    "source-all",
+    "opportunity-radar"
+  ],
+  "recovered": [
+    "source?file=themeMap.json",
+    "source-all",
+    "opportunity-radar"
+  ],
+  "partialExportRestored": true,
+  "viewerAndAnonymousDenied": [
+    "auth/code",
+    "lock/revoke"
+  ],
+  "invalidRolesRejected": 3,
+  "devicesPreservedAfterInvalid": true,
+  "issuedAfterRefusal": true,
+  "revokedOnce": true,
+  "repeatedRevokeDenied": true,
+  "editorStillValid": true,
+  "viewerInactive": true
+}

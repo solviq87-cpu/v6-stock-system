@@ -1,0 +1,153 @@
+{
+  "nativeDrawer": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "errors": [],
+      "periods": {
+        "day": 100,
+        "week": 22,
+        "month": 6,
+        "year": 1,
+        "5m": 48,
+        "15m": 16,
+        "30m": 8,
+        "60m": 4
+      },
+      "dailyDate": "2026-12-18",
+      "chartSource": "V6/tencent · 1 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 2026/12/20 20:09:18"
+    },
+    {
+      "width": 375,
+      "role": "view",
+      "errors": [],
+      "periods": {
+        "day": 100,
+        "week": 22,
+        "month": 6,
+        "year": 1,
+        "5m": 48,
+        "15m": 16,
+        "30m": 8,
+        "60m": 4
+      },
+      "dailyDate": "2026-12-18",
+      "chartSource": "V6/tencent · 1 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 2026/12/20 20:11:39"
+    }
+  ],
+  "originalWorkspaceAttempts": {
+    "search-layout": [
+      {
+        "width": 1440,
+        "role": "edit",
+        "errors": [],
+        "failure": "missing genuine first search response",
+        "gateVisible": false
+      },
+      {
+        "width": 375,
+        "role": "view",
+        "errors": [],
+        "lateSearch": [
+          "000586",
+          "600000"
+        ],
+        "failure": "Locator expected to contain text '个股 000586'",
+        "gateVisible": false
+      }
+    ],
+    "date-mark": [
+      {
+        "width": 1440,
+        "role": "edit",
+        "errors": [],
+        "failure": "missing genuine first search response",
+        "gateVisible": false
+      }
+    ]
+  },
+  "outstanding": [
+    "C06",
+    "ACT02",
+    "ACT07"
+  ],
+  "originalWorkspace": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "errors": [],
+      "lateSearch": [
+        "000586",
+        "600000"
+      ],
+      "stockAnalysis": "个股分析查询失败：业务拒绝",
+      "selectedMark": {
+        "date": "2026-12-17",
+        "readout": "2026-12-17 · 收盘 11.26 元 · 成交量 8,293,900 股 · 同日标记待核对 · 资金流未知",
+        "paperAvailable": true
+      },
+      "failedMonthRecovered": true,
+      "month": "代码=000586 · 周期=month · 日线 60 根 · 聚合 4 根 · 跳过无效行 0 · hasMore=true · 成交额口径见 amountMethod（amountMethod=reported）· learningEligible=true · 状态=partial · 末根=2026-12-18 · 交易日=2026-12-20 · 新鲜度=stale（降级，不计当日依据）",
+      "dateMarks": [
+        {
+          "date": "2026-12-18",
+          "paperAvailable": true,
+          "flowAvailable": false
+        },
+        {
+          "date": "2026-12-17",
+          "paperAvailable": true,
+          "flowAvailable": false
+        }
+      ],
+      "lateStockRace": [
+        "600276",
+        "601777",
+        "600877"
+      ]
+    },
+    {
+      "width": 375,
+      "role": "view",
+      "errors": [],
+      "lateSearch": [
+        "000586",
+        "600000"
+      ],
+      "stockAnalysis": "个股分析查询失败：业务拒绝",
+      "selectedMark": {
+        "date": "2026-12-17",
+        "readout": "2026-12-17 · 收盘 11.26 元 · 成交量 8,293,900 股 · 同日标记待核对 · 资金流未知",
+        "paperAvailable": false
+      },
+      "failedMonthRecovered": true,
+      "month": "代码=000586 · 周期=month · 日线 60 根 · 聚合 4 根 · 跳过无效行 0 · hasMore=true · 成交额口径见 amountMethod（amountMethod=reported）· learningEligible=true · 状态=partial · 末根=2026-12-18 · 交易日=2026-12-20 · 新鲜度=stale（降级，不计当日依据）",
+      "dateMarks": [
+        {
+          "date": "2026-12-18",
+          "paperAvailable": false,
+          "flowAvailable": false
+        },
+        {
+          "date": "2026-12-17",
+          "paperAvailable": false,
+          "flowAvailable": false
+        }
+      ],
+      "lateStockRace": [
+        "600276",
+        "601777",
+        "600877"
+      ]
+    }
+  ],
+  "browserVerified": [
+    "C05",
+    "ACT01",
+    "ACT06",
+    "ACT10",
+    "ACT13",
+    "ACT16"
+  ],
+  "environment": "Isolated local Chromium, 1440 editor and 375 touch-emulated view. Actual dated A-share inputs. No production or physical-device validation."
+}

@@ -1,0 +1,36 @@
+{
+  "batch": "1149-58",
+  "reviewedCommit": "c02901f7f2db8c2f49db0afdeaa6c03473848e64",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-holding-mute.py": "df7e4bcb9e424f3d8a3e63c01752d63b068ace014e108bbacde26e04bfc39f60",
+    "V6_BO/tests/holding-mute-readback.test.mjs": "bc361bbc3c7a76752995c74f151827a8a44fb6f1bd6fd8cde27f50ae02ce31ac",
+    "V6_BO/public/nova/account-write.mjs": "1a7e4e51eb5e04b5e87a2e812b7980c026b71b44179d5ea7981a0c9bb7a4017c",
+    "V6_BO/public/nova/tianshu.html": "46fc6f18e804d9713442887cb8f390de29ab23b863d99580dee401022452b837"
+  },
+  "reviewedAt": "2026-12-22T08:05:34+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅 POST muted 字段，不含真实持仓、提醒发送及整卡。",
+  "impactReview": "基线加所列文件。重验冻结桌面、触摸页及申报回读。旧证据仅辅助核对历史写入和恢复。",
+  "evidenceSHA256": {
+    "fayo-1149-holding-mute.json": "e21b0570d60b979741dbe849e30915b8072bcb1bacc177c1af142f28b6eadbea",
+    "fayo-1149-declaration-version.json": "ee3802339dc3f4d2850ab1351e5c9b90e05f427e01766b8420c63984ff2d49a3",
+    "fayo-1149-book.json": "31dbbc1dc42b2c5e702744ec7389571909bbc4b214e2e031973a3dd2cced955a"
+  },
+  "items": [
+    {
+      "id": "FD113",
+      "subject": "C07、C08、C09 POST /api/holdings muted",
+      "group": "C07、C08、C09 申报持仓静音",
+      "decision": "正式验收",
+      "finding": "隔离原服务以 600276 历史价 45.17 元申报。两端从 C07 操作静音、恢复，核实 POST 布尔原值和独立 GET 版本，切至 C08、C09 核对文字，刷新再读。旧版本反向请求被拒，缺失及字符串回执均不确认，无外发。",
+      "evidence": [
+        "fayo-1149-holding-mute.json",
+        "fayo-1149-declaration-version.json",
+        "fayo-1149-book.json"
+      ],
+      "exception": "用户免手机实机。390 为触摸浏览器。"
+    }
+  ]
+}

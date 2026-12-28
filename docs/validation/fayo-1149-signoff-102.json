@@ -1,0 +1,36 @@
+{
+  "batch": "1149-102",
+  "reviewedCommit": "715b533c945d587c0c57fa07f2b874c421dc835e",
+  "reviewedAt": "2026-12-22T18:48:34+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "FLOW06 同一消息原件到模拟持仓风险",
+  "impactReview": "沿用证券作用域与新闻推荐限制核验。新增原文与持仓卡片短标识，完整摘要、来源修订、证券、账户代次、原时点在两端逐项比对。",
+  "testedSHA256": {
+    "V6_BO/public/nova/research.js": "69eba378e3436f0ff1aa80972b581a8aa2315bb90c9857a2fb0f146082858489",
+    "V6_BO/public/nova/news-risk-receipt.mjs": "c4ddbe7e838eec871ccfb2a03f4f30d6ffa30c8be274c4fcf52b191d46755d48",
+    "V6_BO/public/nova/risk-workbench-view.mjs": "6c4c2698442dac6aa03614307bab3f670e6839db342902e41629c9eebdd3f4cf",
+    "V6_BO/scripts/verify-news-risk-chain.py": "8c61bbc4712787bbcbf9eea7beaf10fb5a4e64e4cb7fb55a2cb92996d9bba56b",
+    "V6_BO/scripts/verify_risk_holdings.py": "630860f74e29358d09318658e5f17d7fd4efea529993785f5513dc3628b7de01",
+    "V6_BO/tests/fayo-r-holding-news-relevance.test.js": "b473e47fbff3cbd2d95460ac49d0853084b6702953370e2c169e3de9ca0cf72f"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-stockrisk-scope.json": "b267a7dba49ffa887706d281681fcb5c0a75ded97291388169caeeacb3a429f7",
+    "fayo-1149-news-risk-chain.json": "92258c6b1bd92237e83755ca77be26ca2dbe33b3074cbc601ad7e6b1e351d8b9"
+  },
+  "items": [
+    {
+      "id": "FLOW06",
+      "subject": "证据到风险 · 核同一真实样本全链标识",
+      "group": "证据到风险",
+      "decision": "正式验收",
+      "finding": "景旺电子 603228 的两条真实东财快讯，从 575 份原始档案经原文证据室、模拟账户证券范围到持仓风险页，分别核对完整事件摘要、修订、来源、可知时间及风险根因。双宽可见，切换账户与证券不串读，查看端和匿名访问被拒。",
+      "evidence": [
+        "fayo-1149-stockrisk-scope.json",
+        "fayo-1149-news-risk-chain.json"
+      ],
+      "exception": "核验真实新闻与隔离模拟仓的关联。模拟持仓仅作受控前置条件，未将模拟成交作为行情证据。消息影响未知，未触发通知或交易，不证明原文观点真实。"
+    }
+  ]
+}

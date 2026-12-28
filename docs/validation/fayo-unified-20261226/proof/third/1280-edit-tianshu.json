@@ -1,0 +1,71 @@
+{
+  "width": 1280,
+  "role": "edit",
+  "path": "/",
+  "browser": "156.0.8078.79",
+  "errors": [],
+  "calls": [
+    "/api/search",
+    "/api/analyze",
+    "/api/kline",
+    "/api/kline",
+    "/api/kline",
+    "/api/kline"
+  ],
+  "blocked": [],
+  "periods": [
+    {
+      "period": "day",
+      "candles": 5,
+      "meta": "日K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "chart": "最新一根 2026-11-06 · 开 1450.00 高 1457.72 低 1436.00 收 1453.00 元 · 成交量未知（日K · 复权口径待核实）"
+    },
+    {
+      "period": "week",
+      "candles": 1,
+      "meta": "周K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "chart": "最新一根 2026-11-02 · 开 1410.00 高 1480.60 低 1395.02 收 1453.00 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-11-02 至 2026-11-06（5 根日线））"
+    },
+    {
+      "period": "month",
+      "candles": 1,
+      "meta": "月K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "chart": "最新一根 2026-11 · 开 1410.00 高 1480.60 低 1395.02 收 1453.00 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-11-02 至 2026-11-06（5 根日线））"
+    },
+    {
+      "period": "year",
+      "candles": 1,
+      "meta": "年K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "chart": "最新一根 2026 · 开 1410.00 高 1480.60 低 1395.02 收 1453.00 元 · 成交量未知（年K · 复权口径待核实 · 样本 2026-11-02 至 2026-11-06（5 根日线））"
+    }
+  ],
+  "receipt": {
+    "status": 200,
+    "sha256": "19b8bd826022cc8be3f16d8517ff17c594351c7673adc99de8c30308182659d2",
+    "rows": 5,
+    "quality": {
+      "source": null,
+      "securityIdentity": "missing",
+      "quoteAt": null,
+      "receivedAt": null,
+      "tradeDate": "2026-11-06",
+      "mode": "historical-bars",
+      "frequency": "1d",
+      "priceBasis": "unverified",
+      "cacheLayer": "held-after-source-failure",
+      "dailyFinality": "prior-market-date",
+      "dailyBarFinalityUsable": false,
+      "learningEligible": false,
+      "cacheAt": 1798280354132.7961,
+      "lastAttemptAt": 1798280354151,
+      "targetDate": "2026-12-25",
+      "freshness": "unknown",
+      "missingReason": "missing-source",
+      "canTrade": false,
+      "canNotify": false,
+      "verifiedLive": false
+    },
+    "code": "600519"
+  },
+  "complete": true
+}

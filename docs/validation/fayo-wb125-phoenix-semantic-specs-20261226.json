@@ -1,0 +1,230 @@
+{
+ "schemaVersion": 1,
+ "title": "WB-125 · 凤凰前端 SPECS_423 中 13 项待裁决的真实语义规格",
+ "source": "V6_BO/public/nova/muse-semantics-423.mjs",
+ "ids": [
+  "EV09",
+  "EV10",
+  "EV12",
+  "R14",
+  "R15",
+  "R17",
+  "R18",
+  "R20",
+  "R22",
+  "REVIEW09",
+  "REVIEW11",
+  "REVIEW12",
+  "REVIEW13"
+ ],
+ "items": [
+  {
+   "id": "EV09",
+   "module": "03",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "EV09 学习池13和全市场池14补充模型和学习档案",
+   "required": [
+    "poolId",
+    "modelVersion",
+    "learningProfileDay"
+   ],
+   "checks": [
+    "poolIn:13|14"
+   ]
+  },
+  {
+   "id": "EV10",
+   "module": "03",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "EV10 系统精选518/55输入与失效隔离追踪",
+   "required": [
+    "inputCount",
+    "keptCount",
+    "invalidatedCount"
+   ],
+   "checks": [
+    "sumParts:keptCount,invalidatedCount=inputCount"
+   ]
+  },
+  {
+   "id": "EV12",
+   "module": "03",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "EV12 接力05、06、07分开核对真实封单和晋级",
+   "required": [
+    "poolId",
+    "sealedAmount",
+    "promoted",
+    "sealVerified"
+   ],
+   "checks": [
+    "poolIn:05|06|07",
+    "promotionNeedsSeal"
+   ]
+  },
+  {
+   "id": "R14",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R14 R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "runId",
+    "logLines",
+    "lastLineAt",
+    "startedAt"
+   ],
+   "checks": [
+    "dateOrder:startedAt<=lastLineAt"
+   ]
+  },
+  {
+   "id": "R15",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R15 R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "strategyId",
+    "params",
+    "scanning",
+    "lastScanAt"
+   ],
+   "checks": [
+    "scanState"
+   ]
+  },
+  {
+   "id": "R17",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R17 R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "strategyId",
+    "factors",
+    "totalScore"
+   ],
+   "checks": [
+    "factorSum"
+   ]
+  },
+  {
+   "id": "R18",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R18 R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "day",
+    "signalCount",
+    "hitCount",
+    "claimedHitRate"
+   ],
+   "checks": [
+    "denom",
+    "rateRecalc"
+   ]
+  },
+  {
+   "id": "R20",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R20 R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "rows",
+    "rankedBy"
+   ],
+   "checks": [
+    "rankSorted"
+   ]
+  },
+  {
+   "id": "R22",
+   "module": "06",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "R22 R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）",
+   "required": [
+    "desktopOk",
+    "mobileOk",
+    "sameDataDay",
+    "desktopDay",
+    "mobileDay"
+   ],
+   "checks": [
+    "dayEq:desktopDay=mobileDay"
+   ]
+  },
+  {
+   "id": "REVIEW09",
+   "module": "09",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "REVIEW09 09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+   "required": [
+    "day",
+    "denominator",
+    "selected",
+    "hitCount"
+   ],
+   "checks": [
+    "denom",
+    "hitLeSelected"
+   ]
+  },
+  {
+   "id": "REVIEW11",
+   "module": "09",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "REVIEW11 11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+   "required": [
+    "day",
+    "strategyId",
+    "sampleSize",
+    "winCount",
+    "claimedWinRate"
+   ],
+   "checks": [
+    "denom",
+    "rateRecalc"
+   ]
+  },
+  {
+   "id": "REVIEW12",
+   "module": "09",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "REVIEW12 12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+   "required": [
+    "day",
+    "planDay",
+    "watchCodes"
+   ],
+   "checks": [
+    "dateOrder:day<planDay",
+    "dedupList"
+   ]
+  },
+  {
+   "id": "REVIEW13",
+   "module": "09",
+   "state": "done-view",
+   "kind": "semantic",
+   "title": "REVIEW13 13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+   "required": [
+    "day",
+    "archiveDay",
+    "source"
+   ],
+   "checks": [
+    "dateOrder:archiveDay<=day"
+   ]
+  }
+ ]
+}

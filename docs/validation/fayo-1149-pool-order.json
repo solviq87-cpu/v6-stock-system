@@ -1,0 +1,133 @@
+{
+  "liveAcceptance": false,
+  "source": "fayo-1149-final-hour.json",
+  "scope": "原行情按接收时刻复算。调度仅验名册顺序与容量，非实际入选或下轮实时性证明。",
+  "scans": [
+    {
+      "snapshotVersion": "dffe8d43b5d915bff7d143f2550f5a107a4e27ffea237a0f20b3c577186d9509",
+      "originalPublication": 1797921809759,
+      "blocks": [
+        {
+          "receivedAt": 1797921790960,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797921792465,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797921794333,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797921797509,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797921799787,
+          "count": 600,
+          "inWindow": 462
+        },
+        {
+          "receivedAt": 1797921801783,
+          "count": 600,
+          "inWindow": 556
+        },
+        {
+          "receivedAt": 1797921802867,
+          "count": 600,
+          "inWindow": 560
+        },
+        {
+          "receivedAt": 1797921803479,
+          "count": 600,
+          "inWindow": 564
+        },
+        {
+          "receivedAt": 1797921805395,
+          "count": 600,
+          "inWindow": 485
+        },
+        {
+          "receivedAt": 1797921809547,
+          "count": 182,
+          "inWindow": 124
+        }
+      ],
+      "orderTest": {
+        "unchangedSuffix": 120,
+        "slots": 100,
+        "firstBlock": 9,
+        "lastBlock": 10,
+        "requests": 10
+      }
+    },
+    {
+      "snapshotVersion": "e84bc61244065e6bb80a9e2b7da8731288b8e8da225344908e1d0939488310f8",
+      "originalPublication": 1797922224789,
+      "blocks": [
+        {
+          "receivedAt": 1797922205919,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797922208032,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797922212111,
+          "count": 600,
+          "inWindow": 0
+        },
+        {
+          "receivedAt": 1797922215184,
+          "count": 600,
+          "inWindow": 89
+        },
+        {
+          "receivedAt": 1797922215835,
+          "count": 600,
+          "inWindow": 520
+        },
+        {
+          "receivedAt": 1797922217078,
+          "count": 600,
+          "inWindow": 575
+        },
+        {
+          "receivedAt": 1797922218682,
+          "count": 600,
+          "inWindow": 577
+        },
+        {
+          "receivedAt": 1797922221667,
+          "count": 600,
+          "inWindow": 547
+        },
+        {
+          "receivedAt": 1797922222175,
+          "count": 600,
+          "inWindow": 549
+        },
+        {
+          "receivedAt": 1797922224572,
+          "count": 182,
+          "inWindow": 181
+        }
+      ],
+      "orderTest": {
+        "unchangedSuffix": 120,
+        "slots": 100,
+        "firstBlock": 9,
+        "lastBlock": 10,
+        "requests": 10
+      }
+    }
+  ]
+}

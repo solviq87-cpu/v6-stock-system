@@ -1,0 +1,15 @@
+tests/fayo-upgrade-entry.test.js
+tests/managed-repository-auto-update.test.js
+tests/repository-auto-update-cli.test.js
+tests/repository-auto-update.test.js
+tests/windows-desktop-oneclick.test.js
+tests/windows-host-network.test.js
+tests/windows-host-process-inspection.test.js
+tests/windows-host-safe-update.test.js
+tests/windows-host-stop.test.js
+tests/windows-host-update-watcher.test.js
+tests/windows-local-host.test.js
+tests/windows-native-installer.test.js
+tests/windows-reinstall.test.js
+tests/windows-update-private-node.test.js
+tests/windows-update-resources.test.js

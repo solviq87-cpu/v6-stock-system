@@ -1,0 +1,127 @@
+{
+  "scope": "isolated native security and device pages, intercepted negative POST responses only",
+  "checks": [
+    {
+      "width": 1440,
+      "id": "FD054",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD055",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD056",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD057",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD058",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD088",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD089",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD089",
+      "case": "zero",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD086",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 1440,
+      "id": "FD086",
+      "case": "zero",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD054",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD055",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD056",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD057",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD058",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD088",
+      "case": "mismatch",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD089",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD089",
+      "case": "zero",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD086",
+      "case": "missing",
+      "rejected": true
+    },
+    {
+      "width": 390,
+      "id": "FD086",
+      "case": "zero",
+      "rejected": true
+    }
+  ],
+  "devicesUnchanged": true,
+  "pushCalls": 0
+}

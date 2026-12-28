@@ -6,7 +6,7 @@ const {performance}=require('node:perf_hooks');
 const HASH=/^[a-f0-9]{64}$/,SHA=/^[a-f0-9]{40}$/;
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-const safeConfig={pushRole:'replica',feishuWebhook:'',feishuSecret:'',feishuSecWebhook:'',feishuSecSecret:'',qqMail:{user:'',authCode:'',to:''},syncUpstream:{enabled:false}};
+const safeConfig={pushRole:'replica',qqMail:{user:'',authCode:'',to:''},syncUpstream:{enabled:false}};
 function fail(code){const e=new Error(code);e.code=code;throw e;}
 function requireThat(ok,code){if(!ok)fail(code);}
 // The updater journal lives outside the directory that is atomically replaced.
@@ -40,13 +40,26 @@ function read(file,limit=8*1024*1024,privateFile=false){
  }finally{if(fd!==undefined)fs.closeSync(fd);}
 }
 function json(file,limit,secret){try{return JSON.parse(read(file,limit,secret));}catch(e){if(e.code&&e.code!=='ENOENT')throw e;fail('invalid-state');}}
-function writeNew(file,value){const fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);try{fs.writeFileSync(fd,typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)+'\n');fs.fsyncSync(fd);}finally{fs.closeSync(fd);}}
+function writeNew(file,value,{removePartial=false}={}){
+ const fd=fs.openSync(file,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
+ try{
+  fs.writeFileSync(fd,typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value)+'\n');
+  fs.fsyncSync(fd);
+ }catch(error){
+  if(removePartial){
+   // Never remove a different controller's record after a write failure.
+   const held=fs.fstatSync(fd),current=fs.lstatSync(file);
+   if(held.dev===current.dev&&held.ino===current.ino)fs.unlinkSync(file);
+  }
+  throw error;
+ }finally{fs.closeSync(fd);}
+}
 function replace(file,value){const temporary=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';writeNew(temporary,value);fs.renameSync(temporary,file);}
 function dependencies(env=process.env){const major=+process.versions.node.split('.')[0],minor=+process.versions.node.split('.')[1];const result={node:{ok:major>22||major===22&&minor>=6,version:process.versions.node}};
  for(const [name,args]of [['python3',['--version']],['curl',['--version']],['flock',['--version']]]){const r=spawnSync(name,args,{encoding:'utf8',timeout:2500,maxBuffer:4096,env:{PATH:env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8'}});const match=(r.stdout||r.stderr||'').match(/\d+\.\d+(?:\.\d+)?/);result[name]={ok:!r.error&&r.status===0,version:match?match[0]:null};}return result;}
 function dependencyGate(env){const report=dependencies(env);requireThat(Object.values(report).every(item=>item.ok),'dependencies-not-ready');return report;}
 function walk(dir,prefix=''){const result=[];for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const name=prefix?prefix+'/'+entry.name:entry.name,full=path.join(dir,entry.name);requireThat(!entry.isSymbolicLink(),'bundle-symlink');if(entry.isDirectory())result.push(...walk(full,name));else{requireThat(entry.isFile(),'bundle-special-file');result.push(name);}}return result.sort();}
-const privatePayload=p=>/^(?:data|durable|node_modules|\.git|\.kline_cache|\.workbuddy)(?:\/|$)/.test(p)||/^(?:config|access|holdings|paper|pushlog|news|stats|learnall|ztpre)\.json$/.test(p)||/(?:^|\/)\.env(?:\.|$)|\.(?:pem|key|p12|pfx)$/.test(p);
+const privatePayload=p=>/^(?:data|durable|node_modules|\.git|\.kline_cache|\.workbuddy)(?:\/|$)/.test(p)||/^(?:config|access|holdings|paper|pushlog|news|stats|learnall|ztpre)\.json$/.test(p)||/\.env(?:\.|$)|\.(?:pem|key|p12|pfx)$/i.test(p);
 function verifyBundle(bundle){rootPath(bundle,{allowMounted:true});const manifest=json(path.join(bundle,'manifest.json'),8*1024*1024),payload=path.join(bundle,'payload');
  requireThat(manifest&&manifest.schemaVersion===1&&SHA.test(manifest.sourceSha)&&Array.isArray(manifest.files)&&manifest.files.length>0&&manifest.files.length<=20000,'invalid-manifest');
  requireThat(fs.lstatSync(payload).isDirectory()&&!fs.lstatSync(payload).isSymbolicLink(),'invalid-payload');const names=new Set();
@@ -55,7 +68,24 @@ function verifyBundle(bundle){rootPath(bundle,{allowMounted:true});const manifes
  for(const f of manifest.files)requireThat(digest(read(path.join(payload,f.path),64*1024*1024))===f.sha256,'manifest-hash-mismatch');return {manifest,payload};}
 function childEnvironment(env,port,smoke){return {PATH:env.PATH||'/usr/bin:/bin',HOME:os.homedir(),LANG:'C.UTF-8',NODE_ENV:'production',TZ:'Asia/Shanghai',
  HOST:'127.0.0.1',PORT:String(port),QD_CLOUD:'1',QD_PUBLIC_URL:'http://127.0.0.1:'+port,QD_PUSH_FORCE:'0',V6_ENABLE_OFFLINE_ORDER_API:'0',V6_AUTO_STOCK_OBSERVATIONS:'0',
- ...(smoke?{V6_ISOLATED_BOOT_SMOKE:'1'}:{})};}
+ ...(smoke?{V6_ISOLATED_BOOT_SMOKE:'1'}:{V6_WINDOWS_OWNER_RECOVERY:'1'})};}
+// Never inherit a shell token. A new installation has one local, private
+// bootstrap capability outside both the app payload and its public directory.
+// Once the original account exists, startup never reads or forwards that file.
+function localSetupToken(root){
+ const run=path.join(root,'run');privateDir(run);
+ try{fs.lstatSync(path.join(root,'app/access.json'));return null;}
+ catch(error){if(error.code!=='ENOENT')throw error;}
+ const file=path.join(run,'owner-setup-token');
+ try{fs.lstatSync(file);}
+ catch(error){
+  if(error.code!=='ENOENT')throw error;
+  writeNew(file,crypto.randomBytes(32).toString('base64url'));
+ }
+ const token=read(file,128,true).toString('utf8');
+ requireThat(/^[A-Za-z0-9_-]{43}$/.test(token),'invalid-setup-token');
+ return token;
+}
 function smokeGuard(root){return `'use strict';
 const fs=require('node:fs');const log=${JSON.stringify(path.join(root,'run/smoke-violations.log'))};
 function blocked(code){try{fs.appendFileSync(log,code+'\\n',{mode:0o600});}catch{}const e=new Error(code);e.code=code;throw e;}
@@ -76,7 +106,10 @@ return child();};}cp.exec=child;cp.execSync=child;cp.fork=child;require('node:wo
 `;}
 function metadata(root,deps={}){privateDir(root);const meta=json(path.join(root,'installation.json'),16384,true);requireThat(meta&&meta.schemaVersion===1&&(meta.ready===true||meta.ready===false&&updateGuard(root,deps)===true)&&SHA.test(meta.sourceSha)&&HASH.test(meta.manifestHash),'invalid-installation');privateDir(path.join(root,'app'));privateDir(path.join(root,'run'));return meta;}
 function safeStartup(root,deps={}){const config=json(path.join(root,'app/config.json'),16384,true),paper=json(path.join(root,'app/paper.json'),4*1024*1024,true);
- requireThat(config.pushRole==='replica'&&config.syncUpstream?.enabled===false&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
+ // A disabled legacy sync URL/token can still be consumed by replica polling
+ // and prevents local owner recovery. Do not edit or migrate private settings.
+ const upstream=config.syncUpstream;
+ requireThat(config.pushRole==='replica'&&upstream?.enabled===false&&!upstream.url&&!upstream.token&&['feishuWebhook','feishuSecret','feishuSecWebhook','feishuSecSecret'].every(k=>!Object.hasOwn(config,k)||config[k]==='')&&config.qqMail&&['user','authCode','to'].every(k=>config.qqMail[k]===''),'external-delivery-not-disabled');
  requireThat(paper.pool?.enabled===false&&paper.pre?.enabled===false,'paper-not-disabled');
  const manifestBytes=read(path.join(root,'source-manifest.json'),8*1024*1024,true),meta=metadata(root,deps);requireThat(digest(manifestBytes)===meta.manifestHash,'installed-manifest-changed');const manifest=JSON.parse(manifestBytes);
  // Top-level JSON seeds may be maintained by the server; executable source remains fixed.
@@ -129,10 +162,68 @@ function health(port,timeoutMs=1000){
  });
 }
 function portFree(port){return new Promise(resolve=>{const server=net.createServer();server.on('error',()=>resolve(false));server.listen(port,'127.0.0.1',()=>server.close(()=>resolve(true)));});}
-async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
+function requireFreshRoot(root){
+ rootPath(root);requireThat(fs.lstatSync(path.dirname(root)).isDirectory(),'unsafe-private-path');
  try{fs.lstatSync(root);fail('installation-already-exists');}catch(e){if(e.code!=='ENOENT')throw e;}
+ // A root may be temporarily absent during update or recovery. Never offer
+ // a second account while an updater/recovery directory exists.
+ try{fs.lstatSync(root+'.updater');fail('update-recovery-required');}catch(e){if(e.code!=='ENOENT')throw e;}
+}
+// Keep every fsync, but let the kernel coalesce concurrent requests on WSL.
+// No account or ready marker can be published before the final batch drains.
+async function installPayload(root,payload,files){
+ const batchSize=8;
+ async function copyOne(f){
+  const bytes=read(path.join(payload,f.path),64*1024*1024);
+  requireThat(digest(bytes)===f.sha256,'manifest-hash-mismatch');
+  const destination=path.join(root,'app',f.path);
+  fs.mkdirSync(path.dirname(destination),{recursive:true,mode:0o700});
+  const fd=fs.openSync(destination,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600);
+  try{
+   fs.writeFileSync(fd,bytes);
+   await new Promise((resolve,reject)=>fs.fsync(fd,error=>error?reject(error):resolve()));
+  }finally{fs.closeSync(fd);}
+ }
+ for(let i=0;i<files.length;i+=batchSize){
+  const settled=await Promise.allSettled(files.slice(i,i+batchSize).map(copyOne));
+  const failure=settled.find(result=>result.status==='rejected');
+  if(failure)throw failure.reason;
+ }
+}
+// An optional private review is pinned by the verified source tree. Never
+// infer a current trading session or write these files into live quote caches.
+function reviewFiles(bundle,payload){
+ const base=path.join(bundle,'review');
+ try{requireThat(fs.lstatSync(base).isDirectory(),'invalid-payload');}
+ catch(e){if(e.code==='ENOENT')return [];throw e;}
+ const records=json(path.join(payload,'config/close-membership-receipts.json'),1024*1024);
+ const files=new Map();
+ for(const [day,record] of Object.entries(records)){
+  requireThat(/^\d{4}-\d{2}-\d{2}$/.test(day),'invalid-manifest');
+  files.set('close/'+day+'.json',record.archiveSha256);
+  for(const [symbol,hash] of Object.entries(record.history)){
+   requireThat(/^\d{6}$/.test(symbol)&&!files.has('kline/'+symbol+'.json'),'invalid-manifest');
+   files.set('kline/'+symbol+'.json',hash);
+  }
+ }
+ requireThat(JSON.stringify(walk(base))===JSON.stringify([...files.keys()].sort()),'manifest-file-set-mismatch');
+ let size=0;
+ return [...files].map(([name,hash])=>{
+  const bytes=read(path.join(base,name),name.startsWith('close/')?12*1024*1024:2*1024*1024);
+  size+=bytes.length;
+  requireThat(size<=64*1024*1024&&digest(bytes)===hash,'manifest-hash-mismatch');
+  return {name,bytes};
+ });
+}
+async function initialize({root,bundle},deps={}){rootPath(root);const report=dependencyGate(deps.env||process.env);const {manifest,payload}=verifyBundle(bundle);
+ requireFreshRoot(root);
+ const review=reviewFiles(bundle,payload);
  fs.mkdirSync(root,{mode:0o700});fs.mkdirSync(path.join(root,'app'),{mode:0o700});fs.mkdirSync(path.join(root,'run'),{mode:0o700});
- for(const f of manifest.files){const bytes=read(path.join(payload,f.path),64*1024*1024);requireThat(digest(bytes)===f.sha256,'manifest-hash-mismatch');const destination=path.join(root,'app',f.path);fs.mkdirSync(path.dirname(destination),{recursive:true,mode:0o700});writeNew(destination,bytes);}
+ await installPayload(root,payload,manifest.files);
+ if(review.length){
+  for(const name of ['review','review/close','review/kline'])fs.mkdirSync(path.join(root,name),{mode:0o700});
+  for(const {name,bytes} of review)writeNew(path.join(root,'review',name),bytes);
+ }
  writeNew(path.join(root,'app/config.json'),safeConfig);writeNew(path.join(root,'app/paper.json'),{pool:{enabled:false},pre:{enabled:false}});
  writeNew(path.join(root,'run/smoke-guard.cjs'),smokeGuard(root));writeNew(path.join(root,'run/smoke-violations.log'),'');
  const serialized=JSON.stringify(manifest)+'\n';writeNew(path.join(root,'source-manifest.json'),serialized);writeNew(path.join(root,'source-sha'),manifest.sourceSha+'\n');
@@ -146,23 +237,67 @@ async function start({root,smoke=false},deps={}){const env=deps.env||process.env
   return {code:'already-running',sourceSha:meta.sourceSha,mode:old.mode,health:healthy,phoneConnected:false};
  }requireThat(archiveStoppedRecord(root,old),'stale-process-record');}
  const port=deps.port||8787;requireThat(await portFree(port),'port-in-use');let child;
- const childEnv=childEnvironment(env,port,smoke);
+ const childEnv=childEnvironment(env,port,smoke),setupToken=localSetupToken(root);
+ if(setupToken)childEnv.QD_SETUP_TOKEN=setupToken;
+ if(!smoke){
+  childEnv.V6_LOCAL_READONLY_MARKET='1';
+  const archive=path.join(root,'review');
+  if(fs.existsSync(archive)){
+   for(const folder of [archive,path.join(archive,'close'),path.join(archive,'kline')])privateDir(folder);
+   childEnv.V6_LOCAL_BREADTH_DIR=path.join(archive,'close');
+   childEnv.V6_CLOSE_HISTORY_DIR=path.join(archive,'kline');
+  }
+ }
  if(smoke){const guard=path.join(root,'run/smoke-guard.cjs');requireThat(read(guard,65536,true).toString()===smokeGuard(root),'smoke-guard-changed');childEnv.NODE_OPTIONS='--require '+JSON.stringify(guard);}
  const out=fs.openSync(path.join(root,'run/server.log'),fs.constants.O_CREAT|fs.constants.O_WRONLY|fs.constants.O_APPEND|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK,0o600);
- try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');
- child=spawn(fs.realpathSync(process.execPath),[path.join(root,'app/server.js')],{cwd:path.join(root,'app'),env:childEnv,detached:true,stdio:['ignore',out,out]});}finally{fs.closeSync(out);}
- let spawnError=false;child.on('error',()=>{spawnError=true;});child.unref();let identity,inspectionError;
- for(let i=0;i<40&&!spawnError;i++){
-  try{identity=processIdentity(child.pid);inspectionError=undefined;}
-  catch(error){if(error.code!=='process-inspection-failed')throw error;inspectionError=error;}
-  if(identity)break;await sleep(25);
- }
- if(!identity&&inspectionError)throw inspectionError;
- requireThat(identity&&!spawnError,'server-start-failed');
- const state={...identity,port,mode:smoke?'smoke':'normal',sourceSha:meta.sourceSha};delete state.cmd;delete state.cwd;delete state.uid;writeNew(path.join(root,'run/process.json'),state);
+ let state;
+ try{
+  try{const stat=fs.fstatSync(out);requireThat(stat.isFile()&&stat.nlink===1&&stat.uid===process.getuid()&&!(stat.mode&0o077),'unsafe-log');
+  child=spawn(fs.realpathSync(process.execPath),[path.join(root,'app/server.js')],{cwd:path.join(root,'app'),env:childEnv,detached:true,stdio:['ignore',out,out]});}finally{fs.closeSync(out);}
+  let spawnError=false;child.on('error',()=>{spawnError=true;});let identity,inspectionError;
+  for(let i=0;i<40&&!spawnError;i++){
+   try{identity=processIdentity(child.pid);inspectionError=undefined;}
+   catch(error){if(error.code!=='process-inspection-failed')throw error;inspectionError=error;}
+   if(identity)break;await sleep(25);
+  }
+  if(!identity&&inspectionError)throw inspectionError;
+  requireThat(identity&&!spawnError,'server-start-failed');
+  state={...identity,port,mode:smoke?'smoke':'normal',sourceSha:meta.sourceSha};delete state.cmd;delete state.cwd;delete state.uid;writeNew(path.join(root,'run/process.json'),state,{removePartial:true});
+ }catch(error){
+  // Until the record is durable only this launcher can stop its own child.
+  // Never act on a PID taken from disk or on a previously running instance.
+  if(child?.pid&&child.exitCode===null&&child.signalCode===null){
+   child.kill('SIGTERM');
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(Object.assign(Error('stop-timeout'),{code:'stop-timeout'})),5000);
+    child.once('exit',()=>{clearTimeout(timer);resolve();});
+   });
+  }
+  throw error;
+ }finally{child?.unref();}
  const until=performance.now()+(deps.startupTimeoutMs||10000);while(performance.now()<until){if(!ownedProcess(root,state))fail('server-exited');if(await health(port,until-performance.now())){requireThat(ownedProcess(root,state),'server-exited');return {code:'started',sourceSha:meta.sourceSha,mode:state.mode,health:true,url:'http://127.0.0.1:'+port,phoneConnected:false};}await sleep(Math.max(0,Math.min(100,until-performance.now())));}
  fail('health-not-ready');}finally{release();}}
-async function checkHost({root},deps={}){
+// The desktop can outlive an update. Bind browser entry to the currently
+// installed app, never to the possibly older copy in the Windows launcher.
+// Keep this separate from ordinary status so unhealthy processes can be stopped.
+function browserEntry(root,state,meta,deps){
+ updateGuard(root,deps);
+ requireThat(state.mode==='normal'&&state.port===(deps.port||8787),'health-not-ready');
+ const bytes=read(path.join(root,'source-manifest.json'),8*1024*1024,true);
+ requireThat(digest(bytes)===meta.manifestHash,'installed-manifest-changed');
+ const manifest=JSON.parse(bytes);
+ requireThat(manifest?.schemaVersion===1&&manifest.sourceSha===meta.sourceSha&&Array.isArray(manifest.files),'invalid-manifest');
+ function asset(name){
+  const found=manifest.files.filter(f=>f?.path===name);
+  requireThat(found.length===1&&HASH.test(found[0].sha256),'invalid-manifest');
+  const actual=digest(read(path.join(root,'app',name),8*1024*1024));
+  requireThat(actual===found[0].sha256,'installed-code-changed');
+  return actual;
+ }
+ return {home:asset('public/nova/tianshu.html'),login:asset('public/nova/index.html'),
+  instance:digest(JSON.stringify([state.bootId,state.pid,state.startTime,state.port,meta.manifestHash]))};
+}
+async function checkHost({root,entry=false},deps={}){
  const report=dependencies(deps.env||process.env);
  try{
   const meta=metadata(root,deps),state=processState(root);
@@ -175,6 +310,7 @@ async function checkHost({root},deps={}){
    return stopped();
   }
   requireThat(state.sourceSha===meta.sourceSha,'running-source-mismatch');
+  const proof=entry?browserEntry(root,state,meta,deps):null;
   const healthy=await health(state.port);
   // The health response belongs to an interval, not to the instant it is returned.
   // Re-read both version and process record; concurrent updates cannot certify a stale instance.
@@ -182,8 +318,22 @@ async function checkHost({root},deps={}){
   requireThat(latest.sourceSha===meta.sourceSha&&latest.manifestHash===meta.manifestHash,'running-source-mismatch');
   requireThat(after&&['pid','startTime','bootId','exe','port','sourceSha','mode'].every(key=>after[key]===state[key]),'process-record-changed');
   requireThat(ownedProcess(root,state),'server-exited');
-  return {code:'running',sourceSha:meta.sourceSha,dependencies:report,mode:state.mode||null,health:healthy,phoneConnected:false};
- }catch(e){if(!fs.existsSync(root))return {code:'not-initialized',dependencies:report,health:false,phoneConnected:false};throw e;}
+  if(entry){
+   requireThat(healthy,'health-not-ready');
+   updateGuard(root,deps);
+  }
+  return {code:'running',sourceSha:meta.sourceSha,dependencies:report,mode:state.mode||null,health:healthy,
+    ...(entry?{entry:proof}:{}),phoneConnected:false};
+ }catch(e){
+   if(e.code!=='ENOENT')throw e;
+   // Missing an installation file is not the same as an absent root.
+   try{fs.lstatSync(root);}catch(probe){
+    if(probe.code!=='ENOENT')throw probe;
+    requireFreshRoot(root);
+    return {code:'not-initialized',dependencies:report,health:false,phoneConnected:false};
+   }
+   throw e;
+  }
 }
 async function stop({root},deps={}){
  const meta=metadata(root,deps),release=lock(root);
@@ -208,8 +358,22 @@ async function stop({root},deps={}){
   return {code:'stopped',sourceSha:meta.sourceSha};
  }finally{release();}
 }
-function parseArgs(args){const [action,...rest]=args;requireThat(['init','start','check','stop'].includes(action),'usage');let root=path.join(os.homedir(),'.tian-shu-local'),bundle,smoke=false;const seen=new Set();for(let i=0;i<rest.length;i++){const flag=rest[i];requireThat(!seen.has(flag),'usage');seen.add(flag);if(flag==='--home')root=rest[++i];else if(flag==='--bundle'&&action==='init')bundle=rest[++i];else if(flag==='--smoke'&&action==='start')smoke=true;else fail('usage');}rootPath(root);requireThat(action!=='init'||typeof bundle==='string','usage');return {action,root,bundle,smoke};}
+function parseArgs(args){
+ const [action,...rest]=args;requireThat(['init','start','check','stop'].includes(action),'usage');
+ let root=path.join(os.homedir(),'.tian-shu-local'),bundle,smoke=false,entry=false;
+ const seen=new Set();
+ for(let i=0;i<rest.length;i++){
+  const flag=rest[i];requireThat(!seen.has(flag),'usage');seen.add(flag);
+  if(flag==='--home')root=rest[++i];
+  else if(flag==='--bundle'&&action==='init')bundle=rest[++i];
+  else if(flag==='--smoke'&&action==='start')smoke=true;
+  else if(flag==='--entry'&&action==='check')entry=true;
+  else fail('usage');
+ }
+ rootPath(root);requireThat(action!=='init'||typeof bundle==='string','usage');
+ return {action,root,bundle,smoke,...(entry?{entry}:{})};
+}
 const CODES=new Set(['usage','unsafe-private-path','unsafe-private-permissions','unsafe-file','unsafe-lock','unsafe-log','invalid-state','invalid-installation','invalid-process-record','process-inspection-failed','dependencies-not-ready','invalid-manifest','invalid-payload','bundle-symlink','bundle-special-file','server-missing','manifest-file-set-mismatch','manifest-hash-mismatch','installation-already-exists','installed-manifest-changed','installed-code-changed','smoke-guard-changed','external-delivery-not-disabled','paper-not-disabled','host-busy','stale-process-record','port-in-use','server-start-failed','server-exited','running-source-mismatch','process-record-changed','health-not-ready','stop-timeout','update-in-progress','update-recovery-required']);
 async function main(args,deps={}){try{process.umask(0o077);const options=parseArgs(args);return await ({init:initialize,start,check:checkHost,stop}[options.action])(options,deps);}catch(e){return {code:CODES.has(e?.code)?e.code:'host-operation-failed',phoneConnected:false};}}
-if(require.main===module)main(process.argv.slice(2)).then(result=>{process.stdout.write(JSON.stringify(result)+'\n');if(!['initialized','started','already-running','running','stopped','already-stopped'].includes(result.code))process.exitCode=2;});
+if(require.main===module)main(process.argv.slice(2)).then(result=>{process.stdout.write(JSON.stringify(result)+'\n');if(!['initialized','started','already-running','running','stopped','already-stopped'].includes(result.code)&&!(process.argv[2]==='check'&&result.code==='not-initialized'))process.exitCode=2;});
 module.exports={main,parseArgs,verifyBundle,dependencies,childEnvironment,initialize,start,checkHost,stop,processIdentity,ownedProcess,safeStartup};

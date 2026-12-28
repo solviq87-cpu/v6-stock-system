@@ -1,0 +1,86 @@
+{
+  "provider": "noblechang/a-share-data/releases/download/FREE_DATA_v0/ashare_pit.duckdb",
+  "sha256": "0a5e186e03631b23e4d3b9a216ebd8175cf54d2033b45939779423c4ea798576",
+  "dates": 90,
+  "stocks": 10,
+  "expected": {
+    "inSample": 2320,
+    "outOfSample": 1200,
+    "unassigned": 80
+  },
+  "views": [
+    {
+      "width": 1440,
+      "uniqueEvaluations": 3600,
+      "split": {
+        "splitDate": "2026-04-15",
+        "lastTrainingExit": "2026-04-14",
+        "firstValidationSignal": "2026-04-15",
+        "groups": {
+          "inSample": {
+            "evaluations": 2320,
+            "unknown": 2320,
+            "incompleteWindow": 0,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          },
+          "unassigned": {
+            "evaluations": 80,
+            "unknown": 80,
+            "incompleteWindow": 0,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          },
+          "outOfSample": {
+            "evaluations": 1200,
+            "unknown": 1200,
+            "incompleteWindow": 80,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          }
+        }
+      }
+    },
+    {
+      "width": 390,
+      "uniqueEvaluations": 3600,
+      "split": {
+        "splitDate": "2026-04-15",
+        "lastTrainingExit": "2026-04-14",
+        "firstValidationSignal": "2026-04-15",
+        "groups": {
+          "inSample": {
+            "evaluations": 2320,
+            "unknown": 2320,
+            "incompleteWindow": 0,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          },
+          "unassigned": {
+            "evaluations": 80,
+            "unknown": 80,
+            "incompleteWindow": 0,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          },
+          "outOfSample": {
+            "evaluations": 1200,
+            "unknown": 1200,
+            "incompleteWindow": 80,
+            "passed": 0,
+            "estimated": 0,
+            "losses": 0
+          }
+        }
+      }
+    }
+  ],
+  "pushCalls": 0,
+  "costs": null,
+  "maturedTrades": 0
+}

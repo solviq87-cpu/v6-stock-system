@@ -1,0 +1,359 @@
+{
+  "mode": "archived-receipts-only",
+  "references": {
+    "fayo-1149-family203.json": "f732dc82db43ce70151c354b68ad4facb486142634d7f93c73096b915f9eb589",
+    "fayo-1149-transition221.json": "82add7325b43ca0eaefebec9060b0a614dce2b77b09144d72cf38fe498e56fa9",
+    "fayo-1149-focus-route.json": "c753ccdd0343689deda78876d2b6a15c3e7d8da00f07ebec60dba18cdea85566",
+    "fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "fayo-1149-focus-comparison.json": "7a5efe1253533ab8143d0ed60e5ffdff23653a97316953583166979b0a83013c",
+    "fayo-1149-history242.json": "408bb1a47e218a4b8a7eda76e5529ec8667fb612ba5624051b38b6cc70d99a39",
+    "fayo-1149-amount243.json": "487b87c37838f6bfec9a49be3d87e5ad2900b552e55e578974dffdeff3685c37",
+    "fayo-1149-decimal209.json": "447bcc6d3bf198550aa5f1feded3abdf232daeed5dcea6a2df23d37370601760",
+    "fayo-1149-bse-turnover.json": "db0b61ca207554bdedfca97d3b6f180b36ee45e986da36e177e29e668578b32f",
+    "fayo-1149-turnover222.json": "8c4f88b39ad6e9a6b0a355ce3b3f4aefc2fafb8ec102988c700f2734dc7a4bea",
+    "fayo-1149-match249.json": "6eaae2db17c1765f79b6ff7186579d4a32c4aebedb65dbf3c7e6bbe3b8a02e5d",
+    "fayo-1149-strategy-scope.json": "9e34b364dd52f463f0c70e489e455f7cc3ab88445a7861006f1f4304bcb7d1a3",
+    "fayo-1149-chart-marks.json": "7ecd8688297998cc9dc2644d1f4fd51651dc59f9a049407f3c3e9698984abccf",
+    "fayo-1149-chart-retry.json": "a98e7f8fcc82e8e5491e7eb92f533feefb4beb566f1faede297fb4032d159b36",
+    "fayo-1149-move257.json": "889565303eaab1c78e37e8df7360c7e47b665b4a55fdfa97d86dad752961ca0d",
+    "fayo-1149-signal235.json": "83354fb5ec7ae112044cd40f7eed120ac723d341345ee5b8efb0a1bdd34d68aa",
+    "fayo-1149-mix208.json": "4d9646dfd4890fdfb423f165ec17b478d02524c97d07bceaa36ae010b40d90c7",
+    "fayo-1149-rule224.json": "0f1c7e1616fcca83ed6707965d030bd78f86f8a723b268b1cd8e98f788e16413",
+    "fayo-1149-retention223.json": "7f893feff123f87c814f85ab5276d20b650af38ee548d2aba3bcc7ed9203c78f",
+    "trials.json": "003651d83aad464ea4ebd08305389cf17c135b803370b9f2039255ab689ceba7",
+    "study-local.json": "67e30843aa1816f64b830151f3c38e6e897c2c381f82e2d621c93c98b7861416"
+  },
+  "findings": {
+    "R16": {
+      "symbols": 9,
+      "revisions": 17,
+      "originalsOnBothViews": 2,
+      "families": 1,
+      "independentResonance": false
+    },
+    "R23": {
+      "files": 215,
+      "symbols": 9,
+      "transitions": 7,
+      "transitionStocks": 4,
+      "limitPath": false
+    },
+    "MD06": {
+      "insufficientHistory": 4,
+      "focusOnly": true,
+      "finalWindow": {
+        "eastmoney": {
+          "day": "2026-12-22",
+          "window": "afternoon-continuous-window",
+          "asOf": 1797918149618,
+          "readAt": 1797918151072,
+          "batches": 18,
+          "requested": 1512,
+          "inWindow": 0,
+          "notDispatched": 1344,
+          "unavailable": 168,
+          "noRow": 0,
+          "staleAtReceipt": 0,
+          "expiredWaiting": 0,
+          "pairedBatches": 18,
+          "pairedEmpty": 0,
+          "consecutiveEmpty": 18,
+          "gap": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "advanced": 0,
+          "over10": 0,
+          "sourceRepeated": 0,
+          "delay": {
+            "count": 0,
+            "min": null,
+            "max": null
+          }
+        },
+        "tencent": {
+          "day": "2026-12-22",
+          "window": "afternoon-continuous-window",
+          "asOf": 1797918149618,
+          "readAt": 1797918151072,
+          "batches": 18,
+          "requested": 1512,
+          "inWindow": 1511,
+          "notDispatched": 0,
+          "unavailable": 0,
+          "noRow": 0,
+          "staleAtReceipt": 1,
+          "expiredWaiting": 0,
+          "pairedBatches": 18,
+          "pairedEmpty": 0,
+          "consecutiveEmpty": 0,
+          "gap": {
+            "count": 1426,
+            "min": 3581,
+            "max": 6236
+          },
+          "advanced": 827,
+          "over10": 0,
+          "sourceRepeated": 32,
+          "delay": {
+            "count": 1394,
+            "min": 1610,
+            "max": 8339
+          }
+        }
+      }
+    },
+    "MD08": {
+      "sample": "600519",
+      "status": "sources-agree-unverified",
+      "ageAtReceiptMs": {
+        "tencent": 4373,
+        "sina": 4753
+      },
+      "price": 1500,
+      "independenceCertified": false
+    },
+    "MD18": {
+      "roster": 5582,
+      "requested": 2987,
+      "before": 2658,
+      "after": 2659,
+      "missing": 328,
+      "short": [
+        {
+          "code": "301661",
+          "listedDate": "2026-12-08",
+          "maxBars": 11
+        }
+      ],
+      "sameNight": 2653,
+      "matched": 330
+    },
+    "STR01 EV04": {
+      "sixConditions": {
+        "1": {
+          "hits": 0,
+          "misses": 2639,
+          "unknown": 14
+        },
+        "2": {
+          "hits": 247,
+          "misses": 2406,
+          "unknown": 0
+        },
+        "3": {
+          "hits": 4,
+          "misses": 1647,
+          "unknown": 1002
+        },
+        "4": {
+          "hits": 2,
+          "misses": 1649,
+          "unknown": 1002
+        },
+        "5": {
+          "hits": 0,
+          "misses": 2476,
+          "unknown": 177
+        },
+        "6": {
+          "hits": 83,
+          "misses": 2570,
+          "unknown": 0
+        }
+      },
+      "earlierCounts": {
+        "roster": 5582,
+        "observed": 5574,
+        "unobserved": 8,
+        "outsideBoard": 0,
+        "excludedByPolicy": 2587,
+        "missingCapital": 0,
+        "missingHistory": 334,
+        "invalidHistory": 1,
+        "evaluated": 2652,
+        "prescreened": 503,
+        "scored": 502,
+        "rankingCut": 1500,
+        "matched": 330,
+        "marketTurnoverInputs": 1650,
+        "turnoverInputs": 105
+      },
+      "publicationMismatch": 0,
+      "rankChecks": [
+        282,
+        282
+      ],
+      "allStrategies": false
+    },
+    "MD23": {
+      "bseObserved": 360,
+      "disputesRecalculated": 10,
+      "afternoon": 7,
+      "computable": 22841,
+      "counts": {
+        "consistent": 20722,
+        "different": 2119,
+        "within005": 1408,
+        "boundary": 40,
+        "smallBoundary": 0
+      }
+    },
+    "SYS42": {
+      "matched": 370,
+      "pages": 37,
+      "days": [
+        "2026-12-21",
+        "2026-12-22"
+      ],
+      "oldCursors": [
+        "snapshot-changed",
+        "snapshot-changed"
+      ],
+      "allStrategies": false
+    },
+    "STR04 STR05 inSample": {
+      "strata": [
+        {
+          "name": "index-up",
+          "dates": 40,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "index-down",
+          "dates": 32,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "index-flat",
+          "dates": 0,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "unknown",
+          "dates": 1,
+          "signals": 0,
+          "matured": 0
+        }
+      ],
+      "unknown": 146,
+      "comparable": 0
+    },
+    "STR04 STR05 outOfSample": {
+      "strata": [
+        {
+          "name": "index-up",
+          "dates": 22,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "index-down",
+          "dates": 23,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "index-flat",
+          "dates": 0,
+          "signals": 0,
+          "matured": 0
+        },
+        {
+          "name": "unknown",
+          "dates": 0,
+          "signals": 0,
+          "matured": 0
+        }
+      ],
+      "unknown": 90,
+      "comparable": 0
+    },
+    "EV06": {
+      "charts": 3,
+      "barCount": 180,
+      "intervals": 82,
+      "views": [
+        1440,
+        390
+      ],
+      "archivedRoles": [
+        "edit",
+        "view"
+      ]
+    },
+    "EV11": {
+      "syntheticOnly": true,
+      "tests": 23,
+      "original3006": false
+    },
+    "SYS06": {
+      "radarRecords": 694,
+      "radarSymbols": 17,
+      "sameOriginals": true,
+      "rule14": {
+        "candidates": 59,
+        "withoutInputs": 58,
+        "evaluated": 1,
+        "undecided": 1,
+        "reported": 0
+      }
+    },
+    "SYS50": {
+      "historical": "365b7c2203864a2d4a8320141488ed6533639941",
+      "paths": 141,
+      "modules": 22,
+      "originalExports": 138,
+      "presentAtCheck": 22,
+      "oldRoutes": 156,
+      "thenRoutes": 158
+    },
+    "STR10 STR13": {
+      "days": 109,
+      "inspected": 5,
+      "ledger": 114,
+      "changedWeights": false,
+      "shadowWarnings": {
+        "insufficient-independent-days": 165,
+        "latest-five-observation-rolling-reversal": 136,
+        "latest-five-session-block-reversal": 135,
+        "recent-factor-decay-or-sign-reversal": 195,
+        "unstable-five-session-block-direction": 145,
+        "unstable-daily-sign": 48,
+        "weak-average-information": 42,
+        "single-day-influence-dominates": 28
+      },
+      "firstKnownProjection": {
+        "learning": {
+          "valid": 432,
+          "missing": 113,
+          "bad": 0,
+          "zero": 2
+        },
+        "verification": {
+          "valid": 432,
+          "missing": 113,
+          "bad": 0,
+          "zero": 2
+        },
+        "learnSection": {
+          "valid": 432,
+          "missing": 113,
+          "bad": 0,
+          "zero": 2
+        },
+        "verifySection": {
+          "valid": 432,
+          "missing": 113,
+          "bad": 0,
+          "zero": 2
+        }
+      },
+      "prospective": false
+    }
+  }
+}

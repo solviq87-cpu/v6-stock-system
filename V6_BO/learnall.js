@@ -39,6 +39,9 @@ const crypto = require('node:crypto');
 const A = require('./analysis.js');
 
 const FILE = path.join(__dirname, 'learnall.json');
+const labels = require('./src/core/learning-outcome-integrity');
+const {createModelSource,createModelValidator,cursorReceipt} = require('./src/core/learning-model-source');
+const source = createModelSource(FILE);
 const LABEL_THR = 3;          // 次日涨幅≥3% 算「上涨」标签（与全局 HIT_THR 一致）
 // ⚠️ v3 = 新增 6 个趋势形态维度（maBull/ma20slope/dd60/runUp/volTrend/zt60）。
 //    维度变了 → 旧立方里的统计全部作废（bin 编号含义变了），必须整库重建。
@@ -349,6 +352,7 @@ function extractFeatures(rows, i, opt) {
 function labelNext(rows, i, thr) {
   const t = Number.isFinite(thr) ? thr : LABEL_THR;
   if (i + 1 >= (rows || []).length) return null;
+  if (!Number.isFinite(rows[i+1]?.pct)) return null;
   const next = _pctOf(rows, i + 1);
   return next >= t ? 1 : 0;
 }
@@ -357,7 +361,8 @@ function labelZt(rows, i, limitPct, opt) {
   if (i + 1 >= (rows || []).length) return null;
   // 次日最高价摸到涨停也算（用户是要在"涨停前"埋伏，不是为了收盘还封着）
   const nt = rows[i + 1];
-  const hiPct = (Number(nt.pct) || 0);
+  if (!Number.isFinite(nt?.pct) || !(_high(rows,i+1)>0) || !(_close(rows,i+1)>0)) return null;
+  const hiPct = nt.pct;
   if (_isZt(hiPct, limitPct, opt)) return 1;
   const prev = _close(rows, i), hi = _high(rows, i + 1);
   if (prev > 0 && hi > 0 && _isZt((hi / prev - 1) * 100, limitPct, opt)) return 1;
@@ -588,49 +593,25 @@ function hasDerivedRules(db) {
     Object.hasOwn(db.rules, key) && (db.rules[key] === null ||
       typeof db.rules[key] === 'object' && !Array.isArray(db.rules[key])));
 }
+const validateModel=createModelValidator(DIMS,{targetNames:TARGET_NAME,computeBuckets});
 function freshDb() {
   return { ver: VER, n: 0, hits: 0, hitsZt: 0, stat: {}, prog: {}, days: {}, buckets: {}, rules: null, base: 0, updatedAt: 0 };
 }
-// 原子写 + 损坏留档：进程被 kill 时 writeFileSync 会留下半截 JSON，
-// 下次启动 JSON.parse 抛错 → 旧代码 catch 后 freshDb() 重建 → 几十万条样本静默归零。
-// 这里改成"写 .tmp 再 rename"，并把坏文件留档而不是丢弃（数据还在，可人工恢复）。
-function atomicWrite(file, text) {
-  const tmp = file + '.tmp';
-  try { fs.writeFileSync(tmp, text); fs.renameSync(tmp, file); return true; }
-  catch (e) { console.error('[learnall] 写盘失败:', e && e.message); try { fs.unlinkSync(tmp); } catch {} return false; }
-}
-function load() {
-  let db = null;
-  try {
-    const txt = fs.readFileSync(FILE, 'utf8');
-    try {
-      db = JSON.parse(txt);
-      Object.defineProperty(db, MODEL_FINGERPRINT, {value:crypto.createHash('sha256').update(txt).digest('hex'), configurable:true});
-    }
-    catch (e) {
-      try {
-        const bad = FILE + '.corrupt-' + Date.now();
-        fs.renameSync(FILE, bad);
-        console.error(`[learnall] ⚠️ 模型库解析失败，坏文件已留档 ${bad} —— 样本未丢失，勿重建覆盖`);
-      } catch {}
-      db = null;
-    }
-  } catch { db = null; }
-  if (db && db.ver === VER && db.stat) {
-    // 防线：predictML 依赖 rules。若库是从某处拷来的、rules 丢了，不补就会让整条选股
-    // 静默退化成"自学模型不可用"（laProb 恒 null）—— 这类"算完却在最后一步被丢弃"的坑踩过太多次。
-    if (!hasDerivedRules(db)) {
-      db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
-      Object.defineProperty(db, REPAIRED_RULES, {value:true, configurable:true});
-    }
-    return db;
+// Read and train on different objects. Missing on first training is the only
+// implicit initialization path. A broken or withdrawn source stays untouched.
+function load({persisted=false}={}) {
+  const entry=source.read();
+  if (!entry) return persisted?null:source.bind(freshDb(),null);
+  let db;
+  try {db=JSON.parse(entry.text);}
+  catch {throw Error('学习库损坏，已停写并保留原档');}
+  validateModel(db,VER,['hits','hitsZt']);
+  Object.defineProperty(db,MODEL_FINGERPRINT,{value:crypto.createHash('sha256').update(entry.text).digest('hex'),configurable:true});
+  if (!hasDerivedRules(db)) {
+    db.rules = {up3:mineRules(db,{target:'up3'}),zt:mineRules(db,{target:'zt'})};
+    Object.defineProperty(db,REPAIRED_RULES,{value:true,configurable:true});
   }
-  // v1 样本的 pct 以外的特征全是常数（vr=1/rangePos=0.5/ma5slope=0），留着只会污染模型。
-  // 这里必须丢掉重来 —— 宁可暂时样本少，也不能拿假特征继续"学习"。
-  if (db && db.ver !== VER) {
-    console.warn(`[learnall] 检测到 v${db.ver || 1} 旧库（${db.n || 0} 条样本）：特征是损坏的常数（字段名不匹配），已弃用并重建`);
-  }
-  return freshDb();
+  return source.bind(db,entry);
 }
 function save(db, {rebuild = true} = {}) {
   db.ver = VER;
@@ -641,8 +622,13 @@ function save(db, {rebuild = true} = {}) {
     db.rules = { up3: mineRules(db, { target: 'up3' }), zt: mineRules(db, { target: 'zt' }) };
   }
   db.updatedAt = Date.now();
+  db.cursorReceipt=cursorReceipt(db);
   const serialized = JSON.stringify(db);
-  if (!atomicWrite(FILE, serialized)) throw Error('全市场学习模型保存失败');
+  validateModel(db,VER,['hits','hitsZt']);
+  try {
+    source.commit(db,serialized,beforeRename=>
+      require('./src/server/settings-paths').writePrivateSettings(FILE,serialized,{io:fs,beforeRename}));
+  } catch (cause) {throw Error('全市场学习模型保存失败，保留原档待核验',{cause});}
   Object.defineProperty(db, MODEL_FINGERPRINT, {value:crypto.createHash('sha256').update(serialized).digest('hex'), configurable:true});
   delete db[REPAIRED_RULES];
   return db;
@@ -661,43 +647,44 @@ function ingestAll(rowsByCode, opt) {
   const stat = db.stat = db.stat || {};
   const prog = db.prog = db.prog || {};
   const days = db.days = db.days || {};
-  let added = 0, skippedNoDate = 0, progressChanged = false;
+  let added = 0, skippedNoDate = 0;
+  const pending = {},now=Date.now();
   for (const code of Object.keys(rowsByCode || {})) {
     const ent = rowsByCode[code] || {};
-    const rows = Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null);
-    if (!rows || rows.length < 6) continue;
-    if (!rows[rows.length - 1] || !rows[rows.length - 1].date) { skippedNoDate++; continue; }
-    let from = 0;
-    const last = prog[code];
-    if (last) {
-      const at = rows.findIndex(r => (r.date || '') > last);
-      if (at < 0) continue;
-      from = at;
+    const rows = labels.dailyTrainingRows(Array.isArray(ent.rows) ? ent.rows : (Array.isArray(ent) ? ent : null));
+    if (!/^\d{6}$/.test(code)||!rows||rows.length<6) {pending[code]='short-or-invalid';continue;}
+    if (!labels.trainingOrder(rows)) {skippedNoDate++;pending[code]='invalid-day-order';continue;}
+    if (!labels.trainingSource(Array.isArray(ent)?{code,rows}:ent,code,now)||
+        ent.sourceReceipt&&!labels.trainingSource(ent.sourceReceipt,code,now)){
+      pending[code]='invalid-source';continue;
     }
-    const end = rows.length - 2;              // 最后一根没有次日标签，留给下次
-    let counted = 0;
-    for (let i = Math.max(1, from); i <= end; i++) {
-      const entOpt = { limitPct: ent.limitPct, thr, code, name: ent.name };
-      const feat = extractFeatures(rows, i, entOpt);
-      if (!feat) continue;
-      const label = labelNext(rows, i, thr);      // 次日涨≥3%
-      if (label == null) continue;
-      const zt = labelZt(rows, i, ent.limitPct, entOpt);  // 次日封板（用户要的就是这个）
-      countSample(db, feat, label, zt);
-      counted++;
-      if (rows[i].date) days[rows[i].date] = (days[rows[i].date] || 0) + 1;
+    const last=prog[code],end=rows.length-2;
+    if(last&&rows[end].date<=last)continue;
+    const anchor=last?rows.findIndex(row=>row.date===last):0;
+    if(anchor<0){pending[code]='window-gap';continue;}
+    const from=anchor+1,entOpt={limitPct:ent.limitPct,thr,code,name:ent.name};
+    const asOf=ent.sourceReceipt?.receivedAt??ent.receivedAt??now;
+    // Verify the original feature window too. Never carry a cursor across
+    // an incomplete pair, even when a later pair would be available.
+    if(!rows.slice(Math.max(0,from-60),from+1).every(row=>labels.trainingBar(row,code,asOf))){
+      pending[code]='incomplete-history';continue;
     }
-    added += counted;
-    if (end >= 0 && rows[end] && rows[end].date && prog[code] !== rows[end].date) {
-      prog[code] = rows[end].date;
-      progressChanged = true;
+    for (let i=from;i<=end;i++) {
+      if(!labels.trainingBar(rows[i+1],code,asOf)){pending[code]='incomplete-sample';break;}
+      const feat=extractFeatures(rows,i,entOpt);
+      const label=labelNext(rows,i,thr),zt=labelZt(rows,i,ent.limitPct,entOpt);
+      if(!feat||label==null||zt==null){pending[code]='incomplete-sample';break;}
+      countSample(db,feat,label,zt);
+      days[rows[i].date]=(days[rows[i].date]||0)+1;
+      prog[code]=rows[i].date;
+      added++;
     }
   }
-  const missingDerived = !hasDerivedRules(db) || !db.buckets;
-  const modelChanged = added > 0 || db[REPAIRED_RULES] === true || missingDerived;
-  if (modelChanged || progressChanged) save(db, {rebuild: added > 0 || missingDerived});
+  const missingDerived = !hasDerivedRules(db)||!db.buckets;
+  const modelChanged=added>0||db[REPAIRED_RULES]===true||!!modelFingerprint(db)&&missingDerived;
+  if(modelChanged)save(db,{rebuild:added>0||missingDerived});
   return {
-    modelChanged, modelFingerprint:modelFingerprint(db), added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
+    ok:Object.keys(pending).length===0,pending,modelChanged, modelFingerprint:modelFingerprint(db), added, total: db.n, base: db.base, baseZt: db.baseZt, buckets: db.buckets, skippedNoDate,
     rules: (db.rules && db.rules.up3 && db.rules.up3.single) ? db.rules.up3.single.length : 0,
     rulesZt: (db.rules && db.rules.zt && db.rules.zt.single) ? db.rules.zt.single.length : 0
   };
@@ -705,10 +692,14 @@ function ingestAll(rowsByCode, opt) {
 // 兼容旧调用：单只票抽样本（不再入库，纯粹做分析/测试用）
 function ingestKline(rows, opt) {
   const out = [];
-  if (!Array.isArray(rows) || rows.length < 6) return out;
+  rows=labels.dailyTrainingRows(rows);
+  if (!Array.isArray(rows) || rows.length < 6 || !labels.trainingOrder(rows)) return out;
+  const now=Date.now();
+  if(!rows.slice(0,2).every(row=>labels.trainingBar(row,opt?.code,now)))return out;
   for (let i = 1; i < rows.length - 1; i++) {
+    if(!labels.trainingBar(rows[i+1],opt?.code,now))break;
     const feat = extractFeatures(rows, i, opt);
-    if (!feat) continue;
+    if (!feat) break;
     const label = labelNext(rows, i, opt && opt.thr);
     if (label == null) continue;
     out.push({ code: opt && opt.code, date: rows[i].date || '', feat, label, bucket: bucketOf(feat, opt) });
@@ -718,7 +709,7 @@ function ingestKline(rows, opt) {
 
 module.exports = {
   extractFeatures, labelNext, labelZt, bucketOf, computeBuckets, predict, predictML, mineRules,
-  ingestKline, ingestAll, countSample, hitRate, featHealth, load, save, modelFingerprint, prune, freshDb, binIdx, binTxt,
+  isCurrent:source.current, ingestKline, ingestAll, countSample, hitRate, featHealth, load, save, modelFingerprint, prune, freshDb, binIdx, binTxt,
   closePos, gapToHigh, ampN, cumReturn, ztCount,
   DIMS, TARGETS, TARGET_NAME, VER, LABEL_THR, MAX_SAMPLES, FILE
 };

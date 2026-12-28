@@ -12,6 +12,9 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/verify-offline-dependenc
 SPEC = importlib.util.spec_from_file_location("offline_kit", SCRIPT)
 KIT = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(KIT)
+# Git blob comparison is byte-exact. Text writes would create CRLF on Windows
+# while autocrlf commits LF, making an otherwise valid fixture fail closed.
+SOURCE_CONTRACT = b"fixture source contract\n"
 
 
 class OfflineKitTests(unittest.TestCase):
@@ -26,7 +29,7 @@ class OfflineKitTests(unittest.TestCase):
         for name in KIT.CONTRACTS:
             f = self.source / name
             f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text("fixture source contract\n")
+            f.write_bytes(SOURCE_CONTRACT)
             target = self.kit / "source-contract" / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(f.read_bytes())
@@ -82,7 +85,7 @@ class OfflineKitTests(unittest.TestCase):
         f.write_text("drifted")
         with self.assertRaisesRegex(ValueError, "working-source-contract-mismatch"):
             self.verify()
-        f.write_text("fixture source contract\n")
+        f.write_bytes(SOURCE_CONTRACT)
         self.manifest["sourceSha"] = "0" * 40
         self.write_manifest()
         with self.assertRaisesRegex(ValueError, "git-source-contract-mismatch"):

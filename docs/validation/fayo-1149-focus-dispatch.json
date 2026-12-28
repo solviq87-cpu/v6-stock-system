@@ -1,0 +1,16 @@
+{
+  "archiveSHA256": "8e851856f53c34aa5a25f0fbddb77f723516a0bdfa96f544d2e598be36c3671e",
+  "sourceDate": "2026-12-18",
+  "replayClock": "2026-12-21T10:00:00+08:00",
+  "requested": 5577,
+  "invalid": 5577,
+  "observed": 0,
+  "panel": {
+    "archive": true,
+    "controlled": true,
+    "inconsistent": true,
+    "unrelated": true
+  },
+  "live": false,
+  "scope": "MD29 MD30 · 历史跨日拒绝与独立受控组件验证。未验证自然交易时段端到端确认。"
+}

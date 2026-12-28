@@ -1,0 +1,133 @@
+{
+  "id": "WB-20261224-107",
+  "batch": "WB-107 候选 A / P1",
+  "title": "I03 taskSchemaReceipt 结构化任务模式只读回执接入原证据工作台前端，补齐同一次回执两字段门禁强度不一致",
+  "date": "2026-12-24",
+  "head": "e5089e7f9d1fc88e519f0eaaca2908702aaedea2",
+  "root": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO",
+  "owner": "impl-wb107-task-schema-ui",
+  "rootCause": {
+    "summary": "WB-104 已在 src/server/research-interaction-http.js 的同一次 HTTP 回复投影中并列挂上 reverseEvidenceContract（WB-94/I05）与 taskSchemaReceipt（I03）。兄弟字段 reverseEvidenceContract 已由 WB-95 接进 public/nova/evidence-workbench.mjs 的严格门纯函数 reverseEvidenceContractBlock 并条件 push，而 taskSchemaReceipt 在 public/ 全树为零字面消费者，形成「同一次回执两字段门禁强度不一致」的真实缺口。",
+    "zeroConsumerEvidence": "git grep -n taskSchemaReceipt HEAD -- V6_BO/public/ 命中 0；git grep -l taskSchemaReceipt HEAD 仅命中 HANDOFF.md、V6_BO/docs/validation/workbuddy-research-interaction-task-schema-20261224.json、V6_BO/src/server/research-interaction-http.js、V6_BO/tests/research-interaction-reverse-evidence-wiring.test.js、V6_BO/tests/research-interaction-task-schema-wiring.test.js、docs/validation/workbuddy-staged-uniform-recheck-20261224-12.json，即仅 src/server、tests、docs/validation，无前端消费者。",
+    "producer": "V6_BO/src/server/research-interaction-http.js:63-99 taskSchemaReceiptFor 纯函数；:134 挂 HTTP 回执（result.result={...detail,reverseEvidenceContract:...,taskSchemaReceipt:taskSchemaReceiptFor(write?input:undefined)}）；:138 exports。固定声明式配置 TASK_SCHEMA_CONFIG/TASK_SCHEMA_REASONS/TASK_SCHEMA_NOTE 于 :54-62。",
+    "siblingWiring": "V6_BO/public/nova/evidence-workbench.mjs:290 reverseEvidenceContractBlock 纯门（WB-95）；原 :358-359 条件 push；原 :411 blocks.push(...researchLayerDetails(r,{run,asOf}))。",
+    "gapType": "同一次 HTTP 回执中兄弟字段前端门禁强度不一致（I03 零消费者 / I05 已带严格门）"
+  },
+  "realConsumerChain": [
+    {"file": "V6_BO/server.js", "line": 29368, "role": "/api/research/evidence-workbench → require('./src/server/research-interaction-http').handle(...)"},
+    {"file": "V6_BO/server.js", "line": 29375, "role": "job=require('./src/server/research-workspace-job').runWorkspaceJob（IN 闭包）"},
+    {"file": "V6_BO/src/server/research-interaction-http.js", "line": 134, "role": "同一次回复投影同时挂 reverseEvidenceContract 与 taskSchemaReceipt"},
+    {"file": "V6_BO/src/core/research-interaction-workbench.js", "line": 806, "role": "IN 闭包 run() 产出 result.result（经 research-workspace-job）"},
+    {"file": "V6_BO/public/nova/evidence-workbench.mjs", "line": 49, "role": "get(ctx,query,signal) 读取 /api/research/evidence-workbench 回执"},
+    {"file": "V6_BO/public/nova/evidence-workbench.mjs", "line": 473, "role": "createModelTools 明确模型调用响应 → blocks.push(...researchLayerDetails(r,{run,asOf}))（原 :411，逐字未动）"},
+    {"file": "V6_BO/public/nova/evidence-workbench.mjs", "line": 380, "role": "researchLayerDetails(result,{run,asOf}) 既有 3 块渲染"},
+    {"file": "V6_BO/public/nova/evidence-workbench.mjs", "line": 420, "role": "WB-107 新增：仅在 result&&Object.hasOwn(result,'taskSchemaReceipt') 时条件 push 第 4 块"}
+  ],
+  "changes": [
+    {"file": "V6_BO/public/nova/evidence-workbench.mjs", "lines": ":320-379 新增 60 行；:420-421 新增 2 行；共 +62/-0", "detail": ":320-332 新增常量（taskSchemaKind/taskSchemaNote/taskSchemaFixedNote/taskSchemaReasons/taskSchemaStatuses/taskSchemaBaseKeys/taskSchemaAllKeys/taskSchemaReasonLabels/taskSchemaIdent）；:333-379 新增 export function taskSchemaReceiptBlock(receipt) 纯门纯投影（复用既有 details/note/facts/exactKeys/reverseIdent，零新增 import/请求/定时器/控件）；:420-421 在既有 :418-419 条件 push 之后、:422 return blocks 之前追加第 4 块条件 push。:290 纯门、:418-419 既有调用、:473 researchLayerDetails 调用与所有既有文案/渲染顺序逐字未动。"},
+    {"file": "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs", "lines": "1-320（新增 320 行 / 9 个 test）", "detail": "ROOT=path.resolve(fileURLToPath(new URL('../',import.meta.url)))，无 process.cwd()；复用 WB-95 的 El/dom/walk/summaries/blockText 风格与 realCounterEvidence() 夹具，复用 WB-104 的 CONFIG/ACCEPTED/REJECT_CASES/NOTE/REASONS/BASE_KEYS/ALL_KEYS 夹具；覆盖 accepted、unknown、六类 rejected、45 条伪造负例、条件 push、纯函数/源码门、createModelTools 真实消费链、既有 3 块逐字不变、指纹与四名单冻结。"},
+    {"file": "V6_BO/tests/evidence-workbench-reverse-evidence-contract.test.mjs", "lines": ":20、:72、:84、:112、:160、:162（6 行，其中 3 行为精确序列/长度断言同步）", "detail": "详见 existingAssertionSync。"},
+    {"file": "V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json", "lines": "新增", "detail": "本证据文件。"}
+  ],
+  "contractGate": {
+    "receiptKeyAllowlist": ["schemaVersion", "kind", "maxBudgetMs", "allowedFields", "registeredStrategies", "enums", "diagnosticOnly", "canTrade", "canNotify", "status", "reason", "unknownFields", "field", "budgetMs", "note"],
+    "schemaVersion": 1,
+    "kind": "i03-research-task-schema-readout",
+    "maxBudgetMs": "安全整数且 >=1000",
+    "allowedFields": "非空字符串数组，每项 /^[A-Za-z0-9_.:/-]{1,128}$/ 且排除 __proto__/constructor/prototype",
+    "registeredStrategies": "同 allowedFields 规则",
+    "enums": "非数组对象、无符号键；键须属 allowedFields；每项为非空该正则字符串数组",
+    "status": ["unknown", "rejected", "accepted"],
+    "rejected": "reason 须为 6 类枚举 task-not-object / unknown-fields / enum-violation / unregistered-strategy / budget-exceeded / invalid-time；unknown-fields 带 unknownFields 字符串数组、enum-violation 带 field∈enums 键（Object.hasOwn）",
+    "accepted": "budgetMs 安全整数且 0<=budgetMs<=maxBudgetMs；note 恰为固定串「通过校验仅代表结构合法；研究结论仍须证据绑定（I01）与逐字段认证（I02）」",
+    "unknown": "reason 为 1..128 字符串；只显示「未知 · 可核原因」，不得补零、不得写 budgetMs/note/unknownFields/field",
+    "exactKeySet": "按 status 精确键集合（BASE_KEYS + 对应状态键）经 exactKeys 校验；顶层多余键一律 task-schema-receipt-keys-invalid",
+    "flatFlags": "diagnosticOnly===true、canTrade===false、canNotify===false",
+    "fixedAnnotation": "仅为结构合法性的只读描述；不等于 I01 证据绑定或 I02 逐字段认证",
+    "failClosed": "任一不符整段 details('I03 结构化任务模式（只读投影）',note(taskSchemaFixedNote),facts([['只读回执','未知 · '+reason]]))，不补零、不写「结构合法＝研究结论已认证」、不产出置信度/交易/通知认证或准入结论",
+    "title": "I03 结构化任务模式（只读投影）",
+    "readOnly": "不新增 import、端点、请求、定时器、控件、innerHTML、事件监听；不改动原回执对象；不改变 HTTP/研究准入判定",
+    "conditionalPush": "if(result&&Object.hasOwn(result,'taskSchemaReceipt')) blocks.push(taskSchemaReceiptBlock(result.taskSchemaReceipt));；旧回执/旧客户端不受影响"
+  },
+  "existingAssertionSync": {
+    "file": "V6_BO/tests/evidence-workbench-reverse-evidence-contract.test.mjs",
+    "assertionLines": [
+      {"line": 84, "before": "assert.deepEqual(summaries(blocks),['事实、计算与研究推断','四方向反证核验','I05 离线反证合同（只读投影）']);", "after": "assert.deepEqual(summaries(blocks),['事实、计算与研究推断','四方向反证核验','I05 离线反证合同（只读投影）','I03 结构化任务模式（只读投影）']);"},
+      {"line": 112, "before": "assert.equal(blocks.length,3);assert.match(text,new RegExp('未知 · '+reason));", "after": "assert.equal(blocks.length,4);assert.match(text,new RegExp('未知 · '+reason));"},
+      {"line": 162, "before": "assert.equal(baseline.length,2);assert.equal(withField.length,3);", "after": "assert.equal(baseline.length,2);assert.equal(withField.length,4);"}
+    ],
+    "supportingFixtureLines": [
+      {"line": 20, "before": "const {reverseEvidenceContractFor}=require('../src/server/research-interaction-http');", "after": "const {reverseEvidenceContractFor,taskSchemaReceiptFor}=require('../src/server/research-interaction-http');"},
+      {"line": 72, "before": "return {researchLayers:layers(),counterEvidence:ce,reverseEvidenceContract:contract};", "after": "return {researchLayers:layers(),counterEvidence:ce,reverseEvidenceContract:contract,taskSchemaReceipt:taskSchemaReceiptFor()};"},
+      {"line": 160, "before": "const {reverseEvidenceContract,...old}=r;", "after": "const {reverseEvidenceContract,taskSchemaReceipt,...old}=r;"}
+    ],
+    "whySupportingLines": "规格硬约束要求仅在 Object.hasOwn(result,'taskSchemaReceipt') 时条件 push，故 WB-95 的本地 3 键夹具本身不会产生第 4 块：需让夹具复刻真实 HTTP 回执（:134 同一次回复必带两字段，使用真实 taskSchemaReceiptFor() 生成的 unknown 回执），三处精确序列/长度断言才真实变为 4 块/4 项；:160 解构同步移除新字段，使 :162 的 baseline.length===2、:163 的 slice(0,2) 与 :164 的 summaries.slice(0,2) 全部保持原值与原强度。",
+    "preserved": [":14-16 纯函数断言（WB-95 需要提供独立可测的严格合同门纯函数）", ":164 assert.deepEqual(summaries(withField).slice(0,2),summaries(baseline))", ":163 assert.deepEqual(withField.slice(0,2).map(n=>n.textContent),baseline.map(n=>n.textContent))", ":171-190 walk/无控件/无请求/只一次调用/控件数量 5 断言", "WB95-01..06 其余全部断言与 FIXED 五段固定文案逐字未动", ":165 researchLayerDetails({},{run,asOf}).length===0 旧客户端不伪造新字段"],
+    "whyNotRelaxed": "三处同步均为「断言期望值随真实测试合同变更而收紧」：标题序列由 3 项增至 4 项且逐项固定、块数由 3 增至 4、withField 由 3 增至 4；baseline 仍为 2 且与 slice(0,2) 保持严格 deepEqual，未删除任何断言、未把 deepEqual 改为宽松匹配、未条件跳过、未降低负例数量，属真实测试合同变更而非放宽门禁。"
+  },
+  "redGreen": {
+    "method": "cp 修复版到 /tmp/wb107-evidence-workbench-fixed.mjs；git show HEAD:V6_BO/public/nova/evidence-workbench.mjs > V6_BO/public/nova/evidence-workbench.mjs 覆盖做红态（62425 字节，cmp -s 与 HEAD 逐字一致），跑新测试记录失败；cp 恢复修复版后 cmp -s 逐字一致（68051 字节），再跑得绿态。HEAD 未改、未跳过此步。",
+    "cmp": "cmp -s /tmp/wb107-evidence-workbench-fixed.mjs V6_BO/public/nova/evidence-workbench.mjs → CMP_OK_68051_BYTES（逐字一致）",
+    "red": {"state": "HEAD 原 evidence-workbench.mjs（62425 字节）", "tests": 9, "pass": 0, "fail": 9, "failedIds": [1, 2, 3, 4, 5, 6, 7, 8, 9], "cause": "WB-107 需要提供独立可测的严格回执门纯函数（typeof undefined）/ 3 !== 4 / 无第 4 块文本；无环境门或依赖缺失失败"},
+    "green": {"state": "修复版（68051 字节）", "tests": 9, "pass": 9, "fail": 0, "negativeCases": 45, "rejectReasonsCovered": 6, "exportCount": 14, "singleModelCall": 1, "controlCount": 5}
+  },
+  "adjacentCombination": {
+    "targeted": {
+      "command": "node --test tests/evidence-workbench-reverse-evidence-contract.test.mjs tests/research-interaction-task-schema-wiring.test.js tests/research-interaction-reverse-evidence-wiring.test.js tests/research-stage4-i03-i05.test.js tests/nova-research-observation.test.mjs",
+      "fixed": {"tests": 26, "pass": 26, "fail": 0, "failedIds": []},
+      "headBaseline": {"dir": ".baseline-wb105/V6_BO", "head": "5adcd2478188bec47b881990f4af2a9d54878d28", "tests": 26, "pass": 26, "fail": 0, "failedIds": []},
+      "failureIdsIdentical": true
+    },
+    "wide": {
+      "command": "上述 5 文件 + tests/e1-workspace-evidence-http.test.js tests/fayo-evidence-workbench.test.js",
+      "fixed": {"tests": 38, "pass": 29, "fail": 9, "failedIds": [1, 8, 9, 10, 11, 13, 15, 16, 18]},
+      "headBaseline": {"dir": ".baseline-wb105/V6_BO", "tests": 38, "pass": 29, "fail": 9, "failedIds": [1, 8, 9, 10, 11, 13, 15, 16, 18]},
+      "failureIdsIdentical": true,
+      "registeredExistingFailures": [{"ids": [1, 8, 9, 10, 11, 13, 15, 16, 18], "files": ["tests/e1-workspace-evidence-http.test.js", "tests/fayo-evidence-workbench.test.js"], "reason": "既有 Windows 环境门：'研究目录须为0700'（命中 9 次）/ PRIVATE_DIRECTORY_REQUIRES_0700（命中 1 次），src/core/research-workspace-store.js 私有目录 0700 权限门。修复版与 .baseline-wb105 HEAD 独立基线失败编号逐条一致，如实登记、不作条件跳过、不计通过。"}]
+    },
+    "withNewTest": {
+      "command": "targeted 5 文件前加 tests/evidence-workbench-task-schema-receipt.test.mjs",
+      "fixed": {"tests": 35, "pass": 35, "fail": 0, "failedIds": []}
+    },
+    "wideWithNewTest": {
+      "fixed": {"tests": 47, "pass": 38, "fail": 9, "failedIds": [1, 17, 18, 19, 20, 22, 24, 25, 27], "note": "同样 9 项既有 0700 环境门失败（node --test 多文件并发致编号位移），无新增失败，不作条件跳过、不计通过"}
+    }
+  },
+  "projectChecks": {
+    "npmRunCheck": {"cwd": "V6_BO", "exit": 0, "failures": []},
+    "gitDiffCheck": {"exit": 0, "output": ""},
+    "nodeModuleCheck": {
+      "V6_BO/public/nova/evidence-workbench.mjs": "OK",
+      "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs": "OK",
+      "V6_BO/tests/evidence-workbench-reverse-evidence-contract.test.mjs": "OK"
+    },
+    "ownedFilesOnly": ["V6_BO/public/nova/evidence-workbench.mjs", "V6_BO/tests/evidence-workbench-task-schema-receipt.test.mjs", "V6_BO/tests/evidence-workbench-reverse-evidence-contract.test.mjs", "V6_BO/docs/validation/workbuddy-evidence-workbench-task-schema-receipt-20261224.json"],
+    "note": "git status 中 public/nova/{terminal-workbench.js,operations.js} 及同批其它测试/证据为其它代理独占改动，本代理未触碰；未做条件跳过、未跑无差别全量测试、未安装依赖。"
+  },
+  "fingerprintAndLists": {
+    "call": "diagnosticImplementationManifest({root:'C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO'})",
+    "before": {"dir": ".baseline-wb105/V6_BO (HEAD 5adcd247)", "files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "after": {"dir": "V6_BO (修复版)", "files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "lists": {"policyFiles": 16, "SEEDS": 26, "files": 24, "FILES": 25},
+    "listSources": ["src/core/factor-candidate-prereg.js:106", "src/core/evolution-diagnostic-version.js:7", "src/core/research-workspace.js:15", "src/core/signal-rule-manifest.js:4"],
+    "unchanged": ["456 闭包 IN 名单", "正式台账/分母/签收状态", "四份名单"],
+    "notModified": ["server.js", "src/", "任何闭包 IN 文件", "public/nova/terminal-workbench.js", "public/nova/operations.js", "public/assets/complete-workbench.js"]
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noNewEndpoints": true,
+    "noNewRequests": true,
+    "noNewTimers": true,
+    "noNewControls": true,
+    "noInnerHtml": true,
+    "noNewImportsInProduction": true,
+    "noAdmissionOrStatusChanges": true,
+    "noFormalLedgerOrDenominatorOrSignoffChanges": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "zeroNewCost": true,
+    "noMergeDeployPublishLiveTrade": true,
+    "noCommitCreated": true
+  },
+  "unfinished": []
+}

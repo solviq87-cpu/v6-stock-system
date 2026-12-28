@@ -233,3 +233,60 @@ test('a pool stamped on a weekend cannot be a new missed-seal session',t=>{
   h.run('missed');
   assert.equal(h.jobs.length,0);assert.equal(fs.existsSync(h.file('missed')),false);
 });
+
+test('preseal requires a timed prior observation, excludes ties, and uses the earlier provider seal',t=>{
+ const {c}=harness(t),code='600000';
+ const at=stamp('09:25'),row={date,code,auctionSignalEvidence:{kind:'provider-opening-field-before-continuous',
+  phase:3,status:'observed-unverified',source:'tencent',quoteAt:at,receivedAt:at+500,observedAt:at+1000,recordedAt:at+2000,price:10}};
+ c.loadAuctionLog=()=>[row];
+ const z=c.S.ztPool[0];
+ Object.assign(z,{firstSeal:'092502',factEvidence:{kind:'provider-limit-up-pool-record',source:'em',tradeDate:'2026-11-12',observedAt:stamp('09:30')}});
+ c.S.ztSentLog=[{type:'seal',code,at:stamp('09:35')},{type:'rush',code,at:stamp('09:31')}];
+ assert.equal(c.presealAggregate().preN,0);
+ z.firstSeal='092503';
+ const found=c.presealAggregate();
+ assert.equal(found.preN,1);assert.equal(found.items[0].priorAt,at+2000);
+ assert.equal(found.items[0].firstSealAt,at+3000);
+ row.auctionSignalEvidence.withdrawn=true;
+ assert.equal(c.presealAggregate().preN,0);
+ delete row.auctionSignalEvidence.withdrawn;row.tier='sub';
+ assert.equal(c.presealAggregate().preN,0);
+});
+
+test('withdrawn and mismatched sentinel receipts cannot establish preseal or learning discovery',t=>{
+ const h=harness(t),{S}=h.c;
+ const code='600000',rush={code,type:'rush',at:stamp('09:31')};
+ const seal={code,type:'seal',at:stamp('09:35')};
+ for(const fault of [{withdrawnAt:stamp('11:00')},{sourceConflict:true},{symbol:'600001'},{tradeDate:'2026-11-11'}]){
+  S.ztSentLog=[{...rush,...fault},seal];
+  assert.equal(h.c.presealAggregate().preN,0,JSON.stringify(fault));
+  S.ztSentLog=[rush,{...seal,...fault}];
+  assert.equal(h.c.presealAggregate().preN,0);
+ }
+ h.c.loadAuctionLog=()=>[{date,code,withdrawnAt:stamp('10:30')},{date,code,auctionSignalEvidence:{revoked:true}}];
+ S.ztSentLog=[{...rush,withdrawn:true},{...seal,sourceConflict:true}];
+ h.run('missed');
+ const result=JSON.parse(fs.readFileSync(h.file('missed'),'utf8')).days[0];
+ assert.equal(result.discovered,0);
+ assert.deepEqual(result.discovery.sentinel,[]);
+});
+
+
+test('retain same-session archived sentinel clocks and reject withdrawn provider seals',t=>{
+ const h=harness(t),{S}=h.c;
+ const history=require('../../docs/validation/fayo-1149-preseal182.json');
+ for(const event of history.sentinel){
+  assert.equal(h.c.retainedSentinelEvent(event,'20261221',event.at),true);
+  assert.equal(h.c.retainedSentinelEvent({...event,quality:{withdrawn:true}},'20261221',event.at),false);
+ }
+ const z=S.ztPool[0];
+ z.firstSeal='094000';
+ const fact={kind:'provider-limit-up-pool-record',source:'em',tradeDate:'2026-11-12',observedAt:stamp('09:41')};
+ S.ztSentLog=[{code:z.code,type:'rush',at:stamp('09:31')}];
+ z.factEvidence=fact;
+ assert.equal(h.c.presealAggregate().preN,1);
+ for(const bad of [{withdrawn:true},{code:'600001'},{sourceConflict:true}]){
+  z.factEvidence={...fact,...bad};
+  assert.equal(h.c.presealAggregate().preN,0);
+ }
+});

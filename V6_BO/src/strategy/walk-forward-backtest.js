@@ -30,6 +30,7 @@ function legacyWalkForward({stocks=[],start=27,end=null,topN=3,feeBps=8,slippage
  const last=Math.min(end===null?length-2-holdDays:end,length-2-holdDays);
  const maxUsed=Math.max(0,Math.min(length-1,last+1+holdDays));
  for(const stock of stocks){const q=validateHistoricalBars(stock?.bars?.slice(0,maxUsed+1));if(!q.usable)throw Error(`历史行情质量门禁拒绝 ${stock?.symbol||stock?.code||'unknown'}: ${q.errors.join('；')}`);}
+ require('./historical-receipt-validation').assertHistoricalReceipts(stocks,maxUsed);
  if(last<start)return {trades:[],equity:[{day:start-1,value:initialCash}],metrics:{trades:0,returnPct:0},warnings:['历史长度不足']};
  let cash=initialCash;const trades=[],skipped=[],equity=[{day:start-1,value:cash}];
  for(let day=start;day<=last;day+=holdDays+1){
@@ -88,4 +89,5 @@ function walkForward(options={}){
   openPositions:result.openPositions||[],orders:result.orders||[],skipped:result.skipped||[],
   assumptions:[...(result.assumptions||[]),'默认逐日保留卖出受阻持仓，减少丢弃亏损样本的幸存者偏差；未认证真实历史成分完整性']};
 }
-module.exports={walkForward,legacyWalkForward,atLockedLimit:openingLimit,limitPct:historicalLimitPct};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={walkForward:bindRun(walkForward),legacyWalkForward:bindRun(legacyWalkForward),atLockedLimit:openingLimit,limitPct:historicalLimitPct};

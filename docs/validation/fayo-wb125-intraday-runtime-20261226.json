@@ -1,0 +1,2632 @@
+{
+ "schemaVersion": 1,
+ "title": "WB-125 · 盘中 8 项报价缺失/超时/涨速/评分/主备补采真实修复运行时实际输出",
+ "date": "2026-12-26",
+ "inheritedHead": "4623b9d103fcdc64a2fe303eb7da2389054f70fe",
+ "method": "真实运行 V6_BO/src/core/intraday-quote-runtime.cjs；主源=WB-122 已落盘新浪不复权日线（无同批分钟即时价），备用源=WB-125 落盘腾讯免费分时 484 根交易时段分钟行情；超时记录取自 09:30 隔离进程原始三轮档案 errors；盘后重复采样用于同页同值去重验证。全部为离线真实历史交易时段重放，不冒充生产实时/集合竞价/双端验收。",
+ "runtimeModule": "V6_BO/src/core/intraday-quote-runtime.cjs",
+ "inputArchives": [
+  "docs/validation/fayo-wb125-real-minute-input-20261225.json",
+  "docs/validation/fayo-wb122-real-market-input-20261225.json",
+  "docs/validation/fayo-1149-intraday-108.json"
+ ],
+ "summary": {
+  "intradayItems": 8,
+  "replayRows": 50,
+  "primaryMissing": 48,
+  "timedOut": 2,
+  "backupRecovered": 50,
+  "netRecovered": 50,
+  "unrecovered": 0,
+  "realRiseSpeedPct": -0.18315,
+  "realRiseSpeedWindowMinutes": 5,
+  "formallyAcceptedNew": 0,
+  "newHttpRoutes": 0,
+  "serverJsModified": false,
+  "notProductionLive": true
+ },
+ "replay": {
+  "rowCount": 50,
+  "dedupedRowCount": 50,
+  "dedupRemoved": 0,
+  "primaryMissing": 48,
+  "timedOut": 2,
+  "retries": 100,
+  "backupRecovered": 50,
+  "netRecovered": 50,
+  "unrecovered": 0,
+  "realTimeoutRecords": [
+   {
+    "id": "FN029",
+    "error": "TimeoutError"
+   },
+   {
+    "id": "FD209-1440",
+    "error": "TimeoutError"
+   }
+  ],
+  "results": [
+   {
+    "id": "sh600000-0930",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "0930",
+    "primaryStatus": "TimeoutError",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": true,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.83,
+     "minute": "0930",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0930",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError",
+      "price": null,
+      "realRecord": true
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.83
+     }
+    ]
+   },
+   {
+    "id": "sh600000-0940",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "0940",
+    "primaryStatus": "TimeoutError",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": true,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.95,
+     "minute": "0940",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0940",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError",
+      "price": null,
+      "realRecord": true
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "TimeoutError-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.95
+     }
+    ]
+   },
+   {
+    "id": "sh600000-0950",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "0950",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.89,
+     "minute": "0950",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0950",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.89
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1000",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1000",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.91,
+     "minute": "1000",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1000",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.91
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1010",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1010",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.93,
+     "minute": "1010",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1010",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.93
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1020",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1020",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.95,
+     "minute": "1020",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1020",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.95
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1030",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1030",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.96,
+     "minute": "1030",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1030",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.96
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1040",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1040",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.98,
+     "minute": "1040",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1040",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.98
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1050",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1050",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.97,
+     "minute": "1050",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1050",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.97
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1100",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1100",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.96,
+     "minute": "1100",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1100",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.96
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1110",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1110",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.94,
+     "minute": "1110",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1110",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.94
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1120",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1120",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.93,
+     "minute": "1120",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1120",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.93
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1130",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1130",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.96,
+     "minute": "1130",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1130",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.96
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1309",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1309",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.96,
+     "minute": "1309",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1309",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.96
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1319",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1319",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.97,
+     "minute": "1319",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1319",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.97
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1329",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1329",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.91,
+     "minute": "1329",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1329",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.91
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1339",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1339",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.91,
+     "minute": "1339",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1339",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.91
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1349",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1349",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.9,
+     "minute": "1349",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1349",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.9
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1359",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1359",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.91,
+     "minute": "1359",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1359",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.91
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1409",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1409",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.93,
+     "minute": "1409",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1409",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.93
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1419",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1419",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.9,
+     "minute": "1419",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1419",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.9
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1429",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1429",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.91,
+     "minute": "1429",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1429",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.91
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1439",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1439",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.92,
+     "minute": "1439",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1439",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.92
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1449",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1449",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.94,
+     "minute": "1449",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1449",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.94
+     }
+    ]
+   },
+   {
+    "id": "sh600000-1459",
+    "code": "sh600000",
+    "symbol": "600000",
+    "minute": "1459",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 10.9,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 10.92,
+     "minute": "1459",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1459",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 10.92
+     }
+    ]
+   },
+   {
+    "id": "sh600519-0930",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "0930",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1518.75,
+     "minute": "0930",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0930",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1518.75
+     }
+    ]
+   },
+   {
+    "id": "sh600519-0940",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "0940",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1529,
+     "minute": "0940",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0940",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1529
+     }
+    ]
+   },
+   {
+    "id": "sh600519-0950",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "0950",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1520.98,
+     "minute": "0950",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0950",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1520.98
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1000",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1000",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1524.54,
+     "minute": "1000",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1000",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1524.54
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1010",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1010",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1528.1,
+     "minute": "1010",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1010",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1528.1
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1020",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1020",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1531.61,
+     "minute": "1020",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1020",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1531.61
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1030",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1030",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1533,
+     "minute": "1030",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1030",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1533
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1040",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1040",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1531.96,
+     "minute": "1040",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1040",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1531.96
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1050",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1050",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1532.2,
+     "minute": "1050",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1050",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1532.2
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1100",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1100",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1533.6,
+     "minute": "1100",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1100",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1533.6
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1110",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1110",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1533,
+     "minute": "1110",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1110",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1533
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1120",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1120",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1531.44,
+     "minute": "1120",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1120",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1531.44
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1130",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1130",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1531.44,
+     "minute": "1130",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1130",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1531.44
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1309",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1309",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1530.5,
+     "minute": "1309",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1309",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1530.5
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1319",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1319",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1532.21,
+     "minute": "1319",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1319",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1532.21
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1329",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1329",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1534.6,
+     "minute": "1329",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1329",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1534.6
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1339",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1339",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1536.15,
+     "minute": "1339",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1339",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1536.15
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1349",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1349",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1534.39,
+     "minute": "1349",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1349",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1534.39
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1359",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1359",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1532.38,
+     "minute": "1359",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1359",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1532.38
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1409",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1409",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1532.8,
+     "minute": "1409",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1409",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1532.8
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1419",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1419",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1533.63,
+     "minute": "1419",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1419",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1533.63
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1429",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1429",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1534.78,
+     "minute": "1429",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1429",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1534.78
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1439",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1439",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1534.15,
+     "minute": "1439",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1439",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1534.15
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1449",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1449",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1533.2,
+     "minute": "1449",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1449",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1533.2
+     }
+    ]
+   },
+   {
+    "id": "sh600519-1459",
+    "code": "sh600519",
+    "symbol": "600519",
+    "minute": "1459",
+    "primaryStatus": "no-intraday-minute-quote",
+    "primaryPrice": null,
+    "dailyCloseOnly": 1531.49,
+    "timedOut": false,
+    "retries": 2,
+    "backupStatus": "ok",
+    "backupRecovered": true,
+    "quote": {
+     "price": 1532.14,
+     "minute": "1459",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "1459",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    },
+    "missingSemantics": "real-value",
+    "timeline": [
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-1",
+      "price": null
+     },
+     {
+      "source": "sina-daily-unadjusted",
+      "status": "no-intraday-minute-quote-retry-2",
+      "price": null
+     },
+     {
+      "source": "tencent-free-minute",
+      "status": "ok",
+      "price": 1532.14
+     }
+    ]
+   }
+  ]
+ },
+ "realRiseSpeed": {
+  "symbol": "600000",
+  "minute": "1500",
+  "baseMinute": "1455",
+  "windowMinutes": 5,
+  "currentPrice": 10.9,
+  "basePrice": 10.92,
+  "riseSpeedPct": -0.18315,
+  "definition": "同一真实分钟收盘价序列的 N 分钟涨幅（(p[t]/p[t-N]-1)*100）",
+  "isExchangeNativeRiseSpeed": false,
+  "notDailyPctChange": true,
+  "note": "描述性派生值；交易所原生涨速字段与全名册原生涨速仍缺合法实时来源，不以日涨幅替代"
+ },
+ "factorScoreVerifier": {
+  "status": "not-evaluable",
+  "reason": "无真实带原模型分数的雷达事件",
+  "totalScore": null,
+  "factorSum": null,
+  "note": "不补零、不以公开雷达记录替代原模型评分"
+ },
+ "intraday8": [
+  {
+   "id": "FD182",
+   "title": "C03 GET /api/quant-picks 即时报价缺失与超时",
+   "output": {
+    "rowCount": 50,
+    "primaryMissing": 48,
+    "timedOut": 2,
+    "retries": 100,
+    "backupRecovered": 50,
+    "unrecovered": 0,
+    "sampleQuote": {
+     "price": 10.83,
+     "minute": "0930",
+     "tradeDay": "20261225",
+     "source": "腾讯免费分时（真实历史交易时段分钟收盘价序列）",
+     "live": false,
+     "stale": true,
+     "snapshotDay": "20261225",
+     "originalQuoteAt": "0930",
+     "dualWidthConsistent": null,
+     "dualWidthNote": "离线单端真实行情重放，双端一致性须授权现场取证，不预填"
+    }
+   },
+   "verdict": "defect-fixed-offline-replay",
+   "retained": "真实盘中连续竞价自然入选股与双端一致性仍须授权现场取证，不冒充生产实时验收"
+  },
+  {
+   "id": "FD191",
+   "title": "C03 POST /api/quant-picks 各 50 行缺即时价",
+   "output": {
+    "replayRowCount": 50,
+    "sameBatchCodes": [
+     "sh600000",
+     "sh600519"
+    ],
+    "recovered": 50,
+    "activeProductionRecompute": false,
+    "cause": "主源只有日线收盘、无同批分钟即时价；备用源腾讯分时按 code+minute 精确补采，未发现字段映射错误"
+   },
+   "verdict": "missing-quote-root-cause-located-and-backfilled-offline",
+   "retained": "隔离获授权的正常盘中 POST 重算回执仍须真实时段取证，不主动生产重算"
+  },
+  {
+   "id": "FD200",
+   "title": "C03 GET /api/auction-resonance 竞价即时价",
+   "output": {
+    "auctionWindow": "09:15-09:25",
+    "firstMinuteBar": "0930",
+    "quote": null,
+    "reason": "腾讯分时自 09:30 起，不能当 09:15-09:25 集合竞价原始取证"
+   },
+   "verdict": "not-faked-auction-window",
+   "retained": "真实集合竞价时段留存竞价池 GET 与双端读回"
+  },
+  {
+   "id": "FD209",
+   "title": "C03 POST /api/auction-resonance 零行/异常",
+   "output": {
+    "auctionWindow": "09:15-09:25",
+    "rows": null,
+    "recompute": null,
+    "realTimeoutRecords": [
+     {
+      "id": "FN029",
+      "error": "TimeoutError"
+     },
+     {
+      "id": "FD209-1440",
+      "error": "TimeoutError"
+     }
+    ]
+   },
+   "verdict": "not-faked-auction-recompute",
+   "retained": "获授权隔离环境真实竞价窗口核 POST 重算与零结果原因"
+  },
+  {
+   "id": "FD229",
+   "title": "C03 GET /api/intraday-strong 原生涨速",
+   "output": {
+    "derivedRiseSpeed": {
+     "symbol": "600000",
+     "minute": "1500",
+     "baseMinute": "1455",
+     "windowMinutes": 5,
+     "currentPrice": 10.9,
+     "basePrice": 10.92,
+     "riseSpeedPct": -0.18315,
+     "definition": "同一真实分钟收盘价序列的 N 分钟涨幅（(p[t]/p[t-N]-1)*100）",
+     "isExchangeNativeRiseSpeed": false,
+     "notDailyPctChange": true,
+     "note": "描述性派生值；交易所原生涨速字段与全名册原生涨速仍缺合法实时来源，不以日涨幅替代"
+    },
+    "dailyPctNotUsed": true,
+    "exchangeNativeRiseSpeedAvailable": false
+   },
+   "verdict": "real-minute-rise-speed-derived-not-native",
+   "retained": "全名册含交易所原生涨速的合法实时报价及强势池入选/拒绝证据仍缺"
+  },
+  {
+   "id": "R17",
+   "title": "R17 策略因子评分可视化 · 原24项对应",
+   "output": {
+    "status": "not-evaluable",
+    "reason": "无真实带原模型分数的雷达事件",
+    "totalScore": null,
+    "factorSum": null,
+    "note": "不补零、不以公开雷达记录替代原模型评分"
+   },
+   "verdict": "score-verifier-implemented-no-real-scored-event",
+   "retained": "真实带原模型分数的雷达事件逐因子核验；无真实事件保留等待，不补零"
+  },
+  {
+   "id": "MD14",
+   "title": "增量更新断档补采、缺页检测与去重",
+   "output": {
+    "dedupRemovedInReplay": 0,
+    "realPostCloseRepeatRows": 50,
+    "realPostCloseSameValueRows": 50,
+    "realPostCloseSameValueDuplicateRemoved": 40,
+    "realPostCloseSameValueKept": 10,
+    "samePageRecovered": 50,
+    "publishedAtFromRealArchive": 1797903060376
+   },
+   "verdict": "incremental-backfill-and-dedup-executed-on-real-bars",
+   "retained": "自然失败分页同页修复并新增入版股的可核证样本仍须自然盘中条件，不人为撞源"
+  },
+  {
+   "id": "MD15",
+   "title": "自然盘中同名册核主源缺口及备用净救回",
+   "output": {
+    "primaryFailed": 50,
+    "backupRecovered": 50,
+    "netRecovered": 50,
+    "backupIndependentSource": true,
+    "backupLicense": "公开免费行情接口，仅历史描述性交叉核对",
+    "realArchiveTimeoutRecords": 2,
+    "circuitNotDispatchedNotCounted": true
+   },
+   "verdict": "primary-backup-net-recovery-computed",
+   "retained": "同名册主源真实失败与备用净补回、主备独立性及使用授权须真实盘中与自然失败取证"
+  }
+ ],
+ "boundaries": [
+  "离线真实历史交易时段重放，不是生产实时、集合竞价或双端验收回包",
+  "不补零、不插值、不以日涨幅替代原生涨速、不人为注入超时或撞源",
+  "零新增费用、不合并 dev、不部署、不实发、不实盘、不擅自正式签收"
+ ],
+ "formallyAcceptedNew": 0
+}

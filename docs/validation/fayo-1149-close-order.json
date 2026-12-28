@@ -1,0 +1,68 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "278bc02945dc4f47c8751c69",
+  "reversed": "fdd46116e962bd20b5267714",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2543,
+    "missingCapital": 0,
+    "missingHistory": 3001,
+    "invalidHistory": 0,
+    "evaluated": 30,
+    "prescreened": 566,
+    "scored": 26,
+    "rankingCut": 1458,
+    "matched": 15,
+    "marketTurnoverInputs": 9,
+    "turnoverInputs": 5
+  },
+  "sources": {
+    "ths": 9,
+    "tx": 21
+  },
+  "chartable": 9,
+  "recovered": [
+    {
+      "code": "600276",
+      "hash": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12",
+      "amount": 2112659200,
+      "estimate": 2105319496,
+      "shares": 46608781
+    },
+    {
+      "code": "600376",
+      "hash": "c752142099c73dbdf09bf69a9467a481fdeb57e487f6cbd53a108b6b5170ffd5",
+      "amount": 1590018500,
+      "estimate": 1535895799,
+      "shares": 425455950
+    },
+    {
+      "code": "600410",
+      "hash": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89",
+      "amount": 4046679600,
+      "estimate": 4060725900,
+      "shares": 193367890
+    },
+    {
+      "code": "600797",
+      "hash": "ae2037107352271699ffeaef2356232da5de29ecbbb8301ce7b5f0dc4698a109",
+      "amount": 1859173000,
+      "estimate": 1944359234.9999998,
+      "shares": 205752320
+    },
+    {
+      "code": "600884",
+      "hash": "4ff97b3f8afb587c110ce8e8f9d998f24802892d54662c5b3ce52cac648bab9c",
+      "amount": 221017650,
+      "estimate": 222169488,
+      "shares": 22578198
+    }
+  ],
+  "orderAgrees": true,
+  "changedRejected": true,
+  "conflictIsolated": true,
+  "historicalOnly": true
+}

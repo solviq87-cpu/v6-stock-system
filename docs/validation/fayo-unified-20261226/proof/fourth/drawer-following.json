@@ -1,0 +1,98 @@
+[
+  {
+    "file": "scripts/ui-picks-three-k-browser-check.js",
+    "matched": [
+      "api/kline"
+    ]
+  },
+  {
+    "file": "scripts/ui-stream-recovery-browser-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-stock-list-import-browser-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-decision-review-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-workspace-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-model-forecast-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-model-library-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-summary-cards-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-selection-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-navigation-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-tab-race-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-recovery-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-research-context-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-market-linkage-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/ui-model-library-context-check.js",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-financial-selection-browser-check.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-card-system-browser-check.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-workbench-browser-check.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-research-terminal-browser.cjs",
+    "matched": [
+      "api/kline"
+    ]
+  },
+  {
+    "file": "scripts/fayo-producer-evidence-browser.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-station-cards-browser.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-card-lifecycle-browser.cjs",
+    "matched": []
+  },
+  {
+    "file": "scripts/fayo-published-research-browser.cjs",
+    "matched": []
+  }
+]

@@ -91,7 +91,8 @@ test('msgGate rolls back the message quota when the save is not confirmed', () =
 
 test('replica, quota-gate and assistant-review exits release reservations before returning', () => {
   const pushAll = source.slice(source.indexOf('function pushAll('));
-  const replica = pushAll.indexOf('if (isReplica() && !_manual)');
+  const replica = pushAll.indexOf('if (isReplica())');
+  assert.doesNotMatch(pushAll.slice(0,replica+80),/isReplica\(\) && !_manual/);
   assert.ok(replica >= 0);
   assert.ok(pushAll.indexOf('_releaseReservations();', replica) <
     pushAll.indexOf("pushLog('副本拦截(不外发)'", replica), 'replica exit releases first');

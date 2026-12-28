@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-51",
+  "workItem": "内部自主学习净化的残差IC独立门禁接线、最终模块融合的雷达归因时点合同",
+  "capturedAt": "2026-12-24T14:21:24+08:00",
+  "baselineHead": "faee0c5bce481104f4c6c0bc436f8dbc6d041d10",
+  "scope": "两处互不重叠的真实消费者门禁/合同闭合：第五章内部自主学习与净化的反事实残差IC门禁接入既有自动预注册候选提议者；第六章最终模块融合/接口交接的网页雷达 sourceTimes 与 council 证据共用同一 attributed-clock 合同。不改正式权重、风险门、试验预算、预注册规则、schema 或历史冻结档。",
+  "modules": [
+    {
+      "id": "WB-51-A",
+      "workItem": "第五章内部自主学习与净化：信息簇相关/同义及残差IC→独立门禁（有害调整与不可比证据不得重新发起自动预注册候选）",
+      "rootCause": "原生影子报告 src/core/factor-shadow-evolution.js:694,780 写入 factorMarginalContribution（revert-one-factor 配对/残差IC记分卡，含 blocksPromotion/harmfulFactorIds/incomparableFactorIds/status/evidenceBasis/factors），但 src/core/factor-shadow-candidate-proposer.js 的 proposeFromSealedResearch 完全不读取，只用 factorLearning 可靠性乘数与 factorRedundancy.suppressedFactorIds 造新候选。因此有害调整/负IC证据与不可比（无残差IC）证据这两个净化状态没有接入既有真实消费者，可借可靠性乘数绕过独立门禁重新加仓。",
+      "implementation": "V6_BO/src/core/factor-shadow-candidate-proposer.js:82-127 新增 reviewMarginalContribution(source,ids)：无声明时保持原 legacy-summary-unverified、不改旧行为；声明时严格校验 dataRecord/canTrade=false/productionWeightsChanged=false/布尔 blocksPromotion/harmfulFactorIds 与 incomparableFactorIds 属于 ids 且无重复/可选 supportedFactorIds/status/evidenceBasis/automaticPromotionAuthorized/independentEconomicValueVerified，并强制 blocksPromotion === (harmful.length>0||incomparable.length>0)、可选 factors 内的 comparable/confirmedHarm 与两个列表逐项一致（防伪造）；blocksPromotion 为真即 fail-closed 抛出「自动预注册残差IC独立门禁未通过：有害调整或不可比证据不得发起新候选」。:168 在 reviewPriorEvidence 后接入，:200 把 marginalContributionGate 挂到既有 evidenceReview 返回值供既有消费者读取。不填 0、不把缺证据写成坏因子、不新增引擎/依赖/定时器、不自动改正式权重、不扩大预算。",
+      "consumer": "scripts/factor-shadow-worker.js:313/260 → registerCandidateLocked → proposeFromSealedResearch → preregisterCandidate；以及 src/core/local-model-learning-proposer.js:67 proposeLocalModel → proposeFromSealedResearch。测试以 patch http.request 计数证明门禁失败前不发起本地模型网络请求。",
+      "before": "node --test V6_BO/tests/factor-purification-marginal-gate.test.js → 4 项 0 通过 4 失败（3 个反例 Missing expected exception，正例缺 marginalContributionGate）；blocksPromotion=true 且 harmfulFactorIds=['b'] 时 b 仍被提议 1.08，incomparableFactorIds=['b'] 与伪造 blocksPromotion:false 同样放行；修前门禁失败时 proposeLocalModel 会继续直到发起本地模型 HTTP 请求",
+      "after": "同命令 4/4；主代理以 git show HEAD 的原版生产文件覆盖做红→绿对照，确认 0/4 → 4/4",
+      "adjacent": "相邻复验A：candidate-factor-registry、factor-shadow-candidate-proposer、factor-redundancy、factor-marginal-contribution、factor-learning-reliability、factor-model-comparison、factor-maturity-link、factor-daily-research-cycle、fayo-a-prior-learning-evidence 加新测试 → 130 项 116 通过 14 失败；HEAD 基线同集合 114 项 100 通过 14 失败，新增 16 用例全通过、14 个失败编号逐条一致（flock、fsync EPERM、symlink EPERM 等既有 Windows 环境门）。相邻复验B（prereg/预算 8 文件）115 项 72 通过 43 失败、相邻复验C（提议者消费者 7 文件）114 项 102 通过 12 失败，均与修前基线完全一致，失败均为既有 0700/0600/fsync/flock 环境门。node --check 两文件通过。",
+      "preregFingerprint": "factor-shadow-candidate-proposer.js 位于 src/core/factor-candidate-prereg.js:110 的 policyFiles，本次改动按原规则改变 currentResearchCodeFingerprint()：修前 fd4df16cecff861edd0c5ef5f307c9d7ed105dcdaf5dc93f289719ef7cace397 → 修后 9a6f65dfb0482694fcf25f8281ea1dfab164f84257416c3aa63d27348fb76d3c（运行时实读一致）。任何带旧 algorithmFingerprint 的历史预注册按原 fail-closed 规则自然失效、须重新事前预注册；这是既有约束的必然后果，未绕过、未改 prereg 文件、未把指纹错配当环境门。仓库内无硬编码旧指纹字符串，prereg/预算定向复验通过数与基线一致即证据。"
+    },
+    {
+      "id": "WB-51-B",
+      "workItem": "第六章最终模块融合及接口交接：网页雷达 sourceTimes 与 council 证据共用同一 attributed-clock 合同",
+      "rootCause": "V6_BO/src/core/intelligence-visuals.js:65-79 对 council 证据的 originalTimes 逐项校验 source 非空、sourceAt 合法且 <=now、chinaDay<=day，但同分支中 Array.isArray(fact.sourceTimes)&&length 时直接零校验覆盖 sourceTimes，未来时点、空 source、sourceAt:null 等伪造来源可经 server.js:31261 的 /api/decision-center/visuals 九维雷达直达网页。",
+      "implementation": "V6_BO/src/core/intelligence-visuals.js:68-69,78-79 抽出 attributedTimes=e=>typeof e.source==='string'&&e.source&&time(e.sourceAt)&&e.sourceAt<=now&&chinaDay(e.sourceAt)<=day，originalTimes 与 factTimes 共用；fact.sourceTimes 过滤后为空时回退 [{source:fact.source,sourceAt:fact.knownAt}]。只改展示层证据归因，未动正式策略阈值/权重/风控/调度，无新引擎/依赖/外部接口。",
+      "consumer": "原编号 DTL 50.c 研究风险评分「保三 sourceTimes」（docs/validation/digital-twin-20261211/ACCEPTANCE_80.md:1918）→ src/core/decision-evidence.js:260 → src/core/decision-center.js:153 → 原 /api/decision-center/visuals 接口 → intelligence-visuals.js 雷达；public/nova/muse-live.js 消费展示。",
+      "before": "node --test V6_BO/tests/intelligence-visuals.test.js → 9 项 8 通过 1 失败，失败输出含 {source:'未来伪造来源',sourceAt:1795658400000}、source:''、sourceAt:null",
+      "after": "同命令 9/9；主代理以 git show HEAD 原版生产文件覆盖做红→绿对照，确认 8/9 → 9/9",
+      "adjacent": "主代理复验五文件组合 intelligence-visuals + fayo-intelligence-candidate-quality + decision-center-background + fayo-intelligence-evolution + decision-evidence-runtime → 73/73；子代理复验四文件 64/64；decision-evidence.js 14 通过 2 失败（既有 Windows 0700/0600 私有目录门），其中第 9 项「real receipt bridge reaches all four council views and all nine radar axes through the decision center」通过，真实三条 sourceTimes 完整保留"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": "主代理独立用 git show HEAD 的两份生产文件覆盖工作区、运行新测试后再恢复：proposer 0/4 → 4/4，visuals 8/9 → 9/9；恢复后 git diff --stat 与改动前一致。",
+    "combinedBaselineVsAfter": {
+      "baseline": "HEAD 生产代码 + 旧测试集 14 文件：199 项 184 通过 15 失败（含新增 visuals 反例第 197 号失败）",
+      "after": "新生产代码 + 含两个新测试文件的 15 文件：203 项 189 通过 14 失败",
+      "failedTestIds": [56, 57, 58, 62, 63, 65, 66, 67, 68, 119, 120, 121, 122, 123],
+      "conclusion": "14 个失败编号修前修后逐条一致，全部为既有 Windows 0700/0600、symlink、flock、fsync 环境门；新增 4 个用例与修复的 visuals 反例共 5 项转绿，无新增失败、无条件跳过计入通过。"
+    },
+    "projectCheck": "未在本批单独重跑；上一批 npm --prefix V6_BO run check 通过 failures=[]，node --check 与 git diff --check 通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "boundaries": {
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、6次/90日独立研究信号日预算、预注册约束或历史冻结档",
+      "无声明 factorMarginalContribution 的旧档保持原 legacy-summary-unverified 行为",
+      "缺证据不填 0、不判坏因子；不自动晋级正式权重；canTrade/productionWeightsChanged/autoPromotion 不变",
+      "不自动改 scripts/、tests/helpers/、docs/、HANDOFF/DEPLOYMENT（三处交接文档仅由主代理按批次追加）"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "两个模块分别回退各自生产文件与新增测试即可恢复旧行为；不涉及历史档案、账户或通知。prereg 算法指纹按既有 fail-closed 规则同步。"
+}

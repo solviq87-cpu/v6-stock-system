@@ -1,0 +1,97 @@
+{
+  "source": {
+    "tradeDate": "2026-12-18",
+    "codes": [
+      "600000",
+      "600519"
+    ],
+    "rosterSource": "sina-hs_a",
+    "quoteSource": "tencent",
+    "archiveSha256": "8e851856f53c34aa5a25f0fbddb77f723516a0bdfa96f544d2e598be36c3671e",
+    "uploadedSha256": "cb8fd00e4950a7641559c178761c1d35961f516ed01e81aa31f7d0eed751aa3c",
+    "workbookOrigin": "isolated worksheet built from unmodified historical listing and price rows"
+  },
+  "boundaries": {
+    "anonymous": "locked",
+    "viewer": "locked",
+    "wrongMethod": 405,
+    "wrongQuery": 400,
+    "badJson": 400,
+    "oversize": 413,
+    "wrongFormat": 422,
+    "extraKey": 422,
+    "unknownSheet": 422,
+    "emptySheet": 422
+  },
+  "pages": [
+    {
+      "width": 1440,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "requests": [
+        "POST",
+        "POST",
+        "POST",
+        "POST"
+      ],
+      "c26": "/nova/index.html#/lab/sources?focus=workbook",
+      "sheets": [
+        "600000",
+        "600519"
+      ],
+      "lostReplyCleared": true,
+      "manualRetry": true,
+      "projected": [
+        {
+          "code": "600519",
+          "exchange": "SH",
+          "name": "XD贵州茅",
+          "line": 2,
+          "identityVerified": false
+        }
+      ],
+      "opened": "600519",
+      "persisted": false,
+      "canTrade": false
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "requests": []
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "requests": [
+        "POST",
+        "POST",
+        "POST",
+        "POST"
+      ],
+      "c26": "/nova/index.html#/lab/sources?focus=workbook",
+      "sheets": [
+        "600000",
+        "600519"
+      ],
+      "lostReplyCleared": true,
+      "manualRetry": true,
+      "projected": [
+        {
+          "code": "600519",
+          "exchange": "SH",
+          "name": "XD贵州茅",
+          "line": 2,
+          "identityVerified": false
+        }
+      ],
+      "opened": "600519",
+      "persisted": false,
+      "canTrade": false
+    }
+  ],
+  "device": "Chromium desktop and emulated touch"
+}

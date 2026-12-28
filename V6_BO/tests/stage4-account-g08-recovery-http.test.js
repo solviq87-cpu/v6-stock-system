@@ -32,7 +32,7 @@ async function setup(t,{initialize=true}={}){
  const quote=(price,volume,extra={})=>({symbol:'600000',tradeDate:day(),timestamp:now(),source:'simulated',suspended:false,tradable:true,volumeUnit:'shares',volume,price,lowerLimit:8,upperLimit:13,...extra});
  const advance=async(date)=>{
   fs.writeFileSync(clockFile,String(Date.parse(date+'T10:00:00+08:00')));
-  const r=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const r=await fixture.relogin('studio-fixture-admin','fixture-admin');
   assert.equal(r.body?.ok,true,JSON.stringify(r.body));fixture.token=r.body.token;
  };
  const restart=async()=>{

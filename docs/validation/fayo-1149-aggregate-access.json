@@ -1,0 +1,45 @@
+{
+  "C03": {
+    "day": "2026-12-18",
+    "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+    "evaluated": 2970,
+    "matched": 215,
+    "roles": {
+      "edit": {
+        "width": 1440,
+        "pools": {
+          "quant": "量化发现 · 收盘复算 · 原交易日 2026-12-18 · 批次 d16ddebc0da9cd5a4400d9cf · 已评估 2970 只 · 已读取 215 / 215 只已核实命中 · 范围未完整核验",
+          "auction": "竞价引力 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "intraday": "盘中动量 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "matches": "全部命中 · 收盘复算 · 原交易日 2026-12-18 · 批次 d16ddebc0da9cd5a4400d9cf · 已评估 2970 只 · 已读取 215 / 215 只已核实命中 · 范围未完整核验",
+          "wash": "洗盘观察 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "preseal": "封板前哨 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "shortline": "短线信号 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档"
+        },
+        "unique": 215,
+        "pagesPerPool": 5,
+        "lastSample": "300623",
+        "networkFailureRetainedAndRetried": true,
+        "privateEndpointsRead": []
+      },
+      "view": {
+        "width": 390,
+        "pools": {
+          "quant": "量化发现 · 收盘复算 · 原交易日 2026-12-18 · 批次 d16ddebc0da9cd5a4400d9cf · 已评估 2970 只 · 已读取 215 / 215 只已核实命中 · 范围未完整核验",
+          "auction": "竞价引力 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "intraday": "盘中动量 · 未取得盘中归档 · 原交易日待核验 · 本池尚无盘中归档",
+          "matches": "全部命中 · 收盘复算 · 原交易日 2026-12-18 · 批次 d16ddebc0da9cd5a4400d9cf · 已评估 2970 只 · 已读取 215 / 215 只已核实命中 · 范围未完整核验",
+          "wash": "洗盘观察 · 仅编辑身份可读",
+          "preseal": "封板前哨 · 仅编辑身份可读",
+          "shortline": "短线信号 · 仅编辑身份可读"
+        },
+        "unique": 215,
+        "pagesPerPool": 5,
+        "lastSample": "300623",
+        "networkFailureRetainedAndRetried": true,
+        "privateEndpointsRead": []
+      }
+    },
+    "scope": "同批真实收盘复算；五个盘中池仍缺归档"
+  }
+}

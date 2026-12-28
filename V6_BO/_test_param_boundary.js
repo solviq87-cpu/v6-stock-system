@@ -6,8 +6,6 @@
 //   · 空值：撤销设备那条判的是 `d.startsWith(id)`，而空串是所有字符串的前缀 ——
 //     不带 id 的一次请求会把两台账里每一台设备全部删光，并逐条写进 revoked 名单
 //     （撤销写名单，重启也不回来），发起者自己也在名单里，当场把自己锁在门外。
-//   · 原型链：申请号直接 `bag[b.req]` 取值，传 '__proto__' 会命中原型链（恒真值），
-//     放行分支接着把新签发的只读令牌写进 Object.prototype —— 全进程每个对象都多出一个 token。
 //   · 类型混淆 / 负数：`Number(b.n) || 30` 只挡了 NaN 与 0，负数照样穿过去
 //     （slice(0, -5) 与"取前 5 名"是两回事）；prune 的 days 传负数会把"过期线"推到未来，
 //     等于一次不留痕的全网下线。
@@ -175,39 +173,11 @@ group('[2] 撤销设备：空 id 必须被拒（空串是所有字符串的前�
 }
 
 // ============================================================
-group('[3] 只读申请号：外部字符串不许直接当对象键（原型链污染）');
-{
-  ok('定义了 _vpGet 收口函数', /function _vpGet\(/.test(CODE_K));
-  const g = block('function _vpGet(');
-  ok('_vpGet 只认字符串键', /typeof\s+\w+\s*!==\s*'string'/.test(g));
-  ok('_vpGet 用 hasOwnProperty 只认自有属性',
-    /hasOwnProperty\.call\(bag,\s*\w+\)/.test(g));
-
-  // ⛔ 两处调用点都必须改走 _vpGet：直接 bag[...] 的写法在剥注释后不许再出现
-  // ⚠️ pending-status 里 `delete bag[id]`（取走后删除）与 `bag[id] = it`（落盘失败时原样还回）
-  //    都是**写**，且走的都是已经过 _vpGet 的自有属性，属正当用法，要排除掉 ——
-  //    这里只禁"拿外部字符串直接去**取值**"。
-  const direct = [...CODE_K.matchAll(/(?<!delete\s)\bbag\[(?:b\.req|id)\](?!\s*=)/g)];
-  ok('不再有任何 bag[b.req] / bag[id] 的直接索引', direct.length === 0,
-    direct.map(m => m[0]).join(','));
-  const appr = block("if (p === '/api/lock/pending-approve' && req.method === 'POST') {");
-  const stat = block("if (p === '/api/lock/pending-status' && req.method === 'GET') {");
-  ok('放行分支走 _vpGet', /_vpGet\(b\.req\)/.test(appr));
-  ok('轮询分支走 _vpGet', /_vpGet\(id\)/.test(stat));
-
-  // 反证：真跑一次原型链取值 —— 旧写法下 '__proto__' 是恒真的"存在的申请"
-  const bag = {};
-  const oldHit = bag['__proto__'];
-  ok('反证：bag[__proto__] 在旧写法下是真值（会被当成一条真实申请）', !!oldHit);
-  ok('反证：hasOwnProperty 把它挡住',
-    Object.prototype.hasOwnProperty.call(bag, '__proto__') === false);
-  // 污染后果：往它上面写属性 = 全进程每个对象都多一个 token
-  ok('反证：往 bag[__proto__] 上写属性会污染所有对象（({}).token 也会读到）',
-    (() => { try { bag['__proto__'].token = 'LEAK'; return ({}).token === 'LEAK'; } catch { return false; } })());
-  delete Object.prototype.token;
+group('[3] 已撤销的共享请求不得读取、写入或批准待授权数据');
+for(const name of ['pending-list','pending-approve','pending-status']){
+  ok(name+' 不再注册处理器', !SV.includes('/api/lock/'+name));
 }
 
-// ============================================================
 group('[4] 整数入参：统一走 _clampInt，NaN / 负数 / 天文数字都落回区间');
 {
   ok('定义了 _clampInt', /function _clampInt\(/.test(CODE_K));
@@ -241,7 +211,8 @@ group('[4] 整数入参：统一走 _clampInt，NaN / 负数 / 天文数字都�
   ok('连续收涨条数过钳', /_clampInt\(b\.n/.test(su));
   ok('涨停前形态条数过钳', /_clampInt\(_z\.n/.test(zp));
   ok('K线补齐条数过钳', /_clampInt\(b\.n/.test(kb));
-  ok('变更记录条数过钳', /_clampInt\(/.test(ops));
+  ok('变更记录条数唯一且介于 1 至 500，超限拒绝',ops.includes("getAll('n')") &&
+    ops.includes('limits.length>1')&&ops.includes('Number(limits[0])>500')&&ops.includes('return reply(400,'));
   ok('设备清理天数过钳（负数会把过期线推到未来 = 一次不留痕的全网下线）',
     /_clampInt\(b\.days/.test(dev));
   // ⛔ 旧写法 `Number(b.x) || N` 在剥注释后不许再出现于这些路由里
@@ -286,9 +257,9 @@ group('[6] 直接推送的正文：长度必须封顶（超了是整条发不出
 {
   const pn = block("if (p === '/api/push-note' && req.method === 'POST') {");
   ok('取到 push-note 路由块', pn.length > 0);
-  ok('正文有 slice 上限', /text\s*=\s*String\(b\.text \|\| ''\)\.slice\(0,\s*\d+\)/.test(pn));
-  ok('标题有 slice 上限', /title\s*=\s*String\(b\.title \|\| title\)\.slice\(0,\s*\d+\)/.test(pn));
-  const cap = Number((pn.match(/b\.text \|\| ''\)\.slice\(0,\s*(\d+)\)/) || [])[1] || 0);
+  ok('正文先核对类型，再截断',pn.includes("typeof b.text!=='string'")&&/text=b\.text\.slice\(0,4000\)/.test(pn));
+  ok('标题先核对类型，再截断',pn.includes("typeof b.title!=='string'")&&/title=\(b\.title\|\|[^\n]+?\)\.slice\(0,40\)/.test(pn));
+  const cap=Number((pn.match(/b\.text\.slice\(0,(\d+)\)/)||[])[1]||0);
   ok('正文上限不超过 8000（飞书单条消息的长度量级）', cap > 0 && cap <= 8000, String(cap));
 }
 

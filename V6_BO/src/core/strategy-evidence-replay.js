@@ -52,6 +52,9 @@ function replay(history,evidenceBundle,options,deterministic){
  const symbols=new Set(history.stocks.map(s=>String(s.symbol||s.code)));
  const signals=evidenceBundle.signals.map((s,i)=>{
   if(!s||!SYSTEMS.includes(s.system)||!symbols.has(s.symbol)||!dates.includes(s.date))throw Error(`第${i}条策略信号无效`);
+  // Adverse provenance must be refused on the original signal, before the
+  // whitelist rebuild below would otherwise strip every adverse marker.
+  if(marketEvidenceAdverse(s))throw Error(`第${i}条策略信号来源含不利证据标记`);
   if(!['pass','fail','unknown'].includes(s.verdict)||typeof s.provenance!=='string'||!s.provenance.trim())throw Error('策略结论或来源无效');
   if(!validDay(s.observedThrough)||s.observedThrough>s.date)throw Error('策略信号包含未来数据或缺少有效观察截止日期');
   if(!validVersion(s.evaluatorVersion))throw Error('必须记录有效原生评估器版本');

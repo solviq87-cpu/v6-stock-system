@@ -1,0 +1,183 @@
+{
+  "at": "2026-12-28T07:10:37Z",
+  "candidate": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+  "original": 63,
+  "alreadySigned": [
+    "FD187",
+    "FD205"
+  ],
+  "pending": 61,
+  "counts": {
+    "FD": 36,
+    "FN": 25
+  },
+  "newIndependentCandidates": [],
+  "desktop182": {
+    "observedAt": "2026-12-22T10:40:17.629000+08:00",
+    "width": 1440,
+    "snapshot": "c9c15327bff3ab80d86a83663c313b80c85f8ec74d7d2f87db9ec149f088240d",
+    "matched": 6,
+    "ageMs": [
+      11629,
+      11629,
+      11629,
+      11629,
+      11629,
+      11629
+    ],
+    "authorization": false,
+    "otherDayDesktopGap": {
+      "width": 1440,
+      "at": 1798006842529,
+      "version": "667cb113502f278f5b83b4aedf833aa2634a429d984c437f1d59c0a6fb06711c",
+      "reason": "unverified",
+      "missing": 5,
+      "rows": 50,
+      "expired": 28,
+      "differentVersion": 0
+    }
+  },
+  "records": {
+    "fayo-1149-pool-session.json": "e7db90d7ef2ccdff92f57a9faddb9db06e5bfd42f5b20c4da49f5ce95b025af1",
+    "fayo-1149-pm-20261223.json": "f758ac47d2782b252fa6d8ad30bb63485c72ece7772c0b2baa6f0ae6acdf8ddf",
+    "fayo-1149-scan-storage.json": "38a53502e34ff14f410aa5138d0d0b6474574e762e8c89220ed780f28452424c",
+    "fayo-1149-strategy-comparison.json": "bc439e5b5345e3dd16ded97b849ad9033b08424c55f9b80fc60ae17e06f6189c",
+    "fayo-1149-breadth-archive.json": "41347e4fbd17bc4f512011b415bacb1bdc7086ee2130b00af51233738b9cc090",
+    "fayo-1151-browser/10584ca5/pick-review.json": "a3879427bf64f79f654640e5829487346f49b97262c48aaca45091dee7ae87f0",
+    "fayo-1149-learn-cache.json": "7fd35afe9838c64a80fe85805c4abfecb888091a829465b15baf91866721ac79",
+    "fayo-1149-development.json": "1fee6187e893285465fda03a7fc95e6747d76a340845172b5e1e6a32387ffb2e"
+  },
+  "review": [
+    {
+      "ids": [
+        "FD008",
+        "FD009",
+        "FD010",
+        "FD011",
+        "FD012",
+        "FD017",
+        "FN063"
+      ],
+      "boundary": "需原授权私密触发与投递回执，不能用测试替身或自发补证。"
+    },
+    {
+      "ids": [
+        "FD067",
+        "FD068",
+        "FD069",
+        "FD070",
+        "FD073",
+        "FD074",
+        "FD075",
+        "FD076",
+        "FN061",
+        "FN073"
+      ],
+      "boundary": "需原身份与私密验证。没有将撤权演练当作私密投递。"
+    },
+    {
+      "ids": [
+        "FN043",
+        "FN065",
+        "FN066",
+        "FN101"
+      ],
+      "boundary": "分别依赖授权权益输入、指定发布与复核请求、本地模型配置。"
+    },
+    {
+      "ids": [
+        "FN082",
+        "FN083",
+        "FN086"
+      ],
+      "boundary": "分别核原许可、目录与分类成员、同日资金和板块上下文。缺有效原档。"
+    },
+    {
+      "ids": [
+        "FN011"
+      ],
+      "boundary": "只核显式策略归属计数，不要求竞争收益。原回执四项为空，不可由 510 条独立复核补入。"
+    },
+    {
+      "ids": [
+        "FN111",
+        "FN112",
+        "FN113",
+        "FN114"
+      ],
+      "boundary": "FN112 原市场宽度只收空对象。其他入口的原候选和评分不充作该 POST 输入。原验收规定的独立对照仍留，主源 502。"
+    },
+    {
+      "ids": [
+        "FN095",
+        "FN096",
+        "FN103",
+        "FN104",
+        "FN106",
+        "FN109"
+      ],
+      "boundary": "按各号分别核权重、样本外、历史可知、证券状态与原账本。后补数据不能回填当日可知时间。"
+    },
+    {
+      "ids": [
+        "FN093",
+        "FN115",
+        "FN116"
+      ],
+      "boundary": "分别缺有效调整版本与实报金额、同股独立四体系依据、可判的逐日原生对照。"
+    },
+    {
+      "ids": [
+        "FN099"
+      ],
+      "boundary": "原入口处理 S.learn.signals 到期记录。独立发布、策略收益、回测行均不能代原始跨日信号。"
+    },
+    {
+      "ids": [
+        "FD116",
+        "FD225",
+        "FD226",
+        "FD234",
+        "FD235",
+        "FD238",
+        "FD229"
+      ],
+      "boundary": "按原短线或强势池分别核非空候选或有效分母。强势池另缺原生涨速。"
+    },
+    {
+      "ids": [
+        "FD176",
+        "FD179",
+        "FD139"
+      ],
+      "boundary": "三项分别缺原声明范围全部实评 true、真实完整范围零命中、有正分母的盘中零上涨。各自独立。"
+    },
+    {
+      "ids": [
+        "FD182",
+        "FD191",
+        "FD200",
+        "FD209"
+      ],
+      "boundary": "即时观察走真实时点。FD182 有 6 条桌面有效原回执，仍缺同版手机。不能由基础价、历史入选价、其他方法或盘后名册替代。"
+    },
+    {
+      "ids": [
+        "FD155",
+        "FD156",
+        "FD157",
+        "FD158"
+      ],
+      "boundary": "原中心正式入选行为共同前提。代码、冻结摘要、入选记录价各自独立，五个期限属 FD158。已有独立发布版不属中心行。"
+    },
+    {
+      "ids": [
+        "FD243",
+        "FD244",
+        "FD251",
+        "FD252"
+      ],
+      "boundary": "逐项分离 GET 与 POST。归档缺同日板块热度，未判定不计零命中。"
+    }
+  ]
+}

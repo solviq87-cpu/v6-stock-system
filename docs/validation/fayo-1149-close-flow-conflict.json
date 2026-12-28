@@ -1,0 +1,68 @@
+{
+  "context": {
+    "scope": "FN086",
+    "request": {
+      "symbol": "600884",
+      "date": "2026-12-21",
+      "historyDays": 10
+    },
+    "viewerDenied": true,
+    "ambiguousStatus": 400,
+    "joined": 2,
+    "archives": 1,
+    "hash": "1e0bcde5c841f0e1f7b0424641edef6abd8437401ebd571669d6e3ef0a7d695d",
+    "tradeDate": "2026-12-21",
+    "retrievedAt": 1797842291377,
+    "evidence": {
+      "marketFlow": {
+        "method": "vendor-order-size-estimate",
+        "source": "eastmoney",
+        "records": 0,
+        "exact": []
+      },
+      "stockFlow": {
+        "method": "vendor-order-size-estimate",
+        "source": "eastmoney",
+        "records": 0,
+        "exact": []
+      }
+    },
+    "gaps": [
+      {
+        "source": "marketFlow",
+        "code": "http-error"
+      },
+      {
+        "source": "stockFlow",
+        "code": "http-error"
+      }
+    ],
+    "pushCalls": 0
+  },
+  "conflict": {
+    "code": "600884",
+    "day": "2026-12-21",
+    "scope": "independent post-close reconciliation only",
+    "quote": {
+      "price": 9.84,
+      "pct": 2.5,
+      "quoteAt": 1797840543000,
+      "quoteSource": "tencent",
+      "priceBasis": "unadjusted"
+    },
+    "observed": {
+      "supplier": "sina",
+      "requestCode": "600884",
+      "rowCode": null,
+      "day": "2026-12-21",
+      "price": 9.85,
+      "pct": 2.60417,
+      "receivedAt": 1797842522037,
+      "sha256": "54528b6381c4e251b1e5c87691d290af2420155a2064f7efde59e74ccb971ada"
+    },
+    "joined": false,
+    "canTrain": false,
+    "canTrade": false,
+    "canNotify": false
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "code": "600884",
+      "items": 1,
+      "manualReread": true,
+      "calls": [
+        "POST",
+        "GET"
+      ],
+      "saved": true,
+      "duplicate": "正在核对自选监控，请勿重复操作",
+      "expired": "编辑会话已失效，请重新核对账户"
+    },
+    {
+      "width": 390,
+      "code": "600276",
+      "items": 2,
+      "manualReread": true,
+      "calls": [
+        "POST",
+        "GET"
+      ],
+      "saved": true,
+      "duplicate": "正在核对自选监控，请勿重复操作",
+      "expired": "编辑会话已失效，请重新核对账户"
+    }
+  ],
+  "isolated": true,
+  "sessionAbortControl": true,
+  "externalDelivery": false,
+  "historicalSha256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06"
+}

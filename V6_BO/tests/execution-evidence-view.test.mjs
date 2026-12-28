@@ -53,3 +53,16 @@ test('real durable reports expose the saved version, late-ledger revision and th
  for(const bad of [{...second,day:'2026-11-17'},{...second,reportHash:'bad'},{...second,recordedAt:at+1},
   {...second,report:{...second.report,day:'2026-11-17'}}])assert.equal(readExecutionReport(bad,{day,now:at,role:'edit'}).report,null);
 });
+
+test('execution counts bind the book revision, account, date and complete row scope',async()=>{
+ const {paperDayEvidence}=await import('../public/nova/execution-evidence.mjs');
+ const day='2026-12-18',book={accountId:'pre',day,revision:3,fingerprint:'a'.repeat(64)};
+ const account={accountId:'pre',trackingRevision:3,trackingFingerprint:book.fingerprint};
+ const item={...book,orders:1,fills:1,legacyOpening:0,orderRows:[{tradeDate:day}],fillRows:[{tradeDate:day}],
+   rejected:{count:0,undated:0,total:0,head:null,rows:[]}};
+ const read=e=>paperDayEvidence({ok:true,day,dailyReport:{day},paper:{pre:book},evidence:{pre:e}},account,'pre',day);
+ assert.equal(read(item),item);
+ for(const change of [{revision:4},{accountId:'pool'},{fingerprint:'b'.repeat(64)},{orders:2},
+   {fillRows:[{tradeDate:'2026-12-17'}]},{rejected:null},{rejected:{...item.rejected,count:1}}])
+   assert.equal(read({...item,...change}),null);
+});

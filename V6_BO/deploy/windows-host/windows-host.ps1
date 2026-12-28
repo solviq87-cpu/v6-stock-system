@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu', 'Initialize', 'Smoke', 'Start', 'Stop', 'Status', 'Open', 'Update', 'ApplyUpdate', 'UpdateStatus', 'PauseUpdates', 'ResumeUpdates', 'WatchUpdates', 'Audit', 'NetworkStatus')]
+    [ValidateSet('Menu', 'Initialize', 'Smoke', 'Start', 'Stop', 'Status', 'Entry', 'Open', 'Update', 'ApplyUpdate', 'UpdateStatus', 'PauseUpdates', 'ResumeUpdates', 'WatchUpdates', 'Audit', 'NetworkStatus')]
     [string]$Action = 'Menu',
     [string]$Distribution = 'Ubuntu-24.04',
     [string]$InstallationHome = '',
@@ -10,7 +10,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-function Invoke-HostAction([string]$Selected, [string]$InputJson = '') {
+function Invoke-HostAction([string]$Selected, [string]$InputJson = '', [switch]$Entry) {
     $wsl = (Get-Command wsl.exe -ErrorAction Stop).Source
     if ($Distribution -notmatch '^Ubuntu(?:-[0-9.]+)?$') { throw 'Use an explicitly installed Ubuntu WSL distribution.' }
     $linuxPath = & $wsl --distribution $Distribution --exec wslpath -a -u $PSScriptRoot
@@ -30,6 +30,10 @@ function Invoke-HostAction([string]$Selected, [string]$InputJson = '') {
     }
     if ($Selected -eq 'Initialize') { $scriptArgs += @('--bundle', $bundle) }
     if ($Selected -eq 'Smoke') { $scriptArgs += '--smoke' }
+    if ($Entry) {
+        if ($Selected -ne 'Status') { throw 'Only status can verify the browser entry.' }
+        $scriptArgs += '--entry'
+    }
     if ($ApproveSensitive) {
         if ($Selected -ne 'ApplyUpdate') { throw 'ApproveSensitive is only valid for an explicit ApplyUpdate.' }
         $scriptArgs += @('--approve-sensitive', $ApproveSensitive)
@@ -52,7 +56,7 @@ function Show-HostAudit {
 }
 
 function Test-PrivateNetwork {
-    $status = Test-WindowsEndpoint
+    $status = Test-RunningEntry
     if (-not $status.hasPassword) { throw 'Set the developer password before testing remote access.' }
     $tailscale = (Get-Command tailscale.exe -ErrorAction Stop).Source
     $serve = & $tailscale serve status --json 2>$null
@@ -62,20 +66,71 @@ function Test-PrivateNetwork {
     Write-Host 'A valid Serve configuration does not prove a phone connected. Verify the same account and holdings through your private HTTPS URL on the phone.'
 }
 
-function Test-WindowsEndpoint {
+function Test-WindowsEndpoint([switch]$Quiet) {
     # A Linux loopback check does not establish Windows-to-WSL forwarding.
-    $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/api/lock/status' -TimeoutSec 5
+    $response = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:8787/api/lock/status' -MaximumRedirection 0 -TimeoutSec 5
     $status = $response.Content | ConvertFrom-Json
-    if ($response.StatusCode -ne 200 -or $null -eq $status.hasPassword -or $status.local -ne $false) {
+    if ($response.StatusCode -ne 200 -or $status -isnot [pscustomobject] -or
+        $status.hasPassword -isnot [bool] -or $status.local -isnot [bool] -or $status.local) {
         throw 'The expected authenticated V6 service was not verified through Windows loopback.'
     }
-    Write-Host 'Windows -> WSL HTTP check passed. This does not verify phone connectivity.'
-    if (-not $status.hasPassword) { Write-Host 'Set the developer password in the local page BEFORE enabling remote access.' }
+    if (-not $Quiet) {
+        Write-Host 'Windows -> WSL HTTP check passed. This does not verify phone connectivity.'
+        if (-not $status.hasPassword) { Write-Host 'Set the developer password in the local page BEFORE enabling remote access.' }
+    }
+    return $status
+}
+
+function Get-RunningEntry {
+    $lines = @(Invoke-HostAction -Selected 'Status' -Entry)
+    if ($lines.Count -ne 1) { throw 'Unable to identify the installed application.' }
+    $current = $lines[0] | ConvertFrom-Json
+    if ($current.code -cne 'running' -or $current.mode -cne 'normal' -or
+        $current.health -isnot [bool] -or -not $current.health -or
+        $current.sourceSha -isnot [string] -or $current.sourceSha -cnotmatch '^[0-9a-f]{40}$') {
+        throw 'A healthy normal instance of the installed application is required.'
+    }
+    foreach ($key in @('instance','home','login')) {
+        if ($current.entry.$key -isnot [string] -or $current.entry.$key -cnotmatch '^[0-9a-f]{64}$') {
+            throw 'Installed page identity was not verified.'
+        }
+    }
+    return $current
+}
+
+function Test-RunningEntry {
+    # A prior green desktop status, or a different process on 8787, is insufficient.
+    $before = Get-RunningEntry
+    $status = Test-WindowsEndpoint
+    $pages = @{home = '/'; login = '/nova/index.html?fayoReturn=tianshu'}
+    foreach ($key in @('home','login')) {
+        $page = Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:8787' + $pages[$key]) -MaximumRedirection 0 -TimeoutSec 8
+        if ($page.StatusCode -ne 200 -or $page.Headers['Content-Type'] -notmatch '^text/html(?:\s*;|$)') {
+            throw 'Invalid local application page.'
+        }
+        $page.RawContentStream.Position = 0
+        $hash = (Get-FileHash -InputStream $page.RawContentStream -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($hash -cne $before.entry.$key) { throw 'Page differs from the running installation.' }
+    }
+    $after = Get-RunningEntry
+    if ($after.sourceSha -cne $before.sourceSha -or $after.entry.instance -cne $before.entry.instance -or
+        $after.entry.home -cne $before.entry.home -or $after.entry.login -cne $before.entry.login) {
+        throw 'Installation changed while opening. Refresh the desktop status.'
+    }
     return $status
 }
 
 try {
     if ($env:OS -ne 'Windows_NT') { throw 'Run this entrypoint on Windows; Linux users can run the shell entrypoints directly.' }
+
+    # Match the original desktop selector. Explicit and custom targets keep their own location.
+    if ($env:LOCALAPPDATA -and -not $InstallationHome -and -not $PSBoundParameters.ContainsKey('Distribution')) {
+        $saved = Join-Path $env:LOCALAPPDATA 'TianShuV6/WSLDistribution.txt'
+        if (Test-Path -LiteralPath $saved) {
+            $Distribution = ([IO.File]::ReadAllText($saved)).Trim()
+            if ($Distribution -notin @('Ubuntu-24.04','Ubuntu')) { throw 'Invalid saved Ubuntu target. No action performed.' }
+        }
+    }
     if ($Action -eq 'Menu') {
         Write-Host 'Tian Shu local host (WSL Ubuntu, no paid server)'
         Write-Host '1 Initialize a NEW private installation'
@@ -99,8 +154,12 @@ try {
         Show-HostAudit
     } elseif ($Action -eq 'NetworkStatus') {
         Test-PrivateNetwork
+    } elseif ($Action -eq 'Entry') {
+        # Reusing an already-running instance skips Start and its endpoint check.
+        $null = Test-WindowsEndpoint -Quiet
+        Get-RunningEntry | ConvertTo-Json -Depth 5 -Compress
     } elseif ($Action -eq 'Open') {
-        $null = Test-WindowsEndpoint
+        $null = Test-RunningEntry
         Start-Process 'http://127.0.0.1:8787/'
     } else {
         Invoke-HostAction $Action

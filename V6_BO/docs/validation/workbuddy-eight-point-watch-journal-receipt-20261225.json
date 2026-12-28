@@ -1,0 +1,115 @@
+{
+  "id": "workbuddy-eight-point-watch-journal-receipt-20261225",
+  "batch": "WB-115-D",
+  "head": "47f7ef079682fb5494a70ee4e1a61821e15c4852",
+  "rootCause": "V6_BO/src/core/eight-point-research-pipeline.js:143-144 (HEAD) 在 buildEightPointEvidence 内恒写 notPersistedAcrossDates:true 与既有 missing 文本，生产者回执与消费者事实相反：V6_BO/scripts/eight-point-closure.js:65-73 (HEAD) 已用 V6_BO/src/core/research-watch-journal.js:70,76 的 readWatchJournal/commitWatchJournal 完成真实本机私有持久化，却在 runCompleteWorkbench 返回后事后覆写 journal、notPersistedAcrossDates=false、previousStateCount、watchStates 四个字段；HTTP/worker 链 src/server/research-job.js:21 与 V6_BO/src/core/complete-workbench.js:103,408 只传 previousWatchStates 数组，无 watchJournal 只读回执接口。",
+  "realConsumerChain": [
+    "server.js: if (p === '/api/research/complete-run')",
+    "V6_BO/src/server/research-job.js:21 require.resolve('./research-worker')",
+    "V6_BO/src/server/research-worker.js:4 require('../core/complete-workbench').runCompleteWorkbench(workerData)",
+    "V6_BO/src/core/complete-workbench.js:103 runCompleteWorkbench(payload,{previousWatchStates=[],watchJournal=null}={})",
+    "V6_BO/src/core/complete-workbench.js:407-409 buildEightPointEvidence({...,previousWatchStates,marketShockContext:payload.marketShockContext,watchJournal})",
+    "V6_BO/src/core/eight-point-research-pipeline.js:149 readWatchJournalReceipt(watchJournal,previousWatchStates,date)",
+    "V6_BO/scripts/eight-point-closure.js:43,56 同一 runCompleteWorkbench 入口把 commitWatchJournal 结果作为只读回执参数传回生产链"
+  ],
+  "changes": [
+    {"file": "V6_BO/src/core/eight-point-research-pipeline.js", "lines": "18-59", "detail": "新增只读回执严格门常量与 readWatchJournalReceipt：journal 六键白名单、status 两枚举、revision 安全整数>=1、date 合法 YYYY-MM-DD 且等于本次报告 date、digest /^[a-f0-9]{64}$/、sourceVerifiedExternally===false、canNotify===false、watchJournal 顶层仅 journal/states、states 逐行按 commitWatchJournal 返回形状（六位代码/stage/streak/misses/lastSeen/dataStatus/matched/riskIds/reason）验证，previousWatchStates 必须为数组；任一不符返回 null。"},
+    {"file": "V6_BO/src/core/eight-point-research-pipeline.js", "line": 65, "detail": "buildEightPointEvidence 增加可选 watchJournal=null，不改任何必填参数。"},
+    {"file": "V6_BO/src/core/eight-point-research-pipeline.js", "line": 149, "detail": "const receipt=readWatchJournalReceipt(watchJournal,previousWatchStates,date) 严格推导。"},
+    {"file": "V6_BO/src/core/eight-point-research-pipeline.js", "lines": "180-187", "detail": "watchStates 取 receipt.states 或原 watch.states；notPersistedAcrossDates:receipt===null；missing 按 receipt 二选一（合法时为『连续跨交易日观察池状态仅由本机私有文件保存，来源未经外部验证；未验证券商行情和企业行为』，不写已验收）；合法时末尾追加 journal 六键回执，键顺序与旧 CLI 输出一致。未改 canTrade:false/weightsChanged:false（现 230-232 行区）。"},
+    {"file": "V6_BO/src/core/complete-workbench.js", "lines": "103,409", "detail": "runCompleteWorkbench 第二参数增加 watchJournal=null 并在原 buildEightPointEvidence 调用点透传；HTTP/worker 原有调用点逐字形态不变。"},
+    {"file": "V6_BO/scripts/eight-point-closure.js", "lines": "40-61", "detail": "runOptions 抽出；flow 改为 let；六项对账门与 CAS（expectedDigest:previous.digest、inputFingerprint=fingerprint）整体前移到 runCompleteWorkbench 首次调用之后、commitWatchJournal 之前；commitWatchJournal 结果组装成 {journal,states} 作为 watchJournal 参数再次调用同一 runCompleteWorkbench 取 eightPointFlow。"},
+    {"file": "V6_BO/scripts/eight-point-closure.js", "lines": "62-75", "detail": "移除 HEAD :68-73 六行事后覆写（journal 对象 3 行 + notPersistedAcrossDates=false + previousStateCount + watchStates）；--holding-watch 只读汇总块与 stdout JSON.stringify(run(...),null,2) 输出形态不变，但改在最终 flow 上应用。"}
+  ],
+  "cliOrderJustification": [
+    "逐行顺序调整：原 :42-43 合并为 :42-43 runOptions/首次 runCompleteWorkbench；原 :58-67 的 if(statePath) 六门、fingerprint、commitWatchJournal 原样上移到 :44-53（所依赖的 flow、previous、payload 均已就绪，六个判断字面与 throw 文案逐字不变）；原 :68-73 四行事后覆写删除，替换为 :56-60 把 saved 结果经 runOptions+watchJournal 传回同一生产引擎并重新取 eightPointFlow；原 :45-57 的 --holding-watch 块原样后移到 :62-74，作用于最终 flow（旧代码作用于被事后覆写的同一 flow 对象，语义等价）。",
+    "不得放宽任何门：六项门仍对首次 runCompleteWorkbench 的真实 flow 判定，且首次 flow 与 HEAD 首次调用逐字一致；CAS expectedDigest/inputFingerprint 未改；commitWatchJournal 仍只调用一次；watchStatePath、请求、定时器、写盘、端点、第二套引擎均未新增。第二次调用的是同一 runCompleteWorkbench 引擎、同一 payload 与同一 previousWatchStates，仅增加只读回执参数。"
+  ],
+  "contractGate": {
+    "accepted": "null 或 {journal:{status:'same-day-reused'|'local-private-saved',revision:安全整数>=1,date:合法YYYY-MM-DD且等于报告date,digest:64位小写hex,sourceVerifiedExternally:false,canNotify:false},states:合法观察池状态数组}，且 previousWatchStates 为数组",
+    "fallback": "notPersistedAcrossDates:true、既有 missing 文本『连续跨交易日观察池状态尚未由本次一键研究持久化；未验证券商行情和企业行为』、无 journal 键、watchStates 原样；不补零、不写已验收、canTrade/weightsChanged 不变",
+    "negativeCases": 58,
+    "negativeBreakdown": "48 条 buildEightPointEvidence 非法形状负例（含 0/1/string/boolean/array/空对象/函数/NaN、顶层白名单、journal 类型/多余键/缺失键、status 4、revision 5、date 4、digest 4、sourceVerifiedExternally 2、canNotify 1、states 12）+ 10 条 runCompleteWorkbench 原研究入口负例"
+  },
+  "existingAssertionSync": {
+    "changedExistingTestFiles": 0,
+    "changedExistingAssertionLines": 0,
+    "reason": "按真实测试合同核对后无需同步：新参数为可选且默认 null，未传时八项流程输出与 HEAD 逐字一致（实测 Module._compile 载入 HEAD 版 pipeline 与新版对比，JSON.stringify 完全相等，含 previousWatchStates 非空场景）。",
+    "lineByLine": [
+      "V6_BO/tests/eight-point-flow.test.js:162 notPersistedAcrossDates===true（纯报告无 watchJournal）：未改，10/10 通过。",
+      "V6_BO/tests/eight-point-flow.test.js:221-223 journal.status='local-private-saved'、revision=1、notPersistedAcrossDates=false：未改，改由生产链推导，10/10 通过。",
+      "V6_BO/tests/eight-point-flow.test.js:234-236 same-day-reused、revision=1、digest 一致：未改，10/10 通过。",
+      "V6_BO/tests/eight-point-flow.test.js:241-243 revision=2、previousStateCount===first.watchStates.length：未改，10/10 通过。",
+      "V6_BO/tests/eight-point-flow.test.js:155 previousStateCount===2：未改，10/10 通过。",
+      "V6_BO/tests/complete-workbench-cost-stress.test.mjs（WB-114）：36/36 通过；:85-96 真实业务链源码门、:88-92 includeCostStress/setTimeout/fetch 禁止项、:302-320 闭包与四名单、以及返回键顺序断言逐字未改。",
+      "V6_BO/tests/complete-workbench-multi-window-readout.test.js:47-56 既有字段与键顺序断言、:102-104 降级不得改动 eightPointFlow：未改，24/24 通过。",
+      "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js:92-95 workbench 源码断言：未改，6/6 通过。",
+      "V6_BO/tests/remaining-native-closure.test.js：未改；3/4，唯一失败 F12.6 为 Windows 环境缺 util-linux flock（『账户锁需要可用的系统util-linux flock工具』），单独运行同样失败，与本批无关。",
+      "V6_BO/tests/complete-workbench-cost-stress-display.test.mjs:117-118 与 V6_BO/tests/complete-workbench-run-evidence80p-display.test.mjs:100-104 的 workbench 源码断言：未改，本批未触碰其断言行。"
+    ],
+    "wb114AssertionsUnchanged": true
+  },
+  "redGreen": {
+    "backupPrefix": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-D-<文件名>-fixed.*",
+    "backups": [
+      "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-D-eight-point-research-pipeline.js-fixed.js",
+      "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-D-complete-workbench.js-fixed.js",
+      "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-D-eight-point-closure.js-fixed.js"
+    ],
+    "method": "git show HEAD:V6_BO/<路径> > <绝对生产路径> 覆盖三个生产文件造红态，跑新测试；再用绝对路径 cp 逐个恢复，cmp 与 git diff --stat 确认逐字一致，复跑绿态。",
+    "redNewTest": {"tests": 9, "pass": 5, "fail": 4, "failedNumbers": [1, 2, 3, 7], "failedNames": ["真实消费链：/api/research/complete-run → research-worker → runCompleteWorkbench → buildEightPointEvidence", "合法 watchJournal 经 runCompleteWorkbench 同源链产出 false 且 journal 与 CLI 一致", "合法 watchJournal 经 buildEightPointEvidence 只读回执推导且不改既有结果", "CLI 六项对账门、CAS 与只读标注保持不变"]},
+    "greenNewTest": {"tests": 9, "pass": 9, "fail": 0},
+    "restoreVerification": "三个 cmp 全部逐字一致；git diff --stat 与红态前一致（本批三文件 20/2/48 行增删统计不变）。"
+  },
+  "adjacentCombination": {
+    "fastComboFiles": ["tests/eight-point-watch-journal-receipt.test.mjs", "tests/eight-point-flow.test.js", "tests/final-evaluation-ledger-diff-readout.test.js", "tests/complete-workbench-multi-window-readout.test.js"],
+    "before": {"tests": 49, "pass": 45, "fail": 4, "failedNumbers": [35, 36, 37, 41], "failedNames": ["真实消费链", "合法 watchJournal 经 runCompleteWorkbench", "合法 watchJournal 经 buildEightPointEvidence", "CLI 六项对账门、CAS 与只读标注保持不变"]},
+    "after": {"tests": 49, "pass": 49, "fail": 0, "failedNumbers": []},
+    "adjacentFailureNumbers": {"before": [], "after": [], "identical": true},
+    "note": "改前/改后失败编号逐条一致：红态仅新测试 4 条（组合编号 35,36,37,41），任何相邻既有测试均无失败；绿态全部清零。",
+    "fullComboGreen": {
+      "files": ["tests/eight-point-watch-journal-receipt.test.mjs", "tests/eight-point-flow.test.js", "tests/final-evaluation-ledger-diff-readout.test.js", "tests/complete-workbench-cost-stress.test.mjs", "tests/complete-workbench-multi-window-readout.test.js", "tests/remaining-native-closure.test.js"],
+      "tests": 89, "pass": 88, "fail": 1,
+      "failedNumbers": [88],
+      "failedName": "F12.6 original registry restore preserves retired history and rejects a resealed re-promotion",
+      "cause": "Windows 缺 util-linux flock，单独运行 tests/remaining-native-closure.test.js 亦 3/4 同样失败；与本批无关，改前改后一致。"
+    }
+  },
+  "projectChecks": {
+    "newTestSyntax": "node --check V6_BO/tests/eight-point-watch-journal-receipt.test.mjs 通过",
+    "productionSyntax": "node --check 三个生产文件全部通过",
+    "npmRunCheck": "cd V6_BO && npm run check 退出码 0，failures []",
+    "gitDiffCheck": "git diff --check 退出码 0",
+    "targetedTests": {"V6_BO/tests/eight-point-watch-journal-receipt.test.mjs": "9/9", "V6_BO/tests/eight-point-flow.test.js": "10/10", "V6_BO/tests/final-evaluation-ledger-diff-readout.test.js": "6/6", "V6_BO/tests/complete-workbench-cost-stress.test.mjs": "36/36", "V6_BO/tests/complete-workbench-multi-window-readout.test.js": "24/24", "V6_BO/tests/remaining-native-closure.test.js": "3/4（1 条既有环境失败）"},
+    "noFullRegression": true,
+    "noDependencyInstall": true
+  },
+  "fingerprintAndLists": {
+    "diagnosticImplementationManifestFiles": 456,
+    "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25},
+    "policyFiles": 16,
+    "SEEDS": 26,
+    "researchWorkspaceFiles": 24,
+    "signalRuleManifestFILES": 25,
+    "threeLandingFilesInClosure": false,
+    "threeLandingFilesInAnyList": false,
+    "explicitROOT": "path.resolve(import.meta.dirname,'..')（新测试），无 process.cwd() 查找"
+  },
+  "boundary": {
+    "productionFilesOwned": ["V6_BO/src/core/eight-point-research-pipeline.js", "V6_BO/src/core/complete-workbench.js", "V6_BO/scripts/eight-point-closure.js"],
+    "productionFilesChanged": 3,
+    "productionNumstat": {"V6_BO/scripts/eight-point-closure.js": "+20/-20", "V6_BO/src/core/complete-workbench.js": "+2/-2", "V6_BO/src/core/eight-point-research-pipeline.js": "+48/-4"},
+    "newTestFiles": ["V6_BO/tests/eight-point-watch-journal-receipt.test.mjs"],
+    "newTestCount": 9,
+    "newDocFiles": ["V6_BO/docs/validation/workbuddy-eight-point-watch-journal-receipt-20261225.json"],
+    "notTouched": ["server.js", "V6_BO/src/server/research-job.js", "V6_BO/src/server/research-worker.js", "V6_BO/src/core/research-watch-journal.js", "三处交接文档", "正式台账/状态/分母/签收", "37c0300e 同花顺接入", "git add/commit/push"],
+    "noNew": ["HTTP 持久化", "watchStatePath", "请求", "定时器", "写盘", "端点", "第二套引擎"],
+    "httpPersistenceNotImplemented": "HTTP 侧真正持久化仍需私有 watch 文件路径（外部配置/人工批准），本批只收口回执语义。"
+  },
+  "unfinished": [
+    "HTTP/worker 链仍不传 watchJournal，真实跨日持久化仍仅由 CLI --watch-state 私有绝对路径完成；HTTP 侧需外部配置/人工批准。",
+    "tests/remaining-native-closure.test.js 的 F12.6 在本机 Windows 因缺 util-linux flock 失败，属既有环境边界，未修。",
+    "未合并、未部署、未签收；零新增费用；未改正式台账/状态/分母。"
+  ]
+}

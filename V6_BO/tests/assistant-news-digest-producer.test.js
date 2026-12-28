@@ -49,7 +49,7 @@ function fixture(t,{preferences,kind='daily'}={}){
   redactSecrets:text=>text,inManualPush:()=>f.manual,isReplica:()=>!f.primary,inQuietHours:()=>false,
   todayStr:()=>day().replaceAll('-',''),_govCfg:key=>key==='pushDailyMsgs'?100:0,
   sseSendEdit(){},sseSend(){},privReady:()=>f.privateReady,mailReady:()=>false,feishuReady:()=>true,
-  feishuChannel:()=>({secret:'',revision:1}),feishuSecId:()=> 'isolated-digest-private',feishuSecMask:()=> 'isolated',
+  feishuChannel:()=>({id:'isolated-digest-private',secret:'',revision:1}),feishuSecId:()=> 'isolated-digest-private',feishuSecMask:()=> 'isolated',
   feishuProbeSend:async(_id,_secret,text)=>{f.sent.push(text);return f.transport;},
   feishuSend(){f.publicCalls++;},sendQQMail(){f.publicCalls++;},
   pushLog:(...args)=>f.logs.push(args),_pushLast:{},govReleaseAll(){},modDayRelease(){},
@@ -66,7 +66,7 @@ function fixture(t,{preferences,kind='daily'}={}){
   'investmentAssistantPreferences','buildNewsDigest','fmtD8','holidaySpanUpToToday','holidayDigestShouldFire'])vm.runInContext(fn(name),c);
  for(const name of ['newsDigestAccounts','pushNewsDigest'])if(source.includes('function '+name+'('))vm.runInContext(fn(name),c);
  vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
- vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+ vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
  const originalPushAll=c.pushAll;
  c.pushAll=(text,force,options)=>{f.jobs.push({text,force,options});return originalPushAll(text,force,options);};
  c.pushWecom=c.pushAll;
@@ -108,6 +108,22 @@ function fixture(t,{preferences,kind='daily'}={}){
  f.quota=vm.runInContext('MSG_STAT',c);return f;
 }
 function blocked(f){assert.equal(f.sent.length,0);assert.equal(f.publicCalls,0);assert.equal(f.queue.stats().retried,0);}
+
+for(const kind of ['daily','manual','holiday','manual-holiday']){
+ test(kind+' uses bound publication day for ISO and millisecond events at China midnight',async t=>{
+  const f=fixture(t,{kind}),start=f.now-21*3600000;
+  f.load([f.raw({code:'iso',title:'甲中标重大订单',showTime:new Date(start).toISOString()}),
+   f.raw({code:'epoch',title:'乙中标重大订单',showTime:start+1}),
+   f.raw({code:'undated',title:'丙中标重大订单',showTime:null})]);
+  const result=f.invoke();await f.dispatch();
+  if(kind.startsWith('manual'))assert.equal(result.ok,true);
+  assert.equal(f.sent.length,1);
+  assert.match(f.sent[0],/甲中标重大订单/);
+  assert.match(f.sent[0],/乙中标重大订单/);
+  assert.doesNotMatch(f.sent[0],/丙中标重大订单/);
+  assert.equal(f.publicCalls,0);
+ });
+}
 
 for(const kind of ['daily','weekend','holiday','manual','manual-holiday']){
  test('P17 original '+kind+' entry preserves private legacy delivery and its original selected body',async t=>{

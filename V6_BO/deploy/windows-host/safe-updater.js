@@ -226,6 +226,15 @@ async function prepareCandidate(candidate, work, deps = {}) {
   const app = path.join(source, 'V6_BO');
   const testHome = path.join(work, 'synthetic-home'); fs.mkdirSync(testHome, { mode: 0o700 });
   const testEnv = { PATH: process.env.PATH, HOME: testHome, LANG: 'C.UTF-8', TZ: 'Asia/Shanghai', V6_TEST_CONCURRENCY: '2', OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1', ...(process.env.V6_MODEL_PYTHON ? { V6_MODEL_PYTHON: process.env.V6_MODEL_PYTHON } : {}) };
+  // install-node.sh links only node. Use that same private distribution's npm
+  // in the disposable build, without changing the system PATH or the live app.
+  const managedBin = process.env.HOME && path.join(process.env.HOME, '.local/share/tian-shu-node', 'node-' + process.version + '-linux-' + process.arch, 'bin');
+  if (managedBin && process.execPath === path.join(managedBin, 'node')) {
+    testEnv.PATH = [managedBin, testEnv.PATH].filter(Boolean).join(path.delimiter);
+  }
+  // A clean worktree lacks the local compiler required by run-full-regression.sh.
+  // Match CI's lockfile-only install. Never install into the running application.
+  run('npm', ['ci', '--omit=optional', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: app, env: testEnv, errorCode: 'candidate-dependencies-failed' });
   run('npm', ['run', 'check'], { cwd: app, env: testEnv, errorCode: 'candidate-check-failed' });
   const output = run('npm', ['test'], { cwd: app, env: testEnv, timeout: 30 * 60 * 1000, maxBuffer: 32 * 1024 * 1024, errorCode: 'candidate-tests-failed' });
   const tests = /# tests (\d+)\s/.exec(output), failures = /# fail (\d+)\s/.exec(output), skipped = /# skipped (\d+)\s/.exec(output);
@@ -248,9 +257,12 @@ async function prepareCandidate(candidate, work, deps = {}) {
     const body = await auth.json();
     requireThat(auth.ok && body.hasPassword === false, 'candidate-staging-auth-failed');
   } finally { await runtime.stop({ root: staging }); }
-  const restarted = await runtime.start({ root: staging, smoke: true }, { port });
-  requireThat(restarted.health, 'candidate-staging-restart-failed');
-  await runtime.stop({ root: staging });
+  // start() records the PID before probing health. A failed restart
+  // can still own the staging port and must follow the normal stop path.
+  try {
+    const restarted = await runtime.start({ root: staging, smoke: true }, { port });
+    requireThat(restarted.health, 'candidate-staging-restart-failed');
+  } finally { await runtime.stop({ root: staging }); }
   return { bundle, manifest: checked.manifest, packageHash: checked.packageHash, tests: Number(tests[1]), skipped: skipped ? Number(skipped[1]) : null };
 }
 function overlayRelease(backup, next, prepared, candidate) {
@@ -279,8 +291,12 @@ async function installedAssets(root, candidate, deps = {}) {
   requireThat(status.code === 'running' && status.health && status.sourceSha === candidate.sha, 'candidate-post-start-unhealthy');
   const processFile = readJson(path.join(root, 'run/process.json'));
   const publicRoot = path.join(root, 'app/public');
-  const native = fs.existsSync(path.join(publicRoot, 'nova/index.html'));
-  const entries = native ? [['/', 'nova/index.html'], ['/m', 'nova/index.html']] : [['/', 'index.html'], ['/m', 'mobile.html']];
+  // The compatibility index remains on disk. Pin both routes to the
+  // actual packaged entry before looking at any HTTP response.
+  const manifest = readJson(path.join(root, 'source-manifest.json'));
+  const native = ['nova/tianshu.html', 'nova/index.html'].find(name =>
+    manifest.files.some(file => file.path === 'public/' + name));
+  const entries = native ? [['/', native], ['/m', native]] : [['/', 'index.html'], ['/m', 'mobile.html']];
   const documents = [];
   for (const [url, file] of entries) {
     const expected = bytes(path.join(publicRoot, file));
@@ -289,26 +305,59 @@ async function installedAssets(root, candidate, deps = {}) {
     requireThat(response.ok && hash(Buffer.from(await response.arrayBuffer())) === hash(expected), 'candidate-home-wrong-content');
   }
   const resources = [...documents.join('\n').matchAll(/(?:src|href)="(\/(?:assets|nova)\/[^"?#]+)(?:\?[^"#]*)?"/g)].map(match => match[1]);
+  const linked = new Set(resources);
   if (native) {
     // Include lazy modules and transitive imports, even before their view opens.
-    const manifest = readJson(path.join(root, 'source-manifest.json'));
     for (const file of manifest.files) if (/^public\/nova\/[a-z0-9.-]+$/.test(file.path)) resources.push('/' + file.path.slice('public/'.length));
     resources.push('/sw.js', '/manifest.json', '/assets/model-library-catalog.json');
   }
+  const hashes = new Map(manifest.files.map(file => [file.path, file.sha256]));
   for (const resource of [...new Set(resources)]) {
     const expected = bytes(path.join(root, 'app/public', resource));
     const result = await fetch('http://127.0.0.1:' + processFile.port + resource + '?local_sha=' + candidate.sha, { signal: AbortSignal.timeout(5000), redirect: 'error' });
-    requireThat(result.ok && hash(Buffer.from(await result.arrayBuffer())) === hash(expected), 'candidate-served-resource-mismatch');
+    const served = Buffer.from(await result.arrayBuffer());
+    // These files are shipped for recovery and module resolution only. Verify
+    // both their original bytes on disk and their *denial* on the public route.
+    if (native && (resource === '/nova/muse-wiring-preview.html' || resource === '/nova/package.json')) {
+      requireThat(hashes.get('public' + resource) === hash(expected), 'candidate-package-hash-mismatch');
+      requireThat(!linked.has(resource), 'candidate-links-private-resource');
+      if (resource === '/nova/muse-wiring-preview.html') {
+        requireThat(result.status === 404 && result.headers.get('cache-control') === 'no-store' && !served.length,
+          'candidate-retired-preview-exposed');
+      } else {
+        let denial;
+        try { denial = JSON.parse(served); } catch { fail('candidate-module-metadata-exposed'); }
+        requireThat(result.status === 200 && denial?.ok === false && denial.locked === true &&
+          denial.needPassword === true && denial.reason === 'none' && typeof denial.msg === 'string' &&
+          Object.keys(denial).length === 5, 'candidate-module-metadata-exposed');
+      }
+    } else {
+      requireThat(result.ok && hash(served) === hash(expected), 'candidate-served-resource-mismatch');
+    }
   }
   return resources.length;
+}
+// A sibling updater directory is a recovery marker for the first-run
+// controller. Never create it just to inspect an uninitialized root.
+// During an actual switch the root may be absent while the journal exists.
+function requireUpdateTarget(root) {
+  for (const dir of [root, root + '.updater']) {
+    try { fs.lstatSync(dir); return; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  fail('not-initialized');
 }
 async function update(options, deps = {}) {
   process.umask(0o077);
   const root = privatePath(options.root || path.join(os.homedir(), '.tian-shu-local'));
+  requireUpdateTarget(root);
   const state = root + '.updater'; privateDirectory(state, true);
   const unlock = acquireLock(state), journal = path.join(state, 'transaction.json');
   const host = deps.runtime || runtime;
-  let tx = optionalJson(journal), stopped = false, switched = false, movedOld=false, backup, beforeState;
+  let tx;
+  try { tx = optionalJson(journal); }
+  catch (error) { unlock(); throw error; }
+  let stopped = false, switched = false, movedOld=false, backup, beforeState;
   const save = phase => { tx.phase = phase; tx.updatedAt = new Date().toISOString(); atomicJson(journal, tx); };
   try {
     if (tx && !TERMINAL.has(tx.phase)) {
@@ -332,9 +381,15 @@ async function update(options, deps = {}) {
     const approvalRequired = sensitiveChange(candidate.files);
     if (options.action !== 'apply'){const result={ code: 'update-available', installedSha: installation.sourceSha, candidateSha: candidate.sha, ciUrls: candidate.ciUrls, approvalRequired, dryRun: true,checkedAt:new Date().toISOString(), productionDeployed: false };atomicJson(path.join(state,'last-check.json'),result);return result;}
     requireThat(!approvalRequired || options.approveSensitive === candidate.sha, 'sensitive-update-approval-required');
-    const current = await host.checkHost({ root });
-    requireThat(['running', 'stopped'].includes(current.code) && (current.code !== 'running' || current.health === true), 'installed-host-not-ready');
-    (deps.validateInstalled || runtime.safeStartup)(root);
+    const inspectInstalled = async () => {
+      const installed = (deps.validateInstalled || runtime.safeStartup)(root);
+      const status = await host.checkHost({ root });
+      requireThat(['running', 'stopped'].includes(status.code) && (status.code !== 'running' || status.health === true), 'installed-host-not-ready');
+      requireThat(status.sourceSha === installation.sourceSha && installed.sourceSha === installation.sourceSha &&
+        installed.manifestHash === installation.manifestHash, 'installed-version-changed');
+      return status;
+    };
+    await inspectInstalled();
     const id = crypto.randomBytes(12).toString('hex'), work = path.join(state, 'work-' + id);
     fs.mkdirSync(work, { mode: 0o700 });
     const prepared = await (deps.prepare || prepareCandidate)(candidate, work, deps);
@@ -342,6 +397,8 @@ async function update(options, deps = {}) {
     // Re-read exact dev/CI after the potentially long staging tests, before downtime.
     const rechecked = await (deps.discover || discover)(installation.sourceSha, deps);
     requireThat(rechecked.sha === candidate.sha && JSON.stringify(rechecked.files) === JSON.stringify(candidate.files), 'candidate-changed-during-validation');
+    // Respect a manual start, stop or mode change made during staging, also on rollback.
+    const current = await inspectInstalled();
     tx = { schemaVersion: 1, token: crypto.randomBytes(24).toString('hex'), id, phase: 'prepared', installedSha: installation.sourceSha, candidateSha: candidate.sha, oldMode: current.mode || 'smoke', wasRunning: current.code === 'running', ciUrls: candidate.ciUrls, discoveredAt: new Date().toISOString(), work, next: path.join(state, 'next-' + id), previous: path.join(state, 'previous-' + id), backup: path.join(state, 'backup-' + id) };
     save('stopping');
     const control = { updateToken: tx.token };
@@ -372,7 +429,10 @@ async function update(options, deps = {}) {
     await host.stop({ root }, control);
     requireThat(JSON.stringify(beforeState) === JSON.stringify(privateStateManifest(root)), 'new-private-transactions-detected');
     if (deps.step) await deps.step('new-version-verified');
-    if (tx.wasRunning) await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+    if (tx.wasRunning) {
+      const restarted = await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+      requireThat(restarted.health === true, 'candidate-restart-failed');
+    }
     const receipt = { schemaVersion: 1, discoveredAt: tx.discoveredAt, installedAt: new Date().toISOString(), installedSha: candidate.sha, previousSha: installation.sourceSha, candidateSha: candidate.sha, ciUrls: candidate.ciUrls, packageHash: prepared.packageHash, sourceManifestHash: hash(bytes(path.join(root, 'source-manifest.json'))), backupVerified: true, restoreRehearsed: true, tests: prepared.tests, skipped: prepared.skipped ?? null, verifiedAssets, rollback: 'not-required', singleInstallationWriterVerified: true,systemSchedulersAudited:false, windowsVerified: false, phoneHttpsVerified: false, productionDeployed: false, code: 'local-update-installed' };
     atomicJson(path.join(state, 'receipt.json'), receipt);
     atomicJson(path.join(root,'installation.json'),{...readJson(path.join(root,'installation.json')),ready:true});
@@ -393,8 +453,16 @@ async function update(options, deps = {}) {
           fs.renameSync(tx.previous, root);
         }
         if (tx.wasRunning) {
-          const result = await host.start({ root, smoke: tx.oldMode === 'smoke' }, { updateToken: tx.token });
-          requireThat(result.health === true, 'rollback-start-failed');
+          const control = { updateToken: tx.token };
+          try {
+            const result = await host.start({ root, smoke: tx.oldMode === 'smoke' }, control);
+            requireThat(result.health === true, 'rollback-start-failed');
+          } catch (restartError) {
+            // A health timeout can follow PID registration. Once recovery locks
+            // the installation, ordinary launchers cannot stop that process.
+            await host.stop({ root }, control);
+            throw restartError;
+          }
         }
         atomicJson(path.join(root,'installation.json'),{...readJson(path.join(root,'installation.json')),ready:true});
         save('rolled-back');
@@ -425,4 +493,4 @@ function parseArgs(args) {
 }
 async function main(args) { try { return await update(parseArgs(args), { token: process.env.GITHUB_TOKEN }); } catch (error) { return { code: safeError(error), productionDeployed: false }; } }
 if (require.main === module) main(process.argv.slice(2)).then(result => { process.stdout.write(JSON.stringify(result) + '\n'); if (!['no-update', 'update-available', 'local-update-installed', 'update-status', 'updates-paused', 'updates-resumed'].includes(result.code)) process.exitCode = 2; });
-module.exports = { update, main, parseArgs, discover, ciGate, sensitiveChange, verifyPackage, prepareCandidate, privateStateManifest, treeManifest, acquireLock, installedAssets };
+module.exports = { update, requireUpdateTarget, main, parseArgs, discover, ciGate, sensitiveChange, verifyPackage, prepareCandidate, privateStateManifest, treeManifest, acquireLock, installedAssets };

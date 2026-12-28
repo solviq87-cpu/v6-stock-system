@@ -7,9 +7,6 @@ const { execFileSync } = require('child_process');
 let pass = 0, fail = 0;
 const ok = (c, m) => { c ? (pass++, console.log('✅ ' + m)) : (fail++, console.log('❌ ' + m)); };
 const SV = fs.readFileSync(__dirname + '/server.js', 'utf8');
-// ⚠️ 别加引号：execFileSync 的第一个参数就是可执行文件路径，加引号会被当成文件名的一部分
-const PY = 'C:/Users/28957/.workbuddy/binaries/python/versions/3.13.12/python.exe';
-
 (async () => {
   console.log('=== A. 业务层：密码卡片不得再含明文 ===');
   const fnStart = SV.indexOf('async function sendPwdCard');
@@ -23,13 +20,15 @@ const PY = 'C:/Users/28957/.workbuddy/binaries/python/versions/3.13.12/python.ex
   ok(!/开发者密码[：:]\s*\$\{devPwd\}/.test(SV), 'server.js 全文无「开发者密码：${devPwd}」');
 
   console.log('\n=== B. 出网闸门 redactSecrets 行为 ===');
-  // ⚠️ 锚点必须带左括号：server.js 里先出现了 pushLogFlush，"function pushLog" 会命中它，
-  //    导致切片区间反向、拿到空串（实测踩过）。
   const gi = SV.indexOf('const SECRET_LINE_RE');
-  const guardSrc = SV.slice(gi, SV.indexOf('function pushLog(', gi));
+  const guardSrc = SV.slice(gi, SV.indexOf('\n}',SV.indexOf('function redactSecrets(', gi))+2);
   let redact = null;
   try {
-    redact = new Function(guardSrc + '\nreturn redactSecrets;')();
+    redact = new Function('process','S',guardSrc + '\nreturn redactSecrets;')(
+      {env:{V6_FEISHU_PRIVATE_SECRET:'fixture-private-signature'}},{config:{feishuSecSecret:'fixture-volume-signature'}});
+    const hook=new URL('/open-apis/bot/v2/hook/'+require('node:crypto').randomUUID(),'https://open.feishu.cn').href;
+    const hidden=redact([hook,'fixture-volume-signature','fixture-private-signature'].join(' '));
+    ok(!hidden.includes('open.feishu.cn')&&!hidden.includes('fixture-'),'私密地址与签名不可进入投递正文');
     ok(typeof redact === 'function', '能从 server.js 抽出 redactSecrets 真跑');
   } catch (e) {
     ok(false, '抽出 redactSecrets 失败：' + e.message + '（切片长度 ' + guardSrc.length + '）');
@@ -67,52 +66,24 @@ const PY = 'C:/Users/28957/.workbuddy/binaries/python/versions/3.13.12/python.ex
     ok(g >= 0 && b > g, '打码发生在副本拦截/外发之前（顺序反了等于没闸）', `gate@${g} blocker@${b}`);
   }
 
-  console.log('\n=== D. 会外泄的脚本必须默认拒绝执行 ===');
-  // ⚠️ 沙箱里 Node spawn 外部进程可能返回 EBUSY（本环境限制，非脚本问题）。
-  //    这种情况下退回静态断言：文件里必须存在「默认拒绝」的闸门代码。
-  function runOut(exe, args) {
-    try { return { ran: true, out: execFileSync(exe, args, { cwd: __dirname, encoding: 'utf8', env: { ...process.env, QD_ALLOW_SECRET_PUSH: '', QD_ALLOW_SRC_PUSH: '', PYTHONIOENCODING: 'utf-8' } }) }; }
-    catch (e) { return { ran: e.code !== 'EBUSY', out: String(e.stdout || '') + String(e.stderr || '') , code: e.code }; }
+  console.log('\n=== D. 废弃的外发脚本不得进入部署包 ===');
+  for (const name of ['_push_phone.py','send_backup_wecom.py','_mail_heartbeat.js','mailer.js']) {
+    ok(!fs.existsSync(__dirname+'/'+name),name+' 不存在');
   }
-  for (const f of ['_push_phone.py', 'send_backup_wecom.py']) {
-    const src = fs.readFileSync(__dirname + '/' + f, 'utf8');
-    const r = runOut(PY, [f]);
-    if (r.ran) {
-      ok(/已阻止/.test(r.out), `${f} 真跑被闸门拦下`);
-    } else {
-      const head = src.slice(0, src.indexOf('import json'));
-      ok(/SystemExit/.test(head) && /QD_ALLOW_(SECRET|SRC)_PUSH/.test(head),
-        `${f} 含默认拒绝开关（静态断言，沙箱禁 spawn：${r.code}）`);
-    }
-  }
+  const self=fs.readFileSync(__dirname+'/_selfcheck.js','utf8');
+  ok(/sendDailySelfCheck/.test(self)&&!/fetch\(|feishuWebhook|webhook/i.test(self),'自检复用私密发送，无独立目标');
 
   console.log('\n=== E. Git 红线：含口令的文件不得入库 ===');
-  // ⚠️ Node 在 Windows 上解析不了 Git Bash 的 /mingw64/bin/git（那是个 POSIX 路径），
-  //    spawn 直接 ENOENT。必须落到真实 git.exe，找不到时退回静态检查。
-  function gitExe() {
-    const cand = [
-      process.env.GIT_EXE,
-      'C:/Users/28957/.workbuddy/binaries/PortableGit/versions/1.2.0/mingw64/bin/git.exe',
-      'C:/Program Files/Git/cmd/git.exe'
-    ];
-    for (const c of cand) if (c && fs.existsSync(c)) return c;
-    return null;
+  const git=process.env.GIT_EXE || 'git';
+  for (const name of ['_publish.py','_post_publish.py','_restore_local.py','_push_phone.py','_build_zip.py',
+      '_test_otp.js','_test_role.js','config.json','access.json','holdings.json','.selfcheck/report.md','run/owner-setup-token']) {
+    let ignored=false;
+    try{
+      execFileSync(git,['check-ignore','-q','--',name],{cwd:__dirname,stdio:'ignore'});
+      ignored=true;
+    }catch{}
+    ok(ignored,name+' 已被拦在版本库外');
   }
-  const GE = gitExe();
-  const GI = fs.readFileSync(__dirname + '/.gitignore', 'utf8').split(/\r?\n/).map(x => x.trim());
-  // 静态回退：.gitignore 里必须有精确文件名的一行（这些条目都是精确名，不是通配）
-  const inGitignore = f => GI.some(l => l === f || l === f + '/');
-  let mode = '静态', GE_OK = !!GE;
-  for (const f of ['_publish.py', '_post_publish.py', '_restore_local.py', '_push_phone.py', '_build_zip.py', '_test_otp.js', '_test_role.js', 'config.json', 'holdings.json']) {
-    let ignored = inGitignore(f);
-    if (GE) {
-      try { execFileSync(GE, ['check-ignore', '-q', f], { cwd: __dirname }); ignored = true; mode = 'git check-ignore'; }
-      catch (e) { if (e.code === 'EBUSY') { GE_OK = false; } else { ignored = false; } }
-    }
-    ok(ignored, `${f} 已被拦在版本库外`);
-  }
-  console.log(`   · 校验方式：${mode}${GE && !GE_OK ? '（沙箱禁 spawn，已回退静态）' : ''}`);
-
   console.log(`\n=== 汇总：通过 ${pass} 项，失败 ${fail} 项 ===`);
   process.exit(fail ? 1 : 0);
 })();

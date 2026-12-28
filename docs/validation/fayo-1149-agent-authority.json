@@ -1,0 +1,23 @@
+{
+  "scope": "isolated agent, no training input; browser-only negative controls",
+  "views": [
+    {
+      "width": 1440,
+      "route": "strategies",
+      "negativeFlag": "productionStrategyChanged",
+      "cleared": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "route": "learning",
+      "negativeFlag": "shadowOnly",
+      "cleared": true,
+      "recovered": true
+    }
+  ],
+  "fingerprint": "1f8406919c7e566785e5d1df2abda2d0374c83b663c20d51c799a6093daf5e52",
+  "status": "needs-data",
+  "journalUnchanged": true,
+  "notifications": 0
+}

@@ -16,7 +16,10 @@ async function deep(phase){
   authenticate:()=>true,isReplica:()=>replica,
   readSnapshot:async()=>{if(phase==='snapshot-write')change();return {};},
   job:async(payload,{authorize})=>{jobs++;if(phase==='worker-read')change();workerAuthorized=authorize();
-   return {ok:true,result:{mode:'fayo-deep-research',generatedAt:Date.now()}};},onReport:()=>reports++});
+   const now=Date.now();
+   const research=require('../src/core/deep-research-evidence').buildDeepResearchEvidence({},{asOf:now});
+   return {ok:true,result:{mode:'fayo-deep-research',schemaVersion:1,generatedAt:now,revision:0,
+    researchOnly:true,canTrade:false,canNotify:false,writesAccount:false,research}};},onReport:()=>reports++});
  return {...out,jobs,reports,workerAuthorized};
 }
 test('deep request cannot start a write after the original snapshot crossed a restored role',async()=>{

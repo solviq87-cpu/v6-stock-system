@@ -1,0 +1,49 @@
+{
+  "widths": [
+    1440,
+    390
+  ],
+  "pages": [
+    100,
+    2
+  ],
+  "driftBlocked": [
+    101,
+    102
+  ],
+  "brokenBoundaryBlocked": true,
+  "last": {
+    "sequence": 102,
+    "previousHash": "7257b98592d3728785b4e138245dc27619540d5ac2df6f02d933f46d1bffb7ef",
+    "at": 1797785273044,
+    "action": "submit",
+    "request": {
+      "orderId": "ui07-102",
+      "eventId": null,
+      "symbol": "600000",
+      "side": "buy",
+      "strategyId": null,
+      "quantity": 1,
+      "limitPrice": 1,
+      "tradeDate": "2026-12-18",
+      "quoteFingerprint": null
+    },
+    "inputFingerprint": "93c76e4fc22712924e455cd2121b37e1175d3c1ee9d33b8bae3087e6ac98c0f1",
+    "valuationFingerprint": null,
+    "policyVersion": null,
+    "accountRevision": 1,
+    "reasonCodes": [
+      "BUSINESS_REJECTED"
+    ],
+    "riskInput": null,
+    "fingerprint": "1f0fd45a571740c3a1a8fa749f8c0237545b25f352d7dcb803e891050ffc39c2"
+  },
+  "viewerStatus": 403,
+  "unchangedAccounts": [
+    "f11d4ec9c89e6cbb3a4c7a23584dfc891845b88c67deddb5c663573b65ffea31",
+    "51ab693e6a8bbca2f003ce6d6494eac302ec49b5ae75a6589232188249a92e23"
+  ],
+  "poolAudit": 0,
+  "pushCalls": 0,
+  "brokerConnected": false
+}

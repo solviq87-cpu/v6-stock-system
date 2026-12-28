@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: WB106-01 合法 observed 投影 + 两状态各三态/null 共 16 组，追加文本存在且状态正确
+ok 1 - WB106-01 合法 observed 投影 + 两状态各三态/null 共 16 组，追加文本存在且状态正确
+  ---
+  duration_ms: 40.689828
+  type: 'test'
+  ...
+# Subtest: WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀
+ok 2 - WB106-02 既有返回串前缀逐字不变：HEAD 版同输入输出恰为前缀
+  ---
+  duration_ms: 175.427575
+  type: 'test'
+  ...
+# Subtest: WB106-03 projection.status 非 observed 一律不追加
+ok 3 - WB106-03 projection.status 非 observed 一律不追加
+  ---
+  duration_ms: 28.091025
+  type: 'test'
+  ...
+# Subtest: WB106-04 trace 缺失 / 形状非法一律不追加，且不补零或写计数
+ok 4 - WB106-04 trace 缺失 / 形状非法一律不追加，且不补零或写计数
+  ---
+  duration_ms: 36.3718
+  type: 'test'
+  ...
+# Subtest: WB106-05 total<=0 / 摘要为空 / 异常分支逐字不动返回 null
+ok 5 - WB106-05 total<=0 / 摘要为空 / 异常分支逐字不动返回 null
+  ---
+  duration_ms: 13.648545
+  type: 'test'
+  ...
+# Subtest: WB106-06 伪造状态不写成正常、invalid-evidence 写证据非法、无认证/送达/健康/成功结论
+ok 6 - WB106-06 伪造状态不写成正常、invalid-evidence 写证据非法、无认证/送达/健康/成功结论
+  ---
+  duration_ms: 9.849442
+  type: 'test'
+  ...
+# Subtest: WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数
+ok 7 - WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数
+  ---
+  duration_ms: 84.876882
+  type: 'test'
+  ...
+# Subtest: WB106-08 HTML 内联脚本语法校验：两个 <script> 块均通过 node --check
+ok 8 - WB106-08 HTML 内联脚本语法校验：两个 <script> 块均通过 node --check
+  ---
+  duration_ms: 533.517165
+  type: 'test'
+  ...
+# Subtest: WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDiagnostics → readinessText
+ok 9 - WB106-09 真实消费者链：buildSystemReadiness → projectReadinessDiagnostics → readinessText
+  ---
+  duration_ms: 66.723133
+  type: 'test'
+  ...
+# Subtest: WB106-10 诊断实现指纹与 456 文件名单不变
+ok 10 - WB106-10 诊断实现指纹与 456 文件名单不变
+  ---
+  duration_ms: 367.689387
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1673.545612

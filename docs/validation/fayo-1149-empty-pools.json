@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "role": "edit",
+      "key": "conditions",
+      "message": "十四条件 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "trend",
+      "message": "趋势轨道 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "scan",
+      "message": "全市场扫描 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "steady",
+      "message": "稳态上行 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "smallyang",
+      "message": "小阳线 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "pre",
+      "message": "蓄势池 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "buzhang",
+      "message": "补涨链 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "edit",
+      "key": "wash",
+      "message": "洗盘观察 · 2026-12-18 · 未判定 · 尚无该日策略归档"
+    },
+    {
+      "role": "view",
+      "key": "conditions",
+      "message": "十四条件 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "trend",
+      "message": "趋势轨道 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "scan",
+      "message": "全市场扫描 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "steady",
+      "message": "稳态上行 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "smallyang",
+      "message": "小阳线 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "pre",
+      "message": "蓄势池 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    },
+    {
+      "role": "view",
+      "key": "buzhang",
+      "message": "补涨链 · 2026-12-18 · 未判定 · 未取得完整扫描回执"
+    }
+  ],
+  "pushCalls": 0,
+  "verifiedZeroObserved": false,
+  "explicitNotRunObserved": false
+}

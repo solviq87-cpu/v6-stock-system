@@ -1,0 +1,134 @@
+{
+  "id": "workbuddy-audit-archived-funds-dated-20261225",
+  "batch": "WB-115",
+  "head": "47f7ef079682fb5494a70ee4e1a61821e15c4852",
+  "rootCause": "src/core/dated-market-coverage.js:32 compareDatedRosters 与 :48 auditDatedMarket 已实现且有 tests/dated-market-coverage.test.js 三项单测，但全仓 2579 个生产 .js 零字面消费者，按日期名册比对 / 全市场覆盖审计未接入任何 CLI/worker/server 生产链。dated-market-coverage.js、fund-batch-archive.js、src/server/research-workspace-job.js 均在 diagnosticImplementationManifest 456 文件闭包 IN，禁止修改；scripts/audit-archived-funds.js 在闭包 OUT 且不在四份名单内，是唯一可落点。",
+  "realConsumerChain": [
+    "node scripts/audit-archived-funds.js <root> --compare-dated <from> <to> [asOf] -> main() -> compareDatedRosters({root,from,to,asOf}) -> datedRoster -> readRoster / readBoundedJsonEvidence / sha256 / 10000 上限",
+    "node scripts/audit-archived-funds.js <root> --audit-dated <asOf> <quotesJSON> [fundsJSON] -> main() -> auditDatedMarket({root,asOf,quotes,funds}) -> datedRoster -> reconcile / quoteObservationView / barOwnersMatch / auditFundBatch / quoteCounts",
+    "quotes 与 funds 由动作后的显式 JSON 参数承载（无歧义），不新增网络请求、私有路径猜测、第二套引擎、定时器、写盘、端点或控件；require.main===module 外层 try/catch 输出原样 JSON"
+  ],
+  "changes": [
+    {
+      "file": "V6_BO/scripts/audit-archived-funds.js",
+      "numstat": "7 insertions, 1 deletion",
+      "line": 6,
+      "text": "新增 const {compareDatedRosters,auditDatedMarket}=require('../src/core/dated-market-coverage'); 该模块已由 fund-batch-archive.js:6 传递加载，无新副作用"
+    },
+    {
+      "file": "V6_BO/scripts/audit-archived-funds.js",
+      "line": 16,
+      "text": "--compare-dated 分支：arg=from, extra=to, symbol=asOf（缺省 Date.now()），复用 main 既有 [root,action,arg,extra,symbol,...rest] 形状，无需参数扩展"
+    },
+    {
+      "file": "V6_BO/scripts/audit-archived-funds.js",
+      "line": "17-20",
+      "text": "--audit-dated 分支：arg=asOf（Number），extra=quotes 显式 JSON，symbol=funds 显式 JSON（可选 undefined），JSON.parse 后原样交给 auditDatedMarket；同样无需参数扩展"
+    },
+    {
+      "file": "V6_BO/scripts/audit-archived-funds.js",
+      "line": 23,
+      "text": "用法提示行在原文之后追加 ' 或 --compare-dated 起始日期 结束日期 [截止毫秒] 或 --audit-dated 截止毫秒 报价JSON [资金回执JSON]'，原文字串逐字保留为前缀"
+    },
+    {
+      "file": "V6_BO/tests/audit-archived-funds-dated.test.mjs",
+      "numstat": "283 lines, new file",
+      "text": "8 个测试，用 spawnSync/execFileSync 驱动真实 CLI 执行链（非独立函数），含源码门与闭包/四名单冻结门"
+    },
+    {
+      "file": "V6_BO/docs/validation/workbuddy-audit-archived-funds-dated-20261225.json",
+      "text": "本验证台账"
+    }
+  ],
+  "contractGate": {
+    "reused": "dated-market-coverage.js:16-21（日期/asOf/sha256/10000 上限）、:32-45（missing-dated-roster / verifiedExternal:false / FLAGS）、:48-73（reconcile / quoteObservationView / barOwnersMatch / auditFundBatch / FLAGS / marketWideCertified:false）；CLI 直接 return 函数结果，未新造门、未补零、未写完成率/验收分母、未加 canTrade:true 等认证字段；失败按既有 throw 由 main 外层 try/catch 捕获为 stderr+exitCode=1",
+    "verified": [
+      "--compare-dated 输出与 compareDatedRosters 直接调用 deepEqual 逐字一致（changes/snapshots/knownAt/verifiedExternal:false/FLAGS）",
+      "--audit-dated 输出与 auditDatedMarket 直接调用 deepEqual 逐字一致（scope/totals/gaps/datedBreadth/funds:null/marketWideCertified:false/FLAGS）",
+      "--audit-dated 带 funds 输出与直接调用一致，auditFundBatch 产生 funds.total N=5 E=1 R=0，gaps.funds='not-returned'/'not-applicable'，错日门抛 '资金批次与名册错日'",
+      "缺名册 / 归档损坏返回 status=missing-dated-roster 与 missing 数组，不生成 changes/totals/gaps，不补零"
+    ],
+    "negativeCases": {
+      "explicitCliNegatives": 28,
+      "failClosedMissingOrDamagedRosterStates": 4,
+      "legacyHeadVerbatimMatrixCases": 11,
+      "unknownActionCase": 1,
+      "total": 44,
+      "note": "28 个显式 CLI 负例：compare 12（非法窗口/越界日期/from>=to/asOf NaN/负/非整数/未来/超安全整数/多余参数）、audit 16（非法 asOf/非数组 quotes/非法 JSON/非法 funds/错日/越界 eligible/错 returned/多余参数）"
+    }
+  },
+  "existingAssertionSync": {
+    "applicableTests": [
+      "tests/dated-market-coverage.test.js",
+      "tests/fund-batch-archive.test.js"
+    ],
+    "auditArchivedFundsWildcard": "tests/audit-archived-funds*.test.* 改前不存在，本次仅新增 tests/audit-archived-funds-dated.test.mjs",
+    "synced": [],
+    "unchanged": [
+      "tests/dated-market-coverage.test.js:28-32 三名册比对断言：新分支未改函数，改前/改后同为 ok 1、ok 2（第 3 项 Windows 0700 环境失败不变）",
+      "tests/dated-market-coverage.test.js:34-41 15 秒时钟/分板块覆盖断言：scope.listed=5、沪市主板 recent=1、北交所 recent=0、datedBreadth.flat=2、gaps=4、funds=null、canNotify=false 由 WB115-02 同源复验，未改一行",
+      "tests/fund-batch-archive.test.js:88-99 CLI --import/--day 断言：由 WB115-06 与 HEAD 版本 11 条同参数矩阵逐字比对覆盖，未放宽/删除",
+      "tests/fund-batch-archive.test.js 其余 5 项：无 CLI 源码/用法提示断言，不受影响，未改一行"
+    ],
+    "conclusion": "未发现受新动作影响的精确断言，无需同步任何既有断言；既有测试文件零改动"
+  },
+  "redGreen": {
+    "exclusiveBackup": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/wb115-A-audit-archived-funds-fixed.js",
+    "redCommand": "git show HEAD:V6_BO/scripts/audit-archived-funds.js > V6_BO/scripts/audit-archived-funds.js",
+    "red": {"tests": 8, "pass": 1, "fail": 7, "failedIds": [1, 2, 3, 4, 5, 6, 7], "passedIds": [8]},
+    "restore": "cp <绝对备份路径> V6_BO/scripts/audit-archived-funds.js",
+    "cmp": "cmp OK 逐字一致",
+    "gitDiffStat": "V6_BO/scripts/audit-archived-funds.js | 8 +++-（7 insertions, 1 deletion）",
+    "green": {"tests": 8, "pass": 8, "fail": 0, "failedIds": []}
+  },
+  "adjacentCombination": {
+    "command": "node --test tests/audit-archived-funds-dated.test.mjs tests/dated-market-coverage.test.js tests/fund-batch-archive.test.js",
+    "red": {"tests": 17, "pass": 3, "fail": 14, "failedIds": [1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15, 16, 17]},
+    "green": {"tests": 17, "pass": 10, "fail": 7, "failedIds": [11, 12, 13, 14, 15, 16, 17]},
+    "existingTestFailureIdsIdentical": [11, 12, 13, 14, 15, 16, 17],
+    "reason": "7 项既有失败改前/改后编号逐条一致，均由 Windows 无法提供 POSIX 0700 目录 / 0600 文件权限（研究目录须为0700 / 证据文件权限必须为0600 / worker 422）的环境边界导致，与本次改动无关"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": {"exit": 0},
+    "nodeCheckProduction": {"exit": 0, "file": "V6_BO/scripts/audit-archived-funds.js"},
+    "nodeCheckNewTest": {"exit": 0, "file": "V6_BO/tests/audit-archived-funds-dated.test.mjs"},
+    "fullRegression": "未执行（按约束不做全量测试）",
+    "dependencyInstall": "无"
+  },
+  "fingerprintAndLists": {
+    "diagnosticImplementationManifest": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"},
+    "scriptInClosure": false,
+    "datedMarketCoverageInClosure": true,
+    "buildSignalRuleSourceManifest": {"status": "complete", "files": 25, "allKnown": true},
+    "policyFiles": 16,
+    "SEEDS": 26,
+    "researchWorkspaceFiles": 24,
+    "signalFILES": 25,
+    "scriptInAnyList": false
+  },
+  "boundary": {
+    "onlyProductionFileChanged": "V6_BO/scripts/audit-archived-funds.js",
+    "noGitAddCommitPush": true,
+    "noHandoffDocEdits": true,
+    "noNetworkOrTimersOrWritesOrEndpointsOrControls": true,
+    "noSecondEngine": true,
+    "otherAgentsFilesUntouched": [
+      "V6_BO/scripts/eight-point-closure.js",
+      "V6_BO/src/core/complete-workbench.js",
+      "V6_BO/src/core/eight-point-research-pipeline.js",
+      "V6_BO/src/core/history-session-inventory.js",
+      "V6_BO/tools/research-runner.js"
+    ],
+    "tonghuashunIntegration": "37c0300e 已完成，未重复开发",
+    "noLedgerOrStatusOrDenominatorOrSignoffChanges": true,
+    "merged": false,
+    "deployed": false,
+    "newCost": 0
+  },
+  "unfinished": [
+    "既有 7 项相邻测试失败为 Windows POSIX 权限位环境边界，非本次改动；需 Linux CI 才能转绿",
+    "quotes 20000 行上限门（dated-market-coverage.js:49）在 Windows 上无法通过 CLI 参数实测（20001 项 JSON 约 40KB 触发 spawnSync ENAMETOOLONG），该门仍由既有函数实现与 tests/dated-market-coverage.test.js 覆盖，本次未新增绕行",
+    "未执行全量回归、未安装依赖、未提交/合并/部署"
+  ]
+}

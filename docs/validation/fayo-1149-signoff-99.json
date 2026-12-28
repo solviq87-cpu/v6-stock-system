@@ -1,0 +1,38 @@
+{
+  "batch": "1149-99",
+  "reviewedCommit": "66ad5b0d523ddf004d1a0a149d77a65ef46b93f1",
+  "reviewedAt": "2026-12-22T18:16:30+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "RT088 战法实验台采集权限及异常边界",
+  "impactReview": "复用原战法实验台002077成功采集和原36规则逐判据证据，未修改正常路径的参数和计算。新增断网时回读原档提示与连接及副本校验。600884双宽实测断线与编辑回读，独立的工作线程断开测试使用隔离供应数据，仅作回归。",
+  "testedSHA256": {
+    "V6_BO/server.js": "dd145487db0f962d68e1145b00dd010aad97db41125d6c5ac26dae71d816b9a1",
+    "V6_BO/public/nova/research.js": "1883b721d18b5c3154c44b96df878ec9742b0afdb4af26d675b7815057daa779",
+    "V6_BO/src/server/stock-observation-job.js": "80d8c926fb3821798befa1de7447212abeb23a489f78e62b83b4a91a628e9aff",
+    "V6_BO/scripts/verify-capture-recovery.py": "b926f5fffc1079a5a708e967e5f3fee1c6fc4e3aab2244c368ac9fce5705dc1e",
+    "V6_BO/tests/stock-observation-authority-http.test.js": "a53244a3a90d8c9fdee3a9828967d9ddc11c183b6e770d46f10320852608326d",
+    "V6_BO/tests/fayo-r-adjacent-private-delivery.test.js": "d06adbaa99a0d387fefa666367d4454227b730a1c80b39e49fcdc9b6fe28b840"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-observe.json": "da5f1d995f1a1c2c037dfeaf42c628a2afccb038bbe3e65794d7ee15e23e4e69",
+    "fayo-1149-capture-recovery.json": "d86e5643ba7dafd099dbe159491bd12df05de1d35bdcb292545b69af9ccc1999",
+    "fayo-1149-linked-tencent.json": "7762077da1aa10e6b4c17c30d8b60ed4a1d30065425044ea65d8696c5d08e728"
+  },
+  "items": [
+    {
+      "id": "RT088",
+      "subject": "/api/research/strategy36/observe 路由权限及异常边界 POST E",
+      "group": "研究采集边界",
+      "decision": "正式验收",
+      "finding": "原路线002077真实回执已保存。匿名和观看锁定，错误方法、标的冲突及错误长度分别405、400、422。双宽实际战法页600884传输中断后只提示核对原档，未重复提交，回读120根与原件一致，目录哈希不变。",
+      "evidence": [
+        "fayo-1149-observe.json",
+        "fayo-1149-capture-recovery.json",
+        "fayo-1149-linked-tencent.json"
+      ],
+      "exception": "成功采集与断线场景独立核对。中断在发出前注入，回读已有归档，不声称断线后新增成功或撤销已经提交的记录。"
+    }
+  ]
+}

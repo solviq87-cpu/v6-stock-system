@@ -1,0 +1,411 @@
+{
+  "scope": "historical original observation coverage only",
+  "live": false,
+  "performanceCertified": false,
+  "symbols": 26,
+  "bars": 3120,
+  "evidence": [
+    {
+      "symbol": "000001",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "a2ed6ea80e23ac6c0b2c1f0123f8e608f6454d977ba66e41e74f4caaac88e3c5",
+      "archiveHash": "48e9001f646221404bf32ff5e52166e1a0c23348ebbc172cee50b6358ed2f157",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002077",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "1863a52921e8b9b15baa8004d5d9fe5d8dc4a63038370d005fae6dd7b654c0af",
+      "archiveHash": "ba568dc7446f1538402a3242359a19d8b5cd7627012038906b5f63005942afaf",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002361",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "db25d1dec73bc22f8c33f63c35b04e3d6c0c32358f33bf294bea5d55f12dbc0b",
+      "archiveHash": "a70c6cb84dc731de6d47b06a99b6a85f029b84db35dabab092d706eb91820d58",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002530",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "63f385c927fe9487c17d7c03e30aac255cf75e3f30d4d4f492b5eb118e72c576",
+      "archiveHash": "82d5cca0aa95c532aced55718904ce5d1d5f30e7121ad60a54af73869b6ef2fb",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002739",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "11d3817c06ac1c18ae589fac038634d4719b4d78f121cb4a6636f5f1d56eda2b",
+      "archiveHash": "39c357a9a8de1dcfaf1392f1312be8623c5f56e7785f345a533f1e60b5a69de0",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002870",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "c8ac5e5fcdcab8082f6c8a220af72792e0ad149572c4a28224f4f4a2cd943599",
+      "archiveHash": "debcc556c58ea80e6edd708536c2f33c18e24cafa420ed1ceb46c33ee97e4930",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "002931",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "f5a3c3537bcc84fc9e02cdff57b9a81be1cddb365b796b2e12ae3c7f8b4b5893",
+      "archiveHash": "8810cb118e9721de0c0c6ba3b26da200618ba3a5c3861e8916e53558313d5825",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300222",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "a08795cd73a538ce8bac78051abecbb8a6a219e365774d1c91d58feb7b0457a2",
+      "archiveHash": "e4ae473f3d764e704c68f88e728afd97b24d2828303f589af874999aa694c4e2",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300357",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "82aff762d5450375976cf8cd915450c62111acaed68d2ed75818265f3b867912",
+      "archiveHash": "8a56e5cf9e27f413350d969a65c93387a60202ff808c44c3645ba424dc4d8755",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300418",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "c919c1b8b54a33e1b1290efc767fb647323658bffe5180b16f7d5f5fccc54f0d",
+      "archiveHash": "7cdbb747e8ceecf34f39f65cdeb4607055b647ed79de19921d954b6dddbb850a",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300467",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "26c1fe6f5ade59f0e3a56bba095e553cdb580db53b0a3c30799a841a3e542377",
+      "archiveHash": "eaaf51741df381805ace3482c0defee2eb46a389bc967ab10ddc930c3270c4e8",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300652",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "8b24a1ffd2b4ce278410d8dfc3f29d8b241d23d58060ba43b2319602ecd11f98",
+      "archiveHash": "e5be9fba614e18daca5ce6aba9c7bd890ecc416d52581e497d0d0315feea3b50",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300708",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "1aee9ed6d0aadebfadbfa777e1c104d641e7340de633e64eb52ae142346ed7cd",
+      "archiveHash": "88f6fd8a1385acb96420282adb3691ef99dc2169a64753669f17b5284adfa006",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "300829",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "bcf948c6789198bdb536bb6623cef9a58fb4ca952d2060e77667e99357a9d63c",
+      "archiveHash": "50658590c299e5a6aed5b02e6276414b7e6faec34b914fe6abd0b245f997bfe9",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301029",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "1af6c6215295bd2faf4cec731a2215f18946852df2061bcd18b1170817942282",
+      "archiveHash": "696a4f3f0b0c74e8b07356167d2a0f7cce966bb08ec3a674194fdbeaf8f51f68",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301285",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "4e2cff794aee40c304b4094fc4860fad208ac367ef8ffc11b7963e4a9545e223",
+      "archiveHash": "aefe8248a10d9a152885947122f8662a2759f8c630a173522e9aafe6f94c5fe5",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301313",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "05f830ec5835fb588bb371129e1c05bc58841023e4e7a6a4777510d82385c9de",
+      "archiveHash": "646682dd278ced334781235c9bba36fcbc72f5a6463ff7b83c04fdaf2d372da9",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301368",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "c694105970ab601b642dd662e9cfc3badf90ed8778ccd358107cc8987d9de905",
+      "archiveHash": "96a0ca2c059527b26cffe16a8492ac6066d24df4d475f9c24d0c0dea74814ce3",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301369",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "7646494094e7bab3fdda94d2079c2cbcbaf0a9ac60a1dfce62187a0f164ca9a1",
+      "archiveHash": "fff98db58d4b302945764604554760f75c715492df2a106c5e8966050fd0400d",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "301510",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "7cd6311c130e1bb504061c5de07f98b2bfc7c06b159ec72598bb6da3408ea83f",
+      "archiveHash": "1c307b145db4302743e5f7a7e69f2e4d4ba1d5d8d8f69c8f74dd227419b4bc14",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "600000",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "117ddc762669fc45f7778878fa0b41f697948f533e789a835359f49bbfc3d16e",
+      "archiveHash": "d803e1e750ec420e4c5cbb784d891777c86ccfbad6ff15a5075dd6e5e22ee0b4",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "600292",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "7819b9585f4c6d2251db4be9b7728cbea4d639aaeeb7a88ad30d8d64813fcac4",
+      "archiveHash": "bad7de4e59a2da63f18f67a60082d9f6b853b0f4df6ab4a6a85375d56330f46b",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "600519",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "91eb3c3f02ce435677943cc573e3cf78f5f2142b38541d094bdbec8c0d629f01",
+      "archiveHash": "6621b4abae3b5befb883b2710b45b35786431a322466f4032fcdb510b8bd649d",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "601128",
+      "provider": "tencent",
+      "target": "2026-12-18",
+      "observationHash": "ac93317ab35a172617d4fd212d8a198a96a8ef60b16aa5912225c5ad09e559f0",
+      "archiveHash": "4981fc6a1ba213bb858c7fd56e255915391f1716424d0128555569103ce55e93",
+      "bars": 120,
+      "declarations": 0,
+      "states": {
+        "1": "corporate-action-unknown",
+        "3": "corporate-action-unknown",
+        "5": "corporate-action-unknown",
+        "10": "corporate-action-unknown",
+        "20": "corporate-action-unknown"
+      }
+    },
+    {
+      "symbol": "688049",
+      "provider": "sina",
+      "observationHash": "f0882dbd08f19b55db9b0ac06c6b689e13614a8f2c9f414205cd1cbbe4b6bee3",
+      "bars": 120,
+      "declarations": 0,
+      "scope": "public-research-only",
+      "states": {}
+    },
+    {
+      "symbol": "688293",
+      "provider": "sina",
+      "observationHash": "39a6cdeae8844b4c5e993cc0cecc3c265fd4d6577d35f76ff133e6a879bf3306",
+      "bars": 120,
+      "declarations": 0,
+      "scope": "public-research-only",
+      "states": {}
+    }
+  ]
+}

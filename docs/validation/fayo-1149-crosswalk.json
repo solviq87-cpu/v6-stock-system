@@ -1,0 +1,18 @@
+{
+  "original": 1229,
+  "references": 131,
+  "relations": 211,
+  "targets": 167,
+  "signed": 453,
+  "candidateEvidence": 328,
+  "counts": {
+    "已完成开发及验证": 781,
+    "外部条件阻断": 64,
+    "仍需实际开发": 193,
+    "已完成开发、等待集成": 183,
+    "已完成开发、等待交易时段验证": 8
+  },
+  "matchedRows": 1229,
+  "fields": 297,
+  "routes": 68
+}

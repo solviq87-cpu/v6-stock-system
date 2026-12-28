@@ -1,5 +1,6 @@
 'use strict';
 const {declaredObservationProblem}=require('./research-workspace-decision');
+const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const time=(day,clock)=>Date.parse(day+'T'+clock+':00+08:00');
 // A later rewrite of the original auction cache cannot establish what was on disk at the opening cutoff.
@@ -44,7 +45,8 @@ function expectationGapReplay(pick,day,sessions,history,now,opening,previousSess
   if(clock==='09:30'){
    const rows=(opening?.rows||[]).filter(r=>r.code===pick.code&&r.day===date&&r.source==='腾讯逐笔成交与当日分时'&&
     r.quoteAt===time(date,'09:25')&&Number.isSafeInteger(r.knownAt)&&r.knownAt>=r.quoteAt&&r.knownAt<=cutoff&&
-    finite(r.price)&&r.price>0&&finite(r.openPct)&&r.lots>0&&r.amountYuan>0&&!r.retracted&&!r.sourceConflict&&!r.simulated);
+    finite(r.price)&&r.price>0&&finite(r.openPct)&&r.lots>0&&r.amountYuan>0&&!r.retracted&&!r.sourceConflict&&!r.simulated&&
+    !marketEvidenceAdverse(r));
    if(rows.length!==1)return {...out,missing:'缺少当时已收到的唯一原始开盘撮合回执'};
    const r=rows[0];return {...out,status:'observed',facts:[{price:r.price,openingGapPct:r.openPct,receivedAt:r.knownAt,archive:opening.fingerprint}]};
   }

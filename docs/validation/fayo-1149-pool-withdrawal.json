@@ -1,0 +1,57 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "754e8ae7aaf9df0d14f8358b",
+  "sample": [
+    "002045",
+    "002724"
+  ],
+  "rawHash": "798ec8bbe70b2b709446e5497b934fba3b8b83d526aa83d18351e23724c59c1c",
+  "checks": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": 1,
+      "counts": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "role": "edit",
+      "width": 1440,
+      "pool": 10,
+      "counts": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": 1,
+      "counts": [
+        2,
+        1,
+        2
+      ]
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "pool": 10,
+      "counts": [
+        2,
+        1,
+        2
+      ]
+    }
+  ],
+  "serverFocused": [
+    2,
+    1
+  ],
+  "notifications": 0,
+  "scope": "Controlled membership and withdrawal on historical rows. No live selection proof."
+}

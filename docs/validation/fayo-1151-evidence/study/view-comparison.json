@@ -1,0 +1,56 @@
+{
+  "scope": "Same WB122 archival material and same read-only API. Four views of the same days, not independent samples. Original 109 content and version records retained.",
+  "base": "da25c32f064dc15a2005ef76ed7deb86eb24e954",
+  "before": {
+    "learning": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 113,
+      "zero": 111
+    },
+    "verification": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 113,
+      "zero": 111
+    },
+    "learnSection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 113,
+      "zero": 111
+    },
+    "verifySection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 113,
+      "zero": 111
+    }
+  },
+  "after": {
+    "learning": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "verification": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "learnSection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "verifySection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "widths": [
+    1440,
+    390
+  ],
+  "day": "2026-12-18",
+  "lastHash": "c7d63d5ce223a9fc66e17535bc3b18be5555e2177dcdae4c89cf0cbecc1d1e58",
+  "unchanged": true,
+  "viewerDenied": true,
+  "publications": 183,
+  "counts": {
+    "status": "observed-publications",
+    "publications": 74,
+    "sourceRowCount": 222,
+    "uniqueSignalVersions": 171,
+    "repeatedRows": 51,
+    "selected": 171,
+    "currentSelected": 3,
+    "superseded": 168,
+    "missing": 0,
+    "withdrawn": 0,
+    "incomplete": 0,
+    "contra": 0
+  },
+  "firstRegistrations": 171,
+  "notifications": 0,
+  "central": "no-freeze"
+}

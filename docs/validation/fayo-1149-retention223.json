@@ -1,0 +1,391 @@
+{
+  "original": "561e41218c28b1032d0705973b34793f8095f057",
+  "merger": "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+  "current": "365b7c2203864a2d4a8320141488ed6533639941",
+  "scope": "Static literal requires from server.js, module.exports keys and strict p route comparisons only. No runtime or signoff.",
+  "paths": 141,
+  "changedAfterIntegration": [
+    ".gitignore",
+    "DEPLOYMENT.md",
+    "HANDOFF.md",
+    "V6_BO/em.js",
+    "V6_BO/public/nova/account-readout.mjs",
+    "V6_BO/public/nova/operations.js",
+    "V6_BO/public/nova/research.js",
+    "V6_BO/public/sw.js",
+    "V6_BO/scripts/secure-backup.js",
+    "V6_BO/server.js",
+    "V6_BO/src/core/closing-card-snapshot.js",
+    "V6_BO/src/core/news-evidence-journal.js",
+    "V6_BO/src/core/quote-cross-check.js",
+    "V6_BO/src/core/quote-observation-view.js",
+    "V6_BO/src/core/stock-measurements.js",
+    "V6_BO/src/core/stock-observation-research.js",
+    "V6_BO/src/research/drawer-minutes.js",
+    "V6_BO/src/server/exchange-roster.js",
+    "V6_BO/src/server/research-workspace-job.js",
+    "V6_BO/src/server/score-backtest-receipt.js",
+    "V6_BO/tests/batch-quote-publication.test.js",
+    "V6_BO/tests/em-request-budget.test.js",
+    "V6_BO/tests/fayo-account-readout.test.mjs",
+    "V6_BO/tests/fayo-d-minute-cache-evidence.test.js",
+    "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+    "V6_BO/tests/helpers/v6-studio-fixture.js",
+    "V6_BO/tests/kline-history-pagination.test.js",
+    "V6_BO/tests/market-consumer-contract.test.js",
+    "V6_BO/tests/opportunity-radar.test.js",
+    "V6_BO/tests/quote-anomaly-intake.test.js",
+    "V6_BO/tests/quote-cross-check.test.js",
+    "V6_BO/tests/research36-observation.test.js",
+    "V6_BO/tests/secure-backup-integrity.test.js",
+    "V6_BO/tests/stock-measurements.test.js"
+  ],
+  "modules": [
+    {
+      "file": "V6_BO/src/core/closing-card-snapshot.js",
+      "original": 8,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/archived-close-quotes.js",
+        "V6_BO/src/core/market-display-snapshot.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/command-selection-view.js",
+      "original": 3,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/data-source-readiness-audit.js",
+      "original": 3,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/src/core/dtl-original-research-consumers.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/intraday-discoveries.js",
+      "original": 3,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/monitor-capacity.js",
+        "V6_BO/src/core/radar-next-session-review.js",
+        "V6_BO/src/core/radar-public-lifecycle.js",
+        "V6_BO/src/core/radar-public-strategy-review.js",
+        "V6_BO/src/server/opportunity-radar.js",
+        "V6_BO/src/server/opportunity-study.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/kline-read-pagination.js",
+      "original": 3,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/market-response-snapshot.js",
+      "original": 2,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/monitor-capacity.js",
+      "original": 13,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/em.js",
+        "V6_BO/server.js",
+        "V6_BO/src/core/market-batch-evidence.js",
+        "V6_BO/src/strategy/opportunity-observations.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/news-china-clock.js",
+      "original": 1,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/news-evidence-journal.js",
+      "original": 13,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/deep-research-workspace.js",
+        "V6_BO/src/core/event-candidate-tracking.js",
+        "V6_BO/src/core/event-path-review.js",
+        "V6_BO/src/core/news-retrieval-coverage.js",
+        "V6_BO/src/core/news-signal-evidence.js",
+        "V6_BO/src/core/research-interaction-workbench.js",
+        "V6_BO/src/core/research-risk-center.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/paper-unified-view.js",
+      "original": 2,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/paper-read-evidence.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/quote-cross-check.js",
+      "original": 2,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/quote-observation-view.js",
+      "original": 33,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/_shortline.js",
+        "V6_BO/em.js",
+        "V6_BO/holdings.js",
+        "V6_BO/server.js",
+        "V6_BO/src/core/abnormal-move-evidence.js",
+        "V6_BO/src/core/account-equity-evidence.js",
+        "V6_BO/src/core/advanced-account-risk.js",
+        "V6_BO/src/core/advanced-portfolio-evidence.js",
+        "V6_BO/src/core/advanced-portfolio-runtime.js",
+        "V6_BO/src/core/auction-resonance-basis.js",
+        "V6_BO/src/core/auction-review-read.js",
+        "V6_BO/src/core/auction-source-rows.js",
+        "V6_BO/src/core/candidate-fund-evidence.js",
+        "V6_BO/src/core/candidate-scan-coverage.js",
+        "V6_BO/src/core/close-market-scan.js",
+        "V6_BO/src/core/closing-card-snapshot.js",
+        "V6_BO/src/core/command-selection-view.js",
+        "V6_BO/src/core/conditional-market-research.js",
+        "V6_BO/src/core/dashboard-view.js",
+        "V6_BO/src/core/dated-market-coverage.js",
+        "V6_BO/src/core/decision-center.js",
+        "V6_BO/src/core/decision-evidence.js",
+        "V6_BO/src/core/deep-decision-research.js",
+        "V6_BO/src/core/deep-research-evidence.js",
+        "V6_BO/src/core/discovery-rule-facts.js",
+        "V6_BO/src/core/dtl-original-pattern-eligibility-rerun.js",
+        "V6_BO/src/core/evolution-market-evidence.js",
+        "V6_BO/src/core/fast-stock-moves.js",
+        "V6_BO/src/core/intraday-discoveries.js",
+        "V6_BO/src/core/investment-assistant-message.js",
+        "V6_BO/src/core/live-candidate-bridge.js",
+        "V6_BO/src/core/live-fourteen-evidence.js",
+        "V6_BO/src/core/manual-holding-risk-watch.js",
+        "V6_BO/src/core/market-batch-evidence.js",
+        "V6_BO/src/core/market-breadth.js",
+        "V6_BO/src/core/market-display-snapshot.js",
+        "V6_BO/src/core/market-response-snapshot.js",
+        "V6_BO/src/core/monitor-capacity.js",
+        "V6_BO/src/core/opportunity-visuals.js",
+        "V6_BO/src/core/opportunity-watch.js",
+        "V6_BO/src/core/paper-decision-plan.js",
+        "V6_BO/src/core/paper-input-provenance.js",
+        "V6_BO/src/core/paper-plan-entry-binding.js",
+        "V6_BO/src/core/paper-plan-observer.js",
+        "V6_BO/src/core/participation-monitor.js",
+        "V6_BO/src/core/participation-plan.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/portfolio-defense-evidence.js",
+        "V6_BO/src/core/quote-publication-order.js",
+        "V6_BO/src/core/recommendation-board-risk.js",
+        "V6_BO/src/core/recommendation-evidence-review.js",
+        "V6_BO/src/core/research-opportunity-review.js",
+        "V6_BO/src/core/research-risk-gate.js",
+        "V6_BO/src/core/research-workspace-analytics.js",
+        "V6_BO/src/core/risk-evidence-view.js",
+        "V6_BO/src/core/runtime-acceptance.js",
+        "V6_BO/src/core/scan-market-scores.js",
+        "V6_BO/src/core/session-index-feed.js",
+        "V6_BO/src/core/stock-measurements.js",
+        "V6_BO/src/core/system-readiness.js",
+        "V6_BO/src/core/v6-matches-snapshot.js",
+        "V6_BO/src/core/volume-consistency.js",
+        "V6_BO/src/core/watch-condition-alert.js",
+        "V6_BO/src/research/auction-display.js",
+        "V6_BO/src/server/close-fourteen-page.js",
+        "V6_BO/src/server/exchange-roster.js",
+        "V6_BO/src/server/issuer-research-queue.js",
+        "V6_BO/src/server/opportunity-radar.js",
+        "V6_BO/src/server/opportunity-study.js",
+        "V6_BO/src/server/participation-lifecycle-runtime.js",
+        "V6_BO/src/server/risk-workbench-runtime.js",
+        "V6_BO/src/strategy/cached-kline-adapter.js",
+        "V6_BO/src/strategy/opportunity-observations.js",
+        "V6_BO/src/strategy/research36-observation.js",
+        "V6_BO/src/strategy/research36.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/stock-measurements.js",
+      "original": 10,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/em.js",
+        "V6_BO/server.js",
+        "V6_BO/src/core/abnormal-move-evidence.js",
+        "V6_BO/src/core/archived-close-quotes.js",
+        "V6_BO/src/core/dashboard-view.js",
+        "V6_BO/src/core/live-fourteen-evidence.js",
+        "V6_BO/src/core/local-close-review.js",
+        "V6_BO/src/core/market-batch-evidence.js",
+        "V6_BO/src/core/pick-producer-freeze.js",
+        "V6_BO/src/core/quote-observation-view.js",
+        "V6_BO/src/core/risk-workbench-close-coverage.js",
+        "V6_BO/src/server/close-fourteen-page.js",
+        "V6_BO/src/strategy/research36-observation.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/core/stock-observation-research.js",
+      "original": 7,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/stock-observation-monitor.js",
+        "V6_BO/src/research/automatic-research.js",
+        "V6_BO/src/server/stock-observation-job.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/research/drawer-minutes.js",
+      "original": 1,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/server/exchange-roster.js",
+      "original": 9,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/dated-market-coverage.js",
+        "V6_BO/src/strategy/research36-observation.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/server/market-snapshot-runtime.js",
+      "original": 2,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/closing-snapshot-reference.js",
+        "V6_BO/src/strategy/research36-observation.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/server/research-interaction-http.js",
+      "original": 1,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/server/research-workspace-job.js",
+      "original": 3,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/server/evolution-http.js",
+        "V6_BO/src/server/research-interaction-http.js",
+        "V6_BO/src/server/shortline-http.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/server/score-backtest-receipt.js",
+      "original": 2,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/strategy/research36-observation.js",
+      "original": 4,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/stock-observation-research.js",
+        "V6_BO/src/research/automatic-research.js",
+        "V6_BO/src/strategy/research36-close.js"
+      ]
+    },
+    {
+      "file": "V6_BO/src/strategy/research36.js",
+      "original": 13,
+      "missing": [],
+      "wasReachable": true,
+      "reachable": true,
+      "importers": [
+        "V6_BO/server.js",
+        "V6_BO/src/core/fayo-e3-financial-table.js",
+        "V6_BO/src/core/stock-observation-research.js",
+        "V6_BO/src/strategy/research36-close.js",
+        "V6_BO/src/strategy/research36-observation.js",
+        "V6_BO/src/strategy/strategy-service.js"
+      ]
+    }
+  ],
+  "oldRoutes": 156,
+  "currentRoutes": 158,
+  "removedComparisons": []
+}

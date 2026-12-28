@@ -42,3 +42,25 @@ test('opening price evidence uses original f17 and f18 and leaves missing or inv
  const missing=toStock({f12:'000001',f13:0,f3:2,f2:10.2,f17:'-',f18:null});
  assert.equal(Object.hasOwn(missing,'open'),false);assert.equal(Object.hasOwn(missing,'preClose'),false);
 });
+
+test('fixed-scope breadth joins outstanding reads only and retries after sync or network errors',async()=>{
+ const {createDefaultBreadthReader}=require('../src/core/eastmoney-market-snapshot');
+ let calls=0;
+ const read=createDefaultBreadthReader((...args)=>{
+  assert.deepEqual(args,[]);
+  calls++;
+  if(calls===1)throw Error('failed before sampling');
+  if(calls===2)return Promise.reject(Error('interrupted page'));
+  return fetchEastmoneyBreadth({fetchImpl:async()=>make(2,[item(1,1),item(2,-1)]),now:Date.UTC(2026,10,5)});
+ });
+ for(const message of [/before sampling/,/interrupted page/]){
+  const group=Array.from({length:6},()=>read());
+  assert.ok(group.every(p=>p===group[0]));
+  await assert.rejects(group[0],message);
+ }
+ const [first,second]=await Promise.all([read(),read()]);
+ assert.equal(first,second);
+ assert.equal(first.breadth.up,1);
+ assert.notEqual(await read(),first);
+ assert.equal(calls,4);
+});

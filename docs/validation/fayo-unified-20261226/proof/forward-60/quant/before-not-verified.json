@@ -1,0 +1,703 @@
+{
+ "sha": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+ "pageSHA": "dc90d1d3299ca504eb30c026cd59c89d7b5bf0e3b0412c3250c1af5373ef0963",
+ "now": 1794808800000,
+ "api": {
+  "asOf": 1794808800000,
+  "totalScanned": 2,
+  "count": 0,
+  "completeForScope": false,
+  "snapshotDay": "20261116",
+  "stockSnapshotVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "snapshotId": "6d7d40488ed01d533585718c",
+  "scanCoverage": {
+   "receivedRows": 3,
+   "invalidIdentifiers": 0,
+   "duplicateRows": 0,
+   "ambiguousSymbols": 0,
+   "invalidQuote": 0,
+   "outsideBoard": 0,
+   "excludedByPolicy": 0,
+   "missingHistory": 1,
+   "invalidHistory": 0,
+   "evaluated": 2,
+   "missingPct": 0,
+   "missingTurnover": 0,
+   "missingQuoteTime": 0,
+   "missingQuoteSource": 0,
+   "shortHistory": 0,
+   "missingTurnoverRank": 0,
+   "invalidBatchClock": 0,
+   "diskHistory": 0,
+   "excludedOutsideListing": 0,
+   "stockSnapshotAt": 1794808799500,
+   "stockSnapshotVersion": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "baseResearchUntil": 1794809399000,
+   "quoteUse": "base-research-only",
+   "canTrade": false,
+   "canNotify": false,
+   "rosterHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "expectedListed": 3,
+   "listedWithoutSource": 0,
+   "outsideListing": 0,
+   "missingProfitRatio": 0,
+   "missingTurnoverRatio": 0,
+   "missingFloatCap": 0,
+   "missingSector": 0,
+   "missingVolumeHistory": 0,
+   "missingLimitHistory": 0,
+   "missingReceiptTime": 0,
+   "completeForScope": false,
+   "rule5": "not-evaluated",
+   "scope": "received-stock-rows",
+   "fullMarketCertified": false,
+   "zeroHitsVerified": false
+  },
+  "note": "收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+  "marketFrozen": false,
+  "snapshotRetained": false,
+  "boardFallback": false,
+  "items": []
+ },
+ "scenario": "not-verified",
+ "fixture": true,
+ "roles": {
+  "edit": {
+   "width": 1280,
+   "errors": [],
+   "ui": {
+    "stamp": "未判定",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 否本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 待核验 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "empty": "未判定 · 已运行，判定范围或输入不完整 · 20261116 · 收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "label": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "card": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "pools",
+      "22 项"
+     ],
+     [
+      "pools[0].id",
+      "ranked"
+     ],
+     [
+      "pools[0].name",
+      "系统精选"
+     ],
+     [
+      "pools[0].role",
+      "view"
+     ],
+     [
+      "pools[0].fresh",
+      "live"
+     ],
+     [
+      "pools[0].stale",
+      "false"
+     ],
+     [
+      "pools[0].idx",
+      "0 项"
+     ],
+     [
+      "pools[1].id",
+      "quant"
+     ],
+     [
+      "pools[1].name",
+      "量化候选"
+     ],
+     [
+      "pools[1].role",
+      "view"
+     ],
+     [
+      "pools[1].fresh",
+      "live"
+     ],
+     [
+      "pools[1].stale",
+      "false"
+     ],
+     [
+      "pools[1].idx",
+      "0 项"
+     ],
+     [
+      "pools[2].id",
+      "matches"
+     ],
+     [
+      "pools[2].name",
+      "全部命中"
+     ],
+     [
+      "pools[2].role",
+      "view"
+     ],
+     [
+      "pools[2].fresh",
+      "live"
+     ],
+     [
+      "pools[2].stale",
+      "false"
+     ],
+     [
+      "pools[2].idx",
+      "0 项"
+     ],
+     [
+      "pool.id",
+      "quant"
+     ],
+     [
+      "pool.name",
+      "量化候选"
+     ],
+     [
+      "pool.role",
+      "view"
+     ],
+     [
+      "pool.fresh",
+      "研究快照"
+     ],
+     [
+      "pool.stale",
+      "false"
+     ],
+     [
+      "pool.idx",
+      "0 项"
+     ],
+     [
+      "pool.count",
+      "未知"
+     ],
+     [
+      "pool.reportedCount",
+      "0"
+     ],
+     [
+      "摘要完整性",
+      "已截断：显示 27 / 共 113 项（深度≤2、数组展开前3项口径） · 数组另有 25 项未展开 · 另有 1 个深层分支未展开"
+     ]
+    ],
+    "count": null,
+    "verified": false,
+    "outcome": {
+     "state": "unjudged",
+     "label": "未判定 · 已运行，判定范围或输入不完整"
+    },
+    "match": {
+     "label": "研究快照",
+     "historical": false,
+     "lines": [
+      "六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+      "批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 否",
+      "本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": {
+      "deadline": 1794809399001,
+      "message": "命中快照研究期限已到，请重新读取。"
+     }
+    },
+    "expiry": {
+     "deadline": 1794809399001,
+     "message": "命中快照研究期限已到，请重新读取。"
+    },
+    "idx": [],
+    "sourceAt": null
+   },
+   "boundary": "未判定",
+   "expiry": {
+    "stamp": "已过期",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": null,
+    "empty": null,
+    "label": null,
+    "rows": [],
+    "output": "命中快照研究期限已到，请重新读取。"
+   },
+   "reread": {
+    "stamp": "未判定",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 否历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 待核验 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "empty": "未判定 · 已运行，判定范围或输入不完整 · 20261116 · 收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "label": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "rereadCard": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "pools",
+      "22 项"
+     ],
+     [
+      "pools[0].id",
+      "ranked"
+     ],
+     [
+      "pools[0].name",
+      "系统精选"
+     ],
+     [
+      "pools[0].role",
+      "view"
+     ],
+     [
+      "pools[0].fresh",
+      "live"
+     ],
+     [
+      "pools[0].stale",
+      "false"
+     ],
+     [
+      "pools[0].idx",
+      "0 项"
+     ],
+     [
+      "pools[1].id",
+      "quant"
+     ],
+     [
+      "pools[1].name",
+      "量化候选"
+     ],
+     [
+      "pools[1].role",
+      "view"
+     ],
+     [
+      "pools[1].fresh",
+      "live"
+     ],
+     [
+      "pools[1].stale",
+      "false"
+     ],
+     [
+      "pools[1].idx",
+      "0 项"
+     ],
+     [
+      "pools[2].id",
+      "matches"
+     ],
+     [
+      "pools[2].name",
+      "全部命中"
+     ],
+     [
+      "pools[2].role",
+      "view"
+     ],
+     [
+      "pools[2].fresh",
+      "live"
+     ],
+     [
+      "pools[2].stale",
+      "false"
+     ],
+     [
+      "pools[2].idx",
+      "0 项"
+     ],
+     [
+      "pool.id",
+      "quant"
+     ],
+     [
+      "pool.name",
+      "量化候选"
+     ],
+     [
+      "pool.role",
+      "view"
+     ],
+     [
+      "pool.fresh",
+      "历史快照"
+     ],
+     [
+      "pool.stale",
+      "true"
+     ],
+     [
+      "pool.idx",
+      "0 项"
+     ],
+     [
+      "pool.count",
+      "未知"
+     ],
+     [
+      "pool.reportedCount",
+      "0"
+     ],
+     [
+      "摘要完整性",
+      "已截断：显示 27 / 共 113 项（深度≤2、数组展开前3项口径） · 数组另有 25 项未展开"
+     ]
+    ],
+    "count": null,
+    "verified": false,
+    "outcome": {
+     "state": "unjudged",
+     "label": "未判定 · 已运行，判定范围或输入不完整"
+    },
+    "match": {
+     "label": "历史快照",
+     "historical": true,
+     "lines": [
+      "六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+      "批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 否",
+      "历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": null
+    },
+    "expiry": null,
+    "idx": [],
+    "sourceAt": null
+   }
+  },
+  "view": {
+   "width": 390,
+   "errors": [],
+   "ui": {
+    "stamp": "未判定",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 否本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 待核验 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "empty": "未判定 · 已运行，判定范围或输入不完整 · 20261116 · 收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "label": "读取结果 · 六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "card": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "pools",
+      "22 项"
+     ],
+     [
+      "pools[0].id",
+      "ranked"
+     ],
+     [
+      "pools[0].name",
+      "系统精选"
+     ],
+     [
+      "pools[0].role",
+      "view"
+     ],
+     [
+      "pools[0].fresh",
+      "live"
+     ],
+     [
+      "pools[0].stale",
+      "false"
+     ],
+     [
+      "pools[0].idx",
+      "0 项"
+     ],
+     [
+      "pools[1].id",
+      "quant"
+     ],
+     [
+      "pools[1].name",
+      "量化候选"
+     ],
+     [
+      "pools[1].role",
+      "view"
+     ],
+     [
+      "pools[1].fresh",
+      "live"
+     ],
+     [
+      "pools[1].stale",
+      "false"
+     ],
+     [
+      "pools[1].idx",
+      "0 项"
+     ],
+     [
+      "pools[2].id",
+      "matches"
+     ],
+     [
+      "pools[2].name",
+      "全部命中"
+     ],
+     [
+      "pools[2].role",
+      "view"
+     ],
+     [
+      "pools[2].fresh",
+      "live"
+     ],
+     [
+      "pools[2].stale",
+      "false"
+     ],
+     [
+      "pools[2].idx",
+      "0 项"
+     ],
+     [
+      "pool.id",
+      "quant"
+     ],
+     [
+      "pool.name",
+      "量化候选"
+     ],
+     [
+      "pool.role",
+      "view"
+     ],
+     [
+      "pool.fresh",
+      "研究快照"
+     ],
+     [
+      "pool.stale",
+      "false"
+     ],
+     [
+      "pool.idx",
+      "0 项"
+     ],
+     [
+      "pool.count",
+      "未知"
+     ],
+     [
+      "pool.reportedCount",
+      "0"
+     ],
+     [
+      "摘要完整性",
+      "已截断：显示 27 / 共 113 项（深度≤2、数组展开前3项口径） · 数组另有 25 项未展开 · 另有 1 个深层分支未展开"
+     ]
+    ],
+    "count": null,
+    "verified": false,
+    "outcome": {
+     "state": "unjudged",
+     "label": "未判定 · 已运行，判定范围或输入不完整"
+    },
+    "match": {
+     "label": "研究快照",
+     "historical": false,
+     "lines": [
+      "六条件 · 研究快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+      "批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 否",
+      "本批仅供基础研究，不可用于即时确认。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": {
+      "deadline": 1794809399001,
+      "message": "命中快照研究期限已到，请重新读取。"
+     }
+    },
+    "expiry": {
+     "deadline": 1794809399001,
+     "message": "命中快照研究期限已到，请重新读取。"
+    },
+    "idx": [],
+    "sourceAt": null
+   },
+   "boundary": "未判定",
+   "expiry": {
+    "stamp": "已过期",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": null,
+    "empty": null,
+    "label": null,
+    "rows": [],
+    "output": "命中快照研究期限已到，请重新读取。"
+   },
+   "reread": {
+    "stamp": "未判定",
+    "cls": "stamp warn",
+    "source": "",
+    "receipt": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116扫描范围完整 否历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。全部市场 · 2026-11-16接口报告数量 待核验 · 返回 0 行 · 范围回退 否收盘冻结 否 · 归档缺失 否 · 保留快照 否收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "empty": "未判定 · 已运行，判定范围或输入不完整 · 20261116 · 收到 3 行，实际判定 2 只，样本内命中 0 只。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 本轮不能证明全市场零命中。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+    "label": "读取结果 · 六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+    "rows": [],
+    "output": null
+   },
+   "rereadCard": {
+    "status": "empty",
+    "err": null,
+    "rows": [
+     [
+      "pools",
+      "22 项"
+     ],
+     [
+      "pools[0].id",
+      "ranked"
+     ],
+     [
+      "pools[0].name",
+      "系统精选"
+     ],
+     [
+      "pools[0].role",
+      "view"
+     ],
+     [
+      "pools[0].fresh",
+      "live"
+     ],
+     [
+      "pools[0].stale",
+      "false"
+     ],
+     [
+      "pools[0].idx",
+      "0 项"
+     ],
+     [
+      "pools[1].id",
+      "quant"
+     ],
+     [
+      "pools[1].name",
+      "量化候选"
+     ],
+     [
+      "pools[1].role",
+      "view"
+     ],
+     [
+      "pools[1].fresh",
+      "live"
+     ],
+     [
+      "pools[1].stale",
+      "false"
+     ],
+     [
+      "pools[1].idx",
+      "0 项"
+     ],
+     [
+      "pools[2].id",
+      "matches"
+     ],
+     [
+      "pools[2].name",
+      "全部命中"
+     ],
+     [
+      "pools[2].role",
+      "view"
+     ],
+     [
+      "pools[2].fresh",
+      "live"
+     ],
+     [
+      "pools[2].stale",
+      "false"
+     ],
+     [
+      "pools[2].idx",
+      "0 项"
+     ],
+     [
+      "pool.id",
+      "quant"
+     ],
+     [
+      "pool.name",
+      "量化候选"
+     ],
+     [
+      "pool.role",
+      "view"
+     ],
+     [
+      "pool.fresh",
+      "历史快照"
+     ],
+     [
+      "pool.stale",
+      "true"
+     ],
+     [
+      "pool.idx",
+      "0 项"
+     ],
+     [
+      "pool.count",
+      "未知"
+     ],
+     [
+      "pool.reportedCount",
+      "0"
+     ],
+     [
+      "摘要完整性",
+      "已截断：显示 27 / 共 113 项（深度≤2、数组展开前3项口径） · 数组另有 25 项未展开"
+     ]
+    ],
+    "count": null,
+    "verified": false,
+    "outcome": {
+     "state": "unjudged",
+     "label": "未判定 · 已运行，判定范围或输入不完整"
+    },
+    "match": {
+     "label": "历史快照",
+     "historical": true,
+     "lines": [
+      "六条件 · 历史快照 · 收到 3 行，已评估 2 只，扫描范围未齐，条件5未参与判定 · 未保存，仅本次内存可读",
+      "批次 6d7d40488ed01d533585718c · 扫描时间 2026/11/16 14:00:00 · 原交易日 20261116",
+      "扫描范围完整 否",
+      "历史记录仅供核对。命中价来自原快照，个股详情可能已有更新。不可用于即时确认。"
+     ],
+     "expiry": null
+    },
+    "expiry": null,
+    "idx": [],
+    "sourceAt": null
+   }
+  }
+ },
+ "started": "2026-12-26T13:07:43.953951+00:00",
+ "browser": "156.0.8078.79",
+ "ended": "2026-12-26T13:07:55.182466+00:00"
+}

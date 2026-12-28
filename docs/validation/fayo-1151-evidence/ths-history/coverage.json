@@ -1,0 +1,110 @@
+{
+  "candidate": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3",
+  "catalog": {
+    "baostock": "enabled-private-research",
+    "ashare": "permission-pending",
+    "mootdx": "permission-pending",
+    "efinance": "permission-pending",
+    "cninfo": "permission-pending",
+    "tencent": "permission-pending",
+    "eastmoney": "permission-pending",
+    "sina": "permission-pending",
+    "ifind": "credentials-required",
+    "choice": "credentials-required",
+    "itick": "credentials-and-plan-required",
+    "joinquant": "credentials-and-plan-required",
+    "tushare": "credentials-and-plan-required",
+    "openbb": "provider-dependent"
+  },
+  "registry": 126,
+  "upstreamLabels": 81,
+  "nonUniqueLabels": 63,
+  "realTimeEntitlement": false,
+  "portableEvidenceOnly": true,
+  "checkedFiles": {
+    "V6_BO/config/data-source-catalog.json": {
+      "previous": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "current": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+      "retained": true
+    },
+    "V6_BO/config/data-source-registry-2026.json": {
+      "previous": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "current": "641a87ec78a33353cd29b1b01cda7f9e686de89aaa5e53575c0a9a0f0652a9ab",
+      "retained": true
+    },
+    "V6_BO/config/close-membership-receipts.json": {
+      "previous": "a698dad94ed44a6da15f5101a50cb0ea227a86392b58f179aac63308b414325e",
+      "current": "a698dad94ed44a6da15f5101a50cb0ea227a86392b58f179aac63308b414325e",
+      "retained": true
+    },
+    "V6_BO/analysis.js": {
+      "previous": "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8",
+      "current": "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8",
+      "retained": true
+    },
+    "V6_BO/server.js": {
+      "previous": "12913ad561e48bac5086a02474e7edc480a13f50c60f39627a483e2439e591a2",
+      "current": "ee3326a2b79d0c1ed2fea6c219f791a594984c369a23ae3b3eded2c38aa6bcae",
+      "retained": false
+    },
+    "V6_BO/src/core/public-market-context.js": {
+      "previous": "bb6cd40020d9fa6374d75ff58fe911a4d54257e4e03b66c376bff9ad0524165f",
+      "current": "b5ac9d007e5d0c1ba08c9da486c6e942ecc34141def76f0fccf480aea2a36b2a",
+      "retained": false
+    },
+    "V6_BO/src/core/linked-market-intelligence.js": {
+      "previous": "b2eebcd9bdb85a363c4bca950d469c647a03b55d9d7bda7d3674ab7553585a37",
+      "current": "418be58b5357a83f02382ad40c9629469988fdac91ce7ab21335d688c1ae07b1",
+      "retained": false
+    },
+    "V6_BO/src/core/public-stock-history.js": {
+      "previous": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+      "current": "1088bafdc288d540619e86b44ecc6bf0271951bb50ace7104677e7809c57dc91",
+      "retained": true
+    },
+    "V6_BO/src/core/stock-observation-research.js": {
+      "previous": "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1",
+      "current": "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1",
+      "retained": true
+    },
+    "V6_BO/src/research/close-stock-details.js": {
+      "previous": "149b27692db5b4a25abfe47890713a2fa327d9f54d783bd7797cc27b1d0c7063",
+      "current": "75a3a9d843675f0e5bee042a12b0e12b8dd2ae4ff09227d0d2cc5386f19bdd57",
+      "retained": false
+    },
+    "V6_BO/src/research/public-history-fallback.js": {
+      "previous": "1cb35b1bae9d16245b74571e5c17cbcadeacf8a9d5cc846f704eafeceb589a0e",
+      "current": "1cb35b1bae9d16245b74571e5c17cbcadeacf8a9d5cc846f704eafeceb589a0e",
+      "retained": true
+    },
+    "V6_BO/scripts/capture-public-market-context.js": {
+      "previous": "27c2414acd0492b83989c34697c734b4a3e77f1768c1396bbc6103ec1db618eb",
+      "current": "27c2414acd0492b83989c34697c734b4a3e77f1768c1396bbc6103ec1db618eb",
+      "retained": true
+    },
+    "V6_BO/public/nova/research.js": {
+      "previous": "8dd1985d80de0398d6394c81a6da0ff0c0fb21b3b64eb3c049aae4368f193ee2",
+      "current": "10b0c40d54ada01f959cc388694c51c672cf2b48497c00540db65eac999bb3a9",
+      "retained": false
+    }
+  },
+  "providerContractLines": {
+    "docs/api/a-share/prices.md": [
+      "84",
+      "101",
+      "102",
+      "170",
+      "182",
+      "183"
+    ],
+    "docs/api/a-share/auction.md": [
+      "77",
+      "89"
+    ],
+    "docs/api/README.md": [
+      "71",
+      "75"
+    ]
+  },
+  "externalRequests": 0
+}

@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-124 · 盘中 8 项真实历史交易时段分钟行情补证（不冒充生产实时验收）",
+  "date": "2026-12-25",
+  "method": "复用阿音已真实读取的合法免费腾讯分时接口与 WB-122 已落盘新浪不复权日线，逐字段交叉核对；零新增费用、不新增收费数据源、不实盘、不实发、不伪造即时条件",
+  "sources": {
+    "tencent": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600000 / sh600519",
+    "sinaDaily": "docs/validation/fayo-wb122-real-market-input-20261225.json（24 只 / 389 共同交易日 / 9336 根真实日线）",
+    "existingEvidence": [
+      "docs/validation/fayo-1149-quant184.json",
+      "docs/validation/fayo-1149-pool183.json",
+      "docs/validation/fayo-1149-intraday-108.json"
+    ]
+  },
+  "realMinuteData": {
+    "day": "2026-12-25",
+    "symbols": [
+      {
+        "symbol": "600000",
+        "code": "sh600000",
+        "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600000",
+        "responseBytes": 10495,
+        "responseSha256": "4f0edf90a7336b8efe938752a5471053909eb1223e6acc42ccb2409adf0466fd",
+        "tencentDate": "20261225",
+        "totalMinuteBars": 267,
+        "sessionMinuteBars": 242,
+        "firstSessionBar": "0930 10.83 814 881562.00",
+        "lastSessionBar": "1500 10.90 401138 438503934.01",
+        "sessionStart": "0930",
+        "sessionEnd": "1500",
+        "minuteClose": 10.9,
+        "minuteOpen": 10.83,
+        "minuteHigh": 11.0,
+        "minuteLow": 10.83,
+        "sinaDaily": {
+          "date": "2026-12-25",
+          "open": 10.83,
+          "high": 11.0,
+          "low": 10.81,
+          "close": 10.9,
+          "volume": 40113771,
+          "priceBasis": "unadjusted"
+        },
+        "closeMatchesSinaDaily": true,
+        "openMatchesSinaDaily": true,
+        "highMatchesSinaDaily": true,
+        "lowMatchesSinaDaily": false,
+        "qtVolumeLots": 401138,
+        "qtVolumeShares": 40113800,
+        "sinaVolumeShares": 40113771,
+        "volumeDiffShares": 29,
+        "crossCheck": "合法免费腾讯分时（不复权）与 WB-122 已落盘新浪不复权日线同日交叉核对"
+      },
+      {
+        "symbol": "600519",
+        "code": "sh600519",
+        "url": "https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=sh600519",
+        "responseBytes": 10985,
+        "responseSha256": "173364985f33b5a1a28f8cdab9bc26abc37de0d2ee7c160c0baa27b21b84fe62",
+        "tencentDate": "20261225",
+        "totalMinuteBars": 267,
+        "sessionMinuteBars": 242,
+        "firstSessionBar": "0930 1518.75 403 61205625.00",
+        "lastSessionBar": "1500 1531.49 20681 3166649548.45",
+        "sessionStart": "0930",
+        "sessionEnd": "1500",
+        "minuteClose": 1531.49,
+        "minuteOpen": 1518.75,
+        "minuteHigh": 1536.88,
+        "minuteLow": 1518.75,
+        "sinaDaily": {
+          "date": "2026-12-25",
+          "open": 1518.75,
+          "high": 1537.7,
+          "low": 1518.0,
+          "close": 1531.49,
+          "volume": 2068055,
+          "priceBasis": "unadjusted"
+        },
+        "closeMatchesSinaDaily": true,
+        "openMatchesSinaDaily": true,
+        "highMatchesSinaDaily": false,
+        "lowMatchesSinaDaily": false,
+        "qtVolumeLots": 20681,
+        "qtVolumeShares": 2068100,
+        "sinaVolumeShares": 2068055,
+        "volumeDiffShares": 45,
+        "crossCheck": "合法免费腾讯分时（不复权）与 WB-122 已落盘新浪不复权日线同日交叉核对"
+      }
+    ],
+    "symbolCount": 2,
+    "totalSessionMinuteBars": 484,
+    "closePricesAllMatch": true,
+    "openPricesAllMatch": true,
+    "minuteHighLowNotDailyExtremes": true,
+    "minuteExtremeNote": "腾讯分时为逐分钟收盘价序列，不含分钟内极值；max/min 与新浪日线最高/最低不可直接等同，如实登记差异、不伪造满足",
+    "volumeDiffShares": [
+      29,
+      45
+    ],
+    "statement": "两只收盘价与开盘价完全一致，成交量差 29/45 股（腾讯 qt 手数×100 与新浪股数口径差）；逐分钟收盘价序列不含分钟内极值，与日线最高/最低分别登记；属真实历史交易时段分钟行情的描述性交叉核对"
+  },
+  "intraday8": {
+    "total": 8,
+    "ids": [
+      "FD182",
+      "FD191",
+      "FD200",
+      "FD209",
+      "FD229",
+      "R17",
+      "MD14",
+      "MD15"
+    ],
+    "items": [
+      {
+        "id": "FD182",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "C03 GET /api/quant-picks items[].currentCardObservation.quote",
+          "实际缺口": "12 月 23 日下午桌面量化 GET 50 行，5 行缺报价、28 行超时。待同批完整双宽即时价。",
+          "已有成果": "fayo-1149-close-audit.json",
+          "解除办法": "连续竞价取得量化池自然入选股，读取同批即时价、原报价时点、双端一致性；查5条缺价及28条超时原因。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "FD191",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "C03 POST /api/quant-picks items[].currentCardObservation.quote",
+          "实际缺口": "午后 390 宽三次量化 POST 各 50 行，代码与七项字段同批核对，均缺 50 条即时价。待双宽有效回执。",
+          "已有成果": "尚无完整原场景证据",
+          "解除办法": "在隔离且获授权的正常盘中量化重算验证 POST 入选股及即时报价，核 50 条缺价是否由行情源或字段映射造成；不主动生产重算。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "FD200",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "C03 GET /api/auction-resonance items[].currentCardObservation.quote",
+          "实际缺口": "早盘未留存原始取证。午后 18 条回溯记录不能证明当时竞价 GET 与候选即时价，待真实竞价双宽。",
+          "已有成果": "fayo-1149-read-delta.json",
+          "解除办法": "在真实集合竞价时段留存竞价池GET、同批入选股即时价及双端读回。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "FD209",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "C03 POST /api/auction-resonance items[].currentCardObservation.quote",
+          "实际缺口": "午后竞价 POST 零行或调用异常。待真实竞价窗口核实重算及入选股双宽即时价。",
+          "已有成果": "尚无完整原场景证据",
+          "解除办法": "在获授权隔离环境真实竞价时段核 POST 重算的候选与即时价；记录零结果原因或异常。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "FD229",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "C03 GET /api/intraday-strong items[].currentCardObservation.quote",
+          "实际缺口": "7 轮发布均缺全名册原生涨速，强势池未取得有效入选行，不能判零命中。",
+          "已有成果": "fayo-1149-read-delta.json",
+          "解除办法": "同名册获取含原生涨速的合法实时报价及强势池入选/拒绝证据，核即时价；不能用日涨幅替代涨速。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "R17",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+          "实际缺口": "下午 215 条公开雷达记录均无原模型评分，待真实带分事件逐因子核验。",
+          "已有成果": "尚无完整原场景证据",
+          "解除办法": "自然产生带原模型分数的雷达事件，核同股逐因子与页面显示；无真实事件保留等待。",
+          "建议责任": "麒麟提供数据；凤凰双端；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "MD14",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "增量更新断档补采、缺页检测与去重",
+          "实际缺口": "下午未出现失败分页同页修复并新增入版股的可核证样本。主源 3 轮失败、4 轮熔断未派发。",
+          "已有成果": "尚无完整原场景证据",
+          "解除办法": "自然出现失败/缺页时留存同页增量补回、去重、发布时间；无自然失败不人为撞源。",
+          "建议责任": "麒麟行情底座；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      },
+      {
+        "id": "MD15",
+        "section": "盘中待验8：8项",
+        "ledgerState": "盘中待验",
+        "statusTag": "真实盘中数据/自然触发",
+        "fields": {
+          "原验收": "自然盘中同名册核主源缺口及备用净救回",
+          "实际缺口": "下午 3 轮主源实际失败，备用源各补 5583 只基础报价，4 轮未派发不计净救回。待主备独立性及使用授权核实。",
+          "已有成果": "尚无完整原场景证据",
+          "解除办法": "同盘中同名册记录主源真实失败与备用净补回，核独立来源和许可；熔断未派发不计救回。",
+          "建议责任": "麒麟行情底座；真实时段取证；同时修已发现接口/超时缺陷",
+          "证据": "fayo-1149-development.json; fayo-1149-intraday-108.json"
+        }
+      }
+    ],
+    "realConditionsRetained": [
+      "腾讯备用分钟接口返回 09:30 起，不能把连续竞价当 09:15–09:25 集合竞价",
+      "东财竞价源当前独立探测未成功，明确寻找合法免费竞价原档或可用来源",
+      "12 月 22 日全市采集第一轮 5582/5582、后两轮 2400/5582、各缺 3182，全部三批次缺原生涨速",
+      "即时价/超时、有效入选股、原生涨速、真实评分与逐因子证据、增量缺页补采及去重、真实主备净补回仍须真实交易时段的现场即时条件"
+    ],
+    "autonomousPartClosed": "合法免费分钟行情的字段映射与收盘/OHLC/成交量口径已用真实数据逐值核对，可复用为部分补证；不据旧值冒实时",
+    "notClaimed": "本证据不是生产实时验收、不是集合竞价档案、不是盘中 8 项正式签收；真实现场即时条件单独保留"
+  },
+  "boundaries": [
+    "不得凭盘后回放、隔离测试或示例数据冒充生产实时验收",
+    "零新增费用、不使用收费数据源、不实盘交易、不实发通知、不改正式权重/阈值、不修改正式签收",
+    "原编号达到自身条件才判通过，真实现场即时条件才保留待验"
+  ],
+  "formallyAcceptedNew": 0
+}

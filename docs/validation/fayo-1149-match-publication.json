@@ -1,0 +1,30 @@
+{
+  "scope": "engineering-fixture",
+  "realMarket": false,
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "route": "quant",
+      "matched": true
+    },
+    {
+      "width": 1440,
+      "role": "edit",
+      "route": "matches",
+      "matched": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "route": "quant",
+      "matched": true
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "route": "matches",
+      "matched": true
+    }
+  ]
+}

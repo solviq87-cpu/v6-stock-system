@@ -7,7 +7,7 @@ const {createFastStockWatch}=require('../src/core/fast-stock-watch');
 const {attachAuctionObservation}=require('../src/research/shortline-auction-observation');
 const {assertUnadjustedExecutionPriceBasis}=require('../src/core/historical-execution-price-basis');
 const now=Date.parse('2026-11-26T10:00:00+08:00');
-const row={code:'600001',name:'样本',price:10,quoteSource:'tencent',quoteAt:now-1000,receivedAt:now,canTrade:true,canNotify:true,pct:3,speed:1,turnover:5,amount:2e8,floatCap:4e9};
+const row={code:'600001',name:'样本',price:10,quoteSource:'eastmoney',priceBasis:'unadjusted',quoteAt:now-1000,receivedAt:now,canTrade:true,canNotify:true,pct:3,speed:1,turnover:5,amount:2e8,floatCap:4e9};
 const funds={mainInflow:0,fundsSource:'eastmoney',fundsMethod:'vendor-order-size-estimate',fundsUnit:'CNY',fundsSourceTimestamp:now-1000,fundsRetrievedAt:now};
 test('141-01 non-market quote modes cannot authorize trade or notification',()=>{
  for(const mode of ['demo','paper-live','backtest-replay'])for(const k of ['mode','quoteMode']){

@@ -543,6 +543,37 @@ function deriveDecisionReplayHistory(archive={},workspaceEvents=[],{asOf=Date.no
     sourceRefs:[...sourceRefs].slice(0,100),counts,missing:[...new Set(missing)],asOf,informationCutoff,sourceAuthenticated:false,...FLAGS};
 }
 
+// G06 research covariance shrinkage is a read-only, descriptive comparison over
+// the SAME mature aligned windows that produced covarianceDiagnostics below.
+// Missing returns are never zero-filled or backfilled from current quotes, the
+// full covariance/shrunk matrices are never copied into the report, and no
+// weight, forecast, correlation or trading permission is changed.
+const SHRINKAGE_FLAGS=Object.freeze({researchOnly:true,canTrade:false,canNotify:false,weightsChanged:false,actualExecutionClaim:false});
+const SHRINKAGE_LIMITATIONS=Object.freeze([
+ '不是 Ledoit–Wolf 最优强度估计，只是样本协方差元素离散度归一化的描述性强度对照',
+ '不认证权重，也不改原相关性、预测、组合权重或交易权限',
+ '原始样本半正定不等于正定；缺失窗口不补零、不拼接不同样本，完整协方差与收缩后矩阵不写入报告'
+]);
+function describeArchiveShrinkage({ids,samples,diagnostics,source,knownAt,asOf,priceBasis}){
+ const unknown=reason=>({schemaVersion:1,status:'unknown',reason,...SHRINKAGE_FLAGS,limitations:[...SHRINKAGE_LIMITATIONS]});
+ if(diagnostics?.status!=='descriptive-aligned-history'||typeof diagnostics.sampleFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(diagnostics.sampleFingerprint))return unknown('aligned-diagnostics-or-fingerprint-unverified');
+ if(!Array.isArray(ids)||!ids.length||!Array.isArray(samples)||samples.length<20||
+   samples.some(s=>!Array.isArray(s?.values)||s.values.length!==ids.length||s.values.some(v=>!finite(v))))return unknown('incomplete-aligned-return-windows');
+ // assets × windows: transpose only these complete mature windows.
+ const returns=ids.map((_,i)=>samples.map(s=>s.values[i]));
+ let est;
+ try{est=require('./research-covariance-shrinkage').researchCovariance(returns,{minOverlap:10});}
+ catch{return unknown('shrinkage-estimator-unavailable');}
+ if(est?.status!=='ok'||est.assets!==ids.length||est.days!==samples.length||!fraction(est.shrinkageIntensity)||
+   typeof est.rawPSD!=='boolean'||typeof est.shrunkPSD!=='boolean'||typeof est.smallSample!=='boolean'||typeof est.note!=='string')return unknown('shrinkage-estimate-unverified');
+ if(!est.rawPSD&&!est.shrunkPSD)return unknown('no-decomposable-covariance');
+ return {schemaVersion:1,status:'descriptive-aligned-history',assets:est.assets,days:est.days,
+  sampleFingerprint:diagnostics.sampleFingerprint,source,knownAt,asOf,priceBasis,
+  shrinkageIntensity:est.shrinkageIntensity,rawPSD:est.rawPSD,shrunkPSD:est.shrunkPSD,smallSample:est.smallSample,
+  estimator:'ledoit-wolf-style-intensity-not-optimal',note:est.note,
+  ...SHRINKAGE_FLAGS,limitations:[...SHRINKAGE_LIMITATIONS]};
+}
+
 /** Existing archive bridge. A historical return distribution is descriptive;
  * it is not a prospective alpha forecast. Only observed liquidity and aligned
  * correlation may fill missing inputs. Expected returns remain unknown. */
@@ -584,6 +615,7 @@ function derivePortfolioArchiveEvidence(archive={},workspaceEvents=[],input={}, 
   const volatility=ids.map((_,i)=>Math.sqrt(Math.max(0,covariance[i][i]))),source='original-calendar-aligned-gross-marks/'+S.digest(samples).slice(0,24);
   const knownAt=Math.max(history.calendar.knownAt,...history.stocks.flatMap(s=>s.bars.flatMap(b=>[b.knownAt,b.corporateActionKnownAt])));
   const covarianceDiagnostics=require('./portfolio-covariance-diagnostics').fromAlignedArchiveWindows({symbols:ids,windows:samples,horizonDays:h,knownAt,asOf,source,priceBasis:'unadjusted-with-explicit-entitlements'});
+  covarianceDiagnostics.shrinkageComparison=describeArchiveShrinkage({ids,samples,diagnostics:covarianceDiagnostics,source,knownAt,asOf,priceBasis:'unadjusted-with-explicit-entitlements'});
   const descriptiveBaseline=ids.map((id,i)=>({symbol:id,horizonDays:h,sampleCount:n,meanGrossReturn:round(means[i]),volatility:round(volatility[i]),
     standardErrorUnderIndependentWindows:round(volatility[i]/Math.sqrt(n)),source,knownAt,expectedReturn:null,
     interpretation:'所给固定标的、固定窗口的历史收盘估值分布；未扣费、未经未来预测验证，不是可成交收益或胜率'}));

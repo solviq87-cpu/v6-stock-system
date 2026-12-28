@@ -147,6 +147,17 @@ test('stage4 B02 exact rounding preserves supplied percentages and does not cert
   assert.equal(both({date:'2026-12-03',open:.02},{close},{market:'main',code:'600000',priceBasis:'unadjusted'},'buy').blocked,true);
 });
 
+test('browser applies exchange opening-limit aliases, conflicts and receipt-clock gates',()=>{
+ const observed={date:'2026-12-03',open:10,limitUpPrice:11,limitDownPrice:9,limitKnownAt:'2026-12-03T09:25:00+08:00'};
+ assert.equal(backend.openingLimitError(observed),null);assert.equal(browser.openingLimitError(observed),null);
+ assert.equal(both(observed,prior,stock,'buy').blocked,false);
+ const missing={...observed};delete missing.limitKnownAt;
+ assert.deepEqual(both(missing,prior,stock,'buy'),{blocked:true,reason:'涨跌停价格或参考价缺少开盘时点'});
+ assert.deepEqual(both({...observed,upperLimit:10.99},prior,stock,'buy'),{blocked:true,reason:'涨跌停价格或参考价冲突'});
+ assert.deepEqual(both({...observed,limitDownPrice:9.001},prior,stock,'buy'),{blocked:true,reason:'涨跌停价格或参考价无效'});
+ assert.equal(browser.historicalCloseClock(observed.date,3),backend.historicalCloseClock(observed.date,3));
+});
+
 test('browser retains the exact existing shared historical-session implementation',()=>{
  const root=path.resolve(__dirname,'../..');
  assert.deepEqual(fs.readFileSync(path.join(root,'V6_BO/src/strategy/historical-session.js')),fs.readFileSync(path.join(root,'V6_WEB/src/vendor/historical-session.js')));

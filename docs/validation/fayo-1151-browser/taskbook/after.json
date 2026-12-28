@@ -1,0 +1,407 @@
+{
+  "base": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "portal": "original server.js in disposable storage",
+  "controls": "no network, no credentials or state imported",
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [],
+  "mode": "temporary Chromium authentication, checkout server.js and genuine archives, no injected API responses",
+  "denied": {
+    "code": 403,
+    "length": 331,
+    "ms": 38,
+    "sha": "bec9e73bb4a457bd76666701b9c752cb4c7d4d2ea10ed65311f8b04772467adb"
+  },
+  "before": {
+    "code": 200,
+    "length": 9158,
+    "ms": 16,
+    "sha": "a496cbc78ab14977d1562ff6cc49a242d3d8b3be25e4591b4db4654270273a2d"
+  },
+  "during": [
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 241,
+      "sha": "22bba0d25d5fa2f2ced47aafcffe03afbd6e7ecf8b4f4dec7a00f32d70449d7e"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 27,
+      "sha": "5d46c9d9bc19e01e9dcce326813a1c1fe46d385521691396d72b35ad9928163d"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 15,
+      "sha": "fe22bc11284dc4e490531df49130193d1bacffcb6fa01b9f85a218b9ebde894a"
+    },
+    {
+      "code": 200,
+      "length": 9154,
+      "ms": 30,
+      "sha": "1cc2fbfb05f1d9f6773db019b74230cc17ccb42639d304bf166c2372409ee534"
+    },
+    {
+      "code": 200,
+      "length": 9163,
+      "ms": 7,
+      "sha": "62e86db58a3837b33b145ca519fd6f5325de58855230ae84022d12eb9d558d24"
+    },
+    {
+      "code": 200,
+      "length": 9163,
+      "ms": 5,
+      "sha": "6e61c71f30604e08db78ed9cac89f502e6d280fbfbb5afb43612a47942a5ed6d"
+    },
+    {
+      "code": 200,
+      "length": 9163,
+      "ms": 16,
+      "sha": "d30f43e68a4de780ef405fc6084de2d7a06b344691058c935b35e39b56f44544"
+    },
+    {
+      "code": 200,
+      "length": 9163,
+      "ms": 14,
+      "sha": "e644842c3e5f9810980182b97251142a96a5aeffea59f9be941ade5c56d3dc1a"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 7,
+      "sha": "8a4391cbc24074f9bbe8058d9a11e72e34ddcfa7813a26f998845d2569a22fbd"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 7,
+      "sha": "e6bbb4f781dff2ea42ac66196a598675b284160885aba4bdb64771c3d542406c"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 33,
+      "sha": "521984bb1e7e5b425e80719ae185d0f2f541c5d49cd4784af5605ddd342c002f"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 5,
+      "sha": "cd0b192b2a9751f87d0956f7ba2391014ff85c9320b8a3338c7d6286c6dd6d99"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 9,
+      "sha": "51308894c9ef51e8a44cfefa4bf2ac96269e58e4844aa09b35c8814564c60ef9"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 6,
+      "sha": "de0891403d7a75252c1a8a719ec8091c476f2f0eb0f082038a72e441a43bb39c"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 13,
+      "sha": "659c12226bfbd874d226cd122ce0cac7aeddb557e2d7b12203b77fa922475c9b"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 11,
+      "sha": "9027b69fc8c13fa25b8e51c6ecffceadc87577f2fdc5f4498752295df647c365"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 4,
+      "sha": "f2fa5c4ff670ed86ad56688eae8f37a53ef49c449e519bd49ff3636717080238"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 3,
+      "sha": "6b5716db1bc339cb5a6f53a8a1a289edabfd1f2aecd1c83765421d2ea7c4f460"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 10,
+      "sha": "88a6a4f8531ff26ea3ae651a09a52ca64b080a1afaa27404d06c6531fcf328de"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 8,
+      "sha": "6e0470b71a1e7f894975399d3650278748e42c008fb688141ed91bd1f3c8e8fa"
+    },
+    {
+      "code": 200,
+      "length": 9173,
+      "ms": 4,
+      "sha": "36a309d875e5cf3bcf8f8d3e7b79d6aba3b6acc1e85a070c8684df80b28c1c32"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 4,
+      "sha": "8e91779ad2b6bb66d44041de2d97724e2ac219dfdc2e3683a579c4f67c0f8cbf"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 22,
+      "sha": "ea642a6c617ea634ee4d8b28ab2f34cdafae9029974f6044c9c4c9a5f448c373"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 7,
+      "sha": "2826f00dcba8671975448afb29e22507863fdcd438e86814d398a530d277bfe3"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 7,
+      "sha": "e7ff0ebbbf5a1a5a6a9f5a8f2972da64e5d641934216dbe7f42d60e27e45baa5"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 4,
+      "sha": "84adb6fbc619b328128ea5aaf66ea90eb615df421b02700d7b0e6ee8df87c455"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 4,
+      "sha": "12f24d7c12e5a9c4238ff45ea2801381c35b257aca62a49aeeffb8bd03ec5755"
+    },
+    {
+      "code": 200,
+      "length": 9177,
+      "ms": 24,
+      "sha": "1a04cd365ee4dffb0cb46f5ec32f54d4b64c2437ed78fa365763e9beeda6a761"
+    }
+  ],
+  "http": {
+    "code": 200,
+    "length": 262374,
+    "ms": 7578,
+    "sha": "4acc76470d468853bea344bc211575b6555f23b53af6534767e9a6b5a1a11805"
+  },
+  "counts": {
+    "继承": 2,
+    "通过": 4,
+    "未通过": 2,
+    "部分完成": 16
+  },
+  "restoration": {
+    "id": "S6-K3",
+    "phase": "S6",
+    "acceptanceObject": "策略动态评价、影子权重与真实回滚（隔离实际恢复并核数据和预算不丢）、正式权重不变、无外部大模型依赖",
+    "source": "《统一最终执行书》第二节第3项「版本链指针存在不证明可回滚，必须隔离实际恢复并核数据和预算不丢」；第三节阶段⑥「只有研究候选自动评估，正式权重/规则/门槛不自行变化」",
+    "predicate": "隔离实际恢复演练并核数据与试验预算不丢；正式权重/阈值真实未改；断外网仍可从已存冻结档运行",
+    "resultSource": "VERIFY.dailyLearning() 版本链真实结果 + learningLoop() 冻结信号/影子权重真实输出 + disaster-recovery 恢复后独立进程复算原日报与试验预算",
+    "status": "通过",
+    "reason": "原业务完成条件逐项由真实运行时/原模块/真实回包结果满足",
+    "inheritedFrom": null,
+    "conditionsMet": 2,
+    "conditionsTotal": 2,
+    "conditions": [
+      {
+        "name": "正式权重/阈值真实未改、冻结信号可离线运行",
+        "kind": "runtime-computation",
+        "observed": {
+          "productionWeightsChanged": false,
+          "retiredFormalFactors": 0,
+          "frozenCohortSignals": 24,
+          "externalLlmDependency": false,
+          "proposals": 0,
+          "promoted": 0
+        },
+        "required": "正式权重与正式因子真实未改且离线可用",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-wb128-real-verification-20261226.json",
+            "exists": true,
+            "bytes": 2347622,
+            "sha256": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+          }
+        ]
+      },
+      {
+        "name": "隔离真实恢复演练并核数据与预算不丢",
+        "kind": "real-run-recovery",
+        "observed": {
+          "rollbackAvailable": true,
+          "versionChainHead": "62606ab2f6ac6dd854ee566513aa5ae2b44cca814109517971b0dc2a525d236f",
+          "isolatedRestoreReceiptHits": 1,
+          "isolatedRestoreExecuted": true,
+          "dataAndBudgetIntactAfterRestore": true,
+          "restore": {
+            "scope": "isolated-offline-learning-restore-v1",
+            "checkpoint": "2026-10-27",
+            "head": "2026-12-25",
+            "records": 114,
+            "historicalTrials": 3,
+            "retainedTrials": 5,
+            "remainingTrials": 1,
+            "days": 109,
+            "bars": 9336
+          }
+        },
+        "required": "实际隔离恢复而非仅版本链指针存在",
+        "met": true,
+        "evidence": [
+          {
+            "file": "fayo-1151-browser/learning-restore.json",
+            "exists": true,
+            "bytes": 8302,
+            "sha256": "7b5df113924901f167d1c0d7602efdc1fa9d1ef4f536da430244ef25530d6014"
+          },
+          {
+            "file": "fayo-wb122-real-market-input-20261225.json",
+            "exists": true,
+            "bytes": 1966187,
+            "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      "fayo-wb128-real-verification-20261226.json",
+      "fayo-1151-browser/learning-restore.json",
+      "fayo-wb122-real-market-input-20261225.json"
+    ],
+    "method": "真实运行时/原模块实际计算或真实回包结果判定；存在/计数/哈希/状态字段/常量 true/自报 passed 均不单独作通过判据"
+  },
+  "second": {
+    "code": 200,
+    "length": 27183,
+    "ms": 7581,
+    "sha": "c870e414d6ac7499f0b3bff831caed50b45a9045ad424f2fee8f93a11a6359b1"
+  },
+  "summary": {
+    "code": 200,
+    "length": 27456,
+    "ms": 331,
+    "sha": "ac84c5fe406a2527e316704b33b26154a01527cce0c15ec6f52de19c0ebe26e5"
+  },
+  "substantive": {
+    "counts": {
+      "继承": 2,
+      "通过": 4,
+      "未通过": 2,
+      "部分完成": 16
+    },
+    "total": 24,
+    "closed": 6,
+    "remaining": 18,
+    "checkpoints": [
+      {
+        "id": "S1-K1",
+        "status": "继承"
+      },
+      {
+        "id": "S1-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S1-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S2-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S3-K3",
+        "status": "通过"
+      },
+      {
+        "id": "S4-K1",
+        "status": "继承"
+      },
+      {
+        "id": "S4-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S4-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S5-K1",
+        "status": "未通过"
+      },
+      {
+        "id": "S5-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S5-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S6-K1",
+        "status": "通过"
+      },
+      {
+        "id": "S6-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S6-K3",
+        "status": "通过"
+      },
+      {
+        "id": "S7-K1",
+        "status": "部分完成"
+      },
+      {
+        "id": "S7-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S7-K3",
+        "status": "部分完成"
+      },
+      {
+        "id": "S8-K1",
+        "status": "通过"
+      },
+      {
+        "id": "S8-K2",
+        "status": "部分完成"
+      },
+      {
+        "id": "S8-K3",
+        "status": "未通过"
+      }
+    ],
+    "formallyAcceptedNew": 0
+  }
+}

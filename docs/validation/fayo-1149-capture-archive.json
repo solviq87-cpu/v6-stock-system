@@ -1,0 +1,67 @@
+{
+  "transport": "archived raw Tencent responses, original receipt clock, context unavailable, disposable worker",
+  "denied": [
+    "anonymous",
+    "viewer"
+  ],
+  "wrongMethod": 405,
+  "rejected": 6,
+  "pages": [
+    {
+      "width": 1440,
+      "symbol": "600519",
+      "provider": "tencent",
+      "requested": 120,
+      "checked": 120,
+      "receivedAt": 1797721953652,
+      "day": "2026-12-18",
+      "close": 1516.44,
+      "observationHash": "8e8fad38b19e9477c3d76b8e48e4cbcf4cd79a5e77bd65c9f4f91660d1f97702",
+      "rawHash": "9e7a68164d58c50a30e4fd3a97debb006c87237108234a1424c949968203d18e",
+      "workspace": "saved",
+      "lostReply": false,
+      "requests": [
+        "POST",
+        "GET",
+        "GET"
+      ],
+      "explicitOfflineReadOnly": true,
+      "viewerRequests": 0,
+      "changedSymbolCleared": true,
+      "unadjusted": true,
+      "verifiedLive": false
+    },
+    {
+      "width": 390,
+      "symbol": "600000",
+      "provider": "tencent",
+      "requested": 120,
+      "checked": 120,
+      "receivedAt": 1797721950140,
+      "day": "2026-12-18",
+      "close": 10.41,
+      "observationHash": "82922a59f84a040afa0999389c05647401b7c5d42de326737f7ed3424ebdccfc",
+      "rawHash": "50a3d98419a00122fce1fb127a66e8692b9ed93346a6c22b707232e48012359c",
+      "workspace": "saved",
+      "lostReply": true,
+      "requests": [
+        "POST",
+        "GET"
+      ],
+      "explicitOfflineReadOnly": true,
+      "viewerRequests": 0,
+      "changedSymbolCleared": true,
+      "unadjusted": true,
+      "verifiedLive": false
+    }
+  ],
+  "pushCalls": 0,
+  "onlineAttempt": {
+    "symbol": "600519",
+    "provider": "tencent",
+    "status": "unavailable",
+    "error": "http-error",
+    "reason": "行情网关HTTP状态非200",
+    "liveVerified": false
+  }
+}

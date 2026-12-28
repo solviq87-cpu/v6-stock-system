@@ -3,33 +3,48 @@
 
 // ---------- 筹码分布（获利盘比例）----------
 // 简化筹码模型：每天换手 t% 的筹码被新筹码替换，新筹码按当日均价附近的三角分布落位
-function calcProfitRatio(rows) {
+function calcProfitRatio(rows, cache) {
+  if (!(cache?.allocations instanceof WeakMap && cache.byPrice instanceof Map)) cache=null;
   if (!rows || rows.length < 5) return null;
-  const bins = []; // {p: 价格, w: 权重}
-  const BIN = 0.01; // 1%价格一档
-  let binMin = Infinity, binMax = -Infinity;
-  const put = (p, w) => {
-    const k = Math.round(p / (BIN * p) * 100) / 100; // 归一化到相对档
-    const key = Math.round(Math.log(p / 1) * 1000) / 1000;
-    let b = bins.find(x => x.key === Math.round(p * 100) / 100);
-    if (!b) { b = { key: Math.round(p * 100) / 100, w: 0 }; bins.push(b); }
+  // Index by the original cent price. Keep insertion order and the exact
+  // sequence of additions and daily decay so legacy scores remain reproducible.
+  const bins = [], windowId = {}, byPrice = cache?.byPrice || new Map();
+  const add = (b,w) => {
+    if (b.window !== windowId) { b.window=windowId; b.w=0; bins.push(b); }
     b.w += w;
   };
   const recent = rows.slice(-90);
   for (const r of recent) {
+    // Only immutable bars of this security share allocations. Decay and
+    // window membership are always recomputed, including the oldest day.
+    const cached=cache?.allocations.get(r);
+    if(cached){
+      for(const b of bins)b.w*=cached.remain;
+      for(const part of cached.parts)add(part.bin,part.weight);
+      continue;
+    }
+    if (!r || ![r.open,r.high,r.low,r.close].every(p=>Number.isFinite(p) && p>0)
+        || r.low>Math.min(r.open,r.close) || r.high<Math.max(r.open,r.close)) return null;
+    if (!Number.isFinite(r.turnover) || r.turnover < 0) return null;
+    if (r.turnover === 0) continue;
     const t = Math.min(Math.max(r.turnover, 0.1), 100) / 100; // 换手比例
     const avg = (r.open + r.close + r.high + r.low) / 4;
     const remain = 1 - t;
     for (const b of bins) b.w *= remain;
     // 当日新筹码：三角分布，权重中心在均价
     const lo = Math.min(r.low, r.open, r.close), hi = Math.max(r.high, r.open, r.close);
-    const steps = 20;
+    const steps = 20, parts = cache ? [] : null;
     for (let i = 0; i <= steps; i++) {
       const p = lo + (hi - lo) * i / steps;
       const dist = Math.abs(p - avg) / Math.max(hi - lo, 0.01);
       const w = (1 - dist) * t / (steps + 1);
-      put(p, w);
+      const key = Math.round(p * 100) / 100;
+      let bin = byPrice.get(key);
+      if (!bin) { bin={key,w:0,window:null}; byPrice.set(key,bin); }
+      add(bin,w);
+      if(parts)parts.push({bin,weight:w});
     }
+    if(cache)cache.allocations.set(r,{remain,parts});
   }
   const last = recent[recent.length - 1].close;
   const total = bins.reduce((s, b) => s + b.w, 0);
@@ -248,24 +263,29 @@ function scoreStock(o) {
   //    现在 3连阳且累计温和(<=12%)才拿满档；3连阳但累计过大只留基础分
   //    （降温不是判死：仍高于 2 阳档，更高于 0）。
   const last3 = rows.slice(-3);
-  const upDays = last3.filter(r => r.pct > 0).length;
-  const cum3 = last3.reduce((a, r) => a + (Number(r.pct) || 0), 0);
-  detail['3日上涨'] = `${upDays}/3` + (upDays >= 3 ? `·累${cum3.toFixed(1)}%` : '');
-  s += upDays >= 3 ? (cum3 <= 12 ? 10 : 4) : upDays === 2 ? 6 : 0;
-  avail += 10;
-  if (rows.length < 3) partial.push(`近3日上涨（仅${rows.length}日，满窗需3日）`);
-  // 2. 涨幅温和 ≤7%（涨停首板放行给一半分）
-  const maxPct3 = Math.max(...last3.map(r => r.pct));
-  if (maxPct3 <= 7) s += 8;
-  else if (maxPct3 <= 9.9) s += 4;
-  avail += 8;
-  detail['3日最大涨幅'] = `${maxPct3.toFixed(1)}%`;
+  if (last3.every(r=>Number.isFinite(r.pct))) {
+    const upDays = last3.filter(r => r.pct > 0).length;
+    const cum3 = last3.reduce((a, r) => a + r.pct, 0);
+    detail['3日上涨'] = `${upDays}/3` + (upDays >= 3 ? `·累${cum3.toFixed(1)}%` : '');
+    s += upDays >= 3 ? (cum3 <= 12 ? 10 : 4) : upDays === 2 ? 6 : 0;
+    avail += 10;
+    if (rows.length < 3) partial.push(`近3日上涨（仅${rows.length}日，满窗需3日）`);
+    // 2. 涨幅温和 ≤7%（涨停首板放行给一半分）
+    const maxPct3 = Math.max(...last3.map(r => r.pct));
+    if (maxPct3 <= 7) s += 8;
+    else if (maxPct3 <= 9.9) s += 4;
+    avail += 8;
+    detail['3日最大涨幅'] = `${maxPct3.toFixed(1)}%`;
+  } else {
+    missing.push('3日上涨','3日最大涨幅');
+    detail['3日上涨']=detail['3日最大涨幅']='未知';
+  }
   // 3. 获利筹码
-  const pr = profitRatio == null ? 0 : profitRatio * 100;
-  detail['获利筹码'] = `${pr.toFixed(0)}%`;
+  const pr = Number.isFinite(profitRatio) ? profitRatio * 100 : null;
+  detail['获利筹码'] = pr===null?'未知':`${pr.toFixed(0)}%`;
   // ⛔ 获利盘算不出来（K线不足 5 根）时这一项**不计入 avail**，而不是按 0 计分：
   //    按 0 计 = 悄悄扣掉 15 分还装作判过了。
-  if (profitRatio == null) missing.push('获利筹码');
+  if (pr === null) missing.push('获利筹码');
   else { avail += 15; s += pr >= 85 ? 15 : pr >= 70 ? 11 : pr >= 50 ? 6 : 0; }
   // 4. 两日换手排名（gm 轮：15→12 分，权重让给第 9 项「近5日涨停基因」）
   const rk = Number.isFinite(turnoverRank2d) && turnoverRank2d > 0 ? turnoverRank2d : null;
@@ -274,9 +294,11 @@ function scoreStock(o) {
   else { s += rk <= 100 ? 12 : rk <= 300 ? 7 : rk <= 600 ? 4 : 0; avail += 12; }
   // 5. 90日涨停次数（gm 轮：15→9 分。它回答「这只票历史有没有股性」；
   //    而实测「近5日涨停」的次日涨停率约40%，是最强单一因子，回答「现在正不正在风头上」）
-  detail['90日涨停'] = `${zt90}次`;
-  s += zt90 >= 3 ? 9 : zt90 === 2 ? 6 : zt90 === 1 ? 3 : 0;
-  avail += 9;
+  if(Number.isSafeInteger(zt90)&&zt90>=0){
+    detail['90日涨停'] = `${zt90}次`;
+    s += zt90 >= 3 ? 9 : zt90 === 2 ? 6 : zt90 === 1 ? 3 : 0;
+    avail += 9;
+  }else{detail['90日涨停']='未知';missing.push('90日涨停基因');}
   // 窗口不足 90 根时，这一项算的是「N 日内涨停几次」而不是「90 日内」—— 天然偏低
   if (rows.length < 90) partial.push(`90日涨停基因（仅${rows.length}日窗口，满窗需90日）`);
   // 6. 主力资金
@@ -285,13 +307,20 @@ function scoreStock(o) {
   if (mp === null) missing.push('主力净占比');
   else { s += mp > 0 ? 6 : 0; s += mp >= 10 ? 8 : mp >= 5 ? 5 : 0; avail += 14; }
   // 7. 当日涨幅处于后排蓄势区(2~7%)更适合跟风
-  if (pct >= 2 && pct <= 7) s += 10; else if (pct > 0 && pct < 2) s += 5;
-  avail += 10;
+  if (Number.isFinite(pct)) {
+    if (pct >= 2 && pct <= 7) s += 10; else if (pct > 0 && pct < 2) s += 5;
+    avail += 10;
+  } else missing.push('当日涨幅');
   // 8. 换手温和不过热
   const t1 = rows[rows.length - 1].turnover;
-  if (t1 >= 3 && t1 <= 20) s += 5;
-  avail += 5;
-  detail['今日换手'] = `${t1.toFixed(1)}%`;
+  if (Number.isFinite(t1) && t1 >= 0) {
+    if (t1 >= 3 && t1 <= 20) s += 5;
+    avail += 5;
+    detail['今日换手'] = `${t1.toFixed(1)}%`;
+  } else {
+    detail['今日换手']='未知';
+    missing.push('今日换手');
+  }
   // 9. 近5日涨停基因（gm 轮新增，10 分）
   // 实测依据：近5日板过的票次日涨停率约40%，是单一因子里的最强者；
   // 90日窗口回答「历史有没有股性」，这一项回答「现在正不正在风头上」。
@@ -302,7 +331,7 @@ function scoreStock(o) {
     s += zt5 >= 2 ? 10 : zt5 === 1 ? 6 : 0;
     avail += 10;
     if (rows.length < 5) partial.push(`近5日涨停基因（仅${rows.length}日，满窗需5日）`);
-  } else missing.push('近5日涨停基因');
+  } else { missing.push('近5日涨停基因');detail['近5日涨停']='未知'; }
   // 10. 量能结构：缩量 vs 爆量（gm 轮新增，5 分）
   // 实测依据：缩量首板晋级率 20.3% vs 放量首板 15.1%；且 A股短期反转下
   // 「爆量」是情绪高潮（接力资金已经进场、分歧巨大），不是强势信号。
@@ -355,26 +384,31 @@ function limitUpProbability(f) {
 //     · backtest       —— 同步版：原语义原样保留（一次性脚本/守门真跑依赖它）
 //     · backtestAsync  —— 异步版：每个 yield 点 await setImmediate 让出循环，
 //                          服务端路由改用它，pending 期间其它请求最坏只等一只票（≈1ms）
-function* backtestSteps(universe, tradingDaysBack = 40) {
+function* backtestSteps(universe, tradingDaysBack = 40, cooperative = false) {
   const buckets = { '80-100': { n: 0, hit: 0 }, '60-79': { n: 0, hit: 0 }, '40-59': { n: 0, hit: 0 }, '0-39': { n: 0, hit: 0 } };
   const days = new Set();
-  const perDay = [];
+  // Only the first 30 highest scores are published. Preserve encounter order on ties.
+  const top = [];
+  let samples=0,high=0,highHits=0;
   let unknownOutcomeCount = 0;
   for (const st of (universe || [])) {
     const rows = st.rows;
     if (!rows || rows.length < 45) continue;
+    const distribution={byPrice:new Map(),allocations:new WeakMap()};
     const start = Math.max(5, rows.length - tradingDaysBack);
     for (let i = start; i < rows.length - 1; i++) {
+      // Long scoring windows must also yield within a single security.
+      if(cooperative&&i>start&&(i-start)%8===0)yield;
       const hist = rows.slice(0, i + 1);
       const d = hist[hist.length - 1];
       const next = rows[i + 1];
       if (!Number.isFinite(next.pct)) { unknownOutcomeCount++; continue; }
       const day = String(d.date || '').replace(/-/g, '');
       if (/^\d{8}$/.test(day)) days.add(day);
-      const pr = calcProfitRatio(hist);
-      const zt90 = hist.slice(-90).filter(r => isLimitUp(st.code, st.name, r.pct)).length;
-      // gm 轮：近5日涨停基因（与实盘同一把尺子，回测才量得出新因子到底有没有用）
-      const zt5 = hist.slice(-5).filter(r => isLimitUp(st.code, st.name, r.pct)).length;
+      const pr = calcProfitRatio(hist,distribution);
+      const countLimits=window=>window.every(r=>Number.isFinite(r.pct))?
+        window.filter(r=>isLimitUp(st.code,st.name,r.pct)).length:null;
+      const zt90=countLimits(hist.slice(-90)),zt5=countLimits(hist.slice(-5));
       // 没有历史全市场横截面排名，不能用绝对换手编造排名；资金仅接受当时可得证据。
       const cutoff = /^\d{8}$/.test(day) ? Date.parse(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T15:00:00+08:00') : null;
       const fundsKnown = Number.isFinite(d.mainPct) && Number.isFinite(d.fundsKnownAt) &&
@@ -387,7 +421,15 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       const hit = isLimitUp(st.code, st.name, next.pct) || next.pct >= 5;
       const bk = sc >= 80 ? '80-100' : sc >= 60 ? '60-79' : sc >= 40 ? '40-59' : '0-39';
       buckets[bk].n++; if (hit) buckets[bk].hit++;
-      perDay.push({ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, nextPct: next.pct, hit });
+      samples++;
+      if(sc>=70){high++;if(hit)highHits++;}
+      if(top.length===30&&sc<=top[29].score)continue;
+      const sample={ date: d.date, code: st.code, name: st.name, score: sc, scoreBasis: score.basis, scoreDetail:score.detail,
+        source:st.source??null,adjust:st.adjust??null,observedAt:st.observedAt??null,nextDate:next.date,nextPct: next.pct, hit };
+      let index=top.length;
+      while(index>0&&top[index-1].score<sc)index--;
+      top.splice(index,0,sample);
+      if(top.length>30)top.pop();
     }
     yield;   // 每只票算完让出一次（异步版的让出点；同步版只是空转一次，代价可忽略）
   }
@@ -398,19 +440,19 @@ function* backtestSteps(universe, tradingDaysBack = 40) {
       次日涨停或涨5pct概率: rate === null ? '-' : rate + '%' };
   }
   // 高分段（>=70分）的同一收盘事件历史频率，不能校准当日封板模型。
-  const hi = perDay.filter(x => x.score >= 70);
+  const frequency=high ? +(highHits/high*100).toFixed(1)+'%' : '-';
   return {
     schemaVersion: 2, kind: 'historical-event-frequency', target: 'next-observed-bar-close-limit-up-or-close-gain-5pct',
     labelDefinition: '信号日之后一根已知日K的收盘涨幅达到该股涨停判定，或收盘涨幅至少5%',
     calibrationCertified: false, executionSimulated: false, historicalUniverseVerified: false,
     unknownOutcomeCount, observedUniverseSize: (universe || []).length,
     limitations: ['当前可见股票与缓存组成的研究样本，非点时动态全市场', '未模拟T+1成交、费用、滑点或净收益', '换手横截面排名未知，历史资金缺当时可得证据则未知', '历史事件频率不校准当日封板模型或推送阈值'],
-    交易日数: days.size, 股票数: (universe || []).length, 总样本: perDay.length,
+    交易日数: days.size, 股票数: (universe || []).length, 总样本: samples,
     分数段命中率: summary,
-    高分样本数: hi.length,
-    高分事件频率: hi.length ? +(hi.filter(x => x.hit).length / hi.length * 100).toFixed(1) + '%' : '-',
-    高分胜率: hi.length ? +(hi.filter(x => x.hit).length / hi.length * 100).toFixed(1) + '%' : '-',
-    明细样本: perDay.sort((a, b) => b.score - a.score).slice(0, 30)
+    高分样本数: high,
+    高分事件频率: frequency,
+    高分胜率: frequency,
+    明细样本: top
   };
 }
 // 同步版：跑完整个生成器才返回（语义与拆分前完全一致）
@@ -422,7 +464,7 @@ function backtest(universe, tradingDaysBack = 40) {
 }
 // 异步分片版：每个 yield 点让出事件循环，重活不再冻结整个服务
 async function backtestAsync(universe, tradingDaysBack = 40) {
-  const it = backtestSteps(universe, tradingDaysBack);
+  const it = backtestSteps(universe, tradingDaysBack, true);
   let r = it.next();
   while (!r.done) {
     await new Promise(res => setImmediate(res));
@@ -489,8 +531,8 @@ function trendHygiene(rows, price, floatCap) {
   }
   const amp20 = amps.length ? +(amps.reduce((s, v) => s + v, 0) / amps.length).toFixed(1) : null;
   // 市值门槛：拿不到市值数据时**不拦** —— 缺数据不判死，跟"缺K线按中性"同一个原则。
-  const capYi = floatCap > 0 ? +(floatCap / 1e8).toFixed(1) : null;
-  const capOk = capYi == null ? null : capYi >= 50;
+  const capYi = Number.isFinite(floatCap) && floatCap > 0 ? +(floatCap / 1e8).toFixed(1) : null;
+  const capOk = Number.isFinite(floatCap) && floatCap > 0 ? floatCap >= 50e8 : null;
   return { capYi, capOk, amp20, swingDays, maxUp, maxDown };
 }
 
@@ -527,7 +569,15 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const ma5now2 = ((ma5now * 5 - closes[rows.length - 1]) + price) / 5; // 用现价修正今日ma5
   const ma5up = ma5now > ma5prev * 1.001; // 5日线向上
   const dev = (price - ma5now2) / ma5now2; // 现价对5日线乖离
-  const nearMa5 = Math.abs(dev) <= 0.03;   // 沿5日线（±3%内）
+  const cents = v => Math.round(v * 100);
+  const wholeTick = v => Number.isSafeInteger(cents(v)) && cents(v) / 100 === v;
+  // Keep adjusted or non-tick inputs on the legacy path. Include the live
+  // substitution only in MA5, as in ma5now2. Bound all products below 2^53.
+  const tickSum = values => values.every(v => wholeTick(v) && Math.abs(cents(v)) <= Number.MAX_SAFE_INTEGER / 12000)
+    ? values.reduce((s,v) => s + cents(v), 0) : null;
+  const pt = tickSum([price]);
+  const five = tickSum([...closes.slice(-5,-1), price]);
+  const nearMa5 = five > 0 ? Math.abs(5 * pt - five) * 100 <= 3 * five : Math.abs(dev) <= 0.03;   // 沿5日线（±3%内）
   const last5 = rows.slice(-5);
   // 震荡：近5日无单日暴涨（涨幅≤7%）、无破位暴跌（≤-6%）、收盘都在5日线±6%内
   const gentle = last5.every(r => r.pct <= 7 && r.pct >= -6) &&
@@ -547,7 +597,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   else if (typeof thsNetAmt === 'number' && Number.isFinite(thsNetAmt)) { fundIn = thsNetAmt > 0; source = 'ths'; }
   else {
     const amt = rows[rows.length - 1].amount, amtPrev = rows[rows.length - 2].amount;
-    if (amt > amtPrev * 0.98 && rows[rows.length - 1].pct >= 0) { fundIn = true; proxy = true; source = 'price'; }
+    if (Number.isFinite(amt) && Number.isFinite(amtPrev) && amtPrev >= 0 && amt > amtPrev * 0.98 && rows[rows.length - 1].pct >= 0) { fundIn = true; proxy = true; source = 'price'; }
   }
   // ── 中期趋势判据（2026-09-30 新增）──────────────────────────────────────
   // 用户原话：「趋势票池怎么都是那些走势难看的」。查实：原判据只有
@@ -564,18 +614,22 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const p20 = closes.slice(-21, -1);
   const ma20prev = p20.length >= 20 ? p20.reduce((s, v) => s + v, 0) / p20.length : ma20now;
   const ma20up = ma20now >= ma20prev * 0.998;                       // 走平或向上（容 0.2% 抖动）
-  const aboveMa20 = price > ma20now;
-  let ma60now = null, aboveMa60 = null;
+  const twenty = tickSum(c20);
+  const aboveMa20 = pt != null && twenty != null ? pt * 20 > twenty : price > ma20now;
+  let ma60now = null, aboveMa60 = null, sixty = null;
   if (closes.length >= 60) {
     ma60now = closes.slice(-60).reduce((s, v) => s + v, 0) / 60;
-    aboveMa60 = price > ma60now;
+    sixty = tickSum(closes.slice(-60));
+    aboveMa60 = pt != null && sixty != null ? pt * 60 > sixty : price > ma60now;
   }
   const _hi60Rows = rows.slice(-60);
   // ⛔ 实际窗口必须跟着值一起返回（dj 轮）：rows 只有 32 根时这里算的是「32 日高点」，
   //    而文案一律写「距60日高点」—— 说的和算的不是一回事，且不留痕迹。
   const hi60Win = _hi60Rows.length;
   const hi60 = Math.max(..._hi60Rows.map(r => (r && r.high) || 0));
-  const dd60 = hi60 > 0 ? (hi60 - price) / hi60 : 0;                 // 距60日高点回撤
+  // Use exact tick inputs at the inclusive 20% drawdown boundary.
+  const dd60 = hi60 > 0 ? (wholeTick(hi60) && wholeTick(price) ?
+    (cents(hi60) - cents(price)) / cents(hi60) : (hi60 - price) / hi60) : 0;                 // 距60日高点回撤
   const midOk = aboveMa20 && ma20up && dd60 <= 0.25;
 
   // ── 市值门槛（2026-09-30 用户指定：「趋势票池加上一个条件市值大于五十亿」）──────────
@@ -630,7 +684,12 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   // 另外两条一票否决：高连板（≥4 板，回落风险大）、上蹿下跳（jumpy 已在外面判）
   const ma10now = closes.length >= 10 ? closes.slice(-10).reduce((s, v) => s + v, 0) / 10 : null;
   const aboveMa10 = ma10now != null ? price >= ma10now * 0.995 : null;    // 容 0.5% 贴线
-  const partBull = (ma5now2 > ma10now || ma10now > ma20now);
+  // Compare equal windows on the common 20-day scale, including the original
+  // real-time price substitution in MA5. Preserve arbitrary adjusted inputs.
+  const ten = tickSum(closes.slice(-10));
+  const partBull = five != null && ten != null && twenty != null
+    ? 2 * five > ten || 2 * ten > twenty
+    : (ma5now2 > ma10now || ma10now > ma20now);
   // ⛔ 连板数/涨停基因必须走唯一入口（2026-10-06 修，重复实现分叉专项）。
   //   这里原本自己写 `pct >= 9.5` 当"通用门槛"，注释还写着"创业/科创20%只会更严，属保守"
   //   —— 这句是错的：20cm 票的涨停是 20%，9.5% 只到它的一半，压根不算涨停；
@@ -659,7 +718,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   //   ② 收盘站上 20 日线
   //   ③ 今日低点 ≤ 前 5 日低点（真从近期低点拉起来，不是追高）
   //   ④ 距 60 日高回撤 ≤40%（不要跌太透，上方还有空间）
-  //   ⑤ 今日成交量 ≥ 前 5 日均量 1.5 倍（放量）
+  //   ⑤ 今日成交额 ≥ 前 5 日平均成交额 1.5 倍（沿用原金额阈值）
   //   ⑥ 今日开盘价 ≤ 昨日收盘价 1.02（不是大幅跳空，是真从低位拉起来）
   //   ⑦ 高连板（≥4 板）一票否决，上蹿下跳走 trendVerdict。
   const today = rows[rows.length - 1];
@@ -668,12 +727,21 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   const todayHigh = _px(today, ['high', 'h']);
   const todayLow = _px(today, ['low', 'l']);
   const todayPct = _px(today, ['pct']);
-  const todayAmt = _px(today, ['amount', 'amt']);
+  // The two-day funding proxy above is independent of the six-bar reversal.
+  // A deliberately masked amount must not fall back to an unverified alias.
+  const amounts = rows.slice(-6).map(row => {
+    const value = Object.hasOwn(row, 'amount') ? row.amount : row.amt;
+    return Number.isFinite(value) && value >= 0 &&
+      (row.amountMethod == null || row.amountMethod === 'reported') &&
+      (row.amountUnit == null || row.amountUnit === 'CNY') ? value : null;
+  });
+  const todayAmt = amounts.at(-1);
   const prevClose = _px(prev, ['close', 'c']);
-  const amt5 = rows.slice(-6, -1).reduce((s, r) => s + _px(r, ['amount', 'amt']), 0) / 5;
+  const amt5 = amounts.includes(null) ? null : amounts.slice(0, 5).reduce((sum, value) => sum + value, 0) / 5;
+  const amountReady = Number.isFinite(amt5) && amt5 > 0 && Number.isFinite(todayAmt / amt5);
   const lowPrev5 = Math.min(...rows.slice(-6, -1).map(r => _px(r, ['low', 'l'])));
   const atRecentLow = todayLow > 0 && lowPrev5 > 0 && todayLow <= lowPrev5 * 1.02; // 今日低点为近5日最低附近
-  const volBurst = amt5 > 0 && todayAmt >= amt5 * 1.5;
+  const volBurst = amountReady && todayAmt >= amt5 * 1.5;
   const limitPct = limitPctOf(code, name);
   const bigYang = todayPct >= 5 && todayPct < limitPct * 0.95; // 未涨停
   const realReversal = prevClose > 0 && todayOpen <= prevClose * 1.02; // 非大幅跳空
@@ -683,7 +751,8 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   if (!aboveMa20) vReversalWhy.push('未站上20日线');
   if (!atRecentLow) vReversalWhy.push('今日低点未触及前5日低点（不是从近期低位拉起）');
   if (!(dd60 <= 0.40)) vReversalWhy.push(`距60日高回撤${(dd60 * 100).toFixed(1)}%>40%（跌太透）`);
-  if (!volBurst) vReversalWhy.push(`今日量未达前5日均量1.5倍`);
+  if (!amountReady) vReversalWhy.push('今日或前5日成交额口径、完整性或均额待核');
+  else if (!volBurst) vReversalWhy.push('今日成交额未达前5日平均成交额1.5倍');
   if (!realReversal) vReversalWhy.push('今日大幅跳空高开');
   if (lb >= 4) vReversalWhy.push('连板≥4板');
   const vReversal = bigYang && aboveMa20 && atRecentLow && dd60 <= 0.40 &&
@@ -733,7 +802,10 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
   if (aboveMa20) trendScore += 8;
   if (aboveMa60 === true) trendScore += 10;
   else if (aboveMa60 === false) trendScore -= 10;
-  if (ma5now2 > ma20now && ma20now > (ma60now == null ? 0 : ma60now)) trendScore += 12;   // 多头排列
+  const ordered = five != null && twenty != null && (ma60now == null || sixty != null)
+    ? five * 4 > twenty && twenty * 3 > (sixty ?? 0)
+    : ma5now2 > ma20now && ma20now > (ma60now == null ? 0 : ma60now);
+  if (ordered) trendScore += 12;   // 多头排列
   const r20 = closes.length > 20 ? (price - closes[closes.length - 21]) / closes[closes.length - 21] * 100 : null;
   if (r20 != null) trendScore += Math.max(-12, Math.min(15, r20 / 1.5));                   // 中期涨幅（连续）
   // 回撤用连续计分而不是"≤8% 就加分"：否则一堆票全挤在满分上，排不出先后（实测 99/99/99/31）。
@@ -780,7 +852,7 @@ function trendPoolCheck({ rows, fundDays, price, mainInflow, thsNetAmt, floatCap
     // distinguish the original <=20% boundary from a value just above it.
     aboveMa10, partBull, lb, zt60, hi60Win, zt60Win, dd60Ratio: dd60,
     // V型反转/放量起涨通道（2026-10-22 新增，用户点名图上走势）
-    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatio: amt5 > 0 ? +(todayAmt / amt5).toFixed(2) : null,
+    vReversal, vReversalWhy, todayPct: +todayPct.toFixed(2), volRatioBasis: 'amount', volRatio: amountReady ? +(todayAmt / amt5).toFixed(2) : null,
     // 经典技术指标（2026-10-01 补齐并参与打分）
     kdj, fenxing: fx, volPrice: vp, trendScoreHint,
     thsNetAmt: thsNetAmt == null ? null : thsNetAmt, // 同花顺主动净买（元）
@@ -1109,9 +1181,9 @@ function nextDayLimitProb({ limitUpCount, sealRatio, sealStrength, breakCount, s
   // ⛔ 2026-10-07 补（本轮角度：兜底路径从来没被真跑过一次）：
   //    `limitUpCount - 1` 与 `Math.min(sealRatio, 1)` 在入参是 undefined / NaN 时会把整个 z 变成 NaN，
   //    于是这个概率返回 NaN —— 而它会被存进复盘 items 并参与排序、进推送文案（打出 "NaN%"）。
-  //    外部数据源缺字段是常态，这里统一按 0 处理，保证【任何输入都返回一个 0~100 的数】。
+  //    除换手率外，以下缺值沿用原有数值处理，保证【任何输入都返回一个 0~100 的数】。
   const _n = v => { const n = Number(v); return isFinite(n) ? n : 0; };
-  const lu = _n(limitUpCount), sr = _n(sealRatio), to = _n(turnover), sz = _n(sectorZT);
+  const lu = _n(limitUpCount), sr = _n(sealRatio), to = Number.isFinite(turnover) && turnover >= 0 ? turnover : null, sz = _n(sectorZT);
   let z = -2.1;
   z += 0.55 * Math.min(lu - 1, 4);                  // 连板高度
   z += 2.0 * Math.min(sr, 1);                       // 封成比（封单额/成交额）
@@ -1198,7 +1270,7 @@ function nextDayLimitProb({ limitUpCount, sealRatio, sealStrength, breakCount, s
   z -= 0.3 * (_n(breakCount));                      // 炸板拖累
   z += 0.16 * Math.min(sz, 8);                      // 板块效应
   if (to >= 5 && to <= 20) z += 0.3;                // 换手充分
-  if (to < 1) z += 0.15;                            // 一字缩量
+  if (to !== null && to < 1) z += 0.15;                            // 一字缩量
   if (to > 35) z -= 0.4;                            // 巨量分歧
   if (aboveMa5) z += 0.2;
   const p = +(100 / (1 + Math.exp(-z))).toFixed(0);
@@ -1340,28 +1412,30 @@ function volPricePattern(rows) {
   return { kind, why, vr: +vr.toFixed(2), upShadow: +upShadow.toFixed(2), body: +body.toFixed(2), cgUp };
 }
 
-function ema(arr, n) {
-  const k = 2 / (n + 1);
-  const out = [];
-  let prev = arr[0];
-  out.push(prev);
-  for (let i = 1; i < arr.length; i++) { prev = arr[i] * k + prev * (1 - k); out.push(prev); }
-  return out;
-}
 // 日线 MACD（默认12/26/9）：gold=本次金叉；aboveWater=DIF与DEA均在零轴上方
 function calcMACD(rows, fast = 12, slow = 26, sig = 9) {
   if (!rows || rows.length < slow + sig) return null;
-  const closes = rows.map(r => r.close);
-  const ef = ema(closes, fast), es = ema(closes, slow);
-  const dif = ef.map((v, i) => v - es[i]);
-  const dea = ema(dif, sig);
-  const n = dif.length - 1;
-  if (n < 1) return null;
+  // Only the final pair is consumed. Preserve the original seed, operation
+  // order and unrounded crossing test without five full-length arrays.
+  if (rows.length < 2) return null;
+  const kf = 2 / (fast + 1), ks = 2 / (slow + 1), kd = 2 / (sig + 1);
+  let ef = rows[0]?.close, es = ef, dif = 0, dea = 0, prevDif, prevDea;
+  if (!Number.isFinite(ef) || ef <= 0) return null;
+  for (let i = 1; i < rows.length; i++) {
+    const close = rows[i]?.close;
+    if (!Number.isFinite(close) || close <= 0) return null;
+    prevDif = dif;
+    prevDea = dea;
+    ef = close * kf + ef * (1 - kf);
+    es = close * ks + es * (1 - ks);
+    dif = ef - es;
+    dea = dif * kd + dea * (1 - kd);
+  }
   return {
-    dif: +dif[n].toFixed(3), dea: +dea[n].toFixed(3),
-    prevDif: +dif[n - 1].toFixed(3), prevDea: +dea[n - 1].toFixed(3),
-    gold: dif[n] > dea[n] && dif[n - 1] <= dea[n - 1], // 金叉：DIF上穿DEA
-    aboveWater: dif[n] > 0 && dea[n] > 0               // 水上：零轴上方运行
+    dif: +dif.toFixed(3), dea: +dea.toFixed(3),
+    prevDif: +prevDif.toFixed(3), prevDea: +prevDea.toFixed(3),
+    gold: dif > dea && prevDif <= prevDea,
+    aboveWater: dif > 0 && dea > 0
   };
 }
 // 日K合成周K（7自然日一bucket），判断周线 MA5上穿MA10 金叉
@@ -1506,31 +1580,34 @@ function hasMomentumConditions({ rows, price, code, name }) {
 // mb：20日新高突破 + 强动能（2026-10-27 学习未命中涨停票）
 // 针对新华百货型：已突破20日高点、近5日累计涨幅>10%、带量、连阳≥2。
 function hasBreakoutConditions({ rows, price, code, name }) {
-  if (!rows || rows.length < 25 || !price || price <= 0) return false;
-  const getN = (r, keys) => { for (const k of keys) { const v = Number(r[k]); if (v > 0) return v; } return 0; };
-  const closes = [], highs = [], vols = [];
-  for (const r of rows) {
-    const c = getN(r, ['close', 'c']); if (c > 0) closes.push(c);
-    const h = getN(r, ['high', 'h']); if (h > 0) highs.push(h);
-    const v = getN(r, ['volume', 'vol', 'v']); if (v >= 0) vols.push(v);
+  if (!Array.isArray(rows) || rows.length < 25 || !Number.isFinite(price) || price <= 0) return false;
+  // Single bounded pass. Keep the price, high and volume windows on the same rows.
+  const n=rows.length;
+  let prevHigh20=0,totalV=0,totalC=0,base5=0,last=0,prior=0,older=0;
+  for(let i=n-25;i<n;i++){
+    const r=rows[i];
+    if(!r || (r.code!=null && r.code!==code) ||
+       (r.date!=null && i>n-25 && !(rows[i-1].date<r.date)))return false;
+    const c=r.close??r.c,h=r.high??r.h,v=r.volume??r.vol??r.v;
+    if(!Number.isFinite(c)||c<=0||!Number.isFinite(h)||h<c)return false;
+    if(i>=n-21&&i<n-1)prevHigh20=Math.max(prevHigh20,h);
+    if(i>=n-20){
+      if(!Number.isFinite(v)||v<=0)return false;
+      totalV+=v;totalC+=c;
+    }
+    if(i===n-6)base5=c;
+    older=prior;prior=last;last=c;
   }
-  if (closes.length < 25 || highs.length < 25) return false;
-  const prevHigh20 = Math.max(...rows.slice(-21, -1).map(r => getN(r, ['high', 'h'])));
-  const gap20 = prevHigh20 > 0 ? (prevHigh20 - price) / prevHigh20 * 100 : 100;
-  const ma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
-  const base5 = getN(rows[rows.length - 6], ['close', 'c']);
-  const cum5 = base5 > 0 ? (closes[closes.length - 1] - base5) / base5 * 100 : 0;
-  const maV20 = vols.slice(-20).reduce((a, b) => a + b, 0) / 20;
-  const vr = maV20 > 0 ? vols[vols.length - 1] / maV20 : 0;
-  const upDays = closes.slice(-5).map((c, i, a) => i === 0 ? 0 : c > a[i - 1] ? 1 : 0).slice(1).reduce((a, b) => a + b, 0);
-  const lastPct = Number(rows[rows.length - 1].pct) || 0;
+  if(price!==last||last<=prior||prior<=older)return false;
+  const ma20=totalC/20,cum5=(last-base5)/base5*100;
+  const end=rows[n-1],vr=(end.volume??end.vol??end.v)/(totalV/20),lastPct=end.pct;
+  if(!Number.isFinite(lastPct)||!Number.isFinite(cum5))return false;
   return (
     prevHigh20 > 0 &&
     price >= prevHigh20 * 0.99 && // 已突破或刚突破20日高点（允许1%回踩）
     cum5 > 10 &&                    // 近5日强动能
     price > ma20 &&                 // 站稳20日线
     vr > 1.2 &&                     // 放量
-    upDays >= 2 &&                  // 连阳≥2
     lastPct > 0
   );
 }

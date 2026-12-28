@@ -1,0 +1,116 @@
+{
+  "id": "workbuddy-risk-workbench-runtime-readout-20261225",
+  "batch": "WB-113 C4",
+  "head": "cad02af987bce62755257bd06e645814dcc48198",
+  "rootCause": "生产者 V6_BO/src/server/risk-workbench-runtime.js:130-133、:256-260 在 report.runtime 产出 lastObservedAt / lastAttemptAt / running / attemptSequence / completedSequence / lastError / accountErrors:{pool,pre} / accountChecks:{pool,pre} / privateChannel / readOnly / plansObservedAt / observationsReadAt / notificationSource:'original-private-push-queue' / notificationDedupAudit，并在 :190-200、:255-257 产出 authorityChecks 与由 accountChecks/accountErrors/lastError 派生的 observationHealth；原真实用户页 V6_BO/public/nova/risk-workbench-view.mjs（HEAD 616 行）对这些账户错误/检查时点/通知来源字段零字面消费者，已有 :417-484 的 notificationDedupAudit 严格门是另一份回执。",
+  "realConsumerChain": [
+    "V6_BO/src/server/risk-workbench-runtime.js:258 写入 report.runtime（...status + plansObservedAt/observationsReadAt/privateChannel/notificationSource/notificationDedupAudit）",
+    "V6_BO/public/nova/risk-workbench-view.mjs:64-73 read(ctx) 取回 report；:590-602 load() 赋给 report",
+    "V6_BO/public/nova/risk-workbench-view.mjs:520-586 render() 中 const renderedReport=report 并以 updateReadout(content,...) 展示",
+    "新段 riskRuntimePanel(report) 作为原 updateReadout 渲染链最后一个只读 details 参数追加（:696），与 dedupAuditPanel(report) 同属同一 report 的既有展示链",
+    "新测试 tests/risk-workbench-runtime-readout.test.mjs 第 3 个测试用真实 renderRiskWorkbench(ctx) + ctx.api 回执驱动整树，断言渲染树中单个 #risk-runtime-diagnostics details、data-risk-runtime-status=observed、2 张表、0 个 button"
+  ],
+  "changes": {
+    "productionFile": "V6_BO/public/nova/risk-workbench-view.mjs",
+    "productionInsertions": 113,
+    "productionDeletions": 1,
+    "productionDiffStat": "1 file changed, 113 insertions(+), 1 deletion(-)",
+    "diffHunks": ["@@ -504,0 +505,111 @@ 纯插入新只读段（:505-615）", "@@ -584 +695,2 @@ 既有行仅把末尾 ); 改为 , 并新增一行 riskRuntimePanel(report));"],
+    "newBlock": {
+      "comment": ":505-514",
+      "constants": ":515-529",
+      "exportRiskRuntimeReadout": ":530-583",
+      "exportRiskRuntimePanel": ":584-614"
+    },
+    "existingLines": [
+      "改前行 :584（改后 :695）'        note(\\'状态 \\'+report.manualHoldings.status+\\' · 未认证为权威账户\\'),button(\\'管理原申报持仓\\',()=>ctx.navigate(\\'assets\\',\\'holdings\\'),\\'quiet\\')):null);' 仅把行末 ');' 改为 ','，其余逐字不动",
+      "改后新行 :696 '      riskRuntimePanel(report));' 为唯一新增的渲染链行"
+    ],
+    "testFile": "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+    "testLines": 309,
+    "testCount": 8,
+    "negativeCaseCount": 43,
+    "sourceRestore": "移除 :505-615 单块并把 :695-696 还原为原单行后，与 git show HEAD:V6_BO/public/nova/risk-workbench-view.mjs 逐字相等（实测 restored===head 为 true）"
+  },
+  "contractGate": {
+    "style": "纯只读投影；不新增请求、定时器、控件、写入、端点、状态枚举、第二套引擎或卡片；不产出晋级/交易/通知/风险解除结论；不补零、不拿其他字段代入；readOnly、错误与来源原样列示",
+    "runtimeTopLevelAllowlist": ["lastObservedAt", "lastAttemptAt", "running", "attemptSequence", "completedSequence", "lastError", "accountErrors", "accountChecks", "privateChannel", "readOnly", "plansObservedAt", "observationsReadAt", "notificationSource", "notificationDedupAudit"],
+    "runtimeTopLevelKeyCount": 14,
+    "accountObjects": "accountErrors/accountChecks 恰为 pool/pre 两键；accountErrors 值 null 或非空有界字符串，accountChecks 值 null 或非负安全整数",
+    "timeAndSequence": "lastObservedAt/lastAttemptAt/attemptSequence/completedSequence/plansObservedAt/observationsReadAt 为 null 或非负安全整数",
+    "flags": "running 为布尔（true/false 均合法，tick 期间可为 true）；readOnly 为布尔且必须为生产者常量 true",
+    "enums": {"privateChannel": ["configured", "unconfigured"], "notificationSource": ["original-private-push-queue"]},
+    "observationHealth": "可选数组；逐行恰为 accountId/error/checkedAt/summary；accountId 仅 pool/pre；checkedAt 必须严格等于 accountChecks[accountId] 且非 null；error 严格等于 accountErrors[accountId]；summary 严格等于 lastError；行集合恰为 accountChecks 非 null 的账户，无重复无缺失",
+    "authorityChecks": "可选数组；逐行必含 kind/source/checkedAt/success，kind 仅 authority-unavailable/quote-reader-failed 且 source 必须按生产者配对（original-paper-account-service / original-quote-reader），checkedAt 非负安全整数，success 布尔；可选键仅 dataAt（null 或非负安全整数）与 recoveryConfirmed（布尔）",
+    "unknownBehavior": "任何不符整段显示「未知 · RISK_RUNTIME_<可核原因>」，runtime/observationHealth/authorityChecks 全部为 null，不展示任何逐项明细、不画表、不补零",
+    "fixedReadOnlyLabel": "仅为原运行时诊断回执的只读描述，不等于账户授权、风险解除、通知送达或交易依据。",
+    "sourceGate": "新段代码区无 fetch(/XMLHttpRequest/setTimeout/setInterval/innerHTML/ctx.api/button(/mutationGate/new Date(/Date.now/queueMicrotask/onState/navigate(/replaceChildren/write；riskRuntimePanel 仅一个参数；既有渲染顺序与文案逐字未动"
+  },
+  "existingAssertionSync": {
+    "modifiedLines": 0,
+    "reason": "先跑 V6_BO/tests/ 下 risk-workbench 相关既有测试，逐一核对受新段影响的结构/计数/标题序列/整树文本断言：唯一对全文做逐字比较的既有断言是 tests/risk-workbench-dedup-audit-frontend-readout.test.mjs:58-81 的「接线点」测试，它在改前基线即已因 HEAD 已含 WB-92 新段而失败（失败编号 24，断言 :73「除新增段落与一次参数追加外，全文须与 HEAD 逐字一致」）；本次改动后仍为同一编号、同一行、同一失败文案，属于既有陈旧断言，未放宽门、未删除断言、未新增放宽度量",
+    "untouchedAssertions": [
+      "tests/risk-workbench-dedup-audit-frontend-readout.test.mjs:58-81 接线点/逐字比较/既有渲染顺序数组（未改）",
+      "tests/risk-workbench-dedup-audit-frontend-readout.test.mjs:83-90 严格门导出与禁用词（未改）",
+      "tests/risk-workbench-dedup-audit-frontend-readout.test.mjs:104-121 面板计数/表格/按钮计数（未改）",
+      "tests/c-adverse-path-runtime.test.js:23-27 源码 assert.match 断言（未改，纯追加不破坏）",
+      "tests/fayo-ux-acceptance-group1.test.mjs:9,61-71 与 tests/fayo-ux-depth-batch7.test.mjs:7,26-27 的源码 assert.match/包含断言（未改）",
+      "tests/c-risk-view-ci-integrity.test.js:26 安装清单断言（未改）"
+    ],
+    "synchronization": "无既有断言同步行；新段自带独立源码门（新测试第 1、2 项）以真实 HEAD 为基线做纯追加还原，覆盖同一合同而不覆盖/放宽既有断言"
+  },
+  "redGreen": {
+    "backupAbsolutePath": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/risk-workbench-view-wb113-c4-fixed.mjs",
+    "productionAbsolutePath": "C:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote/V6_BO/public/nova/risk-workbench-view.mjs",
+    "redMethod": "git show HEAD:V6_BO/public/nova/risk-workbench-view.mjs > <绝对生产路径>（59055 字节）",
+    "red": {"tests": 8, "pass": 1, "fail": 7, "failedNumbers": [1, 2, 3, 4, 5, 6, 7]},
+    "greenMethod": "用绝对路径 cp 恢复修复版（67169 字节），cmp 与 git diff --stat 核对",
+    "green": {"tests": 8, "pass": 8, "fail": 0, "failedNumbers": []},
+    "cmpIdentical": true,
+    "restoredBytes": 67169,
+    "restoredDiffStat": "V6_BO/public/nova/risk-workbench-view.mjs | 114 +++++++++++++++++++++++++- (113 insertions(+), 1 deletion(-))"
+  },
+  "adjacentCombination": {
+    "command": "cd V6_BO && node --test tests/risk-workbench-runtime-readout.test.mjs tests/risk-workbench-dedup-audit-frontend-readout.test.mjs tests/risk-workbench-account-safety-integration.test.js tests/risk-workbench.test.js tests/c-risk-workbench-read-scope.test.js",
+    "before": {"tests": 53, "pass": 23, "fail": 30, "failedNumbers": [16, 17, 18, 19, 20, 21, 22, 23, 24, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53]},
+    "after": {"tests": 61, "pass": 31, "fail": 30, "failedNumbers": [16, 17, 18, 19, 20, 21, 22, 23, 24, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61]},
+    "afterShifted": {"tests": 53, "pass": 23, "fail": 30, "failedNumbers": [16, 17, 18, 19, 20, 21, 22, 23, 24, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 51, 52, 53]},
+    "failureNumbersIdentical": true,
+    "note": "新测试 8 项排在最前，编号 >24 的既有失败整体偏移 +8；扣除偏移后与改前 30 个失败编号逐条一致。失败首因均为 Windows 环境缺少系统 util-linux flock 与既有陈旧 HEAD 比较断言，非本次改动引入。"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"command": "cd V6_BO && npm run check", "exitCode": 0, "failures": []},
+    "gitDiffCheck": {"command": "git diff --check", "exitCode": 0, "output": ""},
+    "nodeCheck": ["node --check V6_BO/public/nova/risk-workbench-view.mjs 通过", "node --check V6_BO/tests/risk-workbench-runtime-readout.test.mjs 通过"],
+    "newTest": {"command": "node --test tests/risk-workbench-runtime-readout.test.mjs", "exitCode": 0, "tests": 8, "pass": 8, "fail": 0},
+    "fullRegressionRun": false,
+    "dependencyInstall": false
+  },
+  "fingerprintAndLists": {
+    "method": "node -e 独立调用 diagnosticImplementationManifest({root}) 与 buildSignalRuleSourceManifest(root)，root 为绝对路径 V6_BO",
+    "closureFiles": 456,
+    "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+    "targetInClosure": false,
+    "signalRuleManifest": {"status": "complete", "files": 25, "targetInList": false},
+    "fourLists": {"policyFiles": 16, "SEEDS": 26, "researchWorkspaceFiles": 24, "signalRuleFILES": 25, "targetInAnyList": false},
+    "listSha256": {
+      "src/core/factor-candidate-prereg.js": "841fcb6b2ed8521f5385b005ebc810330b8ae0b41e1a15312b73dc369c9a1b9e",
+      "src/core/evolution-diagnostic-version.js": "f0fcbb6ad4c7f0678f4361e9dbab0380122cc6a73ebdff19ae78cae719e366b9",
+      "src/core/research-workspace.js": "b1d1ee4f2adf73acd1fd84dbee71316fda13e8acdbe774669ac98999439036f8",
+      "src/core/signal-rule-manifest.js": "f6810f0c1d064ad24f0b225dd3a38a80e8d61ae7eac92f47723b0a8dccf42c44"
+    },
+    "unchanged": true
+  },
+  "boundary": {
+    "onlyProductionChange": "V6_BO/public/nova/risk-workbench-view.mjs",
+    "newTestFile": "V6_BO/tests/risk-workbench-runtime-readout.test.mjs",
+    "validationDoc": "V6_BO/docs/validation/workbuddy-risk-workbench-runtime-readout-20261225.json",
+    "notTouched": ["src/server/risk-workbench-runtime.js", "任何 IN 闭包文件", "四份名单", "正式状态/分母/签收", "HANDOFF.md", "DEPLOYMENT.md", "docs/validation/fayo-1149-handoff-latest.md"],
+    "gitAddCommitPush": false,
+    "concurrentTeammateFilesObserved": ["V6_BO/public/nova/tianshu.html", "V6_BO/tests/tianshu-readiness-trace-text.test.mjs 由同批 impl-wb113-c5 并行修改，本代理未触碰"]
+  },
+  "unfinished": [
+    "相邻既有组合仍有 30 项环境/历史陈旧失败（Windows 缺 util-linux flock；tests/risk-workbench-dedup-audit-frontend-readout.test.mjs:73 的 HEAD 逐字断言在 WB-92 合入 HEAD 后已陈旧），改前/改后编号逐条一致，未在本批次放宽或删除",
+    "observationHealth 与 authorityChecks 由生产者写入 buildRiskWorkbench 的 system 入参而非最终 report，故本投影把它们作为可选 system 明细处理；缺失时不补零、不虚构明细，仅在回执明确附带时逐行展示"
+  ]
+}

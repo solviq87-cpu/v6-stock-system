@@ -47,3 +47,22 @@ test('cross-midnight, cutoff and quote age remain separate research-only gates',
  const close=Date.parse('2026-11-06T15:10:00+08:00');const result=assessDailyBarFinality(day,{now:close,observedAt:close});
  assert.equal(result.usable,true);assert.equal(result.providerConfirmed,false);
 });
+
+test('replay price limits reuse strict civil dates without caching market permissions',t=>{
+ const {limitPct}=require('../src/strategy/historical-session');
+ const {minimumChangeApplies}=require('../src/core/a-share-price-limit');
+ const raw=Date.parse;
+ let calls=0;
+ t.mock.method(Date,'parse',s=>{calls++;return raw(s);});
+ const stock={symbol:'600001',market:'main'};
+ for(let i=0;i<100;i++){
+  assert.equal(limitPct(stock,'2028-02-29'),10);
+  assert.equal(minimumChangeApplies({code:'600001',asOf:'2028-02-29'}),true);
+ }
+ assert.equal(limitPct({...stock,noPriceLimit:true},'2028-02-29'),null);
+ assert.ok(calls<=1,'repeated parsing of the same day: '+calls);
+ for(const bad of ['2100-02-29','2028-04-31','2028-2-29','2028-02-29Z',['2028-02-29']]){
+  assert.equal(limitPct(stock,bad),null);
+  assert.equal(minimumChangeApplies({code:'600001',asOf:bad}),false);
+ }
+});

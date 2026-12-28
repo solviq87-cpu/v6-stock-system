@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {spawnSync,execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'../..'),script=path.join(root,'V6_BO/scripts/validate-fayo-ledger.py'),book=path.join(root,'docs/fayo-professional/deliverables/checklist.xlsx');
-const python=execFileSync(process.env.V6_MODEL_PYTHON||'python3',['-I','-S','-B','-c','import sys;print(sys.executable)'],{encoding:'utf8'}).trim();
+const python=execFileSync(process.env.V6_MODEL_PYTHON||'python3',['-I','-S','-B','-X','utf8','-c','import sys;print(sys.executable)'],{encoding:'utf8'}).trim();
 const original=fs.readFileSync(book);
 const mutation=String.raw`
 import base64,io,json,sys,zipfile,warnings,xml.etree.ElementTree as E
@@ -30,8 +30,8 @@ with zipfile.ZipFile(b,'w',compression=zipfile.ZIP_DEFLATED) as out:
  for k,v in extras:out.writestr(k,v)
 sys.stdout.buffer.write(b.getvalue())
 `;
-function mutate(patches){return execFileSync(python,['-I','-S','-B','-c',mutation],{input:JSON.stringify({data:original.toString('base64'),patches}),maxBuffer:4*1024*1024});}
-function invoke(file,args=[],options={}){const r=spawnSync(python,['-I','-S',script,'--workbook',file,...args],{encoding:'utf8',maxBuffer:2*1024*1024,...options});assert.equal(r.error,undefined);assert.equal(r.signal,null);return {status:r.status,report:JSON.parse(r.stdout),text:r.stdout};}
+function mutate(patches){return execFileSync(python,['-I','-S','-B','-X','utf8','-c',mutation],{input:JSON.stringify({data:original.toString('base64'),patches}),maxBuffer:4*1024*1024});}
+function invoke(file,args=[],options={}){const r=spawnSync(python,['-I','-S','-X','utf8',script,'--workbook',file,...args],{encoding:'utf8',maxBuffer:2*1024*1024,...options});assert.equal(r.error,undefined);assert.equal(r.signal,null);return {status:r.status,report:JSON.parse(r.stdout),text:r.stdout};}
 function modified(t,patches){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-ledger-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const file=path.join(dir,'ledger.xlsx');fs.writeFileSync(file,mutate(patches));return file;}
 const codes=r=>r.report.errors.map(e=>e.code);
 const set=(sheet,cell,value,other={})=>({op:'set',sheet,cell,value,...other});
@@ -43,7 +43,7 @@ function gitFixture(t){
  for(const name of ['validate-fayo-ledger.py','stock-workbook.py'])fs.copyFileSync(path.join(root,'V6_BO/scripts',name),path.join(scripts,name));const file=path.join(books,'checklist.xlsx');fs.writeFileSync(file,original);
  const git=(...args)=>execFileSync('git',['-C',dir,'-c','core.hooksPath='+path.join(dir,'empty-hooks'),'-c','commit.gpgsign=false','-c','user.name=FayoFixture','-c','user.email=fixture@fayo.invalid',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  git('init');git('add','V6_BO','docs');git('commit','-m','isolated ledger fixture');const sha=git('rev-parse','HEAD');
- const run=(expected=sha,options={})=>{const r=spawnSync(python,['-I','-S',options.script||path.join(scripts,'validate-fayo-ledger.py'),'--repo',options.repo||dir,'--workbook',options.workbook||file,'--expect-sha',expected],{encoding:'utf8'});return {status:r.status,report:JSON.parse(r.stdout)};};
+ const run=(expected=sha,options={})=>{const r=spawnSync(python,['-I','-S','-X','utf8',options.script||path.join(scripts,'validate-fayo-ledger.py'),'--repo',options.repo||dir,'--workbook',options.workbook||file,'--expect-sha',expected],{encoding:'utf8'});return {status:r.status,report:JSON.parse(r.stdout)};};
  return {dir,scripts,file,sha,run};
 }
 test('canonical complete inventories validate offline with stdlib only and stay read-only',()=>{

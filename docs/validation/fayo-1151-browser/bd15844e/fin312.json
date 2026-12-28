@@ -1,0 +1,87 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "sha256": "b31c60993cb5489948cffcc4108c8d6883c9d40cef3a9facdaec2ea2b9493f6a",
+  "files": 2728,
+  "controls": 26,
+  "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+  "node": "v22.23.4",
+  "production": false,
+  "signed": false,
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "diagHash": "b915ad8dda233b3ed77cfa8147b20ac3fec8178b15abc5e44835c5ec4cd843d0",
+      "http": 200,
+      "seen": {
+        "C01": {
+          "label": "财务数据 · 报告期 2026-09-30 · 更新 2026-12-26 · 仅披露页样本 5 家",
+          "value": {
+            "updated": "2026-12-26",
+            "receivedAt": 1798264715447,
+            "season": "2026-09-30",
+            "total": 5,
+            "stale": false,
+            "source": "eastmoney"
+          },
+          "ts": "2026-12-26T05:59:14.679Z"
+        },
+        "C12": {
+          "label": "财务数据 · 报告期 2026-09-30 · 更新 2026-12-26 · 仅披露页样本 5 家",
+          "value": {
+            "updated": "2026-12-26",
+            "receivedAt": 1798264715447,
+            "season": "2026-09-30",
+            "total": 5,
+            "stale": false,
+            "source": "eastmoney"
+          },
+          "ts": "2026-12-26T05:59:14.679Z"
+        }
+      },
+      "extraDiagReads": 0
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "diagHash": "26501d4d046699f7485870718414a16da244a777d5d87993fa42994781e9f928",
+      "http": 200,
+      "seen": {
+        "C01": {
+          "label": "财务数据 · 报告期 2026-09-30 · 更新 2026-12-26 · 仅披露页样本 5 家",
+          "value": {
+            "updated": "2026-12-26",
+            "receivedAt": 1798264715447,
+            "season": "2026-09-30",
+            "total": 5,
+            "stale": false,
+            "source": "eastmoney"
+          },
+          "ts": "2026-12-26T05:59:20.723Z"
+        },
+        "C12": {
+          "label": "财务数据 · 报告期 2026-09-30 · 更新 2026-12-26 · 仅披露页样本 5 家",
+          "value": {
+            "updated": "2026-12-26",
+            "receivedAt": 1798264715447,
+            "season": "2026-09-30",
+            "total": 5,
+            "stale": false,
+            "source": "eastmoney"
+          },
+          "ts": "2026-12-26T05:59:20.723Z"
+        }
+      },
+      "extraDiagReads": 0
+    }
+  ],
+  "mode": "temporary Chromium plus Node Linux from unchanged Windows host payload",
+  "id": "FD006",
+  "sourceHash": "772c0092a52da4d1906b8f3e560d8d2227c2cb2a42c3eafea0cb75074e60c1a8",
+  "scope": "same original retained financial disclosure page, no market seed, no trading"
+}

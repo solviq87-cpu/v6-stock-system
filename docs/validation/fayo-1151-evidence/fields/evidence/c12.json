@@ -1,0 +1,296 @@
+{
+  "base": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+  "hashes": {
+    "public/nova/tianshu.html": "c58563a8c6480f66a732a243e2c141bf321a785057b31a66b9691b674dedc559",
+    "server.js": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3"
+  },
+  "scope": "isolated-local-owner-interfaces-no-external-traffic",
+  "records": [
+    {
+      "width": 1440,
+      "role": "owner",
+      "readings": [
+        {
+          "phase": "first",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-28T04:28:36.237Z",
+          "status": 200,
+          "responseSha256": "8460781372e700fd2464e30cb280d4000a1a0c4346f9f4b485b8553c02ee05f9",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5801 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:36 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5801 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:36 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5801 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:36 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 5802 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:36 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": null,
+          "archive": {
+            "ready": null,
+            "lastSuccessAt": null,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 未知\n就绪 未知 · 上次成功 UTC 未记录 · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:28:36 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批"
+        },
+        {
+          "phase": "recovery",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-28T04:28:37.357Z",
+          "status": 200,
+          "responseSha256": "711a2883a497fdc330c0d617b4ca12a992b921da3073da765cea65fe71acc556",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6924 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:37 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6924 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:37 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6925 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:37 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 6925 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:37 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": null,
+          "archive": {
+            "ready": null,
+            "lastSuccessAt": null,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 未知\n就绪 未知 · 上次成功 UTC 未记录 · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:28:37 · 耗时 0.2s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批"
+        }
+      ],
+      "disconnect": {
+        "panel": [
+          "采集诊断 未知",
+          "快照读取失败，覆盖和归档均待核对",
+          "上次检测 12:28:37 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · 只读检测",
+          "刷新同批"
+        ],
+        "oldFields": 0
+      }
+    },
+    {
+      "width": 390,
+      "role": "owner",
+      "readings": [
+        {
+          "phase": "first",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-28T04:28:46.424Z",
+          "status": 200,
+          "responseSha256": "84e7ddb2a7c7a982ddf6554f3d40db4358e7a3893f5d559a9e76242385ecf65c",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7580 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:46 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7580 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:46 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7580 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:46 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 7581 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:46 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": null,
+          "archive": {
+            "ready": null,
+            "lastSuccessAt": null,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 未知\n就绪 未知 · 上次成功 UTC 未记录 · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:28:46 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批"
+        },
+        {
+          "phase": "recovery",
+          "requests": [
+            "/api/diag",
+            "/api/system/readiness",
+            "/api/research/capabilities",
+            "/api/research/agent-status",
+            "/api/research/learning-runtime"
+          ],
+          "ts": "2026-12-28T04:28:49.247Z",
+          "status": 200,
+          "responseSha256": "c4393d4c034d0aa988f59e3752dc50623ab44a69ff9bb606f09d81cdad7a02bc",
+          "backoffJSONEqual": true,
+          "providers": [
+            {
+              "provider": "eastmoney",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · eastmoney 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 10404 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:49 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "tencent",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · tencent 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 10404 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:49 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "sina",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · sina 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 10404 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:49 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            },
+            {
+              "provider": "ths",
+              "cooldownLeftMs": 0,
+              "queued": 0,
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0,
+              "text": "行情源退避 · ths 未知\n冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 10404 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效\n上次检测 12:28:49 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · backoff.marketRequests · 只读检测\n刷新同批"
+            }
+          ],
+          "coverage": null,
+          "archive": {
+            "ready": null,
+            "lastSuccessAt": null,
+            "lastFailureAt": null,
+            "reason": null,
+            "rejectedCalls": 0,
+            "retryAfter": 0,
+            "scope": "original-log-and-dispatch-evidence",
+            "receiverDeliveryCertified": false
+          },
+          "archiveText": "通知归档 未知\n就绪 未知 · 上次成功 UTC 未记录 · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收\n上次检测 12:28:49 · 耗时 0.3s · 运行版本 live · 证据范围：/api/diag · notificationArchive · 只读检测\n刷新同批"
+        }
+      ],
+      "disconnect": {
+        "panel": [
+          "采集诊断 未知",
+          "快照读取失败，覆盖和归档均待核对",
+          "上次检测 12:28:48 · 耗时 0.5s · 运行版本 live · 证据范围：/api/diag · 只读检测",
+          "刷新同批"
+        ],
+        "oldFields": 0
+      }
+    }
+  ]
+}

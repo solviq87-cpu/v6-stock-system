@@ -1,0 +1,98 @@
+[
+  {
+    "id": "/api/strategy/dashboard",
+    "path": "/api/strategy/dashboard",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "private, no-store",
+    "bytes": 542,
+    "digest": "17abb55e8df60785e5b2ad01fdf1a5b6966b8e0aae4441e58b42dc361a08e9f1"
+  },
+  {
+    "id": "/api/risk-workbench",
+    "path": "/api/risk-workbench",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "no-store",
+    "bytes": 51677,
+    "digest": "cf2f0ddb67e69cd0d4ea6e40cd6f66140303719088dd03aaca92bbdc1b98d84a"
+  },
+  {
+    "id": "/api/research/agent-status",
+    "path": "/api/research/agent-status",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "no-store",
+    "bytes": 2496,
+    "digest": "e4f042775089df91dcf3b1a908b276b0c16ddb0017cac78d5b01e8a1e003caae"
+  },
+  {
+    "id": "/api/learn-status",
+    "path": "/api/learn-status",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "no-store",
+    "bytes": 1332,
+    "digest": "8323fd3a0f3b75dd539658239ef184939887c99c771c2af0682b4111f89100e9"
+  },
+  {
+    "id": "/api/lock/devices",
+    "path": "/api/lock/devices",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "private, no-store",
+    "bytes": 876,
+    "digest": "0cb78fd0951e05798f85500aa1e6d9d07b7e0dc8ca0f7918dfa47170781f7532"
+  },
+  {
+    "id": "/api/quant-picks?board=all&max=50",
+    "path": "/api/quant-picks?board=all&max=50",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "private, no-store",
+    "bytes": 1106,
+    "digest": "34c7497d13abd873db070902a8dc9aef1edb747f8a40ddf49cc591523a72588f"
+  },
+  {
+    "id": "/api/paper/ledger",
+    "path": "/api/paper/ledger",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": false,
+    "via": "basic",
+    "cache": "private, no-store",
+    "bytes": 2510,
+    "digest": "29a508a35b5c431437ca0273eb8138dad838e8c70bf8d3773414a67ffa2e14eb"
+  },
+  {
+    "id": "/api/state",
+    "path": "/api/state",
+    "method": "GET",
+    "http": 200,
+    "denied": false,
+    "owner": true,
+    "via": "basic",
+    "cache": "private, no-store",
+    "bytes": 100425,
+    "digest": "d7b0ece398dfe18e3a111c6073678588395be2cac9452f3c67a1686e23e5251b"
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "batch": "1149-85",
+  "reviewedCommit": "5d19278df9cf4d9a14097e875edcfc974506c8ac",
+  "reviewedAt": "2026-12-22T16:04:08+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "登录恢复与自检路由。",
+  "impactReview": "登录页与服务端变更见同批受测文件摘要。自检复用原路由，不计真实投递。",
+  "testedSHA256": {
+    "V6_BO/public/nova/app.js": "d6c488d415c5928768f6344ee1123c4eb4ed8cb01966f816aa71a48be73be4f5",
+    "V6_BO/server.js": "1ac4127fce0f4ad769eaa1043273656c3d15f6a897106241ac94ff9bdeba006a"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-access-workflow.json": "3558e7cd3bee63ff69bed166d728a60477d1b6b28fd304cc586761b92d5f83f4",
+    "fayo-1149-cross-session.json": "309ed645730e2dc7e5cf34324c5446f2ede11266f28480a3ec0c44b137cfa55d",
+    "fayo-1149-device-isolation.json": "cfcace6cdaa1a4c66339d7f49f32ed608091530e8560ad68c5e17447663f6969",
+    "fayo-1149-external-conditions.json": "fd7ce60e39d262e6df63bd9ce4bdec5ef5afea9bfb767411689668dd68d65925",
+    "fayo-1149-gate-recovery.json": "4d72b9adb2a1ea8d6f6d5ad08ed1f1072a4a548e31c0515c2265d2809fc414be",
+    "fayo-1149-isolated-entry.json": "23535f0405796e4c96173e89939fa5f482ea8d30c38327abca31ba18f69a86ba",
+    "fayo-1149-pending-fields.json": "f58905c6bd9988b37d74022c8eeb1aaf7e75da10830888150a47d45fa39f0576",
+    "fayo-1149-pending-permissions.json": "ac3068a2a62de55b1c6e15d8d3f1489aaa56d0c89cf1c81874a3655c24671ba7",
+    "fayo-1149-probe-recovery.json": "db7076c7c8b8fe98911b563312f92a514e08da02799a5dbcee529fcf25e187e8"
+  },
+  "items": [
+    {
+      "id": "RT103",
+      "subject": "/api/test-push 路由权限及异常边界 POST E",
+      "group": "鉴权与异常恢复",
+      "decision": "正式验收",
+      "finding": "双宽通道设置原自检按钮取消零请求，确认后网关拒绝、人工重试受理和断连未知分别与原流水核对。未知不重推，重启回读相同。六类拒绝无副作用。",
+      "evidence": [
+        "fayo-1149-probe-recovery.json",
+        "fayo-1149-cross-session.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅本地隔离服务与原产品浏览器，按授权免实体手机。网关传输为本地替代，不证明真实投递或现场账户身份。"
+    },
+    {
+      "id": "FN070",
+      "subject": "setup · 首次配置 POST /api/lock/setup",
+      "group": "鉴权与异常恢复",
+      "decision": "正式验收",
+      "finding": "两宽独立首次设置。原初始化凭证缺失被拒，合法配置成功但响应丢失，页面回查后清除输入，未保存登录态，无重复设置。重新登录核验编辑身份。",
+      "evidence": [
+        "fayo-1149-gate-recovery.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-isolated-entry.json"
+      ],
+      "exception": "仅本地隔离服务与原产品浏览器，按授权免实体手机。网关传输为本地替代，不证明真实投递或现场账户身份。"
+    },
+    {
+      "id": "FN072",
+      "subject": "pendingStatus · 等待批准 GET /api/lock/pending-status",
+      "group": "鉴权与异常恢复",
+      "decision": "正式验收",
+      "finding": "两宽申请端实测批准后落盘失败，原申请暂不发令牌，恢复后同一申请只取得查看权限。再次领取及重启后重放失效。结合拒绝、并发申请及撤权证据。",
+      "evidence": [
+        "fayo-1149-gate-recovery.json",
+        "fayo-1149-access-workflow.json",
+        "fayo-1149-pending-permissions.json",
+        "fayo-1149-device-isolation.json",
+        "fayo-1149-pending-fields.json"
+      ],
+      "exception": "仅本地隔离服务与原产品浏览器，按授权免实体手机。网关传输为本地替代，不证明真实投递或现场账户身份。"
+    }
+  ]
+}

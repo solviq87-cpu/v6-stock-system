@@ -24,11 +24,10 @@
  * never upgrades the snapshot's own decisionUsable verdict.
  */
 const {createHash}=require('node:crypto');
-const {analyzeMarketBreadth}=require('./market-breadth');
+const {analyzeMarketBreadth,observedRows}=require('./market-breadth');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const SCHEMA='market-breadth-daily/v1';
 const MAX_DAYS=1000;
-const CODE=/^\d{6}$/;
 // Key-order-independent digest: the private journal canonicalizes (sorts)
 // keys on write, so a record digest over insertion-ordered JSON would fail
 // its own validation after a restart round-trip.
@@ -38,21 +37,6 @@ const stable=value=>Array.isArray(value)?value.map(stable):
 const digestOf=value=>createHash('sha256').update(JSON.stringify(stable(value))).digest('hex');
 const isRecord=x=>x&&typeof x==='object'&&!Array.isArray(x);
 
-// Mirror of analyzeMarketBreadth's observed-row predicate (valid code,
-// first-seen dedup, comparable return). Kept in lockstep so flag coverage and
-// the identity digest describe exactly the rows the counts describe.
-function observedRows(snapshot){
- const seen=new Set(),rows=[];
- for(const stock of Array.isArray(snapshot?.stocks)?snapshot.stocks:[]){
-  const code=String(stock?.code??stock?.symbol??'');
-  const change=stock?.pctChange;
-  if(!CODE.test(code)||seen.has(code))continue;
-  if(typeof change!=='number'||!Number.isFinite(change)||change<-100||change>100||stock.suspended===true||stock.tradable===false)continue;
-  if(['synthetic','simulated','mock','fixture','testSample','sourceConflict','quoteSourceConflict','conflict','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>stock[k]!==undefined&&stock[k]!==false))continue;
-  seen.add(code);rows.push({code,stock});
- }
- return rows;
-}
 function instantOf(value){
  if(Number.isSafeInteger(value)&&value>0)return value;
  if(typeof value==='string'&&value.trim()){const t=Date.parse(value);if(Number.isSafeInteger(t)&&t>0)return t;}
@@ -80,8 +64,8 @@ function projectBreadthDay(snapshot,options={}){
  const source=typeof snapshot.source==='string'&&snapshot.source.trim()?snapshot.source:null;
  const knownAt=instantOf(snapshot.retrievedAt);
  const startedAt=instantOf(snapshot.startedAt);
- const rows=observedRows(snapshot);
- const digest=digestOf({date,source,universeSize:snapshot.universeSize??null,
+ const {rows,flagConflict}=observedRows(snapshot);
+ const digest=digestOf({...(flagConflict?{flagConflict}:{}),date,source,universeSize:snapshot.universeSize??null,
   rows:rows.map(({code,stock})=>[code,stock.pctChange,
    typeof stock.limitUp==='boolean'?stock.limitUp:null,
    typeof stock.limitDown==='boolean'?stock.limitDown:null,
@@ -102,22 +86,15 @@ function projectBreadthDay(snapshot,options={}){
  if(knownAt&&cutoff&&knownAt>cutoff)
   return unknownDay({date,source,reason:'capture-not-known-at-cutoff',knownAt,digest});
  const breadth=analyzeMarketBreadth(snapshot,
-  {asOf:cutoff??knownAt??Date.now(),minCoverage:options.minCoverage});
+  {asOf:cutoff??knownAt??Date.now(),minCoverage:options.minCoverage,requireLimitCoverage:true});
  if(!breadth.usable)
   return unknownDay({date,source,reason:breadth.reason||'breadth-unusable',knownAt,digest});
- // Limit structure only from explicit flags on every observed row; a partial
- // flag set would understate the count, so it stays null with its coverage.
- const flagCount=key=>rows.filter(({stock})=>typeof stock[key]==='boolean').length;
- const limitUpFlagObserved=flagCount('limitUp'),limitDownFlagObserved=flagCount('limitDown');
- const flagConflict=rows.some(({stock})=>stock.limitUp===true&&stock.limitDown===true);
- const limitCount=(key,observedFlags)=>!flagConflict&&observedFlags===rows.length&&rows.length>0
-  ?rows.filter(({stock})=>stock[key]===true).length:null;
  return seal({schemaVersion:SCHEMA,date:breadth.date,source:breadth.source,status:'observed',reason:null,
   observed:breadth.observed,universeSize:breadth.universeSize,coverage:breadth.coverage,invalid:breadth.invalid,
   up:breadth.up,down:breadth.down,flat:breadth.flat,breadthScore:breadth.breadthScore,
   advanceDeclineRatio:breadth.advanceDeclineRatio,
-  limitUp:limitCount('limitUp',limitUpFlagObserved),limitDown:limitCount('limitDown',limitDownFlagObserved),
-  limitUpFlagObserved,limitDownFlagObserved,
+  limitUp:breadth.limitUp,limitDown:breadth.limitDown,
+  limitUpFlagObserved:breadth.limitUpFlagObserved,limitDownFlagObserved:breadth.limitDownFlagObserved,
   ...(flagConflict?{limitFlagConflict:true}:{}),
   observedAmount:breadth.observedAmount,amountObserved:breadth.amountObserved,amountMissing:breadth.amountMissing,
   qualifiedObserved:breadth.qualifiedObserved,decisionCoverage:breadth.decisionCoverage,

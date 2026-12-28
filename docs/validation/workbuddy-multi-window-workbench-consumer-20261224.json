@@ -1,0 +1,57 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-71",
+ "workItem": "离线多窗口样本外评估（滚动窗口 + embargo + 2 倍佣金/滑点压力）接进 /api/research/complete-run → 原交互研究工作台页面",
+ "capturedAt": "2026-12-24T18:39:48+08:00",
+ "baselineHead": "fcd69aa",
+ "scope": "V6_BO/src/core/complete-workbench.js、V6_BO/public/assets/complete-workbench.js（独占改）、新增 tests/complete-workbench-multi-window-readout.test.js 与 tests/complete-workbench-multi-window-display.test.mjs、新增本证据。沿用既有可选开关与 try/catch 降级合同，纯只读研究能力接线，不改后端既有字段、不新增接口/请求/阈值/状态枚举/第二套引擎。",
+ "rootCause": "V6_BO/src/core/research-validation-suite.js:8-75 的 evaluateResearchSuite 已实现 1-12 滚动样本外窗口 + embargo + 2 倍佣金/滑点压力 + 时点成分（tradingDates/universeHistory/settlements/feeSchedules/riskPolicy 保留），返回 {schemaVersion:1,mode:'offline-research-only',canTrade:false,productionEligible:false,dataset,configuration,folds,summary,limitations}，但全仓零生产消费者（只被 tests/research-validation-suite.test.js、tests/historical-execution-price-basis.test.js 使用）。同链 runCompleteWorkbench 已有 includeHoldingPeriodComparison(:61)、includeStrategyComparison(:92)、validatePublicRules(:80) 等「已算出研究接进原入口」开关模式，唯独缺此项。",
+ "modules": [
+  {
+   "id": "WB-71-A",
+   "workItem": "core 可选开关与只读 multiWindowValidation 字段",
+   "consumer": "POST /api/research/complete-run（server.js:30057-30063）→ src/server/research-job.js:21 → Worker src/server/research-worker.js:4 → runCompleteWorkbench(src/core/complete-workbench.js:53) → result → public/assets/complete-workbench.js:353-360 的 renderSelection/renderForwardAudit/renderEightPointFlow 同处消费。实现代理实测 runResearchJob 返回 folds=2/mode=offline-research-only，非法 options 返回 unavailable（canTrade:false），均 ok:true；UI 侧 opt-in 载荷经 /api/research/complete-run 发出并由 :421 渲染。",
+   "implementation": "src/core/complete-workbench.js:53-76 新增 multiWindowLimits（仅 windows/testDays/gapDays/feeBps/slippageBps/sellTaxBps/topN/initialCash/maxPositionPct/holdDays 十个白名单数值键，类型/整数/范围/组合预算严格校验，未知键拒绝、不补默认值）、multiWindowSuiteOptions；:81 includeMultiWindowValidation 布尔校验；:85-98 在 validateDataset(history) 与 history.asOf<=aShareCalendarDate() 门禁之后用同一 history 调 evaluateResearchSuite(history,options)，try/catch 降级为 {schemaVersion:1,mode:'offline-multi-window-validation',status:'unavailable',reason:…slice(0,180),canTrade:false,verifiedLive:false,weightsChanged:false}；:240 仅在开关开启时以可选字段原样挂 multiWindowValidation（不改写、不截断 folds）。开关关闭时字段缺席；backtest/paper/reconciliation/strategies/selectionEvidence/eightPointFlow/finalEvaluation80 等既有字段与既有开关语义逐字未动。",
+   "before": "git show HEAD 覆盖两个生产文件后，新测试 30 项 2 通过 28 失败。",
+   "after": "恢复修复版 30 项 30 通过 0 失败 0 skipped。",
+   "test": "tests/complete-workbench-multi-window-readout.test.js（24 用例）复用 tests/research-validation-suite.test.js 的 make() 内存 history 夹具直调 runCompleteWorkbench，断言 dataset.sha256 与同 history 直接调 evaluateResearchSuite 一致、folds/summary/configuration 同源、开关关闭时字段缺席、非法/超限 options 与异常时降级 unavailable 且 canTrade:false、既有返回字段逐项不变；tests/complete-workbench-multi-window-display.test.mjs（6 用例）用轻量 DOM harness 断言渲染字段、unknown 不填零、既有三个 render 调用不受影响。"
+  },
+  {
+   "id": "WB-71-B",
+   "workItem": "原工作台页面只读渲染",
+   "consumer": "public/assets/complete-workbench.js:421 在 renderEightPointFlow(result.eightPointFlow) 之后、action==='complete' 分支内调用新增 renderMultiWindowValidation(result.multiWindowValidation)；:387 与 :426 的清理名单同步纳入新段，避免 read/paper 分支残留。",
+   "implementation": "public/assets/complete-workbench.js:325-384 新增 renderMultiWindowValidation，仿 renderForwardAudit(:165) 同型；用既有 DOM helper 逐项展示 status/canTrade/productionEligible/reason、dataset.sha256（仅 64hex）、configuration 的 windows/testDays/gapDays 与压力倍数、summary 的平均/压力平均/最差收益、最差回撤、正收益窗口、已平仓笔数、压力正收益窗口、逐 fold 的 startDate/endDate/embargoDays/baseline 与 stress 收益、stressReturnDeltaPctPoints、blockedOrders、warnings，以及 limitations。status==='unavailable' 或字段缺失/非有限值一律「未知」并保留 reason，不填零、不把描述性样本外结果写成已认证增益、不生成交易或通知入口；标题与说明明确「只读研究、不认证增益」。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核两个生产文件 diff，确认白名单参数不含凭空补值、降级原因有界、可选字段仅开关开启时存在、renderMultiWindowValidation 全程 textContent 注入且既有三个 render 顺序未变；独立复跑新增两测试 30/30、0 fail、0 skipped。",
+  "adjacent": "实现代理相邻组合 HEAD 基线 64/63/1（唯一 not ok 3 'multi-source retry…complete-development.test.js:29'）、修复版 64/63/1 同一编号同一名称；新+相邻 94/93/1 同一失败。该 Windows/HTTP 夹具门未计通过、未绕过。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-05；C37/C03 定向与 HEAD 独立基线工作树失败编号逐条一致。",
+  "projectCheck": "npm run check 通过（failures=[]）、git diff --check=0、四个文件 node --check 通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "tradeoffs": [
+  "交互预算保守收紧 windows<=6、testDays<=60、windows*testDays<=240（suite 自身合同 12/500 之内），避免 30s worker 与 2MiB body 上限被突破；未凭空补默认值、未截断 folds。",
+  "按既有开关模式做 opt-in 而非默认启用，缺档/异常如实保留 unavailable，不伪造 folds/summary；开关关闭时字段完全缺席。",
+  "未顺手给 evaluateResearchSuite 补 assertAdmissibleHistoricalEvidence（属 WB-59 已闭合 / 纯门禁收紧排除项）；未改 evaluateResearchSuite 自身。",
+  "压力倍数与逐窗口收益仅作描述性历史研究展示，明确不认证增益、不产出交易信号、晋级或通知入口。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖。",
+  "fingerprints": "complete-workbench.js、research-validation-suite.js、public/assets/complete-workbench.js 均不在 policyFiles(16)/SEEDS(26)/research-workspace.js:15 files(24)/signal-rule-manifest.js:5 FILES(25) 四份名单内，也不在 diagnosticImplementationManifest 的 455 文件闭包内；currentResearchCodeFingerprint() 与 implementationFingerprint 均不变。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/server/research-job.js、src/server/research-worker.js、public/nova/research.js、research-validation-suite.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退两个生产文件的开关/渲染接线与清理名单，删除两个新增测试与本文档即可恢复旧工作台；不涉及历史档案、账户文件、通知或部署。"
+}

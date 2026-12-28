@@ -1,0 +1,13 @@
+{"privateRoute":false,"authorized":true,"http":200}
+{"privateRoute":false,"action":"unlock","correct":false,"http":200,"code":"rejected","keys":["error","ok"],"localRecovery":false,"privateFields":false}
+{"privateRoute":false,"action":"unlock","correct":true,"http":200,"code":"OTP_CHANNEL_UNAVAILABLE","keys":["code","error","ok","purpose"],"localRecovery":false,"privateFields":false}
+{"privateRoute":false,"action":"trust","correct":false,"http":200,"code":"rejected","keys":["error","ok"],"localRecovery":false,"privateFields":false}
+{"privateRoute":false,"action":"trust","correct":true,"http":200,"code":"OTP_CHANNEL_UNAVAILABLE","keys":["code","error","ok","purpose"],"localRecovery":false,"privateFields":false}
+{"privateRoute":false,"originalDeviceStillAuthorized":true,"issued":false,"privateDeliveryRequests":null}
+{"privateRoute":true,"authorized":true,"http":200}
+{"privateRoute":true,"action":"unlock","correct":false,"http":200,"code":"rejected","keys":["error","ok"],"localRecovery":false,"privateFields":false}
+{"privateRoute":true,"action":"unlock","correct":true,"http":200,"code":"OTP_REQUIRED","keys":["code","error","ok","purpose"],"localRecovery":false,"privateFields":false}
+{"privateRoute":true,"action":"trust","correct":false,"http":200,"code":"rejected","keys":["error","ok"],"localRecovery":false,"privateFields":false}
+{"privateRoute":true,"action":"trust","correct":true,"http":200,"code":"OTP_REQUIRED","keys":["code","error","ok","purpose"],"localRecovery":false,"privateFields":false}
+{"privateRoute":true,"originalDeviceStillAuthorized":true,"issued":false,"privateDeliveryRequests":0}
+{"wrongPasswordReplyIdentical":true,"outbound":false,"passed":true}

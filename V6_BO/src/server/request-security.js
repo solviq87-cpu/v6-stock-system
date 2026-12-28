@@ -35,10 +35,9 @@ function sameOriginOk(req, env = process.env) {
   return sources.every(value => typeof value === 'string' && allowed.has(httpOrigin(value)));
 }
 
-// Existing local Windows onboarding is retained. Public Render onboarding is
-// closed until the operator provides a private, one-time bootstrap capability.
+// Initial ownership always requires the deployment's private bootstrap
+// capability, including local installs, proxies and isolated candidates.
 function initialSetupAuthorized(req, body, env = process.env) {
-  if (env.RENDER !== 'true' && env.QD_REQUIRE_SETUP_TOKEN !== '1') return true;
   const expected = env.QD_SETUP_TOKEN;
   const header = req.headers?.['x-v6-setup-token'], bodyToken = body?.setupToken;
   if (header !== undefined && bodyToken !== undefined && header !== bodyToken) return false;

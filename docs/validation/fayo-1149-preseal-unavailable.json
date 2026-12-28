@@ -1,0 +1,40 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "receipt": {
+        "flags": {
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false
+        },
+        "day": null,
+        "count": 0,
+        "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档"
+      },
+      "cleared503": true,
+      "recovered": true
+    },
+    {
+      "width": 390,
+      "receipt": {
+        "flags": {
+          "marketFrozen": true,
+          "freezeUnavailable": true,
+          "snapshotRetained": false
+        },
+        "day": null,
+        "count": 0,
+        "text": "读取结果 · 全部市场 · 交易日待核验\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 是 · 归档缺失 是 · 保留快照 否\n\n本池尚无盘中归档"
+      },
+      "cleared503": true,
+      "recovered": true
+    }
+  ],
+  "locked": true,
+  "source": null,
+  "replayAt": 1797837600000,
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

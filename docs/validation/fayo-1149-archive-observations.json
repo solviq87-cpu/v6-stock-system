@@ -1,0 +1,52 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "swappedCountsRejected": true,
+      "receipt": {
+        "symbol": "600884",
+        "provider": "imported",
+        "observedAt": 1797854507253,
+        "priceBasis": "unadjusted",
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "label": "当日收盘后 1 根 · 后补 119 根 · 缺失 0 根",
+      "close": 9.84,
+      "ma20": 9.464500000000003
+    },
+    {
+      "width": 1440,
+      "swappedCountsRejected": true,
+      "receipt": {
+        "symbol": "600884",
+        "provider": "imported",
+        "observedAt": 1797854507253,
+        "priceBasis": "unadjusted",
+        "from": "2026-06-29",
+        "to": "2026-12-21",
+        "bars": 120,
+        "firstObservations": {
+          "sameDay": 1,
+          "late": 119,
+          "missing": 0
+        }
+      },
+      "label": "当日收盘后 1 根 · 后补 119 根 · 缺失 0 根",
+      "close": 9.84,
+      "ma20": 9.464500000000003
+    }
+  ],
+  "archiveHash": "a8f19c9aa5a5083a15bcd266b1a2bbcd71c65f6339fbd94ec3ddec3db56c2b4b",
+  "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+  "provider": "sina",
+  "causalHistory": false,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

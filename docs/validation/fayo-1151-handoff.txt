@@ -1,0 +1,80 @@
+绯曜 FAYO　统一候选交接　2026-12-26（北京时间）
+仓库 https://github.com/solviq87-cpu/v6-stock-system
+候选 https://github.com/solviq87-cpu/v6-stock-system/pull/1151
+分支 integration/fayo-wb129-phoenix-20261226
+原工作区 /workspace/unified
+以 #1151 当前远端 head 为准。本文随收尾提交保存，上一批可回退对照为 82203c67b4e1b54c928e968d3b60ff10d089a8cb。
+
+一、先核对候选，避免覆盖
+#1149　4baad166ee0d8c879e1f4cfce30fc55188e2fc0d
+#1150 WB129　9f6f551d2edbe969c4abb9b6bccaf0b40bdf9e65
+凤凰九窗口　9846b205729ff05d543923cb872fce27922c828d
+统一候选整合点　a846db3347735896dd44eb0e9f4457e0cd351610
+dev 对照　9afcee50a5de318aa48b6bfa10e152120ec534f1
+已核对上述三条开发线均在候选历史中。#1149 已是 WB129 祖先，不重新合并。以现有九窗口、四组22池及40卡为准。
+未获授权合并 dev/main、部署、实盘、发通知、接触真实账户密钥、增加费用或修改正式权重和门禁。
+
+二、正式登记
+https://github.com/solviq87-cpu/v6-stock-system/issues/168
+本次回读正文为 953/1229，包含 C16、RT013、RT015、REPORT12。剩余 276，含待技术裁定 170 和实际遗留 106。复核申请未计入签收。本次未修改 #168。
+已向 #1151 提请 40 项
+C26、FD007、FD187、FD188、FD189、FD190、FD192、FD193、FD194、FD195、FD205、FD206、FD207、FD208、FD212、R01、R02、R03、R04、R06、R07、R08、R09、R13、R14、R15、R23、REPORT03、REPORT13、REPORT14、MD30、UI12、UI13、STATE02、STATE03、STATE04、STATE05、STATE06、STATE07、STATE08
+
+尚未提请 130 项
+09.a、09.o、09.p、09.r、11.a、11.b、12.a、13.a、15.a、16.a、16.b、17.a、18.a、20.a、21.a、21.b、22.b、25.a、27.a、28.a、31.a、31.b、32.j、40.a、41.c、41.d、42.b、44.a、45.a、45.b、48.c、48.e、49.b、49.e、49.g、51.a、51.b、51.c、51.d、80.i、C03、C07、C11、C12、C20、C23、C25、C32、C37、FN011、FN038、FN039、FN043、FN061、FN073、FN083、FN093、FN096、FN099、FN103、FN104、FN106、FN109、FN115、FN116、FD139、FD155、FD156、FD157、FD158、FD179、FD243、FD244、FD251、FD252、RT065、RT071、RT082、POOL10、POOL17、POOL18、POOL20、R16、REVIEW04、REVIEW09、REVIEW10、REVIEW11、REVIEW12、REVIEW13、REPORT04、REPORT10、REPORT11、MD03、MD06、MD08、MD10、MD13、MD18、MD21、MD23、SYS01、SYS02、SYS06、SYS10、SYS16、SYS31、SYS32、SYS40、SYS42、SYS49、STR01、STR02、STR03、STR04、STR05、STR06、STR07、STR08、STR09、STR10、STR11、STR13、EV04、EV06、EV11、UI02、UI03、UI04、MD36、SYS50
+
+C剩余23 项
+14.b、30.d、30.f、30.g、53.e、EV05、EV09、EV10、EV15、FLOW09、FLOW10、FN086、FN095、MD02、MD25、R18、R19、R20、REPORT01、REPORT07、REPORT09、STATE01、SYS14
+
+D依赖条件33 项
+ACT14、FD017、FD116、FD176、FD225、FD226、FD234、FD235、FD238、FLOW07、FLOW08、FN082、FN101、FN111、FN112、FN113、FN114、MD01、MD07、MD17、POOL01、POOL04、POOL22、REPORT02、REPORT08、SITE01、SYS11、SYS22、SYS23、SYS24、SYS41、SYS44、SYS47
+
+盘中待验8 项
+FD182、FD191、FD200、FD209、FD229、MD14、MD15、R17
+
+外部阻断42 项
+04.a、04.b、15.b、23.a、49.d、80.p、ACT15、C18、C19、EV12、FD008、FD009、FD010、FD011、FD012、FD067、FD068、FD069、FD070、FD073、FD074、FD075、FD076、FN063、FN065、FN066、MD34、MD35、OUT06、R21、R24、REPORT06、SITE02、SITE03、SITE04、STR12、SYS04、SYS43、SYS45、SYS46、SYS48、UI06
+
+三、可追溯结果
+上批修复报价撤回后残留旧价量、C40 缺辅助池时误拦有效两池、日线涨幅口径和调度时点。MD30 的 141 条原涨停信号均可关联雷达落档，10 条可追到 15 秒内同版供数回读。涨速提名无准入正例。
+本批修复 C26/C29 短增量使原历史不可读取。600884 新浪不复权原 120 根只补 4 根，首次可知时间按原件保留。最新 9.69 元、20982826 股，对照腾讯 209828 手。原档于周六补齐，不得倒填为周五已知。恢复快照重名时，仅对同版本、同日且逐字段一致的唯一原报价附加收盘复盘关联，当前行情仍优先。
+正式入口 / 与 /m 的编辑身份分别核对 C26 全部 124 根原文和 C29 的 36 条规则、100 条判断条件。两端读到同一笔收盘凭据。手机宽度仅代表浏览器联调。
+12 月 25 日独立历史场景展开 40 卡，59/68 接口已读，210/297 处有值。297 处登记在 22 张卡，另外 18 张不能靠字段计数验收。自动研究回包 200，实际读取 124 根。不代表 40 卡全绿。此前 22 日同批为 58/68、242/297。两次场景不同，禁止累加。
+本批九条未满足接口
+/api/auction-review　业务条件未满足 · 600884 在 2026-12-25 缺少竞价信号留档，不能判定是否入选
+/api/stock-news-risk　业务条件未满足 · 未取得东方财富两栏快讯覆盖快照，风险未知，不能推荐
+/api/risk-workbench　业务条件未满足 · 账户风险证据不完整，含共享约束的标的范围有 16 项无法评估 · 数据缺失 15 项
+/api/reference-indexes　业务条件未满足
+/api/research/deep/capital-policy　数据异常 · rejected
+/api/reference-strategy-stats　业务条件未满足 · 暂无可确认的策略统计
+/api/research/learning-runtime　业务条件未满足 · 私有研究任务未配置
+/api/learn-fused　业务条件未满足 · 尚无历史学习样本，未计算命中率
+/api/fast-stock-moves　业务条件未满足 · 非交易时段，暂无异动快照
+
+EV15 已核 97 笔信号、14 个时间边界和 16 次双宽操作。仍需发布方公告、政策原件及有效资金正例。首次可知时间不能用事后补采替代。
+原八阶段 24 点按最近一次实质核验保留
+S1-K1 继承　S1-K2 部分完成　S1-K3 部分完成
+S2-K1 部分完成　S2-K2 部分完成　S2-K3 部分完成
+S3-K1 部分完成　S3-K2 部分完成　S3-K3 通过
+S4-K1 继承　S4-K2 部分完成　S4-K3 部分完成
+S5-K1 未通过　S5-K2 部分完成　S5-K3 部分完成
+S6-K1 通过　S6-K2 部分完成　S6-K3 通过
+S7-K1 部分完成　S7-K2 部分完成　S7-K3 部分完成
+S8-K1 通过　S8-K2 部分完成　S8-K3 未通过
+
+四、验证与恢复入口
+79330c887717589ad616d877f7855ad2f4033106 是已核对后端及网页 L4 的完整对照，八个工作流成功，条件跳过另列。82203c67 的 WB129 回归 201 通过，0 失败，0 跳过。两版隔离启动与升级对照均已完成。本批增量测试 54+29 通过，未代替新提交全量 CI、真机或生产验收。
+接手时先 git status --short --branch，git fetch origin integration/fayo-wb129-phoenix-20261226，再对照 git rev-parse HEAD 和 git rev-parse FETCH_HEAD。工作区有改动时先保留，禁止强制推送或 reset 覆盖。
+查看最新提交的 V6 CI、V6 UI Browser Geometry、WB129 等实际结论。按相同 SHA 查失败步骤与回执。被后续推送取代的运行不能计为成功。先处理未满足接口及权限，再按原编号补证。盘中只复用原工作区的唯一守候，先查日志、锁、进程与交易日。已登记的 12 月 28 日开盘安排须以实际执行回执为准。行情不齐、外部授权和自然观察期分别保留。
+回退时在新目录检出对照提交，核对权限、只读与数据版本。保留独立持久化目录和行情原档，禁止用临时账户文件覆盖正式数据。未部署，无生产回滚操作。
+
+五、仓库定位
+AGENTS.md、V6_BO/AGENTS.md、HANDOFF.md、DEPLOYMENT.md
+docs/validation/fayo-1149-handoff-latest.md
+docs/validation/fayo-1151-progress.md
+docs/validation/fayo-1151-browser/10584ca5/per-item.json　原152与106逐项条件
+docs/validation/fayo-1151-browser/review-4d7a387a/taskbook.json　长版24点
+docs/validation/fayo-1151-browser/review-79330c88/　行情、权限、C26、收盘与升级
+docs/validation/fayo-1151-browser/review-82203c67/　本批增量日线、研究、逐卡回包及测试
+docs/validation/fayo-1151-per-sha.json　历史38加8条逐提交回执
+行情缓存和临时浏览器文件不在 Git 中。仅凭源码无法恢复未持久化的行情原文。

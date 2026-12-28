@@ -1,6 +1,7 @@
 'use strict';
 
 /** Deterministic offline paper-order lifecycle ledger. No broker connectivity. */
+const {priceToTickCents}=require('./a-share-price-limit');
 const roundCent = value => Math.round((value + Number.EPSILON) * 100);
 const money = cents => cents / 100;
 const safePositiveInt = value => Number.isSafeInteger(value) && value > 0;
@@ -19,6 +20,7 @@ function createPaperOrderLedger({ initialCash, feeBps = 8, sellTaxBps = 5, lotSi
   let sequence = 0;
   let currentTradingDay = null;
   const orders = new Map();
+  const filledCents = new Map();
   const positions = new Map();
   const events = [];
   const fills = [];
@@ -38,9 +40,8 @@ function createPaperOrderLedger({ initialCash, feeBps = 8, sellTaxBps = 5, lotSi
     if (!safePositiveInt(quantity) || quantity % lotSize !== 0) throw new Error('委托数量必须为正整数且符合整手规则');
     if (typeof limitPrice !== 'number' || !Number.isFinite(limitPrice) || limitPrice <= 0) throw new Error('委托价格无效');
     if (!validDay(tradingDay) || (currentTradingDay && tradingDay !== currentTradingDay)) throw new Error('交易日期无效或与当前交易日不一致');
-    if (!currentTradingDay) currentTradingDay = tradingDay;
-    const priceCents = roundCent(limitPrice);
-    if (priceCents <= 0) throw new Error('委托价格精度无效');
+    const priceCents = priceToTickCents(limitPrice);
+    if (!(priceCents > 0)) throw new Error('委托价格精度无效');
     const reserve = side === 'BUY' ? Math.ceil(priceCents * quantity * (1 + feeBps / 10000)) : 0;
     if (!Number.isSafeInteger(reserve)) throw new Error('委托金额超出安全整数范围');
     if (side === 'BUY' && reserve > cashCents - reservedCashCents) throw new Error('可用资金不足');
@@ -49,6 +50,7 @@ function createPaperOrderLedger({ initialCash, feeBps = 8, sellTaxBps = 5, lotSi
       if (!p || p.sellableShares < quantity) throw new Error('可卖持仓不足或不满足T+1');
       p.sellableShares -= quantity;
     }
+    if (!currentTradingDay) currentTradingDay = tradingDay;
     reservedCashCents += reserve;
     const order = { id, side, code, quantity, filledQuantity: 0, remainingQuantity: quantity, limitPrice: priceCents / 100, tradingDay, status: ORDER_STATES.NEW, reservedCashCents: reserve, averageFillPrice: null };
     orders.set(id, order);
@@ -60,9 +62,12 @@ function createPaperOrderLedger({ initialCash, feeBps = 8, sellTaxBps = 5, lotSi
     const order = orders.get(orderId);
     if (!order || ![ORDER_STATES.NEW, ORDER_STATES.PARTIALLY_FILLED].includes(order.status)) throw new Error('订单不存在或已终态');
     if (!safePositiveInt(quantity) || quantity > order.remainingQuantity || quantity % lotSize !== 0) throw new Error('成交数量无效');
-    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0 || roundCent(price) > roundCent(order.limitPrice) && order.side === 'BUY' || roundCent(price) < roundCent(order.limitPrice) && order.side === 'SELL') throw new Error('成交价格超出限价约束');
+    const cents=priceToTickCents(price);
+    if (!(cents>0) || (order.side==='BUY' ? price>order.limitPrice : price<order.limitPrice)) throw new Error('成交价格超出限价约束或精度无效');
     if (!validDay(tradingDay) || tradingDay < order.tradingDay || tradingDay !== currentTradingDay) throw new Error('成交日期无效');
-    const grossCents = roundCent(price) * quantity;
+    const grossCents = cents * quantity;
+    const filledValue=(filledCents.get(order.id)??0)+grossCents;
+    if(!Number.isSafeInteger(filledValue))throw new Error('累计成交金额超出安全整数范围');
     if (!Number.isSafeInteger(grossCents)) throw new Error('成交金额超出安全整数范围');
     const feeCents = Math.round(grossCents * feeBps / 10000) + (order.side === 'SELL' ? Math.round(grossCents * sellTaxBps / 10000) : 0);
     if (order.side === 'BUY') {
@@ -98,13 +103,13 @@ function createPaperOrderLedger({ initialCash, feeBps = 8, sellTaxBps = 5, lotSi
       p.basisCents -= releasedBasis;
       if (p.shares === 0) positions.delete(order.code);
     }
-    const previousFilledValue = order.averageFillPrice === null ? 0 : roundCent(order.averageFillPrice) * order.filledQuantity;
+    filledCents.set(order.id,filledValue);
     order.filledQuantity += quantity;
     order.remainingQuantity -= quantity;
-    order.averageFillPrice = (previousFilledValue + roundCent(price) * quantity) / order.filledQuantity / 100;
+    order.averageFillPrice = money(filledValue) / order.filledQuantity;
     order.status = order.remainingQuantity === 0 ? ORDER_STATES.FILLED : ORDER_STATES.PARTIALLY_FILLED;
     fills.push({ t: Date.parse(`${tradingDay}T00:00:00Z`), tradeId: `${order.id}:${order.filledQuantity}`, side: order.side, code: order.code, shares: quantity, amount: money(grossCents), fee: money(feeCents) });
-    emit('ORDER_FILL', order, { quantity, price: roundCent(price) / 100, gross: money(grossCents), fee: money(feeCents), tradingDay });
+    emit('ORDER_FILL', order, { quantity, price: money(cents), gross: money(grossCents), fee: money(feeCents), tradingDay });
     if (order.status === ORDER_STATES.FILLED) {
       if (order.side === 'BUY' && order.reservedCashCents > 0) {
         const releasedCents = order.reservedCashCents;

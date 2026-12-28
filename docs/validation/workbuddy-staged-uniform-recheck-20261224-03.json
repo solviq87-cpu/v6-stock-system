@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-UNIFIED-04",
+  "workItem": "WB-66～69（四项真实业务增量）后的阶段性统一复验（只读定向，不替代正式验收）",
+  "capturedAt": "2026-12-24T17:45:00+08:00",
+  "head": "cbe585b",
+  "purpose": "按用户要求做阶段性统一复验而非把局部通过当作全系统验收；只做只读定向复验与失败归类，不改正式状态、分母或签收，不另立验收台账。",
+  "checks": [
+    {
+      "id": "new-and-modified-tests",
+      "command": "node --test V6_BO/tests/advanced-risk-view-defense-readout.test.mjs V6_BO/tests/deep-decision-shrinkage-consumer.test.js V6_BO/tests/deep-research-shrinkage-readout.test.mjs V6_BO/tests/governance-industry-horizon-readout.test.js V6_BO/tests/market-phenomena-breadth-daily-display.test.mjs",
+      "result": {"tests": 24, "pass": 24, "fail": 0, "skipped": 0},
+      "note": "5 个本批新增测试文件（7+5+3+3+6 项）；各实现代理另以 git show HEAD:<生产文件> 覆盖做红→绿对照，修前分别 0/7、6 项 1/5、6 项 5/1（移走模块 0/1）、0/3、修后全绿"
+    },
+    {
+      "id": "adjacent-combination",
+      "command": "node --test c-portfolio-defense.test.js c-portfolio-defense-runtime.test.js runtime-acceptance-view.test.mjs factor-industry-multihorizon.test.js research-governance-cache.test.js research-stage4-covariance-g.test.js stage4-covariance-diagnostics.test.js",
+      "result": {"tests": 64, "pass": 63, "fail": 1, "skipped": 0},
+      "baseline": "HEAD 07134e7 独立工作树同为 64/63/1，唯一失败同为 not ok 33 'offline archived price evidence produces an append-only private research report, never trades'（forward-tracking-store.js:174 util-linux flock 缺失）",
+      "classification": "ENV-WIN-FLOCK：账户锁需要可用的系统 util-linux flock 工具，业务断言未执行、不计通过",
+      "delta": "失败编号逐条一致，无新增业务失败"
+    },
+    {
+      "id": "C37-unified-recheck",
+      "command": "node --test V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/tests/daily-pick-review.test.js V6_BO/test/producer-review-readout.test.mjs V6_BO/test/muse-live-ui-restore.test.mjs V6_BO/tests/pick-execution-evidence-consistency.test.js V6_BO/tests/stage4-observation-execution-projection.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "result": {"tests": 86, "pass": 62, "fail": 24, "skipped": 0},
+      "baseline": "HEAD 独立工作树同为 86/62/24；失败编号 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66 逐条一致",
+      "classification": "23 项『研究目录须为0700』+ 1 项 studio fixture / flock 派生 ECONNREFUSED，业务断言未执行、不计通过",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "C03-targeted",
+      "command": "node --test V6_BO/tests/shortline-close.test.js V6_BO/test/muse-c03-receipts.test.mjs V6_BO/test/muse-c03-pool-board.test.mjs V6_BO/tests/closing-card-snapshot.test.js",
+      "result": {"tests": 40, "pass": 33, "fail": 7, "skipped": 0},
+      "baseline": "HEAD 独立工作树同为 40/33/7；失败编号 13,14,16,22,27,29,38 逐条一致",
+      "classification": "6 项 closing-card-snapshot.js:277 的 0600 mode 门 + 1 项 studio fixture / flock 派生",
+      "delta": "无新增失败"
+    },
+    {
+      "id": "project-check",
+      "command": "npm run check（cd V6_BO）；git diff --check；node --check 各新增/改动文件",
+      "result": "ok=true、failures=[]、433 前端模块语法核验通过；git diff --check=0；node --check 全通过"
+    },
+    {
+      "id": "baseline-method",
+      "command": "git worktree add --detach <独立基线目录> HEAD（07134e7）→ 在基线树与修复树跑完全相同的相邻组合、C37、C03 命令 → git worktree remove",
+      "result": "三组数字与失败编号集逐条一致，证实本批四项增量为纯附加、无回归"
+    }
+  ],
+  "batches": [
+    "WB-66 803feb4 组合攻防五类证据接回原风险中心页只读展示",
+    "WB-67 14f9b0c G06 收缩协方差接进深研档案证据与既有页面消费链",
+    "WB-68 67732e4 同源采样现象与日广度积累接进原研究页只读投影",
+    "WB-69 cbe585b 行业多期限 IC 冻结诊断接进研究治理报告只读回执"
+  ],
+  "reconDecisions": [
+    "30.c/30.h 纳入 candidate-factor-registry.js 被否：两者已正式签收且已由 factor-daily-research-cycle.js:583/589 与 dtl 链真实消费；registry 会置 shadow-candidate/validated:false，且无预注册/独立留出合同可复用，扩展需改 policyFiles 从而改变算法源码指纹使历史预注册 fail-closed 失效",
+    "板块成员接线（sectorBreadth / sectorMembership）：仓内仅有夹具与 inventory.json，未见合法归档成员原件，属真实样本不可用，按原条件保留阻塞",
+    "projectIndexBreadthDivergence 接 decisionWeather / 仓位上限会触及正式阈值与冻结档且跨 researchOnly 边界，排除",
+    "center-history.js:133、intelligence-visuals.js:77、server.js:30097、batchConsistency / candidatePublication / scanReceiptEvidenceGate / marketEvidenceAdverse 系列均为已登记闭合项或刻意设计，不重复开发"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未重试受阻传输排查、未触真实交易/通知/生产账户",
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "conclusion": "本批四项均为「既有后端能力接进原真实用户路径」的正向增量，各自带主代理式红绿对照、相邻组合与 HEAD 独立基线工作树的失败编号逐条一致；最终定向复验无新增业务失败。完整原 Linux 门禁、真实双角色、真机、盘中 8 项与 42 项外部阻断仍按总任务书留待适用阶段集中复核，本证据不等于全系统验收或正式签收。"
+}

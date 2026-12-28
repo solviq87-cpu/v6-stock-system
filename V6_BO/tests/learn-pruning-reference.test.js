@@ -2,9 +2,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function run(signals,limit){
  const source=fs.readFileSync(require.resolve('../server.js'),'utf8');
- const start=source.indexOf('function pruneSignals(limit = 2600) {'),end=source.indexOf('// ⚠️ 原「概率量纲清洗',start);
+ const start=source.indexOf('const LEARN_SIGNAL_LIMIT = 2600;'),end=source.indexOf('// ⚠️ 原「概率量纲清洗',start);
  const context={S:{learn:{signals:structuredClone(signals)}},normDate:d=>d,console:{log(){},warn(){}}};vm.createContext(context);
- vm.runInContext(source.slice(start,end),context);const result=context.pruneSignals(limit);
+ vm.runInContext(source.match(/^const isBacktestSample = .*$/m)[0]+'\n'+source.slice(start,end),context);const result=context.pruneSignals(limit);
  return JSON.parse(JSON.stringify({result,signals:context.S.learn.signals}));
 }
 test('learning prune returns an explicit no-drop summary and preserves below-limit samples',()=>{
@@ -45,4 +45,12 @@ test('existing Tencent batch labels recent, future and missing provider times wi
  assert.equal((await txRows('20261106100000'))[0].quoteFreshness,'recent-unverified');
  assert.equal((await txRows('20261106100001'))[0].quoteFreshness,'future');
  const [r]=await txRows('invalid');assert.equal(r.quoteAt,null);assert.equal(r.quoteFreshness,'unknown');
+});
+
+test('live registration reclaims historical capacity before per-day quotas',()=>{
+ const active=[1,2,3].map(ts=>({ts,date:'2026-11-19',type:'pool'}));
+ const historical=[{type:'histzt',date:'2026-11-18'},{type:'trend',hist:true,date:'2026-11-17'}];
+ const r=run([...historical,...active],3);
+ assert.deepEqual(r.signals,active);
+ assert.deepEqual(r.result,{total:3,dropped:2,droppedByType:{histzt:1,trend:1}});
 });

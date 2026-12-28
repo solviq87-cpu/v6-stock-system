@@ -18,7 +18,7 @@ function context(names,extra={},now=friday){
  vm.runInContext([dedupState,...actual.map(fn)].join('\n'),c);return c;
 }
 function wire(symbol='sh000001',at='20261113100000',price='3000',pct='1'){
- const f=Array(40).fill('0');Object.assign(f,{3:price,30:at,32:pct});return `v_${symbol}="${f.join('~')}";`;
+ const f=Array(40).fill('0');Object.assign(f,{2:symbol.slice(2),3:price,30:at,32:pct});return `v_${symbol}="${f.join('~')}";`;
 }
 function auction(data,now=friday){return context(['fetchAuctionTicks','fetchAuctionTicksEM','fetchAuctionTicksTx','parseTxAuctionMinute','txMarket','txRaw','providerDay'],{get:async()=>({data}),txJSON:async()=>null},now);}
 const bar=(stamp='2026-11-13 09:15',price='10')=>`${stamp},10,${price},10.2,9.8,0`;
@@ -69,4 +69,13 @@ test('auction keeps only auction minutes, orders bars and rejects duplicate minu
 test('auction missing values remain unknown and do not borrow legacy pre.close',async()=>{
  const c=auction({pre:{close:99},preClose:'',trends:['2026-11-13 09:15,10,10,,,']});const r=await c.fetchAuctionTicks('600000');
  assert.equal(r.preClose,null);assert.equal(r.bars[0].high,null);assert.equal(r.bars[0].low,null);assert.equal(r.bars[0].vol,null);
+});
+
+test('a wrong inner index id quarantines even a previously valid sibling of the same code',async()=>{
+ const sh=wire('sh000001'),other=wire('sz399001');
+ const wrong=sh.replace('~000001~','~399006~');
+ for(const raw of [sh+other+wrong,wrong+other+sh]){
+  const c=context(['fetchIdxRt','batchQuoteAtPublication'],{txGet:async()=>Buffer.from(raw)});
+  assert.deepEqual(Array.from(await c.fetchIdxRt(),r=>r.code),['0.399001']);
+ }
 });

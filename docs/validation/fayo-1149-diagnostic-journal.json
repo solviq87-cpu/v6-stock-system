@@ -1,0 +1,81 @@
+{
+  "page": {
+    "task": "SYS15",
+    "scope": "isolated-local-failure",
+    "route": "/api/client-error",
+    "view": "settings/diagnostics",
+    "before": {
+      "scope": "client-diagnostics",
+      "segmentBytes": 1048576,
+      "segments": 2,
+      "maxDays": 30,
+      "saved": 0,
+      "failed": 0,
+      "rotated": 0,
+      "expired": 0,
+      "lastFailure": null,
+      "lastSaved": null,
+      "fault": null
+    },
+    "failed": {
+      "scope": "client-diagnostics",
+      "segmentBytes": 1048576,
+      "segments": 2,
+      "maxDays": 30,
+      "saved": 1,
+      "failed": 1,
+      "rotated": 0,
+      "expired": 0,
+      "lastFailure": 1797789595664,
+      "lastSaved": 1797789595638,
+      "fault": "append"
+    },
+    "after": {
+      "scope": "client-diagnostics",
+      "segmentBytes": 1048576,
+      "segments": 2,
+      "maxDays": 30,
+      "saved": 2,
+      "failed": 1,
+      "rotated": 0,
+      "expired": 0,
+      "lastFailure": 1797789595664,
+      "lastSaved": 1797789596301,
+      "fault": null
+    },
+    "where": "settings/diagnostics",
+    "lines": 2,
+    "credentialsRetained": false,
+    "pushCalls": 0
+  },
+  "scope": "controlled-capacity-and-clock",
+  "writes": 173,
+  "files": [
+    {
+      "bytes": 12179,
+      "rows": 1,
+      "audit": "no-pattern-found"
+    },
+    {
+      "bytes": 1047394,
+      "rows": 86,
+      "audit": "no-pattern-found"
+    }
+  ],
+  "rotated": 2,
+  "restarted": {
+    "scope": "client-diagnostics",
+    "segmentBytes": 1048576,
+    "segments": 2,
+    "maxDays": 30,
+    "saved": 1,
+    "failed": 2,
+    "rotated": 0,
+    "expired": 2,
+    "lastFailure": 1800467996301,
+    "lastSaved": 1800467996301,
+    "fault": null
+  },
+  "consoleSamples": 4,
+  "sharedTargetUnchanged": true
+}

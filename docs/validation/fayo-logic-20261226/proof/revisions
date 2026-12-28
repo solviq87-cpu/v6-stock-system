@@ -1,0 +1,9 @@
+8abf9361574dd1c48f3a7068469073e222bd2de9 Separate the annual open-session denominator from the combined calendar range
+f0a2005dd7248e57beef9457e464969019ffe651 Distinguish retaining an opportunity score from permitting an upgrade with missing evidence
+b07ee83bc3157458e1c3fe67006fe7eeecf409d7 Use actual receivedAt and independent preClose for overnight observations
+0c0db843ab78c91991018c38d288b76eb633f11c Port independent timing, quote identity, cost and risk corrections to 2b95326e
+a85cbcfb6fa7eb21a9c129d9afd8f3a7d5d6a04a Keep locally reviewed requests out of actionable stale synced inbox
+ae897331852abcd175dcf85f82806ead48ba3f5c Extend original C19 on Tianshu with archive-bound paging, source links and retry
+131987df9cb3d3e0da84aaead0c317b0c40716b7 Mark 50 to 300 CNY hundred-million total cap as preference only in screening check and review
+3e50472fba59112c8c5f8f33a344e54630a0ee4d Record independent cold restore against corrected daily learning diagnostics
+90a8143f8b6f196c51759e5e8d18c9c2d2f471c2 Audit candidate only: reconcile research and simulated cash, guard archive and lock boundaries, restore C20

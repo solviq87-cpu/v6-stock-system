@@ -1,7 +1,7 @@
 import {cardSurface,evidenceFacts} from './card-system.mjs';
 import {dailyCandleChart} from './daily-candle-chart.mjs';
 import {h,button,format,money,dateTime,updateReadout} from './ui.js';
-import {decisionSelectionSummary} from './decision-brief.mjs';
+import {decisionSelectionSummary,decisionExpiry} from './decision-brief.mjs';
 import {channelStatusFor,watchChannelStatus} from './push-log-readout.mjs';
 import {readDecisionBoard,stockConclusion} from './decision-model.mjs';
 import {createCommandSelection} from './command-selection.mjs';
@@ -146,7 +146,7 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
   brief&&!detachedBrief ? null : h('header',{},h('div',{},h(detachedBrief?'h2':'h1',{},detachedBrief?'后台正式决策与多策略共振':'今日作战台')),
    h('div',{class:'fy-decision-time-summary'},count,detachedBrief?brief?.overview?.querySelector?.('.fy-brief-times'):null)),
   heroSlot || (brief?null:weather),cards,executionBar,detachedBrief?null:brief?.overview,detachedBrief?null:brief?.review,detachedBrief?null:brief?.account,executionProof,coverage,rules,links,queries);
- let board=null,lastDay='',readError='',restoredCards=false,execution=null;
+ let expiryTimer,board=null,lastDay='',readError='',restoredCards=false,execution=null;
  const history=new Map(),pending=new Set();
  const active=()=>!ctx.signal?.aborted;
  const selected=card=>ctx.decisionSelection?.code===card.code&&ctx.decisionSelection?.day===card.day;
@@ -225,7 +225,18 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
  }
  function paint(){
   if(!active())return;
-  board=readDecisionBoard(ctx.decisionPayload,{now:Date.now()});
+  clearTimeout(expiryTimer);
+  const readAt=Date.now();
+  board=readDecisionBoard(ctx.decisionPayload,{now:readAt});
+  if(board.cards.length){
+   const until=Math.min(...board.cards.map(card=>decisionExpiry(card,board.calculatedAt,board.decisionEntries)));
+   // Repaint locally at the first expiry. Do not trigger another source
+   // request or extend the existing five-second refresh cadence.
+   if(Number.isSafeInteger(until)&&until>=readAt){
+    expiryTimer=setTimeout(paint,Math.max(0,until-Date.now()+1));
+    expiryTimer.unref?.();
+   }
+  }
   if(board.day!==lastDay){history.clear();lastDay=board.day;}
   const w=board.weather;
   count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
@@ -243,7 +254,7 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
   execution=readExecutionChecklist(ctx.decisionPayload?.executionChecklist,{day:board.day,role:ctx.role});
   const items=[...execution.items].sort((a,b)=>Number(b.state==='risk-pending')-Number(a.state==='risk-pending')).slice(0,3);
   updateReadout(checklist,...(items.length?items.map(item=>h('li',{'data-execution-code':item.code,'data-execution-state':item.state,'data-day':item.day,title:item.name+' · '+item.reason},item.code+' · '+item.label)):
-   [h('li',{'data-execution-state':execution.status},execution.status==='private'?'编辑身份可查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
+   [h('li',{'data-execution-state':execution.status},execution.status==='private'?'请登录后查看执行状态':execution.status==='no-plans'?'尚无执行计划':'执行状态未知')]));
   paintExecutionProof();
   paintCoverage();
   const lines=[...(w.basis||[]).map(item=>typeof item==='string'?item:
@@ -276,6 +287,6 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
  };
  const timer=setInterval(refreshVisible,5000);timer.unref?.();
  document.addEventListener?.('visibilitychange',refreshVisible);globalThis.window?.addEventListener('online',refreshVisible);
- ctx.signal?.addEventListener('abort',()=>{clearInterval(timer);document.removeEventListener?.('visibilitychange',refreshVisible);globalThis.window?.removeEventListener('online',refreshVisible);},{once:true});
+ ctx.signal?.addEventListener('abort',()=>{clearTimeout(expiryTimer);clearInterval(timer);document.removeEventListener?.('visibilitychange',refreshVisible);globalThis.window?.removeEventListener('online',refreshVisible);},{once:true});
  return host;
 }

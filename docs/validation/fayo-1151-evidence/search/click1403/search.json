@@ -1,0 +1,74 @@
+[
+  {
+    "width": 390,
+    "http": 200,
+    "code": "000001",
+    "name": "平安银行",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "平安银行 000001\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  },
+  {
+    "width": 390,
+    "http": 200,
+    "code": "600519",
+    "name": "贵州茅台",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "贵州茅台 600519\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  },
+  {
+    "width": 390,
+    "http": 200,
+    "code": "920081",
+    "name": "欧伦电气",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "欧伦电气 920081\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  },
+  {
+    "width": 1440,
+    "http": 200,
+    "code": "000001",
+    "name": "平安银行",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "平安银行 000001\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  },
+  {
+    "width": 1440,
+    "http": 200,
+    "code": "600519",
+    "name": "贵州茅台",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "贵州茅台 600519\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  },
+  {
+    "width": 1440,
+    "http": 200,
+    "code": "920081",
+    "name": "欧伦电气",
+    "price": null,
+    "pct": null,
+    "currentQuote": null,
+    "ui": "欧伦电气 920081\n未提供命中理由",
+    "overflow": false,
+    "nameRead": true
+  }
+]

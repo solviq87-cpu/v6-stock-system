@@ -57,6 +57,71 @@ function validRewardRisk(plan,conclusion){
   receipt.costBasis==='gross-before-fees-slippage-and-T+1-gap-risk'&&finite(receipt.ratio)&&
   Math.abs(receipt.ratio-ratio)<=Number.EPSILON*8*Math.max(1,Math.abs(ratio)));
 }
+// Admission is tied to the original calculation, while expiry remains
+// effective during display. A later paint cannot repair future evidence.
+function receiptTime(value){
+ if(time(value))return value;
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value)||
+    !decisionDay(value.slice(0,10)))return null;
+ const at=Date.parse(value);
+ return time(at)?at:null;
+}
+function receiptCurrent(row,q,day,calculatedAt,now){
+ for(const part of [row,row.quality,row.feed]){
+  if(part==null||typeof part!=='object')continue;
+  if(Array.isArray(part)||['code','symbol'].some(k=>part[k]!=null&&part[k]!==q.code)||
+    ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==q.quoteAt)||
+    part.tradeDate!=null&&decisionDay(part.tradeDate)!==day||
+    part.quoteSource!=null&&part.quoteSource!==q.source||
+    ['canNotify','canTrade','tradable'].some(k=>part[k]!==undefined&&part[k]!==true)||
+    ['withdrawn','revoked','retracted','partial','invalidated','superseded','expired','conflict','sourceConflict',
+     'quoteSourceConflict','suspended','halt','delayed','isDelayed','stale','isStale'].some(k=>part[k]!==undefined&&part[k]!==false)||
+    ['withdrawnAt','revokedAt','retractedAt','invalidatedAt','supersededAt','expiredAt',
+     'quoteWithdrawnAt','quoteRevokedAt','quoteRetractedAt','quoteInvalidatedAt'].some(k=>part[k]!=null)||
+    ['status','state','feedStatus','evidenceStatus','quoteStatus','quoteFreshness','quoteMissingReason']
+     .some(k=>typeof part[k]==='string'&&/^(?:withdrawn|revoked|retracted|partial|conflict(?:ing)?|superseded|invalid(?:ated)?|expired|stale|future|delayed|unavailable|missing|pending|incomplete|failed)$/i.test(part[k].trim())))return false;
+  for(const k of ['quoteAvailableAt','firstKnownAt','knownAt','availableAt','receivedAt','recordedAt','retrievedAt','revisedAt','capturedAt']){
+   if(part[k]==null)continue;
+   const stamp=receiptTime(part[k]);
+   if(stamp===null||stamp>calculatedAt||chinaDay(stamp)!==day)return false;
+  }
+  if(part.firstKnownAt!=null&&part.knownAt!=null&&receiptTime(part.firstKnownAt)>receiptTime(part.knownAt))return false;
+  for(const k of ['validUntil','expiresAt'])if(part[k]!=null&&!(receiptTime(part[k])>=now))return false;
+ }
+ return true;
+}
+function ledgerMatchesCards(payload,day,now){
+ const {decisionLedger:ledger,decisionEntries:entries,cards,calculatedAt}=payload;
+ if(!Object.hasOwn(payload,'decisionEntries')&&!Object.hasOwn(payload,'decisionLedger'))return true;
+ if(!Array.isArray(entries)||ledger?.status!=='ready'||ledger.kind!=='fayo-complete-decision-ledger-v1'||
+   entries.length!==ledger.denominator||payload.scan?.qualified!==ledger.qualified||payload.scan?.unassessed!==ledger.pending||
+   payload.scan?.blockedBeforeRanking!==ledger.blockedBeforeRanking||
+   ledger.selected!==cards.length||payload.scan?.examined!==entries.length||payload.scan?.selected!==cards.length)return false;
+ const codes=new Set(),selected=new Map(),counts={selected:0,rejected:0,pending:0};
+ let qualified=0;
+ for(const row of entries){
+  if(!codeOk(row?.code)||codes.has(row.code)||row.day!==day||!Object.hasOwn(counts,row.status)||
+    typeof row.qualified!=='boolean')return false;
+  if(row.status==='pending'?row.decisionId!==null||row.identityStatus!=='insufficient-evidence':
+    !/^[a-f0-9]{64}$/.test(row.decisionId||'')||row.identityStatus!=='stable')return false;
+  codes.add(row.code);counts[row.status]++;if(row.qualified)qualified++;
+  if(row.status==='selected')selected.set(row.code,row);
+ }
+ if(qualified!==ledger.qualified||entries.length-qualified!==ledger.blockedBeforeRanking||
+   ledger.identityCoverage?.pendingWithoutIdentity!==counts.pending||ledger.identityCoverage?.identified!==entries.length-counts.pending||
+   Object.keys(counts).some(k=>counts[k]!==ledger[k]||counts[k]!==ledger.entryStatusCounts?.[k]))return false;
+ return selected.size===cards.length&&cards.every(card=>{
+  const entry=selected.get(card?.code),basis=entry?.quoteBasis,q=card?.quoteBasis;
+  return entry?.qualified===true&&entry.identityStatus==='stable'&&entry.decisionId===card.decisionId&&
+   entry.score===card.score&&entry.strategyAt===card.strategyAt&&entry.exclusionKind==null&&
+   ['buyLow','buyHigh','stop','target','positionPct'].every(k=>entry.plan?.[k]===card.plan[k])&&
+   entry.priceBasis===(card.priceBasis??null)&&basis&&q&&['code','price','quoteAt','receivedAt','source','mode','validUntil','quoteAvailableAt']
+    .every(k=>q[k]===basis[k])&&
+   [entry,basis].every(row=>receiptCurrent(row,q,day,calculatedAt,now)&&
+    (row.price==null||row.price===q.price)&&(row.source==null||row.source===q.source)&&
+    (row.receivedAt==null||row.receivedAt===q.receivedAt));
+ });
+}
 function validCard(card,day,now,calculatedAt){
  if(!card||card.authority!==AUTHORITY||!/^[a-f0-9]{64}$/.test(card.decisionId||'')||!/^\d{6}$/.test(card.code||'')||card.day!==day||card.calculatedAt!==calculatedAt)return false;
  const plan=card.plan,q=card.quoteBasis;
@@ -74,6 +139,7 @@ function validCard(card,day,now,calculatedAt){
   card.quoteAt!==q.quoteAt||card.quoteSource!==q.source||card.canTrade===false||card.canNotify===false||card.canTrade!==true&&card.canNotify!==true||card.readOnlyBackup===true||card.historicalClose===true||
   ['simulated','imported','fixture','mock','synthetic','sourceConflict','quoteSourceConflict','blocked','suspended'].some(k=>card[k]===true||q[k]===true)||
   card.tradable===false||q.tradable===false)return false;
+ if(!receiptCurrent(card,q,day,calculatedAt,now)||!receiptCurrent(q,q,day,calculatedAt,now))return false;
  if(!finite(card.score)||card.score<0||card.score>100||!Number.isInteger(card.resonanceScore)||card.resonanceScore<1||!Array.isArray(card.resonanceStrategies)||
   card.resonanceStrategies.length!==card.resonanceScore||card.resonanceStrategies.some(s=>!s||typeof s.id!=='string'||!s.id||typeof s.label!=='string'||!s.label)||
   new Set(card.resonanceStrategies.map(s=>s.id)).size!==card.resonanceScore)return false;
@@ -98,6 +164,6 @@ export function readDecisionBoard(payload,{now=Date.now()}={}){
  if(new Set(cards.map(card=>card.code)).size!==cards.length||new Set(cards.map(card=>card.decisionId)).size!==cards.length||
   payload.cards.length&&!canDisplay)return emptyBoard(now,'后台机会与风险状态或当前连续竞价时段不一致，等待重新核验。');
  if(cards.some(card=>card.plan.positionPct>payload.weather.positionCapPct))return emptyBoard(now,'后台仓位计划与天气上限不一致，等待更新。');
- if(cards.length!==payload.cards.length)return {...emptyBoard(now,'后台候选的原始报价或完整计划未通过复核，等待更新。'),authority:AUTHORITY,schemaVersion:SCHEMA};
+ if(cards.length!==payload.cards.length||!ledgerMatchesCards(payload,day,now))return {...emptyBoard(now,'后台候选的原始报价或完整计划未通过复核，等待更新。'),authority:AUTHORITY,schemaVersion:SCHEMA};
  return {...payload,cards:canDisplay?cards:[],reasons:[...payload.reasons],conclusions:{...payload.conclusions},resonanceByCode:{...payload.resonanceByCode}};
 }

@@ -5,7 +5,8 @@ const {capturePublicContext}=require('../scripts/capture-public-market-context')
 const NOW=Date.parse('2026-11-12T16:00:00+08:00');
 const flow={rc:0,data:{klines:['2026-11-11,100,-20,-30,40,60,1,-2,-3,4,6,3200,0.5,10000,0.6','2026-11-12,-,0,null, ,50,1,2,3,4,5,3300,0.2,11000,0.3']}};
 function pool(symbol,tc=1,qdate=20261112){return {rc:0,data:{tc,qdate,pool:[{c:symbol,n:'样本',p:12340,ztp:13500,zdp:9.99,amount:10000,fbt:92500,lbt:150000,zbc:2,lbc:1,fund:3000,hybk:'行业'}]}};}
-function source(overrides={}){return async target=>{const u=new URL(target);if(u.pathname.endsWith('getTopicZTPool'))return overrides.sealed??pool('600001');if(u.pathname.endsWith('getTopicZBPool'))return overrides.broken??pool('600002');return overrides.flow??flow;};}
+function source(overrides={}){return async target=>{const u=new URL(target);if(u.pathname.endsWith('getTopicZTPool'))return overrides.sealed??pool('600001');if(u.pathname.endsWith('getTopicZBPool'))return overrides.broken??pool('600002');const [market,code]=u.searchParams.get('secid').split('.');
+ return overrides.flow??{...flow,data:{...flow.data,market,code}};};}
 test('actual source field order/units and pool scale are parsed, missing numbers stay null',async()=>{
  const targets=[],request=source(),report=await fetchPublicContext({date:'2026-11-12',sectorCode:'BK1034',symbol:'600000',historyDays:2},{now:()=>NOW,requestJson:target=>{targets.push(target);return request(target);}});
  assert.equal(targets.length,5);assert.ok(targets.some(u=>new URL(u).searchParams.get('secid')==='90.BK1034'));assert.ok(targets.some(u=>new URL(u).searchParams.get('secid2')==='0.399001'));
@@ -63,7 +64,7 @@ test('market 503 falls back to actual optional-flow dates; entirely missing data
  const weekend=Date.parse('2026-11-15T08:00:00+08:00');
  const result=await fetchPublicContext({sectorCode:'BK1034'}, {now:()=>weekend,requestJson:async target=>{
   const u=new URL(target);if(u.searchParams.get('secid')==='1.000001')throw Error('HTTP 503');
-  if(u.pathname.includes('daykline'))return {rc:0,data:{klines:['2026-11-12,1,2,3,4,5,6,7,8,9,10,11,12,13,14']}};
+  if(u.pathname.includes('daykline'))return {rc:0,data:{market:90,code:'BK1034',klines:['2026-11-12,1,2,3,4,5,6,7,8,9,10,11,12,13,14']}};
   assert.equal(u.searchParams.get('date'),'20261112');return pool(u.pathname.includes('ZTPool')?'600001':'600002',1,20261112);
  }});assert.equal(result.tradeDate,'2026-11-12');assert.equal(result.requestedDate,'2026-11-15');assert.equal(result.limitPools.complete,true);assert.equal(result.errors[0].source,'marketFlow');
  const missing=await fetchPublicContext({}, {now:()=>weekend,requestJson:async()=>{throw Error('HTTP 503');}});assert.equal(missing.tradeDate,null);assert.equal(missing.requestedDate,'2026-11-15');
@@ -77,4 +78,74 @@ test('explicit target remains a query upper bound while stale responses expose a
  const result=await fetchPublicContext({date:'2026-11-13'},{now:()=>Date.parse('2026-11-13T18:00:00+08:00'),requestJson:source()});
  assert.equal(result.requestedDate,'2026-11-13');assert.equal(result.tradeDate,'2026-11-12');assert.equal(result.marketFlow.matchesRequestedDate,false);assert.equal(result.limitPools.sealed.dateMatched,false);assert.equal(result.limitPools.complete,false);
  const fallback=await fetchPublicContext({}, {now:()=>NOW,requestJson:async target=>{if(target.includes('daykline'))throw Error('503');return target.includes('ZTPool')?pool('600001',1,20261111):pool('600002',1,20261111);}});assert.equal(fallback.tradeDate,'2026-11-11');assert.equal(fallback.limitPools.complete,false);
+});
+test('same public request shares only its own in-flight archive and retries after release',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-coalesce-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const options={date:'2026-11-12',symbol:'600000',sectorCode:'BK1034'};
+ let calls=0;
+ const deps={now:()=>NOW,requestJson:async url=>{calls++;return source()(url);}};
+ const a=capturePublicContext(root,options,deps),b=capturePublicContext(root,{...options,historyDays:120},deps);
+ await assert.rejects(capturePublicContext(root,{...options,symbol:'600001'},deps),/已在运行/);
+ await assert.rejects(capturePublicContext(root,{...options,sectorCode:null},deps),/已在运行/);
+ await assert.rejects(capturePublicContext(root,options,{...deps}),/已在运行/);
+ const results=await Promise.all([a,b]);
+ assert.equal(results[0].hash,results[1].hash);
+ assert.deepEqual(results.map(r=>r.reused),[false,true]);
+ assert.equal(calls,5);
+ assert.equal(fs.readdirSync(root).length,1);
+ await assert.rejects(capturePublicContext(root,{...options,historyDays:-1},deps));
+ await capturePublicContext(root,options,deps);
+ assert.equal(calls,10);
+});
+test('stock and sector funds cannot inherit identity from the URL or lose adverse flags',async()=>{
+ for(const patch of [{code:undefined},{market:undefined},{code:['600000']},{market:[1]},{code:600000},
+   {code:'600001'},{market:0},{withdrawn:true},{feedStatus:'conflict'},{synthetic:true}]){
+  const result=await fetchPublicContext({symbol:'600000',sectorCode:'BK1034',date:'2026-11-12'},{
+   now:()=>NOW,retainRawEvidence:true,requestJson:async target=>{
+    const id=new URL(target).searchParams.get('secid');
+    if(id==='1.600000')return {raw:JSON.stringify({rc:0,data:{...flow.data,market:1,code:'600000',...patch}})};
+    if(id==='90.BK1034')return {raw:JSON.stringify({rc:0,data:{...flow.data,market:90,code:'BK1034'},retracted:true})};
+    return source()(target);
+   }});
+  for(const series of [result.stockFlow,result.sectorFlow]){
+   assert.equal(series.status,'unknown',JSON.stringify(patch));assert.deepEqual(series.records,[]);
+  }
+  assert.equal(result.errors.length,2);assert.equal(result.rawEvidence.length,2);
+  assert.equal(result.marketFlow.records.length,2);assert.equal(result.limitPools.complete,true);
+ }
+});
+
+test('exclusive archive staging never removes another writer’s temporary file',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-context-stage-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const open=fs.openSync;
+ let collision;
+ t.mock.method(fs,'openSync',function(file,flags,...args){
+  if(flags==='wx'&&path.dirname(file)===root&&!collision){
+   collision=file;
+   fs.writeFileSync(file,'retained',{mode:0o600});
+  }
+  return open.call(this,file,flags,...args);
+ });
+ const deps={now:()=>NOW,requestJson:source()};
+ await assert.rejects(capturePublicContext(root,{date:'2026-11-12'},deps),{code:'EEXIST'});
+ assert.equal(fs.readFileSync(collision,'utf8'),'retained');
+ const retry=await capturePublicContext(root,{date:'2026-11-12'},deps);
+ assert.equal(retry.reused,false);assert.equal(fs.readFileSync(collision,'utf8'),'retained');
+});
+
+test('archive rejects a truncated write before publication and releases the pending request',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'public-context-short-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const write=fs.writeFileSync;
+ const mock=t.mock.method(fs,'writeFileSync',function(file,data,...args){
+  return write.call(this,file,typeof file==='number'?data.slice(0,-1):data,...args);
+ });
+ const deps={now:()=>NOW,requestJson:source()};
+ await assert.rejects(capturePublicContext(root,{date:'2026-11-12'},deps),/暂存读回/);
+ assert.deepEqual(fs.readdirSync(root),[]);
+ mock.mock.restore();
+ const retry=await capturePublicContext(root,{date:'2026-11-12'},deps);
+ assert.equal(fs.readFileSync(retry.file,'utf8'),JSON.stringify(retry.report)+'\n');
 });

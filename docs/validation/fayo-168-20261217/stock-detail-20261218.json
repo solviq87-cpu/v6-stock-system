@@ -1,0 +1,727 @@
+{
+  "base": "badd27a3cc62f61f7036d4b5b34a8f28c32c06ce",
+  "scope": "2026-12-18 北京时间盘后，原 /nova/muse-live.html 隔离 GET。390 Chromium 触控仿真和 1440 鼠标，未验手机真机。独立验收只适用于原联调路径。另列 #1149 试接结果，未以注册表数量或接口状态签卡。",
+  "accepted": {
+    "FN013": "联调页搜索入个股诊断，核对证券、分析截止日、均线及判断依据。仅报价和无标识日线均不作分析。",
+    "FN014": "联调页实际切换日→月→年→日。600000 翻至 3 根旧日线，返回 120 根。逐期独立核对 OHLC。",
+    "FD018": "K线响应 code 与搜索选择、详情代码和原档六位标识一致。含前导零。多代码拒绝。",
+    "FD026": "n 与原档分页、返回行数、日期选项和可见根数对应。97、120、3 根，月 7 年 1。无档不填零。",
+    "FD029": "两份原档 adjust=qfq，与 K 线 priceBasis、dataQuality.priceBasis、图下前复权及均线口径一致。",
+    "FD031": "原档接收时间原样显示。日/月/年 quoteAt 均为空，日线标无实时行情时点。未用缓存时钟替代源时点。",
+    "FD038": "详情分析 code、原快照及实际选择同股一致。错误、重复标识拒绝，前导零保留。",
+    "FD039": "详情公司名逐字比对原快照和代码。身份未核日线不覆盖名册身份。",
+    "FD042": "验证 600519 报价日 12/18 与日线截止日 12/17 分列。缺日线及无标识不能借用报价日期。",
+    "FD047": "有日线、缺日线、标识未核均验证查看者收到并看到权限说明，不含 paper。有效编辑有独立投影，无越权。",
+    "RT001": "混合权限 GET。两身份结果及裁剪，冲突身份、匿名、重复代码、错误方法、停机重试、恢复后读取。等待时撤权另做工程门禁。",
+    "RT023": "两身份指定日读取及裁剪，拒绝匿名、错误方法、混合身份与重复代码，重试恢复。查看者不触发副本回拉。",
+    "FD043": "按已绑定前复权原档的最后 5 个收盘价整数分求和再除，含当日。服务端值、四位精度页面及计算时点逐项核对。无日线、身份不明时不出均线。",
+    "FD044": "按已绑定前复权原档的最后 10 个收盘价整数分求和再除，含当日。服务端值、四位精度页面及计算时点逐项核对。无日线、身份不明时不出均线。",
+    "FD045": "按已绑定前复权原档的最后 20 个收盘价整数分求和再除，含当日。服务端值、四位精度页面及计算时点逐项核对。无日线、身份不明时不出均线。"
+  },
+  "open": {
+    "C06": "原联调双身份选日、翻页和诊断有实证，整卡未签。#1149 50442f5 新试接表格仍有数组列丢值，390 溢出。",
+    "FN015": "已选日核对 OHLC 与股数，策略买卖标记须另核。",
+    "RT022": "日月年权限、断线和恢复已核对。分时路径单独保留。",
+    "FD024": "逐根核手转股及选日可见量。真机、零值与新表仍待核。",
+    "FD025": "本档仅估算，不能签为实报。",
+    "FD027": "600000 120→3→120 核对翻页，真机未验。",
+    "FD028": "20260626 游标排除当日，旧页截止 6/25 并给空游标，真机未验。",
+    "FD030": "已确认学习资格标示，未验实际入学流程。",
+    "FD032": "核对估算提示，带身份的实报仍缺。",
+    "FD040": "收盘报价与独立日线分列，三个边界样本读值比对，缺价待核。",
+    "FD041": "300009 真实零涨跌幅原值与页面 0% 相符，缺值分支待核。",
+    "FD046": "600519 仅历史日线时明确不拼接新资金，待有真实当日资金的分支。",
+    "FD019": "现有前复权档全部逐行比对且选日可见。#1149 试接表格数组修复后复核。",
+    "FD020": "现有前复权档全部逐行比对且选日可见。#1149 试接表格数组修复后复核。",
+    "FD021": "现有前复权档全部逐行比对且选日可见。#1149 试接表格数组修复后复核。",
+    "FD022": "现有前复权档全部逐行比对且选日可见。#1149 试接表格数组修复后复核。",
+    "FD023": "现有前复权档全部逐行比对且选日可见。#1149 试接表格数组修复后复核。"
+  },
+  "checks": "600000、000586 前复权日线全行对照原档并核对日期列表，选日核开高低收及手转股，按月年重分组核首开末收及高低。均线按整数分重算。权限拒绝无 paper、ma、rows、focus、algo。停机后失败，再启动后可重读且原档摘要未变。时间为 Unix 毫秒，摘要为 SHA-256。仅摘要，不含行情原文或凭据。",
+  "files": {
+    "server.js": "fdf8d46da0940c35ec0ffbd55118217a59c5250c3be013b71257f6590a0e1c39",
+    "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba",
+    "public/nova/muse-charts.js": "722964afbc9f01e9842f94229f1873a84b57544127ef5ebd6d8f5e6da1876839",
+    "src/core/quote-observation-view.js": "e9ac425dba36fa36560be930712485bfc7e18c696b6f1599aad1903c251fdbb8",
+    "src/core/kline-read-pagination.js": "accfd4c05b38fa356dc2fc549c2b9d2efe33d86174ca8317a41192e8249146eb"
+  },
+  "inputs": [
+    {
+      "code": "000586",
+      "source": "tx",
+      "adjust": "qfq",
+      "rows": 97,
+      "lastDate": "2026-12-18",
+      "receivedAt": 1797577983913,
+      "inputDigest": "68ca043539302ad1a3df9a637f8fbad862bb03a1250bf0708df4257dbfc9eea2"
+    },
+    {
+      "code": "600000",
+      "source": "tx",
+      "adjust": "qfq",
+      "rows": 123,
+      "lastDate": "2026-12-18",
+      "receivedAt": 1797582242647,
+      "inputDigest": "e22ac651316dcf9a3dd9af32d2a61d7f1fb711be90186426039d6cd24d3574d7"
+    },
+    {
+      "file": "stocks_snapshot.json",
+      "sha256": "9e5f1a3d256682644935f5c0bceee0e1dd2718d1d1ca3c1494f5ef96c647c02f"
+    },
+    {
+      "file": ".kline_cache/600276.json",
+      "sha256": "7ad6935e2c0b9e578652ecce1a08c10e1bc762897e2fc88a850b1f7ed2ec5308"
+    },
+    {
+      "file": ".kline_cache/600519.json",
+      "sha256": "87407110f52dbadf8bb9cc883548d471bb6205c2f2a528a5944a6fa8f1ab94b5"
+    }
+  ],
+  "existingUI": {
+    "time": 1797589114680,
+    "ui": [
+      {
+        "width": 390,
+        "role": "view",
+        "code": "600000",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 120,
+            "hasMore": true,
+            "nextEnd": "20260626",
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          {
+            "rows": 3,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-06-25",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "return to latest",
+          "月线 7 根",
+          "年线 1 根",
+          "日线 120 根"
+        ],
+        "maDigest": "76ea8a05d82143ac93e8aecee422d746eef5260b1b14312417e72ee68da965d6",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589122164,
+        "nav": 7,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 390,
+        "role": "view",
+        "code": "000586",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 97,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "月线 6 根",
+          "年线 1 根",
+          "日线 97 根"
+        ],
+        "maDigest": "8b12f5d0a09c6abd62100793ed19c70ef49a55640a2a8b43232818cc15b72431",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589124432,
+        "nav": 5,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "code": "600000",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 120,
+            "hasMore": true,
+            "nextEnd": "20260626",
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          {
+            "rows": 3,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-06-25",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "return to latest",
+          "月线 7 根",
+          "年线 1 根",
+          "日线 120 根"
+        ],
+        "maDigest": "76ea8a05d82143ac93e8aecee422d746eef5260b1b14312417e72ee68da965d6",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589127192,
+        "nav": 7,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 390,
+        "role": "edit",
+        "code": "000586",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 97,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "月线 6 根",
+          "年线 1 根",
+          "日线 97 根"
+        ],
+        "maDigest": "8b12f5d0a09c6abd62100793ed19c70ef49a55640a2a8b43232818cc15b72431",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589129848,
+        "nav": 5,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "role": "view",
+        "code": "600000",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 120,
+            "hasMore": true,
+            "nextEnd": "20260626",
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          {
+            "rows": 3,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-06-25",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "return to latest",
+          "月线 7 根",
+          "年线 1 根",
+          "日线 120 根"
+        ],
+        "maDigest": "76ea8a05d82143ac93e8aecee422d746eef5260b1b14312417e72ee68da965d6",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589131819,
+        "nav": 7,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "role": "view",
+        "code": "000586",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 97,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "月线 6 根",
+          "年线 1 根",
+          "日线 97 根"
+        ],
+        "maDigest": "8b12f5d0a09c6abd62100793ed19c70ef49a55640a2a8b43232818cc15b72431",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589133665,
+        "nav": 5,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "code": "600000",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 120,
+            "hasMore": true,
+            "nextEnd": "20260626",
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          {
+            "rows": 3,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-06-25",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "return to latest",
+          "月线 7 根",
+          "年线 1 根",
+          "日线 120 根"
+        ],
+        "maDigest": "76ea8a05d82143ac93e8aecee422d746eef5260b1b14312417e72ee68da965d6",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589135975,
+        "nav": 7,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "code": "000586",
+        "checks": [
+          "code/name/day, matched role incl paperHidden, MA5/10/20/60 and calculation clock",
+          {
+            "rows": 97,
+            "hasMore": false,
+            "nextEnd": null,
+            "learningEligible": true,
+            "datesAll": true,
+            "allOHLCV": true
+          },
+          {
+            "focus": "2026-12-17",
+            "ohlcvDetail": true,
+            "receiptsMatch": true
+          },
+          "月线 6 根",
+          "年线 1 根",
+          "日线 97 根"
+        ],
+        "maDigest": "8b12f5d0a09c6abd62100793ed19c70ef49a55640a2a8b43232818cc15b72431",
+        "asOf": "2026-12-18",
+        "calculatedAt": 1797589137897,
+        "nav": 5,
+        "faults": 0,
+        "writes": 0,
+        "external": 0,
+        "horizontalOverflow": false
+      }
+    ],
+    "bySymbol": [],
+    "checks": [
+      {
+        "now": 1797589115294,
+        "rejects": [
+          [
+            "/api/analyze",
+            "anonymous",
+            "GET",
+            "plain",
+            200
+          ],
+          [
+            "/api/analyze",
+            "view",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/analyze",
+            "edit",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/analyze",
+            "edit",
+            "GET",
+            "duplicate",
+            200
+          ],
+          [
+            "/api/analyze",
+            "view",
+            "POST",
+            "plain",
+            405
+          ],
+          [
+            "/api/kline-marks",
+            "anonymous",
+            "GET",
+            "plain",
+            200
+          ],
+          [
+            "/api/kline-marks",
+            "view",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/kline-marks",
+            "edit",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/kline-marks",
+            "edit",
+            "GET",
+            "duplicate",
+            200
+          ],
+          [
+            "/api/kline-marks",
+            "view",
+            "POST",
+            "plain",
+            405
+          ],
+          [
+            "/api/kline",
+            "anonymous",
+            "GET",
+            "plain",
+            200
+          ],
+          [
+            "/api/kline",
+            "view",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/kline",
+            "edit",
+            "GET",
+            "identity",
+            200
+          ],
+          [
+            "/api/kline",
+            "edit",
+            "GET",
+            "duplicate",
+            200
+          ],
+          [
+            "/api/kline",
+            "view",
+            "POST",
+            "plain",
+            405
+          ]
+        ],
+        "success": [
+          "viewer/editor GET no-store",
+          "history hash unchanged",
+          "offline refused, restart viewer re-read all three",
+          "view private data absent",
+          "editor projection present"
+        ]
+      }
+    ],
+    "end": 1797589138332
+  },
+  "edgeBeforeDateFix": [
+    {
+      "code": "600519",
+      "role": "view",
+      "width": 390,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": "2026-12-17",
+      "flowQuarantined": true,
+      "quoteDay": "2026-12-18",
+      "receipt": "87407110f52dbadf8bb9cc883548d471bb6205c2f2a528a5944a6fa8f1ab94b5",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "600276",
+      "role": "view",
+      "width": 390,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": null,
+      "noMA": true,
+      "historyStatus": "unverified",
+      "unverifiedIdentityBlocked": true,
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "300009",
+      "role": "view",
+      "width": 390,
+      "hero": true,
+      "actualZeroPct": true,
+      "returnAt": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unavailable",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "600519",
+      "role": "edit",
+      "width": 1440,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": "2026-12-17",
+      "flowQuarantined": true,
+      "quoteDay": "2026-12-18",
+      "receipt": "87407110f52dbadf8bb9cc883548d471bb6205c2f2a528a5944a6fa8f1ab94b5",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "600276",
+      "role": "edit",
+      "width": 1440,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": null,
+      "noMA": true,
+      "historyStatus": "unverified",
+      "unverifiedIdentityBlocked": true,
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "300009",
+      "role": "edit",
+      "width": 1440,
+      "hero": true,
+      "actualZeroPct": true,
+      "returnAt": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unavailable",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    }
+  ],
+  "edgeAfterDateFix": [
+    {
+      "code": "600276",
+      "role": "view",
+      "width": 390,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": null,
+      "historyDateSeparate": true,
+      "quoteDay": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unverified",
+      "unverifiedIdentityBlocked": true,
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "300009",
+      "role": "view",
+      "width": 390,
+      "hero": true,
+      "actualZeroPct": true,
+      "returnAt": null,
+      "historyDateSeparate": true,
+      "quoteDay": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unavailable",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "600276",
+      "role": "edit",
+      "width": 1440,
+      "hero": true,
+      "actualZeroPct": false,
+      "returnAt": null,
+      "historyDateSeparate": true,
+      "quoteDay": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unverified",
+      "unverifiedIdentityBlocked": true,
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    },
+    {
+      "code": "300009",
+      "role": "edit",
+      "width": 1440,
+      "hero": true,
+      "actualZeroPct": true,
+      "returnAt": null,
+      "historyDateSeparate": true,
+      "quoteDay": "2026-12-18",
+      "noMA": true,
+      "historyStatus": "unavailable",
+      "writes": 0,
+      "external": 0,
+      "errors": 0
+    }
+  ],
+  "branch1149": {
+    "head": "50442f51b23db3692ccbdd753c867ec08c4155f5",
+    "path": "/nova/muse-wiring-preview.html",
+    "boundary": "试接 C06 两身份误判字段正常。390 溢出为 CSS 像素，未签。",
+    "checks": [
+      {
+        "width": 390,
+        "role": "view",
+        "shellOptions": 40,
+        "backtestListed": true,
+        "reads": [
+          "/api/analyze",
+          "/api/kline"
+        ],
+        "missing": [
+          "rows[].date",
+          "rows[].open",
+          "rows[].close",
+          "rows[].high",
+          "rows[].low",
+          "rows[].volume",
+          "rows[].amount"
+        ],
+        "wrongStock": 0,
+        "overflow": 193,
+        "errors": 0,
+        "writes": 0,
+        "external": 0
+      },
+      {
+        "width": 1440,
+        "role": "edit",
+        "shellOptions": 40,
+        "backtestListed": true,
+        "reads": [
+          "/api/analyze",
+          "/api/kline"
+        ],
+        "missing": [
+          "rows[].date",
+          "rows[].open",
+          "rows[].close",
+          "rows[].high",
+          "rows[].low",
+          "rows[].volume",
+          "rows[].amount"
+        ],
+        "wrongStock": 0,
+        "overflow": 0,
+        "errors": 0,
+        "writes": 0,
+        "external": 0
+      }
+    ]
+  },
+  "tests": [
+    "tests/kline-history-pagination.test.js",
+    "_test_kline_view.js 首次 43/1。旧断言仅认不带游标的调用，现要求真实游标与原缓存链路，并检查回拉授权，44/0。",
+    "_test_search_analyze_wash.js",
+    "scripts/ci/release-compatibility.cjs"
+  ]
+}

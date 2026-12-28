@@ -167,3 +167,29 @@ test('two processes racing the same content publish one revision and loser reuse
  try{await Promise.all(workers.map(w=>w.ready));fs.writeFileSync(barrier,'go');const results=await Promise.all(workers.map(w=>w.done));assert.equal(results.filter(r=>r.changed).length,1);assert.equal(results.filter(r=>!r.changed).length,1);assert.equal(read(root,'600001',choice).revision,2);}
  finally{for(const w of workers)if(w.child.exitCode===null)w.child.kill();}
 }));
+
+test('原始观察拒绝冲突别名与数组证券标识，旧档不被改写',()=>temp(root=>{
+ retain(root,{stock:stock(),observedAt:baseTime});
+ for(const patch of [{code:'600002'},{symbol:['600001']},{symbol:'',code:'600001'}]){
+   assert.throws(()=>retain(root,{stock:stock(patch),observedAt:baseTime+1}),/股票代码/);
+ }
+ assert.equal(files(root).length,1);
+ assert.equal(read(root,'600001',choice).stock.bars[0].firstObservedAt,baseTime);
+}));
+
+test('exact revision survives a later correction at the same write clock but is never visible before its commit',()=>temp(root=>clock(()=>{
+ const initial=stock(),old=retain(root,{stock:initial,observedAt:baseTime});
+ const corrected=stock();corrected.bars[0].close=10;
+ const newer=retain(root,{stock:corrected,observedAt:baseTime+1});
+ const select=(untilHash,asOf=Date.now())=>read(root,'600001',{...choice,untilHash,asOf});
+ assert.equal(select(newer.observationHash).stock.bars[0].close,10);
+ const first=select(old.observationHash);
+ assert.equal(first.observationCount,1);
+ assert.equal(first.stock.bars[0].close,11);
+ assert.equal(first.stock.bars[0].knownAt,baseTime);
+ assert.throws(()=>select(old.observationHash,Date.now()-1),/未找到/);
+ assert.throws(()=>select('0'.repeat(64)),/未找到/);
+ assert.throws(()=>select(''),/版本无效/);
+ fs.writeFileSync(files(root).find(f=>f.endsWith('000002.json')),'{}');
+ assert.throws(()=>select(old.observationHash));
+})));

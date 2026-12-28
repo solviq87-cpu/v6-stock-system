@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import a from 'node:assert/strict';
-import {notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
+import {radarConfirmationTime,radarDisplayClock,radarSourceRules,firstRadarOrigin,notificationReceiptLines,runtimeLogReadout,publicationProgress,scanReadout,strategyReadout,publicReadoutClocks,nextSessionReadout,createNextSessionReader} from '../public/nova/radar-receipt-view.mjs';
 const d='2026-12-04',now=Date.parse(d+'T10:30:00+08:00'),at=now-1000,code='600001',target='2026-12-07',end=Date.parse(target+'T16:00:00+08:00');
 const ids=['market-discovery','prior-high','small-up','flow-trend','limit-observation'].map(x=>'radar/'+x);
 const rule=id=>({id,matched:1,checkedNoHit:0,notChecked:0,reusedMatched:0,reusedCheckedNoHit:1,reusedNotChecked:0,reusedUnknown:0});
@@ -167,10 +167,10 @@ function priceOnlySession(){
  Object.assign(r.attribution.strategies[0],{observed:0,unknown:1,flat:0,averagePriceChangePct:null,positiveRatePct:null});return r;
 }
 test('verified target OHLC remains visible alongside its missing attribution evidence',()=>{
- for(const status of ['corporate-action-unknown','volume-unknown']){
+ for(const status of ['corporate-action-present','corporate-action-unknown','volume-unknown']){
   const r=priceOnlySession();r.rows[0].status=status;const s=join(nextSessionReadout(r,{day:d,code}));
   a.ok(s.includes('原开/高/低/收 10.00/12.00/9.00/11.00 元'));a.ok(s.includes('原供应商 tencent'));
-  a.ok(s.includes(status==='corporate-action-unknown'?'公司行为证据未知':'成交量未知'));
+  a.ok(s.includes(status==='corporate-action-present'?'原档声明发生公司行为':status==='corporate-action-unknown'?'公司行为证据未知':'成交量未知'));
   a.ok(s.includes('仅展示原日线，不计入价格变化战绩'));a.ok(s.includes('已取得价格变化 0'));a.ok(s.includes('未知 1'));
   a.ok(!s.includes('0.00%'));a.ok(!s.includes('次日最大有利/不利幅度'));
  }
@@ -201,4 +201,70 @@ test('only scope-consistent Feishu acceptance counts, and a local reason must ha
  a.match(read({...log,channel:'feishu-private',scopeWarning:'none'}),/网关受理 1 项.*触发时间待核/);
  for(const patch of [{stopReason:'subscription'},{triggerTimes:[]},{channel:['feishu-public']},{stopReason:'unknown-secret'}])
   a.doesNotMatch(read({...log,...patch}),/受理|订阅|secret/);
+});
+
+test('Muse radar detail follows the first observation, not a more recent merged rule',()=>{
+ const first={firstSource:'tencent',firstQuoteAt:at,firstDiscoveredAt:now,rootSignalId:'a'.repeat(64),strategyVersion:'first'};
+ const other={...first,firstDiscoveredAt:now+1,rootSignalId:'b'.repeat(64),strategyVersion:'later'};
+ const row={...other,firstDiscoveredAt:now,code,firstPrice:10,sourceConclusions:[other,first]};
+ const v=firstRadarOrigin(row,d,now+1);
+ a.equal(v.signalId,first.rootSignalId);a.equal(v.strategyVersion,'first');a.equal(v.price,10);
+ a.equal(firstRadarOrigin({...row,sourceConclusions:[other]},d,now+1),null);
+ a.equal(firstRadarOrigin({...row,sourceConclusions:[first,{...other,firstDiscoveredAt:now}]},d,now+1),null);
+ a.equal(firstRadarOrigin(row,target,now+1),null);
+ a.equal(firstRadarOrigin(row,d,now-1),null);
+ a.equal(firstRadarOrigin({...row,firstPrice:null},d,now+1).price,null);
+});
+
+
+test('source rule evidence keeps exact versions unique and rejects cross-day or future timestamps',()=>{
+ const first={id:'radar/prior-high',version:'v1',source:'tencent',quoteAt:at-300,firstSeenAt:at};
+ const copy={...first,firstSeenAt:at+300};
+ const version={...first,version:'v2'};
+ const rows=[copy,first,version,{...version,version:'old',quoteAt:at-86400000,firstSeenAt:at-86400000},
+   {...version,version:'future',firstSeenAt:now+1}];
+ a.deepEqual(radarSourceRules({strategyEvidence:rows},d,now),[first,version]);
+ a.deepEqual(radarSourceRules({strategyEvidence:rows},target,end),[]);
+});
+
+
+test('a repaint keeps original receipt timestamps comparable as integer milliseconds',()=>{
+ const clock=radarDisplayClock(now,now,2.739);
+ a.deepEqual(clock,{valid:true,now:now+2});
+ a.match(scanReadout(radar(),clock.now)[0],/报告待处理 3 只/);
+ const elapsed=radarDisplayClock(now,now,16000.451);
+ a.match(scanReadout(radar(),elapsed.now)[0],/时效待核验/);
+ a.deepEqual(radarDisplayClock(now+15001,now,2.739),{valid:false,now});
+});
+
+test('restored confirmation uses supplier time, never processing time or another session',()=>{
+ const frame={asOf:now,day:d},row={confirmedQuote:{quoteAt:now-15001},lastConfirmedAt:now-3000};
+ a.equal(radarConfirmationTime(row,frame),now-15001);
+ for(const patch of [{confirmedQuote:null},{confirmedQuote:{quoteAt:now-2000}},{lastConfirmedAt:now+1},
+  {confirmedQuote:{quoteAt:now-86400000}},{lastConfirmedAt:null}]){
+  a.equal(radarConfirmationTime({...row,...patch},frame),null);
+ }
+});
+test('later revision quotes remain distinct from rule discovery and cannot postdate the revision',()=>{
+ const hit={id:'market',version:'v2',source:'tencent',firstSeenAt:at-60000,quoteAt:at};
+ const row={observedAt:at+100,strategyEvidence:[hit,hit]};
+ a.deepEqual(radarSourceRules(row,d,now),[hit]);
+ for(const observedAt of [undefined,at-1,now+1,at-86400000])a.deepEqual(radarSourceRules({...row,observedAt},d,now),[]);
+});
+
+test('pending radar review binds the original confirmation and refuses substituted quotes and elapsed targets',()=>{
+ const r=result(),x=r.rows[0];
+ Object.assign(r,{observedCount:0,asOf:now,attribution:null});
+ Object.assign(x,{status:'pending-close',changePct:null,close:null,receivedAt:null,binding:null});
+ Object.assign(x.anchor,{schemaVersion:1,scope:'public-first-confirmed-discovery',quoteAt:now-15000,receivedAt:now-1,
+  discoveredAt:now,source:'tencent'});
+ const read=()=>nextSessionReadout(r,{day:d,code}).join(' ');
+ a.match(read(),/未复权原价 10 元.*下一交易日待收盘/);
+ for(const change of [{quoteAt:now-15001},{receivedAt:now+1},{priceBasis:'qfq'},{code:'600002'},{rootSignalId:'e'.repeat(64)}]){
+  const candidate=structuredClone(r);
+  Object.assign(candidate.rows[0].anchor,change);
+  a.deepEqual(nextSessionReadout(candidate,{day:d,code}),['次日复盘结果待核验']);
+ }
+ r.asOf=end;
+ a.equal(read(),'次日复盘结果待核验');
 });

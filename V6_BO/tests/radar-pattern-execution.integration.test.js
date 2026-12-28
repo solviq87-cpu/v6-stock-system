@@ -6,7 +6,7 @@ const {createRuleChecks,createRadarRuleBatch,projectRuleBatch,RULES}=require('..
 const {PATTERNS}=require('../src/core/radar-pattern-execution');
 const {projectNativeTechnicalPatterns}=require('../src/core/native-technical-pattern-evidence');
 const now=Date.parse('2026-12-04T10:30:00+08:00'),code='600001';
-const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'tencent',
+const quote=()=>({code,name:'样本股份',quoteAt:now-500,receivedAt:now-200,quoteSource:'eastmoney',
  quoteMode:'public-live-unverified',canNotify:true,priceBasis:'unadjusted',price:15,pct:3,speed:1,amount:3e8,turnover:5,floatCap:60e8});
 const bars=(closes,volumes=[])=>closes.map((close,i)=>({date:new Date(Date.UTC(2026,7,1+i)).toISOString().slice(0,10),
  code,priceBasis:'unadjusted',open:close-.02,close,high:close+.05,low:close-.05,volume:volumes[i]??100,pct:0}));

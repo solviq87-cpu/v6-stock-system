@@ -20,7 +20,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions,research
   const requireLiquidityEvidence=Boolean(opts.requireLiquidityEvidence||
     opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates));
   const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});
-  const pack=strategies||loadPack();
+  const pack=strategies||require('./strategy-run').defaultPack(loadPack);
   const list=Array.isArray(pack)?pack:(pack.strategies||[]);
   const strategyVersion=!Array.isArray(pack)&&typeof pack.version==='string'&&pack.version.trim()&&pack.version.length<=160?pack.version:null;
   // Identify the exact original strategy pack supplied to this evaluation.
@@ -83,4 +83,4 @@ function rankCandidates({stocks=[],market={},strategies,factorOptions}={}){
   return stocks.map(stock=>evaluateCandidate({stock,market,strategies,factorOptions:isolatedOptions}))
     .sort((a,b)=>Number(b.pass)-Number(a.pass)||b.finalScore-a.finalScore);
 }
-module.exports={loadPack,evaluateCandidate,rankCandidates};
+module.exports={loadPack,evaluateCandidate,rankCandidates:require('./strategy-run').bind(rankCandidates)};

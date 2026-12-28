@@ -1,0 +1,822 @@
+{
+ "date": "2026-12-20",
+ "remaining307": 307,
+ "producedIds": [
+  "ACT01",
+  "ACT02",
+  "ACT03",
+  "ACT10",
+  "OUT01",
+  "REPORT02",
+  "REPORT12"
+ ],
+ "awaitingEntryReplayIds": [
+  "ACT06",
+  "ACT07",
+  "ACT08",
+  "ACT09",
+  "ACT12",
+  "ACT13",
+  "REPORT07"
+ ],
+ "missingMaterialIds": [
+  "UI07",
+  "80.i",
+  "REPORT01"
+ ],
+ "executionPassIds": [
+  "ACT01",
+  "ACT02",
+  "ACT10",
+  "OUT01",
+  "REPORT02",
+  "REPORT12"
+ ],
+ "assemblyCompletePendingCentral": [
+  "ACT01",
+  "ACT02",
+  "ACT10",
+  "OUT01",
+  "REPORT02",
+  "REPORT12"
+ ],
+ "candidateFrozen": 11,
+ "strictRows": [
+  {
+   "id": "ACT01",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  },
+  {
+   "id": "ACT02",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  },
+  {
+   "id": "ACT03",
+   "producerState": "produced",
+   "closeoutReady": false,
+   "reason": "未达标（不计通过）：行情时点未推进，刷新未证明（诚实未刷新不等于刷新可用）"
+  },
+  {
+   "id": "ACT10",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  },
+  {
+   "id": "OUT01",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  },
+  {
+   "id": "REPORT02",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  },
+  {
+   "id": "REPORT12",
+   "producerState": "produced",
+   "closeoutReady": true,
+   "reason": "离线严格复核通过，可交主工程复核（未正式验收）"
+  }
+ ],
+ "producerRows": [
+  {
+   "id": "ACT01",
+   "state": "produced",
+   "material": "rosterItems+searchQuery",
+   "provenanceFace": "real-return",
+   "recordHash": "7fe29337f4c4871230d694f4e3c2677c37093a5d6115885be1d80dad3026775d",
+   "missing": []
+  },
+  {
+   "id": "ACT02",
+   "state": "produced",
+   "material": "rosterItems+filters",
+   "provenanceFace": "real-return",
+   "recordHash": "b12e024de9cb1829a17d852e5eada427ac8826a1b249a3c8c8e326891326e178",
+   "missing": []
+  },
+  {
+   "id": "ACT03",
+   "state": "produced",
+   "material": "quoteBefore+quoteAfter",
+   "provenanceFace": "real-return",
+   "recordHash": "620e4822765547aa9a34273a6a00b867786086197d04951c43f535fa5377415b",
+   "missing": []
+  },
+  {
+   "id": "ACT06",
+   "state": "awaiting-entry-replay",
+   "material": "navStack",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "ACT07",
+   "state": "awaiting-entry-replay",
+   "material": "navStack+savedState+restoredState",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "ACT08",
+   "state": "awaiting-entry-replay",
+   "material": "daySelect",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "ACT09",
+   "state": "awaiting-entry-replay",
+   "material": "historyDay",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "ACT10",
+   "state": "produced",
+   "material": "dailyBars+code",
+   "provenanceFace": "real-return",
+   "recordHash": "ba6b2c9c5ca96bacc48ed9d5ba23252cbc733599ac90d6d353ad48cc96976688",
+   "missing": []
+  },
+  {
+   "id": "ACT12",
+   "state": "awaiting-entry-replay",
+   "material": "modeSwitch",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "ACT13",
+   "state": "awaiting-entry-replay",
+   "material": "sequenceCodes",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "UI07",
+   "state": "missing-material",
+   "material": "ledgerRows+rejectedRows",
+   "provenanceFace": "real-return",
+   "missing": [
+    "ledgerRows",
+    "rejectedRows",
+    "accountId"
+   ]
+  },
+  {
+   "id": "80.i",
+   "state": "missing-material",
+   "material": "samples",
+   "provenanceFace": "real-return",
+   "missing": [
+    "samples"
+   ]
+  },
+  {
+   "id": "OUT01",
+   "state": "produced",
+   "material": "packageContent+testedSteps+rollbackPlan",
+   "provenanceFace": "package-artifact",
+   "recordHash": "01746cdf8c7987a3d74c88e534ba6a818645143ebd2e64733a0276b44e29b29e",
+   "missing": []
+  },
+  {
+   "id": "REPORT01",
+   "state": "missing-material",
+   "material": "underlyingHealthModules",
+   "provenanceFace": "real-return",
+   "missing": [
+    "underlyingHealthModules（底层体检真实回包未到）"
+   ]
+  },
+  {
+   "id": "REPORT02",
+   "state": "produced",
+   "material": "reportSources",
+   "provenanceFace": "real-return",
+   "recordHash": "22215792aec1e1f5fe5fe7b34b2341895defc666cd84d3ad53e27bc976a0ac9c",
+   "missing": []
+  },
+  {
+   "id": "REPORT07",
+   "state": "awaiting-entry-replay",
+   "material": "reportFlows",
+   "provenanceFace": "formal-entry-replay",
+   "missing": [
+    "正式入口页面复跑原件未到（模块执行不冒充页面原件）"
+   ]
+  },
+  {
+   "id": "REPORT12",
+   "state": "produced",
+   "material": "reportIssues",
+   "provenanceFace": "real-return",
+   "recordHash": "cd54fde54ea30763aa03954df0429188140464b3c4132ed4ade14a2123a602e4",
+   "missing": []
+  }
+ ],
+ "assemblyRows": [
+  {
+   "id": "ACT01",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "query",
+    "items",
+    "generation",
+    "displayedGeneration"
+   ],
+   "hasOriginal": true,
+   "q3": {
+    "ok": true,
+    "stage": "injectable-candidate"
+   },
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": null,
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT02",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "filters",
+    "itemsBefore",
+    "itemsAfter"
+   ],
+   "hasOriginal": true,
+   "q3": {
+    "ok": true,
+    "stage": "injectable-candidate"
+   },
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": null,
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT03",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "quoteAtBefore",
+    "quoteAtAfter",
+    "receivedAt"
+   ],
+   "hasOriginal": true,
+   "q3": {
+    "ok": true,
+    "stage": "injectable-candidate"
+   },
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": null,
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "证据槽未登记:producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT06",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "stack[≥2]"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT07",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "stack",
+    "savedState",
+    "restoredState"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT08",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "selectedDay",
+    "displayedDay",
+    "generation",
+    "displayedGeneration"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT09",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "historyDay"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT10",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "code",
+    "period",
+    "bars"
+   ],
+   "hasOriginal": true,
+   "q3": {
+    "ok": true,
+    "stage": "injectable-candidate"
+   },
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": null,
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT12",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "mode",
+    "previousMode",
+    "dataDay"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "ACT13",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "sequence[{code,displayedCode}]"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "UI07",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "accountId",
+    "allLedgerRows",
+    "allRejectedRows",
+    "page",
+    "pageSize"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "80.i",
+   "subgroup": "archive-act12",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "samples[{kind}]"
+   ],
+   "hasOriginal": false,
+   "q3": {
+    "ok": false,
+    "stage": "no-archive-original"
+   },
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": null,
+   "executionPass": false,
+   "executionIssues": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）"
+   ],
+   "missingSlots": [
+    "archive-original",
+    "producer-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "原始记录归档原件未到，未预检",
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "证据槽未登记:archive-original/producer-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "OUT01",
+   "subgroup": "archive-out01",
+   "root": "root-archive-act",
+   "requiredFields": [
+    "packageContent|packageHash",
+    "version",
+    "testedSteps",
+    "rollbackPlan",
+    "testedRevision",
+    "packageRevision"
+   ],
+   "hasOriginal": true,
+   "q3": {
+    "ok": true,
+    "stage": "injectable-candidate"
+   },
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": null,
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "REPORT01",
+   "subgroup": "archive-report4",
+   "root": "root-archive-report",
+   "requiredFields": [],
+   "hasOriginal": false,
+   "q3": null,
+   "producer": {
+    "state": "produced",
+    "source": "local-computed"
+   },
+   "recalc": {
+    "consistent": true,
+    "ready": false,
+    "producerCrossCheck": null
+   },
+   "executionPass": false,
+   "executionIssues": [
+    "本地审计 issues=40（pending 规格），底层体检真实回包未到，不冒充通过"
+   ],
+   "missingSlots": [
+    "underlying-health-return",
+    "report-archive-original",
+    "recompute-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "本地审计 issues=40（pending 规格），底层体检真实回包未到，不冒充通过",
+    "证据槽未登记:underlying-health-return/report-archive-original/recompute-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "REPORT02",
+   "subgroup": "archive-report4",
+   "root": "root-archive-report",
+   "requiredFields": [],
+   "hasOriginal": true,
+   "q3": null,
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": {
+    "consistent": true,
+    "ready": true,
+    "producerCrossCheck": "produced"
+   },
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "REPORT07",
+   "subgroup": "archive-report4",
+   "root": "root-archive-report",
+   "requiredFields": [],
+   "hasOriginal": false,
+   "q3": null,
+   "producer": {
+    "state": "missing",
+    "source": null
+   },
+   "recalc": {
+    "consistent": false,
+    "ready": false,
+    "producerCrossCheck": "no-archive"
+   },
+   "executionPass": false,
+   "executionIssues": [
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "缺 flows 原始记录（逐流程 ranAt + steps[] 步行）"
+   ],
+   "missingSlots": [
+    "report-archive-original",
+    "recompute-rerun"
+   ],
+   "tier": "candidate-frozen",
+   "lastSteps": [
+    "缺本地归档原始记录（须 真实回包；正式入口原反例复跑）",
+    "缺 flows 原始记录（逐流程 ranAt + steps[] 步行）",
+    "证据槽未登记:report-archive-original/recompute-rerun"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  },
+  {
+   "id": "REPORT12",
+   "subgroup": "archive-report4",
+   "root": "root-archive-report",
+   "requiredFields": [],
+   "hasOriginal": true,
+   "q3": null,
+   "producer": {
+    "state": "produced",
+    "source": "local-archive"
+   },
+   "recalc": {
+    "consistent": true,
+    "ready": true,
+    "producerCrossCheck": "produced"
+   },
+   "executionPass": true,
+   "executionIssues": [],
+   "missingSlots": [],
+   "tier": "assembly-complete-pending-central",
+   "lastSteps": [
+    "组装齐备，送中央逐号复裁（核原件 provenance 真伪）"
+   ],
+   "countsAsReal": false,
+   "writeoff": false,
+   "signoffDelta": 0
+  }
+ ],
+ "countsAsReal": false,
+ "writeoff": 0,
+ "signoffDelta": 0,
+ "note": "组装齐备仅送中央逐号复裁（核 provenance 等价性），不等于销账/签收；未齐号逐号 lastSteps 如实登记"
+}

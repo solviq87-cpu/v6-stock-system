@@ -1,0 +1,49 @@
+{
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "quoteAt": 1797840544000,
+  "views": [
+    {
+      "width": 1440,
+      "status": "empty",
+      "market": 0,
+      "profit": 0,
+      "positionPct": 0,
+      "display": "空仓 0 只 · 市值 0 元 · 浮盈亏 0 元 · 仓位 0%",
+      "mark": null,
+      "revision": "48db9d746c9629b0042cae9c68fc37eaa7051c32af73bcfb83fa5728cb83d31c"
+    },
+    {
+      "width": 1440,
+      "status": "valued",
+      "market": 4517,
+      "profit": -43,
+      "positionPct": null,
+      "display": "申报估值 1 只 · 市值 4517 元 · 浮盈亏 -43 元 · 仓位 未知",
+      "mark": "600276 100 股，成本 45.6 元，估价 45.17 元（tencent 2026-12-21 16:09:04 北京时间）",
+      "revision": "ec598a27dbf2b0552fa5e05bbb88408b3785bd5133c83f3eac0c75d9831a90bd"
+    },
+    {
+      "width": 390,
+      "status": "valued",
+      "market": 4517,
+      "profit": 0,
+      "positionPct": null,
+      "display": "申报估值 1 只 · 市值 4517 元 · 浮盈亏 0 元 · 仓位 未知",
+      "mark": "600276 100 股，成本 45.17 元，估价 45.17 元（tencent 2026-12-21 16:09:04 北京时间）",
+      "revision": "51c8cc7d4219025126810a3de71a5623b958fd16bea8666e90ec00985fc035a0"
+    },
+    {
+      "width": 390,
+      "status": "incomplete",
+      "market": null,
+      "profit": null,
+      "positionPct": null,
+      "display": "估值不完整 2 只 · 市值 未知 · 浮盈亏 未知 · 仓位 未知",
+      "mark": "600276 100 股，成本 45.17 元，估价 45.17 元（tencent 2026-12-21 16:09:04 北京时间）",
+      "revision": "8eca403d7440a00fba697a370ca78bc43805237ba79dfcda6d479872b4db1517"
+    }
+  ],
+  "notifications": 0,
+  "omittedForControl": "600884",
+  "scope": "isolated manual book, historical prices, no live risk confirmation"
+}

@@ -1,0 +1,68 @@
+{
+  "day": "2026-12-18",
+  "batch": "910041c8ce134e30ecc6eaa5",
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 215,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "roles": {
+    "edit": {
+      "pages": [
+        50,
+        50,
+        50,
+        50,
+        15
+      ],
+      "hits": [
+        5,
+        155,
+        11,
+        7,
+        4,
+        45
+      ],
+      "totalSignals": 227,
+      "rejections": 10,
+      "sha256": "47f9d736242c55573d0a5bbde472e7a7b97e8e04db2cd99c333869f83a6a2db2",
+      "retried": true
+    },
+    "view": {
+      "pages": [
+        50,
+        50,
+        50,
+        50,
+        15
+      ],
+      "hits": [
+        5,
+        155,
+        11,
+        7,
+        4,
+        45
+      ],
+      "totalSignals": 227,
+      "rejections": 10,
+      "sha256": "47f9d736242c55573d0a5bbde472e7a7b97e8e04db2cd99c333869f83a6a2db2",
+      "retried": false
+    }
+  },
+  "live": false,
+  "allStrategies": false,
+  "closeHash": "65a04e2b62637d6f2bf3738a01d07d53b2c7d40455c76d96ce345e825bc12fdb"
+}

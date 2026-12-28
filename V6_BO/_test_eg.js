@@ -59,12 +59,13 @@ if (refreshMatch) {
   ok('/api/refresh 被跳过的模块回传前端', false, '找不到 /api/refresh');
 }
 
-// ---------- ⑤ ED_MODS / RO_MODS 覆盖 ----------
-console.log('\n【⑤ /api/refresh 权限分级】');
-ok('RO_MODS 存在', /const RO_MODS\s*=/.test(SRC));
-ok('ED_MODS 存在', /const ED_MODS\s*=/.test(SRC));
-ok('只读请求 ED_MODS 被拦', /!_rfEdit\s*&&\s*ED_MODS\.indexOf\(mod\)/.test(SRC));
-ok('_want 降级只读到 RO_MODS', /_rfEdit\s*\|\|\s*ED_MODS\.indexOf\(m\)\s*<\s*0/.test(SRC));
+// ---------- ⑤ owner-only refresh ----------
+console.log('\n【⑤ /api/refresh 本人授权】');
+const refresh=SRC.slice(refreshMatch?.index??0,SRC.indexOf("if (p === '/api/paper/orders/offline'"));
+ok('刷新使用主门禁凭据',/const refreshToken\s*=\s*req\.__tok;/.test(refresh));
+ok('任何模块都不能降级给只读用户',!/\b(?:RO_MODS|ED_MODS|_rfEdit)\b/.test(refresh));
+ok('处理前及异步完成后各校验一次',(refresh.match(/if \(!requireEditor\(res, refreshToken, req\)\) return;/g)||[]).length===2);
+ok('发布时仍要核验',refresh.includes('authorize:()=>isEditorReq(req,refreshToken)'));
 
 console.log('\n【结果】' + pass + ' 通过 / ' + fail + ' 失败');
 console.log(fail ? 'RESULT: FAIL' : 'RESULT: OK');

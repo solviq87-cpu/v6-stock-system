@@ -194,7 +194,17 @@ function openUserConfigStore(file, legacyFile) {
     const revision=verify();
     return {revision,value:saved&&Object.hasOwn(saved,key)?structuredClone(saved[key]):undefined};
   }
-  return {initial:saved ? structuredClone(saved) : {}, verify, writable, persist, readVerifiedField};
+  // Read the binding and deployment fields from one verified revision.
+  function readPrivateRoute() {
+    const revision=verify();
+    const value={};
+    for(const key of ['pushRole','feishuPrivateOwnerBinding','feishuPrivateRevision','feishuPrivateOverride',
+      'feishuSecWebhook','feishuSecSecret','feishuWebhook']) {
+      if(saved && Object.hasOwn(saved,key)) value[key]=structuredClone(saved[key]);
+    }
+    return {revision,value};
+  }
+  return {initial:saved ? structuredClone(saved) : {}, verify, writable, persist, readVerifiedField, readPrivateRoute};
 }
 
 module.exports = {openUserConfigStore, configError, favoriteWorkspaces, workbenchLayout};

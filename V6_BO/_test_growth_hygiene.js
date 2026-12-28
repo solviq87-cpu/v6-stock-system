@@ -31,7 +31,7 @@ function fnBody(src, name) {
   }
   return '';
 }
-const BODY = fnBody(SV, 'pruneSignals');
+const BODY = SV.match(/^const isBacktestSample = .*$/m)[0]+'\n'+fnBody(SV, 'pruneSignals');
 
 // 沙箱：注入 S.learn.signals / normDate / console
 const mk = (signals) => {

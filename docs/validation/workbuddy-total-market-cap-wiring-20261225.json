@@ -1,0 +1,70 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261225-117-A",
+ "title": "裁决 6=A：tshare 真实总市值完整接线 + 闭包指纹新基线一次性冻结",
+ "date": "2026-12-25",
+ "decision": "用户选择单独裁决 A：授权按范围完成真实总市值接线，接线完成后计算最终指纹，一次同步常量与交接文档，完整复验，不降低门禁、不覆盖历史证据；其余执行边界全部保留。",
+ "preBatchHead": "9b34144f9cd4c8a380b782ff9b63a51929d1c5dc",
+ "wiring": {
+  "legalSource": "同一东方财富四池响应的 tshare（真实总市值），与 ltsz（流通市值）为两条独立口径；不混用、不补零、不改正式阈值或规则。",
+  "chain": [
+   "V6_BO/em.js:985 fetchZTPool 行映射新增 totalCap:observed(d.tshare)，与 floatCap:observed(d.ltsz) 并列",
+   "V6_BO/src/core/public-market-context.js:60 parsePool sealed 记录新增 totalCapCny:number(row.tshare)，与 floatCapCny:number(row.ltsz) 并列",
+   "V6_BO/server.js:13786 nextPlanUniverse out.push 逐字段挑选新增 totalCap:s.totalCap ?? null",
+   "V6_BO/src/core/relay-close-review.js:116 复盘 z 对象新增 totalCap 严格门（有限正数，否则 null）",
+   "V6_BO/src/research/shortline-v6-data.js:417 closeDetails 新增 totalCap:r.totalCapCny",
+   "V6_BO/public/nova/close-review.js pool/rows 映射 + totalCapFacts 纯门 + 逐股只读明细展开 + 固定口径标注"
+  ],
+  "strictGate": "totalCapFacts 仅当同源观测为有限正数才回显；缺失/非法/零/负一律不补零、不拿流通市值代入；既有 8 项明细、dl/dt/dd 结构、渲染顺序与 SEAL_FLOAT_CAP_NOTE 逐字保留。",
+  "caliber": "本人筛选总市值口径仍为沪深主板 50 至 150 亿元，不与流通市值混用；myrules.js、analysis.js、a-share-price-limit.js、signal-rule-manifest.js 字节未改。",
+  "noNewEngine": "零新增接口/引擎/卡片/请求/定时器/写入；正式阈值、schema、权重、试验预算、验收状态、1229 项五类均未改。"
+ },
+ "fingerprint": {
+  "old": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4",
+  "intermediate": "dc04a878a22402d9bf1a39c15fdcd20532ae1dd9b492aea929fbbdce2994185f",
+  "final": "7d5186f02d1479e8ab7841cf1f217c8c2d6332a30e8d4dda82da4fd26ca4afc9",
+  "closureFiles": 456,
+  "closureFilesUnchanged": true,
+  "changedClosureFiles": ["src/core/public-market-context.js", "src/research/shortline-v6-data.js"],
+  "signalManifestFingerprint": "35480dd4832de4f58d8b679a1157647d019f06208dfd6a0de81d28cd112248ec",
+  "signalFiles": 25,
+  "signalStatus": "complete",
+  "fourLists": {"SEEDS": 26, "policyFiles": 16, "research-workspace files": 24, "signal-rule-manifest FILES": 25},
+  "cause": "37c0300e 继承改 market-request-governor.js 使指纹变为 dc04a878；本批 tshare 接线改闭包内两文件内容使指纹变为 7d5186f0。signal 名单文件数不变，server.js 内容变化使其 manifest 指纹由 367a8d1b 变为 35480dd4。"
+ },
+ "oneTimeConstantSync": {
+  "testFiles": 21,
+  "occurrences": 21,
+  "scope": "仅 V6_BO/tests/ 下测试常量；历史证据 JSON 一律保留原值不改（不覆盖历史证据）。",
+  "realContractAssertions": [
+   "close-review-seal-float-cap-readout.test.mjs 精确键断言 17→18（新增 totalCap）",
+   "5 处 research-worker 源码门断言同步到 WB-116 裁决 4=A 的 options 首跑 + 观察池回执二次跑形态",
+   "eight-point-watch-journal-receipt.test.mjs HTTP/worker 持久化旋钮门同步为仅 worker 允许经 http-watch-journal 提交只读回执、job/server 仍禁、且不得事后覆写"
+  ],
+  "noGateWeakened": "以上均为真实测试合同变更或加严，未删除/放宽任何断言；未同步 5 项既往 git show HEAD 自指漂移门。"
+ },
+ "verification": {
+  "newWiringTest": "tests/total-market-cap-wiring.test.mjs 5/5/0（真实消费链、严格门 16 类负例、五处源码门、口径边界、闭包与四名单冻结）",
+  "adjacentCombination": "65/65/0（接线测试 + close-review-seal-float-cap-readout + close-review-evidence + backend-pool-source-evidence + shortline-derived-factor-observations）",
+  "fingerprintConstantCombination": "196/191/5；5 项失败均为既往批次 git show HEAD 自指基线漂移门（intelligence-decay-reasons-readout / readiness-dtl-data-receipt-rows-display / research-ledger-diff-readout / risk-workbench-runtime-readout / tianshu-readiness-mapping-readout），所比对生产文件 HEAD 与工作树 sha256 逐字一致，UNIFIED-17 已登记同类；条件跳过 0、不计通过、不放宽门。",
+  "hotStandbyBudgetGate": "research-context-request-budget.test.js 12/13/1 在接线前 HEAD 与 2524a82f 上同样失败（9!==0 的既有 fixture 清理门），非接线引入。",
+  "C37": "86/62/24 与基线一致",
+  "C03": "40/33/7，失败编号 [13,14,16,22,27,29,38] 与基线逐条一致",
+  "npmRunCheck": "exit=0, failures=[]",
+  "gitDiffCheck": 0,
+  "syntax": "全部改动 JS/MJS 与新增测试 node --check 通过"
+ },
+ "boundaries": {
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 8 / 64 / 42（合计 1229）不变",
+  "scheduleOrPublisherUnlocked": false,
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false,
+  "historicalEvidenceOverwritten": false
+ }
+}

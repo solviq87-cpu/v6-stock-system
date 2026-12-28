@@ -1,0 +1,30 @@
+{
+  "views": [
+    {
+      "width": 1440,
+      "failedPosts": 1,
+      "readOnly": true,
+      "hash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "bars": 120
+    },
+    {
+      "width": 390,
+      "failedPosts": 1,
+      "readOnly": true,
+      "hash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+      "bars": 120
+    }
+  ],
+  "snapshot": "a4e1d4d29bbbec6a01406d98",
+  "denied": [
+    "locked",
+    "locked",
+    405,
+    400,
+    422
+  ],
+  "unchanged": true,
+  "notifications": 0,
+  "scope": "transport-aborted-before-dispatch",
+  "physicalDevice": false
+}

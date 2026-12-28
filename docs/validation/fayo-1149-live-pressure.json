@@ -1,0 +1,955 @@
+{
+  "version": {
+    "sha256": "c1e6af7903d6b688e81bf993094916a45278df0f3a60739c2d69c3ccb7a2d488",
+    "sample": {
+      "snapshotVersion": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797908176084,
+      "stockSnapshotAt": 1797908210031,
+      "publishedAt": 1797908210168,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 3068,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797908210168,
+        "maxAgeMs": 600000,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 386,
+        "afterReceipt": 2128,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 3068
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 34084,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": true,
+        "missing": 0
+      },
+      "primarySkipped": "transport-circuit",
+      "baseInputs": {
+        "sameRound": 5582,
+        "complete": 0,
+        "missingSpeed": 5582
+      },
+      "batches": [
+        {
+          "provider": "eastmoney",
+          "requested": null,
+          "returned": 0,
+          "outcome": "circuit-held",
+          "startedAt": 1797908176086,
+          "attemptEndedAt": 1797908181836,
+          "strategyReadAt": null,
+          "completedAt": null
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908181842,
+          "attemptEndedAt": 1797908185761,
+          "strategyReadAt": 1797908185774,
+          "completedAt": 1797908185876
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908185797,
+          "attemptEndedAt": 1797908194844,
+          "strategyReadAt": 1797908194855,
+          "completedAt": 1797908194909
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908194867,
+          "attemptEndedAt": 1797908197946,
+          "strategyReadAt": 1797908197956,
+          "completedAt": 1797908198020
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908197969,
+          "attemptEndedAt": 1797908200312,
+          "strategyReadAt": 1797908200319,
+          "completedAt": 1797908200439
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908200331,
+          "attemptEndedAt": 1797908201959,
+          "strategyReadAt": 1797908201972,
+          "completedAt": 1797908202097
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908202004,
+          "attemptEndedAt": 1797908204320,
+          "strategyReadAt": 1797908204328,
+          "completedAt": 1797908204511
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908204351,
+          "attemptEndedAt": 1797908205551,
+          "strategyReadAt": 1797908205559,
+          "completedAt": 1797908205704
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908205572,
+          "attemptEndedAt": 1797908208554,
+          "strategyReadAt": 1797908208560,
+          "completedAt": 1797908208654
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908208586,
+          "attemptEndedAt": 1797908209616,
+          "strategyReadAt": 1797908209621,
+          "completedAt": 1797908209690
+        },
+        {
+          "provider": "tencent",
+          "requested": 182,
+          "returned": 182,
+          "outcome": "returned",
+          "startedAt": 1797908209636,
+          "attemptEndedAt": 1797908209950,
+          "strategyReadAt": 1797908209952,
+          "completedAt": 1797908209993
+        }
+      ],
+      "at": 1797908213466,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    },
+    "storage": {
+      "status": "normal",
+      "reasonCodes": [
+        "OBSERVED"
+      ],
+      "lastAttemptAt": 1797908175375,
+      "lastCollectionSuccessAt": 1797908210031,
+      "lastSaveAttemptAt": 1797908210031,
+      "lastSaveSuccessAt": 1797908210112,
+      "lastFailureAt": null,
+      "pendingFetches": 0,
+      "consecutiveFailures": 0,
+      "persistedVersion": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+      "consumerVersion": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+      "consumerKind": "live-collection",
+      "acceptedRows": 5582
+    }
+  },
+  "pressure": {
+    "batches": 10,
+    "backlogged": 1,
+    "maxWaitMs": 1,
+    "maxBusyWaitMs": 0,
+    "elapsedMs": 34084,
+    "withinBudget": true,
+    "samples": [
+      {
+        "waitMs": 1,
+        "workMs": 114,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908127000,
+          "lastQuoteAt": 1797908181000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908185761,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908181842,
+          "receivedAt": 1797908185737,
+          "enqueuedAt": 1797908185761,
+          "workStartedAt": 1797908185762,
+          "historyStartedAt": 1797908185791,
+          "historyCompletedAt": 1797908185876,
+          "historyGroups": 32,
+          "strategyReadAt": 1797908185774,
+          "firstDecisionAt": 1797908185775,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908185876,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 1,
+        "workMs": 64,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908124000,
+          "lastQuoteAt": 1797908190000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908194844,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908185797,
+          "receivedAt": 1797908194821,
+          "enqueuedAt": 1797908194844,
+          "workStartedAt": 1797908194845,
+          "historyStartedAt": 1797908194866,
+          "historyCompletedAt": 1797908194909,
+          "historyGroups": 32,
+          "strategyReadAt": 1797908194855,
+          "firstDecisionAt": 1797908194855,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908194909,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 0,
+        "workMs": 73,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908112000,
+          "lastQuoteAt": 1797908193000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908197946,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908194867,
+          "receivedAt": 1797908197922,
+          "enqueuedAt": 1797908197947,
+          "workStartedAt": 1797908197947,
+          "historyStartedAt": 1797908197969,
+          "historyCompletedAt": 1797908198020,
+          "historyGroups": 26,
+          "strategyReadAt": 1797908197956,
+          "firstDecisionAt": 1797908197956,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908198020,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 1,
+        "workMs": 126,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908130000,
+          "lastQuoteAt": 1797908196000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908200312,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908197969,
+          "receivedAt": 1797908200288,
+          "enqueuedAt": 1797908200312,
+          "workStartedAt": 1797908200313,
+          "historyStartedAt": 1797908200331,
+          "historyCompletedAt": 1797908200438,
+          "historyGroups": 22,
+          "strategyReadAt": 1797908200319,
+          "firstDecisionAt": 1797908200319,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908200439,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 1,
+        "workMs": 137,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908148000,
+          "lastQuoteAt": 1797908200000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908201959,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908200331,
+          "receivedAt": 1797908201931,
+          "enqueuedAt": 1797908201959,
+          "workStartedAt": 1797908201960,
+          "historyStartedAt": 1797908202003,
+          "historyCompletedAt": 1797908202096,
+          "historyGroups": 21,
+          "strategyReadAt": 1797908201972,
+          "firstDecisionAt": 1797908201973,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908202097,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 1,
+            "backgroundActive": 1,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 1,
+        "workMs": 190,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908172000,
+          "lastQuoteAt": 1797908201000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908204320,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908202004,
+          "receivedAt": 1797908204298,
+          "enqueuedAt": 1797908204320,
+          "workStartedAt": 1797908204321,
+          "historyStartedAt": 1797908204351,
+          "historyCompletedAt": 1797908204510,
+          "historyGroups": 35,
+          "strategyReadAt": 1797908204328,
+          "firstDecisionAt": 1797908204328,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908204511,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 0,
+        "workMs": 153,
+        "backlog": true,
+        "receipt": {
+          "firstQuoteAt": 1797908174000,
+          "lastQuoteAt": 1797908202000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908205551,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908204351,
+          "receivedAt": 1797908205509,
+          "enqueuedAt": 1797908205551,
+          "workStartedAt": 1797908205551,
+          "historyStartedAt": 1797908205571,
+          "historyCompletedAt": 1797908205703,
+          "historyGroups": 35,
+          "strategyReadAt": 1797908205559,
+          "firstDecisionAt": 1797908205559,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908205704,
+          "pressure": {
+            "waitingReads": 1,
+            "activeResearch": 1,
+            "backgroundActive": 1,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 0,
+        "workMs": 100,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908175000,
+          "lastQuoteAt": 1797908205000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908208554,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908205572,
+          "receivedAt": 1797908208539,
+          "enqueuedAt": 1797908208554,
+          "workStartedAt": 1797908208554,
+          "historyStartedAt": 1797908208585,
+          "historyCompletedAt": 1797908208654,
+          "historyGroups": 30,
+          "strategyReadAt": 1797908208560,
+          "firstDecisionAt": 1797908208560,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908208654,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 0,
+        "workMs": 74,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908177000,
+          "lastQuoteAt": 1797908207000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908209616,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 600,
+          "returned": 600,
+          "startedAt": 1797908208586,
+          "receivedAt": 1797908209599,
+          "enqueuedAt": 1797908209616,
+          "workStartedAt": 1797908209616,
+          "historyStartedAt": 1797908209634,
+          "historyCompletedAt": 1797908209689,
+          "historyGroups": 24,
+          "strategyReadAt": 1797908209621,
+          "firstDecisionAt": 1797908209621,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908209690,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 600,
+          "screening": "read"
+        }
+      },
+      {
+        "waitMs": 0,
+        "workMs": 43,
+        "backlog": false,
+        "receipt": {
+          "firstQuoteAt": 1797908180000,
+          "lastQuoteAt": 1797908204000,
+          "outcome": "returned",
+          "attemptEndedAt": 1797908209950,
+          "sourceRows": null,
+          "provider": "tencent",
+          "page": null,
+          "requested": 182,
+          "returned": 182,
+          "startedAt": 1797908209636,
+          "receivedAt": 1797908209945,
+          "enqueuedAt": 1797908209950,
+          "workStartedAt": 1797908209950,
+          "historyStartedAt": 1797908209957,
+          "historyCompletedAt": 1797908209993,
+          "historyGroups": 1,
+          "strategyReadAt": 1797908209952,
+          "firstDecisionAt": 1797908209952,
+          "firstHistoryDecisionAt": null,
+          "completedAt": 1797908209993,
+          "pressure": {
+            "waitingReads": 0,
+            "activeResearch": 0,
+            "backgroundActive": 0,
+            "backgroundLimit": 2,
+            "riskActive": 0,
+            "riskLimit": 1
+          },
+          "admittedAtRead": 182,
+          "screening": "read"
+        }
+      }
+    ]
+  },
+  "gateReplay": {
+    "rows": 5582,
+    "blockedAtPublication": 2514,
+    "blockedAtFirstStrategyRead": 386
+  },
+  "pages": [
+    {
+      "width": 1440,
+      "version": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+      "at": 1797908224720,
+      "timing": "快照 2026-12-22 10:56:50.031 · 发布 2026-12-22 10:56:50.168 北京时间 · 整轮 34084 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源熔断 · 主备对照未判定 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3068 · 收到时已超时 386 · 收到后至发布超时 2128 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    },
+    {
+      "width": 390,
+      "version": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+      "at": 1797908227859,
+      "timing": "快照 2026-12-22 10:56:50.031 · 发布 2026-12-22 10:56:50.168 北京时间 · 整轮 34084 毫秒。仅记录采集过程，个股时效按原报价核对。",
+      "coverage": "发布时名册 5582 · 覆盖 5582 · 缺失 0 · 名册外 0 · 冲突 0 · 10分钟初筛有效 5582 · 过期 0 · 未核 0 · 主源熔断 · 主备对照未判定 · 同轮报价 5582 · 缺涨速 5582 · 异动初筛字段齐备 0 · 发布时15秒诊断 · 同时段有效 3068 · 收到时已超时 386 · 收到后至发布超时 2128 · 超时原因未明 0。即时确认仍须核对15秒内报价。"
+    }
+  ],
+  "nextVersion": {
+    "sha256": "1875fc209f0cd6bf2159c823b36d66b7a26360fa838dd4ec4e5063522ff4e97e",
+    "sample": {
+      "snapshotVersion": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+      "rosterSha256": "a9ccdb71d4654842af85043c1dd46450156d09b865e4100d410c12eca2ccaf55",
+      "startedAt": 1797908400002,
+      "stockSnapshotAt": 1797908417315,
+      "publishedAt": 1797908417442,
+      "listings": {
+        "day": "2026-12-22",
+        "receivedAt": 1797902639118,
+        "expected": 5582,
+        "covered": 5582,
+        "missing": 0
+      },
+      "captureSession": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 2331,
+        "backupInSession": null
+      },
+      "base10m": {
+        "expected": 5582,
+        "checkedAt": 1797908417442,
+        "maxAgeMs": 600000,
+        "eligible": 5582,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": null,
+        "backupRecovered": null
+      },
+      "rosterQuality": {
+        "outside": 0,
+        "duplicate": 0,
+        "absent": 0,
+        "conflict": 0,
+        "beforeReceipt": 362,
+        "afterReceipt": 2889,
+        "unclassified": 0,
+        "unknown": 0,
+        "incomplete": 0,
+        "usableTime": 2331
+      },
+      "cadence": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 17440,
+        "publicationGapMs": 207274,
+        "withinBudget": true,
+        "rosterComplete": true,
+        "missing": 0
+      },
+      "primarySkipped": "transport-circuit",
+      "baseInputs": {
+        "sameRound": 5582,
+        "complete": 0,
+        "missingSpeed": 5582
+      },
+      "batches": [
+        {
+          "provider": "eastmoney",
+          "requested": null,
+          "returned": 0,
+          "outcome": "circuit-held",
+          "startedAt": 1797908400003,
+          "attemptEndedAt": 1797908400004,
+          "strategyReadAt": null,
+          "completedAt": null
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908400006,
+          "attemptEndedAt": 1797908401130,
+          "strategyReadAt": 1797908401137,
+          "completedAt": 1797908401209
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908401145,
+          "attemptEndedAt": 1797908401615,
+          "strategyReadAt": 1797908401629,
+          "completedAt": 1797908401690
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908401646,
+          "attemptEndedAt": 1797908402815,
+          "strategyReadAt": 1797908402820,
+          "completedAt": 1797908402891
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908402836,
+          "attemptEndedAt": 1797908406445,
+          "strategyReadAt": 1797908406452,
+          "completedAt": 1797908406511
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908406469,
+          "attemptEndedAt": 1797908406942,
+          "strategyReadAt": 1797908406953,
+          "completedAt": 1797908407011
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908406960,
+          "attemptEndedAt": 1797908408767,
+          "strategyReadAt": 1797908408786,
+          "completedAt": 1797908408857
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908408794,
+          "attemptEndedAt": 1797908411792,
+          "strategyReadAt": 1797908411797,
+          "completedAt": 1797908411883
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908411805,
+          "attemptEndedAt": 1797908412660,
+          "strategyReadAt": 1797908412670,
+          "completedAt": 1797908413225
+        },
+        {
+          "provider": "tencent",
+          "requested": 600,
+          "returned": 600,
+          "outcome": "returned",
+          "startedAt": 1797908412681,
+          "attemptEndedAt": 1797908414804,
+          "strategyReadAt": 1797908414813,
+          "completedAt": 1797908414876
+        },
+        {
+          "provider": "tencent",
+          "requested": 182,
+          "returned": 182,
+          "outcome": "returned",
+          "startedAt": 1797908414832,
+          "attemptEndedAt": 1797908417109,
+          "strategyReadAt": 1797908417111,
+          "completedAt": 1797908417296
+        }
+      ],
+      "at": 1797908418698,
+      "market": {
+        "day": "2026-12-22",
+        "openDay": true,
+        "trading": true
+      }
+    },
+    "storage": {
+      "status": "normal",
+      "reasonCodes": [
+        "OBSERVED"
+      ],
+      "lastAttemptAt": 1797908400001,
+      "lastCollectionSuccessAt": 1797908417315,
+      "lastSaveAttemptAt": 1797908417315,
+      "lastSaveSuccessAt": 1797908417407,
+      "lastFailureAt": null,
+      "pendingFetches": 0,
+      "consecutiveFailures": 0,
+      "persistedVersion": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+      "consumerVersion": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+      "consumerKind": "live-collection",
+      "acceptedRows": 5582
+    }
+  },
+  "pairedCheckpoint": {
+    "eastmoney": {
+      "day": "2026-12-22",
+      "window": "morning-continuous-window",
+      "asOf": 1797908302227,
+      "readAt": 1797908304716,
+      "batches": 16,
+      "requested": 1069,
+      "inWindow": 0,
+      "timing": {
+        "eligible": 0,
+        "outsideSession": 0,
+        "unverified": 0,
+        "reusedReceipt": 0,
+        "abnormalOrder": 0,
+        "received5To10": 0,
+        "receivedOver10": 0,
+        "sourceRepeated": 0,
+        "advancedReceived5To10": 0,
+        "receivedGapMs": {
+          "count": 0,
+          "min": null,
+          "max": null
+        },
+        "sourceAdvanceMs": {
+          "count": 0,
+          "min": null,
+          "max": null
+        },
+        "receiveDelayMs": {
+          "count": 0,
+          "min": null,
+          "max": null
+        },
+        "withoutPrevious": 0
+      },
+      "pairedBatches": 16,
+      "pairedEmpty": 7,
+      "consecutiveEmpty": 16
+    },
+    "tencent": {
+      "day": "2026-12-22",
+      "window": "morning-continuous-window",
+      "asOf": 1797908302227,
+      "readAt": 1797908304716,
+      "batches": 16,
+      "requested": 1069,
+      "inWindow": 635,
+      "timing": {
+        "eligible": 635,
+        "outsideSession": 0,
+        "unverified": 0,
+        "reusedReceipt": 0,
+        "abnormalOrder": 0,
+        "received5To10": 279,
+        "receivedOver10": 144,
+        "sourceRepeated": 36,
+        "advancedReceived5To10": 275,
+        "receivedGapMs": {
+          "count": 563,
+          "min": 2941,
+          "max": 10596
+        },
+        "sourceAdvanceMs": {
+          "count": 527,
+          "min": 3000,
+          "max": 18000
+        },
+        "receiveDelayMs": {
+          "count": 527,
+          "min": 1896,
+          "max": 10984
+        },
+        "withoutPrevious": 72
+      },
+      "pairedBatches": 16,
+      "pairedEmpty": 7,
+      "consecutiveEmpty": 7
+    }
+  },
+  "rawTraceSHA256": "e40d4fb78e0dc06b2aed1c3057871bf0f2deb724d9315d0e90641791d6d20b8a",
+  "start": 1797908177138,
+  "end": 1797908597151,
+  "gaps": {
+    "FD182": [
+      {
+        "version": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+        "at": 1797908215565,
+        "width": 390,
+        "reason": "unverified",
+        "rows": 1,
+        "missing": 1,
+        "differentVersion": 0,
+        "expired": 0
+      },
+      {
+        "version": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+        "at": 1797908420169,
+        "width": 390,
+        "reason": "unverified",
+        "rows": 6,
+        "missing": 3,
+        "differentVersion": 0,
+        "expired": 0
+      }
+    ],
+    "FD200": [
+      {
+        "version": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+        "at": 1797908218009,
+        "width": 390,
+        "reason": "empty-or-unavailable",
+        "rows": 0
+      },
+      {
+        "version": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+        "at": 1797908421841,
+        "width": 390,
+        "reason": "empty-or-unavailable",
+        "rows": 0
+      }
+    ],
+    "FD229": [
+      {
+        "version": "5e95e838bd36a3603b41375399733f4507011edc6fa52c8c5fac81000ed8b492",
+        "at": 1797908219921,
+        "width": 390,
+        "reason": "empty-or-unavailable",
+        "rows": 0
+      },
+      {
+        "version": "b2854d8f6e25b93b54962d47c707b1bce9332633f4ce432a4a0b14bd5a5305c5",
+        "at": 1797908423150,
+        "width": 390,
+        "reason": "empty-or-unavailable",
+        "rows": 0
+      }
+    ]
+  },
+  "overruns": {
+    "tencent": {
+      "maxMs": 12850,
+      "asOf": 1797908458042,
+      "pairs": 992
+    }
+  },
+  "empty": {
+    "count": 19,
+    "batches": 66,
+    "asOf": 1797908563883
+  },
+  "physicalDevice": false
+}

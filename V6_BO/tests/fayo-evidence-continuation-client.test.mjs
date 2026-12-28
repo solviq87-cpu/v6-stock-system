@@ -56,7 +56,7 @@ test('a completed label without an actual model call is shown as a failed receip
 
 function replayResult(query,overrides={}){
  const asOf=Number(query.get('asOf')),identity='b'.repeat(64),point={value:1,knownAt:cutoff-1000,source:'isolated-original',ref:run.id,kind:'daily-change',seriesIdentity:identity};
- return {ok:true,result:{...flags,protocol:'fayo-evidence-replay-v1',scope:'historical-readonly',symbol:query.get('symbol'),asOf,runId:run.id,
+ return {ok:true,result:{...flags,protocol:'fayo-evidence-replay-v1',window:14,from:'2026-10-28',to:'2026-11-10',scope:'historical-readonly',symbol:query.get('symbol'),asOf,runId:run.id,
  rows:['2026-11-08','2026-11-09','2026-11-10'].map(date=>({date,stock:point,sector:null,index:null})),boards:[],selectedBoard:null,missing:[],
  markers:[{...flags,kind:'news',at:cutoff-1000,knownAt:cutoff-500,ref:'news-original',source:'isolated-original',detail:{title:'合成原始证据'}}],...overrides}};
 }
@@ -220,4 +220,41 @@ test('B26 model panel accepts validated reused provenance and shows zero new ada
  await trigger(byButton(tools.node,'明确调用已授权模型'));
  assert.match(tools.node.textContent,/有引用的合成解释/);assert.match(tools.node.textContent,/模型请求尝试\s*0/);
  assert.match(tools.node.textContent,/未知：未取得费用回执/);assert.doesNotMatch(tools.node.textContent,/模型回执缺少/);
+});
+
+test('switching replay scope clears former board choices and discards the pending response',async t=>{
+ dom(t);
+ const queries=[];let finish,signal;
+ const view=createResearchReplay({role:'edit',api:(path,options)=>{
+  const query=new URL(path,'http://localhost').searchParams;
+  queries.push(query);
+  if(queries.length===2){signal=options.signal;return new Promise(resolve=>finish=()=>resolve(replayResult(query)));}
+  return Promise.resolve(replayResult(query,queries.length===1?{
+   boards:[{code:'BK0001',name:'以前的板块'}],selectedBoard:{code:'BK0001'}
+  }:{}));
+ }});
+ const stock=byLabel(view,'回放证券代码'),date=byLabel(view,'回放截点 北京时间');
+ const board=byLabel(view,'回放板块'),load=byButton(view,'读取联动回放');
+ stock.value='600000';date.value='2026-11-10T15:30:00';await trigger(load);
+ assert.match(board.textContent,/以前的板块/);
+ const pending=trigger(load);
+ stock.value='600519';trigger(stock,'input');
+ assert.ok(signal.aborted);
+ assert.doesNotMatch(board.textContent,/以前的板块/);
+ finish();await pending;
+ assert.doesNotMatch(view.textContent,/历史只读 · 截点/);
+ await trigger(load);
+ assert.equal(queries[2].get('symbol'),'600519');
+ assert.equal(queries[2].get('mode'),'replay');
+ assert.equal(queries[2].has('board'),false);
+});
+
+test('replay rejects a substituted date window and out-of-window points',async t=>{
+ dom(t);
+ for(const change of [{window:7},{from:'2026-10-27'},{to:'2026-11-11'},{rows:[{date:'2026-10-27'}]}]){
+  const ctx={role:'edit',api:async p=>replayResult(new URL(p,'http://localhost').searchParams,change)};
+  const view=createResearchReplay(ctx,{symbol:run.symbol,runId:run.id,asOf:cutoff});
+  await trigger(byButton(view,'读取联动回放'));
+  assert.match(view.textContent,/回放未就绪/);
+ }
 });

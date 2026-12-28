@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-123 · 用现有免费 Linux CI 复验 Windows 环境阻塞（真实验收结果）",
+  "date": "2026-12-25",
+  "inheritedHead": "0b0101d3e756af9c49a4e67f50ea1e54328adb11",
+  "head": "ac5db97e974c5dc4afecb566d4c49bf638a50745",
+  "scope": "只读复验：仅运行被 Windows 环境阻塞的 3 个既有测试文件，不改任何测试断言、源码或门禁；不重复跑无效测试",
+  "workflow": {
+    "path": ".github/workflows/v6-linux-env-gate-recheck.yml",
+    "name": "V6 Linux Env Gate Recheck",
+    "runner": "ubuntu-24.04（既有免费 GitHub Linux runner，零新增费用）",
+    "trigger": "push 到 workbuddy/fayo-lineage-coverage-20261223",
+    "step": "node --test V6_BO/tests/research-live-http-isolated.test.js V6_BO/tests/auction-evidence-rules.test.js V6_BO/tests/learning-status-http.test.js"
+  },
+  "ciRun": {
+    "runId": 51797345946,
+    "jobId": 160132317972,
+    "status": "completed",
+    "conclusion": "success",
+    "runnerOs": "Ubuntu 24.04.5 LTS (ubuntu-24.04)",
+    "kernel": "Linux 6.x aws x86_64",
+    "node": "22",
+    "commit": "ac5db97e974c5dc4afecb566d4c49bf638a50745",
+    "flock": "/usr/bin/flock",
+    "startedAt": "2026-12-25T14:09:10Z",
+    "completedAt": "2026-12-25T14:09:28Z",
+    "logBytes": 21554
+  },
+  "tap": {
+    "tests": 15,
+    "pass": 15,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 1978.915143
+  },
+  "windowsBlockedTests": [
+    {
+      "file": "V6_BO/tests/research-live-http-isolated.test.js",
+      "windowsFailure": "本地研究目录已被其他进程占用或缺少 flock（既有 Windows 环境门，Linux 差异）",
+      "linuxResult": "通过",
+      "relatedNumber": "WB-122 批次 3 接口类隔离回执；FN095 / FN086 等接口类环境前置"
+    },
+    {
+      "file": "V6_BO/tests/auction-evidence-rules.test.js",
+      "windowsFailure": "symlinkSync EPERM（ENV-WIN-SYMLINK），对应测试 'offline CLI never opens a remote network or writes over an existing file'",
+      "linuxResult": "通过（日志含该 Subtest，TAP 0 fail）",
+      "relatedNumber": "WB-121 五项既有失败之第 4 项"
+    },
+    {
+      "file": "V6_BO/tests/learning-status-http.test.js",
+      "windowsFailure": "隔离 learning HTTP 服务未启动（ENV-WIN-HTTP-FIXTURE），对应测试 'real learning HTTP preserves raw outcomes, enforces auth and single flight, and reports actual maturation/failure'",
+      "linuxResult": "通过（日志含该 Subtest，TAP 0 fail）",
+      "relatedNumber": "WB-121 五项既有失败之第 5 项"
+    }
+  ],
+  "fiveFailuresReclassification": {
+    "batchIntroduced": 0,
+    "existing": 5,
+    "selfReferentialBaselineDriftGates": 3,
+    "windowsEnvironmentGates": 2,
+    "linuxVerifiedEnvironmentDifference": true,
+    "conclusion": "2 项既有 Windows 环境门经真实 Linux CI 复验确认为环境差异；按裁决失败不得直接计为通过，仍不计入本批通过数、不放宽门禁、不改写断言；3 项自指基线漂移门维持交阿音裁定",
+    "noGateRelaxation": true
+  },
+  "acceptanceConsequence": {
+    "realResultConverted": "WB-121 登记的 5 项既有失败中，2 项环境门由『Windows 本机失败、待 Linux 复验』转化为『Linux 真实复验 15/15/0，确认环境差异』",
+    "notClaimed": "不等于 47 候选或接口类编号原验收条件全部满足；FN095 / FN086 等仍须按各自原验收条件取得可知时点、同日资金原行与完整板块来源等原档，不因环境门解除而虚假签收",
+    "isolatedHttpReceipts": "隔离 HTTP 启动能力在 Linux 真实可用；接口类编号的真实业务回执仍按各自原条件逐项验收，不伪造"
+  },
+  "boundaries": [
+    "1229 项唯一台账与 949/62/121/47/8/42 六类分母不变，949 已签收不重做",
+    "零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收",
+    "不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据、不放宽验收标准",
+    "不把完成一轮审查或证据补齐当作 1229 项全部完成"
+  ]
+}

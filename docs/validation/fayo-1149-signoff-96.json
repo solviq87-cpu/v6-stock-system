@@ -1,0 +1,83 @@
+{
+  "batch": "1149-96",
+  "reviewedCommit": "35f02e1150aec894c4ce3c8ac21a5d9be16b7974",
+  "reviewedAt": "2026-12-22T17:33:46+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "C03 封板前哨字段与读取边界。",
+  "impactReview": "复用原接口拒绝、12月21日实收及首封时间，隔离归档回放不修改原始数据。新读取沿用同一四态展示逻辑，20项归档测试通过。",
+  "testedSHA256": {
+    "V6_BO/src/core/closing-card-snapshot.js": "874a760b84d94f31cf4e3dc1102bf804c90f543a2f1a4e982feee47ca6e84300",
+    "V6_BO/public/nova/tianshu.html": "d9e6b1569f0d8d7fd15633cf260d4a6bfa50ec75ffb2a6b432ed45690e6f5e8f",
+    "V6_BO/public/nova/pool-receipt.mjs": "6ceb051c151f4b033c50a99878d6ecae17fe5d8d8bccfcc53c2e466ec38fe8ab",
+    "V6_BO/scripts/verify-1149-preseal-archive.py": "4f272582ee799273890816d852e5d222d4ab1701b3b4455a984673b45a39e42e",
+    "V6_BO/scripts/verify-1149-pools-core.py": "1bce8bc03357c7ff2d60e63ed9c01e3c3001080c850faeffb791c55673d483e0"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-preseal182.json": "c01d06d4a83b65d469ae4b3891c192cf6dadabf67d8789be4ac84bb76605b73b",
+    "fayo-1149-preseal-retained.json": "8f90e2b2871a531e7a2fa50463bc16a577c515df9f02a7d6b0919cf3a99111a0",
+    "fayo-1149-preseal-unavailable.json": "d0dbbe86f05b4e4551340ed5f177da9bc7d220baedefaa413427c115fca9ddb0",
+    "fayo-1149-pools-core.json": "8234528782d24a9435015705e8af1321b2dda8b9a6f8d6c88e716b409321bba2",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d"
+  },
+  "items": [
+    {
+      "id": "FD221",
+      "subject": "C03 GET /api/preseal marketFrozen",
+      "group": "C03 封板前哨",
+      "decision": "正式验收",
+      "finding": "C03 封板前哨原冻结标志在收盘有档、缺档均为真，盘中原响应未提供时标未知。双宽逐值对照，断线撤下旧回执。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-preseal-retained.json",
+        "fayo-1149-preseal-unavailable.json",
+        "fayo-1149-pools-core.json"
+      ],
+      "exception": "收盘原始响应经原归档机制隔离回放，未认证新实时信号。"
+    },
+    {
+      "id": "FD222",
+      "subject": "C03 GET /api/preseal freezeUnavailable",
+      "group": "C03 封板前哨",
+      "decision": "正式验收",
+      "finding": "封板前哨保留原档时归档缺失为否，缺档为是，未取得状态不报否。两种宽度同日回执与缺档负例均核。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-preseal-retained.json",
+        "fayo-1149-preseal-unavailable.json",
+        "fayo-1149-pools-core.json"
+      ],
+      "exception": "收盘原始响应经原归档机制隔离回放，未认证新实时信号。"
+    },
+    {
+      "id": "FD223",
+      "subject": "C03 GET /api/preseal snapshotRetained",
+      "group": "C03 封板前哨",
+      "decision": "正式验收",
+      "finding": "封板前哨原八行事件保留快照为是，归档缺失时为否，盘中未返回时为未知。原始时间、交易日、记录一致。",
+      "evidence": [
+        "fayo-1149-preseal182.json",
+        "fayo-1149-preseal-retained.json",
+        "fayo-1149-preseal-unavailable.json",
+        "fayo-1149-pools-core.json"
+      ],
+      "exception": "收盘原始响应经原归档机制隔离回放，未认证新实时信号。"
+    },
+    {
+      "id": "RT047",
+      "subject": "/api/preseal 路由权限及异常边界 GET E",
+      "group": "C03 封板前哨",
+      "decision": "正式验收",
+      "finding": "原路由匿名锁定、观看拒绝、错方法405、重复参数400，双宽编辑从 C03 读回封板前哨原档，503 清旧后重读相同八行或明确缺档。两种回放均无通知。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-preseal182.json",
+        "fayo-1149-preseal-retained.json",
+        "fayo-1149-preseal-unavailable.json",
+        "fayo-1149-pools-core.json"
+      ],
+      "exception": "仅签路由读取、权限、异常恢复边界。"
+    }
+  ]
+}

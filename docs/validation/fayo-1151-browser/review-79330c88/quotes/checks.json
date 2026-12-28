@@ -1,0 +1,280 @@
+{
+ "id": "MD30",
+ "source": "4baad166ee0d8c879e1f4cfce30fc55188e2fc0d",
+ "target": "79330c887717589ad616d877f7855ad2f4033106",
+ "day": "2026-12-25",
+ "baseChecks": {
+  "analysis.js": "7c31b7ff0315371758ae110368c381dbfd2a6068a0d7d35de2747e386358216b",
+  "src/core/monitor-capacity.js": "9974641093c4018d6577192fb02f96a5431945a8dfdcb6c92b930b6c4f0c6d8b",
+  "src/core/a-share-calendar.js": "10ada82f03f7703f9d152ebaedd7fc05e7da508469d01bdd9e625a1c38135a10",
+  "src/core/refresh-cadence.js": "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8",
+  "src/core/production-signal-journal.js": "9c64fb9e981504b8de0ce62dd46ca46c62f5dae90d10935d001f388eb2a685dc",
+  "src/core/intraday-discoveries.js": "ea0fd820ac8ee6c228d20972005f6a710c444176781e6141a557f0c0180fc7f2",
+  "src/core/quote-observation-view.js": "e6cbb15a2969ef3459227ce34e26afc956564188478959dc21c5d8f8d34348d3",
+  "src/core/market-snapshot-quote-time.js": "82e567bb876ca3da973cd10739164a3023ca379ae9ddeb460b979e0fb6a3c279",
+  "src/core/candidate-scan-coverage.js": "09f74fe8ca627b27ad5a256736de07bba6bdb9fc90fe85a1143f8b8195dcdb87",
+  "src/core/signal-evidence-chain.js": "a84f21fb837cb043975224d5582cbf963f88f65c186b99beb01fb72e8ab5b327",
+  "src/server/market-snapshot-runtime.js": "a9363f0728c611fd8b6e7a3893c44c05261f2c828898eef9eb1f6f6d2b041f4e",
+  "server.js L7807-8221 tick -> published public event": "3c63099f3508488f4b964b9f39c99d5984497e4778a43dd265ee53e2866a4c0e",
+  "server.js L1489-1529 trigger -> journal": "b44273daf3159553da65a1fe391905b0ac263c7f20791191072d21ebc4c6c87a",
+  "server.js L16016-16082 quantUniverse -> deadline": "6ecad5286ff7897237ff77d67a3f4dd1d646b75d943c88a2ffe222eacb6ad52a",
+  "server.js L5864-5875 prescreen -> deadline": "010962d3812009dd11ea8cf04f40928fadd61c7df8d0b7ad688da0bf6759ff15"
+ },
+ "rankPrior": {
+  "path": "docs/validation/fayo-1149-rank197.json",
+  "sha256": "f3f9a3db951d9df09e7483d6195d738fd24460423f8278b9573c76d1103965c6",
+  "scope": "Existing clock-unadjusted 5582-row rank expiry and replacement, no new live session claimed"
+ },
+ "sessions": [
+  {
+   "name": "am",
+   "sourceHash": "4a2590ee9328dce288e87599eec8d3b2ee433d38affd856bbbacbc6b9224d795",
+   "reportHash": "9e9be4a2d3a3a53a4de737bf275df2ab3dd7ab97c97c6d5ace25e301a5a7ce25",
+   "omitted": [
+    "c0aa43f076efd7584ea8791c06a6325633d4468e9d1994640539f6f0f110c55f",
+    "02c49f40d743445897a60abf47dcae6a1d21545e67aa5d96a47ab209fcfbb2b7"
+   ],
+   "originalScreens": 16,
+   "validatedJournalRecords": 450,
+   "f22": {
+    "widths": [
+     390,
+     1440
+    ],
+    "distinctVersionChecks": 16,
+    "pendingStockChecks": 729,
+    "admitted": 0,
+    "missingDispatch": 0
+   },
+   "base": {
+    "checked": 11,
+    "rankInputRows": 61424,
+    "atLimit": 11,
+    "oneMsLater": {
+     "base-window-expired": 10,
+     "outside-base-session": 1
+    },
+    "withdrawnBatches": 11,
+    "examples": [
+     {
+      "snapshotVersion": "8360c3c62c6a22f35265945938c05e074e20bb5737dc1dca32bb428ab68170dd",
+      "sha256": "03478ae381ab5970fb560a478923ee353c10fd3b2a3ff8124f7e09b3220710b7",
+      "at": 1798162829694,
+      "publishedAt": 1798162829818,
+      "rankInputs": 5584,
+      "screenInputs": 1984,
+      "preselected": 472,
+      "sample": {
+       "code": "603926",
+       "quoteAt": 1798162828000,
+       "receivedAt": 1798162829439,
+       "until": 1798163428000,
+       "atLimit": true,
+       "afterOneMs": "base-window-expired"
+      },
+      "allOutAt": 1798163428001,
+      "afterRankInputs": 0,
+      "afterScreenInputs": 0
+     },
+     {
+      "snapshotVersion": "c8bf9a45940eb0139aaa0be056ef7bc8f266e7359368cc4d7bf78fb7325d8492",
+      "sha256": "3a226e19aa8c102e0810244ffc9a61e2a22bcb5a9be61c5137d7c346d937bdab",
+      "at": 1798168830900,
+      "publishedAt": 1798168830992,
+      "rankInputs": 5584,
+      "screenInputs": 1966,
+      "preselected": 490,
+      "sample": {
+       "code": "000026",
+       "quoteAt": 1798168821000,
+       "receivedAt": 1798168823979,
+       "until": 1798169399999,
+       "atLimit": true,
+       "afterOneMs": "outside-base-session"
+      },
+      "allOutAt": 1798169400000,
+      "afterRankInputs": 0,
+      "afterScreenInputs": 0
+     }
+    ]
+   },
+   "focus": {
+    "triggerCount": 73,
+    "tickers": [
+     "002212",
+     "002235",
+     "002439",
+     "600293",
+     "603138",
+     "603906"
+    ],
+    "source": "tencent",
+    "linkedToRadar": 73,
+    "maxQuoteToTriggerMs": 9424,
+    "maxQuoteToRadarArchiveMs": 9628,
+    "advancedBeyondEarlierSnapshot": 73,
+    "positiveAt15000ms": 73,
+    "rejectedAt15001ms": 73,
+    "changedVersionExcluded": 0,
+    "sameVersionRead": 4
+   },
+   "example": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55"
+  },
+  {
+   "name": "pm",
+   "sourceHash": "1db626440d38c9f8972b67fe77353294777fc6e382e27a8bbaca55a0137caad1",
+   "reportHash": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+   "omitted": [],
+   "originalScreens": 23,
+   "validatedJournalRecords": 364,
+   "f22": {
+    "widths": [
+     390,
+     1440
+    ],
+    "distinctVersionChecks": 23,
+    "pendingStockChecks": 1091,
+    "admitted": 0,
+    "missingDispatch": 0
+   },
+   "base": {
+    "checked": 12,
+    "rankInputRows": 67008,
+    "atLimit": 12,
+    "oneMsLater": {
+     "base-window-expired": 11,
+     "outside-base-session": 1
+    },
+    "withdrawnBatches": 12,
+    "examples": [
+     {
+      "snapshotVersion": "ce546e9d9ab2abfff055ee704dfec631d004cb1f1f54fe0b4df7f47385590544",
+      "sha256": "860faf4c93cbc14666837db7973dff6b10f929544cc5d743e29b94381b342340",
+      "at": 1798174844130,
+      "publishedAt": 1798174844395,
+      "rankInputs": 5584,
+      "screenInputs": 1958,
+      "preselected": 494,
+      "sample": {
+       "code": "603580",
+       "quoteAt": 1798174837000,
+       "receivedAt": 1798174840240,
+       "until": 1798175437000,
+       "atLimit": true,
+       "afterOneMs": "base-window-expired"
+      },
+      "allOutAt": 1798175440001,
+      "afterRankInputs": 0,
+      "afterScreenInputs": 0
+     },
+     {
+      "snapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+      "sha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+      "at": 1798181452693,
+      "publishedAt": 1798181452801,
+      "rankInputs": 5584,
+      "screenInputs": 1956,
+      "preselected": 497,
+      "sample": {
+       "code": "000026",
+       "quoteAt": 1798181445000,
+       "receivedAt": 1798181447254,
+       "until": 1798181819999,
+       "atLimit": true,
+       "afterOneMs": "outside-base-session"
+      },
+      "allOutAt": 1798181820000,
+      "afterRankInputs": 0,
+      "afterScreenInputs": 0
+     }
+    ]
+   },
+   "focus": {
+    "triggerCount": 68,
+    "tickers": [
+     "002212",
+     "002235",
+     "600152",
+     "603906"
+    ],
+    "source": "tencent",
+    "linkedToRadar": 68,
+    "maxQuoteToTriggerMs": 8619,
+    "maxQuoteToRadarArchiveMs": 8778,
+    "advancedBeyondEarlierSnapshot": 68,
+    "positiveAt15000ms": 68,
+    "rejectedAt15001ms": 68,
+    "changedVersionExcluded": 2,
+    "sameVersionRead": 6
+   },
+   "example": "6a0732b851d93b1fb093e1a1c98a67da7343d93538d1f2a521d6eac4af6d7419"
+  }
+ ],
+ "scope": "Public focus refresh, source-clock expiry for ranking and screening, and intraday publication. Original report.json and journal records, no new live run. Conditional review of this MD30 scope only. No signoff.",
+ "exclusions": "No retransmit, real message or account. No claim of server-sent event delivery. Speed-specific f22 nominations had zero admissions and are a different path. No MD14 or MD15 certification. Report omissions and changed publications do not bridge versions.",
+ "replay": "All gate calls replay 79330c88 on originally recorded bytes. quantUniverse and prescreenCandidates evaluate stocks as published, without injecting listings, holdings or enrichment. Last preselected quote tested at min(original + 600000, segment end - 1), then +1 ms. SSE eligibility evaluated offline on archived trigger quote and quality flags at linked radar receipt, at original +15000 and +1 ms. Real session and future clock checks stay distinct.",
+ "linkage": "4baad166 tick() obtains public plan quotes through fetchBatchSnapshot. Triggers retain publicMarketDiscovery and original quote, then same-code/same-trigger radar evidence references that signalId. No assumption that a prior nomination or sector caused an alert. /api/state retained a version, code, revision and read completion, without raw response. Only unique revision joins are used. Real state projection bounds the time to publication.",
+ "reproduction": "From candidate repo root run node read.cjs then python summarize.py in the receipt script directory or using absolute script paths. Requires the original am/pm archive. Aggregate digest is of the ordered, validated trace list. Manifest stores archiveHash payload digests, not entire file hashes.",
+ "traceHash": "d80093cd870a793d317092fb93a8dc15a175fdb4a57b2fc02f0093dd063d318c",
+ "productReadback": "review-4d7a387a/ev05/checks.json (same 002235 trigger, two widths, independent later UI read)",
+ "matchedSignals": [
+  {
+   "name": "am",
+   "code": "002235",
+   "signalId": "a0e0de0f1fda845b871bd7e098b0f303eca9fc2e81b0e8d5496dbc8e2a6c8a55",
+   "at": 1798169211553,
+   "source": "tencent",
+   "quoteAt": 1798169205000,
+   "receivedAt": 1798169211542,
+   "journalAt": 1798169211665,
+   "radarId": "99ec907793a9d9fd4e2af794afefd96d5093602243b943320ca54bf16a9e519a",
+   "radarSha": "1f5becdbf16d5bf4383e27b35070fac1c851a92624fab93c2948743d4b5b74dd",
+   "radarAt": 1798169211741,
+   "radarAge": 6741,
+   "radarRevision": 23,
+   "radarReadAt": 1798169212496,
+   "earlierQuoteAt": 1798168803000,
+   "isolatedPriorBaseScreen": true,
+   "payloadAtLimit": true,
+   "payloadAfterOneMs": false,
+   "triggerArchiveHash": "3c46eef7bc2627f7161dfe143ea1d9a43faba4ec63d9ade386d3bd6074d0e1a1",
+   "snapshotVersion": "c8bf9a45940eb0139aaa0be056ef7bc8f266e7359368cc4d7bf78fb7325d8492",
+   "publishedAt": 1798168830992,
+   "stateReadDigest": "2d6f03f7465ee349cd6729429c6b0759ee2beecc5b47d5225e16127cf64339d1",
+   "stateReadStarted": null,
+   "quoteToStateReadMs": 7496,
+   "price": 7.26,
+   "pct": 10,
+   "strategyVersion": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89"
+  },
+  {
+   "name": "pm",
+   "code": "002212",
+   "signalId": "6a0732b851d93b1fb093e1a1c98a67da7343d93538d1f2a521d6eac4af6d7419",
+   "at": 1798178780083,
+   "source": "tencent",
+   "quoteAt": 1798178775000,
+   "receivedAt": 1798178780066,
+   "journalAt": 1798178780154,
+   "radarId": "20108899ca62d26e35b62983ef1f8f82d2d71e229bca49b6fdc8f10879083ae3",
+   "radarSha": "2e1be4ce15ce8e111bdea750c4b5013990bfd0d73fa153c7f8d6d7095f4b5133",
+   "radarAt": 1798178780340,
+   "radarAge": 5340,
+   "radarRevision": 26,
+   "radarReadAt": 1798178781393,
+   "earlierQuoteAt": 1798178409000,
+   "isolatedPriorBaseScreen": true,
+   "payloadAtLimit": true,
+   "payloadAfterOneMs": false,
+   "triggerArchiveHash": "74384776a02a55b803b7b79e7a11a4f084db16936df0f02ecf65af68ec4f4c28",
+   "snapshotVersion": "5004a641b1c6a09427d4936404ebfb4861838c3182ee8a58d5512baabc9662f8",
+   "publishedAt": 1798178424685,
+   "stateReadDigest": "98d9b6c15fefbea76cba6e2aa087f7c2400d8eb0fde72d26b069f3741ac3a2b3",
+   "stateReadStarted": 1798178780270,
+   "quoteToStateReadMs": 6393,
+   "price": 8.47,
+   "pct": 10,
+   "strategyVersion": "live-signal-v3:complete:e2ef9ba163dc657aea48d76eb28cf82dc90ea16ac060698fac6043a95db12a89"
+  }
+ ]
+}

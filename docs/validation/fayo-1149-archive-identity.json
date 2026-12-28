@@ -1,0 +1,162 @@
+{
+  "snapshot": "d16ddebc0da9cd5a4400d9cf",
+  "paths": [
+    {
+      "width": 1440,
+      "run": "9a373de515fc6427cc5cf2caea45335078a7b7e50f4fe1ee83c33f0be2b3de1f",
+      "recordWindow": 14,
+      "newsWindow": 7,
+      "event": {
+        "id": "202612193959751896|600519",
+        "revision": 122,
+        "source": "eastmoney-fast-news",
+        "sourceUrl": null,
+        "evidenceId": "3b6042eaf0e77c7ebc17117e108eac90de5011f8c453f1b83da891da63202d3d",
+        "publishedAt": 1797666830000,
+        "firstKnownAt": 1797756757748,
+        "recordedAt": 1797756757748,
+        "sourceCertification": "declared-unverified",
+        "symbol": "600519",
+        "eventType": "other",
+        "title": "茅台集团：2027年代售模式将实施“赛马” 配套“超额累进激励”佣金",
+        "titleClue": "neutral-review",
+        "eventTypeStatus": "headline-classification-only",
+        "bodyScope": "provider-summary",
+        "retracted": false
+      },
+      "associations": 378,
+      "newsVersions": 579,
+      "newsAsOf": 1797794916248,
+      "markers": 5,
+      "deepAt": 1797794916906,
+      "modules": {
+        "67": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少已成熟、与事件可知时点对应的价格结果",
+            "缺少带原来源及实际knownAt的未复权股票日线",
+            "原交易日历未证实覆盖该证券交易所",
+            "window-not-mature"
+          ]
+        },
+        "68": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少具备来源、原始公告时点和数值口径的实际业绩"
+          ]
+        },
+        "69": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少带有效期和原始来源的关系；旧概念映射不作为业务关系"
+          ]
+        },
+        "70": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "尚无合法授权且带真实粒度的盘口或竞价数据"
+          ]
+        },
+        "71": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "没有可核对的成熟原模拟结算；不使用理想K线收益代替",
+            "缺少成熟成本后结算或通过原可成交性检查的四策略样本"
+          ]
+        },
+        "72": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少真实完整成员及同日成交、换手、涨停和价格字段"
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "run": "9a373de515fc6427cc5cf2caea45335078a7b7e50f4fe1ee83c33f0be2b3de1f",
+      "recordWindow": 14,
+      "newsWindow": 7,
+      "event": {
+        "id": "202612193959751896|600519",
+        "revision": 122,
+        "source": "eastmoney-fast-news",
+        "sourceUrl": null,
+        "evidenceId": "3b6042eaf0e77c7ebc17117e108eac90de5011f8c453f1b83da891da63202d3d",
+        "publishedAt": 1797666830000,
+        "firstKnownAt": 1797756757748,
+        "recordedAt": 1797756757748,
+        "sourceCertification": "declared-unverified",
+        "symbol": "600519",
+        "eventType": "other",
+        "title": "茅台集团：2027年代售模式将实施“赛马” 配套“超额累进激励”佣金",
+        "titleClue": "neutral-review",
+        "eventTypeStatus": "headline-classification-only",
+        "bodyScope": "provider-summary",
+        "retracted": false
+      },
+      "associations": 378,
+      "newsVersions": 579,
+      "newsAsOf": 1797794923788,
+      "markers": 5,
+      "deepAt": 1797794925953,
+      "modules": {
+        "67": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少已成熟、与事件可知时点对应的价格结果",
+            "缺少带原来源及实际knownAt的未复权股票日线",
+            "原交易日历未证实覆盖该证券交易所",
+            "window-not-mature"
+          ]
+        },
+        "68": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少具备来源、原始公告时点和数值口径的实际业绩"
+          ]
+        },
+        "69": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少带有效期和原始来源的关系；旧概念映射不作为业务关系"
+          ]
+        },
+        "70": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "尚无合法授权且带真实粒度的盘口或竞价数据"
+          ]
+        },
+        "71": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "没有可核对的成熟原模拟结算；不使用理想K线收益代替",
+            "缺少成熟成本后结算或通过原可成交性检查的四策略样本"
+          ]
+        },
+        "72": {
+          "status": "unknown",
+          "observations": 0,
+          "missing": [
+            "缺少真实完整成员及同日成交、换手、涨停和价格字段"
+          ]
+        }
+      }
+    }
+  ],
+  "timeoutInjected": true,
+  "recoveredAt": 1797794928082,
+  "notifications": 0
+}

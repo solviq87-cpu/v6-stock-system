@@ -1,0 +1,92 @@
+{
+  "scope": "retained daily data, closed session, not an intraday test",
+  "date": "2026-12-18",
+  "snapshotId": "db6e259d19bdcd0e42287638",
+  "counts": {
+    "roster": 5582,
+    "observed": 5577,
+    "unobserved": 5,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2606,
+    "missingCapital": 0,
+    "missingHistory": 0,
+    "invalidHistory": 1,
+    "evaluated": 2970,
+    "prescreened": 510,
+    "scored": 510,
+    "rankingCut": 1487,
+    "matched": 214,
+    "marketTurnoverInputs": 5576,
+    "turnoverInputs": 510
+  },
+  "ruleCoverage": [
+    {
+      "id": 1,
+      "hits": 5,
+      "misses": 2964,
+      "unknown": 1
+    },
+    {
+      "id": 2,
+      "hits": 155,
+      "misses": 2815,
+      "unknown": 0
+    },
+    {
+      "id": 3,
+      "hits": 11,
+      "misses": 2959,
+      "unknown": 0
+    },
+    {
+      "id": 4,
+      "hits": 7,
+      "misses": 2963,
+      "unknown": 0
+    },
+    {
+      "id": 5,
+      "hits": 0,
+      "misses": 2794,
+      "unknown": 176
+    },
+    {
+      "id": 6,
+      "hits": 45,
+      "misses": 2925,
+      "unknown": 0
+    }
+  ],
+  "scanMs": 13296,
+  "histories": 5538,
+  "providers": {
+    "ths-qfq": 5538
+  },
+  "ready": 5537,
+  "invalid": 0,
+  "observations": 552005,
+  "inputHash": "b02aaf858bff1791440dbd8124d6448401ad4e4a4c698716e0c94227fecba258",
+  "outputHash": "a8756abfbf2958056fde9619b68dc0e46a77ebd6b8107ffd4c4ac7e015a4dad4",
+  "baseline": "92fd18aee363cc167b378bd503e5681bfdb9a249",
+  "node": "v24.22.3",
+  "oldMs": [
+    3998.36,
+    2684.07,
+    2454.87,
+    2416.87,
+    2551.54
+  ],
+  "newMs": [
+    1226.5,
+    1275.22,
+    1346.74,
+    1260.66,
+    1136.06
+  ],
+  "elapsedMs": 44741,
+  "cpuMicros": {
+    "user": 44492704,
+    "system": 3674845
+  },
+  "peakRssKiB": 428212
+}

@@ -1,0 +1,3001 @@
+{
+  "generatedAt": "2026-12-19T18:01:59.657Z",
+  "remaining307": 307,
+  "counts": {
+    "C-isolated-env": 177,
+    "E-external": 60,
+    "A-system-self-fix": 21,
+    "D-owner-decision": 49,
+    "B-open-source-reuse": 0
+  },
+  "rows": [
+    {
+      "id": "FD064",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD065",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD085",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD086",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN055",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD059",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD060",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD061",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD062",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD063",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN086",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN087",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD093",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD094",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD095",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN093",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN108",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN101",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN105",
+      "root": "root-unlock-b5",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN095",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN096",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN099",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN103",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN104",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN106",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback",
+        "login-fetched-reconcile",
+        "max-rows-boundary"
+      ]
+    },
+    {
+      "id": "FN109",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback",
+        "login-fetched-reconcile",
+        "backend-restart-readback"
+      ]
+    },
+    {
+      "id": "FN111",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN113",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN116",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN117",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN090",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN115",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN110",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN114",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN107",
+      "root": "root-unlock-c2c",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN022",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN023",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN024",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN025",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN026",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN027",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN028",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN029",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN030",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN031",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN032",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN035",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN036",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN037",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN038",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN039",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN040",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN042",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN043",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN044",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN045",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN046",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN097",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "RT041",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "RT042",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "RT011",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "RT065",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "RT071",
+      "root": "root-unlock-c2d",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN077",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN078",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN082",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FN083",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD054",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD055",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD056",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD058",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD088",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD089",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD264",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD265",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD266",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD267",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "FD268",
+      "root": "root-unlock-c5b",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "persistence-ruling",
+        "identity-truth",
+        "contract-truth",
+        "real-write-readback"
+      ]
+    },
+    {
+      "id": "ACT01",
+      "root": "root-archive-act",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT02",
+      "root": "root-archive-act",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT03",
+      "root": "root-archive-act",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT06",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT07",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT08",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT09",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT10",
+      "root": "root-archive-act",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT12",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "ACT13",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "UI07",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "80.i",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "archive-original"
+      ]
+    },
+    {
+      "id": "OUT01",
+      "root": "root-archive-act",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "package-hash-binding",
+        "rollback-test-record"
+      ]
+    },
+    {
+      "id": "REPORT01",
+      "root": "root-archive-report",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "backend-health-return",
+        "issues-zero"
+      ]
+    },
+    {
+      "id": "REPORT02",
+      "root": "root-archive-report",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "source-raw-counts-archive"
+      ]
+    },
+    {
+      "id": "REPORT07",
+      "root": "root-archive-report",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "formal-entry-flow-archive"
+      ]
+    },
+    {
+      "id": "REPORT12",
+      "root": "root-archive-report",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "all-issues-verification"
+      ]
+    },
+    {
+      "id": "C03",
+      "root": "root-handler-c03",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "backend-truth",
+        "dispatch-owner-consume"
+      ]
+    },
+    {
+      "id": "C04",
+      "root": "root-handler-c04",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "backend-truth",
+        "dispatch-owner-consume"
+      ]
+    },
+    {
+      "id": "C22",
+      "root": "root-handler-c22",
+      "category": "D-owner-decision",
+      "why": "正式六策略阈值spec/费用口径定版",
+      "missing": [
+        "backend-truth",
+        "dispatch-owner-consume"
+      ]
+    },
+    {
+      "id": "C37",
+      "root": "root-handler-c37",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "backend-truth",
+        "dispatch-owner-consume"
+      ]
+    },
+    {
+      "id": "C39",
+      "root": "root-handler-c39",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "backend-truth",
+        "dispatch-owner-consume"
+      ]
+    },
+    {
+      "id": "RT073",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT016",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT003",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT019",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT049",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT105",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT088",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT072",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT081",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT082",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT017",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT018",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT078",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT079",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT091",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT092",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT005",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT009",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT029",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT032",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT033",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT035",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT053",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT054",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT055",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT056",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT097",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT098",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT102",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT077",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "RT103",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN051",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN052",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN054",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN056",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN057",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN058",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN059",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN060",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN061",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN062",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN064",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "C14",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "C34",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "C35",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "SYS11",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "SYS25",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "SYS26",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "SYS27",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REPORT09",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE07",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD101",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD105",
+      "root": "root-login-session",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD048",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD049",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD050",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD051",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD052",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD053",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD077",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD078",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD079",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD080",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD081",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD082",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD083",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD084",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD259",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD260",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN068",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN069",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN070",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN071",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN073",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN074",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FN075",
+      "root": "root-login-session",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD006",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD140",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD141",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD149",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD150",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD161",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD116",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD173",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD178",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD196",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD225",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD243",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD092",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD096",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD126",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD013",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD157",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD158",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD262",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD263",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "EV09",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "EV10",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "R14",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "R15",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "R18",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REVIEW09",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REVIEW11",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REVIEW13",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "R20",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REVIEW12",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "C26",
+      "root": "root-backend-sample",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD005",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD118",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD119",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD091",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD261",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD017",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD004",
+      "root": "root-backend-sample",
+      "category": "C-isolated-env",
+      "why": "隔离服务端已具auth/session/permission/write/readback承接面,可真实跑登录-权限-写入-持久化-回读;须中央裁定隔离等价性",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "11.a",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "11.b",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "13.a",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "30.d",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "30.f",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "30.g",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "40.a",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STR04",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STR09",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REPORT04",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REPORT11",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "SITE05",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD187",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD188",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD189",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD190",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD191",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD192",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD193",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD194",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD195",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD205",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD206",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD207",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD208",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD209",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD210",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD211",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD212",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD213",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD234",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD235",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD236",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD237",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD238",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD239",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD240",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD241",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD242",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD251",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD252",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD253",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD254",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD255",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD256",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD257",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "FD258",
+      "root": "root-governance",
+      "category": "D-owner-decision",
+      "why": "治理9槽拍板(阈值3数/名册真源/四池规则)为前置,材料随后同链复跑",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "09.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "09.o",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "09.p",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "09.r",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "41.c",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "41.d",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "42.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "44.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "45.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "45.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "48.c",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "48.e",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "49.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "49.e",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "49.g",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "51.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "51.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "51.c",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "51.d",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "53.e",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "16.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "16.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "20.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "21.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "21.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "22.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "25.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "17.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "27.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "28.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "31.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "31.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "32.j",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STR05",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "14.b",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "12.a",
+      "root": "root-research-sample",
+      "category": "E-external",
+      "why": "合法样本全集/授权原件外部到账;路线选择为前置决定",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE01",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE02",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE03",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE04",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE05",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE06",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "STATE08",
+      "root": "root-production-injection",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "REPORT03",
+      "root": "root-card40-return",
+      "category": "A-system-self-fix",
+      "why": "生产者/正式入口注入/归档分母/检查补齐属#1149自身未完成,不应称外部",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "UI05",
+      "root": "root-formal-device",
+      "category": "E-external",
+      "why": "真机双端/下一交易日/真实账户或账本数据/生产回包,隔离自造不等价",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    },
+    {
+      "id": "MD17",
+      "root": "root-industry-auth",
+      "category": "D-owner-decision",
+      "why": "停用未授权源或授权原件,负责人二选一",
+      "missing": [
+        "证据包缺失或非普通对象"
+      ]
+    }
+  ]
+}

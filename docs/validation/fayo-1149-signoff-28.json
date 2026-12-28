@@ -1,0 +1,33 @@
+{
+  "batch": "1149-28",
+  "reviewedCommit": "d03a95e68cbd575101e0c7dfb5748b4b76b805f6",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-upgrade-replay.py": "26d5e8646858a542a5fb35d0ddeed4232589e1e80fa3aa8bdb6a4d2d421723d9",
+    "V6_BO/scripts/verify-close-partial.py": "150de1f82c10acdfdc55713162fa3a9c7bd99ddf9a5cdb8c856f5e2b2068d57f",
+    "V6_BO/scripts/verify_bundle164.py": "df8dbed745af5123eba09e56ec0938d03af3f793ebc76e3aabbed4fdc8935584"
+  },
+  "reviewedAt": "2026-12-22T02:06:06+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "签收页面、权限与业务流程自动回归能力。390 模拟查看与 1440 桌面编辑，隔离启动未签名候选包，非 Windows 安装、盘中交易、全市场或全系统验收。",
+  "impactReview": "此前 12 月 18 日同批市场、策略和详情联查为历史证据。以 12 月 21 日固定样本重验 aceba6c3 与 d03a95e6，比较页面读数、分母、命中与未知条件、评分及角色。跨日期不合并统计。",
+  "evidenceSHA256": {
+    "fayo-1149-bundle174.json": "476c58a29d918b09f3dd8347cb1803b5c83c860a0aff176f5dd9bf5787113129",
+    "fayo-1149-close-partial.json": "040f4a1f55667bf6aea3cbd41f2c7525e29090184109946142cf95374a1cd603",
+    "fayo-1149-upgrade-replay.json": "50af6d77d68958fa9d7400a4208a97344b28a8bd423d1c515e793d1f5d1e0ef7"
+  },
+  "items": [
+    {
+      "id": "SYS33",
+      "subject": "自动回归页面、权限和业务流程",
+      "group": "升级业务回归",
+      "decision": "正式验收",
+      "finding": "候选包自动回归编辑和查看两种角色，验证真实历史行情到六条件命中、评分、个股详情及权限隔离。补测相邻两个候选包各 13 条命中、25 条评分，逐项核对页面和来源。查看身份看不到编辑私有设置，四条重算入口均拒绝。",
+      "evidence": [
+        "fayo-1149-bundle174.json",
+        "fayo-1149-upgrade-replay.json",
+        "fayo-1149-close-partial.json"
+      ]
+    }
+  ]
+}

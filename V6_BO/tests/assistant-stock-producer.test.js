@@ -38,10 +38,10 @@ function fixture({preferences,holdings=[],watchlist=[]}={}){
     console:{log(){},warn(){},error(){}}});
   require('./helpers/news-known-empty-fixture').install(c);
   for(const name of ['reviewRecommendation','reviewSnapshotFields','freezeRecommendationRows','recommendationSendOptions',
-    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority','feishuSend'])
+    'prepareRecommendationDelivery','extractStockCodes','pushAll','sendResultUnknown','feishuProbeAuthority'])
     vm.runInContext(fn(name),c);
   vm.runInContext(section('const MSG_CAP =','// ⛔⛔ 返回值语义'),c);
-  vm.runInContext(section('const _fsPrivateQueue =','// opts.priority'),c);
+  vm.runInContext(section('const _fsPrivateQueue =','// 将同一轮触发的信号'),c);
   c._fsQueue=queue((text,done)=>{f.publicSent.push(text);done(f.transport.ok,f.transport.msg);},
     {scheduleAttempt:(_text,attempt)=>f.slots.push(attempt)});
   f.row=(patch={})=>({code:'000001',name:'隔离甲股',price:10,sector:'银行',quoteAt:f.now-1000,receivedAt:f.now,
@@ -243,4 +243,84 @@ test('the original source check follows a stock callback that changes final disp
     }});
   f.push(options);dispatching=true;await f.dispatch();none(f);
   assert.equal(f.quota.total,0);assert.deepEqual(f.releases,['original-stock','original-module']);
+});
+
+// SYS06. The queue can outlive the price cache snapshot used at preparation.
+test('a same-feed withdrawal survives a retry, a staged clone and both mode spellings without consuming another use',async()=>{
+ for(const warm of [false,true])for(const correction of [
+  {canNotify:false},{feed:{quality:{canNotify:false}}},{sourceReceipt:{canNotify:false}},
+  {revoked:true},{sourceReceipt:{quality:{withdrawn:true}}},{canTrade:false},{partial:true}
+ ]){
+  const f=fixture(),row=f.row({quoteSource:'tencent',canTrade:true,preClose:10});
+  vm.runInContext(fn('ingestPx'),f.c);
+  if(warm)f.c.ingestPx([row]);
+  assert.ok(f.push(f.options('current',{},[row])));
+  f.now+=3;
+  const {mode,...same}=row;
+  f.c.ingestPx([{...same,quoteMode:mode,...correction,receivedAt:f.now}]);
+  const copy=f.S.lastPx.clonePriceCache();
+  f.S.lastPx.clear();
+  f.S.lastPx=copy;
+  f.c.ingestPx([{...row,receivedAt:f.now}]);
+  const contract=realRequire('./src/core/quote-observation-view');
+  if(contract.quoteUseEligibility({...row,...correction},f.now).canTrade)
+   assert.ok(contract.quoteUseEligibility(copy.get(row.code).wireQuote,f.now).canTrade);
+  await f.dispatch();early(f);
+  f.now+=10;
+  const next={...row,quoteAt:f.now-1,receivedAt:f.now,ts:f.now,signalId:'b'.repeat(64)};
+  f.c.ingestPx([next]);
+  assert.ok(f.push(f.options('current',{},[next])));
+  await f.dispatch();
+  assert.equal(f.sent.length,1);
+  assert.equal(f.quota.total,1);
+ }
+});
+
+test('a shorter same-tick expiry is retained at dispatch, without borrowing a newer quote or another provider',async()=>{
+ for(const delta of [0,1])for(const source of ['tencent','eastmoney']){
+  const f=fixture(),row=f.row({quoteSource:'tencent',canTrade:true,preClose:10});
+  vm.runInContext(fn('ingestPx'),f.c);
+  assert.ok(f.push(f.options('current',{},[row])));
+  f.c.ingestPx([{...row,quoteSource:source,feed:{quality:{validUntil:f.now+10}}}]);
+  f.now+=10+delta;
+  f.c.ingestPx([{...row,quoteAt:f.now-1,receivedAt:f.now}]);
+  await f.dispatch();
+  if(delta===1&&source==='tencent')early(f);
+  else assert.equal(f.sent.length,1);
+ }
+});
+
+test('a private adapter reread must not start a request for an expired quote or relabel local refusal as a gateway attempt',async()=>{
+ for(const change of ['late','expiry','channel','recipient','unchanged']){
+  const f=fixture(),c=f.c,original=c.feishuChannel,receipts=[];
+  let reserved=false,reads=0,requests=0;
+  c.PUSH_LOG=Object.assign([],{archiveOriginal(rows){
+   receipts.push(...structuredClone(rows));
+   if(rows[0].extra.deliveryReservation.phase==='reserved')reserved=true;
+   return true;
+  }});
+  c.feishuChannel=kind=>{
+   const channel=original(kind);
+   if(!reserved||++reads!==2)return channel;
+   if(change==='late')f.now+=14001;
+   if(change==='expiry')f.now+=100;
+   if(change==='recipient')return {...channel,id:'isolated-replacement'};
+   return change==='channel'?{...channel,revision:channel.revision+1}:channel;
+  };
+  const sink={request(){requests++;throw Error('in-memory adapter');}};
+  const load=c.require;
+  Object.assign(c,{Buffer,setTimeout:()=>0,clearTimeout(){},
+   require:name=>name==='https'||name==='node:https'?sink:load(name)});
+  vm.runInContext(fn('feishuProbeSend'),c);
+  const row=f.row(change==='expiry'?{sourceReceipt:{quality:{expiresAt:NOW+100}}}:{});
+  assert.ok(f.push(f.options('current',{},[row])));
+  await f.dispatch();none(f);
+  const receipt=realRequire('./src/server/feishu-archive-admission').readArchivedFeishuAdmission(receipts,
+    receipts[0].extra.deliveryReservation.eventId);
+  assert.equal(receipt.ok,true);
+  assert.equal(receipt.receiverConfirmed,false);
+  assert.equal(receipt.canRetry,false);
+  assert.equal(requests,Number(change==='unchanged'),change);
+  if(change!=='unchanged'){assert.equal(receipt.gatewayStatus,null,change);early(f);}
+ }
 });

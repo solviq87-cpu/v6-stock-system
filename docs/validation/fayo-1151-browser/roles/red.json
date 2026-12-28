@@ -1,0 +1,117 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "sha256": "b31c60993cb5489948cffcc4108c8d6883c9d40cef3a9facdaec2ea2b9493f6a",
+  "files": 2728,
+  "controls": 26,
+  "controlsTree": "ff09af4246758979ea557c4fc216b05016185099",
+  "node": "v22.23.4",
+  "production": false,
+  "signed": false,
+  "tianshuSha256": "b87bdb26bd93d3b886734f0373c160a6d6d2af941fd5150da840947a02b62b9d",
+  "marketSeed": false,
+  "externalAccess": false,
+  "physicalDevice": false,
+  "roles": [
+    {
+      "state": {
+        "authenticated": true,
+        "snapshotSchemaVersion": 1,
+        "sessionRole": "edit",
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "snapshotDay": ""
+      },
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "seen": {
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 1035,
+          "status": "暂无适用结果",
+          "sample": "规则观察记录仅编辑身份可读。未运行规则。\n接口已连通但暂无可展示字段（空/未运行，不以演示填充）。",
+          "digest": "92c451805cc8995f7d886ff32c4c53f5cee6bf0b851c40800187d730f0db310d",
+          "length": 49,
+          "httpDuringView": []
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 141,
+          "status": "部分未接通 · 06:13:25",
+          "sample": "部分未接通\n缺少有效交易日，请刷新行情\n异动行情未返回\n子接口状态未判定（unavailable），不作正常渲染\n异动证据状态 不可用\n异动状态\n不可用 · asOf 2026-12-26 14:13:25 北京时间\n命中 / 覆盖\n未判定 / 未判定\n行情快照时点\n未判定\n",
+          "digest": "f77386a0a9fb38e834c08649c6675b3a043cff220d9d679bb3d217b528897646",
+          "length": 657,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "state": {
+        "authenticated": true,
+        "snapshotSchemaVersion": 1,
+        "sessionRole": "view",
+        "marketClock": {
+          "day": "2026-12-26",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1798420500000
+        },
+        "snapshotDay": ""
+      },
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "seen": {
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 1132,
+          "status": "暂无适用结果",
+          "sample": "规则观察记录仅编辑身份可读。未运行规则。\n接口已连通但暂无可展示字段（空/未运行，不以演示填充）。",
+          "digest": "92c451805cc8995f7d886ff32c4c53f5cee6bf0b851c40800187d730f0db310d",
+          "length": 49,
+          "httpDuringView": []
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 385,
+          "status": "部分未接通 · 06:13:31",
+          "sample": "部分未接通\n缺少有效交易日，请刷新行情\n异动行情未返回\n涨幅异动明细仅编辑身份可见\n异动证据回包未通过核对\n异动证据\n未判定 · abnormal-move 回包未核平\nradar\n未知\nfastMoves.schemaVersion\n1\nfastMoves.servedAt",
+          "digest": "f8c30bd18f3f18f8d23b51012f617ed68bd7a81724b6f641cfe04cec9f913547",
+          "length": 242,
+          "viewerStillActive": true,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "mode": "temporary Chromium plus Node Linux from Windows host payload with indicated HTML hash"
+}

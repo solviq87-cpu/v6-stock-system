@@ -1,0 +1,5 @@
+[
+  ["src/core/historical-market-receipt.js", "02bbd85494afa688221503ca4098209929affbb3ddc35492b57527dda133268b", "a3d83abd59c24c3c228ab31a36fc4a4d15cc40d8fec09574a7ad159f714a461f", "仅当旧模拟研究显式声明模拟来源和标记且没有接收时钟时，在临时视图内识别该标记。其余冲突、撤回、异常质量、其他模拟标记及嵌套源校验仍生效。原件未写回。"],
+  ["src/strategy/historical-receipt-validation.js", "a5e9354e64dc54569b8447b5d8e9378dd63e1457ac865c69656c24294a8c131d", "e92d2f3edb396d775a558f817962f6e4158f5752ba5cde738eec476388c04ffa", "保留原日线交易所、价格口径、时间与嵌套凭据核验。仅显式模拟实验且证券无 feed、无其他来源声明时，向逐根核验传递旧模拟上下文。导入数据与显式 feed 不适用。"],
+  ["src/strategy/research-v2-position-ledger-backtest.js", "0082e2f8ad8fcd0bc783ef8d06a482b1053000bcd81699ddbf15b35d52e8784a", "ffcccc59b45b8204bc4e5ea442e0c69d3b9bcdd117798882a79c968080cde835", "研究账本核验收到本次运行本来的来源，与模型使用同一条件。仍核对完整区间，有不合格日线拒绝比较，原成交、估值及费用未改。"]
+]

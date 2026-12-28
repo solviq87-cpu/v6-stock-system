@@ -1,0 +1,208 @@
+{
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "staleVisible": false,
+      "cases": {
+        "wrong": [],
+        "missing": [],
+        "mismatch": [],
+        "staleRow": [],
+        "mock": [],
+        "mixed": [
+          [
+            "测试",
+            1.2,
+            null,
+            2
+          ]
+        ],
+        "sameDay": [
+          [
+            "测试",
+            1.2,
+            null,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "staleVisible": false,
+      "cases": {
+        "wrong": [],
+        "missing": [],
+        "mismatch": [],
+        "staleRow": [],
+        "mock": [],
+        "mixed": [
+          [
+            "测试",
+            1.2,
+            null,
+            2
+          ]
+        ],
+        "sameDay": [
+          [
+            "测试",
+            1.2,
+            null,
+            2
+          ]
+        ]
+      }
+    }
+  ],
+  "syntheticOnly": true,
+  "notifications": 0,
+  "commit": "c4ccd7f8bdb32f913d8d25ebda1b791ceb32b322",
+  "tests": 21,
+  "skipped": 0,
+  "before": {
+    "commit": "52964450e34d975bfa0309c348692e1a281090cd",
+    "staleVisible": true,
+    "checks": [
+      {
+        "id": 159616431725,
+        "name": "Compile and safely install real Windows EXE",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615975194,
+        "name": "cloud-records-backup-preflight",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615975143,
+        "name": "a-share-session-data-quality",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615975019,
+        "name": "cloud-records-http-auth",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974669,
+        "name": "workbuddy-readonly-audit",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974596,
+        "name": "multi-source-data-lineage",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974375,
+        "name": "cloud-records-cas",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974234,
+        "name": "cloud-records-ledger-anchor-audit",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974193,
+        "name": "cloud-records-real-login",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615974047,
+        "name": "cloud-ledger-failclosed",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615973874,
+        "name": "cloud-records-cas-client",
+        "conclusion": "skipped",
+        "condition": "needs.verify-web.outputs.level == 'L4' && needs.verify-web.outputs.phase == 'acceptance'"
+      },
+      {
+        "id": 159615971959,
+        "name": "verify",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615904246,
+        "name": "windows-verify",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615839070,
+        "name": "per-commit-evidence",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615670309,
+        "name": "merge-history",
+        "conclusion": "skipped",
+        "condition": "needs.select.result == 'success' && needs.select.outputs.reuse != '0'"
+      },
+      {
+        "id": 159615668285,
+        "name": "per-sha-52964450e34d975bfa0309c348692e1a281090cd",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628853,
+        "name": "verify-web",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628815,
+        "name": "visual-geometry",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628655,
+        "name": "live quiescence regression (only when runtime deps are supplied)",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628463,
+        "name": "build-offline-bundle",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628278,
+        "name": "commit-status-coverage",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615628028,
+        "name": "release-gate static invariants",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615609240,
+        "name": "release-gate static invariants",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615608780,
+        "name": "select",
+        "conclusion": "success"
+      },
+      {
+        "id": 159615608608,
+        "name": "live quiescence regression (only when runtime deps are supplied)",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "scope": "临时服务 /api/state 注入跨日测试行。页面复现与映射边界验证，不作实时行情凭证。"
+}

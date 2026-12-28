@@ -15,8 +15,15 @@ ok('guard 用 _taskBusy Map 存时间戳',
   /const at = _taskBusy\.get\(name\);/.test(SRC));
 ok('guard 在 finally 中 delete(name) 释放',
   /finally\s*\{[^}]*_taskBusy\.delete\(name\)/.test(SRC));
-ok('guard 有 15 分钟超时保护（防永久锁死）',
-  /Date\.now\(\) - at < 15 \* 60 \* 1000/.test(SRC));
+const warnings=[],busy=new Map([['test',{startedAt:0,warned:false}]]);
+let now=899999,starts=0;
+const guard=require('node:vm').runInNewContext(SRC.slice(SRC.indexOf('function guard(name, fn)'),SRC.indexOf('// All formerly unguarded full-sector'))+'\nguard',
+  {_taskBusy:busy,Date:{now:()=>now},console:{error:m=>warnings.push(m)}});
+const runBusy=guard('test',()=>{starts++});
+runBusy();
+ok('guard 不提前报警，长任务不重入',warnings.length===0&&starts===0);
+now=900000;runBusy();runBusy();
+ok('guard 到15分钟报警一次，仍持有互斥锁',warnings.length===1&&starts===0&&busy.has('test'));
 ok('guard catch 吞异常（周期任务不抛崩）',
   /catch \(e\) \{ console\.error\(`\[guard:\$\{name\}\]`/.test(SRC));
 

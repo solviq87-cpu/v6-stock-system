@@ -1,0 +1,34 @@
+{
+  "batch": "1149-16",
+  "reviewedCommit": "e92d35dd3666151f3e5b2cbf3665a096db647c87",
+  "reviewedChangesSHA256": {
+    "V6_BO/public/nova/review-pool-contract.mjs": "dea8643646d974007d4d38cfae188c5cf579cb47d19539bd09d9765efac8c736",
+    "V6_BO/scripts/verify_continuation112.py": "1e89aa67c4286ec0a581c22bcf114a6e4ea80dba395cb982f16553bdc90156e4",
+    "V6_BO/scripts/verify_limit111.py": "73de9d33a27f91e2df2c5f80609c9978860fb149d79eeafee5c16f72b692cf48",
+    "V6_BO/tests/closing-pool-archive.test.js": "3b3f4999edc0558228d275c44e99ae543632d804aaaa2cef017df9ff9ab8186d"
+  },
+  "reviewedAt": "2026-12-21T23:27:26+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅原炸板池历史复盘，来源首封时刻与开板次数按东财原报。未认证盘中时效、个股原因、实体手机或整卡。",
+  "impactReview": "12 月 21 日冷却自然结束后取回原始池，留存同批时间及报告摘要。复用 12 月 18 日原件。补充池校验不改变封板及炸板归属。",
+  "evidenceSHA256": {
+    "fayo-1149-continuation-recovered.json": "c57f24990ed805109e87197cf6cbd00f6443647191a1523981bec5add65da2a9",
+    "fayo-1149-pool-recovered.json": "559a00640467277d81678391ff425b81d42b5e11284210c2200a99ad991a5271",
+    "fayo-1149-pool-review.json": "b98e696f77be259faefb223784ffa524b5f71924ce24ee08e2073b8764384b22"
+  },
+  "items": [
+    {
+      "id": "REVIEW03",
+      "subject": "03 炸板池 · 复盘绩效→13项目录→炸板池",
+      "group": "C37",
+      "decision": "正式验收",
+      "finding": "两个交易日原炸板池 17 和 31 只均经独立腾讯收盘同股同名同价核对。原复盘入口桌面和模拟触控逐行核首封、开板次数及代码，原涨停价逐条核对，页面可进入详情。",
+      "evidence": [
+        "fayo-1149-pool-review.json",
+        "fayo-1149-pool-recovered.json",
+        "fayo-1149-continuation-recovered.json"
+      ]
+    }
+  ]
+}

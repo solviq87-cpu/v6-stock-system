@@ -49,3 +49,23 @@ test('a normal cached degraded result retains its source identity and stale flag
  const r=await x.service.sync();assert.equal(r.mode,'cached-degraded');assert.equal(r.stale,true);assert.deepEqual(r.data,value);
  assert.equal(r.verifiedLive,false);assert.equal(r.canTrade,false);assert.equal(x.service.status().data,undefined);
 });
+test('a fallback with an older asOf than an already persisted source cannot replace the newer projection',async t=>{
+ const x=fixture(t);
+ const first=await x.service.sync();
+ assert.equal(first.mode,'primary');assert.equal(first.data.asOf,'2026-11-25');
+ // The original primary projection keeps its own (older) local time and is the newest source evidence.
+ fs.utimesSync(x.file('main'),(tick-1000)/1000,(tick-1000)/1000);
+ const older={...x.data('backup'),asOf:'2026-11-24'};
+ x.behaviors.set('main',()=>({error:'offline'}));
+ x.behaviors.set('backup',()=>{x.write('backup',older);return {updated:true,hash:sha(older),asOf:older.asOf};});
+ const r=await x.service.sync();
+ assert.notEqual(r.mode,'fallback');
+ assert.equal(r.data?.asOf??null,'2026-11-25');
+ assert.equal(r.canTrade,false);assert.equal(r.verifiedLive,false);
+ assert.equal(r.attempts.find(a=>a.id==='backup').ok,false);
+ // A same-date backup still uses the unchanged original fallback chain.
+ x.behaviors.set('backup',()=>x.ok('backup'));
+ const same=await x.service.sync();
+ assert.equal(same.mode,'fallback');assert.equal(same.data.asOf,'2026-11-25');
+ assert.equal(same.canTrade,false);
+});

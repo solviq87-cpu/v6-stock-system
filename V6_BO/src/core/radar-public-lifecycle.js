@@ -1,4 +1,5 @@
 'use strict';
+const {isPublicDiscovery}=require('./intraday-discoveries');
 // Original public archive revision review. No calendar inference from weekdays,
 // new signal, outcome write, trade, or joining unrelated daily-pick records.
 const instant=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
@@ -28,7 +29,7 @@ function projectPublicLifecycle(records,{day,code,until,calendar}={}){
  const byRoot=new Map(),issues=new Set(),ids=new Set();
  for(const record of records){
   const e=record?.evidence,s=e?.inputs?.metrics?.opportunityRadar;
-  if(s?.publicMarketDiscovery!==true)continue;
+  if(!isPublicDiscovery(s))continue;
   const times=[record.recordedAt,e.capturedAt,s.observedAt];
   if(times.some(t=>!instant(t))){issues.add('invalid-clock');continue;}
   const knownAt=Math.max(...times);

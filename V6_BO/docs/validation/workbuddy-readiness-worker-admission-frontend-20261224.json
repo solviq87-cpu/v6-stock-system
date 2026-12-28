@@ -1,0 +1,109 @@
+{
+  "id": "WB-20261224-101",
+  "batch": "WB-100 C2",
+  "title": "worker-budget 八项门控回执只读接线到原系统就绪前端投影与面板",
+  "head": "e143864e1b19cff2b990bf7f82cb4373258b2804",
+  "repositoryRoot": "v6-wb04-remote",
+  "v6Root": "V6_BO",
+  "date": "2026-12-24",
+  "rootCause": {
+    "summary": "worker-budget 组件 extra 中八项已合法成形的门控回执在 public 全树 0 字面消费，前端投影与面板把其余 extra 全部丢弃，形成同函数内与 DTL 严格白名单门的门禁强度不一致。",
+    "zeroLiteralConsumptionKeys": ["optionalAdmission", "runtimeOptionalAdmission", "adaptiveAdmission", "admissionPressure", "declaredAdmissionPressure", "admissionPressureBasis", "localObservation", "pausedKinds"],
+    "publicWholeTreeHits": 0,
+    "before": {
+      "readiness-diagnostics.mjs:60-62": "仅 w?.lanes 读取，resources 只投影 background/risk 两条 lane；其余 extra 无门、无投影",
+      "operations.js:2042": "只展示「线程／声明内存」，其余 extra 全丢弃",
+      "operations.js:2025-2041": "同函数内已有 DTL 17 键 / 12 键严格白名单门与七列 gaps 段落",
+      "system-readiness.js:136-139": "component() 用 ...extra 展开，故 w?.optionalAdmission 等前端直接可达，无需改后端"
+    },
+    "fix": "纯新增：一处整块严格形状门 + 一处只读 details/notice/table；不改既有文案、不动 DTL 严格门与七列 gaps 段落。投影以 resources.workerAdmission 条件性挂载，保持顶层 15 键与冻结七项基线逐字不变；面板段落在 WB-99 既有可变区间内追加，剥离后与 HEAD 逐字一致。"
+  },
+  "realConsumerChain": {
+    "supply": "src/server/worker-admission-budget.js:204/208 stats()（:216-219 adaptiveAdmission）",
+    "supplyConsumers": ["src/server/learning-runtime-job.js:13-14", "src/server/optional-research-control.js:84-116"],
+    "readinessCall": "server.js:15090-15114（:15101 worker=stats()）→ src/core/system-readiness.js:350-370（:351 optionalKinds 六项、:354 optionalAdmission、:361-363 runtimeOptionalAdmission、:364-366 admissionPressure、:367-370 component('worker-budget',…,{extra:{…}})）与 :420-448 projectAdaptiveAdmission、:398-411 buildSystemReadiness return",
+    "http": "server.js:31038-31053 /api/system/readiness",
+    "frontend": ["public/nova/operations.js:2008", "public/nova/terminal-workbench.js:399", "public/nova/tianshu.html:2670"],
+    "note": "本次只接 operations.js 一侧的就绪前端投影与面板；terminal-workbench.js 属同批 C1 独占文件，未触碰。"
+  },
+  "strictGate": {
+    "scopeValues": ["declared-worker-v8-old-generation-only", "declared-shared-worker-admission-only", "process-start-optional-research-admission-only", "live-process-optional-research-admission-only"],
+    "statusEnums": {
+      "optionalAdmission": ["default", "paused", "invalid-configuration", "not-observed", "invalid-evidence"],
+      "runtimeOptionalAdmission": ["default", "paused", "not-observed", "invalid-evidence"],
+      "adaptiveAdmission": ["disabled", "observed-shared-limit", "not-observed", "invalid-evidence"],
+      "backgroundState": ["at-limit", "slots-available", "draining", null],
+      "localObservation.status": ["observed", "not-observed", "clock-unverified"]
+    },
+    "optionalKinds": ["research", "adaptive-research", "research-workspace", "public-factor", "linked-intelligence", "learning-runtime"],
+    "pausedKinds": "去重、default 必须空、invalid-configuration 必须等于六项全集、paused 必须非空、not-observed/invalid-evidence 必须空",
+    "laneArithmetic": "background maxWorkers=2/maxOldGenerationSizeMb=768；risk=1/128；risk declared===128*active；background active===0 时 declared===0 否则 96*active<=declared<=384*active",
+    "pressure": "各 lane active===maxWorkers 时 full 否则 slots-available；background 由 adaptiveAdmission.backgroundState==='slots-available' 覆盖；adaptiveAdmission.status==='invalid-evidence' 时 admissionPressure=null",
+    "admissionPressureBasis": ["fixed-declared-lanes-or-unverified", "observed-shared-admission-limit"],
+    "localObservation": "cooldownMs===60000、sampleBasis 固定串、投影后无 mode 故以 mode/backgroundLimit 绑定与 normal 阈值复核供给侧 v.mode===a.mode；observed 需 logicalCpus/availableBytes 安全整数且 normal 模式 logicalCpus>=2、availableBytes>=512*1024*1024，非 observed 必须 null",
+    "flags": "riskReservationChanged / existingLeasesCancelled / currentResourceSampleCertified / hostCapacityCertified / processRssCertified / productionLoadCertified 全 false，restartRequiredToChange=true",
+    "backgroundLimit": "仅 2(normal 或 disabled/fixed) 或 1(limited)",
+    "failClosed": "任一不符整块 null、不补零、不写「已限流／已满／可派发／生产负载已认证」、不生成启停/恢复/通知入口；组件/回执/子对象顶层键白名单精确匹配，多余键一律拒绝"
+  },
+  "changedFiles": [
+    {"path": "V6_BO/public/nova/readiness-diagnostics.mjs", "added": 88, "removed": 0, "location": "WB-99 门控块内、const dtl=raw.dtlDataReceiptReadiness 之前", "detail": "新增严格形状门与 resources.workerAdmission 条件性投影"},
+    {"path": "V6_BO/public/nova/operations.js", "added": 24, "removed": 0, "location": "readinessPanel 资源段之前、WB-99 既有可变区间末尾", "detail": "新增 data-readiness-detail='worker-admission' 的 details/notice/dl/table，slice(0,128) 有界展示"},
+    {"path": "V6_BO/tests/readiness-worker-admission-frontend-readout.test.mjs", "added": 359, "removed": 0, "detail": "新测试 10 项；import.meta.url 显式解析 V6_BO/repo 根，无 process.cwd()"},
+    {"path": "V6_BO/docs/validation/workbuddy-readiness-worker-admission-frontend-20261224.json", "detail": "本证据"}
+  ],
+  "redGreen": {
+    "method": "git show HEAD:V6_BO/public/nova/readiness-diagnostics.mjs 与 HEAD:V6_BO/public/nova/operations.js 覆盖两文件形成红态；恢复修复版后 cmp 逐字一致，再跑绿态。HEAD 未改（git rev-parse HEAD 仍 e143864e1b19cff2b990bf7f82cb4373258b2804）。",
+    "test": "tests/readiness-worker-admission-frontend-readout.test.mjs",
+    "red": {"tests": 10, "pass": 4, "fail": 6, "exit": 1, "failingNames": ["八项准入门控回执逐值投影到原就绪前端，既有十五项与七项基线不变", "合法缺观察 / 未观察 / 禁用各态均通过门，且压力覆盖与依据随共享限额切换", "lane 算术、压力覆盖与 admissionPressure 关系被逐项复核", "面板只读回显八项回执，沿用既有请求集合、无新定时器或控件", "回执缺失或伪造时面板只显示待核验，不补零也不新增请求", "两处生产改动剥离后与 HEAD 逐字一致，新增段不含请求/定时器/innerHTML"]},
+    "cmpByteIdentical": {"readiness-diagnostics.mjs": true, "operations.js": true},
+    "green": {"tests": 10, "pass": 10, "fail": 0, "exit": 0},
+    "delta": "失败 6 → 0，通过 4 → 10"
+  },
+  "testCoverage": {
+    "positive": ["合法完整 worker 八项回执逐值投影", "disabled / clock-unverified / localObservation=null / normal 模式 / draining / risk full 六个合法变体", "未提供 worker 时合法 null 不补零"],
+    "negative": ["enum/scope/mode/basis 伪造", "lane 算术与压力覆盖关系", "flags/cooldown/去重/fixed 串", "顶层键白名单与多余键", "缺键/补造空对象/补零"],
+    "frontend": ["面板只读回显八项字段名与取值", "沿用 HEAD_REQUESTS 不新增请求", "timers=0、无 button/input/form/select/a、无监听器", "回执缺失或伪造只显示待核验且不补造表", "剥离新增段后与 HEAD 逐字一致"]
+  },
+  "neighborRegression": {
+    "command": "node --test --test-reporter=spec tests/fayo-ux-readiness-gaps.test.mjs tests/readiness-dtl-registry-gaps-readout.test.mjs tests/readiness-dtl-frontend-readout.test.mjs tests/system-readiness-dtl-rerun-registry.test.js tests/learning-runtime-preflight.test.js tests/phase4-runtime-summary-resource.test.js tests/fayo-readiness-diagnostics.test.mjs",
+    "headBaseline": {"tests": 44, "pass": 35, "fail": 9},
+    "afterFix": {"tests": 44, "pass": 35, "fail": 9},
+    "failureNamesIdentical": true,
+    "failingIds": [
+      {"n": 1, "file": "tests/learning-runtime-preflight.test.js:20", "name": "private configuration, matching memory, missing data and journal corruption"},
+      {"n": 2, "file": "tests/learning-runtime-preflight.test.js:48", "name": "untrusted environment cannot forge actual agent preview"},
+      {"n": 3, "file": "tests/learning-runtime-preflight.test.js:53", "name": "historical completion cannot hide missing current inputs and a failed journal remains latched"},
+      {"n": 4, "file": "tests/learning-runtime-preflight.test.js:101", "name": "ready preview and an unchanged plan with stale source checks are distinguished"},
+      {"n": 5, "file": "tests/learning-runtime-preflight.test.js:118", "name": "a frozen day cannot use capture readiness to conceal incompatible observation evidence"},
+      {"n": 6, "file": "tests/learning-runtime-preflight.test.js:140", "name": "CLI uses exit codes for ready, waiting and blocked"},
+      {"n": 7, "file": "tests/learning-runtime-preflight.test.js:151", "name": "F29 portfolio reads only original private dated capture and never falls back on corruption"},
+      {"n": 8, "file": "tests/readiness-dtl-registry-gaps-readout.test.mjs:270", "name": "三处生产改动剥离后与 HEAD 逐字一致，新增段落不含请求/定时器/innerHTML", "assertion": ":276 核心文件前缀逐字一致（既有基线失败，与本次两文件无关）"},
+      {"n": 9, "file": "tests/system-readiness-dtl-rerun-registry.test.js:108", "name": "WB-84 pre-existing readiness fields equal the HEAD baseline field by field", "assertion": ":121 键名列表比对（后端已增 dtlRerunConsumerRegistry 键）"}
+    ],
+    "policy": "既有环境门/基线失败如实登记，不作条件跳过、不计通过；修复前后失败编号逐条一致，无新增失败。"
+  },
+  "projectChecks": {
+    "npmRunCheck": {"exit": 0, "failures": []},
+    "gitDiffCheck": "OK",
+    "nodeCheck": ["V6_BO/public/nova/readiness-diagnostics.mjs OK", "V6_BO/public/nova/operations.js OK", "V6_BO/tests/readiness-worker-admission-frontend-readout.test.mjs OK"],
+    "headUnchanged": true
+  },
+  "fingerprints": {
+    "diagnosticImplementationManifest": {"root": "显式 V6_BO 绝对路径（import.meta.url 等价解析）", "before": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"}, "after": {"files": 456, "fingerprint": "8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4"}, "unchanged": true, "publicFilesInClosure": 0, "note": "闭包为 SEEDS 出发的字面 import 图，public/nova 下文件不在其中，故改这两个前端文件不改变指纹"},
+    "buildSignalRuleSourceManifest": {"files": 25, "status": "complete", "fingerprint": "367a8d1b918c20032f3f61733e2393db45498946c11234d97a9ebaadbcad3a43", "unchanged": true, "note": "src/core/signal-rule-manifest.js:5 FILES(25) 名单内文件（含 server.js）均未改"}
+  },
+  "boundary": {
+    "onlyOwnedFiles": true,
+    "noServerOrSrcChanges": true,
+    "noClosureInFiles": true,
+    "noFourListsChanges": true,
+    "noLedgerDenominatorOrSignoffChanges": true,
+    "noNewEndpointTimerRequestOrControl": true,
+    "noGitAddCommitPush": true,
+    "noFullRegressionOrDependencyInstall": true,
+    "zeroNewCost": true,
+    "noMergeDeployLiveSendOrTrade": true,
+    "workerAdmissionBudgetIsSupplyOnly": "src/server/worker-admission-budget.js IN 闭包只作供给，未改",
+    "siblingExclusiveFilesUntouched": ["V6_BO/public/nova/terminal-workbench.js (C1)", "V6_BO/public/nova/research.js (C3)"]
+  }
+}

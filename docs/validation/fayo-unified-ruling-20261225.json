@@ -1,0 +1,87 @@
+{
+  "title": "【FAYO统一裁决】落地映射与执行边界",
+  "date": "2026-12-25",
+  "source": "用户 2026-12-25 15:08 统一裁决（替代 15:06 的 Q1-Q18 逐项裁决，以本份为准）",
+  "technicalArbiter": "阿音（代表用户承担技术裁决与验收）",
+  "executor": "麒麟（WorkBuddy）",
+  "mode": "不再逐项向用户提出选择题；在已有授权内持续推进；单项阻塞不得导致整个任务停止；全部可自主完成事项闭合后统一交付",
+  "basis": {
+    "head": "7aea0622695fde34504dca477453191195d0e26c",
+    "branch": "workbuddy/fayo-lineage-coverage-20261223",
+    "candidateBranchIndependent": true,
+    "ledger": "docs/validation/fayo-168-20261217/items.csv（1229 行 × 19 列，唯一正式台账）",
+    "exclusiveCounts": {
+      "正式签收": 949,
+      "候选完成": 47,
+      "已完成开发、等待集成": 121,
+      "已完成开发、等待交易时段验证": 8,
+      "仍需实际开发": 62,
+      "外部条件阻断": 42
+    },
+    "total": 1229,
+    "diagnosticImplementationManifest": {
+      "files": 456,
+      "fingerprint": null
+    },
+    "signalRuleSourceManifest": {
+      "fingerprint": "7c04181ffa1e9f539927b25d936cd6165ef5eb8e1b2f075e1ede7dd6e1769b11",
+      "files": 25
+    },
+    "previousRulingSuperseded": "15:06 Q1-Q18 统一裁决回复"
+  },
+  "decisions": [
+    {
+      "clause": 1,
+      "directive": "47项候选逐项按原标准复核，证据充分的提交阿音裁定，缺证的补齐；949项已签收不重做",
+      "execution": "生成逐项复核补证表（47/47），核实证据文件存在性并标注缺证项；不签收、不重复计数",
+      "status": "done-pending-arbiter"
+    },
+    {
+      "clause": 2,
+      "directive": "C39、C26及原1229项剩余开发、集成继续推进。8项安排真实盘中只读验证，42项按实际阻断处理",
+      "execution": "C39/C26 逐项复核并登记真实剩余动作；8项只读验证安排登记；42项逐项真实阻断与解除条件登记",
+      "status": "done-with-conditions"
+    },
+    {
+      "clause": 3,
+      "directive": "允许合法免费历史行情及跨年官方日历补齐，使用现有Linux CI和合规推送通道，不新增费用",
+      "execution": "核实免费源可达性与官方日历原文；修复现有 CI 根因并推送触发既有 Linux CI；不新增服务器/付费服务",
+      "status": "done-with-blockers"
+    },
+    {
+      "clause": 4,
+      "directive": "C/QS/DAT维持原正式口径，影子回滚不改正式权重，凤凰九项评分维持候选研究。定时发布暂不解禁",
+      "execution": "保持现状，不修改正式策略/权重/阈值、不晋级凤凰评分、不解禁定时发布与 publisher",
+      "status": "held"
+    },
+    {
+      "clause": 5,
+      "directive": "允许固定经核实的批前SHA。C03、C37及环境门必须真实复验，禁止放宽断言、虚假签收。复验通过后交阿音统一裁定",
+      "execution": "批前不可变 SHA 7aea0622 钉死；环境门与 C03/C37 仅在真实 Linux 复验后分类，失败不计通过",
+      "status": "done-pending-linux"
+    },
+    {
+      "clause": 6,
+      "directive": "原筑底启动识别、隔夜低开风控及全部剩余任务继续完成。最终核实远端SHA、CI、指纹及凤凰交接",
+      "execution": "WB-119 核心闭合成果继承；核实远端 SHA/CI/指纹；更新并核实凤凰交接与实际接收结果",
+      "status": "done"
+    }
+  ],
+  "boundaries": [
+    "保持原1229项分母及验收标准",
+    "零新增费用",
+    "不合并dev",
+    "不部署",
+    "不实发通知",
+    "不实盘交易",
+    "不擅自签收",
+    "不改正式策略权重/阈值",
+    "不新增任务或重复卡片",
+    "不覆盖历史证据"
+  ],
+  "arbiterHandoff": [
+    "47 项候选复核结论",
+    "C03/C37 及环境门 Linux 复验结论",
+    "C39/C26 真实缺口剩余动作裁定"
+  ]
+}

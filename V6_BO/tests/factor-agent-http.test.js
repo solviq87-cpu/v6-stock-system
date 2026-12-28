@@ -45,7 +45,8 @@ test('research agent status and public factor computation require editor rights 
   fs.writeFileSync(path.join(bin,'curl'),'#!'+process.execPath+'\nconst args=process.argv.slice(2),target=args.at(-1);if(!target.startsWith("https://push2his.eastmoney.com/api/qt/stock/kline/get?"))process.exit(2);const body=args[args.indexOf("--output")+1];if(!body||args.indexOf("--output")<0)process.exit(3);require("node:fs").writeFileSync(body,'+JSON.stringify(JSON.stringify(historyRaw))+');process.stdout.write("HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\n\\r\\n");\n',{mode:0o700});
   const port=await freePort();
   child=spawn(process.execPath,['--require',path.join(tmp,'deny-network.cjs'),'server.js'],{
-   cwd:tmp,env:{...process.env,PATH:bin+path.delimiter+process.env.PATH,PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1'},stdio:['ignore','pipe','pipe']
+   // Fixture curl must neither consume nor wait on the host's real provider budget.
+   cwd:tmp,env:{...process.env,V6_MARKET_REQUEST_STATE_DIR:path.join(tmp,'market-requests'),PATH:bin+path.delimiter+process.env.PATH,PORT:String(port),HOST:'127.0.0.1',QD_CLOUD:'1',V6_ISOLATED_BOOT_SMOKE:'1'},stdio:['ignore','pipe','pipe']
   });
   child.stdout.on('data',chunk=>logs+=chunk);child.stderr.on('data',chunk=>logs+=chunk);
   let ready=false;
@@ -98,6 +99,9 @@ test('research agent status and public factor computation require editor rights 
   assert.equal((await request(port,'/api/research/observe-stock',editor)).status,405);
   assert.equal((await request(port,'/api/research/observe-stock',editor,{symbol:'bad'})).status,422);
   assert.equal((await request(port,'/api/research/stock-observations?symbol=600000&provider=auto',editor)).status,400);
+  for(const suffix of ['&symbol=600001','&provider=tencent','&code=600001'])
+    assert.equal((await request(port,'/api/research/stock-observations?symbol=600000&provider=eastmoney'+suffix,editor)).status,400);
+  assert.equal((await request(port,'/api/research/observe-stock',editor,{symbol:'600000',code:'600001'})).status,400);
   const observed=await request(port,'/api/research/observe-stock',editor,{symbol:'600000',provider:'eastmoney',historyDays:3});
   assert.equal(observed.status,200);assert.equal(observed.body.result.status,'captured',JSON.stringify(observed.body.result.history?.errors));assert.equal(observed.body.result.stock.bars.length,3);
   assert.equal(observed.body.result.stock.bars[0].volume,10000);assert.equal(observed.body.result.stock.bars[0].suspended,undefined);
@@ -105,6 +109,11 @@ test('research agent status and public factor computation require editor rights 
   const stored=await request(port,'/api/research/stock-observations?symbol=600000&provider=eastmoney',editor);
   assert.equal(stored.status,200);assert.equal(stored.body.result.observation.revision,1);assert.equal(stored.body.result.stock.bars.at(-1).close,10.3);
   const observerStatus=await request(port,'/api/research/stock-observation-status',editor);
+  for(const query of ['view=other','view=workload&view=workload','view=workload&symbol=600000','view=workload&token=mismatch']){
+    const bad=await request(port,'/api/research/stock-observation-status?'+query,editor);
+    assert.equal(bad.status,400);assert.equal(bad.body.ok,false);
+    assert.equal(bad.body.queue,undefined);assert.equal(bad.body.followups,undefined);
+  }
   assert.equal(observerStatus.status,200);assert.equal(observerStatus.body.enabled,false);assert.equal(observerStatus.body.canTrade,false);
   assert.equal(observerStatus.body.researchFollowups.counts.total,0);assert.equal(observerStatus.body.dailyResearch.counts.watches,1);
   assert.ok(!JSON.stringify(observerStatus.body).includes(tmp));

@@ -1,0 +1,7559 @@
+{
+ "fetchedAt": "2026-12-19T15:58:25.680Z",
+ "authorization": "sina+ths public interfaces unverified",
+ "calendar": {
+  "from": "2026-09-04",
+  "to": "2026-12-18",
+  "tradingDays": 70
+ },
+ "aggregate": {
+  "id": "MD18",
+  "stocks": 111,
+  "failed": 0,
+  "gapDays": 1220,
+  "byCause": {
+   "pre-listing": 890,
+   "suspension": 330
+  },
+  "stocksByCause": {
+   "pre-listing": 35,
+   "suspension": 76
+  },
+  "backfillBars": 0,
+  "countsAsReal": false,
+  "signoffDelta": 0,
+  "acceptance": "not-formally-accepted"
+ },
+ "store": {
+  "status": "no-backfill-bars",
+  "added": 0,
+  "readbackOk": 0,
+  "readbackTotal": 0
+ },
+ "rows": [
+  {
+   "code": "bj920097",
+   "segment": "bse-920",
+   "auditGapPrefix": 69,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-12-18",
+   "thsTotal": 1,
+   "thsName": "N泓毅",
+   "sinaWindowBars": 1,
+   "thsWindowBars": 1,
+   "overlap": 1,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-01",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 69
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002305",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2009-11-06",
+   "thsTotal": 4062,
+   "thsName": "ST南置",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-14",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920162",
+   "segment": "bse-920",
+   "auditGapPrefix": 23,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-15",
+   "thsTotal": 47,
+   "thsName": "莫森泰克",
+   "sinaWindowBars": 47,
+   "thsWindowBars": 47,
+   "overlap": 47,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 23
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920229",
+   "segment": "bse-920",
+   "thsStart": "2026-09-22",
+   "thsTotal": 58,
+   "thsName": "世纪数码",
+   "sinaWindowBars": 58,
+   "thsWindowBars": 58,
+   "overlap": 58,
+   "closeMismatch": 43,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 12
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920269",
+   "segment": "bse-920",
+   "auditGapPrefix": 1,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-07",
+   "thsTotal": 69,
+   "thsName": "杰锋动力",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 55,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920298",
+   "segment": "bse-920",
+   "auditGapPrefix": 8,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-16",
+   "thsTotal": 62,
+   "thsName": "腾信精密",
+   "sinaWindowBars": 62,
+   "thsWindowBars": 62,
+   "overlap": 62,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 8
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920319",
+   "segment": "bse-920",
+   "auditGapPrefix": 58,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-12-03",
+   "thsTotal": 12,
+   "thsName": "天广实",
+   "sinaWindowBars": 12,
+   "thsWindowBars": 12,
+   "overlap": 12,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-01",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 58
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600185",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "1999-06-11",
+   "thsTotal": 6518,
+   "thsName": "珠免集团",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600301",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2000-07-12",
+   "thsTotal": 6240,
+   "thsName": "华锡有色",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh601238",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2012-03-29",
+   "thsTotal": 3555,
+   "thsName": "广汽集团",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh601995",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 6,
+   "auditGapSuffix": 0,
+   "thsStart": "2020-11-02",
+   "thsTotal": 1463,
+   "thsName": "中金公司",
+   "sinaWindowBars": 64,
+   "thsWindowBars": 64,
+   "overlap": 64,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 6
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603030",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2015-03-20",
+   "thsTotal": 2837,
+   "thsName": "全筑股份",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-01",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603759",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2021-03-26",
+   "thsTotal": 1390,
+   "thsName": "海天股份",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603838",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2015-07-01",
+   "thsTotal": 2482,
+   "thsName": "四通股份",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688053",
+   "segment": "star-688",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2022-07-08",
+   "thsTotal": 1078,
+   "thsName": "思科瑞",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-10",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688801",
+   "segment": "star-688",
+   "auditGapPrefix": 5,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-11",
+   "thsTotal": 65,
+   "thsName": "燧原科技-U",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000698",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "1997-02-20",
+   "thsTotal": 7042,
+   "thsName": "沈阳化工",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-02",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz001381",
+   "segment": "sz-main",
+   "auditGapPrefix": 36,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-11-03",
+   "thsTotal": 34,
+   "thsName": "皇冠新材",
+   "sinaWindowBars": 34,
+   "thsWindowBars": 34,
+   "overlap": 34,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 36
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002743",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2015-02-17",
+   "thsTotal": 2843,
+   "thsName": "ST富煌",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002827",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-12-09",
+   "thsTotal": 2430,
+   "thsName": "高争民爆",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 46,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-26",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002998",
+   "segment": "sz-main",
+   "auditGapPrefix": 5,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2020-09-25",
+   "thsTotal": 1504,
+   "thsName": "优彩资源",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300527",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-08-05",
+   "thsTotal": 2514,
+   "thsName": "中船应急",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300585",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-12-29",
+   "thsTotal": 2407,
+   "thsName": "奥联电子",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300663",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-06-08",
+   "thsTotal": 2316,
+   "thsName": "ST科蓝",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-01",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300773",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 7,
+   "auditGapSuffix": 0,
+   "thsStart": "2019-04-25",
+   "thsTotal": 1850,
+   "thsName": "拉卡拉",
+   "sinaWindowBars": 63,
+   "thsWindowBars": 63,
+   "overlap": 63,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 7
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301569",
+   "segment": "chinext",
+   "auditGapPrefix": 23,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-15",
+   "thsTotal": 47,
+   "thsName": "联亚药业",
+   "sinaWindowBars": 47,
+   "thsWindowBars": 47,
+   "overlap": 47,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 23
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920113",
+   "segment": "bse-920",
+   "thsStart": "2026-12-11",
+   "thsTotal": 6,
+   "thsName": "邦泽创科",
+   "sinaWindowBars": 6,
+   "thsWindowBars": 6,
+   "overlap": 6,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-01",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-10",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 64
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920157",
+   "segment": "bse-920",
+   "thsStart": "2026-10-09",
+   "thsTotal": 51,
+   "thsName": "宇特光电",
+   "sinaWindowBars": 51,
+   "thsWindowBars": 51,
+   "overlap": 51,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 19
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920201",
+   "segment": "bse-920",
+   "auditGapPrefix": 14,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-24",
+   "thsTotal": 56,
+   "thsName": "百瑞吉",
+   "sinaWindowBars": 56,
+   "thsWindowBars": 56,
+   "overlap": 56,
+   "closeMismatch": 35,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 14
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600363",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2001-03-29",
+   "thsTotal": 6052,
+   "thsName": "ST联光",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600381",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2001-05-08",
+   "thsTotal": 5670,
+   "thsName": "青海春天",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-27",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600567",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2001-12-18",
+   "thsTotal": 5935,
+   "thsName": "山鹰国际",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600929",
+   "segment": "sh-main",
+   "auditGapPrefix": 6,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2018-03-26",
+   "thsTotal": 2106,
+   "thsName": "雪天盐业",
+   "sinaWindowBars": 64,
+   "thsWindowBars": 64,
+   "overlap": 64,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 6
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603183",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-09-05",
+   "thsTotal": 2245,
+   "thsName": "建研院",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603517",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-03-17",
+   "thsTotal": 2369,
+   "thsName": "绝味食品",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 28,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603580",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-05-25",
+   "thsTotal": 2317,
+   "thsName": "艾艾精工",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh605258",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2020-12-03",
+   "thsTotal": 1461,
+   "thsName": "协和电子",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-26",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh605303",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2021-03-01",
+   "thsTotal": 1400,
+   "thsName": "园林股份",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688291",
+   "segment": "star-688",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2022-10-26",
+   "thsTotal": 994,
+   "thsName": "金橙子",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688311",
+   "segment": "star-688",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 3,
+   "thsStart": "2020-07-31",
+   "thsTotal": 1546,
+   "thsName": "盟升电子",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688798",
+   "segment": "star-688",
+   "thsStart": "2021-08-16",
+   "thsTotal": 1285,
+   "thsName": "艾为电子",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688837",
+   "segment": "star-688",
+   "auditGapPrefix": 8,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-16",
+   "thsTotal": 62,
+   "thsName": "信诺维",
+   "sinaWindowBars": 62,
+   "thsWindowBars": 62,
+   "overlap": 62,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 8
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000582",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 2,
+   "auditGapSuffix": 0,
+   "thsStart": "1995-11-02",
+   "thsTotal": 7114,
+   "thsName": "北部湾港",
+   "sinaWindowBars": 68,
+   "thsWindowBars": 68,
+   "overlap": 68,
+   "closeMismatch": 47,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 2
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000635",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 7,
+   "auditGapSuffix": 0,
+   "thsStart": "1996-11-20",
+   "thsTotal": 7115,
+   "thsName": "英 力 特",
+   "sinaWindowBars": 63,
+   "thsWindowBars": 63,
+   "overlap": 63,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 7
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000831",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "1998-09-11",
+   "thsTotal": 6304,
+   "thsName": "中国稀土",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000892",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "1999-01-15",
+   "thsTotal": 5972,
+   "thsName": "ST欢瑞",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002388",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2010-04-13",
+   "thsTotal": 3868,
+   "thsName": "新亚制程",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002623",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2011-10-13",
+   "thsTotal": 3665,
+   "thsName": "亚玛顿",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002667",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2012-03-29",
+   "thsTotal": 3388,
+   "thsName": "*ST威领",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002860",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-04-12",
+   "thsTotal": 2338,
+   "thsName": "星帅尔",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300096",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2010-07-28",
+   "thsTotal": 3848,
+   "thsName": "易联众",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300366",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2014-01-27",
+   "thsTotal": 2946,
+   "thsName": "创意信息",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-01",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300500",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-02-04",
+   "thsTotal": 2574,
+   "thsName": "ST启设",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300670",
+   "segment": "chinext",
+   "thsStart": "2017-07-03",
+   "thsTotal": 2203,
+   "thsName": "ST大烨",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-25",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301660",
+   "segment": "chinext",
+   "auditGapPrefix": 21,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-13",
+   "thsTotal": 49,
+   "thsName": "粤芯半导-U",
+   "sinaWindowBars": 49,
+   "thsWindowBars": 49,
+   "overlap": 49,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 21
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301686",
+   "segment": "chinext",
+   "auditGapPrefix": 12,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-22",
+   "thsTotal": 58,
+   "thsName": "中塑股份",
+   "sinaWindowBars": 58,
+   "thsWindowBars": 58,
+   "overlap": 58,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 12
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920309",
+   "segment": "bse-920",
+   "auditGapPrefix": 46,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-11-17",
+   "thsTotal": 24,
+   "thsName": "菊乐股份",
+   "sinaWindowBars": 24,
+   "thsWindowBars": 24,
+   "overlap": 24,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 46
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600293",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2000-09-19",
+   "thsTotal": 6133,
+   "thsName": "三峡新材",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600621",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 2,
+   "auditGapSuffix": 0,
+   "thsStart": "1992-12-02",
+   "thsTotal": 8157,
+   "thsName": "华鑫股份",
+   "sinaWindowBars": 68,
+   "thsWindowBars": 68,
+   "overlap": 68,
+   "closeMismatch": 16,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-26",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 2
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603400",
+   "segment": "sh-main",
+   "thsStart": "2025-06-20",
+   "thsTotal": 356,
+   "thsName": "华之杰",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603595",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-07-12",
+   "thsTotal": 2291,
+   "thsName": "东尼电子",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-25",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh605577",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2021-08-24",
+   "thsTotal": 1286,
+   "thsName": "龙版传媒",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688059",
+   "segment": "star-688",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 4,
+   "auditGapSuffix": 0,
+   "thsStart": "2021-02-08",
+   "thsTotal": 1416,
+   "thsName": "华锐精密",
+   "sinaWindowBars": 66,
+   "thsWindowBars": 66,
+   "overlap": 66,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-01",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-04",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 4
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300237",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2011-06-29",
+   "thsTotal": 3627,
+   "thsName": "美晨科技",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-05",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301266",
+   "segment": "chinext",
+   "auditGapPrefix": 1,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2022-06-08",
+   "thsTotal": 1097,
+   "thsName": "宇邦新材",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 10,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301699",
+   "segment": "chinext",
+   "auditGapPrefix": 3,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-09",
+   "thsTotal": 67,
+   "thsName": "洛轴股份",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920023",
+   "segment": "bse-920",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2023-02-02",
+   "thsTotal": 941,
+   "thsName": "*ST田野",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-07",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920025",
+   "segment": "bse-920",
+   "auditGapPrefix": 13,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-23",
+   "thsTotal": 57,
+   "thsName": "凯达重工",
+   "sinaWindowBars": 57,
+   "thsWindowBars": 57,
+   "overlap": 57,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 13
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920067",
+   "segment": "bse-920",
+   "auditGapPrefix": 50,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-11-23",
+   "thsTotal": 20,
+   "thsName": "华晟智能",
+   "sinaWindowBars": 20,
+   "thsWindowBars": 20,
+   "overlap": 20,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 50
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920085",
+   "segment": "bse-920",
+   "thsStart": "2026-11-06",
+   "thsTotal": 31,
+   "thsName": "森峰激光",
+   "sinaWindowBars": 31,
+   "thsWindowBars": 31,
+   "overlap": 31,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 39
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920196",
+   "segment": "bse-920",
+   "auditGapPrefix": 24,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-16",
+   "thsTotal": 46,
+   "thsName": "南方乳业",
+   "sinaWindowBars": 46,
+   "thsWindowBars": 46,
+   "overlap": 46,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 24
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920202",
+   "segment": "bse-920",
+   "auditGapPrefix": 16,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-29",
+   "thsTotal": 54,
+   "thsName": "安达股份",
+   "sinaWindowBars": 54,
+   "thsWindowBars": 54,
+   "overlap": 54,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 16
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920268",
+   "segment": "bse-920",
+   "auditGapPrefix": 3,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-09",
+   "thsTotal": 67,
+   "thsName": "百迈科",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920285",
+   "segment": "bse-920",
+   "auditGapPrefix": 29,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-23",
+   "thsTotal": 41,
+   "thsName": "远大健科",
+   "sinaWindowBars": 41,
+   "thsWindowBars": 41,
+   "overlap": 41,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 29
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920296",
+   "segment": "bse-920",
+   "auditGapPrefix": 27,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-21",
+   "thsTotal": 43,
+   "thsName": "文峰光电",
+   "sinaWindowBars": 43,
+   "thsWindowBars": 43,
+   "overlap": 43,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 27
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "bj920306",
+   "segment": "bse-920",
+   "thsStart": "2026-10-29",
+   "thsTotal": 37,
+   "thsName": "天元重工",
+   "sinaWindowBars": 37,
+   "thsWindowBars": 37,
+   "overlap": 37,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 33
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600180",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 4,
+   "thsStart": "1998-07-03",
+   "thsTotal": 6457,
+   "thsName": "*ST瑞茂",
+   "sinaWindowBars": 63,
+   "thsWindowBars": 63,
+   "overlap": 63,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-01",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 7
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh600825",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 13,
+   "auditGapSuffix": 0,
+   "thsStart": "1994-02-04",
+   "thsTotal": 7762,
+   "thsName": "新华传媒",
+   "sinaWindowBars": 57,
+   "thsWindowBars": 57,
+   "overlap": 57,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 13
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh601091",
+   "segment": "sh-main",
+   "thsStart": "2026-09-17",
+   "thsTotal": 61,
+   "thsName": "沈鼓集团",
+   "sinaWindowBars": 61,
+   "thsWindowBars": 61,
+   "overlap": null,
+   "closeMismatch": null,
+   "note": "sina parse invalid due IPO >50% jump guard; dates-only fetch used",
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 9
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh601326",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-08-16",
+   "thsTotal": 2258,
+   "thsName": "秦港股份",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603159",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-08-12",
+   "thsTotal": 2501,
+   "thsName": "上海亚虹",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603213",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 11,
+   "thsStart": "2021-11-11",
+   "thsTotal": 1218,
+   "thsName": "镇洋发展",
+   "sinaWindowBars": 59,
+   "thsWindowBars": 59,
+   "overlap": 59,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 11
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603359",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 3,
+   "thsStart": "2017-09-01",
+   "thsTotal": 2241,
+   "thsName": "*ST东珠",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 66,
+   "overlap": 66,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603398",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2015-12-09",
+   "thsTotal": 2557,
+   "thsName": "ST沐邦",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-27",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603448",
+   "segment": "sh-main",
+   "auditGapPrefix": 1,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-07",
+   "thsTotal": 69,
+   "thsName": "天博智能",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh603778",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2015-12-31",
+   "thsTotal": 2626,
+   "thsName": "ST国晟",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-08",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh605255",
+   "segment": "sh-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "2020-08-25",
+   "thsTotal": 1496,
+   "thsName": "天普股份",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688130",
+   "segment": "star-688",
+   "thsStart": "2022-07-29",
+   "thsTotal": 1064,
+   "thsName": "*ST晶华",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "retryRecovered": true,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-14",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688432",
+   "segment": "star-688",
+   "auditGapPrefix": 6,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2022-11-10",
+   "thsTotal": 987,
+   "thsName": "有研硅",
+   "sinaWindowBars": 64,
+   "thsWindowBars": 64,
+   "overlap": 64,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 6
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688827",
+   "segment": "star-688",
+   "auditGapPrefix": 41,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-11-10",
+   "thsTotal": 29,
+   "thsName": "钶锐锶",
+   "sinaWindowBars": 29,
+   "thsWindowBars": 29,
+   "overlap": 29,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 41
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sh688845",
+   "segment": "star-688",
+   "auditGapPrefix": 57,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-12-02",
+   "thsTotal": 13,
+   "thsName": "傲拓科技",
+   "sinaWindowBars": 13,
+   "thsWindowBars": 13,
+   "overlap": 13,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-01",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 57
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000668",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 3,
+   "auditGapSuffix": 0,
+   "thsStart": "1996-12-10",
+   "thsTotal": 6696,
+   "thsName": "荣丰控股",
+   "sinaWindowBars": 67,
+   "thsWindowBars": 67,
+   "overlap": 67,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 3
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000820",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "1998-06-30",
+   "thsTotal": 5878,
+   "thsName": "ST节能",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-25",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000877",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "1999-01-07",
+   "thsTotal": 6653,
+   "thsName": "ST天山",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-03",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz000972",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 2,
+   "auditGapSuffix": 0,
+   "thsStart": "2000-09-26",
+   "thsTotal": 5920,
+   "thsName": "*ST中基",
+   "sinaWindowBars": 68,
+   "thsWindowBars": 68,
+   "overlap": 68,
+   "closeMismatch": 63,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-11",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 2
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz001246",
+   "segment": "sz-main",
+   "auditGapPrefix": 17,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-30",
+   "thsTotal": 53,
+   "thsName": "力勤资源",
+   "sinaWindowBars": 53,
+   "thsWindowBars": 53,
+   "overlap": 53,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 17
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002122",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2007-03-28",
+   "thsTotal": 4578,
+   "thsName": "汇洲智能",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-20",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002129",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2007-04-20",
+   "thsTotal": 4223,
+   "thsName": "TCL中环",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-02",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002813",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2016-10-12",
+   "thsTotal": 2416,
+   "thsName": "路畅科技",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002870",
+   "segment": "sz-main",
+   "auditGapPrefix": 7,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-05-15",
+   "thsTotal": 2278,
+   "thsName": "香山股份",
+   "sinaWindowBars": 63,
+   "thsWindowBars": 63,
+   "overlap": 63,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 7
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz002872",
+   "segment": "sz-main",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2017-05-19",
+   "thsTotal": 2266,
+   "thsName": "天圣制药",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-11-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300082",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 10,
+   "auditGapSuffix": 0,
+   "thsStart": "2010-05-20",
+   "thsTotal": 3994,
+   "thsName": "奥克股份",
+   "sinaWindowBars": 60,
+   "thsWindowBars": 60,
+   "overlap": 60,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 10
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz300211",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 1,
+   "auditGapSuffix": 0,
+   "thsStart": "2011-05-05",
+   "thsTotal": 3757,
+   "thsName": "亿通科技",
+   "sinaWindowBars": 69,
+   "thsWindowBars": 69,
+   "overlap": 69,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-28",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 1
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301314",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 9,
+   "auditGapSuffix": 0,
+   "thsStart": "2023-03-28",
+   "thsTotal": 896,
+   "thsName": "科瑞思",
+   "sinaWindowBars": 61,
+   "thsWindowBars": 61,
+   "overlap": 61,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-13",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 9
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301390",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 5,
+   "auditGapSuffix": 0,
+   "thsStart": "2023-05-08",
+   "thsTotal": 875,
+   "thsName": "经纬股份",
+   "sinaWindowBars": 65,
+   "thsWindowBars": 65,
+   "overlap": 65,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-10",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 5
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301468",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 9,
+   "auditGapSuffix": 0,
+   "thsStart": "2023-07-24",
+   "thsTotal": 818,
+   "thsName": "博盈特焊",
+   "sinaWindowBars": 61,
+   "thsWindowBars": 61,
+   "overlap": 61,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-10-19",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 9
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301611",
+   "segment": "chinext",
+   "auditGapPrefix": 0,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 6,
+   "thsStart": "2024-08-16",
+   "thsTotal": 561,
+   "thsName": "珂玛科技",
+   "sinaWindowBars": 64,
+   "thsWindowBars": 64,
+   "overlap": 64,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-12-11",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-14",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-15",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-16",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-17",
+     "cause": "suspension"
+    },
+    {
+     "date": "2026-12-18",
+     "cause": "suspension"
+    }
+   ],
+   "byCause": {
+    "suspension": 6
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301661",
+   "segment": "chinext",
+   "auditGapPrefix": 61,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-12-08",
+   "thsTotal": 9,
+   "thsName": "猎奇智能",
+   "sinaWindowBars": 9,
+   "thsWindowBars": 9,
+   "overlap": 9,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-05",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-06",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-25",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-26",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-27",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-11-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-01",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-02",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-03",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-12-07",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 61
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301689",
+   "segment": "chinext",
+   "auditGapPrefix": 4,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-10",
+   "thsTotal": 66,
+   "thsName": "电科思仪",
+   "sinaWindowBars": 66,
+   "thsWindowBars": 66,
+   "overlap": 66,
+   "closeMismatch": 23,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 4
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301716",
+   "segment": "chinext",
+   "auditGapPrefix": 16,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-09-29",
+   "thsTotal": 54,
+   "thsName": "鸿富诚",
+   "sinaWindowBars": 54,
+   "thsWindowBars": 54,
+   "overlap": 54,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 16
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  },
+  {
+   "code": "sz301718",
+   "segment": "chinext",
+   "auditGapPrefix": 28,
+   "auditGapInternal": 0,
+   "auditGapSuffix": 0,
+   "thsStart": "2026-10-22",
+   "thsTotal": 42,
+   "thsName": "通则康威",
+   "sinaWindowBars": 42,
+   "thsWindowBars": 42,
+   "overlap": 42,
+   "closeMismatch": 0,
+   "state": "attributed",
+   "gaps": [
+    {
+     "date": "2026-09-04",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-07",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-10",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-11",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-17",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-18",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-21",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-22",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-23",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-24",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-28",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-29",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-09-30",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-08",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-09",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-12",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-13",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-14",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-15",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-16",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-19",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-20",
+     "cause": "pre-listing"
+    },
+    {
+     "date": "2026-10-21",
+     "cause": "pre-listing"
+    }
+   ],
+   "byCause": {
+    "pre-listing": 28
+   },
+   "backfillBars": [],
+   "evidence": "sina-daily-k x ths-public-daily dual-source",
+   "countsAsReal": false,
+   "signoffDelta": 0
+  }
+ ]
+}

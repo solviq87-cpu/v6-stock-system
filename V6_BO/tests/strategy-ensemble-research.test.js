@@ -4,7 +4,7 @@ const {prepareStrategyResearch,compareStrategyEnsemble}=require('../src/core/str
 const {evaluateMultiStrategy}=require('../src/core/multi-strategy-engine');
 const at=Date.parse('2026-11-27T15:00:00+08:00'),date='2026-11-27',timing={asOf:at-1000,observedAt:at-500,knownAt:at-100};
 function market(defensive=false){
- return {snapshot:{date,source:'declared-market',universeSize:5,...timing,stocks:Array.from({length:5},(_,i)=>({code:String(600001+i),pctChange:defensive?-2:2,vendorQuoteAt:at-1000}))},
+ return {snapshot:{date,source:'declared-market',universeSize:5,retrievedAt:at-250,...timing,stocks:Array.from({length:5},(_,i)=>({code:String(600001+i),pctChange:defensive?-2:2,vendorQuoteAt:at-1000}))},
  scores:{...timing,indexTrendScore:defensive?30:90,marketVolumeScore:90,riskScore:defensive?90:10,volatilityScore:defensive?80:30,sentimentScore:90},scoreDate:date,scoreSource:'declared-index'};
 }
 const raw={riskScore:10,trendScore:80,momentumScore:80};
@@ -57,4 +57,17 @@ test('optional duplicate shadow diagnosis does not alter the original official e
  const original=evaluateMultiStrategy({snapshot:raw,strategies:pack});
  const {strategyResearch,...withResearch}=evaluateMultiStrategy({snapshot:raw,strategies:pack,rawSnapshot:raw,researchContext:p});
  assert.deepEqual(withResearch,original);assert.equal(strategyResearch.reason,'duplicate-strategy-identity');
+});
+test('declared observation time alone is not proof of receipt',()=>{
+ const x=market();delete x.snapshot.retrievedAt;
+ assert.equal(prepareStrategyResearch(x,at).status,'unknown');
+});
+test('research coverage only counts qualified quotes even when the 80% gate passes',()=>{
+ const x=market();x.snapshot.stocks[0].vendorQuoteAt=at-15001;
+ const p=prepareStrategyResearch(x,at);
+ assert.equal(p.status,'declared-aligned-unverified');assert.equal(p.coverage,4/5);
+ x.snapshot.stocks[1].vendorQuoteAt=at-15000;
+ assert.equal(prepareStrategyResearch(x,at).coverage,4/5);
+ x.snapshot.stocks[1].vendorQuoteAt--;
+ assert.equal(prepareStrategyResearch(x,at).status,'unknown');
 });

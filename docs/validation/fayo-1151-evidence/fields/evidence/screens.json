@@ -1,0 +1,2233 @@
+{
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "source": {
+    "public/nova/tianshu.html": "a224382029ca2156d440c8515907a91a56834f30f81235bb66f3a076be0bb9af"
+  },
+  "scope": "isolated fresh owner. Authenticated reads only. Real browser widths, no physical phone, no live upstream",
+  "views": [
+    {
+      "width": 1440,
+      "apiReadPosts": [],
+      "blocked": [],
+      "pages": {
+        "home": {
+          "id": "view-home",
+          "title": "市场行情",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "033d970bc45258e2b755cedd4d63a5978ba023902bf21562ab5f37485b7468a0",
+          "length": 976,
+          "status": [
+            "指数未接通或后端暂无指数读数，不以演示指数填充。",
+            "指数来源与时点未判定（后端暂无读数）。",
+            "live · 读取失败",
+            "市场指标未接通或后端暂无读数，不以演示指标填充。",
+            "C02 · 未判定 · 涨跌家数未取得"
+          ]
+        },
+        "opp": {
+          "id": "view-opp",
+          "title": "机会池22池",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "54bebe9690f1cdf2a666804080f3307ee06197dae6b737ffac0f2fb66e3a3dc9",
+          "length": 1561,
+          "status": [
+            "未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "未判定 · 未取得完整扫描回执 · 系统精选数量待核验，收盘观察不计入策略入选"
+          ]
+        },
+        "stock": {
+          "id": "view-stock",
+          "title": null,
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "575a2f729dbd865635eadda33650c8eb9153d40d03da9374e3a03cc7e697843a",
+          "length": 388,
+          "status": [
+            "暂无个股",
+            "机会池为空或未接通",
+            "命中理由：暂无（不以演示股填充）",
+            "风险：暂无个股数据",
+            "命中：暂无"
+          ]
+        },
+        "review": {
+          "id": "view-review",
+          "title": "复盘中心",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "3fa5374bace2613861260e6d462c7ae136d6973df26d22ff80d96b3bf0a6d193",
+          "length": 641,
+          "status": [
+            "尚未取得复盘记录",
+            "尚未取得当日入选记录。"
+          ]
+        },
+        "push": {
+          "id": "view-push",
+          "title": "自动推送飞书",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "9e0cd88f846f62ae94941c0bd53718cf31da26d3ac479c65660c15852f2a5a47",
+          "length": 1472,
+          "status": [
+            "未配置",
+            "未核验 · 禁止发送",
+            "暂无已核对的例外。",
+            "涨跌幅、量比、证据分及预览确认暂不可用。设置价格观察条件",
+            "该状态下暂无记录。"
+          ]
+        },
+        "assets": {
+          "id": "view-assets",
+          "title": "持仓与风控",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "3f26c8e10d19a6eca9b4b227e00f20a63ff00ada5fa5ed5bf656e4fa9d874e4a",
+          "length": 1151,
+          "status": [
+            "持仓为空或未接通：暂无数据，不以真实持仓登记填充。",
+            "未知（申报簿未提供）",
+            "风险提醒：暂无或风险证据不可用（不报安全）。",
+            "缺失证据 12 项",
+            "没有可评估的逐票报价，不能判断当前市场风险；逐票原始报价时点覆盖不完整；行情来源尚未完成核验；人民币汇率证据未接通；跨市场会话与交易日历尚未完成联合核验；…余 7 项"
+          ]
+        },
+        "detect": {
+          "id": "view-detect",
+          "title": "检测中心",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "4b8c8784386581921e4233ad2bc5b38a099075af50eda6a2b0eb634f71fb808d",
+          "length": 1758,
+          "status": []
+        },
+        "account": {
+          "id": "view-account",
+          "title": "账户与安全",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "f10ef9a9d641aa9e6240b904f77ad18d00875e7d547c9494ef7b8a7f52453a00",
+          "length": 658,
+          "status": [
+            "未配置"
+          ]
+        },
+        "research": {
+          "id": "view-research",
+          "title": "研究工作台",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "71a1eebc61ecbf74de470d3f12dde4a53b3ac1957200a9b97704538ad6a2e521",
+          "length": 1106,
+          "status": []
+        },
+        "advanced": {
+          "id": "view-advanced",
+          "title": "系统与高级",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "c942d05519960b5191f314d4b718138d86d72478f7fc8dbf9bb81a5c19c95414",
+          "length": 1022,
+          "status": [
+            "· 未核验所有者绑定时发送飞书、重复投递、失败不记录"
+          ]
+        },
+        "more": {
+          "id": "view-more",
+          "title": "全部功能卡",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "ba8efdb457d2a322d213b1fcd6e05ae054c638dec699504678303dae031b729f",
+          "length": 1456,
+          "status": [
+            "功能卡共 40 张（C01–C40），逐卡接真实接口；未接通/空/锁定/只读均明示，不以演示填充。"
+          ]
+        },
+        "api": {
+          "id": "view-api",
+          "title": "数据状态",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 240,
+          "viewRight": 1418,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "057a01b9652445a3e330692cde2a34fb0101869da85ceba7ef1e5cb313fddd82",
+          "length": 13055,
+          "status": [
+            "切到 live 后走真实接口：接不通就明确显示「未接通」，保留旧值并标过期，绝不回退演示数据冒充真实行情。接不通处标未接通，缺字段显未知。",
+            "字段缺失显示「未知 / 待核验」，不造数、不填 0。来源时点、接收时点、证据时点分开标注；页面刷新成功不代替采集与扫描结果。",
+            "所有卡片接真实数据：禁止演示数据冒充真实行情；未接通就标未接通。",
+            "其余卡片接口与仓库功能清单逐项核对后再填入 endpoints；未核实一律标「待核」，不猜路径。nova 页面映射：pulse/market-overview · opp",
+            "空：暂无数据不填 0；错：保留旧值标过期；过期：标时点仅供参考"
+          ]
+        }
+      },
+      "pools": [
+        {
+          "key": "ranked",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "quant",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "matches",
+          "stamp": "未发布",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "scan",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "conditions",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "intraday",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "auction",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "preseal",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "shortline",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "movement",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "focused",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "trend",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "wash",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "steady",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "smallyang",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "ztpre",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "pre",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-first",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-second",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-next",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "buzhang",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "limits",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        }
+      ],
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 540,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "flags": [],
+          "stateExamples": [
+            "market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "elapsedMs": 1837,
+          "status": "比较结果 · 见各项范围",
+          "digest": "725ba34879039c458825ffbc170306d70c92f53c972b4892376ee0306271e5a7",
+          "length": 735,
+          "flags": [],
+          "stateExamples": [
+            "原始候选归属 · 不推测缺失标注",
+            "暂无四套策略的可核验独立归属。"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "elapsedMs": 1373,
+          "status": "已读取 · 12:44:06",
+          "digest": "30d16f54c4441a9dcc5ed3eaa38800c2d953d06ea2ee11b0f38327aded894fe0",
+          "length": 1254,
+          "flags": [],
+          "stateExamples": [
+            "研究试验 · 私有研究任务未配置",
+            "未判定 · 后端未提供净化结果接口（仅注册表/影子代理状态），不造数据；接口补齐后在本卡呈现"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 118,
+          "status": "以任务回执为准",
+          "digest": "51002e4d6537d1b4c54313759956508b7a29a5af78af6e6b34dcb1942d32953f",
+          "length": 98,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ]
+          ]
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "elapsedMs": 1493,
+          "status": "已读取 · 2026-12-28 12:44:10 北京时间",
+          "digest": "bd2583a9926e9c87a478428ef2c46dfd70040810889c87902c55d99e405f1798",
+          "length": 1558,
+          "flags": [],
+          "stateExamples": [
+            "暂无已登记学习记录",
+            "已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 982,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": []
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "elapsedMs": 843,
+          "status": "数据不完整 · 12:44:16",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 994,
+          "status": "已读取 · 12:44:17",
+          "digest": "c43a651997a0b9491b117f8d0a7fe3e54fd3020f30e0af0be867572e94889768",
+          "length": 335,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1005,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 960,
+          "status": "暂无适用结果",
+          "digest": "72d771e2ba28efdf01f4957c3b19e4d3ea7da30d0bbcfea6e8ce650a96cfc7f2",
+          "length": 46,
+          "flags": [],
+          "stateExamples": [
+            "接口已连通但暂无可展示字段（空/未运行，不以演示填充）。"
+          ],
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 980,
+          "status": "部分未接通 · 12:44:22",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "flags": [],
+          "stateExamples": [
+            "部分未接通",
+            "子接口状态未判定（unconfigured），不作正常渲染"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/adaptive-market",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/complete-run",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 599,
+          "status": "已读取 · 12:44:23",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "flags": [],
+          "stateExamples": [
+            "不可用"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 917,
+          "status": "已读取 · 12:44:26",
+          "digest": "d417474bf28f750b5a55195ceca56af007d666eff06383e49edc5f55d121af6d",
+          "length": 456,
+          "flags": [],
+          "stateExamples": [
+            "研究试验 · 私有研究任务未配置"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "elapsedMs": 80,
+          "status": "已读取 · 12:44:26",
+          "digest": "d31ffb03a9984645ec7ae643d3928acbf73b3faa5121bf686fd17ce0f27ee014",
+          "length": 3195,
+          "flags": [],
+          "stateExamples": [
+            "未配置",
+            "组件回执 18 项 · 正常 1、缺数据 0、未配置 1、失败 0、历史快照 0、未核实 16 · 2026-12-28T04:44:26.810Z（UTC，仅"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 915,
+          "status": "已读取 · 12:44:29",
+          "digest": "ff0c36ddf9a370d95ab6347b6aa364b80ddd5a3fcb5eed3f2970815afaeefe40",
+          "length": 112,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 988,
+          "status": "已读取 · 12:44:30",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "flags": [],
+          "stateExamples": [
+            "暂无请求",
+            "未判定"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "elapsedMs": 696,
+          "status": "已读取 · 2026-12-28 12:44:33 北京时间",
+          "digest": "8782b0d9da78f860e1287cb80a3c1341fe052de00daaafb1e7a8b16c42cf5b3a",
+          "length": 1480,
+          "flags": [],
+          "stateExamples": [
+            "已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数",
+            "未取得规律榜单 · 今日新增/掉出规律未判定 · 待后台补齐"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 1381,
+          "status": "部分未接通 · 12:44:35",
+          "digest": "3e704e1c5671a587b731f00d689f04fc5e424e128c85a52de122f1697b5eb470",
+          "length": 656,
+          "flags": [],
+          "stateExamples": [
+            "部分未接通",
+            "子接口状态未判定（unavailable），不作正常渲染"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 534,
+          "status": "已读取 · 12:44:36",
+          "digest": "19cf29092f79948cea4fa6f15bab1df5c36004a26d5b0a01df60ab3baf91e93f",
+          "length": 372,
+          "flags": [],
+          "stateExamples": [
+            "原始事实与审核输入尚未接通"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 696,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "width": 390,
+      "apiReadPosts": [],
+      "blocked": [],
+      "pages": {
+        "home": {
+          "id": "view-home",
+          "title": "市场行情",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "63cb4c0cf3453f23b52c7147e9f60fb5484297088a1b26de48ecc3c0e0f7463a",
+          "length": 644,
+          "status": [
+            "live · 读取失败",
+            "重点行情 5 秒拉取 · 指数时点 原始时点未核实",
+            "指数未接通或后端暂无指数读数，不以演示指数填充。",
+            "指数来源与时点未判定（后端暂无读数）。",
+            "行情样本范围和成交额未提供"
+          ]
+        },
+        "opp": {
+          "id": "view-opp",
+          "title": "机会池22池",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "5b5d2a56864ec232b701266b788a9d29e12c187c6ffe388eaa374289fa589a81",
+          "length": 1552,
+          "status": [
+            "未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "结果 未判定 · 状态 未运行 · 依据日/时点 未判定",
+            "未判定 · 未取得完整扫描回执 · 系统精选数量待核验，收盘观察不计入策略入选"
+          ]
+        },
+        "stock": {
+          "id": "view-stock",
+          "title": null,
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "a1b7bd48cd4b21ae66727ed486a0a578a41400783e90592e122a9dd01d862515",
+          "length": 373,
+          "status": [
+            "暂无个股",
+            "机会池为空或未接通",
+            "命中理由：暂无（不以演示股填充）",
+            "风险：暂无个股数据",
+            "命中：暂无"
+          ]
+        },
+        "review": {
+          "id": "view-review",
+          "title": "复盘中心",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "49907a2b5798a60b34ae53e08f4392cfb9fb68978e6d4f4094d4a3621500515b",
+          "length": 623,
+          "status": [
+            "尚未取得复盘记录",
+            "尚未取得当日入选记录。"
+          ]
+        },
+        "push": {
+          "id": "view-push",
+          "title": "自动推送飞书",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "9e0cd88f846f62ae94941c0bd53718cf31da26d3ac479c65660c15852f2a5a47",
+          "length": 1472,
+          "status": [
+            "未配置",
+            "未核验 · 禁止发送",
+            "暂无已核对的例外。",
+            "涨跌幅、量比、证据分及预览确认暂不可用。设置价格观察条件",
+            "该状态下暂无记录。"
+          ],
+          "returnHome": true
+        },
+        "assets": {
+          "id": "view-assets",
+          "title": "持仓与风控",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "0563c9f9ef7b7af9add4f311b125ff1525bce8b2b45f1615821310ef54658d92",
+          "length": 1147,
+          "status": [
+            "持仓为空或未接通：暂无数据，不以真实持仓登记填充。",
+            "未知（申报簿未提供）",
+            "风险提醒：暂无或风险证据不可用（不报安全）。",
+            "缺失证据 12 项",
+            "没有可评估的逐票报价，不能判断当前市场风险；逐票原始报价时点覆盖不完整；行情来源尚未完成核验；人民币汇率证据未接通；跨市场会话与交易日历尚未完成联合核验；…余 7 项"
+          ]
+        },
+        "detect": {
+          "id": "view-detect",
+          "title": "检测中心",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "4b8c8784386581921e4233ad2bc5b38a099075af50eda6a2b0eb634f71fb808d",
+          "length": 1758,
+          "status": [],
+          "returnHome": true
+        },
+        "account": {
+          "id": "view-account",
+          "title": "账户与安全",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "944bf47cb8f30eae8412f98e810e202cbc2747d3111c6a73875b757a28e78d97",
+          "length": 658,
+          "status": [
+            "未配置"
+          ],
+          "returnHome": true
+        },
+        "research": {
+          "id": "view-research",
+          "title": "研究工作台",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "71a1eebc61ecbf74de470d3f12dde4a53b3ac1957200a9b97704538ad6a2e521",
+          "length": 1106,
+          "status": [],
+          "returnHome": true
+        },
+        "advanced": {
+          "id": "view-advanced",
+          "title": "系统与高级",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "c942d05519960b5191f314d4b718138d86d72478f7fc8dbf9bb81a5c19c95414",
+          "length": 1022,
+          "status": [
+            "· 未核验所有者绑定时发送飞书、重复投递、失败不记录"
+          ],
+          "returnHome": true
+        },
+        "more": {
+          "id": "view-more",
+          "title": "全部功能卡",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "ba8efdb457d2a322d213b1fcd6e05ae054c638dec699504678303dae031b729f",
+          "length": 1456,
+          "status": [
+            "功能卡共 40 张（C01–C40），逐卡接真实接口；未接通/空/锁定/只读均明示，不以演示填充。"
+          ],
+          "returnHome": true
+        },
+        "api": {
+          "id": "view-api",
+          "title": "数据状态",
+          "mode": "live",
+          "rootOverflow": 0,
+          "viewLeft": 15,
+          "viewRight": 375,
+          "hiddenFocusable": 0,
+          "modeAria": "当前数据模式：真实接口",
+          "flags": [],
+          "visible": true,
+          "textDigest": "c8679f20515eefa896717afc28ea1162d3d6f44161f5b6742ab77faffc3cff5e",
+          "length": 13017,
+          "status": [
+            "切到 live 后走真实接口：接不通就明确显示「未接通」，保留旧值并标过期，绝不回退演示数据冒充真实行情。接不通处标未接通，缺字段显未知。",
+            "字段缺失显示「未知 / 待核验」，不造数、不填 0。来源时点、接收时点、证据时点分开标注；页面刷新成功不代替采集与扫描结果。",
+            "所有卡片接真实数据：禁止演示数据冒充真实行情；未接通就标未接通。",
+            "其余卡片接口与仓库功能清单逐项核对后再填入 endpoints；未核实一律标「待核」，不猜路径。nova 页面映射：pulse/market-overview · opp",
+            "空：暂无数据不填 0；错：保留旧值标过期；过期：标时点仅供参考"
+          ],
+          "returnHome": true
+        }
+      },
+      "pools": [
+        {
+          "key": "ranked",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "quant",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "matches",
+          "stamp": "未发布",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "scan",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "conditions",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "intraday",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "auction",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "preseal",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "shortline",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "movement",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "focused",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "trend",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "wash",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "steady",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "smallyang",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "ztpre",
+          "stamp": "未运行",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "pre",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-first",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-second",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "relay-next",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "buzhang",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        },
+        {
+          "key": "limits",
+          "stamp": "未判定",
+          "flags": [],
+          "overflow": 0,
+          "source": ""
+        }
+      ],
+      "cards": {
+        "C01": {
+          "target": "home",
+          "anchor": null,
+          "deadlineDisplayed": false,
+          "receiptMissing": true,
+          "state": "drawer-visible"
+        },
+        "C02": {
+          "target": "home",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C03": {
+          "target": "opp",
+          "anchor": "catalog-C03",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C04": {
+          "target": "opp",
+          "anchor": "catalog-C04",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C05": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C06": {
+          "target": "stock",
+          "anchor": null,
+          "state": "view-only",
+          "httpDuringView": []
+        },
+        "C07": {
+          "target": "push",
+          "anchor": "catalog-C07",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C08": {
+          "target": "assets",
+          "anchor": "catalog-C08",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C09": {
+          "target": "assets",
+          "anchor": "catalog-C09",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C10": {
+          "target": "assets",
+          "anchor": "catalog-C10",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C11": {
+          "target": "push",
+          "anchor": "catalog-C11",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C12": {
+          "target": "detect",
+          "anchor": "catalog-C12",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C13": {
+          "target": "account",
+          "anchor": "catalog-C13",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C14": {
+          "target": "account",
+          "anchor": "catalog-C14",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C15": {
+          "target": "account",
+          "anchor": "catalog-C15",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C16": {
+          "target": "account",
+          "anchor": "catalog-C16",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C17": {
+          "target": "opp",
+          "anchor": "catalog-C17",
+          "state": "readout",
+          "elapsedMs": 242,
+          "status": "读取失败",
+          "digest": "7d0f9bac393b1c0d20fc4715d0c0704eb30ed69686118843ee1c0ca7f07d5a91",
+          "length": 34,
+          "flags": [],
+          "stateExamples": [
+            "market() 已连通但指数/板块/情绪均缺失，暂不渲染，避免错读"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C18": {
+          "target": "opp",
+          "anchor": "catalog-C18",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C19": {
+          "target": "opp",
+          "anchor": "catalog-C19",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C20": {
+          "target": "research",
+          "anchor": "catalog-C20",
+          "state": "readout",
+          "elapsedMs": 2098,
+          "status": "比较结果 · 见各项范围",
+          "digest": "68588eb2859dd6f7cf58986e8fe9dec47137071fe08c71463aa685ca9143f3a1",
+          "length": 735,
+          "flags": [],
+          "stateExamples": [
+            "原始候选归属 · 不推测缺失标注",
+            "暂无四套策略的可核验独立归属。"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/reference-strategy-stats",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/strategy/dashboard",
+              200
+            ]
+          ]
+        },
+        "C21": {
+          "target": "research",
+          "anchor": "catalog-C21",
+          "state": "readout",
+          "elapsedMs": 2643,
+          "status": "已读取 · 12:45:29",
+          "digest": "2593a645ba8ec25462d54862a021fc2f399d7cadb7e5c5e9f4019b7fefea5516",
+          "length": 1254,
+          "flags": [],
+          "stateExamples": [
+            "研究试验 · 私有研究任务未配置",
+            "未判定 · 后端未提供净化结果接口（仅注册表/影子代理状态），不造数据；接口补齐后在本卡呈现"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 1956,
+          "status": "以任务回执为准",
+          "digest": "51002e4d6537d1b4c54313759956508b7a29a5af78af6e6b34dcb1942d32953f",
+          "length": 98,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C23": {
+          "target": "research",
+          "anchor": "catalog-C23",
+          "state": "readout",
+          "elapsedMs": 3107,
+          "status": "已读取 · 2026-12-28 12:45:39 北京时间",
+          "digest": "aebef9893a31afdf1ea8b89126e308fe3cec010372614e6f7ec0c2165456a14e",
+          "length": 1558,
+          "flags": [],
+          "stateExamples": [
+            "暂无已登记学习记录",
+            "已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C24": {
+          "target": "research",
+          "anchor": "catalog-C24",
+          "state": "readout",
+          "elapsedMs": 1792,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C25": {
+          "target": "push",
+          "anchor": "catalog-C25",
+          "state": "anchor-visible",
+          "httpDuringView": []
+        },
+        "C26": {
+          "target": "research",
+          "anchor": "catalog-C26",
+          "state": "readout",
+          "elapsedMs": 2297,
+          "status": "数据不完整 · 12:45:48",
+          "digest": "1653db0a809ea65fb1634bfa932b1225d49591d1b712a5c6015c4545e30d1c2f",
+          "length": 447,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/public-sectors",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/stock-observation-status",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 980,
+          "status": "已读取 · 12:45:50",
+          "digest": "c43a651997a0b9491b117f8d0a7fe3e54fd3020f30e0af0be867572e94889768",
+          "length": 335,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1030,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": []
+        },
+        "C29": {
+          "target": "advanced",
+          "anchor": "catalog-C29",
+          "state": "readout",
+          "elapsedMs": 1019,
+          "status": "暂无适用结果",
+          "digest": "72d771e2ba28efdf01f4957c3b19e4d3ea7da30d0bbcfea6e8ce650a96cfc7f2",
+          "length": 46,
+          "flags": [],
+          "stateExamples": [
+            "接口已连通但暂无可展示字段（空/未运行，不以演示填充）。"
+          ],
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 995,
+          "status": "部分未接通 · 12:45:56",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "flags": [],
+          "stateExamples": [
+            "部分未接通",
+            "子接口状态未判定（unconfigured），不作正常渲染"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/adaptive-market",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/complete-run",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 1095,
+          "status": "已读取 · 12:45:58",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "flags": [],
+          "stateExamples": [
+            "不可用"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 494,
+          "status": "已读取 · 12:46:00",
+          "digest": "8ddeba257fd6a89edb0f82a60ea2945538993da6b7e1e7821aaa8468d39e7cf2",
+          "length": 456,
+          "flags": [],
+          "stateExamples": [
+            "研究试验 · 私有研究任务未配置"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C33": {
+          "target": "advanced",
+          "anchor": "catalog-C33",
+          "state": "readout",
+          "elapsedMs": 1319,
+          "status": "已读取 · 12:46:03",
+          "digest": "128ff09775ce9db0fa91922c36d1276099856cb663623ba2cc2e1fdb3970d990",
+          "length": 3195,
+          "flags": [],
+          "stateExamples": [
+            "未配置",
+            "组件回执 18 项 · 正常 1、缺数据 0、未配置 1、失败 0、历史快照 0、未核实 16 · 2026-12-28T04:46:03.912Z（UTC，仅"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ],
+            [
+              "GET",
+              "/api/system/readiness",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 184,
+          "status": "已读取 · 12:46:06",
+          "digest": "ff0c36ddf9a370d95ab6347b6aa364b80ddd5a3fcb5eed3f2970815afaeefe40",
+          "length": 112,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 1659,
+          "status": "已读取 · 12:46:09",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "flags": [],
+          "stateExamples": [
+            "暂无请求",
+            "未判定"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C36": {
+          "target": "account",
+          "anchor": "catalog-C36",
+          "state": "anchor-visible",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/devices",
+              200
+            ],
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C37": {
+          "target": "home",
+          "anchor": "catalog-C37",
+          "state": "readout",
+          "elapsedMs": 1351,
+          "status": "已读取 · 2026-12-28 12:46:13 北京时间",
+          "digest": "7a4c8710dbbd1effa3122e804614f3f240fb39930aa6068763e914a926079ebe",
+          "length": 1480,
+          "flags": [],
+          "stateExamples": [
+            "已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数",
+            "未取得规律榜单 · 今日新增/掉出规律未判定 · 待后台补齐"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/decision-center",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/account-summary",
+              200
+            ],
+            [
+              "GET",
+              "/api/decision-center/pick-review",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-fused",
+              200
+            ],
+            [
+              "GET",
+              "/api/learn-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/learnall-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ]
+          ]
+        },
+        "C38": {
+          "target": "home",
+          "anchor": "catalog-C38",
+          "state": "readout",
+          "elapsedMs": 1282,
+          "status": "部分未接通 · 12:46:16",
+          "digest": "1403521ad00fcab8ca25652dfd78653979949c7b0d161f2b166699e183f28622",
+          "length": 656,
+          "flags": [],
+          "stateExamples": [
+            "部分未接通",
+            "子接口状态未判定（unavailable），不作正常渲染"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/abnormal-move",
+              200
+            ],
+            [
+              "GET",
+              "/api/fast-stock-moves",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 673,
+          "status": "已读取 · 12:46:18",
+          "digest": "19cf29092f79948cea4fa6f15bab1df5c36004a26d5b0a01df60ab3baf91e93f",
+          "length": 372,
+          "flags": [],
+          "stateExamples": [
+            "原始事实与审核输入尚未接通"
+          ],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ]
+          ]
+        },
+        "C40": {
+          "target": "research",
+          "anchor": "catalog-C40",
+          "state": "readout",
+          "elapsedMs": 1127,
+          "status": "读取失败",
+          "digest": "3603c54be4ef4244a6e1e6d3856afc339fb083001c5cc7e88cd89de11c6cbcb6",
+          "length": 13,
+          "flags": [],
+          "stateExamples": [],
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/deep",
+              200
+            ]
+          ]
+        }
+      }
+    }
+  ]
+}

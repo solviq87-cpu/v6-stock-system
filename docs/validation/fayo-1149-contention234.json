@@ -1,0 +1,44 @@
+{
+  "historicalOnly": true,
+  "peer": {
+    "visibleFiles": 484,
+    "readBlocked": true,
+    "writeBlocked": true,
+    "radarHash": "f0aef9a0ffb28f61c889e3a1f4c5a9a0660c3ac263704a916aa971b9a5975a71"
+  },
+  "before": 483,
+  "after": 486,
+  "reused": 3,
+  "head": "b85a42a310aa91ca72104e9f32b2278fb2c43272aefda92552e32bc9dd7519c4",
+  "pastHash": "0ab972e3d345dafa81aab6ee069bed8863c06f2438bc4b94e0bf66c7e9819c71",
+  "fullHash": "9d741590118a292569bc2242f4f3813fdf7949ba0ee0ea1fb61f4ac7ec585f32",
+  "browser": {
+    "views": [
+      {
+        "width": 1440,
+        "statuses": [
+          200,
+          422,
+          200
+        ],
+        "oldTitleCleared": true
+      },
+      {
+        "width": 390,
+        "statuses": [
+          200,
+          422,
+          200
+        ],
+        "oldTitleCleared": true
+      }
+    ],
+    "symbol": "000560",
+    "asOf": 1797921188664,
+    "eventHash": "edf3371c3a9809cdfec0cb827dea58b2cc3b775566ad14915eaf78b90e85ea8b",
+    "archive": "a398ebb3b23b2132031ad63d860d6e9bf5ac59beacc126dc37aba5988aeb4496",
+    "live": false,
+    "lockControl": true,
+    "pushCalls": 0
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "UI03",
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "scope": "UI structure, destination, owner desktop/mobile gesture, current historical chart and viewport only. Not a physical-device, live-quote or per-field receipt.",
+  "entries": [
+    {
+      "width": 1440,
+      "entry": "/",
+      "pages": 12,
+      "stableDestinations": 40,
+      "pools": 22,
+      "drawerReturns": 0
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "pages": 12,
+      "stableDestinations": 40,
+      "pools": 22,
+      "drawerReturns": 7
+    }
+  ],
+  "noClippedRefreshTextAt": [
+    390,
+    375,
+    402,
+    430,
+    1440,
+    1024,
+    1280
+  ],
+  "foldSurvivesReloadBoth": true,
+  "insetCheckPx": 34,
+  "ohlcAndPeriodParityAfterFix": true,
+  "sources": {
+    "docs/validation/fayo-1149-chart-controls.json": "134fbb3d5242a4cbb3b21777c0e41e332f852c252ca0ccd3f05cb3899a14f7ba",
+    "docs/validation/fayo-1149-chart-retry.json": "a98e7f8fcc82e8e5491e7eb92f533feefb4beb566f1faede297fb4032d159b36",
+    "docs/validation/fayo-1149-layout253.json": "f38660ea5d514091c570dfa2c1ba69b54354ef8aa73492544d770ac93cd14aba",
+    "docs/validation/fayo-1151-browser/catalog.json": "4efac5fafbf31c8dfc24f02f274613e1105400acea7fecf4ad68a212db4915fd"
+  },
+  "evidence": {
+    "screens.json": "22d40de2650a4910adce1b4a51de80a6bc425887c40d3f306d6945cc25d7562d",
+    "ui03-layout.json": "6718cc124ea845f8ed3434c4528f2ee80ea2087d9f8e7e14e55dceb4a387be1c",
+    "ui03-chart-before.json": "319e893dc89ef9a21b6a2d2baf12b2d7d098337c868b2c7e5ee28171264a3ad1",
+    "ui03-chart.json": "18af777c3c8573bbcae8fbc06bcf9b863002302aed99a0e17edcf44f3bc9ffcc"
+  }
+}

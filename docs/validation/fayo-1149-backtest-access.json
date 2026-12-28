@@ -1,0 +1,74 @@
+{
+  "scope": "disposable browser, two retained Tencent histories, no full-market job",
+  "sources": {
+    "002045": {
+      "provider": "tx",
+      "basis": "qfq",
+      "receivedAt": 1797727461366,
+      "lastDay": "2026-12-18",
+      "bars": 100
+    },
+    "600519": {
+      "provider": "tx",
+      "basis": "qfq",
+      "receivedAt": 1797721620572,
+      "lastDay": "2026-12-18",
+      "bars": 250
+    }
+  },
+  "savedScore": {
+    "runId": "9335883b-fd70-42f6-aa06-2d1a095e097c",
+    "samples": 78,
+    "temporaryArchive": true,
+    "excludedBars": 0,
+    "eligibleStocks": 2
+  },
+  "widths": {
+    "1440": {
+      "C22": {
+        "queryAborted": true,
+        "cachedRun": "9335883b-fd70-42f6-aa06-2d1a095e097c",
+        "samples": 78
+      },
+      "FN103": {
+        "queryAborted": true,
+        "wrongReceiptDenied": true,
+        "retriedSymbol": "600519"
+      },
+      "FN105": {
+        "queryAborted": true,
+        "retriedSymbol": "600519",
+        "basis": "qfq"
+      },
+      "FN108": {
+        "queryAborted": true,
+        "retriedSymbol": "600519",
+        "basis": "qfq"
+      },
+      "serverCancelOrStartRequests": 0
+    },
+    "390": {
+      "C22": {
+        "queryAborted": true,
+        "cachedRun": "9335883b-fd70-42f6-aa06-2d1a095e097c",
+        "samples": 78
+      },
+      "FN103": {
+        "queryAborted": true,
+        "wrongReceiptDenied": true,
+        "retriedSymbol": "600519"
+      },
+      "FN105": {
+        "queryAborted": true,
+        "retriedSymbol": "600519",
+        "basis": "qfq"
+      },
+      "FN108": {
+        "queryAborted": true,
+        "retriedSymbol": "600519",
+        "basis": "qfq"
+      },
+      "serverCancelOrStartRequests": 0
+    }
+  }
+}

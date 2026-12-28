@@ -1,0 +1,171 @@
+{
+  "id": "UI03",
+  "sha": "f5b480362109473f4b0a815bc43c57cdbfdabebb",
+  "scope": "controlled weekend clock, historical 2026-12-25 reviewed archive, no live source or physical device",
+  "sourceSha256": "c05cec3ca365f2a3e517826a9faaae0c6bcd478c3baefe6ddf2899b396b01ba7",
+  "views": [
+    {
+      "entry": "/",
+      "width": 1440,
+      "symbol": "000837",
+      "snapshot": null,
+      "meta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 null",
+      "currentQuote": null,
+      "quoteLabel": "未知",
+      "klineStatus": 200,
+      "analysisStatus": 200,
+      "dailyRowsReconciled": 100,
+      "analysisHistoricalPriceMatchesBar": true,
+      "tabs": [
+        {
+          "period": "day",
+          "bars": 60,
+          "rootOverflow": 0,
+          "textSHA256": "7d1ee73cfbc94ee09da0e238e3805719a7616a41128051412e7d8f75ab3d7c39",
+          "emptyMessage": null
+        },
+        {
+          "period": "week",
+          "bars": 22,
+          "rootOverflow": 0,
+          "textSHA256": "2a7060fb9a094652dd07149f094fda6a486f3b6650f04d945a95059921a8b840",
+          "emptyMessage": null
+        },
+        {
+          "period": "month",
+          "bars": 6,
+          "rootOverflow": 0,
+          "textSHA256": "dc211641c61a351726b6c060bc71a3a93e350aa57dea795e1b906f704847370e",
+          "emptyMessage": null
+        },
+        {
+          "period": "year",
+          "bars": 1,
+          "rootOverflow": 0,
+          "textSHA256": "db200b8e409b2924ac52ee268980bd6b5f6b88d8acba066295da3739108066ca",
+          "emptyMessage": null
+        },
+        {
+          "period": "5m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "101876598d503485cfa3fc6be744440bb14fcc409a7121c830865266bbef9af8",
+          "emptyMessage": "2026-12-25 缺少完整5分钟区间，请点周期重试"
+        },
+        {
+          "period": "15m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "13718032deaabd16ce86f5cddae24e7868c396ef904e321480b1864cb4af3371",
+          "emptyMessage": "2026-12-25 缺少完整15分钟区间，请点周期重试"
+        },
+        {
+          "period": "30m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "1dbb330ee11a01bd331a0322fa28564dff2f20f5c921b7665dea3e041d3c472e",
+          "emptyMessage": "2026-12-25 缺少完整30分钟区间，请点周期重试"
+        },
+        {
+          "period": "60m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "828f5600e2ce2fa68d61e1cc6ab4a8c72034b8153d95b46e49af1170ed7e8927",
+          "emptyMessage": "2026-12-25 缺少完整60分钟区间，请点周期重试"
+        },
+        {
+          "period": "day",
+          "bars": 60,
+          "rootOverflow": 0,
+          "textSHA256": "7d1ee73cfbc94ee09da0e238e3805719a7616a41128051412e7d8f75ab3d7c39",
+          "emptyMessage": null
+        }
+      ],
+      "selectedBarMatches": true
+    },
+    {
+      "entry": "/m",
+      "width": 390,
+      "symbol": "000837",
+      "snapshot": null,
+      "meta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 null",
+      "currentQuote": null,
+      "quoteLabel": "未知",
+      "klineStatus": 200,
+      "analysisStatus": 200,
+      "dailyRowsReconciled": 100,
+      "analysisHistoricalPriceMatchesBar": true,
+      "tabs": [
+        {
+          "period": "day",
+          "bars": 60,
+          "rootOverflow": 0,
+          "textSHA256": "7d1ee73cfbc94ee09da0e238e3805719a7616a41128051412e7d8f75ab3d7c39",
+          "emptyMessage": null
+        },
+        {
+          "period": "week",
+          "bars": 22,
+          "rootOverflow": 0,
+          "textSHA256": "2a7060fb9a094652dd07149f094fda6a486f3b6650f04d945a95059921a8b840",
+          "emptyMessage": null
+        },
+        {
+          "period": "month",
+          "bars": 6,
+          "rootOverflow": 0,
+          "textSHA256": "dc211641c61a351726b6c060bc71a3a93e350aa57dea795e1b906f704847370e",
+          "emptyMessage": null
+        },
+        {
+          "period": "year",
+          "bars": 1,
+          "rootOverflow": 0,
+          "textSHA256": "db200b8e409b2924ac52ee268980bd6b5f6b88d8acba066295da3739108066ca",
+          "emptyMessage": null
+        },
+        {
+          "period": "5m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "101876598d503485cfa3fc6be744440bb14fcc409a7121c830865266bbef9af8",
+          "emptyMessage": "2026-12-25 缺少完整5分钟区间，请点周期重试"
+        },
+        {
+          "period": "15m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "13718032deaabd16ce86f5cddae24e7868c396ef904e321480b1864cb4af3371",
+          "emptyMessage": "2026-12-25 缺少完整15分钟区间，请点周期重试"
+        },
+        {
+          "period": "30m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "1dbb330ee11a01bd331a0322fa28564dff2f20f5c921b7665dea3e041d3c472e",
+          "emptyMessage": "2026-12-25 缺少完整30分钟区间，请点周期重试"
+        },
+        {
+          "period": "60m",
+          "bars": 0,
+          "rootOverflow": 0,
+          "textSHA256": "828f5600e2ce2fa68d61e1cc6ab4a8c72034b8153d95b46e49af1170ed7e8927",
+          "emptyMessage": "2026-12-25 缺少完整60分钟区间，请点周期重试"
+        },
+        {
+          "period": "day",
+          "bars": 60,
+          "rootOverflow": 0,
+          "textSHA256": "7d1ee73cfbc94ee09da0e238e3805719a7616a41128051412e7d8f75ab3d7c39",
+          "emptyMessage": null
+        }
+      ],
+      "selectedBarMatches": true
+    }
+  ],
+  "profile": "unmodified",
+  "files": {
+    "public/nova/tianshu.html": "c58563a8c6480f66a732a243e2c141bf321a785057b31a66b9691b674dedc559",
+    "server.js": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3"
+  }
+}

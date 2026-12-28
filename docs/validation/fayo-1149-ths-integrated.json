@@ -1,0 +1,88 @@
+{
+  "archive": {
+    "day": "2026-12-21",
+    "snapshotId": "d5826a23dff4fa679b4b03e6",
+    "roster": 5582,
+    "observed": 5574,
+    "verifiedHistories": 9,
+    "insufficient": 0,
+    "sessionCloses": 6
+  },
+  "hashes": {
+    "600000": "b9549b8b1f655994d1caefcd1e03816d9f8ebf0280771142d744f8bcda63fc8e",
+    "600036": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+    "600276": "c9284051a6b3063a1d7d32530b1e8d7e57a5f38245a22fe29ebe3df55866fc12",
+    "600376": "03c08fe6af160c5072dd963833815c693038042a82480c8c7d5cba20b0a2140a",
+    "600410": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89",
+    "600519": "b2f0f4e460ac8c92c55c375d74edfbc114c1ee2169a5a4e4bdc815300d5f71ed",
+    "600797": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a",
+    "600884": "701b96ba8a3e49e3a574fd593a60c006f031c5253ed413afcb9c5da293ac6955",
+    "601318": "e96e061d41a56d335e7e99b3cf5fbaa261e96f6f754cb4d35eff71acb12ad164"
+  },
+  "stock": "600884",
+  "lastPrice": 9.84,
+  "eventsChecked": 26,
+  "detailsChecked": 30,
+  "runId": "87c1a529-7a3a-45ae-839a-a987f35b38b7",
+  "scoreVersion": "b908210ec8b8dc220c7db0ff77a4689c194515a714b94dc099d2b215a39fb04a",
+  "stocks": 9,
+  "samples": 351,
+  "unknown": 0,
+  "bands": {
+    "80-100": {
+      "样本数": 0,
+      "事件数": 0,
+      "历史事件频率": "-",
+      "frequencyPct": null,
+      "次日涨停或涨5pct概率": "-"
+    },
+    "60-79": {
+      "样本数": 1,
+      "事件数": 0,
+      "历史事件频率": "0%",
+      "frequencyPct": 0,
+      "次日涨停或涨5pct概率": "0%"
+    },
+    "40-59": {
+      "样本数": 47,
+      "事件数": 11,
+      "历史事件频率": "23.4%",
+      "frequencyPct": 23.4,
+      "次日涨停或涨5pct概率": "23.4%"
+    },
+    "0-39": {
+      "样本数": 303,
+      "事件数": 15,
+      "历史事件频率": "5%",
+      "frequencyPct": 5,
+      "次日涨停或涨5pct概率": "5%"
+    }
+  },
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "route": "/",
+      "runId": "87c1a529-7a3a-45ae-839a-a987f35b38b7",
+      "samples": 351,
+      "posts": 1,
+      "viewerPrivateReads": null,
+      "waitStopped": true,
+      "fits": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "route": "/m",
+      "runId": "87c1a529-7a3a-45ae-839a-a987f35b38b7",
+      "samples": 351,
+      "posts": 0,
+      "viewerPrivateReads": 0,
+      "waitStopped": false,
+      "fits": true
+    }
+  ],
+  "legacyStopStatus": 400,
+  "physicalDevice": false,
+  "pushCalls": 0
+}

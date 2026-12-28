@@ -152,3 +152,44 @@ test('a verified saved sealed pool supplies the requested previous session after
  assert.ok(monday.retained.includes('previousPool'));
  assert.equal(monday.sealed.records[0].symbol,'600001');
 });
+
+test('slow optional sources cannot hold the pair, duplicate work or publish late seats',async()=>{
+ let now=AT,seat,calls=0,finish;
+ const pending=new Promise(resolve=>{finish=resolve});
+ const market={
+  fetchZtReason(){throw Error('supplier unavailable')},
+  fetchLhb(day,{onSeat}){seat=onSeat;calls++;return pending;},
+  fetchIdxRt:async()=>[],fetchDTCount:async()=>({qdate:'20261120',tc:0}),get:async()=>null
+ };
+ const read=createCloseReviewReader({market,supplementMs:10,clock:()=>now,
+  fetchPool:(day,kind)=>pool(day,[[kind==='sealed'?'600001':'600002',1]]),
+  fetchReason:()=>pending});
+ const first=await read(DAY,null,{seatsReady:true});
+ assert.equal(first.poolPair.compatible,true);
+ assert.equal(first.down,0);assert.equal(first.seatsStatus,'unavailable');
+ seat({TRADE_DATE:DAY,SECURITY_CODE:'600001',OPERATEDEPT_NAME:'机构专用',NET:7000});
+ assert.deepEqual(first.seats,[]);
+ now+=310000;
+ const second=await read(DAY,null,{seatsReady:true});
+ assert.equal(calls,1);assert.deepEqual(second.seats,[]);
+ finish(null);await new Promise(resolve=>setImmediate(resolve));
+ now+=310000;
+ await read(DAY,null,{seatsReady:true});
+ assert.equal(calls,2);
+});
+
+test('the dated close pair gets the shared supplier queue before supplementary research',async()=>{
+ const order=[];
+ const fetchPool=async(day,kind)=>{
+  await new Promise(resolve=>setImmediate(resolve));
+  order.push(day+kind);
+  return pool(day,[[kind==='sealed'?'600001':'600002',1]]);
+ };
+ const market={fetchZtReason:async()=>new Map(),fetchIdxRt:async()=>[],
+  fetchDTCount:async()=>{order.push('down');return null;},get:async()=>{order.push('north');return null;}};
+ const read=createCloseReviewReader({market,fetchPool,fetchReason:async()=>null,clock:()=>AT});
+ const report=await read(DAY,PREVIOUS,{seatsReady:false});
+ assert.deepEqual(order.slice(0,3),[DAY+'sealed',DAY+'broken',PREVIOUS+'sealed']);
+ assert.equal(report.poolPair.compatible,true);
+ assert.equal(report.down,null);
+});

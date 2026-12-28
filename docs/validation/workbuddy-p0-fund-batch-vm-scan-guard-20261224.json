@@ -1,0 +1,174 @@
+{
+  "id": "WB-20261224-38",
+  "phase": "①基线与P0修复",
+  "scope": "回补fund-batch-capture实际候选池资金回退VM切片的scanIsCurrent闭包；保留server.js生产实现、成功与失败供应商分支、精确请求子集和私有错误脱敏断言，并单列真实私有归档0700/0600边界",
+  "baseline": {
+    "head": "adc94cf8232a26fb7739796c956e44a471d3c455",
+    "headId": "WB-20261224-37",
+    "parent": "4413abfc3d2a0d18d3e7edd26d866abca992f039",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "nodeRuntime": "v22.23.4",
+    "pythonRuntime": "3.13.14",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test V6_BO/tests/fund-batch-capture.test.js",
+    "tests": 8,
+    "pass": 6,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 332.6201,
+    "failures": [
+      {
+        "test": "actual adapter to capture to authorized worker preserves a true zero and its original unknown funds clock",
+        "publicResult": "status=unavailable，期望archived",
+        "classification": "真实归档私有目录前置边界，详见directArchiveProbe"
+      },
+      {
+        "test": "actual pool fallback captures only its requested subset on success and provider failure",
+        "error": "ReferenceError: scanIsCurrent is not defined",
+        "stack": "evalmachine.<anonymous>:6:3，在切片首个scanIsCurrent()检查即退出"
+      }
+    ]
+  },
+  "rootCause": {
+    "classification": "actual pool fallback失败属于测试VM闭包缺口，不是生产scanIsCurrent未定义或资金归档请求子集错误",
+    "productionDefinition": "server.js在rebuildPool内5837行定义scanIsCurrent，核对快照版本、股票集合、接收时点、规则/模型路径、基础行情窗口和candidate lease；资金回退切片在进入、供应商await之后及切片结束三处调用它",
+    "fixtureDefect": "测试抽取captureFundsBatch及push2批量主力资金兜底片段在VM执行，提供fundBatchCapture、S、codes、set、applyObservedFunds和em，却漏掉词法闭包scanIsCurrent，导致任何供应商标记和归档业务断言均未开始",
+    "requiredAssumption": "本用例专门验证当前扫描中的资金回退归档子集，因此受控scanIsCurrent=()=>true只表达扫描仍有效；它不是生产权限、供应商限制或私有存储授权的替代"
+  },
+  "implementation": {
+    "files": [
+      "V6_BO/tests/fund-batch-capture.test.js"
+    ],
+    "productionFilesChanged": 0,
+    "serverBlobBefore": "54fc6f2252e8cd02c29e36c611ce3de81e76963a",
+    "serverBlobAfter": "54fc6f2252e8cd02c29e36c611ce3de81e76963a",
+    "testBlobBefore": "20fd58e363c1735218925efef3539ebc8eacf889",
+    "testBlobAfter": "7bc09645e9b26d25bcf28c091a7afb07c07689a6",
+    "change": "仅在该VM上下文加入scanIsCurrent:()=>true，不改抽取边界、生产函数、归档runtime或测试期望",
+    "successBranchRetained": "em.fetchBatchFlowEM只接收600000并返回带非枚举fundsCoverage的真实形状行；只归档flowMiss子集，消费者固定为candidate-pool-fallback/600000/required=false",
+    "failureBranchRetained": "供应商抛带私有错误文本和unavailable覆盖率的异常；归档空行与原失败覆盖率，payload不得泄露untrusted-error-secret",
+    "originalAssertionsRetained": [
+      "成功和失败两个循环均只调用一次受控runJob",
+      "eligible精确等于['600000']，不把已有fundDays的600001纳入请求或归档",
+      "消费者ID、代码及required标志精确匹配",
+      "成功rows长度1且coverage=observed，失败rows长度0且coverage=unavailable",
+      "两种回执最终均为archived，私有供应商错误字符串不得出现在payload"
+    ],
+    "testsAdded": 0,
+    "testsRemoved": 0,
+    "assertionsRemovedOrRelaxed": 0,
+    "conditionalSkipsAdded": 0,
+    "productionScanValidityRulesChanged": false,
+    "privateArchiveModesChanged": false
+  },
+  "directArchiveProbe": {
+    "purpose": "穿透另一用例公开status=unavailable的首因，不修改生产错误脱敏或归档门",
+    "method": "使用与actual adapter相同的真实em.js抽取函数、合成零资金行和非枚举coverage，直接调用archiveFundBatch并捕获原始应用错误",
+    "rootMode": "666",
+    "error": "研究目录须为0700",
+    "classification": "当前Windows临时目录无法满足POSIX私有0700语义；真实工作器归档在业务档案写入前失败关闭",
+    "gateChanged": false,
+    "countedAsPassed": false
+  },
+  "verification": {
+    "targetedAfter": {
+      "command": "node --test --test-name-pattern=\"actual pool fallback captures only its requested subset on success and provider failure\" V6_BO/tests/fund-batch-capture.test.js",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 130.0224,
+      "testDurationMs": 18.1822
+    },
+    "combinedFileAfter": {
+      "command": "node --test V6_BO/tests/fund-batch-capture.test.js",
+      "tests": 8,
+      "pass": 7,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 345.0035,
+      "fullFilePassed": false,
+      "fixed": "actual pool fallback成功与供应商失败两条路径均执行至全部原断言",
+      "remainingFailure": "actual adapter仍为unavailable；同输入直接探针已确认研究目录0700前置边界，未计通过"
+    },
+    "adjacentPureContracts": {
+      "command": "node --test V6_BO/tests/fund-batch-coverage.test.js V6_BO/tests/candidate-fund-evidence.test.js",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 415.1335
+    },
+    "restrictedArchiveFile": {
+      "command": "node --test V6_BO/tests/fund-batch-archive.test.js",
+      "tests": 6,
+      "pass": 0,
+      "fail": 6,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 687.1125,
+      "explicitFailures": [
+        "三项直接抛研究目录须为0700",
+        "一项CLI直接抛证据文件权限必须为0600",
+        "授权次序用例在第三段checks=0，未进入实际私有阶段",
+        "真实worker用例前两项授权拒绝已执行，后续撤销段得到422而非403"
+      ],
+      "note": "六项完整保留为适用私有权限环境待验，不借15项纯合同绿色抵销或改写成归档通过"
+    },
+    "syntax": {
+      "modifiedJavaScriptNodeCheck": "pass",
+      "gitDiffCheckBeforeEvidence": "pass"
+    },
+    "repositoryCheck": {
+      "command": "npm --prefix V6_BO run check",
+      "status": "pass",
+      "frontendModules": 433,
+      "integrationGateFailures": []
+    },
+    "fullSuite": "未在WB-38后重跑完整npm test；1项、8项、15项和6项定向结果不改写WB-18完整Windows失败汇总",
+    "platformScope": "当前Windows真实VM与纯函数结果；没有取得Linux实机私有归档、完整适用回归或发布兼容结论",
+    "externalEffects": "未连接真实行情供应商、使用付费服务、发送通知、交易或写入真实账户；VM传输与归档探针只使用合成数据及自建临时目录"
+  },
+  "unchanged": {
+    "serverProductionImplementation": true,
+    "fundBatchCaptureRuntime": true,
+    "fundBatchArchiveImplementation": true,
+    "scanGenerationAndLeaseRules": true,
+    "privateDirectory0700AndFile0600Gates": true,
+    "providerPermissionsAndCatalog": true,
+    "authenticationLocksAndSchema": true,
+    "marketProviderStrategyAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false,
+    "fullRegressionPassed": false,
+    "fundBatchCaptureFilePassed": false,
+    "realPrivateFundArchivePassed": false,
+    "realProviderCollection": false,
+    "phaseOneCompleted": false
+  },
+  "rollback": "回退WB-38独立提交仅恢复缺少scanIsCurrent的WB-37测试宿主及三处交接；保留修前6/8、修后7/8、定向1/1、相邻15/15和私有归档0/6证据，后续依赖先逆序回退"
+}

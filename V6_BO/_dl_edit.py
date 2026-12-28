@@ -139,51 +139,6 @@ rep(u"  if (!cands.length) { if (marketReady()) S.buzhang = { time: new Date().t
     'buzhang 空池(闸门)')
 rep(u"empty: '候选池为空' };", u"empty: emptyWhyOf('noCand') };", 'myrules 空池', n=2)
 
-# ── 5) pushAll：四种「成功」出口各记一份真实语义 ──
-rep(u"    return true;   // 副本：本轮终结（不对外发，但也不能让调用方无限重试烧数据源）",
-    u"    _pushLast = { ret: true, sent: false, why: '副本拦截（本实例不外发）', t: Date.now() };\n"
-    u"    return true;   // 副本：本轮终结（不对外发，但也不能让调用方无限重试烧数据源）",
-    'pushAll 副本拦截')
-rep(u"    return true;   // 额度按天重置，当天重试无用 → 本轮终结（内容已进面板流水）",
-    u"    _pushLast = { ret: true, sent: false, why: '条数闸门：' + (_mg.why || ''), t: Date.now() };\n"
-    u"    return true;   // 额度按天重置，当天重试无用 → 本轮终结（内容已进面板流水）",
-    'pushAll 条数闸门')
-rep(u"    return false;   // 夜间静默拦下：没发出去",
-    u"    _pushLast = { ret: false, sent: false, why: '夜间静默', t: Date.now() };\n"
-    u"    return false;   // 夜间静默拦下：没发出去",
-    'pushAll 夜间静默')
-rep(u"      if (r && r.ok) { pushLog('✅ 已送达(私密)'",
-    u"      if (r && r.ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 已送达(私密)'",
-    'pushAll 私密送达')
-rep(u"        if (ok) pushLog('✅ 已送达', text, { channel: '飞书(退回)' });",
-    u"        if (ok) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; pushLog('✅ 已送达', text, { channel: '飞书(退回)' }); }",
-    'pushAll 退回送达', n=2)
-rep(u"    return true;   // ⛔ 私密已接管：绝不再往下走群机器人 + 邮箱（否则等于私密了个寂寞）",
-    u"    if (_pushLast.sent !== true) _pushLast = { ret: true, sent: null, why: '私密通道异步发送中', t: Date.now() };\n"
-    u"    return true;   // ⛔ 私密已接管：绝不再往下走群机器人 + 邮箱（否则等于私密了个寂寞）",
-    'pushAll 私密接管')
-rep(u"""  const _settle = () => {
-    if (_fsOk === null || _mailOk === null) return;     // 还有通道没回话，再等等
-    if (_fsOk || _mailOk) return;                       // 任一通道送到 → 占位不退（避免重复推）
-    _release(_mailOn ? '飞书与邮箱都没送到' : '飞书未送达');
-  };
-  feishuSend(text, (ok, info) => {""",
-    u"""  const _settle = () => {
-    if (_fsOk === null || _mailOk === null) return;     // 还有通道没回话，再等等
-    // ⛔ dl 轮：顺带把「到底送没送出去」定格下来 —— 以前只有"返回 true"，
-    //    而 true 里混着「已送达」与「被闸门拦下根本没发」，面板与流水都看不出区别。
-    if (_fsOk || _mailOk) { _pushLast = { ret: true, sent: true, why: '', t: Date.now() }; return; }
-    _pushLast = { ret: true, sent: false, why: _mailOn ? '飞书与邮箱都没送到' : '飞书未送达', t: Date.now() };
-    _release(_mailOn ? '飞书与邮箱都没送到' : '飞书未送达');
-  };
-  _pushLast = { ret: true, sent: null, why: '异步发送中', t: Date.now() };
-  feishuSend(text, (ok, info) => {""",
-    'pushAll 主通道 settle')
-rep(u"    return true;   // 配置问题，重试无用 → 本轮终结（已记「未配置通道」流水）",
-    u"    _pushLast = { ret: true, sent: false, why: '未配置通道（飞书与邮箱都没配）', t: Date.now() };\n"
-    u"    return true;   // 配置问题，重试无用 → 本轮终结（已记「未配置通道」流水）",
-    'pushAll 未配置通道')
-
 # ── 6) /api/state 下发 ──
 rep(u"    taskState: taskState(),",
     u"    taskState: taskState(),\n    doneRule: doneRuleState(),\n    pushLast: pushLast(),",

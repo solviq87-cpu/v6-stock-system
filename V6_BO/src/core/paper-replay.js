@@ -6,9 +6,11 @@ const {universeObservation}=require('./historical-universe');
 const {dailyModelClock}=require('../strategy/model-evidence-clock');
 const {assertUnadjustedExecutionPriceBasis}=require('./historical-execution-price-basis');
 const {scanUniverse}=require('../strategy/universe-scanner');
-const {validateRiskLimits,evaluatePreviousCloseRisk}=require('./portfolio-risk-gate');
+const {evaluatePreviousCloseRisk}=require('./portfolio-risk-gate');
 const {atLockedLimit,historicalStock}=require('../strategy/historical-session');
-const {validateExecutionRisk,executionCapacity}=require('./execution-risk');
+const {bindReplayControls,executionCapacity}=require('./execution-risk');
+const {evaluateEntryRisk,consecutiveLosses}=require('./common-entry-risk');
+const {tradingFees,maxAffordableQuantity}=require('./trading-fees');
 const {performanceStatistics}=require('./performance-statistics');
 const {corporateAction,entitlement}=require('./corporate-actions');
 const {reconcilePaperAccount}=require('./paper-account-reconciliation');
@@ -59,9 +61,8 @@ const round=x=>Math.round(x*100)/100;
 function replayPaperAccount(history,settings={}){
  const dataset=validateDataset(history);
  assertUnadjustedExecutionPriceBasis(history);
- const cfg={initialCash:100000,maxPositions:3,allocationPct:0.25,feeBps:8,slippageBps:10,sellTaxBps:5,stopLossPct:0.08,startDay:31,maxDrawdownPausePct:null,maxDailyLossPausePct:null,maxParticipationPct:null,minPriorTurnover:null,...settings};
+ const cfg={initialCash:100000,maxPositions:3,allocationPct:0.25,feeBps:8,slippageBps:10,sellTaxBps:5,stopLossPct:0.08,startDay:31,maxDrawdownPausePct:null,maxDailyLossPausePct:null,maxParticipationPct:null,minPriorTurnover:null,...bindReplayControls(history,settings)};
  if(!finite(cfg.initialCash)||cfg.initialCash<=0||!Number.isInteger(cfg.maxPositions)||cfg.maxPositions<1||cfg.maxPositions>30||!finite(cfg.allocationPct)||cfg.allocationPct<=0||cfg.allocationPct>1||!Number.isInteger(cfg.startDay)||cfg.startDay<31||cfg.startDay>=dataset.barsPerStock-1||![cfg.feeBps,cfg.slippageBps,cfg.sellTaxBps].every(x=>finite(x)&&x>=0&&x<=1000)||!finite(cfg.stopLossPct)||cfg.stopLossPct<=0||cfg.stopLossPct>=1)throw Error('模拟盘参数无效');
- validateRiskLimits(cfg);validateExecutionRisk(cfg);
  const fingerprint=crypto.createHash('sha256').update(JSON.stringify(history)).digest('hex');
  const stocks=history.stocks.map(s=>({...s,symbol:String(s.symbol||s.code)}));
  const dates=stocks[0].bars.map((b,i)=>b.date||`day-${i}`);
@@ -71,7 +72,8 @@ function replayPaperAccount(history,settings={}){
  const cashFlows=[{day:dates[cfg.startDay],kind:"initial",amount:cfg.initialCash,balance:cfg.initialCash}],closedTrades=[];
  const positions=new Map(),orders=[],equity=[],signals=[];let cash=cfg.initialCash,peak=cash,closed=0,win=0,realized=0;let riskPauseDays=0,activeSignal=null;
  const valuation=day=>cash+[...positions.values()].reduce((sum,p)=>sum+p.qty*stocks.find(s=>s.symbol===p.symbol).bars[day].close,0);
- const fill=(s,side,day,qty,reason)=>{
+ const bySymbol=new Map(stocks.map(s=>[s.symbol,s]));
+ const fill=(s,side,day,qty,reason,previousClose,budget)=>{
   const b=s.bars[day],prev=s.bars[day-1],symbol=s.symbol;
   const provenance={kind:"offline-replay-decision",signalId:activeSignal.signalId,signalDate:activeSignal.signalDate,executionDate:dates[day],datasetFingerprint:fingerprint,source:history.source,canTrade:false};
   // Selection membership gates entries only; it is not a ban on lawful exits.
@@ -81,18 +83,46 @@ function replayPaperAccount(history,settings={}){
   // An opening fill cannot use the later high/low to infer that the limit unlocked.
   const lock=atLockedLimit(b,prev,s,side);
   if(lock.blocked){orders.push({day:dates[day],symbol,side,status:'blocked',reason:lock.reason,provenance});return false;}
+  const price=side==='buy'?Math.min(lock.boundary,b.open*(1+cfg.slippageBps/10000)):Math.max(lock.boundary,b.open*(1-cfg.slippageBps/10000));
+  if(side==='buy'&&cfg.feeSchedules){
+   qty=maxAffordableQuantity({budget,price,lotSize:100,tradeDate:dates[day],schedules:cfg.feeSchedules});
+   if(qty<100){
+    orders.push({day:dates[day],symbol,side,status:'blocked',reason:'按当日费用计算后不足一手',provenance});
+    return false;
+   }
+  }
   const capacity=executionCapacity(s,prev,qty,100,cfg);
   if(capacity.shares<qty){orders.push({day:dates[day],symbol,side,status:'blocked',reason:capacity.reason,provenance});return false;}
-  const price=side==='buy'?Math.min(lock.boundary,b.open*(1+cfg.slippageBps/10000)):Math.max(lock.boundary,b.open*(1-cfg.slippageBps/10000));
-  const gross=price*qty,fees=gross*(cfg.feeBps+(side==='sell'?cfg.sellTaxBps:0))/10000;
+  const feeEvidence=cfg.feeSchedules?tradingFees({side,quantity:qty,price,tradeDate:dates[day],schedules:cfg.feeSchedules}):null;
+  const gross=price*qty,fees=feeEvidence?.total??gross*(cfg.feeBps+(side==='sell'?cfg.sellTaxBps:0))/10000;
+  let entryRisk;
+  if(side==='buy'&&cfg.riskPolicy){
+   const held=[...positions.values()],sectors=Object.create(null),marks=Object.create(null);
+   for(const p of held){
+    const stock=bySymbol.get(p.symbol),action=corporateAction(stock.bars[day]);
+    const prior=stock.bars[day-1].close;
+    marks[p.symbol]=p.buyDay===day?p.entry:action?(prior-action.netCashPerShare)/action.shareMultiplier:prior;
+   }
+   for(const code of [...positions.keys(),symbol])
+    sectors[code]=universeObservation(history.universeHistory,code,dates[day-1]).sector;
+   entryRisk=evaluateEntryRisk({policy:cfg.riskPolicy,symbol,strategyId:s.strategyId,quantity:qty,price,cash,previousClose,
+    positions:held.map(p=>({symbol:p.symbol,quantity:p.qty,strategyId:bySymbol.get(p.symbol).strategyId})),marks,sectors,
+    lossStreak:consecutiveLosses(closedTrades.map(t=>({side:'sell',realizedPnl:t.netPnl})))});
+   if(!entryRisk.allowed){
+    orders.push({day:dates[day],symbol,side,status:'blocked',reason:entryRisk.reasonCodes.join(','),entryRisk,provenance});
+    return false;
+   }
+  }
   if(side==='buy'){
    if(gross+fees>cash+1e-7)return false;
    cash-=gross+fees;cashFlows.push({day:dates[day],symbol,kind:'buy',amount:-(gross+fees),balance:cash});positions.set(symbol,{symbol,qty,buyDay:day,cost:gross+fees,entry:price});
   }else{
    const p=positions.get(symbol);if(!p||p.buyDay>=day)return false;
+   if(fees>cash+gross){orders.push({day:dates[day],symbol,side,status:'blocked',reason:'卖出费用超过所得与可用现金',provenance});return false;}
    cash+=gross-fees;const pnl=gross-fees-p.cost;realized+=pnl;closedTrades.push({symbol,netPnl:pnl});cashFlows.push({day:dates[day],symbol,kind:'sell',amount:gross-fees,balance:cash});closed++;if(pnl>0)win++;positions.delete(symbol);
   }
-  orders.push({day:dates[day],symbol,side,status:'filled',qty,price:round(price),fees:round(fees),amount:round(gross),reason,provenance});return true;
+  orders.push({day:dates[day],symbol,side,status:'filled',qty,price:round(price),fees:round(fees),amount:round(gross),reason,provenance,
+   ...(entryRisk?{entryRisk}:{}),...(feeEvidence?{feeEvidence}:{})});return true;
  };
  for(let day=cfg.startDay;day<dataset.barsPerStock;day++){
   // Only yesterday's close can generate today's orders.
@@ -124,14 +154,16 @@ function replayPaperAccount(history,settings={}){
    if(breached||!picks.includes(s.symbol))fill(s,'sell',day,p.qty,breached?'stop-loss':'rebalance');
   }
   // Risk limits use the prior close only; today's close must never determine today's orders.
-  const risk=evaluatePreviousCloseRisk({priorEquity:priorCloseEquity,priorPeak:priorClosePeak,previousEquity:priorDayEquity,...cfg});
+  const previousClose={priorEquity:priorCloseEquity,priorPeak:priorClosePeak,previousEquity:priorDayEquity};
+  const risk=evaluatePreviousCloseRisk({...cfg,...previousClose});
   const pauseReasons=risk.reasons;
   if(risk.paused){riskPauseDays++;orders.push({day:dates[day],side:'buy',status:'risk-paused',reason:pauseReasons.join('；'),drawdownPct:round(risk.drawdownPct),dailyLossPct:round(risk.dailyLossPct)});}
   for(const symbol of (pauseReasons.length?[]:picks)){if(positions.size>=cfg.maxPositions)break;if(positions.has(symbol))continue;
-   const s=stocks.find(x=>x.symbol===symbol),b=s.bars[day];const budget=Math.min(cash,priorCloseEquity*cfg.allocationPct);
+   const s=bySymbol.get(symbol),b=s.bars[day];
+   const budget=Math.min(cash,priorCloseEquity*Math.min(cfg.allocationPct,(cfg.maxPositionPct??100)/100));
    const unit=b.open*(1+cfg.slippageBps/10000)*(1+cfg.feeBps/10000);
-   const qty=Math.floor(budget/unit/100)*100;
-   if(qty>=100)fill(s,'buy',day,qty,'previous-close-ranking');
+   const qty=cfg.feeSchedules?null:Math.floor(budget/unit/100)*100;
+   if(cfg.feeSchedules||qty>=100)fill(s,'buy',day,qty,'previous-close-ranking',previousClose,budget);
   }
   const markAt=Date.parse((stocks[0].bars[day].date||history.asOf)+'T15:00:00+08:00');
   if([...positions.keys()].some(symbol=>rawAvailability.get(symbol)[day]>markAt))
@@ -151,4 +183,5 @@ function replayPaperAccount(history,settings={}){
  report.accountReconciliation.mode='offline-paper-replay-read-only';report.accountReconciliation.canTrade=false;
  return report;
 }
-module.exports={replayPaperAccount,auditPaperReplayProvenance};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={replayPaperAccount:bindRun(replayPaperAccount),auditPaperReplayProvenance};

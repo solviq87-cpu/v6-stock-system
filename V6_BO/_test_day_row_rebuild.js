@@ -33,7 +33,7 @@ function hist(opt) {
   return out;
 }
 const REF = { code: '002995', name: '天地在线', price: 10.95, open: 10.1, high: 11.0, low: 9.9,
-  volume: 2000000, amount: 21000000, turnover: 12.5, pct: 9.5, preClose: 10 };
+  volume: 2000000, volumeUnit: 'shares', amount: 21000000, turnover: 12.5, pct: 9.5, preClose: 10 };
 
 group('[1] 口径一致 → 按快照重建（价格/量能/换手全换真值）');
 {
@@ -76,6 +76,8 @@ group('[4] volume 单位自适应：历史行是「股」就不除 100');
   const rows = hist({ share: true });
   rows.push({ date: '2026-10-27', close: 11.0, high: 11.0, low: 9.9, volume: 5000, amount: 5000000 });
   const fixed = em.rebuildDayRow(rows, REF);
+  const {volumeUnit,...ambiguous}=REF;
+  ok(em.rebuildDayRow(rows,ambiguous)===null,'未声明单位和来源时拒绝成交量重建');
   ok(fixed && fixed.volume === 2000000, '股单位源：volume 原样保留（实测 ' + (fixed && fixed.volume) + '）');
 }
 

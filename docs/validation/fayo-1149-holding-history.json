@@ -1,0 +1,99 @@
+{
+  "source": "noblechang/a-share-data/releases/download/FREE_DATA_v0/ashare_pit.duckdb",
+  "sha256": "95601e2f1f5b62595a80e735a52da3a64c7446ebe7f8c984e3394b96f90e4778",
+  "codes": [
+    "600000",
+    "600004",
+    "600006",
+    "600007",
+    "600008",
+    "600009",
+    "600010",
+    "600011",
+    "600884",
+    "000586"
+  ],
+  "first": "2026-01-12",
+  "last": "2026-05-29",
+  "bars": 900,
+  "dataset": "a976c1dc88fb8631fa6707fc23f6053acf2168ed876acba53b012d6c313e9bb6",
+  "rows": [
+    {
+      "days": 1,
+      "coverage": {
+        "sessions": 62,
+        "observations": 620,
+        "unusable": 0,
+        "stale": 0
+      },
+      "ranked": 0,
+      "fills": 0,
+      "status": "no-buy-fills",
+      "fingerprint": "78bc90c9fa3463c64539767fb63f5cd3f99c36d01810d05e099f5320d1a05e76"
+    },
+    {
+      "days": 3,
+      "coverage": {
+        "sessions": 62,
+        "observations": 620,
+        "unusable": 0,
+        "stale": 0
+      },
+      "ranked": 0,
+      "fills": 0,
+      "status": "no-buy-fills",
+      "fingerprint": "78bc90c9fa3463c64539767fb63f5cd3f99c36d01810d05e099f5320d1a05e76"
+    },
+    {
+      "days": 5,
+      "coverage": {
+        "sessions": 62,
+        "observations": 620,
+        "unusable": 0,
+        "stale": 0
+      },
+      "ranked": 0,
+      "fills": 0,
+      "status": "no-buy-fills",
+      "fingerprint": "78bc90c9fa3463c64539767fb63f5cd3f99c36d01810d05e099f5320d1a05e76"
+    },
+    {
+      "days": 10,
+      "coverage": {
+        "sessions": 62,
+        "observations": 620,
+        "unusable": 0,
+        "stale": 0
+      },
+      "ranked": 0,
+      "fills": 0,
+      "status": "no-buy-fills",
+      "fingerprint": "78bc90c9fa3463c64539767fb63f5cd3f99c36d01810d05e099f5320d1a05e76"
+    },
+    {
+      "days": 20,
+      "coverage": {
+        "sessions": 62,
+        "observations": 620,
+        "unusable": 0,
+        "stale": 0
+      },
+      "ranked": 0,
+      "fills": 0,
+      "status": "no-buy-fills",
+      "fingerprint": "78bc90c9fa3463c64539767fb63f5cd3f99c36d01810d05e099f5320d1a05e76"
+    }
+  ],
+  "panels": [
+    {
+      "width": 1440,
+      "visible": 5,
+      "first": "1 日\n无买入成交\n估值变化\n不评价\n全部平仓净值变化\n未形成结果\n纸面最大回撤\n未知 / 不评价\n平仓 / 仍持有\n0 / 0\n\n扫描 62 日 · 可评估 620/620 股日 · 质量拒绝 0 · 过期 0 · 入围 0\n\n固定参数 · 不选最佳期限"
+    },
+    {
+      "width": 390,
+      "visible": 5,
+      "first": "1 日\n无买入成交\n估值变化\n不评价\n全部平仓净值变化\n未形成结果\n纸面最大回撤\n未知 / 不评价\n平仓 / 仍持有\n0 / 0\n\n扫描 62 日 · 可评估 620/620 股日 · 质量拒绝 0 · 过期 0 · 入围 0\n\n固定参数 · 不选最佳期限"
+    }
+  ]
+}

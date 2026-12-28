@@ -1,0 +1,267 @@
+{
+  "fixture": "offline clock, identity, feed and history controls only; no live quotes or authority",
+  "node": "v22.23.4",
+  "emSha256": "f1658724991d640d6d88f76f2953c1a868c65b8d8f0647ea6cb16daea6a0a69c",
+  "serverSha256": "6d503f18b665bb19cda115088f5292f4809a501b4a95bf7f1110a606f4db0f71",
+  "cases": [
+    {
+      "elapsedMs": 0,
+      "offsetMs": 0,
+      "spare": [],
+      "checks": [
+        {
+          "code": "600000",
+          "age": 15000,
+          "fallback": false,
+          "base": true,
+          "instant": true,
+          "notify": true,
+          "observation": 15000,
+          "candidateSelected": false
+        },
+        {
+          "code": "600001",
+          "age": 600000,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 600000,
+          "candidateSelected": false
+        },
+        {
+          "code": "600002",
+          "age": 300000,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 300000,
+          "candidateSelected": false
+        }
+      ],
+      "base10m": {
+        "expected": 4000,
+        "checkedAt": 1798425000000,
+        "maxAgeMs": 600000,
+        "eligible": 4000,
+        "expired": 0,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 4000,
+        "backupRecovered": 0
+      },
+      "session": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 1,
+        "backupInSession": 0
+      },
+      "quota": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 0,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": true,
+        "missing": 0
+      },
+      "errors": 0
+    },
+    {
+      "elapsedMs": 0,
+      "offsetMs": 1,
+      "spare": [
+        "600001"
+      ],
+      "checks": [
+        {
+          "code": "600000",
+          "age": 15001,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 15001,
+          "candidateSelected": false
+        },
+        {
+          "code": "600001",
+          "age": 600001,
+          "fallback": true,
+          "base": false,
+          "instant": false,
+          "notify": false,
+          "observation": null,
+          "candidateSelected": true
+        },
+        {
+          "code": "600002",
+          "age": 300001,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 300001,
+          "candidateSelected": false
+        }
+      ],
+      "base10m": {
+        "expected": 4000,
+        "checkedAt": 1798425000001,
+        "maxAgeMs": 600000,
+        "eligible": 3999,
+        "expired": 1,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 3999,
+        "backupRecovered": 0
+      },
+      "session": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 0,
+        "backupInSession": 0
+      },
+      "quota": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 0,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": false,
+        "missing": 0
+      },
+      "errors": 0
+    },
+    {
+      "elapsedMs": 1,
+      "offsetMs": 0,
+      "spare": [],
+      "checks": [
+        {
+          "code": "600000",
+          "age": 15001,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 15001,
+          "candidateSelected": false
+        },
+        {
+          "code": "600001",
+          "age": 600001,
+          "fallback": false,
+          "base": false,
+          "instant": false,
+          "notify": false,
+          "observation": null,
+          "candidateSelected": true
+        },
+        {
+          "code": "600002",
+          "age": 300001,
+          "fallback": false,
+          "base": true,
+          "instant": false,
+          "notify": false,
+          "observation": 300001,
+          "candidateSelected": false
+        }
+      ],
+      "base10m": {
+        "expected": 4000,
+        "checkedAt": 1798425000001,
+        "maxAgeMs": 600000,
+        "eligible": 3999,
+        "expired": 1,
+        "unverified": 0,
+        "missingPct": 0,
+        "priorReceipt": 0,
+        "primaryEligible": 3999,
+        "backupRecovered": 0
+      },
+      "session": {
+        "status": "continuous",
+        "startWindow": "morning-continuous-window",
+        "endWindow": "morning-continuous-window",
+        "sameSessionFresh": 0,
+        "backupInSession": 0
+      },
+      "quota": {
+        "baseMs": 600000,
+        "focusMs": 5000,
+        "focusMaxGapMs": 10000,
+        "instantMaxAgeMs": 15000,
+        "elapsedMs": 1,
+        "publicationGapMs": null,
+        "withinBudget": true,
+        "rosterComplete": false,
+        "missing": 0
+      },
+      "errors": 0
+    }
+  ],
+  "snapshot": {
+    "scope": "snapshot",
+    "stage": "final",
+    "receivedAt": 1798425000008,
+    "sourceAt": null,
+    "ageMs": null,
+    "expiresAt": null,
+    "eligible15s": false,
+    "batchMeaning": "latest-upstream-in-batch",
+    "rows": [
+      {
+        "code": "600000",
+        "priceCNY": 10,
+        "rawVolume": 100,
+        "volumeUnit": "shares",
+        "rawAmount": null,
+        "amountPriceVolumeRatio": null,
+        "sourceAt": null,
+        "eligible15s": false
+      }
+    ],
+    "batchAt": 1798425000000,
+    "status": "observation-only",
+    "reason": "per-stock-time-unavailable"
+  },
+  "auction": {
+    "scope": "auction",
+    "stage": "final",
+    "receivedAt": 1798425000008,
+    "sourceAt": null,
+    "ageMs": null,
+    "expiresAt": null,
+    "eligible15s": false,
+    "batchMeaning": "response-assembly",
+    "rows": [
+      {
+        "code": "600000",
+        "priceCNY": 10,
+        "rawVolume": 100,
+        "volumeUnit": "unconfirmed",
+        "rawAmount": null,
+        "amountPriceVolumeRatio": null,
+        "sourceAt": null,
+        "eligible15s": false
+      }
+    ],
+    "phase": "closed",
+    "dataStatus": "final",
+    "batchAt": 1798425000000,
+    "status": "observation-only",
+    "reason": "per-stock-time-unavailable"
+  },
+  "ok": true
+}

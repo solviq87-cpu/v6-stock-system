@@ -165,3 +165,22 @@ test('backwards, cross-day and over-45-second clocks cannot certify a collection
     await assert.rejects(() => fetchBoards({}, { now: () => ticks++ ? later : NOW, requestJson: source().requestJson }), /时钟|跨日|45秒/);
   }
 });
+
+test('a later directory page must not lend its clock to an earlier quote', async () => {
+  let at = NOW;
+  const s = source({ request: u => {
+    if (!u.searchParams.get('fs')?.includes('t:2')) return;
+    if (u.searchParams.get('pn') === '1') return wrap(page(Array.from({ length: 100 }, (_, i) =>
+      board('BK' + (1034 + i), '测试行业', { f124: NOW / 1000 + 1 })), 101));
+    at = NOW + 2000;
+    return wrap(page([board('BK1134', '测试行业', { f124: NOW / 1000 + 1 })], 101));
+  } });
+  const r = await fetchBoards({ boards: [selection[0], { category: 'industry', code: 'BK1134' }] },
+    { now: () => at, requestJson: s.requestJson });
+  assert.equal(r.boards[0].provenance.quoteObservedAt, NOW);
+  assert.equal(r.boards[0].quoteAt, null);
+  assert.equal(r.boards[0].quoteTimeStatus, 'future');
+  assert.equal(r.boards[1].provenance.quoteObservedAt, NOW + 2000);
+  assert.equal(r.boards[1].quoteAt, NOW + 1000);
+  assert.equal(r.dailyHistoryEligible, false);
+});

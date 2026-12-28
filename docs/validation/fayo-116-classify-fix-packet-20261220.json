@@ -1,0 +1,381 @@
+{
+  "day": "2026-12-18",
+  "ids": [
+    "POOL05",
+    "POOL06",
+    "POOL07",
+    "POOL20",
+    "POOL21",
+    "POOL22"
+  ],
+  "defs": [
+    {
+      "id": "POOL05",
+      "pool": "一进二",
+      "source": "state.yierList",
+      "route": null,
+      "editOnly": true
+    },
+    {
+      "id": "POOL06",
+      "pool": "二进三",
+      "source": "state.lianbanList(isSecondBoard)",
+      "route": null,
+      "editOnly": true
+    },
+    {
+      "id": "POOL07",
+      "pool": "连板接力",
+      "source": "state.lianbanList",
+      "route": null,
+      "editOnly": true
+    },
+    {
+      "id": "POOL20",
+      "pool": "洗盘观察",
+      "source": "/api/wash-trend",
+      "route": "/api/wash-trend",
+      "editOnly": true
+    },
+    {
+      "id": "POOL21",
+      "pool": "封板前哨",
+      "source": "/api/preseal",
+      "route": "/api/preseal",
+      "editOnly": true
+    },
+    {
+      "id": "POOL22",
+      "pool": "短线信号",
+      "source": "/api/shortline",
+      "route": "/api/shortline",
+      "editOnly": true
+    }
+  ],
+  "byRole": {
+    "view": {
+      "POOL05": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL06": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL07": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL20": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL21": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL22": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      }
+    },
+    "edit": {
+      "POOL05": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL06": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL07": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL20": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL21": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL22": {
+        "state": "missing",
+        "missing": [
+          "denominator",
+          "count",
+          "items"
+        ],
+        "conflicts": [],
+        "reason": "必需入参缺失：denominator、count、items",
+        "payloadSource": "route-table-poolBoard"
+      }
+    },
+    "unknown": {
+      "POOL05": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL06": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL07": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL20": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL21": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      },
+      "POOL22": {
+        "state": "rejected",
+        "missing": [],
+        "conflicts": [],
+        "reason": "入口gate拒绝：业务拒绝：locked",
+        "payloadSource": "route-table-poolBoard"
+      }
+    }
+  },
+  "permissionBlocked": 6,
+  "audit": {
+    "view": {
+      "missing": 108,
+      "partial": 2,
+      "rejected": 6
+    },
+    "edit": {
+      "missing": 114,
+      "partial": 2
+    }
+  },
+  "closureView": {
+    "byVerdict": {
+      "external-blocked": 58,
+      "incomplete": 56,
+      "last-step": 2
+    },
+    "poolVerdicts": [
+      {
+        "id": "POOL05",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(一进二)",
+        "realPayloadVerified": false,
+        "category": null
+      },
+      {
+        "id": "POOL06",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(二进三)",
+        "realPayloadVerified": false,
+        "category": null
+      },
+      {
+        "id": "POOL07",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(连板接力)",
+        "realPayloadVerified": false,
+        "category": null
+      },
+      {
+        "id": "POOL20",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(洗盘观察)",
+        "realPayloadVerified": false,
+        "category": null
+      },
+      {
+        "id": "POOL21",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(封板前哨)",
+        "realPayloadVerified": false,
+        "category": null
+      },
+      {
+        "id": "POOL22",
+        "state": "rejected",
+        "verdict": "incomplete",
+        "lacking": "状态 rejected，供数需求 poolBoard+denominator(短线信号)",
+        "realPayloadVerified": false,
+        "category": null
+      }
+    ]
+  },
+  "counterexamples": {
+    "directLockedFull": {
+      "state": "rejected",
+      "missing": [],
+      "conflicts": [],
+      "reason": "入口gate拒绝：业务拒绝：locked",
+      "payloadSource": "direct"
+    },
+    "directNotRunFull": {
+      "state": "partial",
+      "missing": [],
+      "conflicts": [],
+      "reason": "逐项语义校验通过（真实回包未验）",
+      "payloadSource": "direct"
+    },
+    "directLockedClaimedZeroHit": {
+      "state": "rejected",
+      "missing": [],
+      "conflicts": [],
+      "reason": "入口gate拒绝：业务拒绝：locked",
+      "payloadSource": "direct"
+    },
+    "injectedForbiddenRows": {
+      "state": "rejected",
+      "missing": [],
+      "conflicts": [],
+      "reason": "入口gate拒绝：业务拒绝：locked",
+      "payloadSource": "poolBoardRows"
+    },
+    "simulatedNotRunFull": {
+      "state": "rejected",
+      "missing": [],
+      "conflicts": [],
+      "reason": "入口gate拒绝：模拟载荷不判真实通过",
+      "payloadSource": "direct"
+    },
+    "contrastPool02View": {
+      "state": "missing",
+      "missing": [
+        "denominator",
+        "count",
+        "items"
+      ],
+      "conflicts": [],
+      "reason": "必需入参缺失：denominator、count、items",
+      "payloadSource": "route-table-poolBoard"
+    }
+  },
+  "options": [
+    {
+      "id": "A-extractor-remap-not-run",
+      "change": "extractBySpec423: forbidden->not-run（替代 locked），另加 permission 标记",
+      "effect": "六池 rejected->missing，missing 恢复 denominator/count/items",
+      "risk": "not-run 全字段现判 partial（反例实测）；poolBoardRows 注入 rows+分母可假 partial，须强制 count/items=null 且标记不可被供数覆盖",
+      "verdict": "可行但须附加硬化"
+    },
+    {
+      "id": "B-gate-exempt-poolState-locked",
+      "change": "semanticsEntryGate 窄豁免池规格 poolState=locked（仿 R05 stale 豁免先例）",
+      "effect": "六池走 missing 检查->missing，missing 恢复",
+      "risk": "直供 locked 全字段将过检查判 partial（反例推演：locked 在 poolStateConsistent 枚举内）；须同步改检查拒 locked 满供，触碰判定真源面最大",
+      "verdict": "不推荐单行"
+    },
+    {
+      "id": "C-extractor-short-circuit",
+      "change": "extractBySpec423: row.state=forbidden 时短路返回 missing+externalRemaining（edit 会话权限）+missing=denominator/count/items，不进 dispatch423",
+      "effect": "六池 rejected->missing+permission，missing 恢复；直供 locked 仍 gate rejected，注入 rows 亦短路不判 partial",
+      "risk": "最小：不改 gate/规格真源，仅提取层分类；须保证 poolBoard 与 poolBoardRows 两路径同短路、edit 角色不触发",
+      "verdict": "推荐"
+    },
+    {
+      "id": "D-keep-as-is",
+      "change": "不修，维持 rejected 登记",
+      "effect": "分布不变",
+      "risk": "权限未请求继续误报数据拒绝，missing 信息持续丢失，解锁清单不可见",
+      "verdict": "不推荐"
+    }
+  ],
+  "recommended": "C-extractor-short-circuit",
+  "impact": {
+    "auditState": "rejected6->missing6（view/unknown）",
+    "closureVerdict": "六池现 incomplete，修复后仍 incomplete（category=null，未登记外部类）；旧登记 rejected6->missing/external 中 external 不成立，除非中央另登记分类",
+    "completeNew": 0,
+    "signoffDelta": 0,
+    "remainingDelta": 0
+  },
+  "acceptanceTests": [
+    "view/null 六池 missing+permission，missing=denominator/count/items 逐号",
+    "edit 六池行为不变（missing/ready 如实）",
+    "直供 locked 全字段仍 rejected",
+    "poolBoardRows forbidden+rows+分母不 partial",
+    "模拟信封仍 rejected；claimedZeroHit 不冒充",
+    "审计 byState rejected-6/missing+6，闭环分布与签收不变，closure116/pool-rejected6 专项同步更新期望后全绿"
+  ],
+  "remainingCaliber": "309->308(FD025)后C31登记308->307与后续308并存，待中央对账；本批增减0",
+  "completeNew": 0,
+  "signoffDelta": 0,
+  "countsAsReal": false,
+  "line": "分类修复裁决材料：六池权限误分类实测 6/6，推荐方案C（提取层短路 missing+permission），转完整0、剩余增减0、签收新增0，待中央裁决"
+}

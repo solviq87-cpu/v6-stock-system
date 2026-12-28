@@ -1,0 +1,1087 @@
+{
+  "refs": [
+    "561e41218c28b1032d0705973b34793f8095f057",
+    "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+    "bdb2037db24aff8864364e8179f363a787c87ff4"
+  ],
+  "source": "docs/validation/fayo-168-20261217/items.csv",
+  "original": "561e41218c28b1032d0705973b34793f8095f057",
+  "integrated": "6ceda93d0739f6c7fca5789bb3528a0d6af97ae9",
+  "verifiedTree": "f2809b95b695a96a6625a2d3d1dfd9a2ab420346",
+  "mergedAncestry": 798,
+  "fileChanges": [
+    {
+      "path": ".gitignore",
+      "original": "293407319ff81156b0ca8ec8fc2ebf6ff07359e3",
+      "integrated": "293407319ff81156b0ca8ec8fc2ebf6ff07359e3",
+      "actual": "2a44a172463b9504f818dc3da61648fc51c36979",
+      "identicalOriginal": false
+    },
+    {
+      "path": "DEPLOYMENT.md",
+      "original": "c554553514007f7e60e196e12fd2d6b15d3b88f7",
+      "integrated": "f1a2f13280fd74c4de621347f8ed0de7027d6fa4",
+      "actual": "3376c2fa69f6182dcd69b7247b6254675fef1596",
+      "identicalOriginal": false
+    },
+    {
+      "path": "HANDOFF.md",
+      "original": "a5c2d259c68b669f4127ff960f8912e8b1db5acd",
+      "integrated": "4da3b29821f31260a7866c3c45dfca4957c18381",
+      "actual": "73d66c438061b2e86f2c7dc529b807a1048762a1",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/_test_holiday_news.js",
+      "original": "66c781e86e06b6de66d4de81e6f895c7d375e456",
+      "integrated": "66c781e86e06b6de66d4de81e6f895c7d375e456",
+      "actual": "66c781e86e06b6de66d4de81e6f895c7d375e456",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/_test_kline_view.js",
+      "original": "74777e761726799ecbcf7cd7d04256dd540d6edd",
+      "integrated": "74777e761726799ecbcf7cd7d04256dd540d6edd",
+      "actual": "74777e761726799ecbcf7cd7d04256dd540d6edd",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/_test_pending_promise.js",
+      "original": "f28d7a3b9284abf47e3d9ebbd19c04b26d56ac2f",
+      "integrated": "f28d7a3b9284abf47e3d9ebbd19c04b26d56ac2f",
+      "actual": "f28d7a3b9284abf47e3d9ebbd19c04b26d56ac2f",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/_test_search_analyze_wash.js",
+      "original": "698c96fccb14a804e7729e0f996a87459b5c4542",
+      "integrated": "698c96fccb14a804e7729e0f996a87459b5c4542",
+      "actual": "698c96fccb14a804e7729e0f996a87459b5c4542",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/analysis.js",
+      "original": "57c58af9afddb70c24b37604ce1b871dded7533c",
+      "integrated": "f1fea635e0404e642ca5ed1ec75bdc165d0122fc",
+      "actual": "c5d399e639e4a2cc309289ba5067def543f063dd",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/em.js",
+      "original": "fcc24cb8b294fb82d3adcd5b8a849e63e59b4a27",
+      "integrated": "75470e68d30f09526089f4fa2c71af64634628ee",
+      "actual": "892172c543fa07d343e00d0808ec91f987bcca07",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/package.json",
+      "original": "c4fe4a7707566414510621bfe9fc92a6cc8a0d3b",
+      "integrated": "bd7e469752896b346b64ab4ce1dab6f49006fc5d",
+      "actual": "bd7e469752896b346b64ab4ce1dab6f49006fc5d",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/public/nova/account-readout.mjs",
+      "original": "d114afaf9f1ca3db0bc52512212fbe0925aaadcc",
+      "integrated": "5f87d1b714db183b29bc9f881aa5af095bf3cb64",
+      "actual": "c52e263888ca32c996a24bbca29920cc4cd5b139",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/public/nova/command-selection.mjs",
+      "original": "cce11c16981c00ae701bd157538da3d4d148911a",
+      "integrated": "97657090e8946a236235b1823972f22b0f1038ea",
+      "actual": "3db0f5dc65b862afe096d019aa000452d64cd40b",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/public/nova/operations.js",
+      "original": "58c15030f1079911c92b5f4cefc0f4bc9b8e8ad9",
+      "integrated": "26e56c7374d7c9b01a51c1ea21c7b24c190c5ce5",
+      "actual": "f57a76d1eae15581de8dc13f1fc6cf248327a8fc",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/public/nova/research.js",
+      "original": "f21d32cafae128d963e74d4fbfdc5e03a69ca7bc",
+      "integrated": "3ce535cc4d8bc0f101cd9fce46e69dcb5adbd20b",
+      "actual": "3e349ddf21ec9472948057a284fe9ee563fbe556",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/public/sw.js",
+      "original": "a7fe48b172cc49dae545250b1b271bbc602b3bc1",
+      "integrated": "e0884d4d8d27c2f624a5ac06d1f2db3eae4a046b",
+      "actual": "e3f624ed24e011a93480e1eaa14191739e595862",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/scripts/exchange-roster.py",
+      "original": "b0957f9549b0e135fdbec70efa8050c025654276",
+      "integrated": "b0957f9549b0e135fdbec70efa8050c025654276",
+      "actual": "b0957f9549b0e135fdbec70efa8050c025654276",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/scripts/secure-backup.js",
+      "original": "fad81dc9ff51d8c0bcc185a007600d7984cde245",
+      "integrated": "25a8a0695cc6bd8d6b880fa5a46e1fd3bb67ecc9",
+      "actual": "0daf8e81a93c3bf3e22f43e3d8486b30f5935d41",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/server.js",
+      "original": "d8ac21240f9bb28794798f942eb8a49dc0de12a7",
+      "integrated": "9cb87b0baa4d22207226d32835722b2b54867407",
+      "actual": "6b5b047f1781347f12b392344b695b49fc0ff6d5",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/closing-card-snapshot.js",
+      "original": "cc2620f8a52c302c3538dd4435e2f9e046ce3f0d",
+      "integrated": "ca55d95af88ea82ace601536d7acbce073c58df1",
+      "actual": "abf0115f4d8ecb1921f1ebf0db2abf58b56f5f2d",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/command-selection-view.js",
+      "original": "086acea78760b10c0eea792dc407a9ec7dcc8459",
+      "integrated": "086acea78760b10c0eea792dc407a9ec7dcc8459",
+      "actual": "086acea78760b10c0eea792dc407a9ec7dcc8459",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/src/core/data-source-readiness-audit.js",
+      "original": "074d4a97cc9b39e53077f3375dd769b00f74106e",
+      "integrated": "074d4a97cc9b39e53077f3375dd769b00f74106e",
+      "actual": "074d4a97cc9b39e53077f3375dd769b00f74106e",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/src/core/intraday-discoveries.js",
+      "original": "3e51137422779260e3e3a7d472845bebfb2d9790",
+      "integrated": "4da4c582cc6f09e8bc7a9d422e439d758d071b70",
+      "actual": "4da4c582cc6f09e8bc7a9d422e439d758d071b70",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/kline-read-pagination.js",
+      "original": "32a14dcc39c90f7d6c395eda19847c4d4cb6187f",
+      "integrated": "26954554c4be374d35847122e18d4320b7d2266d",
+      "actual": "26954554c4be374d35847122e18d4320b7d2266d",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/market-response-snapshot.js",
+      "original": "83f18e9e19cc23749f81dfeb42b66a6cf7674ede",
+      "integrated": "83f18e9e19cc23749f81dfeb42b66a6cf7674ede",
+      "actual": "83f18e9e19cc23749f81dfeb42b66a6cf7674ede",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/src/core/monitor-capacity.js",
+      "original": "369f097bd655de612e6f9e6c40ac20e008195dd3",
+      "integrated": "1197d98e6257cf8a7cc856a6db0ff879abff9368",
+      "actual": "35ccf9da3d2538ef4f9eb6cc1087251072ae50d0",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/news-china-clock.js",
+      "original": "b22c35e9e93c747dfc9c13214bbd22fb35b6e1a5",
+      "integrated": "b22c35e9e93c747dfc9c13214bbd22fb35b6e1a5",
+      "actual": "b22c35e9e93c747dfc9c13214bbd22fb35b6e1a5",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/src/core/news-evidence-journal.js",
+      "original": "0cbf5be39557fb6346e845548b9c6ae1ebc4481d",
+      "integrated": "0cbf5be39557fb6346e845548b9c6ae1ebc4481d",
+      "actual": "142514d653f48fbb1a56341372d0fd9dfa0c7be2",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/paper-unified-view.js",
+      "original": "9317cd62ab7347b009772eae00d0da52d128dd82",
+      "integrated": "5909a4275a712391b27d1d9a0df6c85a8720e3cc",
+      "actual": "883b325e75674f0b7486051794cdc623fe0cc611",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/quote-cross-check.js",
+      "original": "9dd0f12191b1537d602219cb21153f84342c40e0",
+      "integrated": "eec21172afdf804a04faaa1508a85bfee8339220",
+      "actual": "56562645c2926be2bccc13fade5c5b352bf6731c",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/quote-observation-view.js",
+      "original": "6dc898ec45c5f4aa0d31a24d961312ca10a8a8bf",
+      "integrated": "1e9c4b494ef4fa1d574764f1d6a0b02bca24b2b4",
+      "actual": "7503b27d10e7c6af0dd98e7f1d58836d02c75a1e",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/stock-measurements.js",
+      "original": "69a2321c13b7c5205ab5ab16551b779d7e7abad9",
+      "integrated": "105a4c60013efa19a24b843af059830d2642ca77",
+      "actual": "3d36316fd1a93268b02b1b516d31eb7b49aac8e1",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/core/stock-observation-research.js",
+      "original": "0683546d00501ea83afbfe68caf70f3736c464d8",
+      "integrated": "bf70672c684cc768d3a2b946386253f0462c98d1",
+      "actual": "cdf086822c651449438758b878281b28a1918264",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/research/drawer-minutes.js",
+      "original": "50045f65f6e0cd6d3af8f8491996f1104797af09",
+      "integrated": "50045f65f6e0cd6d3af8f8491996f1104797af09",
+      "actual": "580e0a314a7b216e216cdf89f25070f39bc6a29c",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/server/exchange-roster.js",
+      "original": "76458434334abe4739329ff9b3f3567ba0de1221",
+      "integrated": "76458434334abe4739329ff9b3f3567ba0de1221",
+      "actual": "d8c514f3d62140f7f652f30b1c1acf39c9e2988c",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/server/market-snapshot-runtime.js",
+      "original": "e820982bbe0ae5d05a48b58466958d5e587dd23d",
+      "integrated": "e820982bbe0ae5d05a48b58466958d5e587dd23d",
+      "actual": "e820982bbe0ae5d05a48b58466958d5e587dd23d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/src/server/research-interaction-http.js",
+      "original": "e35ec9025e9e08ad5c1410f474477735bebaeaa5",
+      "integrated": "e35ec9025e9e08ad5c1410f474477735bebaeaa5",
+      "actual": "aa1d710c2d9037bdc1c576cd9b1ae75b5fdab916",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/server/research-workspace-job.js",
+      "original": "aee0ce553da68b8c8c20c26818275a1dfe2e7913",
+      "integrated": "c6e1be28ffcbab94bb6b1eecccef3298087782a3",
+      "actual": "0ef80939660bd56ddc4f77578814e28d4dc79c77",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/server/score-backtest-receipt.js",
+      "original": "dc32a8719a30138ef742a379b4c43445c8edd84e",
+      "integrated": "21f11532e142ea06c7a9e10c1fd9d6509806beeb",
+      "actual": "ac050f01264d2333dc99b86b7ad7316c70debe64",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/strategy/research36-observation.js",
+      "original": "8ffee97f02268705b5fb63f8fe83f1ad5163604a",
+      "integrated": "dede75938c9f4369ad4c083515d2a3cc62fb1e7b",
+      "actual": "dede75938c9f4369ad4c083515d2a3cc62fb1e7b",
+      "identicalOriginal": false
+    },
+    {
+      "path": "V6_BO/src/strategy/research36.js",
+      "original": "7863a846b3cebc71c4a10b3b9ed9612964a9c74a",
+      "integrated": "7863a846b3cebc71c4a10b3b9ed9612964a9c74a",
+      "actual": "7863a846b3cebc71c4a10b3b9ed9612964a9c74a",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/assistant-news-digest-producer.test.js",
+      "original": "f3c8a0a91bbd920586957ff73b832e8ffabaadcb",
+      "integrated": "f3c8a0a91bbd920586957ff73b832e8ffabaadcb",
+      "actual": "941bdb551e9084b11fca5717d639b7a9589996ce",
+      "identicalOriginal": false,
+      "additions": 2,
+      "deletions": 2
+    },
+    {
+      "path": "V6_BO/tests/batch-quote-publication.test.js",
+      "original": "69b7ecc2717604d6b20992583f071bb1ab7a131d",
+      "integrated": "404b3eb40909db9033da0a34fb4849d15dd2a027",
+      "actual": "39281ae9a5e138b6f97420e5c2e95bce628e017d",
+      "identicalOriginal": false,
+      "additions": 64,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/tests/close-freeze-http.test.js",
+      "original": "464739c5ceca5b9d17dfa7cb90a1c4688076c6a2",
+      "integrated": "464739c5ceca5b9d17dfa7cb90a1c4688076c6a2",
+      "actual": "2858df9521df015daf4629562361900e7b8b9ed7",
+      "identicalOriginal": false,
+      "additions": 16,
+      "deletions": 13
+    },
+    {
+      "path": "V6_BO/tests/closing-card-snapshot.test.js",
+      "original": "8c1ee723690356c8d7db0d8a4b71895e2591935b",
+      "integrated": "437818c22bf7e2d27d68194105aa7e3bef5cfed1",
+      "actual": "2dd76146cc361c1431019a693bd138b437fec747",
+      "identicalOriginal": false,
+      "additions": 43,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/data-source-readiness-audit.test.js",
+      "original": "1e22912bfd9f5de179171012ae15903a251b2583",
+      "integrated": "1e22912bfd9f5de179171012ae15903a251b2583",
+      "actual": "081288e5d422e97e38a5c2b90846089962df0ed9",
+      "identicalOriginal": false,
+      "additions": 4,
+      "deletions": 3
+    },
+    {
+      "path": "V6_BO/tests/em-request-budget.test.js",
+      "original": "91734846b9c8bf4cfc7208ad69e002d7e6e079fb",
+      "integrated": "563b1f01ca6cd0a41fe87df0df08d8caf709b306",
+      "actual": "c31e0fca1c22d6e1cbe84eb81ef4af834011237b",
+      "identicalOriginal": false,
+      "additions": 149,
+      "deletions": 9
+    },
+    {
+      "path": "V6_BO/tests/fayo-account-readout.test.mjs",
+      "original": "86d26d4bb2d64cedf153967cc2efe3957bac3acd",
+      "integrated": "8a03651d31977b7941bd1cba515889a1eeb01981",
+      "actual": "f70e4d8c449f6253834d9b467a36699a66fe2893",
+      "identicalOriginal": false,
+      "additions": 114,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/fayo-d-minute-cache-evidence.test.js",
+      "original": "ad257e50ea400922e9f29caab82214bc41c8d59c",
+      "integrated": "ad257e50ea400922e9f29caab82214bc41c8d59c",
+      "actual": "6263334ff2a48857926ad196e2b84f4924be0d17",
+      "identicalOriginal": false,
+      "additions": 59,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/fayo-evidence-workbench.test.js",
+      "original": "dccd7029f2d137310795fae473f0a6e893f3f4f8",
+      "integrated": "9e69ebd5a91e1b9e39a5f90908c2da9ce58b4c6f",
+      "actual": "9e69ebd5a91e1b9e39a5f90908c2da9ce58b4c6f",
+      "identicalOriginal": false,
+      "additions": 15,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/fayo-l17-financial-linkage.test.js",
+      "original": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+      "integrated": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+      "actual": "6e5a4e6b08daa546e80b7d473177dc6965ef5cf7",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+      "original": "978435b2e658567d299d33c50f74bfa80491f679",
+      "integrated": "d9ab1983d90a909c24aa41aa437f3c2c5ed67eb2",
+      "actual": "6a7546b4de75eca05245f9898b99a2a64540fed8",
+      "identicalOriginal": false,
+      "additions": 47,
+      "deletions": 4
+    },
+    {
+      "path": "V6_BO/tests/fayo-research-observation-render.test.js",
+      "original": "6ad3374a7814f2caba3cd6458e14841fddb17994",
+      "integrated": "6ad3374a7814f2caba3cd6458e14841fddb17994",
+      "actual": "6ad3374a7814f2caba3cd6458e14841fddb17994",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/fayo-shared-authority-http.test.js",
+      "original": "ca3b4cb79248854e588502bbdc472e026d031978",
+      "integrated": "bea62b9f71675e53924af81afaac8aeeae7e9ae7",
+      "actual": "83cc5d2c4ecd5a824076fc0fab9ec5dd7f183712",
+      "identicalOriginal": false,
+      "additions": 102,
+      "deletions": 13
+    },
+    {
+      "path": "V6_BO/tests/fayo-third-batch-kline.test.js",
+      "original": "0543b98691082610d26bb345e91278b73b12e652",
+      "integrated": "0543b98691082610d26bb345e91278b73b12e652",
+      "actual": "0543b98691082610d26bb345e91278b73b12e652",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/helpers/v6-studio-fixture.js",
+      "original": "19d6129fecd85162688707f8b994f7b080f78768",
+      "integrated": "19d6129fecd85162688707f8b994f7b080f78768",
+      "actual": "a4344ad15b015266b6ba503c4a405585b74e57fa",
+      "identicalOriginal": false,
+      "additions": 71,
+      "deletions": 16
+    },
+    {
+      "path": "V6_BO/tests/kline-history-pagination.test.js",
+      "original": "eb99a8f316fbf4886a72228874632914634cded9",
+      "integrated": "72b041b5dd6181184726e99bf3bd3c83ed3dd16f",
+      "actual": "3abf91c88836788a12b38619eb2b78fd1ce56840",
+      "identicalOriginal": false,
+      "additions": 104,
+      "deletions": 13
+    },
+    {
+      "path": "V6_BO/tests/macd-streaming.test.js",
+      "original": "1b9f0508bedf8dfbbbd890cfa905fa06f97ca899",
+      "integrated": "1b9f0508bedf8dfbbbd890cfa905fa06f97ca899",
+      "actual": "1b9f0508bedf8dfbbbd890cfa905fa06f97ca899",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/market-consumer-contract.test.js",
+      "original": "d9ed465acbf8657e22e28b54fbc9b62d8c49f3c5",
+      "integrated": "c45c68e7ec98e4e34d2cab015ba4ba5f190add2d",
+      "actual": "59426ecbfe54c39875db281b080f7d92af3e8d40",
+      "identicalOriginal": false,
+      "additions": 21,
+      "deletions": 4
+    },
+    {
+      "path": "V6_BO/tests/monitor-capacity.test.js",
+      "original": "68043e7cafe1bcaf85cc39820484df8763d5a17b",
+      "integrated": "2dcaabc9433acd481bdc85aab401870721906d60",
+      "actual": "2dcaabc9433acd481bdc85aab401870721906d60",
+      "identicalOriginal": false,
+      "additions": 65,
+      "deletions": 2
+    },
+    {
+      "path": "V6_BO/tests/news-current-projection.test.js",
+      "original": "e4813716af893256ce81e34bfc9a6164f92d2002",
+      "integrated": "e4813716af893256ce81e34bfc9a6164f92d2002",
+      "actual": "ecaf5d3d7a1d9ad3b1a6525452b62ad4e1aac816",
+      "identicalOriginal": false,
+      "additions": 4,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/tests/opportunity-radar.test.js",
+      "original": "58667f915ad076c7de22840d9cdc05f3813af4ed",
+      "integrated": "ba69ad7113866c5bbdd99b73beea0e20384cebda",
+      "actual": "904ba55a7e27ae3a89f81141d9261b38e03910ef",
+      "identicalOriginal": false,
+      "additions": 235,
+      "deletions": 10
+    },
+    {
+      "path": "V6_BO/tests/paper-decision-plan-http.test.js",
+      "original": "feb3fdfb8edf22d6dce0dc6b96c64c75c7b1db3e",
+      "integrated": "feb3fdfb8edf22d6dce0dc6b96c64c75c7b1db3e",
+      "actual": "feb3fdfb8edf22d6dce0dc6b96c64c75c7b1db3e",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/phase4-reserved-cash-completeness.test.js",
+      "original": "52683432022a42b90d730592737d94d5ef78f5fd",
+      "integrated": "a21bb4aa9977f06d67f284bb30d3d8ab18a29c2e",
+      "actual": "a21bb4aa9977f06d67f284bb30d3d8ab18a29c2e",
+      "identicalOriginal": false,
+      "additions": 13,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/tests/product-market-scope.test.js",
+      "original": "797538cd46b91fdeb27a719b0cb6122bb7af24ea",
+      "integrated": "3a41a5acfe05f2b0307f4a09ded5138de38afff3",
+      "actual": "275b4785449bb4bbd7ad79588dd9a5c1ad0e94a9",
+      "identicalOriginal": false,
+      "additions": 18,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/tests/production-signal-evidence.test.js",
+      "original": "a079af0dfc475b31bcce94b3709a24aa7d5c815b",
+      "integrated": "a079af0dfc475b31bcce94b3709a24aa7d5c815b",
+      "actual": "396887d1944e05ee1a2478b411154bfa0bc9753c",
+      "identicalOriginal": false,
+      "additions": 32,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/quote-anomaly-intake.test.js",
+      "original": "e742407c1f38181d73bf8365f8380d55a49668f0",
+      "integrated": "e742407c1f38181d73bf8365f8380d55a49668f0",
+      "actual": "985195246ea798262e214a52a0265f5fbc77216b",
+      "identicalOriginal": false,
+      "additions": 3,
+      "deletions": 3
+    },
+    {
+      "path": "V6_BO/tests/quote-contract-integrity.test.js",
+      "original": "eb427b90c0d80d43b76e1a0d65326e9dfc96f3b8",
+      "integrated": "eb427b90c0d80d43b76e1a0d65326e9dfc96f3b8",
+      "actual": "eb427b90c0d80d43b76e1a0d65326e9dfc96f3b8",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/quote-cross-check.test.js",
+      "original": "b9435083d40107b56214522b710517f2c036749b",
+      "integrated": "b9435083d40107b56214522b710517f2c036749b",
+      "actual": "fc694394fea3f605acaff8a49ba6f2db598062d7",
+      "identicalOriginal": false,
+      "additions": 9,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/research36-http.test.js",
+      "original": "9b80d8f55cadbe3333a9fb4c500b14a18ddf7616",
+      "integrated": "5b4ba4a384f3776beda424839b7e552e66daf9fb",
+      "actual": "5b4ba4a384f3776beda424839b7e552e66daf9fb",
+      "identicalOriginal": false,
+      "additions": 27,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/research36-observation.test.js",
+      "original": "ff05f5c79f04d009124533ed8af7a2055d755ec0",
+      "integrated": "36e976975a906a259685109127f1221f1e485f8a",
+      "actual": "164fe1a8eb9b64df90848e01d8f565be0a3c47a1",
+      "identicalOriginal": false,
+      "additions": 38,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/research36.test.js",
+      "original": "77305e67c6dd8af8de135fe91d721d131941e802",
+      "integrated": "77305e67c6dd8af8de135fe91d721d131941e802",
+      "actual": "77305e67c6dd8af8de135fe91d721d131941e802",
+      "identicalOriginal": true
+    },
+    {
+      "path": "V6_BO/tests/secure-backup-integrity.test.js",
+      "original": "f126c2c345c1f58281b17e26a4d61b5e8464cb91",
+      "integrated": "d470e8ee63f191395d116c279bb8090d109b27b5",
+      "actual": "962271c787436b7711e2d8eec5a8082a11a6da27",
+      "identicalOriginal": false,
+      "additions": 122,
+      "deletions": 0
+    },
+    {
+      "path": "V6_BO/tests/selection-command.test.mjs",
+      "original": "a9c86257f5e708460a294fd8bacd8bc2a3f0738b",
+      "integrated": "a9c86257f5e708460a294fd8bacd8bc2a3f0738b",
+      "actual": "628f0066d9c70067912ed1568262c41951d3c84c",
+      "identicalOriginal": false,
+      "additions": 18,
+      "deletions": 1
+    },
+    {
+      "path": "V6_BO/tests/stock-measurements.test.js",
+      "original": "8d747a8776257b1df4e8750c9efbe091f93e143f",
+      "integrated": "c5f2fe42c906149c035d7034f43a6f8d11068a8b",
+      "actual": "4d1a43a232000c0edc0dee5940f6ecb152a22b87",
+      "identicalOriginal": false,
+      "additions": 291,
+      "deletions": 1
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/backtest-20261218.json",
+      "original": "4a5fa776db30aa44fa6be11eda19ed078919a19d",
+      "integrated": "4a5fa776db30aa44fa6be11eda19ed078919a19d",
+      "actual": "4a5fa776db30aa44fa6be11eda19ed078919a19d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/close-capital-20261218.json",
+      "original": "792dcd3f1364fa8ec17e55dc7e3580e22e429ce2",
+      "integrated": "792dcd3f1364fa8ec17e55dc7e3580e22e429ce2",
+      "actual": "792dcd3f1364fa8ec17e55dc7e3580e22e429ce2",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/close-rule-window-20261218.json",
+      "original": "e45f31f4e2358f97f9afb153b77014b9d29fe621",
+      "integrated": "e45f31f4e2358f97f9afb153b77014b9d29fe621",
+      "actual": "e45f31f4e2358f97f9afb153b77014b9d29fe621",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/core-trial-20261218.json",
+      "original": "cdb9705a01b6a8b2524d19bcc3ce07fd9bdf5e01",
+      "integrated": "cdb9705a01b6a8b2524d19bcc3ce07fd9bdf5e01",
+      "actual": "cdb9705a01b6a8b2524d19bcc3ce07fd9bdf5e01",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/counts.csv",
+      "original": "1a5073b2a3002f431ab15c39b67f4bd4c367ac5d",
+      "integrated": "4bfab67f26b11a74012680532a6a4e3b87d80d80",
+      "actual": "4bfab67f26b11a74012680532a6a4e3b87d80d80",
+      "identicalOriginal": false
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/items.csv",
+      "original": "607cda876b66db8c16f7603b1df0b378b71ec4e1",
+      "integrated": "b32a3807c46541c09aedc05b2ea35230f75caea3",
+      "actual": "b32a3807c46541c09aedc05b2ea35230f75caea3",
+      "identicalOriginal": false
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/kline-detail-20261218.json",
+      "original": "14300fffdab4366e04bce89eb2bbb181f338ea83",
+      "integrated": "14300fffdab4366e04bce89eb2bbb181f338ea83",
+      "actual": "14300fffdab4366e04bce89eb2bbb181f338ea83",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/muse-integration-20261218.json",
+      "original": "b9babd0db1b0c78d54a2a0a59de11bbe7614bcfa",
+      "integrated": "b9babd0db1b0c78d54a2a0a59de11bbe7614bcfa",
+      "actual": "b9babd0db1b0c78d54a2a0a59de11bbe7614bcfa",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/paper-cash-20261218.json",
+      "original": "88de258b2315958981983580b8df36ff74527b97",
+      "integrated": "88de258b2315958981983580b8df36ff74527b97",
+      "actual": "88de258b2315958981983580b8df36ff74527b97",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/paper-date-20261218.json",
+      "original": "749b436b937bcd6d4f3d84e0462c18bacea2e4a7",
+      "integrated": "749b436b937bcd6d4f3d84e0462c18bacea2e4a7",
+      "actual": "749b436b937bcd6d4f3d84e0462c18bacea2e4a7",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/pool-search-20261218.json",
+      "original": "ed753cbedd4525db603beecbb5fa658c1fc46a34",
+      "integrated": "ed753cbedd4525db603beecbb5fa658c1fc46a34",
+      "actual": "ed753cbedd4525db603beecbb5fa658c1fc46a34",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/recovery-verify-20261218.json",
+      "original": "43ecef92ce00b17779fd98877ab7d751c9cad546",
+      "integrated": "43ecef92ce00b17779fd98877ab7d751c9cad546",
+      "actual": "43ecef92ce00b17779fd98877ab7d751c9cad546",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/README.md",
+      "original": "71451363b413c7a5624b2f8e4aa6b7186d7fae25",
+      "integrated": "71451363b413c7a5624b2f8e4aa6b7186d7fae25",
+      "actual": "71451363b413c7a5624b2f8e4aa6b7186d7fae25",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/browser.csv",
+      "original": "e2204b3ddeb5399f895a72fbcf784c896c9544fb",
+      "integrated": "e2204b3ddeb5399f895a72fbcf784c896c9544fb",
+      "actual": "e2204b3ddeb5399f895a72fbcf784c896c9544fb",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/card-replay.mjs",
+      "original": "ff37a1dce353d4974d90c6f62e086ba1a176c81d",
+      "integrated": "ff37a1dce353d4974d90c6f62e086ba1a176c81d",
+      "actual": "ff37a1dce353d4974d90c6f62e086ba1a176c81d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-40.csv",
+      "original": "da65be81312bcd214a941a8474a6e6ef8a370d09",
+      "integrated": "da65be81312bcd214a941a8474a6e6ef8a370d09",
+      "actual": "da65be81312bcd214a941a8474a6e6ef8a370d09",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-b.md",
+      "original": "04c99978d5b1d7633d5fcdb942ab5fe5b58bae53",
+      "integrated": "04c99978d5b1d7633d5fcdb942ab5fe5b58bae53",
+      "actual": "04c99978d5b1d7633d5fcdb942ab5fe5b58bae53",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-dispatch.csv",
+      "original": "296dc257c7d5284ac5d296ab400d6489d7c5df5f",
+      "integrated": "296dc257c7d5284ac5d296ab400d6489d7c5df5f",
+      "actual": "296dc257c7d5284ac5d296ab400d6489d7c5df5f",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-fields.csv",
+      "original": "38d76aa28c1232da2a6d7234bbda33f0ef167f4e",
+      "integrated": "38d76aa28c1232da2a6d7234bbda33f0ef167f4e",
+      "actual": "38d76aa28c1232da2a6d7234bbda33f0ef167f4e",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-p1a.csv",
+      "original": "0b04453716bc3d5f769a3f14c87d0058833b8856",
+      "integrated": "0b04453716bc3d5f769a3f14c87d0058833b8856",
+      "actual": "0b04453716bc3d5f769a3f14c87d0058833b8856",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards-read-states.csv",
+      "original": "556808d6bbe0a73609ed6056ee345303b93f47fe",
+      "integrated": "556808d6bbe0a73609ed6056ee345303b93f47fe",
+      "actual": "556808d6bbe0a73609ed6056ee345303b93f47fe",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/cards.md",
+      "original": "9450774408ae9e0c280e5a129a32a0682a163748",
+      "integrated": "9450774408ae9e0c280e5a129a32a0682a163748",
+      "actual": "9450774408ae9e0c280e5a129a32a0682a163748",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/changes.txt",
+      "original": "749e86f921fb8008eab7a21ee104a2139778f72b",
+      "integrated": "749e86f921fb8008eab7a21ee104a2139778f72b",
+      "actual": "749e86f921fb8008eab7a21ee104a2139778f72b",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/confirm-plan.md",
+      "original": "69507352ec6f9f3157257f78a4d7f2767a858b2f",
+      "integrated": "69507352ec6f9f3157257f78a4d7f2767a858b2f",
+      "actual": "69507352ec6f9f3157257f78a4d7f2767a858b2f",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/confirmation.md",
+      "original": "d26ed8b4973d79b84dd4244cddcd6573e880c1fd",
+      "integrated": "d26ed8b4973d79b84dd4244cddcd6573e880c1fd",
+      "actual": "d26ed8b4973d79b84dd4244cddcd6573e880c1fd",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/dated-cards.json",
+      "original": "fd05b0b038b5501ddc2a8dd859327d70891826ad",
+      "integrated": "fd05b0b038b5501ddc2a8dd859327d70891826ad",
+      "actual": "fd05b0b038b5501ddc2a8dd859327d70891826ad",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/dsa.md",
+      "original": "769f587d51da889e3c68d31a69a68dd735c2ff96",
+      "integrated": "769f587d51da889e3c68d31a69a68dd735c2ff96",
+      "actual": "769f587d51da889e3c68d31a69a68dd735c2ff96",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.cjs",
+      "original": "3d813abb1b92f449b5b809870811aae57675c8c5",
+      "integrated": "3d813abb1b92f449b5b809870811aae57675c8c5",
+      "actual": "3d813abb1b92f449b5b809870811aae57675c8c5",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.json",
+      "original": "5011ffd9abd30aa4db47136dfbad17e6c7a0dad8",
+      "integrated": "5011ffd9abd30aa4db47136dfbad17e6c7a0dad8",
+      "actual": "5011ffd9abd30aa4db47136dfbad17e6c7a0dad8",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.md",
+      "original": "9b1fb61ee46880bb2c5a478bca69c6c0ced177f9",
+      "integrated": "9b1fb61ee46880bb2c5a478bca69c6c0ced177f9",
+      "actual": "9b1fb61ee46880bb2c5a478bca69c6c0ced177f9",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/duck.py",
+      "original": "1adb77be879986d84d07e31169943fb17f499592",
+      "integrated": "1adb77be879986d84d07e31169943fb17f499592",
+      "actual": "1adb77be879986d84d07e31169943fb17f499592",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.cjs",
+      "original": "c46bd4101e33b061e780048ece1aa5bd4ac1b379",
+      "integrated": "c46bd4101e33b061e780048ece1aa5bd4ac1b379",
+      "actual": "c46bd4101e33b061e780048ece1aa5bd4ac1b379",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.json",
+      "original": "f20b2869b61f89448f4cb668a1c2eb76ea60100d",
+      "integrated": "f20b2869b61f89448f4cb668a1c2eb76ea60100d",
+      "actual": "f20b2869b61f89448f4cb668a1c2eb76ea60100d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-load.md",
+      "original": "4d0df4024e485c284ac06339e0651e60e4d52a93",
+      "integrated": "4d0df4024e485c284ac06339e0651e60e4d52a93",
+      "actual": "4d0df4024e485c284ac06339e0651e60e4d52a93",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/em-review.md",
+      "original": "5d667641f0f80a4d362eebd2cf1aa2851d46220f",
+      "integrated": "5d667641f0f80a4d362eebd2cf1aa2851d46220f",
+      "actual": "5d667641f0f80a4d362eebd2cf1aa2851d46220f",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/fd138.md",
+      "original": "9a94bb5463611bfcee24be29111eaee62220083e",
+      "integrated": "9a94bb5463611bfcee24be29111eaee62220083e",
+      "actual": "9a94bb5463611bfcee24be29111eaee62220083e",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/fd138.mjs",
+      "original": "39d0ade33a6334f8005525c6b747281c416643cf",
+      "integrated": "39d0ade33a6334f8005525c6b747281c416643cf",
+      "actual": "39d0ade33a6334f8005525c6b747281c416643cf",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/ledger-latest.md",
+      "original": "f39ae0f9628a02775b4f803a02a910c87ceb343f",
+      "integrated": "f39ae0f9628a02775b4f803a02a910c87ceb343f",
+      "actual": "f39ae0f9628a02775b4f803a02a910c87ceb343f",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/ledger-search.md",
+      "original": "c7b81ea7679ad0952f874beafbd8b0d80344125d",
+      "integrated": "c7b81ea7679ad0952f874beafbd8b0d80344125d",
+      "actual": "c7b81ea7679ad0952f874beafbd8b0d80344125d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-build.csv",
+      "original": "5814c12deff05d07593943538756baad7a4015f2",
+      "integrated": "5814c12deff05d07593943538756baad7a4015f2",
+      "actual": "5814c12deff05d07593943538756baad7a4015f2",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-packages.csv",
+      "original": "08e3496c5a49d060f03cc7285648b43ee9599e85",
+      "integrated": "08e3496c5a49d060f03cc7285648b43ee9599e85",
+      "actual": "08e3496c5a49d060f03cc7285648b43ee9599e85",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license-tree.csv",
+      "original": "64ae4cdb3cdfacfe89a0afe9bc0181f79de233e9",
+      "integrated": "64ae4cdb3cdfacfe89a0afe9bc0181f79de233e9",
+      "actual": "64ae4cdb3cdfacfe89a0afe9bc0181f79de233e9",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/license.md",
+      "original": "11f40cfcffe1315d4282ac44d7e69ce2cb370f45",
+      "integrated": "11f40cfcffe1315d4282ac44d7e69ce2cb370f45",
+      "actual": "11f40cfcffe1315d4282ac44d7e69ce2cb370f45",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/macd.cjs",
+      "original": "6be92c0bb818ea9d9383746c32941c1c2d186cc8",
+      "integrated": "6be92c0bb818ea9d9383746c32941c1c2d186cc8",
+      "actual": "6be92c0bb818ea9d9383746c32941c1c2d186cc8",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/macd.py",
+      "original": "f47066b6c2711acd3e4559a747aedc0d3e1ada57",
+      "integrated": "f47066b6c2711acd3e4559a747aedc0d3e1ada57",
+      "actual": "f47066b6c2711acd3e4559a747aedc0d3e1ada57",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/mock-review.md",
+      "original": "0e4d3aaf274bdd69562f9d4f384bb62165d740e7",
+      "integrated": "0e4d3aaf274bdd69562f9d4f384bb62165d740e7",
+      "actual": "0e4d3aaf274bdd69562f9d4f384bb62165d740e7",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/monitor-red.md",
+      "original": "afb7eab53dcae2f3c5b26282e7aa0c0ef8f58410",
+      "integrated": "afb7eab53dcae2f3c5b26282e7aa0c0ef8f58410",
+      "actual": "afb7eab53dcae2f3c5b26282e7aa0c0ef8f58410",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/new-audit.csv",
+      "original": "7c6eafe52b0138d37f525d52d34839dcb7ac6cb5",
+      "integrated": "7c6eafe52b0138d37f525d52d34839dcb7ac6cb5",
+      "actual": "7c6eafe52b0138d37f525d52d34839dcb7ac6cb5",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/news-bench.cjs",
+      "original": "1d37c29a34a4cbad88177a97d3b84f818da06674",
+      "integrated": "1d37c29a34a4cbad88177a97d3b84f818da06674",
+      "actual": "1d37c29a34a4cbad88177a97d3b84f818da06674",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/news-bench.txt",
+      "original": "aa35c6edde9c17d9b22df13f57d57dffe05110fd",
+      "integrated": "aa35c6edde9c17d9b22df13f57d57dffe05110fd",
+      "actual": "aa35c6edde9c17d9b22df13f57d57dffe05110fd",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/node.json",
+      "original": "bcb9690398b0460b8d00b263b067365ad7ec6798",
+      "integrated": "bcb9690398b0460b8d00b263b067365ad7ec6798",
+      "actual": "bcb9690398b0460b8d00b263b067365ad7ec6798",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/polars.json",
+      "original": "24eb3c0524d99651ce021938a6d617bf753f1b53",
+      "integrated": "24eb3c0524d99651ce021938a6d617bf753f1b53",
+      "actual": "24eb3c0524d99651ce021938a6d617bf753f1b53",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/pr-search.md",
+      "original": "e4422d36f1119152cebf8172e6f5f91246eff3ad",
+      "integrated": "e4422d36f1119152cebf8172e6f5f91246eff3ad",
+      "actual": "e4422d36f1119152cebf8172e6f5f91246eff3ad",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/price-volume-page.json",
+      "original": "68aa2720fbf1ec60126e0d3275b4ffc3d8c1f8ea",
+      "integrated": "68aa2720fbf1ec60126e0d3275b4ffc3d8c1f8ea",
+      "actual": "68aa2720fbf1ec60126e0d3275b4ffc3d8c1f8ea",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/providers.csv",
+      "original": "c0916e3d6848527819b71131ec30fa60303d63be",
+      "integrated": "c0916e3d6848527819b71131ec30fa60303d63be",
+      "actual": "c0916e3d6848527819b71131ec30fa60303d63be",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/providers.md",
+      "original": "27c4896070646df1e3bd6619f77cef01aa02a5e9",
+      "integrated": "27c4896070646df1e3bd6619f77cef01aa02a5e9",
+      "actual": "27c4896070646df1e3bd6619f77cef01aa02a5e9",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/remaining307.csv",
+      "original": "a4e84e4aa54ab57977d782c4b0705de65829b0c9",
+      "integrated": "a4e84e4aa54ab57977d782c4b0705de65829b0c9",
+      "actual": "a4e84e4aa54ab57977d782c4b0705de65829b0c9",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/rolling.csv",
+      "original": "f5e46c064e79c095c1705aecac3dd4e146b56717",
+      "integrated": "f5e46c064e79c095c1705aecac3dd4e146b56717",
+      "actual": "f5e46c064e79c095c1705aecac3dd4e146b56717",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/strategy.md",
+      "original": "ed7c2a248c84bebebbf09834da670eb9fa734444",
+      "integrated": "ed7c2a248c84bebebbf09834da670eb9fa734444",
+      "actual": "ed7c2a248c84bebebbf09834da670eb9fa734444",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/trace.csv",
+      "original": "3631ac96f98b086f209d08d560170f5522f5c8c2",
+      "integrated": "3631ac96f98b086f209d08d560170f5522f5c8c2",
+      "actual": "3631ac96f98b086f209d08d560170f5522f5c8c2",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/tsp-core.md",
+      "original": "5a25cfc12578310f3fe5d8b96d91dd8619186d8d",
+      "integrated": "5a25cfc12578310f3fe5d8b96d91dd8619186d8d",
+      "actual": "5a25cfc12578310f3fe5d8b96d91dd8619186d8d",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/reuse-20261219/updates.md",
+      "original": "e04fb3e7ce2e0247acd44021a4ac42194f8cc67a",
+      "integrated": "e04fb3e7ce2e0247acd44021a4ac42194f8cc67a",
+      "actual": "e04fb3e7ce2e0247acd44021a4ac42194f8cc67a",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-close-20261218.json",
+      "original": "81d30bc914533ea5dc31ba089fd14a0adea404f5",
+      "integrated": "81d30bc914533ea5dc31ba089fd14a0adea404f5",
+      "actual": "81d30bc914533ea5dc31ba089fd14a0adea404f5",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-turnover-20261218.json",
+      "original": "a1248a148e0d27f7738ad17b2004f02b1ab713d1",
+      "integrated": "a1248a148e0d27f7738ad17b2004f02b1ab713d1",
+      "actual": "a1248a148e0d27f7738ad17b2004f02b1ab713d1",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/rule-volume-20261218.json",
+      "original": "fb824f226086f274e9109f040c086864da8e5b40",
+      "integrated": "fb824f226086f274e9109f040c086864da8e5b40",
+      "actual": "fb824f226086f274e9109f040c086864da8e5b40",
+      "identicalOriginal": true
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/scope.csv",
+      "original": "6c5a2a8c6cbe18a435e607ae30c88293d2b91929",
+      "integrated": "1787c05333e0ed84c92de71b3c543c29b34c1859",
+      "actual": "1787c05333e0ed84c92de71b3c543c29b34c1859",
+      "identicalOriginal": false
+    },
+    {
+      "path": "docs/validation/fayo-168-20261217/stock-detail-20261218.json",
+      "original": "4bd4891876468e089cbf1d90bd044941d945bab5",
+      "integrated": "4bd4891876468e089cbf1d90bd044941d945bab5",
+      "actual": "4bd4891876468e089cbf1d90bd044941d945bab5",
+      "identicalOriginal": true
+    }
+  ],
+  "origTestsWithDeletions": [
+    "V6_BO/tests/assistant-news-digest-producer.test.js",
+    "V6_BO/tests/batch-quote-publication.test.js",
+    "V6_BO/tests/close-freeze-http.test.js",
+    "V6_BO/tests/data-source-readiness-audit.test.js",
+    "V6_BO/tests/em-request-budget.test.js",
+    "V6_BO/tests/fayo-legacy-backtest-finality-http.test.js",
+    "V6_BO/tests/fayo-shared-authority-http.test.js",
+    "V6_BO/tests/kline-history-pagination.test.js",
+    "V6_BO/tests/market-consumer-contract.test.js",
+    "V6_BO/tests/monitor-capacity.test.js",
+    "V6_BO/tests/news-current-projection.test.js",
+    "V6_BO/tests/opportunity-radar.test.js",
+    "V6_BO/tests/phase4-reserved-cash-completeness.test.js",
+    "V6_BO/tests/product-market-scope.test.js",
+    "V6_BO/tests/quote-anomaly-intake.test.js",
+    "V6_BO/tests/selection-command.test.mjs",
+    "V6_BO/tests/stock-measurements.test.js"
+  ],
+  "identicalOriginalFiles": 82,
+  "retentionExit": 1,
+  "routesAbsent": [
+    "/api/feishu/probe",
+    "/api/lock/pending-approve",
+    "/api/lock/pending-list",
+    "/api/lock/pending-status"
+  ],
+  "routesAdded": [
+    "/api/paper/ledger-recon-readback",
+    "/api/research/recon-health-readback"
+  ],
+  "diagnostic": "Strict path retention and equality, not full product signoff."
+}

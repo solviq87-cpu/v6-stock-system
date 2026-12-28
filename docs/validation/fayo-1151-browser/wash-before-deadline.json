@@ -1,0 +1,316 @@
+{
+  "sha": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+  "sourceSha256": "52fedd2d81c68d52bdbcb5c6b0933b4824c4a9f1ec2954689dc7fe5820467964",
+  "rosterSha256": "cf99574f919a2cd17dbc7e57e4ea6982a0436f98225f230891a586458b63754d",
+  "live": false,
+  "physicalDevice": false,
+  "trade": false,
+  "notify": false,
+  "ids": [
+    "FD243",
+    "FD244",
+    "FD251",
+    "FD252"
+  ],
+  "rows": [
+    {
+      "width": 1440,
+      "entry": "/nova/index.html#/opportunities/wash",
+      "role": "edit",
+      "stage": "recompute",
+      "method": "POST",
+      "status": 200,
+      "sha256": "0e12c5857515e030a1fd8424f311ab5a6f28fb5fde0d4965cce369ae1f6e6abb",
+      "text": "主动重算 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005047718,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 1440,
+      "entry": "/nova/index.html#/opportunities/wash",
+      "role": "edit",
+      "stage": "readback",
+      "method": "GET",
+      "status": 200,
+      "sha256": "2890c1205e5c49d1a0d71b0c8852ddf2c9141705a002a502fb5fe0ec93f6c4f4",
+      "text": "读取结果 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005047718,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 1440,
+      "entry": "/",
+      "role": "edit",
+      "stage": "phoenix",
+      "method": "GET",
+      "status": 200,
+      "sha256": "2890c1205e5c49d1a0d71b0c8852ddf2c9141705a002a502fb5fe0ec93f6c4f4",
+      "text": "读取结果 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005047718,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/nova/index.html#/opportunities/wash",
+      "role": "edit",
+      "stage": "recompute",
+      "method": "POST",
+      "status": 200,
+      "sha256": "c906990ba9d28ac5db50fac2356c533c81001bcacbd6ef6aba8fd601d02505f9",
+      "text": "主动重算 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005061906,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/nova/index.html#/opportunities/wash",
+      "role": "edit",
+      "stage": "readback",
+      "method": "GET",
+      "status": 200,
+      "sha256": "f13ee4582d336c236a94c810d8afa7105f7291fd5cd95228eecaea7bd99e7881",
+      "text": "读取结果 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005061906,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "edit",
+      "stage": "phoenix",
+      "method": "GET",
+      "status": 200,
+      "sha256": "f13ee4582d336c236a94c810d8afa7105f7291fd5cd95228eecaea7bd99e7881",
+      "text": "读取结果 · 全部市场 · 2026-12-23\n\n接口报告数量 待核验 · 返回 0 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n当前无法确认命中数量。已预筛 0 只，取得可判定主力资金 0 只。 有 664 只未判定（行情 0、板块 664、历史证据 0、主力资金 0、待深判 0、异常 0），不可据此判定全部未命中。 流通市值低于40亿 156 只，未纳入本次选股。\n\n板块未判定中，缺归属 664、缺热度 0、市场均幅不完整 0。",
+      "data": {
+        "stockSnapshotAt": 1798005030870,
+        "stockSnapshotVersion": "08ff0521edfaa8bc63a61eafb682748be73232949cb305f0508cb13012431d1c",
+        "asOf": 1798005061906,
+        "status": "partial",
+        "count": null,
+        "items": [],
+        "washCoverage": {
+          "belowCap": 156,
+          "sectorGaps": {
+            "membership": 664,
+            "heat": 0,
+            "market": 0
+          },
+          "unjudged": 664,
+          "reasons": {
+            "quote": 0,
+            "sector": 664,
+            "history": 0,
+            "funds": 0,
+            "deferred": 0,
+            "error": 0
+          },
+          "deep": 0,
+          "judged": 0,
+          "matched": 0
+        },
+        "completeForScope": false,
+        "baseResearchUntil": 1798005534000
+      }
+    },
+    {
+      "width": 390,
+      "entry": "/m",
+      "role": "view",
+      "requests": [],
+      "text": "该池需要编辑权限"
+    }
+  ],
+  "source": "stocks-1798005030870.json",
+  "sourceCount": 5583,
+  "replayAt": 1798005036148,
+  "scope": "12/23 partial branch only. 12/25 offline failures do not establish live service failure. No positive approval or signature.",
+  "unmet": {
+    "FD243": "未见已发布真实非空逐股行，仅核验 GET 空行与未判定口径。",
+    "FD244": "未见可判定的真实整数 count；null 不能视作 0。",
+    "FD251": "缺自然盘中重算的真实非空行及原批次双宽逐股回读。",
+    "FD252": "缺自然盘中重算的真实整数与完整可核对统计口径。"
+  },
+  "observation": {
+    "2026-12-23/pm": {
+      "sha256": "0400090bc256cb314f0d55d34a2d15991aadc77ce254b2d2a19f7356b8d41744",
+      "washAttemptFieldPresent": false,
+      "washAttempts": 0,
+      "pair": null
+    },
+    "2026-12-25/am": {
+      "sha256": "9e9be4a2d3a3a53a4de737bf275df2ab3dd7ab97c97c6d5ace25e301a5a7ce25",
+      "washAttemptFieldPresent": true,
+      "washAttempts": 0,
+      "pair": null
+    },
+    "2026-12-25/pm": {
+      "sha256": "03457777df629ed27109b0b7d5b9ca843f53e865a70cf7ea23218eaa30945c64",
+      "washAttemptFieldPresent": true,
+      "washAttempts": 0,
+      "pair": null
+    }
+  },
+  "offlineFailure": [
+    {
+      "file": "stocks-1798174844130.json",
+      "inputSha256": "860faf4c93cbc14666837db7973dff6b10f929544cc5d743e29b94381b342340",
+      "snapshotVersion": "ce546e9d9ab2abfff055ee704dfec631d004cb1f1f54fe0b4df7f47385590544",
+      "replayAt": 1798174849395,
+      "method": "POST",
+      "status": "no response observed before 65000ms",
+      "rawLogSha256": "c1cc5237059e643f73ee3f7a544d1fb4b6a3d4d6c07ba21b71361f7c0979a7bb",
+      "requestFailed": null
+    },
+    {
+      "file": "stocks-1798181452693.json",
+      "inputSha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+      "snapshotVersion": "2e177acb9a33db46574112a5c6cfe11ebe56e3c7a151e1ca6f6ba59937418308",
+      "replayAt": 1798181610000,
+      "method": "POST",
+      "status": "no response observed before 65000ms",
+      "rawLogSha256": "9735593cedb2836add88b0e2efc186a2b9b3bd330b039647ab380cad3bc44c88",
+      "requestFailed": "net::ERR_ABORTED"
+    }
+  ]
+}

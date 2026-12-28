@@ -1,0 +1,30 @@
+{
+  "queueRead": [
+    "empty",
+    "unreadable",
+    "empty"
+  ],
+  "invalidWritesDenied": [
+    "publish",
+    "update"
+  ],
+  "widths": [
+    390,
+    1440
+  ],
+  "denied": [
+    "requests",
+    "command",
+    "update",
+    "publish"
+  ],
+  "invalidSnapshots": 4,
+  "states": [
+    "unconfigured",
+    "empty",
+    "corrupt",
+    "restored"
+  ],
+  "commandCreated": false,
+  "pageWrites": []
+}

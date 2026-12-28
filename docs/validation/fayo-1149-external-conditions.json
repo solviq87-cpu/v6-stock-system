@@ -1,0 +1,1226 @@
+{
+  "rows": [
+    {
+      "id": "04.a",
+      "originalTask": "历史全市场重演 · 在合法历史数据范围按历史交易日真实名册扫描全市场",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/historical-universe.js:11",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "逐日合法历史全市场名册及同日行情",
+      "requiredAuthorization": "授权读取、存储并用历史名册运行隔离全市场扫描",
+      "evidence": {
+        "original": "E-DTL-52 显式名册提供时的收盘扫描/开盘买入控制通过；全市场范围和名册真实性未认证",
+        "localRun": null
+      }
+    },
+    {
+      "id": "04.b",
+      "originalTask": "历史全市场重演 · 覆盖当时股票、新股、退市股、停牌股和特殊状态",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/historical-universe.js:11",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "含新股、停复牌、ST 和退市有效区间的历史名册",
+      "requiredAuthorization": "授权历史状态档逐日读取及离线研究",
+      "evidence": {
+        "original": " ",
+        "localRun": null
+      }
+    },
+    {
+      "id": "15.b",
+      "originalTask": "盘中突然跳水 · 验证风险识别、数据更新、策略响应和通知延迟",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/daily-market-path-review.js:24",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "原跳水分钟行情、策略触发及推送各端时间戳",
+      "requiredAuthorization": "批准只读原回执及指定私密接收端现场实测",
+      "evidence": {
+        "original": " ",
+        "localRun": null
+      }
+    },
+    {
+      "id": "23.a",
+      "originalTask": "政策及突发事件冲击 · 仅研究合法历史资料支持的政策、重大公告和外围冲击",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/capital-policy-readout.js:5",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "原公告或政策原文、发布时间、首次可知时和更正轨迹",
+      "requiredAuthorization": "确认具体历史来源允许离线研究",
+      "evidence": {
+        "original": " ",
+        "localRun": null
+      }
+    },
+    {
+      "id": "49.d",
+      "originalTask": "数据增量价值实验 · 研究新闻独立贡献",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/factor-marginal-contribution.js:18",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "独立股票与日期段及五期限成熟新闻对照样本",
+      "requiredAuthorization": "批准合法新闻时点和历史行情用于对照回放",
+      "evidence": {
+        "original": " ",
+        "localRun": null
+      }
+    },
+    {
+      "id": "80.p",
+      "originalTask": "全系统最终实验评价 · 上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/dtl-rerun-schedule.js:50",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "所有尚未签收原项各自的执行证据",
+      "requiredAuthorization": "由各项所有者分别批准和签收",
+      "evidence": {
+        "original": " ",
+        "localRun": null
+      }
+    },
+    {
+      "id": "C15",
+      "originalTask": "设备授权与管理 · 批准、拒绝及撤销按真实动作二次确认，核对目标唯一性、返回计数并回读",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-live.js:28 / public/nova/muse-live.js:324 / public/nova/operations.js:1119",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实编辑设备和独立观看设备全流程",
+      "requiredAuthorization": "所有者用专用测试身份现场允许、拒绝、撤销并核对",
+      "evidence": {
+        "original": "9947703 双端读屏 16 行，临时服务双宽度核实取消、允许、拒绝、一次领取、撤销和清理，原界面编辑，Muse 编辑查待审不写。签码取消、隐藏及防重领另验。未验真实设备。；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。；隔离 green205 双角色390/1440，期限与剩余各24小时同接口，0小时到期提示，读取访问申请GET。只读无私密请求，未写入、未发送。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。只读未请求私有记录。另在隔离编辑身份打开该卡，仅核查看路径。",
+        "localRun": {
+          "approved": true,
+          "denied": true,
+          "scope": "临时 HTTP 设备"
+        }
+      }
+    },
+    {
+      "id": "C18",
+      "originalTask": "ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-live.js:31 / public/nova/muse-live.js:324",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "ETF 及资金逐条带口径、来源和时点的原样本",
+      "requiredAuthorization": "批准读取原始数据并在现场双端查看",
+      "evidence": {
+        "original": "9947703 双端读屏 19 行，资金接口可读，无已存研究报告。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。已打开工作区，内容和原始证据仍需逐项核对。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "C19",
+      "originalTask": "政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-live.js:32 / public/nova/muse-live.js:324",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "带首次可知时点且有更正或失效样本的原事件",
+      "requiredAuthorization": "批准读取事件原档和现场双端核对",
+      "evidence": {
+        "original": "9947703 双端读屏 20 行，政策、事件与公告，缺原始归档。 17a9818 cards168 双身份390触控/1440鼠标实点，入口读屏不签业务。 12/18 #1148 双宽入口复核（7094617 只读，续改隔离编辑）。已打开工作区，内容和原始证据仍需逐项核对。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "FN063",
+      "originalTask": "testPush · 测试推送 POST /api/test-push",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058 / public/nova/muse-live.js:368",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "指定私密收件端、原网关回执及设备实收",
+      "requiredAuthorization": "所有者明确批准单次测试消息和接收目标",
+      "evidence": {
+        "original": "cfg17log 原配置读回和临时收件箱。仅局部证据，非整项新版验收",
+        "localRun": {
+          "syntheticGatewayOutcomes": [
+            "accepted",
+            "rejected",
+            "unknown"
+          ],
+          "externalDelivery": false
+        }
+      }
+    },
+    {
+      "id": "FN065",
+      "originalTask": "releasePublish · 确认发布请求 POST /api/release/publish",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25224 / public/nova/operations.js:1261 / public/nova/muse-live.js:368",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "独立待发布请求及经授权的收箱/发布端",
+      "requiredAuthorization": "所有者明确批准选择的请求及投放前验收",
+      "evidence": {
+        "original": "ui75log 390/1440 原Nova临时收件箱选择、复核、取消，变更后确认失效。未实发。red75log 空选误入临时队列，green75log 整改后6组错误输入均零入队。",
+        "localRun": {
+          "emptySelectionAndViewerRejected": true,
+          "localQueueCount": 1,
+          "duplicateDeduped": true,
+          "released": false
+        }
+      }
+    },
+    {
+      "id": "FN066",
+      "originalTask": "releaseUpdate · 复核发布请求 POST /api/release/update",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25193 / public/nova/operations.js:1261 / public/nova/muse-live.js:368",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "受控发布状态转换及独立复核记录",
+      "requiredAuthorization": "所有者明确批准对指定试验请求记录复核结果",
+      "evidence": {
+        "original": "ui75log 390/1440 原Nova临时收件箱选择、复核、取消，变更后确认失效。未实发。原_test_release_api 临时目录核对阶段、文件及说明。",
+        "localRun": {
+          "invalidReviewAndViewerRejected": true,
+          "localFileStage": "verified",
+          "released": false
+        }
+      }
+    },
+    {
+      "id": "FD008",
+      "originalTask": "C11、C25 POST /api/test-push ok",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实原界面测试推送的 ok 字段",
+      "requiredAuthorization": "批准向指定私密收件端测试一次并核对",
+      "evidence": {
+        "original": "字段实测 9 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "ok",
+          "values": {
+            "accepted": true,
+            "rejected": false,
+            "unknown": false
+          }
+        }
+      }
+    },
+    {
+      "id": "FD009",
+      "originalTask": "C11、C25 POST /api/test-push gatewayStatus",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实网关受理、拒绝或未知结果原回包",
+      "requiredAuthorization": "批准只读该次指定私密测试回执",
+      "evidence": {
+        "original": "字段实测 10 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "gatewayStatus",
+          "values": {
+            "accepted": "accepted",
+            "rejected": "rejected",
+            "unknown": "unknown"
+          }
+        }
+      }
+    },
+    {
+      "id": "FD010",
+      "originalTask": "C11、C25 POST /api/test-push channel",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实原界面显示所选私密通道",
+      "requiredAuthorization": "批准核对指定测试通道",
+      "evidence": {
+        "original": "字段实测 11 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "channel",
+          "values": {
+            "accepted": "飞书·私密",
+            "rejected": "飞书·私密",
+            "unknown": "飞书·私密"
+          }
+        }
+      }
+    },
+    {
+      "id": "FD011",
+      "originalTask": "C11、C25 POST /api/test-push mask",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际私密通道脱敏标识核对",
+      "requiredAuthorization": "管理端仅核对脱敏值，不导出地址或密钥",
+      "evidence": {
+        "original": "字段实测 12 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "mask",
+          "values": {
+            "accepted": "loca****vate",
+            "rejected": "loca****vate",
+            "unknown": "loca****vate"
+          }
+        }
+      }
+    },
+    {
+      "id": "FD012",
+      "originalTask": "C11、C25 POST /api/test-push tip",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:25043 / public/nova/operations.js:1058（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实测试反馈中空值、拒绝与未知提示",
+      "requiredAuthorization": "批准对指定测试回执作只读展示核对",
+      "evidence": {
+        "original": "字段实测 13 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。隔离受理时为空串。拒绝和未知回执另验。",
+        "localRun": {
+          "field": "tip",
+          "values": {
+            "accepted": "",
+            "rejected": "飞书拒绝了请求参数，请检查消息格式；更换机器人地址通常不能解决。",
+            "unknown": "未取得有效回执，暂不自动重推。请先核对飞书消息和网络状态。"
+          }
+        }
+      }
+    },
+    {
+      "id": "FD067",
+      "originalTask": "C14、C16 POST /api/lock/forgot expiresIn",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实找回签发回执及秒数显示",
+      "requiredAuthorization": "所有者批准专用测试身份的一次私密验证码请求",
+      "evidence": {
+        "original": "字段实测 68 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "expiresIn",
+          "value": 300,
+          "transport": "local simulation"
+        }
+      }
+    },
+    {
+      "id": "FD068",
+      "originalTask": "C14、C16 POST /api/lock/forgot resendAfter",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实找回界面重发倒计时及限流回执",
+      "requiredAuthorization": "所有者批准专用测试身份的限次重试窗口",
+      "evidence": {
+        "original": "字段实测 69 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "resendAfter",
+          "value": 60,
+          "transport": "local simulation"
+        }
+      }
+    },
+    {
+      "id": "FD069",
+      "originalTask": "C14、C16 POST /api/lock/forgot deliveryStatus",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实私密投递原回执和设备确认",
+      "requiredAuthorization": "批准专用私密测试收件端与原结果读取",
+      "evidence": {
+        "original": "字段实测 70 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "deliveryStatus",
+          "value": "pending",
+          "transport": "local simulation"
+        }
+      }
+    },
+    {
+      "id": "FD070",
+      "originalTask": "C14、C16 POST /api/lock/forgot deliveryChannel",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26827,24973 / public/nova/ui.js:303（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际账户私密验证码通道显示",
+      "requiredAuthorization": "批准只读核对原身份私密通道",
+      "evidence": {
+        "original": "字段实测 71 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "deliveryChannel",
+          "value": "private-feishu",
+          "transport": "local simulation"
+        }
+      }
+    },
+    {
+      "id": "FD073",
+      "originalTask": "C14、C16 POST /api/lock/verify-code expiresIn",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26862,24973 / public/nova/ui.js:316（接口级；首读行另列）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际设备验证结果和有效期",
+      "requiredAuthorization": "所有者在专用测试身份上完成一次验证码验证",
+      "evidence": {
+        "original": "字段实测 74 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。",
+        "localRun": {
+          "field": "expiresIn",
+          "value": 300,
+          "transport": "local simulation"
+        }
+      }
+    },
+    {
+      "id": "FD074",
+      "originalTask": "C16 POST /api/lock/bind-phone bound",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际设备合法绑定与回读",
+      "requiredAuthorization": "所有者批准专用测试身份和找回标识的绑定",
+      "evidence": {
+        "original": "字段实测 75 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。。12/18 绑定成功 POST 与回读 bound 同为 true，操作切换为换绑",
+        "localRun": {
+          "field": "bound",
+          "write": true,
+          "read": true
+        }
+      }
+    },
+    {
+      "id": "FD075",
+      "originalTask": "C16 POST /api/lock/bind-phone masked",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际设备合法绑定的脱敏回读",
+      "requiredAuthorization": "所有者批准并只展示脱敏的测试找回标识",
+      "evidence": {
+        "original": "字段实测 76 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。。12/18 POST 与 GET 的 masked 和页面完全一致，核对脱敏格式且不回显明文",
+        "localRun": {
+          "field": "masked",
+          "write": "120******23",
+          "read": "120******23"
+        }
+      }
+    },
+    {
+      "id": "FD076",
+      "originalTask": "C16 POST /api/lock/bind-phone ownershipVerified",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26963 / public/nova/operations.js:1206（接口级；首读行另列） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际操作仍明确未证明归属",
+      "requiredAuthorization": "所有者批准使用其指定测试标识和实机",
+      "evidence": {
+        "original": "字段实测 77 行 · 隔离原界面 POST · 临时服务原页面操作，见隔离回执。无实盘、真实收件或真实权限证据。。12/18 POST 与 GET 的 ownershipVerified 均严格为 false，页面明确未验证号码归属",
+        "localRun": {
+          "field": "ownershipVerified",
+          "write": false,
+          "read": false
+        }
+      }
+    },
+    {
+      "id": "RT027",
+      "originalTask": "/api/lock/bind-phone 路由权限及异常边界 POST T",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26963 / public/nova/operations.js:1206（处理入口，方法分支另核） / public/nova/muse-live.js pointToRecovery / public/nova/operations.js recoveryReadout、recoveryPhoneForm / server.js /api/lock/bind-phone",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "绑定授权矩阵仍缺异会话、设备撤权与真实现场",
+      "requiredAuthorization": "本地扩展可直接执行，现场仅测试身份须所有者允许",
+      "evidence": {
+        "original": "mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵。12/18 编辑临时账户一次确认换绑，取消与挑战拒绝未产生正式写入",
+        "localRun": {
+          "anonymousViewerWrongPhoneDenied": true,
+          "requiredProof": true,
+          "failedWritePreservesPriorBindingAndGrant": true,
+          "concurrentSaves": 1,
+          "otherRoleAndReplayDenied": true,
+          "editorReadback": "120******23"
+        }
+      }
+    },
+    {
+      "id": "RT028",
+      "originalTask": "/api/lock/change 路由权限及异常边界 POST T",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26511,24972 / public/nova/operations.js:1187（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "改密保存中断、重试及原私密确认成功路径",
+      "requiredAuthorization": "本地扩展可直接执行，现场改密须独立测试身份",
+      "evidence": {
+        "original": "sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵",
+        "localRun": {
+          "rejectsAnonymousViewerWrongPasswordAndRole": true,
+          "unchangedPreservesViewer": true,
+          "configuredPrivateChannelRequiresProof": true
+        }
+      }
+    },
+    {
+      "id": "RT030",
+      "originalTask": "/api/lock/forgot 路由权限及异常边界 POST A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26827,24973 / public/nova/ui.js:303（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "原私密通道不可达和异会话重试、限流恢复",
+      "requiredAuthorization": "本地故障扩展可直接执行，现场验证码须指定收件授权",
+      "evidence": {
+        "original": "mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵",
+        "localRun": {
+          "invalidPhoneAndViewerDenied": true,
+          "unconfiguredThenLocalIssued": true
+        }
+      }
+    },
+    {
+      "id": "RT031",
+      "originalTask": "/api/lock/otp-delivery 路由权限及异常边界 POST A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26856,24973 / public/nova/ui.js:310（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "原网关失败及未知状态与恢复的完整分支",
+      "requiredAuthorization": "本地故障可直接执行，原回执读取需私密管理员批准",
+      "evidence": {
+        "original": "green75log 匿名、观看缺票据均拒绝，未发码。",
+        "localRun": {
+          "noCookieWrongCookieAndPurposeDenied": true,
+          "localAcceptedThenConsumed": true
+        }
+      }
+    },
+    {
+      "id": "RT034",
+      "originalTask": "/api/lock/phone 路由权限及异常边界 GET A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26980,24973 / public/nova/operations.js:1150（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "公开状态和脱敏字段的断线、异常方法及重启回读",
+      "requiredAuthorization": "隔离补证无需额外授权，现场只读核验须所有者同意",
+      "evidence": {
+        "original": "105原路由 37 行 · 编辑 GET 200",
+        "localRun": {
+          "privateMaskOnlyEditor": true,
+          "boundFlagPublic": true
+        }
+      }
+    },
+    {
+      "id": "RT036",
+      "originalTask": "/api/lock/status 路由权限及异常边界 GET A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26379,24972 / public/nova/muse-live.js:227（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "现场身份、网关层与真实隔离代理后的状态回读",
+      "requiredAuthorization": "现场仅允许授权身份及只读状态检查",
+      "evidence": {
+        "original": "105原路由 39 行 · 只读 GET 200、编辑 GET 200",
+        "localRun": {
+          "threeRoles": true,
+          "getNoStore": true,
+          "postStatus": 405,
+          "postReturnedRole": null
+        }
+      }
+    },
+    {
+      "id": "RT037",
+      "originalTask": "/api/lock/trust 路由权限及异常边界 POST A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26983,24972（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "新设备合法完成私密验证后重试、跨设备及过期",
+      "requiredAuthorization": "本地扩展可直接执行，现场须所有者明确批准新测试设备",
+      "evidence": {
+        "original": "src72log 临时设备编辑受信，观看待审批，未签真机。",
+        "localRun": {
+          "viewerCannotSelectEditor": true,
+          "viewerPendingApproval": true,
+          "newDeviceRequiresProofAndKnownDeviceSucceeds": true
+        }
+      }
+    },
+    {
+      "id": "RT038",
+      "originalTask": "/api/lock/unlock 路由权限及异常边界 POST A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26457,24972 / public/nova/app.js:721（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "合法新设备校验、撤权后重连及限流恢复",
+      "requiredAuthorization": "本地扩展可直接执行，现场须批准专用身份与设备",
+      "evidence": {
+        "original": "sec16b 原身份页面签码、兑换、改密和新登录，缺完整权限矩阵；50a208e gate39 原页面两宽度申请、待批、二次确认批准和拒绝，申请端状态对应。",
+        "localRun": {
+          "viewerCannotSelectEditor": true,
+          "malformedJsonDenied": true,
+          "validRetry": true,
+          "newDeviceRequiresProofAndKnownDeviceSucceeds": true
+        }
+      }
+    },
+    {
+      "id": "RT039",
+      "originalTask": "/api/lock/verify-code 路由权限及异常边界 POST A",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:26862,24973 / public/nova/ui.js:316（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "过期或真实网关异常之后的安全重新签发",
+      "requiredAuthorization": "本地故障可直接执行，现场须指定私密收件授权",
+      "evidence": {
+        "original": "mail17log 临时信箱签发、核验、换绑，缺完整权限矩阵",
+        "localRun": {
+          "wrongDeviceAndCodeDenied": true,
+          "concurrentValidVerificationSuccesses": 1
+        }
+      }
+    },
+    {
+      "id": "RT094",
+      "originalTask": "/api/settings/feishu 路由权限及异常边界 GET T、POST T",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:25082 / public/nova/muse-live.js:371（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "可信编辑者授权配置更新、并发修订及失败恢复",
+      "requiredAuthorization": "本地使用临时机器人；现场改配置须原管理者批准",
+      "evidence": {
+        "original": "105原路由 97 行 · 编辑 GET 200、编辑 GET 403",
+        "localRun": {
+          "anonymousAndViewerDenied": true,
+          "editorReadRedacted": true,
+          "invalidWriteDenied": true
+        }
+      }
+    },
+    {
+      "id": "RT095",
+      "originalTask": "/api/shortline 路由权限及异常边界 GET V",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:28129 / public/nova/market.js:47（处理入口，方法分支另核）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "实际原短线结果及授权恢复回读",
+      "requiredAuthorization": "批准读取对应行情和现场只读业务，不触发发送",
+      "evidence": {
+        "original": "105原路由 98 行 · 编辑 GET 200",
+        "localRun": {
+          "anonymousDenied": true,
+          "viewerArchiveDenied": true,
+          "getNoStore": true,
+          "postStatus": 405,
+          "viewerOrdinaryLocked": false,
+          "viewerOrdinaryKeys": [
+            "board",
+            "boardFallback",
+            "canNotify",
+            "canTrade",
+            "candidates",
+            "freezeUnavailable",
+            "isSnapshot",
+            "items",
+            "marketFrozen",
+            "note",
+            "snapshotDay",
+            "snapshotRetained"
+          ],
+          "editorArchiveKeys": [
+            "board",
+            "boardFallback",
+            "canNotify",
+            "canTrade",
+            "candidates",
+            "freezeUnavailable",
+            "isSnapshot",
+            "items",
+            "marketFrozen",
+            "note",
+            "snapshotDay",
+            "snapshotRetained"
+          ]
+        }
+      }
+    },
+    {
+      "id": "R17",
+      "originalTask": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/server/opportunity-radar.js:27",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "带正式候选信号和因子分解的盘中原档",
+      "requiredAuthorization": "批准读取原信号和指定时段现场回放",
+      "evidence": {
+        "original": "C38 · radar86after 25 同口径得分与条件变化恢复，未取得有值样本。 r86view/edit 390触控、1440鼠标。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "R21",
+      "originalTask": "R21 飞书智能联动 · Radar→原24项对应（高级/详情按需展开）",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/notification-delivery-view.js:6",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "实际雷达触发、两通道回执和实收",
+      "requiredAuthorization": "批准特定雷达触发与每个接收端测试消息",
+      "evidence": {
+        "original": "C38 · radar86after 37/38/230 双通道原回执仅编辑者读取，未发送，未验证手机实收。 r86view/edit 390触控、1440鼠标。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "R22",
+      "originalTask": "R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/server/opportunity-radar.js:27",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "实际桌面手机同源页面及动作回执",
+      "requiredAuthorization": "允许专用双端账号、真实设备及只读检查",
+      "evidence": {
+        "original": "Muse冻结迁移 87 行 · 待真实业务验证",
+        "localRun": null
+      }
+    },
+    {
+      "id": "R24",
+      "originalTask": "R24 生产真实行情验收 · Radar→原24项对应（高级/详情按需展开）",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/radar-public-lifecycle.js:12",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "生产交易时段行情身份、原始时间及路由回执",
+      "requiredAuthorization": "批准生产只读核对和供应商许可的样本检查",
+      "evidence": {
+        "original": "Muse冻结迁移 89 行 · 待真实业务验证",
+        "localRun": null
+      }
+    },
+    {
+      "id": "REPORT06",
+      "originalTask": "策略正确性及有效性",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/strategy/holdout-backtest.js:4（报告输入）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "提前冻结规则、首次可知数据、成本及独立样本外收益",
+      "requiredAuthorization": "批准原数据的离线回测与费用模型取值",
+      "evidence": {
+        "original": "阶段记录 000586 量比和均线复算，策略有效性未验",
+        "localRun": null
+      }
+    },
+    {
+      "id": "REPORT08",
+      "originalTask": "手机端及电脑端验收",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-live.js:65（报告输入）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "iOS 和电脑实机实操及同源回执",
+      "requiredAuthorization": "指定实机和现场测试身份，授权其登录",
+      "evidence": {
+        "original": "阶段记录 双视口，真机未验",
+        "localRun": null
+      }
+    },
+    {
+      "id": "REPORT10",
+      "originalTask": "长期运行与性能",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "server.js:8（报告输入）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "跨时段长跑、资源增长及故障恢复记录",
+      "requiredAuthorization": "批准在专用环境长期运行及读取指标",
+      "evidence": {
+        "original": "阶段记录 18:44–18:48 两个隔离后端各读取 32 次。只读与编辑 P95 1119 / 1292 毫秒。见 health-read.csv",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS04",
+      "originalTask": "上市、ST、停复牌、退市及历史名册有效期",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/security-lifecycle-evidence.js:11",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "证券状态历史有效区间、退市与退市前停牌样本",
+      "requiredAuthorization": "授权合法状态档及离线研究",
+      "evidence": {
+        "original": "隔离工程证据 · pit84 26–29、green83 50–55 历史成员可知时间、旧账与研究账的未知状态禁开，缺全量历史名册及退市样本。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS31",
+      "originalTask": "长稳网络、数据库、缓存、队列及历史增长",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "src/core/market-request-governor.js:19",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "网络、数据库、缓存、队列及历史增量的长稳观测",
+      "requiredAuthorization": "批准在隔离环境长跑和记录容量，无需生产写权限",
+      "evidence": {
+        "original": "隔离工程证据 · sample73log 原 e213b93 隔离15分钟仅进程、文件及描述符观察，长周期与队列容量未完成。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS43",
+      "originalTask": "所有者Ubuntu全量回归与开机自启、WSL更新",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "scripts/run-full-regression.sh（关联范围）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "所有者 Ubuntu/WSL 与自启、升级、重启全量回归",
+      "requiredAuthorization": "所有者批准指定环境和自启配置变更",
+      "evidence": {
+        "original": "#168 P0",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS45",
+      "originalTask": "Gitee国内镜像及联网可达性",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "原#168外部任务，无已核实的本地等价实现",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "指定国内镜像、同步规则和实测网络",
+      "requiredAuthorization": "仓库所有者批准 Gitee 目标及最小同步凭据",
+      "evidence": {
+        "original": "#168 P1",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS46",
+      "originalTask": "前向60交易日因子研究与升级守门",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/factor-health.js:13",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "自然形成的 60 交易日原始因子和升级复核",
+      "requiredAuthorization": "指定只读采样、存储与升级守门审批人",
+      "evidence": {
+        "original": "隔离工程证据 · src/core/factor-shadow-evolution.js 210–258 原1/5/20/60协议与 sys81tap 33/40/53 分割和升级门禁。未取得自然60交易日。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS47",
+      "originalTask": "手机远程HTTPS及零费用运行核验",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "public/nova/muse-live.html（关联范围）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "现行零费用远程 HTTPS 地址和手机真机",
+      "requiredAuthorization": "所有者批准通过原网关和专用身份访问",
+      "evidence": {
+        "original": "现有隔离预览，真机未验",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SYS48",
+      "originalTask": "WorkBuddy发现服务与实际版本、身份、行情和回执",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "原#168外部任务，无已核实的本地等价实现",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "已授权管理端发现服务与实际版本、行情及回执",
+      "requiredAuthorization": "批准工作台发现入口与限定只读核对",
+      "evidence": {
+        "original": "交接 discover 异常",
+        "localRun": null
+      }
+    },
+    {
+      "id": "STR12",
+      "originalTask": "持续跟踪 · 分别记录 T+1、T+3、T+5、T+10、T+20，未成熟、缺价和失败分列。",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/forward-tracking-store.js:15",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "原信号达到 T+1/3/5/10/20 并含缺价、停牌、未运行记录",
+      "requiredAuthorization": "批准按自然交易日读取已成熟回执",
+      "evidence": {
+        "original": "策略有效性 15 行；历史DTL实验不外推",
+        "localRun": null
+      }
+    },
+    {
+      "id": "EV12",
+      "originalTask": "接力05、06、07分开核对真实封单和晋级",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/market.js:49",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "接力 05、06、07 同日真实封单及各阶段晋级证据",
+      "requiredAuthorization": "批准合法盘口数据与现场独立复核",
+      "evidence": {
+        "original": "交接48+2，未签",
+        "localRun": null
+      }
+    },
+    {
+      "id": "UI06",
+      "originalTask": "C16验证码签发、验证、换绑及恢复",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/operations.js:27 / public/nova/operations.js:1158",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件",
+        "执行隔离原接口并保留实测回执"
+      ],
+      "outstanding": "真实账户与指定实机签发、验证、换绑及恢复",
+      "requiredAuthorization": "所有者批准独立测试账号和私密收件端",
+      "evidence": {
+        "original": "1634e15、reset18log，未真实发送；隔离 green205 双角色390/1440，号码归属未验证，缺失、冲突、未脱敏三种异常拦截。只读无私密请求，未写入、未发送。",
+        "localRun": {
+          "localIssueVerifyAndBind": true,
+          "realDelivery": false,
+          "passwordResetRun": false
+        }
+      }
+    },
+    {
+      "id": "ACT11",
+      "originalTask": "横屏K线 · 双端真实操作与状态校验",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-charts.js:4",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "iOS 横屏原生 K 线交互和桌面对应状态",
+      "requiredAuthorization": "批准测试设备、登录及只读行情",
+      "evidence": {
+        "original": "directfull77、directsmall78，复用冻结层。320/375旋转、双点位长按，横屏568/845防重复旋转，桌面1440移动指针，关闭、重开、Esc。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "ACT14",
+      "originalTask": "周六休市清除旧信号 · 双端真实操作与状态校验",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/client.js:2",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "实际历史信号和周六清除结果的双端实机",
+      "requiredAuthorization": "批准读取原档和实机只读检查",
+      "evidence": {
+        "original": "week120red 周五跨周六旧视图只提示未清除，week120green 390触控1440鼠标在隔离空实例控制时钟后清除并回到指挥中心。C40回放12/11、12/12三股，条件变更清空，缺研究版本不认零命中。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "ACT15",
+      "originalTask": "买卖限价AB原约束 · 双端真实操作与状态校验",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/operations.js:27",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "A/B 原委托、部分成交、撤单、限价及拒绝记录",
+      "requiredAuthorization": "授权脱敏原证据和专用实机，不发真实委托",
+      "evidence": {
+        "original": "switch127green：390触控、1440鼠标，C10编辑B→A→B只取一次账户，观看不读私有账本。limit124red 离线账本10元买入接纳10.001，修正精度、拒单日期、分批均价；limit126b 72通过，含两个独立临时账本及重启。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "ACT17",
+      "originalTask": "原生日期控件 · 双端真实操作与状态校验",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "public/nova/muse-live.js:893",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "实际 iOS 原生日期控件、错股和缺档反馈",
+      "requiredAuthorization": "批准已有测试数据、设备及只读登录",
+      "evidence": {
+        "original": "directdate80、date80final 原生日期2026-12-17改16，缺档与错股独立验证，非iOS。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SITE01",
+      "originalTask": "iOS真机实操与电脑端一致性",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "public/nova/muse-live.html（关联范围）（非外部验证）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "iOS 和电脑实机、同账户原页面结果",
+      "requiredAuthorization": "批准指定的现场专用登录和设备访问",
+      "evidence": {
+        "original": "390触摸仅浏览器",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SITE02",
+      "originalTask": "真实身份账户权限和受限状态",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "server.js:24972",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "所有者确认真实身份及可读写边界",
+      "requiredAuthorization": "所有者提供受控的两类测试身份及现场访问",
+      "evidence": {
+        "original": "双角色隔离",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SITE03",
+      "originalTask": "飞书双通道实际发送、设备实收与回执",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/notification-delivery-view.js:6（非外部验证）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "两通道实际发送、设备收件及回执",
+      "requiredAuthorization": "所有者明确批准各通道、收件人和次数",
+      "evidence": {
+        "original": "临时邮箱不算",
+        "localRun": null
+      }
+    },
+    {
+      "id": "SITE04",
+      "originalTask": "生产投放后运行身份、版本、回退验证",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "scripts/fayo-release-handoff.cjs（关联范围）（非外部验证）",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "授权生产安装后身份、版本与回退验证",
+      "requiredAuthorization": "所有者指定版本和发布窗口并明确批准安装或回退",
+      "evidence": {
+        "original": "未部署",
+        "localRun": null
+      }
+    },
+    {
+      "id": "OUT06",
+      "originalTask": "逐任务区分代码、合并、实际运行与正式验收",
+      "originalState": 5,
+      "basis": "E43",
+      "sourceEntry": "docs/validation/fayo-168-20261217/items.csv",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "逐任务实际合并、运行回执和签收归档",
+      "requiredAuthorization": "合并者、环境所有者和验收人分别记录授权事实",
+      "evidence": {
+        "original": "#1147 未合并",
+        "localRun": null
+      }
+    },
+    {
+      "id": "MD34",
+      "originalTask": "交易所或授权供应商原始盘口异动事件逐条核验",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/abnormal-move-evidence.js:8（仅本地计算，不能替代原始流） / src/core/monitor-capacity.js / src/core/fast-stock-moves.js",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "有原事件编号和时点的证券盘口逐事件流",
+      "requiredAuthorization": "原数据提供者确认免新增费的自动读取、保存和验收用途",
+      "evidence": {
+        "original": "12/18 14:44 专项核对腾讯 ff、通达信、同花顺和东财。未取得新增可用资金或原速，不用代理值替代。详见 HANDOFF 分层验收。12/18 逐源核验。供应商涨速、60 秒变化、五分钟、日涨跌和低点反弹各自独立。盘口逐事件时间、用途、领先性未核，未提权。 12/18 7423897 后续批。当日未获原生接口使用及额度凭据，腾讯缺速，涨停观察不作盘口原始事件。 12/18 午间核验 7409dde 后续批。未取得 09:40 原始盘口事件及授权凭据，不以本地异动或榜单代替。 12月18日见 HANDOFF 并发收尾与 AKShare 核对，东财法律声明含行情展示限制；AKShare stock_changes_em 输出时间无交易日，未证免费自动使用。126项登记未见明确原始异动合同，abnormal-move-evidence 与 fast-stock-moves 是本地推导。C38 已分开披露。。12/18北京时间09:40核原生盘口、独立源日期与先后，未通过不启用插队。",
+        "localRun": null
+      }
+    },
+    {
+      "id": "MD35",
+      "originalTask": "板块原始异动逐事件与生效成分核对",
+      "originalState": 5,
+      "basis": "D24",
+      "sourceEntry": "src/core/abnormal-move-evidence.js:8（仅本地计算，不能替代原始流） / public/nova/muse-live.js / source-review.csv",
+      "zeroCostActions": [
+        "重新核对原编号、历史证据和独立条件"
+      ],
+      "outstanding": "板块逐事件原文、事件时钟和当日生效成分",
+      "requiredAuthorization": "原数据提供者确认免新增费的读取和成分交叉核验用途",
+      "evidence": {
+        "original": "12/18 14:44 专项核对腾讯 ff、通达信、同花顺和东财。未取得新增可用资金或原速，不用代理值替代。详见 HANDOFF 分层验收。12/18 逐源核验。行业及概念资金排行与板块逐条原始异动分开。未取得板块原生事件。 12/18 7423897 后续批。缺逐条事件与生效成分，未将板块聚合当事件流。 12/18 午间核验 7409dde 后续批。无可核 09:40 板块原生事件、原日时或原价依据，未作领先判断。 12月18日见 HANDOFF 并发收尾与 AKShare 核对，AKShare stock_board_change_em 为汇总，缺逐事件时点及授权。原登记未证原始板块事件权利，C38 已标无回执。板块强度及成分涨速不作事件。。板块事件和个股分验，不以涨速榜代替。",
+        "localRun": null
+      }
+    }
+  ],
+  "total": 64,
+  "localEvidenceRows": 29,
+  "scope": "新临时账号、临时磁盘、回环 HTTP、Feishu 传输在进程内模拟，未部署或外发"
+}

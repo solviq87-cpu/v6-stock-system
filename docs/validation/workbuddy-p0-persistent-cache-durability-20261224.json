@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-17",
+  "date": "2026-12-24",
+  "localBranch": "workbuddy/fayo-wb04-local-20261223",
+  "candidateBranch": "workbuddy/fayo-lineage-coverage-20261223",
+  "candidatePr": 1150,
+  "parent": "0d5ffede5163d41b74d2fc5c5837f77f4a310326",
+  "executionStage": "①基线与P0修复（包括WB10）",
+  "workItem": "持久研究缓存首次发布目录同步及同字节恢复文件同步回补",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "baselineEvidence": {
+    "sources": [
+      "docs/validation/workbuddy-windows-directory-sync-20261224.json",
+      "docs/validation/workbuddy-p0-integrated-run-durability-20261224.json"
+    ],
+    "finding": "persistent-research-cache首次link发布后仍直接fsync目录；同字节重放及前次目录故障后的恢复又以只读文件句柄fsync，Windows均在已见缓存字节后返回CACHE_PUBLICATION_UNCONFIRMED",
+    "originalLedgerIdsSigned": [],
+    "note": "本批只关闭已复现的缓存持久化缺陷，不把任何原1229编号标记为签收，也不把第①阶段写成全部完成"
+  },
+  "reproductionBeforeFix": {
+    "mainScript": {
+      "file": "V6_BO/tests/persistent-research-cache.test.js",
+      "firstError": "CACHE_PUBLICATION_UNCONFIRMED: 缓存已发布，持久性或清理未确认",
+      "stack": "persistent-research-cache.js:195，首次保存目录同步"
+    },
+    "diskWorkerBeforeProductionFix": {
+      "file": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "tests": 10,
+      "pass": 3,
+      "fail": 7,
+      "skipped": 0,
+      "durationMs": 735.2009
+    },
+    "afterProductionFixBeforeAddedReplayRegression": {
+      "tests": 10,
+      "pass": 7,
+      "fail": 3,
+      "skipped": 0,
+      "durationMs": 2337.1461,
+      "remaining": "三项既有内容替换路径先遇到系统util-linux flock缺失"
+    }
+  },
+  "fix": {
+    "file": "V6_BO/src/strategy/persistent-research-cache.js",
+    "directorySync": "首次link、后续rename及同字节确认后的父目录同步统一复用settings-paths.js syncDirectory(fs,fd)",
+    "unsupportedDirectorySync": "仅Windows EPERM、EINVAL、EISDIR按目录平台不支持处理；目录EIO及其他错误继续抛出",
+    "sameByteReplay": "非Windows保持O_RDONLY；Windows以O_RDWR|O_NOFOLLOW|O_NONBLOCK重新打开已经哈希及身份核验的同一inode，只执行强制fsync，不写、不替换、不重命名",
+    "failureClosure": "permit后文件fsync或目录同步失败仍返回公开CACHE_PUBLICATION_UNCONFIRMED；内部探针标记不进入公共异常",
+    "unchangedContracts": [
+      "createPersistentResearchCache(adapt)及store/read/list公共接口",
+      "缓存schema、哈希、origin白名单、27至500行及400KB边界",
+      "临时文件wx/0600、首次文件写入和fsync、首次linkSync及后续renameSync",
+      "O_NOFOLLOW/O_NONBLOCK、读取前后路径和描述符身份比较、发布前授权复核",
+      "原档保护、较新回执保护、同回执冲突拒绝和金额元数据补充规则",
+      "已有缓存内容变化及语义重放所需的withAccountLock系统锁",
+      "verifiedLive=false；缓存不认证供应商、实时行情或成交可行性"
+    ],
+    "schemaChanged": false,
+    "networkOrProviderPolicyChanged": false,
+    "securityGateRelaxed": false
+  },
+  "addedRegression": {
+    "file": "V6_BO/tests/research-disk-worker-isolation.test.js",
+    "name": "same-byte replay fsyncs the verified inode without writes or republication",
+    "positiveAssertions": [
+      "同字节重放hash不变，目标文件同步一次、目录同步一次",
+      "目标文件写入次数为零，linkSync/renameSync次数为零",
+      "Windows同步描述符具有O_RDWR，非Windows明确保持只读",
+      "重放前后文件字节和inode不变"
+    ],
+    "negativeAssertions": [
+      "只读修复不能吞掉文件EPERM：独立计数器证明故障恰好注入一次",
+      "生产只公开CACHE_PUBLICATION_UNCONFIRMED，不暴露WB17_REPLAY_FILE_FSYNC内部标记",
+      "故障后文件字节和inode仍不变"
+    ],
+    "testCorrection": "初版错误地要求公共异常消息包含内部探针标记；现只断言公开错误码并单独证明故障注入，没有修改生产脱敏"
+  },
+  "finalValidation": {
+    "runtime": "Node v22.23.4 win32",
+    "persistentCacheMain": {
+      "file": "V6_BO/tests/persistent-research-cache.test.js",
+      "result": "PASS 18 persistent cache and integration assertions",
+      "note": "该文件为脚本断言，不把18项改写为node:test用例数"
+    },
+    "diskWorkerTargeted": {
+      "file": "V6_BO/tests/research-disk-worker-isolation.test.js",
+      "tests": 11,
+      "pass": 8,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 2355.4879,
+      "passedAddedReplayRegression": true,
+      "remaining": [
+        "授权撤回反例在已有缓存内容变化路径先遇flock，尚未进入第三次预期拒绝",
+        "initiallyExists=true目录同步反例在已有缓存内容变化路径先遇flock，后续独立新项目尚未执行",
+        "旧回执金额元数据补充反例在变化内容保存时直接显示flock缺失"
+      ],
+      "classification": "三项都是第③阶段系统锁前置阻断，不写成业务通过，也不据此判定业务算法失败"
+    },
+    "cache66Targeted": {
+      "file": "V6_BO/tests/cache66.test.js",
+      "tests": 11,
+      "pass": 9,
+      "fail": 2,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 497.3049,
+      "remaining": "同回执前缀扩展和archive/chart来源保护两项均在已有缓存变化时直接显示util-linux flock缺失"
+    },
+    "ledgerReceiptConsumer": {
+      "file": "V6_BO/tests/ledger-receipt66.test.js",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 370.9205
+    },
+    "repeatedReadConsumerIsolated": {
+      "file": "V6_BO/tests/intelligence-cache-efficiency.test.js",
+      "namePattern": "repeated reads skip validation",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 594.0276,
+      "note": "单跑通过不抵消同文件其他失败或取消"
+    },
+    "wb10ThroughWb17NoLockAdjacentCombined": {
+      "files": [
+        "V6_BO/tests/integrated-run-bundle.test.js",
+        "V6_BO/tests/integrated-run-bundle-input-bounds.test.js",
+        "V6_BO/tests/integrated-run-bundle-verification-bounds.test.js",
+        "V6_BO/tests/continuous-research-ops.test.js",
+        "V6_BO/tests/continuous-research-status-input.test.js",
+        "V6_BO/tests/g07-archive-retention-check.test.js",
+        "V6_BO/tests/cloud-market-publication.test.js",
+        "V6_BO/tests/cloud-market-uncertain-recovery.test.js",
+        "V6_BO/tests/settings-paths-windows.test.js",
+        "V6_BO/tests/sector-rotation-history.test.js",
+        "V6_BO/tests/product-market-scope.test.js",
+        "V6_BO/tests/eight-point-flow.test.js",
+        "V6_BO/tests/research-watch-journal.test.js",
+        "V6_BO/tests/history-backfill-budget.test.js",
+        "V6_BO/tests/ledger-receipt66.test.js"
+      ],
+      "tests": 151,
+      "pass": 151,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 27991.5318,
+      "coverage": "WB-10至WB-16既有十四文件加本批无锁账本回执消费者；不包含上述已知flock或符号链接前置失败文件",
+      "notACompleteWindowsOrLinuxSuite": true
+    },
+    "syntaxCheck": [
+      "V6_BO/src/strategy/persistent-research-cache.js",
+      "V6_BO/tests/research-disk-worker-isolation.test.js"
+    ],
+    "gitDiffCheckBeforeEvidence": true
+  },
+  "additionalConsumerLimits": {
+    "concentratedSecurityResearch": {
+      "file": "V6_BO/tests/concentrated-security-research.test.js",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "durationMs": 176.9383,
+      "observedFirstCause": "Windows创建文件符号链接EPERM，发生在缓存list/read/store安全断言之前"
+    },
+    "intelligenceCacheEfficiencyFullFile": {
+      "file": "V6_BO/tests/intelligence-cache-efficiency.test.js",
+      "tests": 9,
+      "pass": 0,
+      "fail": 6,
+      "cancelled": 3,
+      "skipped": 0,
+      "durationMs": 859.1276,
+      "failurePartition": "legacy/research-v2四项内容变化用例显示flock缺失，两项目录别名单别名创建显示符号链接EPERM；后续三项取消",
+      "note": "完整文件结果与上述单项重复读取通过分别保留，不相加、不互相掩盖"
+    },
+    "writerLeaseIsolated": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 0,
+      "cancelled": 1,
+      "durationMs": 252.4042,
+      "observedState": "等待锁持窗子进程IPC消息时事件循环结束，未取得锁语义业务结论"
+    },
+    "actualProtectedDiskSaveIsolated": {
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "durationMs": 1559.1742,
+      "observedState": "末尾同回执重放读取saved[0].cachedAt时saved[0]为undefined；该完整HTTP消费者仍未通过，不把此前已越过的保存/扫描步骤写成整项通过"
+    },
+    "refreshCacheHttpCycle": {
+      "file": "V6_BO/tests/refresh-cache-http-cycle.test.js",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "durationMs": 311.1137,
+      "observedFirstCause": "已有缓存刷新变化时账户锁需要系统util-linux flock"
+    }
+  },
+  "remoteState": {
+    "parentWb16CommitLocalOnlyAtBatchStart": true,
+    "lastReadRemoteHeadBeforeBatch": "1990a9e2d89bd7b3b4d12d68e815a28dd36b3014",
+    "lastReadPrState": "open draft=true merged=false",
+    "wb16OrWb17RemoteChecksClaimed": false,
+    "note": "WB-16此前推送遇到schannel missing close_notify、CONNECT 502及Empty reply；本批不得写成已推送或已有远端CI"
+  },
+  "unchanged": [
+    "行情供应商、策略评分、正式阈值和权重、交易、通知、账户权限、认证和发布入口未改",
+    "WB-11至WB-13、A08及其他策略因子继续作为隔离候选，没有丢弃、重写或提前宣称金融有效性",
+    "949已签收、43候选、123待集成、64待开发、8盘中待验、42外部阻断及原1229项分母不变"
+  ],
+  "residualLimits": [
+    "本批不是完整Windows全量、Linux Node 22全量、L4 acceptance或发布兼容通过",
+    "Windows文件符号链接创建仍待适用环境核验；对应POSIX/支持环境断言没有删除",
+    "已有缓存变化、DTL agent、studio及其他系统flock路径仍归第③阶段，不用mock锁或删除断言转绿",
+    "云CAS 0700、收盘卡片0600及其他权限依赖仍未闭合",
+    "WB-13非零订单/成交隔离对照仍待第④阶段",
+    "没有真实行情、真实账户、通知、部署或自然盘中证据"
+  ],
+  "releaseCompatibility": {
+    "changedReleaseMechanism": false,
+    "changedAuthenticationOrAccountPermissions": false,
+    "changedPersistence": "只调整缓存父目录同步的平台边界和同字节确认时用于fsync的描述符访问方式；schema、字节内容、首次写入同步、发布协议、授权和账户锁不变",
+    "requiredFollowup": "WB-16及WB-17准确SHA仍须Linux Node 22完整适用回归及发布兼容核验；draft preflight和复用/跳过证据不得冒充完整全量"
+  },
+  "nextAction": "形成WB-17独立候选提交；网络恢复后按顺序普通fast-forward推送WB-16及WB-17并实读准确SHA检查。继续第①阶段其他无外部阻断的基线/P0缺口，不提前扩展策略因子",
+  "rollback": "回退WB-17提交恢复WB-16的缓存持久化行为及原测试；保留全部私有档案，后续依赖提交须先逆序回退"
+}

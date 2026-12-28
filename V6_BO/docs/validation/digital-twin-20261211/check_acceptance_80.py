@@ -8,6 +8,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
@@ -139,6 +140,208 @@ def validate_whole36_composition(audit, actual_conditions, approved, approved_wh
     assert audit['independentReview']['kind'] == 'independent-agent-source-scope-review'
 
 
+# These four files changed after the pinned audit chain. Verify the
+# candidate first, then feed the exact previous generation through every
+# existing check, including older historical bindings. Never read Git at run time.
+def owner_predecessor(path, raw, audit_sha, context):
+    # The owner-only changes affect two queue sources from batch 34 and
+    # two test fixtures already bound to the #1151 checkpoint. Only the
+    # exact reviewed pairs can enter this additional link. The older
+    # manifest, archive and per-audit checks below remain mandatory.
+    if path in {
+        'V6_BO/feishuq.js',
+        'V6_BO/tests/similar-entity-and-risk-queue.test.js',
+        'V6_BO/tests/full-server-isolated-smoke.js',
+        'V6_BO/tests/helpers/worker-admission-fixture.js',
+    }:
+        directory = HERE / 'source-continuity-1151-owner'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != 'e26a6f3d4200dccb95814aee6d2c9b9a35eac6416176ec3b1df0691e07a82728':
+            raise ValueError('DTL owner continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        identities = binding['audits'] if context == 'audit' else [binding['history']]
+        if audit_sha not in identities or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL owner candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL owner source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL owner predecessor changed: ' + path)
+
+    return raw
+
+
+def integration_predecessor(path, raw, audit_sha):
+    if path in ('V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/factor-shadow-evolution.js'):
+        raw = observation_predecessor(path, raw, audit_sha)
+    # The owner, research, original #1151 and #1149 manifests are immutable.
+    # Check the live input before handing the exact prior bytes to those checks.
+    directory = HERE / 'source-continuity-1151-integration'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '6774fca7428ce711efb9687b19287e50c726b64eff12bfe75c47cdcb51d4b75f':
+        raise ValueError('DTL integration continuity manifest changed')
+    row = json.loads(manifest)[path]
+    if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
+        raise ValueError('DTL integration candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != row['archive']:
+        raise ValueError('DTL integration source archive changed: ' + path)
+    prior = gzip.decompress(packed)
+    if hashlib.sha256(prior).hexdigest() != row['base']:
+        raise ValueError('DTL integration predecessor changed: ' + path)
+    return prior
+
+
+def research_predecessor(path, raw, audit_sha):
+    # The current DTL74 injector, MD25 workbench, pairs and shadow review each
+    # have a reviewed pre-change generation. Only the exact candidate
+    # and the original audit identities can use these archived bytes.
+    if path not in {
+        'V6_BO/docs/validation/digital-twin-20261211/version-regression-probe.cjs',
+        'V6_BO/src/core/research-interaction-workbench.js',
+        'V6_BO/src/core/data-kind-paired-evidence.js',
+        'V6_BO/src/core/factor-shadow-evolution.js',
+    }:
+        return raw
+    if path in {'V6_BO/src/core/research-interaction-workbench.js',
+                'V6_BO/src/core/data-kind-paired-evidence.js',
+                'V6_BO/src/core/factor-shadow-evolution.js'}:
+        raw = integration_predecessor(path, raw, audit_sha)
+    directory = HERE / 'source-continuity-1151-research'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '0d6c3a90e37535455fc504daaabefa51080db0d2918e269ce9c2287287939809':
+        raise ValueError('DTL research continuity manifest changed')
+    binding = json.loads(manifest)[path]
+    if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+        raise ValueError('DTL research candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != binding['archive']:
+        raise ValueError('DTL research source archive changed: ' + path)
+    prior = gzip.decompress(packed)
+    if hashlib.sha256(prior).hexdigest() != binding['base']:
+        raise ValueError('DTL research predecessor changed: ' + path)
+    return prior
+
+
+def observation_predecessor(path, raw, audit_sha):
+    # New closed-pool evidence must match its own reviewed implementation
+    # before traversing the immutable integration and calendar checkpoints.
+    directory = HERE / 'source-continuity-1151-observation'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '020ccde852ee92f7d975bfb10b63a038d7c4f64a3d4849999976f1e056699e9c':
+        raise ValueError('DTL observed source manifest changed')
+    for row in reversed(json.loads(manifest)[path]):
+        if audit_sha not in row['audits'] or hashlib.sha256(raw).hexdigest() != row['candidate']:
+            raise ValueError('DTL observed source or audit changed: ' + path)
+        packed = (directory / (row['base'] + '.js.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != row['archive']:
+            raise ValueError('DTL observed source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != row['base']:
+            raise ValueError('DTL observed source predecessor changed: ' + path)
+    return raw
+
+
+def previous_generation(path, raw, audit_sha):
+    if path == 'V6_BO/src/core/daily-pick-review.js':
+        raw = observation_predecessor(path, raw, audit_sha)
+    if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
+        raw = integration_predecessor(path, raw, audit_sha)
+    # Four independently reviewed source-time and original-receipt changes.
+    # Verify each current file, its archived predecessor and the audit identity
+    # before the unchanged #1151 and #1149 checks below.
+    receipts = (HERE / 'source-continuity-1151-receipts' / 'manifest.json').read_bytes()
+    if hashlib.sha256(receipts).hexdigest() != '9da0375f532f232eb2685cfe9405dfb8f11fb4a8d52ff68bde1e37190d0e82ed':
+        raise ValueError('DTL source receipt manifest changed')
+    record = json.loads(receipts).get(path)
+    if record:
+        if audit_sha not in record['audits'] or hashlib.sha256(raw).hexdigest() != record['candidate']:
+            raise ValueError('DTL source receipt candidate or audit changed: ' + path)
+        packed = (REPO / record['location']).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != record['archive']:
+            raise ValueError('DTL source receipt archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != record['base']:
+            raise ValueError('DTL source receipt predecessor changed: ' + path)
+
+    # Window identity fixes add a single predecessor. Require both this
+    # exact candidate and the untouched #1151 checkpoint below, in order.
+    if path == 'V6_BO/src/core/review-case-contract.js':
+        directory = HERE / 'source-continuity-1151-review'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != 'b68ed2278979da866f29123888969ca82edab1e1e21786fe15453b4e79045bb7':
+            raise ValueError('DTL #1151 review continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL #1151 review candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL #1151 review archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL #1151 review predecessor changed: ' + path)
+    raw = research_predecessor(path, raw, audit_sha)
+    raw = owner_predecessor(path, raw, audit_sha, 'audit')
+    # The cross-year calendar and delayed-label checks changed one #1151
+    # source. Restore only its reviewed predecessor before verifying all
+    # existing intermediate archives and the original signed audit below.
+    if path == 'V6_BO/src/core/learning-outcome-integrity.js':
+        directory = HERE / 'source-continuity-1151-calendar'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != '58de4d5c82ef0efa918ce9b101cb4fc551c0e7e949a193eed09f383b83507d16':
+            raise ValueError('DTL #1151 calendar continuity manifest changed')
+        binding = json.loads(manifest)[path]
+        if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL #1151 calendar candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL #1151 calendar source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL #1151 calendar predecessor changed: ' + path)
+
+    # The integrated candidate extends (never replaces) the #1149 binding.
+    # Recover only the exact bytes expected at the previous checkpoint. This
+    # verifies historical records, not acceptance of the new implementation.
+    directory = HERE / 'source-continuity-1151'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != '9092f2c422744c95122e6a164dd6ce8254bdcd68f0fc6135046dec271dce42a0':
+        raise ValueError('DTL #1151 source continuity manifest changed')
+    binding = json.loads(manifest).get(path)
+    if binding:
+        if audit_sha not in binding['audits'] or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+            raise ValueError('DTL #1151 candidate or audit changed: ' + path)
+        packed = (directory / (Path(path).name + '.gz')).read_bytes()
+        if hashlib.sha256(packed).hexdigest() != binding['archive']:
+            raise ValueError('DTL #1151 source archive changed: ' + path)
+        raw = gzip.decompress(packed)
+        if hashlib.sha256(raw).hexdigest() != binding['base']:
+            raise ValueError('DTL #1151 intermediate source changed: ' + path)
+
+    if path not in {
+        'V6_BO/public/nova/published-research-view.mjs',
+        'V6_BO/src/core/complete-workbench.js',
+        'V6_BO/src/core/factor-shadow-evolution.js',
+        'V6_BO/src/core/learning-outcome-integrity.js',
+    }:
+        return raw
+    directory = HERE / 'source-continuity-1149'
+    manifest = (directory / 'manifest.json').read_bytes()
+    if hashlib.sha256(manifest).hexdigest() != 'd46a4278b6442df4efe098d1d80e4f80b362ac5fe4013e88fb4ff03d6647fcb7':
+        raise ValueError('DTL source continuity manifest changed')
+    binding = json.loads(manifest)[path]
+    if binding['audit'] != audit_sha or hashlib.sha256(raw).hexdigest() != binding['candidate']:
+        raise ValueError('DTL candidate or audit changed: ' + path)
+    packed = (directory / (Path(path).name + '.gz')).read_bytes()
+    if hashlib.sha256(packed).hexdigest() != binding['archive']:
+        raise ValueError('DTL source archive changed: ' + path)
+    original = gzip.decompress(packed)
+    if hashlib.sha256(original).hexdigest() != binding['base']:
+        raise ValueError('DTL intermediate source changed: ' + path)
+    return original
+
+
 def validate(data, projection_only=False):
     validate_current_continuation(data)
     assert data['originalItemCount'] == 80
@@ -200,7 +403,7 @@ def validate(data, projection_only=False):
                 for artifact in audit['bindings']:
                     target = (REPO / artifact['path']).resolve()
                     assert target.is_relative_to(REPO.resolve())
-                    raw = target.read_bytes()
+                    raw = previous_generation(artifact['path'], target.read_bytes(), descriptor['sha256'])
                     if len(raw) != artifact['bytes'] or hashlib.sha256(raw).hexdigest() != artifact['sha256']:
                         # A later additive consumer does not rewrite the old audit.
                         # Match its exact original bytes AND pin the current file;
@@ -210,6 +413,8 @@ def validate(data, projection_only=False):
                         # pins the exact original bytes and the current file;
                         # the audit count is fixed per file, never generic.
                         history_specs = {
+                            'V6_BO/src/core/research-interaction-workbench.js':
+                                ('historicalInteractionWorkbenchBindings20261217', 1),
                             'V6_BO/src/core/learning-outcome-integrity.js':
                                 ('historicalLearningOutcomeIntegrityBindings20261215', 1),
                             'V6_BO/src/core/research-workspace-store.js':
@@ -499,6 +704,7 @@ def validate(data, projection_only=False):
                 assert hashlib.sha256(manifest_raw).hexdigest() == spec['sha256']
                 entry = json.loads(manifest_raw)
                 assert entry['path'] == artifact['path']
+                raw = owner_predecessor(artifact['path'], raw, spec['sha256'], 'history')
                 assert entry['current'] == {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
                 archived = (REPO / entry['archive']).read_bytes()
                 assert entry['archiveEncoding'] == 'identity'
@@ -578,9 +784,26 @@ def validate(data, projection_only=False):
     if compound:
         for artifact in compound['bindings']:
             assert hashlib.sha256((REPO / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
-        for helper, arguments in [('compound-worker-fixed.py', ['--check', 'fixed']), ('compound-worker-fixed-review.py', ['--check'])]:
-            proc = subprocess.run([sys.executable, str(HERE / helper), *arguments], cwd=REPO, capture_output=True, text=True)
-            assert proc.returncode == 0, proc.stderr
+        # These tools verify the exact worker fixtures they ran against.
+        # Preserve both pinned tools, running their original --check in an
+        # isolated tree with the receipt's original fixture bytes.
+        receipt_raw = (HERE / 'compound-worker-fixed-run-receipt.json').read_bytes()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / HERE.relative_to(REPO)
+            folder.mkdir(parents=True)
+            for file in HERE.glob('compound-*'):
+                if file.is_file():
+                    (folder / file.name).write_bytes(file.read_bytes())
+            for entry in json.loads(receipt_raw)['artifacts']:
+                origin = (REPO / entry['path']).resolve()
+                target = root / origin.relative_to(REPO)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(previous_generation(entry['path'], origin.read_bytes(), hashlib.sha256(receipt_raw).hexdigest()))
+            env = dict(os.environ, GIT_DIR=subprocess.check_output(['git', 'rev-parse', '--absolute-git-dir'], cwd=REPO, text=True).strip(), GIT_WORK_TREE=tmp)
+            for helper, arguments in [('compound-worker-fixed.py', ['--check', 'fixed']), ('compound-worker-fixed-review.py', ['--check'])]:
+                proc = subprocess.run([sys.executable, str(folder / helper), *arguments], cwd=root, env=env, capture_output=True, text=True)
+                assert proc.returncode == 0, proc.stderr
         result = json.loads((HERE / 'compound-worker-fixed-result.json').read_text())
         review = json.loads((HERE / 'compound-worker-fixed-review.json').read_text())
         assert result['exitCode'] == 0 and result['timedOut'] is False and result['newBusinessGroupRetries'] == 0

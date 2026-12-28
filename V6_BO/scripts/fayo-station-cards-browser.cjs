@@ -19,7 +19,12 @@ const routes=process.env.FAYO_STATION_ROUTES?process.env.FAYO_STATION_ROUTES.spl
    await page.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
    await page.goto(origin+'/nova/index.html');await page.locator('.fy-main').waitFor();
    const searchLabel=page.getByRole('button',{name:'搜索股票与功能',exact:true}).locator('span');
-   assert.ok((await searchLabel.boundingBox()).height<=13,'explicit search label stays on one line');
+   const search=page.getByRole('button',{name:'搜索股票与功能',exact:true});
+   await search.waitFor();
+   if(width<=430){
+    assert.ok(await searchLabel.isVisible()&&(await searchLabel.boundingBox()).height<=14,'mobile search label stays visible on one line');
+    assert.ok(await search.locator('svg').first().isVisible(),'compact search icon is visible with its original accessible name');
+   }else assert.ok((await searchLabel.boundingBox()).height<=13,'explicit search label stays on one line');
    for(const route of routes){
     attempted={width,theme,route};
     await page.evaluate(route=>location.hash='#/'+route,route);

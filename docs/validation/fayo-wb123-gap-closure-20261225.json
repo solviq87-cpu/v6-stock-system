@@ -1,0 +1,1741 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-123 · 65 项缺口闭环核验与已成熟目标日真实后效",
+  "date": "2026-12-25",
+  "inheritedHead": "0b0101d3e756af9c49a4e67f50ea1e54328adb11",
+  "method": "复用 WB-122 已落盘真实日线、已恢复 2026/2027 官方日历与冻结档案，不重新取得数据、不重复开发；逐编号核验 42 项处置事实与真实剩余条件，并只对已成熟目标日计算真实 close-to-close 后效",
+  "closure42": {
+    "total": 42,
+    "dispositionFactVerified": 42,
+    "formalSignoff": 0,
+    "dispositionRecordCount": 45,
+    "items": [
+      {
+        "id": "09.a",
+        "group": "C39",
+        "acceptanceObject": "近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+        "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-condition-relieved-partially",
+            "fact": "合法免费真实日线归档（10 标的 × 90 根）与 400 根 × 6 标的历史输入已取得",
+            "field": null,
+            "source": "批次1-恢复原档"
+          },
+          {
+            "disposition": "data-acquired-and-executed",
+            "fact": "24 只合法免费真实日线 × 389 共同交易日已取得并落盘，4 个既有 CLI 真实执行",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "原 500 只研究取得时点/分母/失败组仍按原条件待验",
+          "原 500 只研究取得时点、分母与失败组仍按原验收条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "09.o",
+        "group": "C39",
+        "acceptanceObject": "近期A股真实行情专项 · 研究正确拒绝的股票",
+        "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-acquired-and-executed",
+            "fact": "正确拒绝样本的日线口径已可核；scan 24/24 在质量门真实拒绝",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "当日正式冻结的拒绝后效原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "09.p",
+        "group": "C39",
+        "acceptanceObject": "近期A股真实行情专项 · 研究明显退化策略",
+        "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-acquired-and-executed",
+            "fact": "walk-forward-v2 与 holdout 真实执行，status=descriptive-only、零成交",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "明显退化策略的同日冻结归因原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "09.r",
+        "group": "C39",
+        "acceptanceObject": "近期A股真实行情专项 · 研究行情异常导致漏选",
+        "originalBoundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-acquired-and-executed",
+            "fact": "真实共同交易日对齐（389 日，2 只标的起始日不同如实保留）",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "行情异常导致漏选的原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "21.a",
+        "group": "C39",
+        "acceptanceObject": "大小盘严重分化 · 研究权重、小盘、成长、价值分化",
+        "originalBoundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "24 只跨主板/中小/创业/科创的真实日线已取得",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "权重、小盘、成长、价值分化的同日冻结原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "21.b",
+        "group": "C39",
+        "acceptanceObject": "大小盘严重分化 · 评价各策略适配范围",
+        "originalBoundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "walk-forward-v2 真实执行、零成交、无自动晋级",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "策略适配范围仍需原信号与观察期"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "25.a",
+        "group": "C39",
+        "acceptanceObject": "市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+        "originalBoundary": "25.b自身有限能力已完成；25.a仍沿原数据/责任接续真实阶段研究，日线可独立部分不泛挂分钟不足，不改正式分类阈值或另建分类器。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "389 日真实共同交易日序列已取得",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "牛熊震荡等市场状态标注仍需同日冻结原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "27.a",
+        "group": "C39",
+        "acceptanceObject": "全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵",
+        "originalBoundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "既有回测引擎真实执行并保留 statistics/metrics",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "全部现有策略历史表现矩阵仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "28.a",
+        "group": "C39",
+        "acceptanceObject": "策略生存能力 · 研究极端下仍有统计优势和明显退化的策略",
+        "originalBoundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "零成交、returnPct=0 如实记录，不宣称统计优势",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "极端下策略生存能力仍需真实历史独立验证"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "31.a",
+        "group": "C39",
+        "acceptanceObject": "全策略独立实验 · 全部现有正式策略独立历史验证",
+        "originalBoundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "holdout 样本内外分段真实执行",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "全部现有正式策略独立历史验证仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "31.b",
+        "group": "C39",
+        "acceptanceObject": "全策略独立实验 · 全部现有研究策略独立历史验证",
+        "originalBoundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "walk-forward-v2 181 段净值、361 日逐日净值真实产出",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "全部现有研究策略独立历史验证仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "32.j",
+        "group": "C39",
+        "acceptanceObject": "六大形态专项验证 · 分析实际可成交表现",
+        "originalBoundary": "复用已有五形态与六风险谓词/具体不利后效；32.i有限失败模式已验收，32.h环境与32.j成交各自待真实合格资料；四股风险首次扩样另行准确冻结，不重算既有后效标签。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "scan 形态池 0、lifecycle canTrade=false 如实记录",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "六大形态实际可成交表现仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "40.a",
+        "group": "C39",
+        "acceptanceObject": "机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+        "originalBoundary": "具备合法同源PIT市值/量额联合cohort时，复用原factor-eod-capture并显式给原monitor --capacity-input-manifest私有0600清单；按新输入身份补跑/旧身份确认复用。真实正向/规模与市场流动性结果成熟后再验40a；不重算旧1071或未执行528d标签组，不改正式策略。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "真实成交量字段 389 日 × 24 只已取得",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "不同成交量/规模/流动性下的可执行程度仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "41.c",
+        "group": "C39",
+        "acceptanceObject": "四类样本体系 · 研究未选中但后来表现突出的股票",
+        "originalBoundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-condition-relieved-partially",
+            "fact": "真实未选中/排除样本的日线口径已可核",
+            "field": null,
+            "source": "批次1-恢复原档"
+          },
+          {
+            "disposition": "data-acquired-partial",
+            "fact": "未选中样本真实日线已取得，可与恢复档案 10 只标的交叉核对",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "同日冻结四类样本归因原档仍待验",
+          "同日冻结的四类样本归因原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "41.d",
+        "group": "C39",
+        "acceptanceObject": "四类样本体系 · 研究被排除且后来表现不佳的股票",
+        "originalBoundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+        "dispositionFacts": [
+          {
+            "disposition": "data-acquired-partial",
+            "fact": "被排除样本真实日线已取得",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "后来表现不佳的后效原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "42.b",
+        "group": "C39",
+        "acceptanceObject": "成功案例研究 · 区分统计优势和偶然市场上涨",
+        "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "holdout 样本内外各 253/109 观察、returnPct=0、零成交",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "区分统计优势与偶然上涨仍需原信号与观察期"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "44.a",
+        "group": "C39",
+        "acceptanceObject": "漏选案例研究 · 分析明显上涨股票未选原因",
+        "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "scan 筛选漏斗 24→0 各步真实记录",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "明显上涨股票未选原因的原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "45.a",
+        "group": "C26",
+        "acceptanceObject": "正确拒绝研究 · 观察风险条件/策略门禁排除后的后效",
+        "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "真实日线与既有回测引擎已可执行",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "策略门禁排除后的后效原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "45.b",
+        "group": "C39",
+        "acceptanceObject": "正确拒绝研究 · 验证过滤条件真实价值",
+        "originalBoundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "质量门/风险门真实拒绝链已记录",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "过滤条件真实价值仍需同日冻结后效"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "48.c",
+        "group": "C39",
+        "acceptanceObject": "因子消融实验 · 识别有效因子",
+        "originalBoundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-gate-rejection",
+            "fact": "public-factors 4 因子目录真实执行；24 只全部 unavailable(SOURCE_METADATA_REQUIRED)",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "需 split-dividend-adjusted 复权元数据与来源证据，不伪造满足"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "48.e",
+        "group": "C39",
+        "acceptanceObject": "因子消融实验 · 识别无效因子",
+        "originalBoundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-gate-rejection",
+            "fact": "因子消融的无效因子口径同受该元数据门约束",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "复权元数据与证据时钟属真实数据条件"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "49.b",
+        "group": "C39",
+        "acceptanceObject": "数据增量价值实验 · 研究资金独立贡献",
+        "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-gate-rejection",
+            "fact": "资金独立贡献的公开因子入口真实执行并核到真实拒绝原因",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "复权元数据与独立贡献实验原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "49.e",
+        "group": "C39",
+        "acceptanceObject": "数据增量价值实验 · 研究基本面独立贡献",
+        "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-gate-rejection",
+            "fact": "基本面独立贡献的公开因子入口真实执行",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "复权元数据与基本面原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "49.g",
+        "group": "C39",
+        "acceptanceObject": "数据增量价值实验 · 研究历史经验独立贡献",
+        "originalBoundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-gate-rejection",
+            "fact": "历史经验独立贡献的公开因子入口真实执行",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "复权元数据与历史经验原档仍待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "FD155",
+        "group": "C26",
+        "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+        "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+        "dispositionFacts": [
+          {
+            "disposition": "restored-real-value",
+            "fact": "真实 6 位证券代码已从冻结档案恢复",
+            "field": "code",
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "C23/C37 事前真实入选行与目标日后效原档仍按原验收条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "FD156",
+        "group": "C26",
+        "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+        "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+        "dispositionFacts": [
+          {
+            "disposition": "restored-real-value",
+            "fact": "5 个 centralFreezes 与冻结路由/生产者的 64 位哈希已恢复并去重核对",
+            "field": "freezeHash",
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "冻结版本后效回执仍按原验收条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "FD157",
+        "group": "C26",
+        "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+        "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+        "dispositionFacts": [
+          {
+            "disposition": "restored-real-value",
+            "fact": "冻结档 price=11.61 与 quoteAt/receivedAt 时点、浏览器档收盘价已恢复，均为正数真值",
+            "field": "price",
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "目标日原档价格与真零区分仍按原验收条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "FD158",
+        "group": "C26",
+        "acceptanceObject": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+        "originalBoundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+        "dispositionFacts": [
+          {
+            "disposition": "real-integration-completed",
+            "fact": "T+1/3/5 与档案一致；T+10/T+20 由既有日历模块真实计算解除 calendar-unknown",
+            "field": "windows[]",
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "目标日实际行情后效（ohlc/changePct）仍待观察期"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        },
+        "autonomousProgress": {
+          "realMaturedUnits": 20,
+          "maturedHorizons": [
+            1,
+            3
+          ],
+          "futureHorizons": [
+            5,
+            10,
+            20
+          ],
+          "statement": "已成熟 1/3 日窗口的目标日真实 close-to-close 后效已由 WB-122 真实日线取得；5/10/20 目标日仍为未来交易日，按原验收条件保留待验，不补零、不虚假签收"
+        }
+      },
+      {
+        "id": "FN083",
+        "group": "C26",
+        "acceptanceObject": "sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations",
+        "originalBoundary": "待真实同刻冻结的成员与行情档案，核对重叠和相关。",
+        "dispositionFacts": [
+          {
+            "disposition": "retained-external-condition",
+            "fact": "原有同日冻结目录/手动选择/重叠相关读回证据仍存在",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "缺真实同刻成员与行情档案，属外部授权条件"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "REVIEW09",
+        "group": "C26",
+        "acceptanceObject": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+        "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+        "dispositionFacts": [
+          {
+            "disposition": "evidence-restored",
+            "fact": "复盘目录 C23/C37 27 版本、双宽 135 窗口已恢复",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "原业务结果仍待同日冻结后效原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "REVIEW10",
+        "group": "C26",
+        "acceptanceObject": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+        "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+        "dispositionFacts": [
+          {
+            "disposition": "evidence-restored",
+            "fact": "持续性复盘的 5 期限登记与到期时点已恢复",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "后效与原档按原条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "REVIEW11",
+        "group": "C26",
+        "acceptanceObject": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+        "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+        "dispositionFacts": [
+          {
+            "disposition": "evidence-restored",
+            "fact": "独立策略 27 版本与 5 期限读窗已恢复",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "策略后效按原条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "REVIEW13",
+        "group": "C26",
+        "acceptanceObject": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+        "originalBoundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+        "dispositionFacts": [
+          {
+            "disposition": "evidence-restored",
+            "fact": "历史复盘的 2026-12-22 冻结日与双宽读屏已恢复",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "正式记录按原条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "RT082",
+        "group": "C26",
+        "acceptanceObject": "/api/research/sector-capture-relations 路由权限及异常边界 POST E",
+        "originalBoundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+        "dispositionFacts": [
+          {
+            "disposition": "retained-external-condition",
+            "fact": "锁定、参数、断线、目录异常恢复既有证据仍存在",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "缺同一行业与概念连续 20 个有效匹配期的真实冻结成员"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR02",
+        "group": "C26",
+        "acceptanceObject": "后续上涨概率与收益分布 · 按持有期统计完整分母、上涨比例、收益分位数及未成熟样本。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "evidence-restored",
+            "fact": "10 标的 × 5 期限真实收益分位摘要已恢复（含真零与缺值）",
+            "field": null,
+            "source": "批次1-恢复原档"
+          }
+        ],
+        "remainingRealCondition": [
+          "完整分母与未成熟样本按原验收条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR03",
+        "group": "C26",
+        "acceptanceObject": "最大回撤及失败案例 · 重建净值路径、峰谷及失败原因。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "holdout/walk-forward 真实 maxDrawdownPct=0（零成交）",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "重建净值路径、峰谷及失败原因仍需真实成交样本"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR04",
+        "group": "C39",
+        "acceptanceObject": "市场分层 · 分别核对不同市场环境的样本、收益及风险。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "24 只真实日线分层输入已取得",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "不同市场环境的样本、收益及风险仍需同日冻结原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR05",
+        "group": "C39",
+        "acceptanceObject": "多策略共振 · 用同一可比样本对照单策略，共振是否带来真实增益。",
+        "originalBoundary": "不推断共振改善，待事前独立样本和对照。",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "既有引擎零成交、无共振增益宣称",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "同一可比样本的单策略/共振对照仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR06",
+        "group": "C26",
+        "acceptanceObject": "交易成本与限制 · 扣除适用费用和滑点，核实停牌、涨跌停、流动性、T+1 等可成交约束。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "real-execution-descriptive",
+            "fact": "既有引擎 cost 口径未触发成交",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "停牌、涨跌停、流动性、T+1 可成交约束仍需原档"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR09",
+        "group": "C39",
+        "acceptanceObject": "幸存者偏差 · 使用当时真实名册，包含后来退市、停牌证券。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "retained-external-condition",
+            "fact": "真实当时名册的合法免费来源已核实",
+            "field": null,
+            "source": "批次1-恢复原档"
+          },
+          {
+            "disposition": "retained-external-condition",
+            "fact": "真实当时名册的合法免费来源已核实",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "包含后来退市/停牌证券的当时真实名册属外部条件"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR10",
+        "group": "C26",
+        "acceptanceObject": "参数过拟合 · 冻结参数版本，记录试验与选择过程，禁止为历史成绩改阈值。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "unchanged-boundary",
+            "fact": "productionWeightsChanged=false、autoPromotion=false 真实核实",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "冻结参数版本与试验选择过程仍按原条件待验"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      },
+      {
+        "id": "STR13",
+        "group": "C26",
+        "acceptanceObject": "失效与预警 · 检验绩效衰减和风险预警，真实历史独立验证前不得自动晋级或改策略。",
+        "originalBoundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+        "dispositionFacts": [
+          {
+            "disposition": "unchanged-boundary",
+            "fact": "canTrade=false、未自动晋级真实核实",
+            "field": null,
+            "source": "批次2-真实数据"
+          }
+        ],
+        "remainingRealCondition": [
+          "绩效衰减和风险预警的真实历史独立验证前不得改策略"
+        ],
+        "checks": {
+          "inRealGap65": true,
+          "groupMatchesRuling": true,
+          "factVerifiedInWb122Evidence": true,
+          "remainingConditionRetained": true,
+          "formalSignoff": false,
+          "dispositionFactVerified": true
+        }
+      }
+    ]
+  },
+  "maturedHorizon": {
+    "baseDate": "2026-12-22",
+    "realDataLastSession": "2026-12-25",
+    "symbols": [
+      "600000",
+      "600004",
+      "600006",
+      "600007",
+      "600008",
+      "600009",
+      "600010",
+      "600011",
+      "600884",
+      "000586"
+    ],
+    "symbolCount": 10,
+    "maturedUnits": 20,
+    "futureHorizons": [
+      {
+        "horizonDays": 5,
+        "targetDate": "2026-12-29",
+        "status": "future-trading-day",
+        "reason": "目标日晚于已取得真实日线最后交易日 2026-12-25",
+        "evidence": null,
+        "changePct": null,
+        "notZeroFilled": true
+      },
+      {
+        "horizonDays": 10,
+        "targetDate": "2027-01-06",
+        "status": "future-trading-day",
+        "reason": "目标日晚于已取得真实日线最后交易日 2026-12-25",
+        "evidence": null,
+        "changePct": null,
+        "notZeroFilled": true
+      },
+      {
+        "horizonDays": 20,
+        "targetDate": "2027-01-20",
+        "status": "future-trading-day",
+        "reason": "目标日晚于已取得真实日线最后交易日 2026-12-25",
+        "evidence": null,
+        "changePct": null,
+        "notZeroFilled": true
+      }
+    ],
+    "units": [
+      {
+        "symbol": "600000",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 10.64,
+        "targetClose": 10.86,
+        "changePct": 2.0676691729,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600004",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 8.15,
+        "targetClose": 8.16,
+        "changePct": 0.1226993865,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600006",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 4.63,
+        "targetClose": 4.58,
+        "changePct": -1.0799136069,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600007",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 20.62,
+        "targetClose": 20.82,
+        "changePct": 0.9699321048,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600008",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 2.74,
+        "targetClose": 2.76,
+        "changePct": 0.7299270073,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600009",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 24.72,
+        "targetClose": 24.76,
+        "changePct": 0.1618122977,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600010",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 1.86,
+        "targetClose": 1.87,
+        "changePct": 0.5376344086,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600011",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 7.44,
+        "targetClose": 7.4,
+        "changePct": -0.5376344086,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600884",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 9.85,
+        "targetClose": 9.72,
+        "changePct": -1.3197969543,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "000586",
+        "horizonDays": 1,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-23",
+        "baseClose": 11.35,
+        "targetClose": 10.22,
+        "changePct": -9.9559471366,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-23T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600000",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 10.64,
+        "targetClose": 10.9,
+        "changePct": 2.4436090226,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600004",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 8.15,
+        "targetClose": 8.11,
+        "changePct": -0.490797546,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600006",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 4.63,
+        "targetClose": 4.46,
+        "changePct": -3.6717062635,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600007",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 20.62,
+        "targetClose": 21.24,
+        "changePct": 3.0067895247,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600008",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 2.74,
+        "targetClose": 2.76,
+        "changePct": 0.7299270073,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600009",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 24.72,
+        "targetClose": 24.43,
+        "changePct": -1.1731391586,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600010",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 1.86,
+        "targetClose": 1.87,
+        "changePct": 0.5376344086,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600011",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 7.44,
+        "targetClose": 7.43,
+        "changePct": -0.1344086022,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "600884",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 9.85,
+        "targetClose": 9.69,
+        "changePct": -1.6243654822,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      },
+      {
+        "symbol": "000586",
+        "horizonDays": 3,
+        "baseDate": "2026-12-22",
+        "targetDate": "2026-12-25",
+        "baseClose": 11.35,
+        "targetClose": 8.91,
+        "changePct": -21.4977973568,
+        "baseKnownAt": "2026-12-22T15:00:00+08:00",
+        "targetKnownAt": "2026-12-25T15:00:00+08:00",
+        "closed": true,
+        "priceBasis": "unadjusted",
+        "source": "sina-kline-unadjusted"
+      }
+    ]
+  },
+  "crossCheck": {
+    "priceWindowProvider": "noblechang/a-share-data/releases/download/FREE_DATA_v0/ashare_pit.duckdb",
+    "archiveSymbols": [
+      "600000",
+      "600004",
+      "600006",
+      "600007",
+      "600008",
+      "600009",
+      "600010",
+      "600011",
+      "600884",
+      "000586"
+    ],
+    "archivePctFormula": "(targetClose / baseClose - 1) * 100",
+    "archiveSample": [
+      "2026-05-28",
+      9.21,
+      "2026-05-29",
+      9.37,
+      1.7372421281215855
+    ],
+    "formulaReproduced": true,
+    "maturedTargetDaysMatchWb122Calendar": true,
+    "registeredWindows": [
+      {
+        "days": 1,
+        "registeredStatus": "registered",
+        "target": "2026-12-23",
+        "dueAt": 1798009800000,
+        "signals": 27
+      },
+      {
+        "days": 3,
+        "registeredStatus": "registered",
+        "target": "2026-12-25",
+        "dueAt": 1798182600000,
+        "signals": 27
+      },
+      {
+        "days": 5,
+        "registeredStatus": "registered",
+        "target": "2026-12-29",
+        "dueAt": 1798528200000,
+        "signals": 27
+      },
+      {
+        "days": 10,
+        "registeredStatus": "calendar-unknown",
+        "target": null,
+        "dueAt": null,
+        "signals": 27
+      },
+      {
+        "days": 20,
+        "registeredStatus": "calendar-unknown",
+        "target": null,
+        "dueAt": null,
+        "signals": 27
+      }
+    ],
+    "calendarUnknownResolved": {
+      "10": "2027-01-06",
+      "20": "2027-01-20"
+    },
+    "statement": "仅描述性真实后效观测，不宣称策略收益、校准概率或独立样本认证；未成熟窗口保留未知、不补零"
+  },
+  "remaining23": {
+    "total": 23,
+    "autonomousConditionPartiallyResolved": 2,
+    "retainedFutureTradingDayOrExternalAuthorization": 23,
+    "items": [
+      {
+        "id": "FLOW09",
+        "group": "C26",
+        "acceptanceObject": "跟踪到自动复盘 · 核同一真实样本全链标识",
+        "originalBoundary": "缺同号持续跟踪和自动复盘回执。原1/5/20/60与复盘1/3/5/10/20分列。",
+        "realCondition": "未来交易日",
+        "autonomousProgress": "已成熟的 1/3 日目标日真实行情已取得，可作部分真实行情证据；完整五期限同一信号档案仍待验",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "FLOW10",
+        "group": "C26",
+        "acceptanceObject": "复盘到效果评估 · 核同一真实样本全链标识",
+        "originalBoundary": "缺真实成熟五期限同一信号、复盘及效果评估档案，样本外和基准待验。",
+        "realCondition": "未来交易日",
+        "autonomousProgress": "已成熟的 1/3 日目标日真实行情已取得，可作部分真实行情证据；完整五期限同一信号档案仍待验",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "EV05",
+        "group": "C26",
+        "acceptanceObject": "风险提示逐笔绑定行情、来源与计算时点",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "R18",
+        "group": "C26",
+        "acceptanceObject": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+        "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+        "realCondition": "外部授权/现场回执",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "R19",
+        "group": "C26",
+        "acceptanceObject": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+        "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+        "realCondition": "外部授权/现场回执",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "R20",
+        "group": "C26",
+        "acceptanceObject": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+        "originalBoundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+        "realCondition": "外部授权/现场回执",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "MD25",
+        "group": "C26",
+        "acceptanceObject": "板块行业、指数与涨停结构同日联动",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "EV15",
+        "group": "C26",
+        "acceptanceObject": "公告政策、新闻及资金按首次可知时点取证",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "SYS14",
+        "group": "C26",
+        "acceptanceObject": "通知失败、队列阻塞与资源报警，记录自愈",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "MD02",
+        "group": "C26",
+        "acceptanceObject": "逐源市场、品种、字段、交易所及证券覆盖",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "53.e",
+        "group": "C39",
+        "acceptanceObject": "策略衰减检测 · 区分真实策略退化",
+        "originalBoundary": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+        "realCondition": "未来交易日",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "FN095",
+        "group": "C39",
+        "acceptanceObject": "adaptiveRun · 自适应研究 POST /api/research/adaptive-market",
+        "originalBoundary": "补可知时点覆盖、样本外及市场权重原证。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "14.b",
+        "group": "C39",
+        "acceptanceObject": "连续阴跌与慢性风险 · 检查长期重复推荐逐渐失效信号",
+        "originalBoundary": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+        "realCondition": "未来交易日",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "30.d",
+        "group": "C39",
+        "acceptanceObject": "市场风险恢复研究 · 分析板块恢复顺序",
+        "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "30.f",
+        "group": "C39",
+        "acceptanceObject": "市场风险恢复研究 · 分析核心股票恢复顺序",
+        "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "30.g",
+        "group": "C39",
+        "acceptanceObject": "市场风险恢复研究 · 分析策略信号恢复顺序",
+        "originalBoundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "REPORT01",
+        "group": "C39",
+        "acceptanceObject": "底层架构体检结果",
+        "originalBoundary": "见架构体检各项。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "REPORT07",
+        "group": "C39",
+        "acceptanceObject": "完整业务流程实际运行",
+        "originalBoundary": "缺真实策略入池和后续关联。等待封存及自然成熟。",
+        "realCondition": "未来交易日",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "REPORT09",
+        "group": "C39",
+        "acceptanceObject": "安全、权限、风控和故障恢复",
+        "originalBoundary": "恢复临时数据通过，须补现场授权、通知和重启去重。",
+        "realCondition": "外部授权/现场回执",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "STATE01",
+        "group": "C39",
+        "acceptanceObject": "正常 · 全链路异常传播与恢复验证",
+        "originalBoundary": "按该项原标准取得独立证据、实操并复查",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "EV09",
+        "group": "C39",
+        "acceptanceObject": "学习池13和全市场池14补充模型和学习档案",
+        "originalBoundary": "待真实ztpre和learnall原档及模型训练回执，不将未加载当零。",
+        "realCondition": "外部授权/现场回执",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "EV10",
+        "group": "C39",
+        "acceptanceObject": "系统精选518/55输入与失效隔离追踪",
+        "originalBoundary": "待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      },
+      {
+        "id": "FN086",
+        "group": "C39",
+        "acceptanceObject": "publicContext · 读取公共上下文 POST /api/research/public-context",
+        "originalBoundary": "待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。",
+        "realCondition": "原档与独立证据",
+        "autonomousProgress": "本轮无可自主解除的真实条件",
+        "retained": true,
+        "formalSignoff": false
+      }
+    ]
+  },
+  "linuxEnvironmentGate": {
+    "evidence": "docs/validation/fayo-wb123-linux-env-gate-recheck-20261225.json",
+    "conclusion": "success 15/15/0，隔离 HTTP 启动能力在 Linux 真实可用；接口类编号仍按各自原验收条件取得原档后才可技术验收"
+  },
+  "boundaries": [
+    "1229 项唯一台账与 949/62/121/47/8/42 六类分母、原验收标准不变；949 已签收不重做、禁止重复计数",
+    "零新增费用、不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收",
+    "不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据、不放宽验收标准",
+    "不把完成一轮审查或证据补齐当作 1229 项全部完成"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "inputs": {
+    "600036": "3820f72d6f5397e8b98c55aebc252f9a4022c3689631ce124c5999cd7882e63e",
+    "600410": "d653da6750711dc1244d88e3a7947734b40def9ac3144d613dd5093aca461f89"
+  },
+  "denied": [
+    400,
+    400,
+    400
+  ],
+  "negativeControl": "600036 temporary open=42.89",
+  "rejection": {
+    "code": "600036",
+    "reason": "同一接收时点的历史缓存不一致，未覆盖原缓存"
+  },
+  "unaffected": "600410",
+  "recovered": [
+    "600036",
+    "600410"
+  ],
+  "republished": false,
+  "externalFetches": 0,
+  "pushCalls": 0
+}

@@ -1,0 +1,1390 @@
+{
+  "scope": "Isolated missing-data controls on historical dates, no original files changed. Only read-only taskbook handlers.",
+  "last": "2026-12-25",
+  "cases": {
+    "missing-target": {
+      "learning": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "learningSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verificationSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "missing-intermediate": {
+      "learning": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 120,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 120,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "learningSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 120,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verificationSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 120,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "all-too-late": {
+      "learning": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "learningSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ],
+      "verificationSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 0,
+          "excluded": 144,
+          "average": null,
+          "shift": null,
+          "means": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "dailyIC": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "no-warmup-gap": {
+      "learning": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.956746,
+          "shift": -0.357103,
+          "means": [
+            -0.337928,
+            -1.084568,
+            -1.099732,
+            -0.568582,
+            -0.995535,
+            -1.654131
+          ],
+          "dailyIC": [
+            -0.28952,
+            -0.24684,
+            -0.180511,
+            null,
+            -0.189213
+          ],
+          "drifts": [
+            0.0088,
+            -0.0237,
+            0.0125,
+            null,
+            0.0293
+          ]
+        }
+      ],
+      "verification": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.956746,
+          "shift": -0.357103,
+          "means": [
+            -0.337928,
+            -1.084568,
+            -1.099732,
+            -0.568582,
+            -0.995535,
+            -1.654131
+          ],
+          "dailyIC": [
+            -0.28952,
+            -0.24684,
+            -0.180511,
+            null,
+            -0.189213
+          ],
+          "drifts": [
+            0.0088,
+            -0.0237,
+            0.0125,
+            null,
+            0.0293
+          ]
+        }
+      ],
+      "learningSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.956746,
+          "shift": -0.357103,
+          "means": [
+            -0.337928,
+            -1.084568,
+            -1.099732,
+            -0.568582,
+            -0.995535,
+            -1.654131
+          ],
+          "dailyIC": [
+            -0.28952,
+            -0.24684,
+            -0.180511,
+            null,
+            -0.189213
+          ],
+          "drifts": [
+            0.0088,
+            -0.0237,
+            0.0125,
+            null,
+            0.0293
+          ]
+        }
+      ],
+      "verificationSection": [
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.029254,
+          "shift": null,
+          "means": [
+            -0.169877,
+            -0.223442,
+            0.235568,
+            0.32949,
+            1.61306,
+            -1.960324
+          ],
+          "dailyIC": [
+            -0.330443,
+            -0.216257,
+            -0.183195,
+            null,
+            -0.252475
+          ],
+          "drifts": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.599643,
+          "shift": -0.570388,
+          "means": [
+            -0.662026,
+            -0.808006,
+            -0.464914,
+            -0.653723,
+            1.403912,
+            -2.413099
+          ],
+          "dailyIC": [
+            -0.301567,
+            -0.135273,
+            -0.252829,
+            null,
+            -0.301873
+          ],
+          "drifts": [
+            0.0144,
+            0.0405,
+            -0.0348,
+            null,
+            -0.0247
+          ]
+        },
+        {
+          "mature": 144,
+          "excluded": 0,
+          "average": -0.956746,
+          "shift": -0.357103,
+          "means": [
+            -0.337928,
+            -1.084568,
+            -1.099732,
+            -0.568582,
+            -0.995535,
+            -1.654131
+          ],
+          "dailyIC": [
+            -0.28952,
+            -0.24684,
+            -0.180511,
+            null,
+            -0.189213
+          ],
+          "drifts": [
+            0.0088,
+            -0.0237,
+            0.0125,
+            null,
+            0.0293
+          ]
+        }
+      ]
+    }
+  }
+}

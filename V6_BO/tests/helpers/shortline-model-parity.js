@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../../public/nova');
 const ends={
- 'command-selection':'function candidateRows(',
+ 'command-selection':'function declaredQuoteConflict(',
  'shortline/market':'const css=',
  'shortline/settings':'const titles=',
  'shortline/structure':'const views=',
@@ -31,7 +31,7 @@ function modelSource(name){
   'numeric-factors.mjs':'numeric-factor-model.mjs','sample-quality.mjs':'sample-quality.mjs',
   'factor-dictionary.mjs':'shortline-factor-dictionary.mjs','pressure.mjs':'shortline-pressure.mjs'}))
   source=source.replaceAll("from './"+browser+"'","from '../"+model+"'");
- return source.replace(/^import .* from '\.\/(?:ui.js|system-picks.mjs|icons.mjs|quote-links.mjs)';\n/gm,'')
+ return source.replace("import {selectionContextRows} from './phoenix-business-readouts.mjs';\n",'').replace(/^import .* from '\.\/(?:ui.js|system-picks.mjs|icons.mjs|quote-links.mjs)';\n/gm,'')
   .replace('export {thsStockLink,thsBoardLink};\n','').replaceAll(',renderLearningSnapshot','')
   .replace(/^const option=\(v,label,current\).*\n/m,'').trimEnd()+'\n';
 }

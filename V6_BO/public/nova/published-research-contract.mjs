@@ -44,3 +44,26 @@ export function publicationScope(record,{symbol='',asOf=Date.now(),allSymbols=fa
  if(!allSymbols&&symbol&&symbol!==record.symbol)return 'different-security';
  return 'visible';
 }
+
+// Scope to one editor workspace. Compare the complete input, not just the
+// claimed digest: altered bytes under an old publication id must be rechecked.
+export function createPublicationReader(){
+ let previous=null;
+ return async function verify(entries){
+  if(!Array.isArray(entries)||entries.length>20)return null;
+  const batch=structuredClone(entries);
+  const key=JSON.stringify(batch);
+  if(previous?.key!==key){
+   const job=Promise.allSettled(batch.map(readPublishedResearch)).then(results=>{
+    if(results.some(r=>r.status!=='fulfilled'))return null;
+    const rows=results.map(r=>r.value);
+    return new Set(rows.map(r=>r.entry.sourceCommit+':'+r.entry.sha256)).size===rows.length?rows:null;
+   });
+   previous={key,job};
+  }
+  const pending=previous;
+  const rows=await pending.job;
+  if(!rows&&previous===pending)previous=null;
+  return rows;
+ };
+}

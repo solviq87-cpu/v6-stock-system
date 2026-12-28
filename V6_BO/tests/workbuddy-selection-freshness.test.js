@@ -145,3 +145,39 @@ test('homepage memo re-enters policy filtering when frozen data ages', () => {
   h.jump(h.now + 120001); h.c.TianjiViews.home(h.state); assert.equal(screens, 2);
   assert.equal(policy.screen(h.state, h.snapshot, h.state.selectedStrategy).items.length, 0);
 });
+
+test('total cap and proxy rank never change candidate eligibility, score or ordering', () => {
+  function screen(caps, complete) {
+    const h = harness();
+    h.state.selectionPolicy.excludeWeightProxy = true;
+    h.snapshot.universe.complete = complete;
+    h.rows.forEach((row, i) => Object.assign(row, {
+      symbol: ['600001', '000002', '600003'][i], floatMarketCap: 25e8,
+      marketCap: caps[i] == null ? null : caps[i] * 1e8
+    }));
+    h.snapshot.marketDataVersion++;
+    h.c.V6Core.setMarketData(h.snapshot);
+    return Array.from(h.c.V6Core.strategies, ({ id }) => {
+      const result = h.c.V6Policy.screen(h.state, h.snapshot, id);
+      assert.equal(result.items.length, result.counts.base, id);
+      assert.ok(result.items.length > 0);
+      return Array.from(result.items, r => [r.symbol, r.baseScore, r.adaptiveScore]);
+    });
+  }
+  const original = screen([29, 200, 500], true);
+  assert.deepEqual(screen([500, 29, 200], true), original);
+  assert.deepEqual(screen([2000, 3000, 5000], true), original);
+  assert.deepEqual(screen([null, 200, 500], false), original);
+});
+
+test('official weights, float limits and absolute risks remain independent of total-cap labels', () => {
+  const h = harness();
+  h.state.selectionPolicy.excludeWeightProxy = true;
+  const classification = { industry: { known: true }, weightProxy: true, weightOfficial: false };
+  const check = (fields, flags) => h.c.V6Battle.checkStock({ ...h.rows[0], marketCap: 500e8, ...fields },
+    h.state, h.snapshot, { classification: { ...classification, ...flags } });
+  assert.equal(check({}).status, 'eligible');
+  assert.ok(check({}, { weightOfficial: true }).excluded.some(x => x.code === 'weightProxy'));
+  assert.ok(check({ floatMarketCap: 1e8 }).excluded.some(x => x.code === 'floatCap'));
+  assert.ok(check({ name: 'ST风险' }).excluded.some(x => x.code === 'st'));
+});

@@ -1,0 +1,76 @@
+{
+  "views": [
+    {
+      "path": "/",
+      "role": "edit",
+      "width": 1440,
+      "stages": [
+        {
+          "injection": "older",
+          "receiptNodes": 0,
+          "rejection": "更早的行情批次"
+        },
+        {
+          "injection": "503",
+          "receiptNodes": 0,
+          "rejection": null
+        },
+        {
+          "injection": "conflict",
+          "receiptNodes": 0,
+          "rejection": "同一时点行情批次冲突"
+        },
+        {
+          "injection": "future",
+          "receiptNodes": 0,
+          "rejection": "行情批次时点超前"
+        },
+        {
+          "injection": "resume",
+          "receiptNodes": 6,
+          "rejection": null
+        }
+      ]
+    },
+    {
+      "path": "/m",
+      "role": "view",
+      "width": 390,
+      "stages": [
+        {
+          "injection": "older",
+          "receiptNodes": 0,
+          "rejection": "更早的行情批次"
+        },
+        {
+          "injection": "503",
+          "receiptNodes": 0,
+          "rejection": null
+        },
+        {
+          "injection": "conflict",
+          "receiptNodes": 0,
+          "rejection": "同一时点行情批次冲突"
+        },
+        {
+          "injection": "future",
+          "receiptNodes": 0,
+          "rejection": "行情批次时点超前"
+        },
+        {
+          "injection": "resume",
+          "receiptNodes": 6,
+          "rejection": null
+        }
+      ]
+    }
+  ],
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0,
+  "sourceSha256": [
+    "f81105f886a7a43a52d0ca5b9e7b83b02e8da3cc36217601f5f4f1f20006c9d0",
+    "6ed72fc84ef391a17f58fd777dd8ebabb5c6cb7e6a7f4999f98529195d186170"
+  ],
+  "note": "Retained IDs, injected order/version/time/503 faults. Recovery of stock publication disclosures only, not live index ticks."
+}

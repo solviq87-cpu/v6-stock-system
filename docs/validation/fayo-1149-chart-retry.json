@@ -1,0 +1,22 @@
+{
+  "snapshot": "fdd46116e962bd20b5267714",
+  "results": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "lateSearchIgnored": true,
+      "stayedAway": true,
+      "wrongChartRejected": true,
+      "retry": "600797"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "lateSearchIgnored": true,
+      "stayedAway": true,
+      "wrongChartRejected": true,
+      "retry": "600797"
+    }
+  ],
+  "scope": "wrong reply delivered only for rejection"
+}

@@ -1,0 +1,456 @@
+{
+ "built": {
+  "day": "2026-12-18",
+  "externalEvidence": {
+   "zt": 50,
+   "zb": 17,
+   "dt": 12
+  },
+  "errors": [],
+  "fetchedAt": "2026-12-19T16:37:01.333Z",
+  "samples": {
+   "C03": {
+    "day": "2026-12-18",
+    "pools": [
+     {
+      "poolId": "quant",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "auction",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "intraday",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "wash",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "preseal",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "shortline",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     },
+     {
+      "poolId": "matches",
+      "day": "2026-12-18",
+      "codes": [],
+      "count": 0,
+      "state": "unpublished"
+     }
+    ],
+    "externalEvidence": {
+     "zt": 50,
+     "zb": 17,
+     "dt": 12
+    },
+    "membershipSource": "backend-only-unsupplied"
+   },
+   "C04": {
+    "code": "600000",
+    "auctionDay": "2026-12-18",
+    "archiveState": "missing",
+    "missingReason": "后端竞价冻结档案未供数，公开源无冻结信号",
+    "daily": {
+     "open": 10.5,
+     "high": 10.57,
+     "low": 10.36,
+     "close": 10.41
+    },
+    "tradingDays": [
+     "2026-08-21",
+     "2026-08-24",
+     "2026-08-25",
+     "2026-08-26",
+     "2026-08-27",
+     "2026-08-28",
+     "2026-08-31",
+     "2026-09-01",
+     "2026-09-02",
+     "2026-09-03",
+     "2026-09-04",
+     "2026-09-07",
+     "2026-09-08",
+     "2026-09-09",
+     "2026-09-10",
+     "2026-09-11",
+     "2026-09-14",
+     "2026-09-15",
+     "2026-09-16",
+     "2026-09-17",
+     "2026-09-18",
+     "2026-09-21",
+     "2026-09-22",
+     "2026-09-23",
+     "2026-09-24",
+     "2026-09-28",
+     "2026-09-29",
+     "2026-09-30",
+     "2026-10-08",
+     "2026-10-09",
+     "2026-10-12",
+     "2026-10-13",
+     "2026-10-14",
+     "2026-10-15",
+     "2026-10-16",
+     "2026-10-19",
+     "2026-10-20",
+     "2026-10-21",
+     "2026-10-22",
+     "2026-10-23",
+     "2026-10-26",
+     "2026-10-27",
+     "2026-10-28",
+     "2026-10-29",
+     "2026-10-30",
+     "2026-11-02",
+     "2026-11-03",
+     "2026-11-04",
+     "2026-11-05",
+     "2026-11-06",
+     "2026-11-09",
+     "2026-11-10",
+     "2026-11-11",
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-23",
+     "2026-11-24",
+     "2026-11-25",
+     "2026-11-26",
+     "2026-11-27",
+     "2026-11-30",
+     "2026-12-01",
+     "2026-12-02",
+     "2026-12-03",
+     "2026-12-04",
+     "2026-12-07",
+     "2026-12-08",
+     "2026-12-09",
+     "2026-12-10",
+     "2026-12-11",
+     "2026-12-14",
+     "2026-12-15",
+     "2026-12-16",
+     "2026-12-17",
+     "2026-12-18"
+    ]
+   },
+   "C22": {
+    "taskId": "local-backtest-2026-12-18-1797698221258",
+    "resultTaskId": "local-backtest-2026-12-18-1797698221258",
+    "cancelQueried": false,
+    "status": "completed-local-replay"
+   },
+   "C31": {
+    "scanState": "done",
+    "cacheState": "ok",
+    "persisted": true,
+    "writeConfirmed": true,
+    "readbackOk": true,
+    "priorStateKept": true
+   },
+   "C37": {
+    "decisionId": "local-decision-2026-12-18",
+    "batchId": "c1-real-sample-2026-12-18",
+    "version": "c1-ledger-v1",
+    "selected": 50,
+    "rejected": 12,
+    "pending": 17,
+    "denominator": 79,
+    "arrived": 79
+   },
+   "C39": {
+    "mode": "preview",
+    "historyAvailable": false,
+    "historyCount": null,
+    "paginationChanged": false
+   }
+  }
+ },
+ "result": {
+  "rows": [
+   {
+    "id": "C03",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "8fca8d5c",
+    "error": null
+   },
+   {
+    "id": "C04",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "7c4c2642",
+    "error": null
+   },
+   {
+    "id": "C22",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "1cd71d64",
+    "error": null
+   },
+   {
+    "id": "C31",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "67213524",
+    "error": null
+   },
+   {
+    "id": "C37",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "a2837119",
+    "error": null
+   },
+   {
+    "id": "C39",
+    "ok": true,
+    "readbackOk": true,
+    "fingerprint": "c39de488",
+    "error": null
+   }
+  ],
+  "supply": {
+   "day": "2026-12-18",
+   "rows": [
+    {
+     "id": "C03",
+     "state": "supplied",
+     "fingerprint": "8fca8d5c",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "produced",
+      "value": {
+       "day": "20261218",
+       "pools": [
+        {
+         "poolId": "quant",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "auction",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "intraday",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "wash",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "preseal",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "shortline",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        },
+        {
+         "poolId": "matches",
+         "day": "20261218",
+         "count": 0,
+         "state": "unpublished",
+         "codes": []
+        }
+       ],
+       "denominator": 0,
+       "paging": null
+      },
+      "missing": [],
+      "formallyAcceptedNew": 0,
+      "id": "C03",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    },
+    {
+     "id": "C04",
+     "state": "partial",
+     "fingerprint": "7c4c2642",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "undetermined",
+      "value": {
+       "code": "600000",
+       "auctionDay": "20261218",
+       "archiveState": "missing",
+       "frozenSignal": null,
+       "missingReason": "后端竞价冻结档案未供数，公开源无冻结信号",
+       "daily": {
+        "open": 10.5,
+        "high": 10.57,
+        "low": 10.36,
+        "close": 10.41
+       },
+       "nextTradingDay": null
+      },
+      "missing": [
+       "nextTradingDay（日历未覆盖）"
+      ],
+      "formallyAcceptedNew": 0,
+      "id": "C04",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    },
+    {
+     "id": "C22",
+     "state": "supplied",
+     "fingerprint": "1cd71d64",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "produced",
+      "value": {
+       "taskId": "local-backtest-2026-12-18-1797698221258",
+       "resultTaskId": "local-backtest-2026-12-18-1797698221258",
+       "cancelQueried": false,
+       "status": "completed-local-replay",
+       "claimedStopped": false
+      },
+      "missing": [],
+      "formallyAcceptedNew": 0,
+      "id": "C22",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    },
+    {
+     "id": "C31",
+     "state": "supplied",
+     "fingerprint": "67213524",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "produced",
+      "value": {
+       "scanState": "done",
+       "cacheState": "ok",
+       "persisted": true,
+       "writeConfirmed": true,
+       "readbackOk": true,
+       "priorStateKept": true
+      },
+      "missing": [],
+      "formallyAcceptedNew": 0,
+      "id": "C31",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    },
+    {
+     "id": "C37",
+     "state": "supplied",
+     "fingerprint": "a2837119",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "produced",
+      "value": {
+       "decisionId": "local-decision-2026-12-18",
+       "batchId": "c1-real-sample-2026-12-18",
+       "version": "c1-ledger-v1",
+       "denominator": 79,
+       "selected": 50,
+       "rejected": 12,
+       "pending": 17,
+       "arrived": 79
+      },
+      "missing": [],
+      "formallyAcceptedNew": 0,
+      "id": "C37",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    },
+    {
+     "id": "C39",
+     "state": "supplied",
+     "fingerprint": "c39de488",
+     "readbackOk": true,
+     "countsAsReal": false,
+     "producer": {
+      "state": "produced",
+      "value": {
+       "mode": "preview",
+       "historyAvailable": false,
+       "historyCount": null,
+       "historyShownEmpty": false,
+       "deliveredClaimed": false
+      },
+      "missing": [],
+      "formallyAcceptedNew": 0,
+      "id": "C39",
+      "isolated": true,
+      "countsAsReal": false
+     }
+    }
+   ],
+   "supplied": 5,
+   "missing": [],
+   "countsAsReal": false,
+   "signoffDelta": 0,
+   "converted": 0,
+   "acceptance": "not-formally-accepted",
+   "hostOwned": false,
+   "persistence": "memory-only",
+   "writeGate": "edit-session-only"
+  },
+  "crossDaySupplied": 0,
+  "countsAsReal": false,
+  "signoffDelta": 0,
+  "converted": 0
+ }
+}

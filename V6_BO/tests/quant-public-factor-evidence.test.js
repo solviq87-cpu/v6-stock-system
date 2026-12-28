@@ -41,11 +41,9 @@ test('original private HTTP and worker return actual factor values, then reject 
   const bad=await server.request('/api/research/public-factors','POST',payload);assert.equal(bad.status,200,bad.raw);assert.equal(bad.body.result.observations.length,1);assert.equal(bad.body.result.observations[0].status,'unavailable');assert.ok(Object.values(bad.body.result.observations[0].values).every(v=>v===null));
   delete f.stock.factorMetadata.recordedAt;f.stock.bars[10].code='600002';
   const wrong=await server.request('/api/research/public-factors','POST',payload);assert.equal(wrong.body.result.observations[0].status,'unavailable');
-  // The original global write guard intentionally keeps its legacy HTTP 200
-  // error envelope. Verify denial and absence of factor data, not an invented
-  // replacement status contract.
+  // A historical viewer is blocked before invoking the factor worker.
   const denied=await server.request('/api/research/public-factors','POST',payload,server.viewerToken);
-  assert.equal(denied.status,200);assert.equal(denied.body.ok,false);assert.match(denied.body.error,/只读|观看/);assert.equal(Object.hasOwn(denied.body,'result'),false);
+  assert.equal(denied.status,403);assert.equal(denied.body.ok,false);assert.equal(denied.body.locked,true);assert.equal(Object.hasOwn(denied.body,'result'),false);
  }finally{await server.close();}
 });
 function model(){
@@ -65,4 +63,93 @@ for(const kind of ['late-history-receipt','late-metadata-receipt','wrong-history
  if(kind==='late-metadata-receipt')for(const metadata of Object.values(history.metadataByDate))metadata.knownAt='2026-01-01T15:00:00+08:00';
  if(kind==='wrong-history-symbol')history.symbol='600099';
  const r=run(t,x);assert.equal(r.trainingRows,104);assert.equal(r.latest.length,4);assert.ok(r.latest.every(row=>row.symbol!=='600000'));assert.equal(r.autoTrade,false);
+});
+
+test('public factor amount declaration cannot relabel an estimate as reported turnover',()=>{
+ for(const where of ['stock','bar','metadata']){
+  const f=observation();
+  const row=where==='stock'?f.stock:where==='bar'?f.stock.bars[8]:f.stock.factorMetadata;
+  row.amountMethod='close-times-volume-estimate';
+  const r=featureObservation(f.stock,f.options);
+  assert.equal(r.status,'partial');
+  assert.equal(r.values.amihud_illiq20_rmb,null);
+  assert.equal(r.factors.filter(x=>x.status==='available').length,3);
+  assert.deepEqual(r.reasons,['ACTUAL_CNY_AMOUNT_REQUIRED']);
+ }
+});
+
+test('public factor jobs bind even missing-evidence responses to the submitted batch',()=>{
+ const {analyzePublicFactors:run}=require('../src/server/public-factor-job');
+ const payload={schemaVersion:1,stocks:[{symbol:'600001'}]};
+ const original=run(payload);
+ payload.stocks[0].bars=[];
+ assert.notEqual(run(payload).batchSha256,original.batchSha256);
+ payload.stocks[0].code='600002';
+ assert.throws(()=>run(payload),/标识冲突/);
+});
+
+test('FN093 HTTP and worker isolate mixed ten-thousand-yuan amounts and share lots from a valid peer',{timeout:120000},async()=>{
+ const server=await createFixture({count:3});
+ try{
+  const {stock,options}=observation(),other={...structuredClone(stock),symbol:'600002'};
+  const submit=async()=>{
+   const response=await server.request('/api/research/public-factors','POST',{schemaVersion:1,...options,stocks:[stock,other]});
+   assert.equal(response.status,200);
+   const result=response.body.result;
+   assert.equal(result.canTrade,false);assert.equal(result.productionWeightsChanged,false);assert.equal(result.autoPromotion,false);
+   assert.deepEqual(result.observations[0],featureObservation(stock,options));
+   return result.observations[1];
+  };
+  const baseline=await submit();
+  assert.equal(baseline.status,'available');
+  assert.ok(baseline.values.amihud_illiq20_rmb>0);
+  other.amountUnit='wan';
+  for(const bar of other.bars)bar.amount/=10000;
+  const mixed=await submit();
+  assert.deepEqual(mixed.values,{...baseline.values,amihud_illiq20_rmb:null});
+  assert.deepEqual(mixed.reasons,['MIXED_AMOUNT_METADATA']);
+  delete other.amountUnit;
+  other.bars=structuredClone(stock.bars);
+  other.volumeUnit='lots';
+  for(const bar of other.bars)bar.volume/=100;
+  const rejected=await submit();
+  assert.deepEqual(rejected.reasons,['MIXED_BAR_METADATA']);
+  assert.ok(Object.values(rejected.values).every(v=>v===null));
+  delete other.volumeUnit;
+  other.bars=structuredClone(stock.bars);
+  assert.deepEqual(await submit(),baseline);
+ }finally{await server.close();}
+});
+
+test('FN093 public batch binds parent receipts and rejects a withdrawn or late batch',()=>{
+ const {analyzePublicFactors}=require('../src/server/public-factor-job');
+ const {stock,options,at}=observation();
+ const run=extra=>analyzePublicFactors({schemaVersion:1,...options,stocks:[stock],...extra});
+ const base=run({}),timely=run({receivedAt:at-1});
+ assert.deepEqual(base.observations[0],featureObservation(stock,options));
+ assert.deepEqual(timely.observations[0].values,base.observations[0].values);
+ assert.notEqual(timely.batchSha256,base.batchSha256);
+ assert.notEqual(timely.observations[0].provenance.inputSha256,base.observations[0].provenance.inputSha256);
+ for(const extra of [{receivedAt:at+1},{firstKnownAt:at+1},{withdrawn:true},{quality:{usable:false}},{revisedAt:at}]){
+   const r=run(extra);
+   assert.notEqual(r.batchSha256,base.batchSha256);
+   assert.deepEqual(r.observations[0].reasons,['CONTEXT_NOT_AVAILABLE_AT_CUTOFF']);
+   assert.ok(Object.values(r.observations[0].values).every(v=>v===null));
+ }
+});
+
+test('FN093 public batch unit conflicts propagate without suppressing independent non-amount factors',()=>{
+ const {analyzePublicFactors}=require('../src/server/public-factor-job');
+ const {stock,options}=observation();
+ const run=extra=>analyzePublicFactors({schemaVersion:1,...options,stocks:[stock],...extra}).observations[0];
+ const base=run({});
+ for(const extra of [{amountUnit:'wan'},{amountBasis:'estimated'},{amountMethod:'close-times-volume-estimate'}]){
+  const r=run(extra);
+  assert.deepEqual(r.values,{...base.values,amihud_illiq20_rmb:null});
+  assert.equal(r.status,'partial');
+  assert.notEqual(r.provenance.inputSha256,base.provenance.inputSha256);
+ }
+ for(const extra of [{volumeUnit:'lots'},{priceAdjustment:'unadjusted'},{volumeAdjustment:'raw'},{adjustmentAsOf:0}]){
+  assert.deepEqual(run(extra).reasons,['MIXED_BAR_METADATA']);
+ }
 });

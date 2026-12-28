@@ -1,0 +1,34 @@
+{
+  "day": "2026-12-18",
+  "archiveSha256": "9d69f4a01ab9d5b6160e546cce9bbf2e721a3c1755e5b4f7369c40428e4ffedd",
+  "anonymousLocked": true,
+  "receivedAt": 1797724923428,
+  "sealed": 50,
+  "broken": 17,
+  "sealRate": 0.746268656716418,
+  "roles": {
+    "edit": {
+      "width": 1440,
+      "listRecovered": true,
+      "receiptRetained": true,
+      "detailRecoveredMs": 681,
+      "noStore": true,
+      "malformedRejected": 10,
+      "wrongMethod": 405,
+      "invalidDatesRejected": 3,
+      "rendered": "封板率\n74.6%\n东方财富 · 同源涨停数 / 触板总数"
+    },
+    "view": {
+      "width": 390,
+      "listRecovered": true,
+      "receiptRetained": true,
+      "detailRecoveredMs": 335,
+      "noStore": true,
+      "malformedRejected": 10,
+      "wrongMethod": 405,
+      "invalidDatesRejected": 3,
+      "rendered": "封板率\n74.6%\n东方财富 · 同源涨停数 / 触板总数"
+    }
+  },
+  "scope": "历史收盘公开数据，未在只读端开放编辑工作台"
+}

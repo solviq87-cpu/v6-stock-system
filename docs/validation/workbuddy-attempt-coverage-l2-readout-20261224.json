@@ -1,0 +1,52 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-82",
+ "workItem": "governance.factorAttemptCoverageReadout 研究尝试覆盖回执接进智能中心 L2 只读展示",
+ "capturedAt": "2026-12-24T20:30:00+08:00",
+ "baselineHead": "28df3d3",
+ "scope": "V6_BO/public/nova/intelligence-view.mjs（:4 import、:348-382 attemptCoverageDetail、:452 唯一条件项）、新增 V6_BO/public/nova/attempt-coverage-readout.mjs（148 行纯投影）、新增 V6_BO/tests/intelligence-view-attempt-coverage-readout.test.mjs（300 行，7 用例）、新增本证据。未改 src/core 两生产者、WB-72/WB-79 已接线行、三处文档或其它代理独占文件。",
+ "rootCause": "src/core/fayo-research-governance.js:347-369 产出 factorAttemptCoverageReadout（status unknown|descriptive-unverified；unknown 时计数全 null、factors=[]；flags 全 false；note「未知不填 0」），:388 装进 governance；src/core/intelligence-research.js:1015 产出 researchCohortCoverage、:1042 传入 buildGovernance。grep -rl factorAttemptCoverageReadout public/ 为空，前端字面消费者为 0，整块证据在 L2 页面丢失。实测 buildIntelligenceResearch({day:'2026-11-10',now,frozenObservations}) 得 status=descriptive-unverified、attempts=1、aligned=0、coverage=0、95 条 factors。",
+ "modules": [
+  {
+   "id": "WB-82-A",
+   "workItem": "严格纯投影与 L2 唯一条件渲染 detail",
+   "consumer": "/api/decision-center/research → server.js:31274-31278 → src/server/research-workspace-job.js:261-275 → buildIntelligenceResearch → report.governance → intelligence-view.mjs:480-483 ctx.api → researchPanels(report,ctx) → updateReadout → 原智能中心 L2 面板。与 WB-79 的行业多期限 IC 前端回执同构。",
+   "implementation": "attempt-coverage-readout.mjs 导出 attemptCoverageReadoutView(report) 返回固定白名单纯数据（facts {label,value,kind}、rows 逐因子、limits、counts、flags、reason）；:41-103 rejection 严格校验 governance mode/schemaVersion/5 flags、readout 字段白名单+多余字段、status、mode、asOf 不晚于当前时点且不晚于报告日、可选 64hex 指纹、note/limitations 逐字、reasons 非负整数、总计数与 coverage=aligned/attempts 算术、逐因子 8 字段 exactKeys、唯一 factorId、attempts 与总数一致、observed+unknown / aligned+notAlignedOrUnknown / observedZero / aligned / coverage 算术；任一不符 unknown(reason,reasons)，计数全 null、rows 空、不补零、不显示概率。intelligence-view.mjs:452 在 industryHorizonDetail 之后加 report.governance?.factorAttemptCoverageReadout?attemptCoverageDetail(report):null，复用既有 detail/paragraph/table/evidenceDetails/dateTime/format/ic，无 innerHTML/fetch/控件/阈值/新状态枚举。",
+   "before": "git show HEAD:V6_BO/public/nova/intelligence-view.mjs 覆盖后新测试 7 项 2 pass / 5 fail（编号 2-6）。",
+   "after": "恢复修复版（cmp 逐字验证）7 pass / 0 fail；主代理统一红态覆盖 5 个生产文件后 28 项 8 pass / 20 fail，恢复后 28/28/0。",
+   "test": "tests/intelligence-view-attempt-coverage-readout.test.mjs（7 用例）：借 WB-79 的 Element DOM harness 与 :113 HEAD_L2_TEXT 整树文本法走 createIntelligenceCenter→load→researchPanels→L2；覆盖合法渲染、unknown、23 个反例（canTrade/重复 factorId/算术/未来时点等）、既有 L2 IDENTICAL、真实研究链、纯投影不改报告、无额外 fetch。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff 仅 33 行新增（import、attemptCoverageDetail、条件项），既有 L2 段落/文案/detail 顺序与 WB-72 :418、WB-79 项逐字未动；独立复跑新测试 7/7/0。",
+  "adjacent": "四份相邻测试（governance-factor-attempt-coverage-readout.mjs、intelligence-view-industry-horizon-readout.test.mjs、intelligence-view-governance-drift-readout.test.mjs、research-cohort-coverage.test.js）修复版与 HEAD 基线均 16/16/0，失败编号集均为空；含新测试组合修复版 23/23/0、HEAD 基线 23/18/5（编号 7-11 对应红态 2-6）。主代理 19 文件相邻大组合两树同为 155/134/21。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-08；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check exit=0、ok=true、failures=[]、436 前端模块；git diff --check=0；三个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "实测两树 diagnosticImplementationManifest({root}) 同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件；四份名单（16/26/24/25）均不含本批生产文件，闭包不含 intelligence-view.mjs / attempt-coverage-readout.mjs。diagnosticImplementationFingerprint 相同、buildSignalRuleSourceManifest.fingerprint=367a8d1b…43a 不变。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；未改 intelligence-evolution.js 或任何 SEEDS。"
+ },
+ "tradeoffs": [
+  "沿用 WB-79 条件渲染（字段缺席不新增 detail），保护 WB-72 旧夹具的整树文本合同。",
+  "可选 fingerprint 做 64hex 校验但生产者无指纹时不臆造；asOf 用 UTC 报告日窗口 + 不晚于读取时钟双检；unknown 保留原 reasons 为可读原因但不显示计数指标/概率/晋级结论。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/fayo-research-governance.js、src/core/intelligence-research.js（均在 455 闭包内）只读未改"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 intelligence-view.mjs 的 :4/:348-382/:452 三处新增块，删除 attempt-coverage-readout.mjs 与新增测试即可恢复旧 L2 面板；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

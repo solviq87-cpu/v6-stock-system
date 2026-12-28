@@ -1,4 +1,5 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 
 // Keep condition evidence, order state and fills separate. Reusing the original
 // observer checks here does not expose an execution callback.
@@ -15,7 +16,7 @@ const unique = xs => [...new Set(xs)];
 const NOTES = ['计划止损价是触发依据，实际成交价须以原成交回执为准。',
   '当前可卖数量与观察到的风险不自动提交订单；原权限、时段、报价与账户门禁在执行时重新检查。'];
 
-function lotAvailability(book, code, day) {
+function lotAvailability(book, code, day, now) {
   const position = book?.account?.positions?.[code];
   if (!position) return {sellableQuantity: 0, todayLockedQuantity: 0, frozenQuantity: 0, missing: []};
   const result = {sellableQuantity: null, todayLockedQuantity: null, frozenQuantity: null, missing: []};
@@ -25,7 +26,7 @@ function lotAvailability(book, code, day) {
   try {
     // Equity, stress and execution views use the same original-lot projection.
     // The action adapter only supplies the existing Chinese display labels.
-    const shared = positionAvailability(position, code, book.orders, day);
+    const shared = positionAvailability(position, code, book.orders, day, now);
     const labels = {POSITION_LOT_QUANTITY_UNVERIFIED:'原持仓与批次数量未完成核对',
       POSITION_LOT_SELLABILITY_UNVERIFIED:'原持仓批次T+1日期或冻结数量未完成核对',
       FROZEN_SELL_STATE_UNVERIFIED:'原委托终态证据不完整',
@@ -69,7 +70,7 @@ function orderEvidence(book, context, code, now) {
     }
     if (fills.reduce((sum,e) => sum + e.quantity, 0) !== state.filledQuantity) consistent = false;
     if (!consistent) missing.push('退出委托与原成交事件尚未核对：' + order.orderId);
-    rows.push({orderId: order.orderId, status: state.status, side: 'sell', quantity: order.quantity,
+    rows.push({orderId: order.orderId, status: state.status, expired: !state.terminal && orderExpired(order, null, now), side: 'sell', quantity: order.quantity,
       remainingQuantity: state.remainingQuantity, filledQuantity: state.filledQuantity,
       limitPrice: finite(order.limitPrice) ? order.limitPrice : null, tradeDate: order.tradeDate,
       eventIds: fills.map(e => e.eventId), evidenceStatus: consistent ? 'available' : 'conflict',
@@ -81,7 +82,7 @@ function orderEvidence(book, context, code, now) {
 }
 
 function unplannedHoldingAction({book, code, quotes, now, day, session, continuous, originalExitChecks, accountId}) {
-  const position = book.account.positions[code], availability = lotAvailability(book, code, day);
+  const position = book.account.positions[code], availability = lotAvailability(book, code, day, now);
   const {missing, ...quantities} = availability;
   const item = {id: 'risk-action:' + accountId + ':holding:' + code, planId: null, code,
     name: String(book.legacy?.positions?.[code]?.name || code).slice(0,80), entryEventId: null, orderIds: [],
@@ -113,7 +114,7 @@ function unplannedHoldingAction({book, code, quotes, now, day, session, continuo
     const consistent = qty(state.remainingQuantity) && qty(state.filledQuantity) &&
       fills.reduce((sum,e) => sum + e.quantity, 0) === state.filledQuantity &&
       new Set(fills.map(e => e.eventId)).size === fills.length && actualFills.every(Boolean);
-    item.orders.push({orderId: order.orderId, status: state.status, side: 'sell', quantity: order.quantity,
+    item.orders.push({orderId: order.orderId, status: state.status, expired: !state.terminal && orderExpired(order, null, now), side: 'sell', quantity: order.quantity,
       remainingQuantity: state.remainingQuantity, filledQuantity: state.filledQuantity, limitPrice: order.limitPrice,
       tradeDate: order.tradeDate, eventIds: fills.map(e => e.eventId), evidenceStatus: consistent ? 'available' : 'conflict',
       association: 'original-account-symbol', source: 'original-paper-order'});
@@ -127,7 +128,7 @@ function unplannedHoldingAction({book, code, quotes, now, day, session, continuo
   item.orderIds = item.orders.map(row => row.orderId);
   if (item.orders.some(row => row.evidenceStatus === 'conflict')) item.status = 'pending-reconciliation';
   else if (item.fills.length || item.orders.some(row => row.status === 'partial')) item.status = 'partially-filled';
-  else if (item.orders.some(row => row.status === 'pending')) item.status = 'submitted';
+  else if (item.orders.some(row => row.status === 'pending' && !row.expired)) item.status = 'submitted';
   else if (item.orders.some(row => row.status === 'rejected')) item.status = 'failed';
   try {
     const quote = quotes[code];
@@ -210,7 +211,7 @@ function buildRiskActionEvidence({book = null, plans = [], observations = [], qu
         item.constraints.sellableQuantity = 0; item.constraints.todayLockedQuantity = 0; item.constraints.frozenQuantity = 0;
         items.push(item); continue;
       }
-      const availability = lotAvailability(book, plan.code, day);
+      const availability = lotAvailability(book, plan.code, day, now);
       if (context.remaining > 0 && !book.account.positions[plan.code]) {
         availability.sellableQuantity = availability.todayLockedQuantity = availability.frozenQuantity = null;
         availability.missing.push('原成交剩余与当前持仓不一致，须先核对账户');
@@ -265,7 +266,7 @@ function buildRiskActionEvidence({book = null, plans = [], observations = [], qu
         item.execution.reason = orderState.missing[0]; item.execution.evidenceStatus = 'conflict';
       }
       else if (context.sells.length > 0 && context.remaining > 0 || item.orders.some(row => row.status === 'partial')) item.status = 'partially-filled';
-      else if (item.orders.some(row => row.status === 'pending')) item.status = 'submitted';
+      else if (item.orders.some(row => row.status === 'pending' && !row.expired)) item.status = 'submitted';
       else if (item.orders.some(row => row.status === 'rejected')) item.status = 'failed';
       else if (item.condition.status === 'triggered') item.status = item.execution.allowed === true ? 'allowed' : 'condition-triggered';
       else item.status = quoteReady ? 'observing' : 'unknown';

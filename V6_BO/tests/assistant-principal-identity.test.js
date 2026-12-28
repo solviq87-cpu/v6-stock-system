@@ -24,7 +24,9 @@ test('legacy access loads without enrollment or a write, including original path
   assert.equal(fs.readFileSync(file,'utf8'),raw);
   const relocated=path.join(root,'private');fs.mkdirSync(relocated,{mode:0o700});
   const moved=loadAccessSettings(path.join(relocated,'access.json'),root);
-  assert.deepEqual(moved,data);assert.equal(identity.readPrincipalIdentity(moved),null);
+  const {view,...owner}=data;
+  assert.deepEqual(moved,owner);assert.equal(identity.readPrincipalIdentity(moved),null);
+  assert.equal(moved.view,undefined);assert.ok(view.hash);
   assert.equal(fs.readFileSync(file,'utf8'),raw,'original legacy file is preserved');
 });
 
@@ -37,7 +39,9 @@ test('verified preparation is side-effect free and survives the original atomic 
   assert.equal(Object.isFrozen(prepared.identity),true);
   writePrivateSettings(file,JSON.stringify({...original,identity:prepared.identity}));
   const loaded=loadAccessSettings(file,root);assert.deepEqual(identity.readPrincipalIdentity(loaded,{now:AT}),prepared.identity);
-  for(const key of Object.keys(original))assert.deepEqual(loaded[key],original[key]);
+  const {view,...owner}=original;
+  assert.deepEqual(loaded,{...owner,identity:prepared.identity});
+  assert.deepEqual(JSON.parse(fs.readFileSync(file,'utf8')).view,view,'loading must leave the evidence bytes untouched');
   assert.equal(fs.statSync(file).mode&0o777,0o600);
 });
 
@@ -167,5 +171,7 @@ test('a failed original access save leaves the existing owner bytes and prepared
   const prepared=identity.preparePrincipalIdentity(original,options({verifiedAt:AT+10}));
   assert.throws(()=>writePrivateSettings(path.join(root,'missing','access.json'),JSON.stringify({...original,identity:prepared.identity})));
   assert.equal(fs.readFileSync(file,'utf8'),before);assert.deepEqual(prepared.identity,original.identity);
-  assert.deepEqual(loadAccessSettings(file,root),original);
+  const {view,...owner}=original;
+  assert.deepEqual(loadAccessSettings(file,root),owner);
+  assert.deepEqual(JSON.parse(before).view,view,'the original backup still contains the retired fields');
 });

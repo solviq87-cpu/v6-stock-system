@@ -1,0 +1,40 @@
+{
+  "previous": [
+    "fayo-1149-close-context.json",
+    "fayo-1149-learn-workflow.json"
+  ],
+  "partial": 25,
+  "full": {
+    "historicalOnly": true,
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false,
+    "decisionUsable": false,
+    "completeForScope": false,
+    "scope": "close-score-fourteen",
+    "day": "2026-12-18",
+    "snapshotId": "d16ddebc0da9cd5a4400d9cf",
+    "boardVersion": "7e272c7d3c6bc9d152e45bdf59b46d3a8efd42e85e93eac285a67f97ad2e790e",
+    "total": 510,
+    "reviewed": 510,
+    "counts": {
+      "pass": 1,
+      "fail": 0,
+      "unknown": 509,
+      "unavailable": 0
+    },
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "minHits": 6,
+    "evaluatedAt": 1797788146693,
+    "examples": [
+      {
+        "code": "002163",
+        "rank": 336
+      }
+    ]
+  },
+  "readback": "002163",
+  "viewerIsolated": true,
+  "originalUnchanged": true,
+  "pushCalls": 0
+}

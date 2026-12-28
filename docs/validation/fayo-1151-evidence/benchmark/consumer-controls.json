@@ -1,0 +1,50 @@
+{
+  "scope": "Controlled native local paths using original test fixture. No formal, live or production claims. No outbound messages.",
+  "nativePath": [
+    "market-recovery-public.json via createMarketRecovery.display",
+    "readReviewScorecard source from server.js",
+    "research-workspace-job / daily-pick-read",
+    "readCloseScorecard",
+    "dailyReview, readPickReviewResearch",
+    "reviewWindowText",
+    "isolated write and readback"
+  ],
+  "localVariants": 24,
+  "changedToUnknown": [
+    "sameSourceWithdrawal",
+    "laterWithdrawal",
+    "explicitWithdrawnStatus",
+    "withdrawnAt",
+    "feedWithdrawal",
+    "partialClose",
+    "unfinishedDay",
+    "cachedFeedWithdrawal",
+    "cachedPartial",
+    "cachedUnfinished",
+    "cachedFeedWithdrawalWithIdenticalClose",
+    "cachedWithdrawnAt",
+    "indexNameMismatch"
+  ],
+  "otherVariantsUnchanged": 11,
+  "retainedUnderlyingPct": 5,
+  "unchangedReadOnlyHistories": 24,
+  "withdrawnIndexPctBefore": 1,
+  "withdrawnIndexPctAfter": null,
+  "directCallLimit": "When called directly without normal validation, the classification helper still trusts supplied start time and index code. Normal cached reads reject contradictory evidence. No gate, historical pointer or frozen review-case-contract.js was modified.",
+  "learning": {
+    "readouts": 4,
+    "horizonsPerResult": 6,
+    "absentTargetAndIntermediateAndLate": true,
+    "unavailableMeansAndChanges": null
+  },
+  "digests": {
+    "study.patch": "79c9c4f925e860ea2ce469e0920443862cc2355a5e4733bd5ac62dd6da92dba5",
+    "benchmark.patch": "f898c6ecf85dafd493e762f97d80c728f6ab471feaba6e8b634bbe35e08722ae",
+    "consumer-before.json": "7d9ad4030f97108acf83a6fc458e84ba9ff3f6e29394a1de9b726afe68be2bc3",
+    "consumer-after.json": "540db77ceb821b5cf31e0cdb9788406ddd973a9307efe968c944b253c08f24c8",
+    "benchmark-boundaries.json": "c7804d8074bf0917afd10d678946041b10b9a089e00f15f174ad60f5549d75d0",
+    "benchmark-boundaries-after.json": "f4798cf37da5a1f97c83ed46a4be496a39d88cbe632e90a280e3359611f6b9a6",
+    "benchmark-inventory.txt": "b06636785a5c2d666655e4a88651b40f202f33476ab0bd140f7f9062ae1e13da",
+    "unknown-views.json": "848be71556b575e36a2acf195c7ff00a3b13f527e2ac9eb71645dd064ac77420"
+  }
+}

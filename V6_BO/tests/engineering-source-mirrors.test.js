@@ -15,9 +15,10 @@ const fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const pairs=[
  ...['a-share-patterns.js','feed-quality.js','historical-indicators.js','historical-session.js',
-     'kline-bar-validation.js','model-features.js','model-selection-conditions.js']
+     'kline-bar-validation.js','model-evidence-clock.js','model-features.js','model-selection-conditions.js',
+     'research-context-evidence.js']
   .map(name=>['V6_BO/src/strategy/'+name,'V6_WEB/src/vendor/'+name]),
- ...['a-share-price-limit.js','historical-execution-price-basis.js']
+ ...['a-share-calendar.js','a-share-price-limit.js','historical-execution-price-basis.js','observed-market-timing.js']
   .map(name=>['V6_BO/src/core/'+name,'V6_WEB/src/core/'+name]),
  ['V6_BO/strategies/extended-factor-pack.json','V6_BO/public/assets/v6-extended-factors.json']
 ];

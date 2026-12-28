@@ -95,6 +95,22 @@ class HostBundle(unittest.TestCase):
         return builder.build_bundle(self.repo, kwargs.pop('sha', self.sha), self.controls,
                                     kwargs.pop('output', self.output), **kwargs)
 
+    def test_non_runtime_roots_do_not_enter_bounded_tar(self):
+        from unittest.mock import patch
+        self.put('docs/review.js', 'evidence-only')
+        self.put('tests/review.js', 'test-only')
+        self.put('public/[receipt].js', 'runtime')
+        self.put('scripts/example.js', 'entry')
+        sha = self.commit()
+        with patch.object(builder, 'git', wraps=builder.git) as git:
+            self.build(sha=sha)
+        call, = [args for args, _ in git.call_args_list if 'archive' in args]
+        roots = call[call.index('--') + 1:]
+        self.assertTrue({'public', 'server.js', 'scripts', builder.CONTROL_DIR} <= set(roots))
+        self.assertTrue({'docs', 'tests', 'data', 'access.json'}.isdisjoint(roots))
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertTrue(any(n.endswith('public/[receipt].js') for n in archive.namelist()))
+
     def test_archive_uses_exact_git_bytes_and_excludes_private_state(self):
         self.put('server.js', 'UNCOMMITTED-CODE-MUST-NOT-SHIP')
         self.put('config/private-UNTRACKED.json', 'UNTRACKED-PRIVATE-FIXTURE-DO-NOT-SHIP')
@@ -110,6 +126,43 @@ class HostBundle(unittest.TestCase):
         self.assertFalse(any('/data/' in name or name.endswith('/access.json') for name in files))
         self.assertEqual(result['sourceSha'], self.sha)
         self.assertFalse(result['productionDeployed'])
+
+    def test_user_provider_credential_is_never_included_in_payload(self):
+        # Simulate accidental check-in, including a case variant on Windows.
+        for name in ('config/hithink-finance/credentials.env', 'public/Credentials.ENV', 'src/credentials.env.bak'):
+            self.put(name, 'PRIVATE-PROVIDER-FIXTURE')
+        self.put('scripts/configure-hithink-key.py', '# installer helper')
+        self.build(sha=self.commit())
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertIn('tian-shu-windows-host/payload/scripts/configure-hithink-key.py', archive.namelist())
+            self.assertFalse(any(b'PRIVATE-PROVIDER-FIXTURE' in archive.read(n) for n in archive.namelist()))
+            self.assertFalse(any('credentials.env' in n.lower() for n in archive.namelist()))
+
+    def test_actual_atomic_stages_and_news_projection_never_join_the_host(self):
+        # writePrivateSettings stages .<file>.<uuid>.<suffix>, even if the
+        # original fixed staging file is already occupied.
+        for name in ('config/.access.json.0b171495-e050-4552-b22d-04288761d503.tmp',
+                     'src/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
+                     'scripts/.news.json-2f93f7.tmp', 'public/NEWS.JSON.bak',
+                     'config/.holdings.json.f234.tmp', 'config/news.json',
+                     'tools/owner-setup-token'):
+            self.put(name, 'PRIVATE-STAGE-FIXTURE')
+        self.put('config/data-source-catalog.json', '{"preserve":true}')
+        self.build(sha=self.commit())
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertIn('tian-shu-windows-host/payload/config/data-source-catalog.json', archive.namelist())
+            self.assertFalse(any(b'PRIVATE-STAGE-FIXTURE' in archive.read(n) for n in archive.namelist()))
+
+    def test_private_state_cannot_be_a_launcher(self):
+        self.put('deploy/windows-host/access.json', 'PRIVATE-STAGE-FIXTURE')
+        with self.assertRaisesRegex(ValueError, 'invalid-control-file'):
+            self.build(sha=self.commit())
+
+    def test_credentials_cannot_be_smuggled_as_a_json_control_backup(self):
+        self.put('deploy/windows-host/credentials.env.json', 'PRIVATE-PROVIDER-FIXTURE')
+        with self.assertRaisesRegex(ValueError, 'invalid-control-file'):
+            self.build(sha=self.commit())
+        self.assertFalse(self.output.exists())
 
     def test_manifest_matches_every_payload_byte(self):
         self.build(ci_url='https://github.com/solviq87-cpu/v6-stock-system/actions/runs/123')

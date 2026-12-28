@@ -1,0 +1,391 @@
+{
+  "tianshuSha256": "bc0a2f9e806cd0c33594df3ff1a968926aeb68668cecd40376687e8b8cc98163",
+  "sha": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "day": "2026-12-22",
+  "archiveHash": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "entries": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "record": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "seen": {
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 226,
+          "status": "以任务回执为准",
+          "sample": "全市场历史评分检验\n\n沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。\n\n读取已保存结果启动历史评分检验停止等待结果\n\n服务端本次未返回已保存结果。\n\n研究账户 research 尚无账本记录",
+          "digest": "f16829a126e89e609c662723274efcce64fb2f0a2018793ccbf63ea00ad9ef2c",
+          "length": 111,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 1046,
+          "status": "已读取 · 22:50:21",
+          "sample": "账本范围\n模拟账户分别核对，申报持仓单列。未连接券商。\nA · 策略跟踪模拟账本\n版本 1 · 现金 100000.00 元\npool 账本指纹\n877e4d8111e0ca583525a6ea193102769e73a5e74954d5858dbe2ccf730ab7b8\npool 同版模拟投影\n持仓 0 · 成交 0 · 权益结算 0\nB · 机会预选模",
+          "digest": "ea32a822375a536aaece43ec487d6e2c15792bf93d7e406726d8b09737ac2e7f",
+          "length": 335,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1116,
+          "status": "error · 未接通",
+          "sample": "orderAccount(risk-evidence-status) 结果未确认，请先回读状态，勿盲目重试",
+          "digest": "dc5ff5518629ef4b891995a40ea760247f665e95dc867bbdd6cbe3404ef0344f",
+          "length": 53,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 593,
+          "status": "部分未接通 · 22:50:25",
+          "sample": "部分未接通\n子接口状态未判定（unconfigured），不作正常渲染\nlatest.ok\ntrue\nlatest.status\nunconfigured\nlatest.canTrade\nfalse\nlatest.verifiedLive\nfalse\nlatest.brokerConnected\nfalse\nmarket\n未知\ncomplete\n未知\nnot",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 1189,
+          "status": "已读取 · 22:50:27",
+          "sample": "内存 K 线条目\n0\n磁盘证券文件\n0（按证券文件计数，最多列 100 份；数量不证明历史有效或实时）\n导入扫描 / 导入账本\n可用 / 可用\n内存扫描能力\n可用\n磁盘扫描 / 磁盘账本能力\n可用 / 可用\n实时供应商已验证\n否 · 数据来源未经供应商认证\n远程认证已实测\n不可用\n内存扫描执行\nPOST-only · 本卡不自动触发 · 请到编辑工作区操作并",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 1475,
+          "status": "已读取 · 22:50:29",
+          "sample": "运行预检\n读取时间 · 2026/12/22 22:50:29\n运行预检\n研究试验 · 私有研究任务未配置\n运行预检\n本地模型 · 未启用\n运行预检\n推理验证 · 未验证\n运行预检\n生产就绪 · 未验证\n运行预检\n最近研究周期 · 无记录\n运行预检\n本次服务进程内上次通过预检 · 无记录\n运行预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的",
+          "digest": "3c06cc5aca9eb5ac88dc4e596916055ac7d0758687a6a1bb1b5ccb597e2f979a",
+          "length": 456,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 341,
+          "status": "已读取 · 22:50:30",
+          "sample": "源码权限\n编辑可选 20 个文件\n读取范围\n仅核对授权清单，未读取文件内容；全量源码汇总（source-all）不在开卡时拉取\n按需读取\n单文件读取/下载/保存请到编辑工作区（settings/source）逐文件操作并回读",
+          "digest": "a58fe1f9718ef0246e2f12e00de383c63432f59e41384ca1e2efaacc68f6e019",
+          "length": 112,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 319,
+          "status": "已读取 · 22:50:31",
+          "sample": "请求总数\n0\n按状态\n暂无请求\n收件箱来源\nunconfigured\n同步时点\n未判定\n在线版本\n20261217ao\n上次发布\n未判定 · 无发布记录回包\n发布动作\n发布/更新阶段不在本卡执行；正式部署仅限既有发布流程，请到编辑工作区核对",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 451,
+          "status": "已读取 · 22:50:33",
+          "sample": "发送条件与历史覆盖\n只读预览 · 设置版本 0\n发送条件与历史覆盖\n尚未启用投资助理摘要\n发送条件与历史覆盖\n正式审核条件尚未完整接通\n发送条件与历史覆盖\n原始事实与审核输入尚未接通\n发送条件与历史覆盖\n尚无绑定最终摘要的来源、策略及独立风险审核\n发送条件与历史覆盖\n消息有效期批准记录仍待核验\n发送条件与历史覆盖\n主实例、当前授权或私密通道尚未就绪\n发送条件",
+          "digest": "5f3b7a20ce07f64ac9a76fcd2d87857244a305c1181dc2318bd400cb3be21c64",
+          "length": 372,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      },
+      "errors": []
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "record": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "seen": {
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 1427,
+          "status": "以任务回执为准",
+          "sample": "全市场历史评分检验\n\n沿用已有日K与评分后端，明确区分保存结果和本次任务。只读身份可以读取已存结果。\n\n读取已保存结果启动历史评分检验停止等待结果\n\n服务端本次未返回已保存结果。",
+          "digest": "6f8bb574e0bc48ba0a892df4023432fa40d04f9a9d6c785f39836eab602efd29",
+          "length": 89,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 860,
+          "status": "需要编辑权限",
+          "sample": "私人模拟账本仅限编辑身份读取",
+          "digest": "e12a995634cd5931a7a9e023eab536922ce56dc90fe829237d2d591f5a5d202b",
+          "length": 14,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 991,
+          "status": "需要编辑权限",
+          "sample": "私人模拟账本仅限编辑身份读取",
+          "digest": "e12a995634cd5931a7a9e023eab536922ce56dc90fe829237d2d591f5a5d202b",
+          "length": 14,
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 993,
+          "status": "需要编辑权限",
+          "sample": "研究记录需要编辑权限，当前只读会话仍有效",
+          "digest": "a937fcfadc3ebf2d07d397912eb71e624a8f0db442dc0aa46254aed83dc72b88",
+          "length": 20,
+          "httpDuringView": []
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 1107,
+          "status": "需要编辑权限",
+          "sample": "capabilities() 需要编辑权限，当前只读会话仍有效",
+          "digest": "2c217dc0a244d3b6431d456338685e8fe08577d255db8989395cdc9b37c039fc",
+          "length": 31,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 1155,
+          "status": "需要编辑权限",
+          "sample": "capabilities() 需要编辑权限，当前只读会话仍有效",
+          "digest": "2c217dc0a244d3b6431d456338685e8fe08577d255db8989395cdc9b37c039fc",
+          "length": 31,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              403
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 1045,
+          "status": "已读取 · 22:50:52",
+          "sample": "源码权限\n只读身份受限\n读取范围\n仅核对授权清单，未读取文件内容；全量源码汇总（source-all）不在开卡时拉取\n按需读取\n单文件读取/下载/保存请到编辑工作区（settings/source）逐文件操作并回读",
+          "digest": "34ddb495fc2a59503ed0d56ac3513884e2eb1d6d2f2f67f680f83cc6ba5fc38a",
+          "length": 107,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 1004,
+          "status": "需要编辑权限",
+          "sample": "releaseRequests() 需要编辑权限，当前只读会话仍有效",
+          "digest": "6da1d71ef24635b2a71d9f703c7d6d60b8b4625616b8186379b919cf37c952bc",
+          "length": 34,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 1230,
+          "status": "需要编辑权限",
+          "sample": "investmentAssistant() 需要编辑权限，当前只读会话仍有效",
+          "digest": "162bbc207549e1b3a9b26d343579891663fb6ab9fcad0aa75ed0abb7368b3cd9",
+          "length": 38,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      },
+      "errors": []
+    }
+  ],
+  "historicalOnly": true,
+  "notifications": 0
+}

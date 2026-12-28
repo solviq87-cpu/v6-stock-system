@@ -1,0 +1,67 @@
+{
+  "scope": "Original authenticated local pages, controlled batch and index states, offline; no actual supplier or device",
+  "views": [
+    {
+      "width": 390,
+      "errors": [],
+      "writes": [],
+      "cases": [
+        {
+          "which": "missing",
+          "version": "a",
+          "coverage": true,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        },
+        {
+          "which": "stale-index",
+          "version": "b",
+          "coverage": true,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        },
+        {
+          "which": "withdrawn",
+          "version": null,
+          "coverage": false,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        },
+        {
+          "which": "failure",
+          "version": null,
+          "coverage": false,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "errors": [],
+      "writes": [],
+      "cases": [
+        {
+          "which": "missing",
+          "version": "a",
+          "coverage": true,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        },
+        {
+          "which": "stale-index",
+          "version": "b",
+          "coverage": true,
+          "hint": "倒计时表示页面读取间隔。后台全市场每 10 分钟扫描一轮，重点股每 10 秒刷新（原实收范围 5 至 10 秒）。重点股和信号需即时确认时，逐股核对 15 秒内的源端报价。暂停展示不暂停后台采集。",
+          "stamp": "行情 · 读取失败",
+          "overflow": false
+        }
+      ]
+    }
+  ]
+}

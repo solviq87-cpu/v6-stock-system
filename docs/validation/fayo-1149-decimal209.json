@@ -1,0 +1,51 @@
+{
+  "snapshot": "41e22afc2b9320a0010e134e",
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2587,
+    "missingCapital": 0,
+    "missingHistory": 334,
+    "invalidHistory": 1,
+    "evaluated": 2652,
+    "prescreened": 503,
+    "scored": 502,
+    "rankingCut": 1500,
+    "matched": 330,
+    "marketTurnoverInputs": 1650,
+    "turnoverInputs": 105
+  },
+  "rules": {
+    "2": {
+      "hits": 247,
+      "misses": 2405,
+      "unknown": 0
+    },
+    "3": {
+      "hits": 4,
+      "misses": 1646,
+      "unknown": 1002
+    },
+    "4": {
+      "hits": 2,
+      "misses": 1648,
+      "unknown": 1002
+    },
+    "6": {
+      "hits": 83,
+      "misses": 2569,
+      "unknown": 0
+    }
+  },
+  "sourceDay": "2026-12-22",
+  "publishedMembershipMismatches": [],
+  "live": false,
+  "quarantined": [
+    "601988"
+  ],
+  "inputHash": "46d018d72ec41559b4592c13739cfb9981bc8179dfd4e6cf255d0ec2c27a8b3e",
+  "outputHash": "857e4d1d38f9be5cfd455cacabbd6a303e9777c8f58defc8dd9a4b034f1ca305",
+  "priorOutputHash": "857e4d1d38f9be5cfd455cacabbd6a303e9777c8f58defc8dd9a4b034f1ca305"
+}

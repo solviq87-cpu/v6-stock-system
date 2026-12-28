@@ -1,0 +1,45 @@
+{
+  "scope": "isolated clean installation, no external accounts",
+  "anonymousAndViewerDenied": true,
+  "viewerPrivateRequests": 0,
+  "rejectedRequests": [
+    400,
+    400,
+    405
+  ],
+  "widths": {
+    "1440": {
+      "states": {
+        "positions": "empty",
+        "pool": "empty",
+        "pre": "empty",
+        "notice": "empty"
+      },
+      "calls": [
+        "GET",
+        "GET"
+      ],
+      "asOf": 1797773569134,
+      "privateNoStore": true,
+      "emptyConfirmedAfterRetry": true,
+      "deviceReceiptUnknown": true
+    },
+    "390": {
+      "states": {
+        "positions": "empty",
+        "pool": "empty",
+        "pre": "empty",
+        "notice": "empty"
+      },
+      "calls": [
+        "GET",
+        "GET"
+      ],
+      "asOf": 1797773573662,
+      "privateNoStore": true,
+      "emptyConfirmedAfterRetry": true,
+      "deviceReceiptUnknown": true
+    }
+  },
+  "pushCalls": 0
+}

@@ -37,7 +37,7 @@ test('historical replay is immutable, hides later preferences/runs and never bor
 test('timeline and run catalogs have real totals and deterministic pagination',t=>{
  const {workspaceRoot:root}=setup(t);for(let i=0;i<26;i++){const f=D.buildWorkspaceDecision(fixture());f.asOf+=i;S.appendEvent(root,'analysis',f,{requestId:'paged_history_'+String(i).padStart(3,'0'),now:at(70)+i});}
  const v=W.workspaceView(root,{symbol:'600000',offset:20,limit:20});assert.equal(v.timelineTotal,26);assert.equal(v.timeline.length,6);assert.equal(v.runs.total,26);assert.equal(v.runs.rows.length,6);
- for(const q of [{limit:101},{offset:-1},{symbol:'../etc'},{asOf:Date.now()+1000},{runId:'bad'},{compareId:'a'.repeat(64)},{screenId:'a'.repeat(64)}])assert.throws(()=>W.workspaceView(root,q));
+ for(const q of [{asOf:Date.now()+1000},{limit:101},{offset:-1},{symbol:'../etc'},{runId:'bad'},{compareId:'a'.repeat(64)},{screenId:'a'.repeat(64)}])assert.throws(()=>W.workspaceView(root,q),JSON.stringify(q));
 });
 
 test('F12/F14/F18 original selected workspace and export retain read-only review and tail metrics',async t=>{

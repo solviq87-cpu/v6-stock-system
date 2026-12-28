@@ -1,0 +1,282 @@
+{
+  "browser": "156.0.8078.79",
+  "input": "real GET /api/kline refused synthetic bars. All browser responses below are injected display fixtures.",
+  "serverRefusal": {
+    "ok": false,
+    "error": "K线身份、日期或复权口径不符",
+    "code": "003025"
+  },
+  "endpoint": "/api/kline",
+  "quality": {
+    "priceBasis": "qfq",
+    "securityIdentity": "matched",
+    "source": "isolated-fixture",
+    "receivedAt": 1798280059745,
+    "tradeDate": "2026-12-25"
+  },
+  "last": {
+    "date": "2026-12-25",
+    "open": 10,
+    "low": 9.9,
+    "high": 10.1,
+    "close": 10,
+    "volume": 100000,
+    "amount": 1000000,
+    "turnover": 1,
+    "pct": 0
+  },
+  "cases": [
+    {
+      "name": "day",
+      "status": "ok",
+      "error": null,
+      "count": 60,
+      "last": {
+        "label": "2026-12-25",
+        "coverage": "",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "week",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "month",
+      "status": "ok",
+      "error": null,
+      "count": 4,
+      "last": {
+        "label": "2026-12",
+        "coverage": " · 样本 2026-12-01 至 2026-12-25（19 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "year",
+      "status": "ok",
+      "error": null,
+      "count": 1,
+      "last": {
+        "label": "2026",
+        "coverage": " · 样本 2026-09-18 至 2026-12-25（65 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "wrong-code",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "duplicate",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（6 根日线）",
+        "o": 10,
+        "h": 99,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "impossible",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "reverse",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-24（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "future",
+      "status": "ok",
+      "error": null,
+      "count": 16,
+      "last": {
+        "label": "2098-12-29",
+        "coverage": " · 样本 2099-01-02 至 2099-01-02（1 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "mixed-basis",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "future-clock",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    },
+    {
+      "name": "identity",
+      "status": "ok",
+      "error": null,
+      "count": 15,
+      "last": {
+        "label": "2026-12-21",
+        "coverage": " · 样本 2026-12-21 至 2026-12-25（5 根日线）",
+        "o": 10,
+        "h": 10.1,
+        "l": 9.9,
+        "c": 10,
+        "volume": null,
+        "v": 0,
+        "pct": 0,
+        "previousPct": null,
+        "mark": false,
+        "markInfo": null,
+        "vNorm": 0
+      }
+    }
+  ]
+}

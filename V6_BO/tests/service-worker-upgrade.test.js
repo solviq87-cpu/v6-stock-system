@@ -107,3 +107,14 @@ test('offline formal navigation uses the same-generation safe authentication she
  w.network(async()=>new Response('revoked',{status:401}));await w.get('/nova/index.html');w.network(async()=>{throw Error('offline');});
  assert.equal((await w.get('/',{navigation:true})).status,503,'a revoked generation cannot resurrect the authentication shell');
 });
+
+test('retired controllers and diagnostic previews are never retrieved from the shell cache',async()=>{
+ const w=worker();await w.get('/nova/index.html');
+ const cache=await w.caches.open((await w.caches.keys())[0]);
+ w.network(async()=>{throw Error('offline');});
+ for(const path of ['/legacy/index.html','/legacy/mobile.html','/assets/app.js','/assets/%61pp.js','/nova/muse-wiring-preview.html']){
+  await cache.put(path,new Response('retired'));
+  const response=await w.get(path);assert.equal(response.status,503,path);
+  assert.equal((await response.json()).offline,true);
+ }
+});

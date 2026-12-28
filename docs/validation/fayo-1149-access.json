@@ -1,0 +1,71 @@
+{
+  "card": "C15",
+  "actions": [
+    {
+      "width": 390,
+      "decision": "allowed",
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "applicantConfirmed": true,
+      "identityMatched": true
+    },
+    {
+      "width": 1440,
+      "decision": "denied",
+      "pendingBefore": 1,
+      "pendingAfter": 0,
+      "applicantConfirmed": true,
+      "identityMatched": true
+    }
+  ],
+  "accessChecks": [
+    [
+      "fast-stock-moves/watch",
+      "anonymous",
+      "GET",
+      "denied"
+    ],
+    [
+      "fast-stock-moves/watch",
+      "anonymous",
+      "POST",
+      "denied"
+    ],
+    [
+      "fast-stock-moves/watch",
+      "view",
+      "GET",
+      "denied"
+    ],
+    [
+      "fast-stock-moves/watch",
+      "view",
+      "POST",
+      "denied"
+    ],
+    [
+      "research/evidence-workbench",
+      "anonymous",
+      "GET",
+      "denied"
+    ],
+    [
+      "research/evidence-workbench",
+      "anonymous",
+      "POST",
+      "denied"
+    ],
+    [
+      "research/evidence-workbench",
+      "view",
+      "GET",
+      "denied"
+    ],
+    [
+      "research/evidence-workbench",
+      "view",
+      "POST",
+      "denied"
+    ]
+  ]
+}

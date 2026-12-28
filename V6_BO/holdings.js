@@ -3,6 +3,15 @@ const A = require('./analysis');
 const {holdingEvidence,asHoldingsAct}=require('./src/strategy/holding-signal-evidence');
 const {quoteSnapshotFields,quoteUseEligibility,fundsObservationView}=require('./src/core/quote-observation-view');
 
+// The declaration cost is a raw per-share amount. Reject explicit adjusted
+// inputs and contradictory aliases, including when the full-market cache is used.
+function declaredPriceBasis(row) {
+  try {
+    require('./src/core/historical-execution-price-basis').assertUnadjustedExecutionPriceBasis(row);
+    return true;
+  } catch { return false; }
+}
+
 // 取某只票的利空标题（与 goodTitles 对称，用于综合判断）
 function badTitlesJoin(news, code) {
   if (!news || !news.badAll) return '';
@@ -16,13 +25,13 @@ function badTitlesJoin(news, code) {
 // ---------------- 我的持仓：盯盘 · 风控 · 加减仓触发 ----------------
 // 以「工厂函数」形式被 server.js 装载：依赖由主服务注入，避免循环 require。
 // 存储 holdings.json = {capital, items:[{code,name,cost,shares,note,tags[],locked,addedAt}], stopPct, reducePct, takePct, maxPosPct}
-// 权限：持仓属私密数据，仅「本机 / 开发者密码」可见与编辑，观看密码一律不可见也无法通过 API 改。
+// 权限由服务端校验。持仓仅供本人使用，受控副本限于同步协议。
 // 门槛语义遵循全局约定：一律「超过」才触发（>），等于不算。
 // 标签/锁仓：每个持仓可挂多个标签（长线/波段/打板…自定义）；locked=true 表示锁仓，
 //           锁仓期间不自动建议卖出（减仓/止损/清仓降级为只提示），避免短线噪音打乱长线计划。
 module.exports = function createHoldings(dep) {
   // privReady：私密通道（只有本人的机器人）是否已配置。2026-10-05 用户要求：
-  //   持仓推到单独机器人群里看不到，才敢把成本/金额/股数写出来；没配就必须继续脱敏。
+  //   仅核验本人绑定后才允许携带成本、金额和股数。未就绪时只生成脱敏内容，禁止外发。
   const { fs, path, dir, S, em, sseSend, sseSendEdit, pushAll, privReady, isReplica, nowDate, dataWindow, newsContext } = dep;
   const DECLARED_RECORD = Object.freeze({recordKind:'legacy-declared-estimate',userConfirmed:false,brokerVerified:false,
     pnlBasis:'declared-aggregate-cost-and-quantity-without-confirmed-fees',holdingPeriodKnown:false,canTrade:false});
@@ -57,10 +66,22 @@ module.exports = function createHoldings(dep) {
       const news = typeof newsContext === 'function' ? newsContext() : null;
       if (news && Array.isArray(news.goodAll) && Array.isArray(news.badAll) &&
           typeof news.goodCodes?.has === 'function' && typeof news.badCodes?.has === 'function' &&
-          ['available','unknown'].includes(news.evidenceStatus)) return news;
+          ['available','unknown'].includes(news.evidenceStatus)) {
+        if (news.evidenceStatus!=='available'||typeof dep.unresolvedHoldingNews!=='function') return news;
+        const unresolved=dep.unresolvedHoldingNews(news);
+        if(unresolved)return {...news,unresolved};
+      }
     } catch {}
     return {evidenceStatus:'unknown',goodAll:[],badAll:[],goodCodes:new Set(),badCodes:new Set()};
   };
+  const newsStatusFor=(news,code)=>news.unresolved?.has(code)?'unknown':news.evidenceStatus;
+  // Cache only the versions relevant to this security. Never serialize the
+  // event identities or invalidate unrelated positions on every provider poll.
+  function newsKey(news,code){
+    return JSON.stringify([newsStatusFor(news,code),news.badCodes.has(code),news.goodCodes.has(code),
+      ...[...news.badAll,...news.goodAll].filter(row=>row?.codes?.includes(code))
+        .map(row=>[row.type,row.id,row.newsEvidence?.eventHash])]);
+  }
   // ⛔ 可注入时钟（默认真实 Date）：watch() 用 getDay() 判「周末跳过止盈/回撤提醒」，
   //    单测若不注入就被"今天星期几"绑架（周六周日恒红、工作日恒绿）—— MEMORY §9 mute 漂红根因。
   //    生产不传 nowDate → 回落真实 Date，行为零变化。
@@ -169,11 +190,19 @@ module.exports = function createHoldings(dep) {
   //      面板「持仓 → 变更记录」可一键还原，不用再去翻 git。
   const HOLD_BAK_DIR = path.join(dir, '.holdings_bak');
   const OPS_FILE = path.join(dir, '.holdings_ops.json');
-  const readOps = () => { try { const a = JSON.parse(fs.readFileSync(OPS_FILE, 'utf8')); return Array.isArray(a) ? a : []; } catch { return []; } };
+  function readOps() {
+    try {
+      const list = JSON.parse(fs.readFileSync(OPS_FILE, 'utf8'));
+      if (!Array.isArray(list)) throw Error();
+      return list;
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw Error('持仓历史读取失败，原记录保留');
+    }
+  }
   function writeOps(list) {
-    const tmp = OPS_FILE + '.tmp';   // 原子写：审计流水是"持仓没了"之后唯一的还原凭据，不能写坏
-    try { fs.writeFileSync(tmp, JSON.stringify(list.slice(-500))); fs.renameSync(tmp, OPS_FILE); }
-    catch (e) { try { fs.unlinkSync(tmp); } catch {} }
+    require('./src/server/settings-paths').writePrivateSettings(OPS_FILE, JSON.stringify(list.slice(-500)),
+      {io:fs, temporary:OPS_FILE + '.tmp'});
   }
   const _brief = items => (items || []).map(x => `${(x && x.code) || ''}${(x && x.name) ? '·' + x.name : ''}`).slice(0, 80);
   // ⛔⛔ 2026-10-06 修（本轮角度：错误分支里的资源与状态回滚 —— 而这里坏的是**回滚凭据本身**）：
@@ -186,35 +215,55 @@ module.exports = function createHoldings(dep) {
   //    而且比没有快照更糟：它会让人以为"存过档了"，从而不再去找别的补救办法。
   //    现在显式传入要保存的那一份（调用方一律传 before）：快照必须是**操作之前**的持仓。
   function snapshot(reason, items) {
+    if (!fs.existsSync(HOLD_BAK_DIR)) fs.mkdirSync(HOLD_BAK_DIR,{mode:0o700});
+    if (!fs.lstatSync(HOLD_BAK_DIR).isDirectory()) throw Error('快照目录异常');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const file = 'holdings_' + stamp + '_' + reason + '_' + require('node:crypto').randomUUID() + '.json';
+    const snap = {...HOLD, items};
+    require('./src/server/settings-paths').writePrivateSettings(path.join(HOLD_BAK_DIR,file), JSON.stringify(snap), {io:fs});
+    return file;
+  }
+  function pruneSnapshots(keep) {
     try {
-      if (!fs.existsSync(HOLD_BAK_DIR)) fs.mkdirSync(HOLD_BAK_DIR);
-      const fn = path.join(HOLD_BAK_DIR, 'holdings_' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '_' + (reason || 'bak') + '.json');
-      const snap = Object.assign({}, HOLD, { items: Array.isArray(items) ? items : HOLD.items });
-      fs.writeFileSync(fn, JSON.stringify(snap));
-      try {
-        const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => /^holdings_.*\.json$/.test(f)).sort();
-        while (files.length > 12) { const old = files.shift(); try { fs.unlinkSync(path.join(HOLD_BAK_DIR, old)); } catch {} }
-      } catch {}
-      return fn;
-    } catch { return null; }
+      const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => f !== keep && /^holdings_.*\.json$/.test(f)).sort();
+      for (const old of files.slice(0,-11)) fs.unlinkSync(path.join(HOLD_BAK_DIR,old));
+    } catch { /* Never undo a successful primary write due to retention cleanup. */ }
   }
   // act / before / after / extra {removedCodes, addedCodes}
   function commit(act, before, after, extra) {
     before = before || []; after = after || [];
     // Preserve the pre-change backup, then record the operation only after the
     // main file commits. A failed save must not publish a removal to replicas.
-    const backup = after.length < before.length ? snapshot(act, before) : null;
-    saveHold();
+    const original = committedHold;
+    let backup, list;
+    try {
+      list = readOps();
+      if (after.length < before.length) backup = snapshot(act, before);
+      saveHold();
+    } catch (error) {
+      Object.assign(HOLD, JSON.parse(committedHold));
+      bust();
+      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
+      throw error;
+    }
     bust();
     try {
-      const list = readOps();
       const rec = { t: Date.now(), act, beforeCount: before.length, afterCount: after.length,
         added: (extra && extra.addedCodes) || [], removed: (extra && extra.removedCodes) || [],
         beforeBrief: _brief(before), afterBrief: _brief(after) };
       // ⛔ 传 before：快照要留的是"动手之前"那份，传 HOLD.items 就等于留了个已经删完的
+      if (extra?.code) rec.code = extra.code;
       if (after.length < before.length) rec.snapshot = backup || '';
       list.push(rec); writeOps(list);
-    } catch {}
+    } catch (error) {
+      // No acknowledgement or replica publication before both durable writes.
+      Object.assign(HOLD, JSON.parse(original));
+      try { saveHold(); }
+      catch { throw Error('变更记录保存失败且持仓回滚失败，请重新读取资产簿，勿重复提交'); }
+      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
+      throw new Error('变更记录保存失败，持仓已回滚', {cause:error});
+    }
+    if (backup) pruneSnapshots(backup);
   }
   // 面板/接口用：谁删的、删了啥、能不能救回来
   function ops(n) { const l = readOps(); return l.slice(-Math.max(1, Math.min(500, n || 30))); }
@@ -227,12 +276,12 @@ module.exports = function createHoldings(dep) {
   // ⛔ 只清流水与快照，**绝不动 items**（清持仓另有 clear/remove，语义不能混）。
   function purgeOps() {
     const n = readOps().length;
+    writeOps([]);
     let snaps = 0;
     try {
       const files = fs.readdirSync(HOLD_BAK_DIR).filter(f => /^holdings_.*\.json$/.test(f));
       for (const f of files) { try { fs.unlinkSync(path.join(HOLD_BAK_DIR, f)); snaps++; } catch {} }
     } catch {}
-    try { writeOps([]); } catch {}
     bust();
     return { ok: true, cleared: n, snapshots: snaps, msg: `已清空 ${n} 条变更记录与 ${snaps} 份快照（持仓本身未动）` };
   }
@@ -242,15 +291,21 @@ module.exports = function createHoldings(dep) {
       return files.slice(-12).map(f => {
         let it = [];
         try { it = (JSON.parse(fs.readFileSync(path.join(HOLD_BAK_DIR, f), 'utf8')).items) || []; } catch {}
-        return { file: f, count: it.length, brief: _brief(it).slice(0, 12) };
+        return { file: f, at: fs.statSync(path.join(HOLD_BAK_DIR,f)).mtimeMs, count: it.length, brief: _brief(it).slice(0, 12) };
       }).reverse();
     } catch { return []; }
   }
   function restore(file) {
-    const fp = path.join(HOLD_BAK_DIR, String(file || '').replace(/[\\/]/g, ''));
+    if (typeof file !== 'string' || !/^holdings_[A-Za-z0-9_-]+\.json$/.test(file))
+      return {ok:false,error:'快照编号无效'};
+    const fp = path.join(HOLD_BAK_DIR,file);
     try {
+      if (!fs.lstatSync(HOLD_BAK_DIR).isDirectory() || !fs.lstatSync(fp).isFile()) throw Error('快照不可用');
       const h = JSON.parse(fs.readFileSync(fp, 'utf8'));
-      if (!h || !Array.isArray(h.items)) return { ok: false, error: '备份内容不是有效持仓' };
+      if (!Array.isArray(h?.items) || !h.items.every(x=>typeof x?.code==='string' && /^\d{6}$/.test(x.code) &&
+          Number.isFinite(x.cost) && x.cost>0 && Number.isFinite(x.shares) && x.shares>=0) ||
+          new Set(h.items.map(x=>x.code)).size!==h.items.length)
+        return { ok: false, error: '备份内容不是有效持仓' };
       const before = HOLD.items.slice();
       HOLD.items = h.items;
       commit('restore', before, HOLD.items, {});
@@ -273,13 +328,17 @@ module.exports = function createHoldings(dep) {
     }
     return out;
   }
+  function declarationNumber(value) {
+    const n = typeof value === 'string' && /^\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+    return Number.isFinite(n) ? n : NaN;
+  }
   function addItem(o) {
     const _beforeAdd = HOLD.items.slice();
     const code = String(o.code || '').trim();
     if (!/^\d{6}$/.test(code)) return { ok: false, error: '股票代码须为6位数字' };
-    const cost = num(o.cost), shares = num(o.shares);
-    if (cost <= 0) return { ok: false, error: '成本价须大于0' };
-    if (shares <= 0) return { ok: false, error: '持仓股数须大于0' };
+    const cost = declarationNumber(o.cost), shares = declarationNumber(o.shares);
+    if (!(Number(cost.toFixed(4)) > 0) || !Number.isFinite(cost*shares)) return { ok: false, error: '成本价须大于0' };
+    if (!Number.isSafeInteger(shares) || shares <= 0) return { ok: false, error: '持仓股数须大于0' };
     const name = String(o.name || '').trim() || (S.stocks.find(s => s.code === code) || {}).name || code;
     const tags = normTags(o.tags);
     const locked = !!o.locked;
@@ -287,7 +346,10 @@ module.exports = function createHoldings(dep) {
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) { // 已存在按加仓处理：加权平均成本
       const oldCost = num(hit.cost) * num(hit.shares);
+      if (!Number.isSafeInteger(num(hit.shares)+shares) || !Number.isFinite(oldCost+cost*shares))
+        return {ok:false,error:'加仓合计超出有效范围'};
       hit.shares = num(hit.shares) + shares;
+      delete hit.costObservation;
       hit.cost = +((oldCost + cost * shares) / hit.shares).toFixed(4);
       if (o.note) hit.note = String(o.note).slice(0, 60);
       if (tags.length) hit.tags = normTags([...(hit.tags || []), ...tags]);
@@ -316,12 +378,24 @@ module.exports = function createHoldings(dep) {
   //    后果：面板「持仓 → 变更记录」里凭空冒出一只票（线上实测 300750 反复出现），
   //    既查不到是谁加的、也查不到什么时候加的，用户删除它时流水只有 remove 没有 add，
   //    看起来就像「删不干净 / 不知道哪来的」。现在两条分支统一走 commit()。
-  async function lockItem(o) {
+  async function lockItem(o,expectedDeclaration) {
     const code = String(o.code || '').trim();
     if (!/^\d{6}$/.test(code)) return { ok: false, error: '股票代码须为6位数字' };
-    const shares = num(o.shares);
-    if (shares <= 0) return { ok: false, error: '仓位（股数）须大于0' };
+    const shares = declarationNumber(o.shares);
+    if (!Number.isSafeInteger(shares) || shares <= 0) return { ok: false, error: '仓位（股数）须大于0' };
     const tags = normTags(o.tags);
+    // Only a new declaration needs a quote. Re-read after I/O so a concurrent
+    // addition retains its own cost and the operation history has the right scope.
+    let snap;
+    if (!HOLD.items.some(x => x.code === code)) {
+      if (dep.isTradingTime?.() !== true) return {ok:false,error:'当前无法确认处于交易时段，请手动填写成本价。'};
+      let rows;
+      try { rows = await em.fetchBatchSnapshot([code]); } catch {}
+      const matching = Array.isArray(rows) ? rows.filter(x => x?.code === code) : [];
+      if (matching.length === 1) snap = matching[0];
+    }
+    if(expectedDeclaration!==undefined&&expectedDeclaration!==declarationRevision())
+      return {ok:false,code:'DECLARATION_CHANGED',error:'申报资产簿已变化，请重新读取后再操作'};
     const before = HOLD.items.slice();
     const hit = HOLD.items.find(x => x.code === code);
     if (hit) {
@@ -331,37 +405,19 @@ module.exports = function createHoldings(dep) {
       if (tags.length) hit.tags = normTags([...(hit.tags || []), ...tags]);
       if (o.note) hit.note = String(o.note).slice(0, 60);
       hit.updatedAt = Date.now();
-      commit('lock', before, HOLD.items, { addedCodes: [] });
+      commit('lock', before, HOLD.items, { code, addedCodes: [] });
       return { ok: true, msg: `🔒 ${hit.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
     }
-    // 新建：先取一次现价当成本基准
-    let price = 0, nm = '';
-    try {
-      const snaps = await em.fetchBatchSnapshot([code]);
-      const s = (snaps || [])[0];
-      price = num(s && s.price); nm = (s && s.name) || '';
-    } catch {}
-    if (!price) { const st = S.stocks.find(s => s.code === code); price = num(st && st.price); nm = nm || (st && st.name) || ''; }
-    if (!price) return { ok: false, error: '取不到该股现价，请稍后再试（或先填成本价正常建仓）' };
-    // ⛔ 2026-10-07 修：**判空与写入之间隔着一次 await**（上面拉现价）= 典型 TOCTOU。
-    //    这段窗口里「线上→本地对账」可能已经把同一只票补进来（addRemoteItem 只在补的那一刻查重，
-    //    看不见本机这条在途的新建），于是同一只票在持仓里出现两条 —— 面板上看是两只一模一样的票，
-    //    删掉一只还剩一只，改一只另一只不动，用户只能干瞪眼。
-    //    实测 _test_hold2.js 偶发「锁仓生效（3/2）」就是它：等现价那几秒里 300750 被补录了一次。
-    //    addItem 那条路径是同步的（判空与 push 之间没有 await），所以只有这里需要补这一道。
-    const again = HOLD.items.find(x => x.code === code);
-    if (again) {
-      again.shares = shares;
-      again.locked = true;
-      if (o.mute != null) again.mute = !!o.mute;
-      if (tags.length) again.tags = normTags([...(again.tags || []), ...tags]);
-      if (o.note) again.note = String(o.note).slice(0, 60);
-      again.updatedAt = Date.now();
-      commit('lock', before, HOLD.items, { addedCodes: [] });
-      return { ok: true, msg: `🔒 ${again.name}(${code}) 已锁仓 · ${shares} 股，期间不再自动给卖出建议` };
+    const observedAt = _nowDate().getTime();
+    if (!snap || dep.isTradingTime?.() !== true || snap.priceBasis !== 'unadjusted' || !declaredPriceBasis(snap) || ['suspended','halted'].includes(snap.tradeStatus) ||
+        !quoteUseEligibility(snap,observedAt).canTrade || +snap.price.toFixed(4) <= 0) {
+      return { ok:false, error:'缺少该股唯一有效的未复权现价，请稍后重试或手动填写成本价。' };
     }
+    const price = snap.price, nm = snap.name || '';
+    const costObservation = {code, price, quoteSource:snap.quoteSource, quoteAt:snap.quoteAt,
+      receivedAt:snap.receivedAt, priceBasis:snap.priceBasis, observedAt};
     HOLD.items.push({
-      code, name: String(o.name || nm || code).slice(0, 20), cost: +price.toFixed(4), shares,
+      code, name: String(o.name || nm || code).slice(0, 20), costObservation, cost: +price.toFixed(4), shares,
       note: String(o.note || '').slice(0, 60), tags: tags.length ? tags : ['自选'], locked: true, mute: !!o.mute, addedAt: Date.now()
     });
     commit('lock', before, HOLD.items, { addedCodes: [code] });
@@ -432,7 +488,7 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.locked = !!on; it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('setlocked', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} ${it.locked ? '🔒 已锁仓（不再自动建议卖出）' : '🔓 已解锁（恢复自动盯盘建议）'}` };
   }
   // 暂停推送（静音）：面板照样显示估值与建议，但不再往手机推任何提醒。
@@ -441,7 +497,7 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.mute = !!on; it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('mute', JSON.parse(committedHold).items, HOLD.items, {code});
     // 静音期间清掉去重标记：解除后能重新提醒，不会"一直没动静"
     return { ok: true, muted: it.mute, msg: `${it.name} ${it.mute ? '🔇 已暂停推送（面板仍可查看，手机不再提醒）' : '🔔 已恢复推送'}` };
   }
@@ -449,16 +505,19 @@ module.exports = function createHoldings(dep) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
     it.tags = normTags(tags); it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('tags', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} 标签已设为 ${it.tags.length ? it.tags.join('/') : '（无）'}` };
   }
   function updateItem(code, patch) {
     const it = HOLD.items.find(x => x.code === code);
     if (!it) return { ok: false, error: '未找到该持仓' };
-    const cost = num(patch.cost), shares = num(patch.shares);
-    if (patch.cost != null && cost <= 0) return { ok: false, error: '成本价须大于0' };
-    if (patch.shares != null && shares < 0) return { ok: false, error: '股数不能为负' };
+    const cost = declarationNumber(patch.cost), shares = declarationNumber(patch.shares);
+    if (patch.cost != null && !(Number(cost.toFixed(4)) > 0)) return { ok: false, error: '成本价须大于0' };
+    if (patch.shares != null && (!Number.isSafeInteger(shares) || shares < 0)) return { ok: false, error: '股数须为非负整数' };
+    if (!Number.isFinite((patch.cost==null ? it.cost : cost)*(patch.shares==null ? it.shares : shares)))
+      return {ok:false,error:'持仓金额超出有效范围'};
     if (patch.name != null) it.name = String(patch.name).slice(0, 20);
+    if (patch.cost != null && +cost.toFixed(4) !== it.cost) delete it.costObservation;
     if (patch.cost != null) it.cost = +cost.toFixed(4);
     if (patch.shares != null) it.shares = shares;
     if (patch.note != null) it.note = String(patch.note).slice(0, 60);
@@ -466,7 +525,7 @@ module.exports = function createHoldings(dep) {
     if (patch.locked != null) it.locked = !!patch.locked;
     if (patch.mute != null) it.mute = !!patch.mute;
     it.updatedAt = Date.now();
-    saveHold(); bust();
+    commit('update', JSON.parse(committedHold).items, HOLD.items, {code});
     return { ok: true, msg: `${it.name} 已更新` };
   }
   function removeItem(code) {
@@ -503,7 +562,7 @@ module.exports = function createHoldings(dep) {
         //    force 的位置 → 标题是 text、正文被当成 force=true 吃掉，手机只收到一行
         //    「═══ 🗑 持仓已清空 ═══」，被清掉了哪几只根本看不到 —— 这条推送等于废的。
         //    现在正文并入 text，force 显式置 true（清空是最重的操作，夜间静默也要送）。
-        //    私密通道开了就只发本人机器人（含被清掉的成本/股数），否则仍走群机器人且只列代码。
+        //    私密通道未核验时仅生成脱敏摘要，统一发送入口阻止外发。
         // ⛔ 2026-10-06 修（用户："不用总推持仓已清空"）—— 两条降噪规则：
         //    ① 副本实例一律不推。本机面板点清空会经 syncUpstream 转发到线上再执行一次，
         //       手机于是【一次操作收到两条】一模一样的通知（10/5 凌晨实测成对，相隔 2 秒）。
@@ -528,84 +587,191 @@ module.exports = function createHoldings(dep) {
           pushAll('═══ 🗑 持仓已清空 ═══\n' +
             `你的持仓里 ${n} 条已被清空：\n` + lines +
             `\n若不是你本人操作，到面板「持仓 → 变更记录」可一键还原（已自动留快照）。` +
-            (priv ? '\n（本条只发你的私密机器人，群里看不到）' : ''),
+            (priv ? '\n（本条只发你的私密机器人）' : ''),
             true, { private: true });
         }
       } catch {}
     }
     return { ok: true, removed: n, msg: n ? `已清空全部 ${n} 条持仓（总资金/风控参数保留）` : '持仓本来就是空的' };
   }
-  function setCapital(v) { HOLD.capital = Math.max(0, num(v)); saveHold(); bust(); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
+  function setCapital(v) {
+    if (!Number.isFinite(v) || v < 0) return {ok:false,error:'请输入有效的非负总资金'};
+    HOLD.capital = v; commit('capital', JSON.parse(committedHold).items, HOLD.items, {}); return { ok: true, msg: `总资金已设为 ${HOLD.capital}` }; }
   function setThresholds(o) {
+    const fields=['capital','stopPct','reducePct','takePct','maxPosPct'];
+    if (!o || typeof o !== 'object' || Array.isArray(o) || !fields.some(k=>Object.hasOwn(o,k)) ||
+        fields.some(k=>Object.hasOwn(o,k)&&!Number.isFinite(o[k])) || o.capital<0 ||
+        Math.abs(o.maxPosPct)>100) return {ok:false,error:'资金或风险参数无效，未保存'};
     if (o.capital != null) HOLD.capital = Math.max(0, num(o.capital));
     if (o.stopPct != null) HOLD.stopPct = -Math.abs(num(o.stopPct));     // 止损线存负数，便于直接比较
     if (o.reducePct != null) HOLD.reducePct = -Math.abs(num(o.reducePct)); // 减仓预警线存负数
     if (o.takePct != null) HOLD.takePct = Math.abs(num(o.takePct));
     if (o.maxPosPct != null) HOLD.maxPosPct = Math.min(100, Math.abs(num(o.maxPosPct)));
-    saveHold(); bust();
+    commit('cfg', JSON.parse(committedHold).items, HOLD.items, {});
     return { ok: true, msg: '风控参数已更新' };
   }
 
   // ---------- 行情快照：东财优先，缺资金字段时用同花顺外盘/内盘兜底 ----------
-  // K线：优先用服务端内存/磁盘缓存，没有才现拉一次（30天足够算5日线），拿回来后回填缓存
+  // The host owns persistence. Standalone adapters may only fill memory.
   async function klineOf(code) {
-    const cur = S.klines.get(code);
-    if (cur && cur.rows && cur.rows.length) return cur.rows;
-    const cf = path.join(dir, '.kline_cache', code + '.json');
     try {
-      const k = JSON.parse(fs.readFileSync(cf, 'utf8'));
-      if (k && k.rows && k.rows.length && Date.now() - fs.statSync(cf).mtimeMs < 30 * 60 * 1000) {
-        S.klines.set(code, k); return k.rows;
-      }
-    } catch {}
-    try {
+      if (dep.sharedDailyRows) return await dep.sharedDailyRows(code);
+      const cur = S.klines.get(code);
+      if (cur?.rows?.length) return cur.rows;
       const k = await em.fetchKline(code, 30);
-      if (k && k.rows && k.rows.length) {
-        S.klines.set(code, k);
-        try { fs.writeFileSync(cf, JSON.stringify(k)); } catch {}
-        return k.rows;
-      }
+      if (k?.rows?.length) { S.klines.set(code, k); return k.rows; }
     } catch {}
     return [];
   }
-  async function quotes(codes) {
+  // One bounded rendezvous with the existing focus producer. A private-only
+  // symbol is never handed to a public strategy, chart, radar or watch list.
+  // Keep the 30 s risk evaluation schedule separate from price acquisition.
+  let focusBatch=null,holdingCursor=0;
+  const activeOwner=()=>typeof isReplica==='function'&&isReplica()===false&&
+    typeof dep.isContinuousTrading==='function'&&dep.isContinuousTrading()===true;
+  function reserveFocus(occupied,seats) {
+    if(!activeOwner()||seats<=0)return [];
+    const {isWatchCode}=require('./src/core/fast-stock-watch');
+    const free=[...new Set((HOLD.items||[]).map(h=>h.code).filter(c=>isWatchCode(c)&&!occupied.has(c)))].sort();
+    if(free.length<=seats){holdingCursor=0;return free;}
+    const at=holdingCursor%free.length;
+    holdingCursor=(at+seats)%free.length;
+    return [...free.slice(at),...free.slice(0,at)].slice(0,seats);
+  }
+  const validTick=row=>Number.isSafeInteger(row?.quoteAt)?row.quoteAt:0;
+  async function collectFocus(publicCodes,extra,load) {
+    if(!activeOwner()||!HOLD.items?.length)return load(publicCodes,[]);
+    const owned=new Set(HOLD.items.map(h=>h.code));
+    const publicSet=new Set(publicCodes);
+    const hidden=extra.filter(c=>owned.has(c)&&!publicSet.has(c));
+    const requested=[...publicCodes,...hidden],covered=new Set(requested.filter(c=>owned.has(c)));
+    if(!covered.size)return load(publicCodes,[]);
+    // Readers must join this receipt, even when it reports a missing or
+    // disputed tick. Invalidate the previous valuation, not the declaration.
+    bust();
+    const at=_nowDate().getTime(),gen=_gen;
+    const pending=Promise.resolve().then(()=>load(requested,hidden));
+    const marks=new Map();
+    const receipt=focusBatch={at,gen,covered,marks,pending:pending.then(rows=>{
+      for(const q of rows||[])if(covered.has(q?.code)){
+        const prior=marks.get(q.code);
+        marks.set(q.code,!prior?{...q}:{sourceConflict:true,
+          quoteAt:Math.max(validTick(prior),validTick(q))});
+      }
+      return marks;
+    },()=>marks)};
+    try{
+      const rows=await pending;
+      return hidden.length?rows.filter(row=>publicSet.has(row?.code)):rows;
+    }finally{
+      receipt.at=_nowDate().getTime();
+      receipt.complete=true;
+      if(gen!==_gen&&focusBatch===receipt)focusBatch=null;
+    }
+  }
+  function activeEvidence(code,row,now){
+    const {currentThsSnapshot}=require('./src/core/ths-snapshot-evidence');
+    if(!row||row.code!==code||row.source!=='ths'||row.fundsMethod!=='vendor-active-order-estimate'||
+       row.sourceTimestamp!=null||!currentThsSnapshot(row,now)||
+       !Number.isSafeInteger(row.retrievedAt)||row.retrievedAt<row.providerUpdatedAt||row.retrievedAt>now||
+       !Number.isFinite(row.netAmt)||![row.outer,row.inner,row.turnoverVol].every(v=>Number.isSafeInteger(v)&&v>=0)||
+       row.outer+row.inner>row.turnoverVol||!Number.isFinite(row.amount)||row.amount<0)return null;
+    const {netAmt,activePct,outer,inner,turnoverVol,amount,providerUpdatedAt,providerTradeDate,retrievedAt,providerTimePrecision}=row;
+    return {code,source:'ths',fundsMethod:row.fundsMethod,netAmt,activePct:Number.isFinite(activePct)?activePct:null,
+      outer,inner,turnoverVol,amount,providerUpdatedAt,providerTradeDate,retrievedAt,providerTimePrecision,
+      sourceTimestamp:null,canTrade:false,canNotify:false};
+  }
+  function originalFunds(snap,at){
+    if(!snap||snap.proxy||!Number.isSafeInteger(snap.fundsSourceTimestamp)||snap.fundsSource==='ths'||snap.fundsMethod!=='vendor-order-size-estimate')return null;
+    const f=fundsObservationView(snap,at);
+    return f.analysisEligible&&f.source===snap.fundsSource?f.analysisValue:null;
+  }
+  // A concurrent publication can veto this observation, never supply a
+  // private mark. Keep a dated older estimate distinct from a live decision.
+  function supersededQuote(row){
+    const prior=S.lastPx?.get?.(row?.code);
+    if(!prior||!Number.isSafeInteger(row?.quoteAt))return false;
+    const action=require('./src/core/quote-publication-order').cacheAction(prior,row);
+    return action==='conflict'||action==='hold'&&
+      (prior.priceConflict||quoteUseEligibility(row,_nowDate().getTime()).canNotify);
+  }
+  async function quotes(codes,gen) {
     const out = new Map();
     if (!codes.length) return out;
-    try {
-      const snaps = await em.fetchBatchSnapshot(codes);
-      for (const s of snaps || []) if (s && s.code) out.set(s.code, s);
-    } catch {}
+    const receipt=focusBatch,now=_nowDate().getTime();
+    const windowMs=require('./src/core/refresh-cadence').REFRESH_LAYERS.focus.producerMs;
+    const gaps=new Set();
+    if(receipt&&receipt.gen===_gen&&activeOwner()&&now>=receipt.at&&(!receipt.complete||now-receipt.at<windowMs)){
+      const shared=await receipt.pending;
+      if(receipt.gen!==_gen)return out; // A newer batch owns the next read.
+      if(activeOwner())for(const c of codes){
+        if(!receipt.covered.has(c))continue;
+        const q=shared.get(c);
+        if(q&&quoteUseEligibility(q,_nowDate().getTime()).canNotify)out.set(c,{...q});
+        else gaps.add(c); // Do not overwrite a disputed/absent focus tick with an old base price.
+      }
+    }
+    // Sharing ends after one producer tick. An earlier price must not
+    // reappear merely because a new request or a base fallback is allowed.
+    const followsFocus=(row,direct=false)=>{
+      if(!receipt?.covered.has(row.code))return true;
+      if(!receipt.complete||!Number.isSafeInteger(row.quoteAt))return false;
+      const mark=receipt.marks.get(row.code);
+      if(row.quoteAt>Math.max(receipt.at,validTick(mark)))return true;
+      if(mark===undefined)return direct&&row.quoteAt===receipt.at;
+      return mark&&quoteUseEligibility(mark,receipt.at).canNotify&&
+        (row.quoteAt>mark.quoteAt||row.quoteAt===mark.quoteAt&&row.price===mark.price);
+    };
+    const pending=codes.filter(c=>!out.has(c)&&!gaps.has(c));
+    if(pending.length){
+      let snaps;
+      try { snaps=await em.fetchBatchSnapshot(pending); } catch {}
+      if(gen!==_gen)return out;
+      for(const s of Array.isArray(snaps)?snaps:[])if(s&&pending.includes(s.code)&&followsFocus(s,true))
+        out.set(s.code,{...s});
+    }
     const needThs = [...out.keys()].filter(c => {
       const s = out.get(c);
       return !s || !s.price || (s.mainInflow == null && s.mainPct == null);
     });
-    const miss = codes.filter(c => !out.has(c));
+    const miss = pending.filter(c => !out.has(c));
+    // THS active sides and vendor order-size estimates are not interchangeable.
+    // Keep a distinct, private observation. Never promote an untimed indicative
+    // price to the quote used for valuation, nor overwrite a valid primary mark.
     const thsCodes = [...new Set([...needThs, ...miss])].slice(0, 60);
-    if (thsCodes.length) {
-      try {
-        const t = await em.fetchThsActiveBatch(thsCodes);
-        for (const [c, v] of t) {
-          const s = out.get(c) || { code: c, name: '', pct: 0 };
-          if(!s.price){s.price=v.price;s.quoteSource='ths';s.quoteAt=null;s.receivedAt=v.retrievedAt??null;
-            s.quoteMode='active-order-estimate';s.canTrade=false;s.canNotify=false;}
-          s.mainInflow = v.netAmt;
-          s.mainPct = v.activePct;
-          s.fundsSource='ths';s.fundsMethod=v.fundsMethod||'vendor-active-order-estimate';
-          s.fundsRetrievedAt=v.retrievedAt??null;s.fundsSourceTimestamp=v.sourceTimestamp??null;s.fundsUnit=v.fundsUnit||v.unit||'CNY';
-          s.proxy = true; // 标注为备用口径（主动买占比），便于前端说明
-          out.set(c, s);
-        }
-      } catch {}
+    const need=[];
+    const attach=(code,row)=>{
+      const active=activeEvidence(code,row,_nowDate().getTime());
+      if(!active)return false;
+      out.set(code,{...(out.get(code)||{code}),activeOrderObservation:active});
+      return true;
+    };
+    for(const c of thsCodes){
+      let cached;
+      try{cached=em.readThsActiveObservation?.(c,now);}catch{}
+      if(!attach(c,cached))need.push(c);
     }
+    if(need.length)try{
+      const batch=await em.fetchThsActiveBatch(need);
+      for(const [c,v] of batch)if(need.includes(c))attach(c,v);
+    }catch{}
+    if(gen!==_gen)return out;
     // 兜底仍有缺口时，用全A快照补齐价格/名称
     for (const c of codes) {
-      if (out.get(c) && out.get(c).price) continue;
+      if (gaps.has(c) || out.get(c)?.price) continue;
       const st = S.stocks.find(s => s.code === c);
-      if (st) {const quality=quoteUseEligibility(st,_nowDate().getTime());out.set(c, { ...(out.get(c) || {}),
-        ...quoteSnapshotFields(st),code:c,name:st.name,price:st.price,pct:st.pct,
-        quoteMode:st.quoteMode||'full-a-fallback',canTrade:quality.canTrade,canNotify:quality.canNotify,
-        mainInflow:st.mainInflow,mainPct:st.mainPct,fundsSource:st.fundsSource||null,fundsMethod:st.fundsMethod||null,
-        fundsRetrievedAt:st.fundsRetrievedAt??null,fundsSourceTimestamp:st.fundsSourceTimestamp??null,fundsUnit:st.fundsUnit||null });}
+      if (st && followsFocus(st)) {
+        const quality=quoteUseEligibility(st,_nowDate().getTime());
+        // Carry the full veto set, including withdrawals and contradictory aliases.
+        // Never combine the partial focus receipt with a different full-market tick.
+        out.set(c,{...st,...quoteSnapshotFields(st),code:c,
+          activeOrderObservation:out.get(c)?.activeOrderObservation,
+          quoteMode:st.quoteMode||'full-a-fallback',canTrade:quality.canTrade,canNotify:quality.canNotify});
+      }
+    }
+    for (const [code,row] of out) {
+      if(!declaredPriceBasis(row))out.set(code,{...row,price:null,preClose:null,pct:null,
+        priceBasisConflict:true,canTrade:false,canNotify:false});
     }
     return out;
   }
@@ -617,9 +783,11 @@ module.exports = function createHoldings(dep) {
     const finish=result=>declaredVerdict(code,result,confirmedContext);
     const it = (HOLD.items || []).find(h => h.code === code) || {};
     const cost = num(it.cost), shares = num(it.shares);
+    if (snap && !declaredPriceBasis(snap))
+      return finish({ level:'none',acts:[],note:'价格口径与申报成本不符，无法估算' });
     const price = num(snap && snap.price);
     if (!price || !cost) return finish({ level: 'none', acts: [], note: '缺少行情或申报成本价，无法估算' });
-    const pct = num(snap && snap.pct);
+    const pct = Number.isFinite(snap?.pct)?snap.pct:null;
     const floatPct = +(((price - cost) / cost) * 100).toFixed(2);
     const profitAmt = Math.round((price - cost) * shares);
     const r = Array.isArray(rows) ? rows : [];
@@ -627,9 +795,10 @@ module.exports = function createHoldings(dep) {
     const ma5 = recent.length === 5 && recent.every(x => typeof x?.close === 'number' && Number.isFinite(x.close) && x.close > 0)
       ? +(recent.reduce((s, x) => s + x.close, 0) / 5).toFixed(2) : null;
     const aboveMa5 = ma5 ? price > ma5 : null; // 严格站上（超过）才算站稳
-    const mainIn = num(snap && snap.mainInflow);
-    const mainPct = num(snap && snap.mainPct);
+    const mainIn = snap?.code===code?originalFunds(snap,ctx?.observedAt??_nowDate().getTime()):null;
+    const mainPct = mainIn!==null&&Number.isFinite(snap.mainPct)?snap.mainPct:null;
     const news = ctx?.newsContext || readNewsContext();
+    const newsStatus=newsStatusFor(news,code);
     const badNews = !!(news.badCodes && news.badCodes.has(code));
     // News remains inspectable context. Title keywords cannot relax an
     // existing stop, position constraint or other price-based risk rule.
@@ -650,7 +819,7 @@ module.exports = function createHoldings(dep) {
     // 涨停判定必须按板块识别限幅（主板10% / 创业板·科创板20% / 北交所30%；ST 2026-04 起与主板同 ±10%）。
     // 以前写死 pct >= 9.8 → 创业板涨 10% 会被误判"涨停"，ST 的真涨停也看不见，
     // 而这直接决定持仓的"涨停可否卖出/持有观察"建议，判错就是给错操作指令。
-    const isLimitUp = A.isLimitUp(code, (snap && snap.name) || '', pct);
+    const isLimitUp = pct===null?null:A.isLimitUp(code, (snap && snap.name) || '', pct);
 
     // 🅰️ 停牌股：屏幕上所有量价/涨跌/资金信号都是【停牌前的静态快照】，
     //   什么"跌破5日线""主力净流出""自高点回撤5%"统统是旧数据在说话。
@@ -672,7 +841,7 @@ module.exports = function createHoldings(dep) {
         }],
         floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp,
         locked: !!it.locked, tags: it.tags || [], drawdown: 0, hiRef: price,
-        goodNews, goodNote, newsStatus:news.evidenceStatus, suspended: true
+        goodNews, goodNote, newsStatus, suspended: true
       });
     }
 
@@ -695,7 +864,7 @@ module.exports = function createHoldings(dep) {
       if (badNews) evid.push('有利空消息');
       if (evid.length)
         acts.push({
-          type: '减仓', urgent: true, color: 'warn',
+          type: '减仓', urgent: true, dependsOnFunds:mainIn<0, color: 'warn',
           text: `建议先减半仓观察：${evid.join('、')}`,
           why: `触发条件：浮亏 ${Math.abs(floatPct)}% ＞ 预警线 ${Math.abs(reduce)}%（未到止损 ${Math.abs(stop)}%）且 ${evid.length} 项走弱证据同时成立`
         });
@@ -752,7 +921,7 @@ module.exports = function createHoldings(dep) {
       const reasons = [];
       if (!quality.canNotify || !number(snap?.pct)) reasons.push('原量价或时点未核实');
       if (!funds.analysisEligible || !(funds.analysisValue > 0)) reasons.push('当前资金流入证据未核实');
-      if (news.evidenceStatus !== 'available' || badNews) reasons.push('新闻风险尚未排除');
+      if (newsStatus !== 'available' || badNews) reasons.push('新闻风险尚未排除');
       if (acts.some(a => a.blocksAdding===true || ['止损','减仓','清仓','止盈','风险'].includes(a.type)))
         reasons.push('已有退出或风险提示');
       if (!validBudget || !number(maxAddPct)) reasons.push('申报资金或组合仓位证据不足');
@@ -787,7 +956,7 @@ module.exports = function createHoldings(dep) {
       if (badNews) risk.push('有利空消息');
       if (risk.length >= 2)
         acts.push({
-          type: '风险', urgent: true, color: 'warn',
+          type: '风险', urgent: true, dependsOnFunds:mainIn<0, color: 'warn',
           text: `⚠️ 走弱信号累积（${risk.length} 项）：${risk.join('、')}，尚未到减仓线但需盯紧`,
           why: `触发条件：未触发减仓线时，出现 ${risk.length} 项走弱信号（破5日线/资金撤离/利空）即预警`
         });
@@ -802,7 +971,7 @@ module.exports = function createHoldings(dep) {
     // ⑧ 清仓：多重恶化同时成立（浮亏越过止损线 + 破5日线 + 主力净流出 + 当日大跌）→ 不再建议减半，直接清
     if (floatPct < stop && aboveMa5 === false && mainIn < 0 && pct < -3 && !acts.some(a => a.type === '清仓'))
       acts.push({
-        type: '清仓', urgent: true, color: 'danger',
+        type: '清仓', urgent: true, dependsOnFunds:mainIn<0, color: 'danger',
         text: `亏损 ${Math.abs(floatPct)}% 已越过止损线，且多重恶化同时成立：跌破5日线、主力净流出、当日大跌${pct}%，建议直接清仓，不要再等反弹`,
         why: `触发条件：浮亏 ${Math.abs(floatPct)}% ＞ 止损线 ${Math.abs(stop)}%，同时满足「跌破5日线${ma5} + 主力净流出${Math.round(Math.abs(mainIn) / 1e4)}万 + 当日跌 ${Math.abs(pct)}% ＞ 3%」`
       });
@@ -822,8 +991,8 @@ module.exports = function createHoldings(dep) {
       const st = [];
       st.push(`浮${floatPct > 0 ? '+' : ''}${floatPct}%`);
       st.push(aboveMa5 === true ? `站上5日线${ma5}` : aboveMa5 === false ? `跌破5日线${ma5}` : '5日线暂无');
-      st.push(mainIn > 0 ? `主力净流入${Math.round(mainIn / 1e4)}万` : mainIn < 0 ? `主力净流出${Math.round(Math.abs(mainIn) / 1e4)}万` : '资金流向暂无（非交易时段常见）');
-      st.push(`当日${pct > 0 ? '+' : ''}${pct}%`);
+      st.push(mainIn > 0 ? `主力净流入${Math.round(mainIn / 1e4)}万` : mainIn < 0 ? `主力净流出${Math.round(Math.abs(mainIn) / 1e4)}万` : mainIn===0?'供应商大单净额为零':'资金流向暂无（非交易时段常见）');
+      st.push(pct===null?'当日涨跌幅未取得':`当日${pct > 0 ? '+' : ''}${pct}%`);
       acts.push({
         type: '持有', urgent: false, color: 'info',
         text: '未触发任何加减仓条件，维持现有仓位继续观察',
@@ -831,7 +1000,7 @@ module.exports = function createHoldings(dep) {
       });
     }
 
-    if (news.evidenceStatus !== 'available')
+    if (newsStatus !== 'available')
       acts.push({type:'新闻待核实',urgent:false,quiet:true,canNotify:false,color:'info',
         text:'新闻证据或采集覆盖未就绪，不能据此确认消息面风险已排除。',
         why:'沿用原行情与账户风控；失效、撤稿和未绑定的标题缓存不参与加减仓判断'});
@@ -869,7 +1038,7 @@ module.exports = function createHoldings(dep) {
         : acts.some(a => !NEUTRAL.has(a.type)) ? 'info' : 'ok';
     return finish({ level, acts, floatPct, profitAmt, ma5, aboveMa5, mainIn, mainPct, badNews, isLimitUp, locked: !!it.locked, tags: it.tags || [],
       drawdown,hiRef,historicalDrawdownPct:drawdown,historicalHigh:hiRef,drawdownBasis:'historical-last-10-bars',holdingDrawdownPct:null,
-      goodNews, goodNote: goodNote || '', newsStatus:news.evidenceStatus, suspended: false });
+      goodNews, goodNote: goodNote || '', newsStatus, suspended: false });
   }
 
   // ---------- 汇总计算（20秒结果缓存：面板5秒轮询不会打爆行情接口） ----------
@@ -891,7 +1060,17 @@ module.exports = function createHoldings(dep) {
   let _inflight = null;   // { gen, p, tok }
   let _gen = 0;
   async function compute(force) {
-    if (!force && _cache.data && Date.now() - _cache.t < 20000) return _cache.data;
+    if (!force && _cache.data && Date.now() - _cache.t < 20000) {
+      const basis=noticeBasis.get(_cache.data);
+      if(!basis)return _cache.data;
+      if(![...basis.quotes.values()].some(supersededQuote)){
+        const news=readNewsContext();
+        if(_cache.data.items.every(x=>basis.news.get(x.code)===newsKey(news,x.code)))return _cache.data;
+        // Reuse the original observations and expiry. A news correction is
+        // neither a fresh market observation nor a reason to request one.
+        return evaluate(_gen,HOLD.items,basis.quotes,basis.rowMap,news,_cache.t);
+      }
+    }
     if (_inflight && _inflight.gen === _gen) return _inflight.p;   // 期间无写操作 → 可复用
     const g = _gen;
     // ⛔⛔ 2026-10-06 修（本轮角度：状态锁的获取与释放是否对称 —— **只能释放自己那把锁**）：
@@ -904,7 +1083,7 @@ module.exports = function createHoldings(dep) {
     //   现在每次启动领一个 token，算完只有槽位里还是自己这一轮才清空；别人的锁一概不动。
     const tok = {};
     const clear = () => { if (_inflight && _inflight.tok === tok) _inflight = null; };
-    const p = _computeCore(g).then(r => { clear(); return r; },
+    const p = _computeCore(g).then(r => { clear(); return g===_gen?r:pendingDeclaration(); },
                                    e => { clear(); throw e; });
     _inflight = { gen: g, p, tok };
     return p;
@@ -914,6 +1093,7 @@ module.exports = function createHoldings(dep) {
   function pendingDeclaration() {
     const items = HOLD.items.map(h => ({
       ...DECLARED_RECORD, code:h.code, name:h.name, cost:h.cost, shares:h.shares,
+      ...(h.costObservation ? {costObservation:{...h.costObservation}} : {}),
       note:h.note, tags:[...(h.tags || [])], locked:!!h.locked, muted:!!h.mute,
       price:null, floatPct:null, profitAmt:null, weight:null, dayPnl:null,
       level:'unknown', valuationOnly:true, canNotify:false, acts:[]
@@ -927,23 +1107,56 @@ module.exports = function createHoldings(dep) {
     };
   }
 
-  async function readForDisplay() {
+  // Compare the editable declaration only. Repricing and notice clocks must
+  // never invalidate an unrelated draft. Use stable ordering across replicas.
+  function declarationRevision(){
+    const {capital,stopPct,reducePct,takePct,maxPosPct,items}=JSON.parse(committedHold);
+    const positions=items.map(r=>[r.code,r.name,r.cost,r.shares,r.note||'',r.tags||[],!!r.locked,!!r.mute])
+      .sort((a,b)=>String(a[0]).localeCompare(String(b[0])));
+    return require('node:crypto').createHash('sha256')
+      .update(JSON.stringify([capital,stopPct,reducePct,takePct,maxPosPct,positions])).digest('hex');
+  }
+  async function readForDisplay({waitForValuation=false}={}) {
     const generation = _gen;
     let timer;
     try {
-      const result = await Promise.race([
+      let result = waitForValuation ? await compute() : await Promise.race([
         compute(),
         new Promise(resolve => { timer = setTimeout(resolve, 750); })
       ]);
       if (!result || generation !== _gen) return pendingDeclaration();
       // The legacy calculation uses zero as a numeric accumulator. A missing
       // mark cannot value a private row or establish the portfolio denominator.
-      const priced = row => Number.isFinite(row.price) && row.price > 0;
-      if (result.items.every(priced)) return result;
+      if (!result.items.length) return result;
+      // A calculation can be cached longer than its live quote. Recheck the
+      // original observations without mutating the calculation or fetching again.
+      const basis=noticeBasis.get(result),at=_nowDate().getTime();
+      if(!basis||basis.gen!==generation)return pendingDeclaration();
+      const items=result.items.map(row=>{
+        const snap=basis.quotes.get(row.code);
+        const quality=quoteUseEligibility(snap,at);
+        if(!row.quoteQuality.canNotify||quality.canNotify)return {...row,quoteQuality:{...row.quoteQuality,quoteAgeMs:quality.quoteAgeMs}};
+        return {...row,quoteQuality:quality,valuationOnly:true,level:'info',acts:[]};
+      });
+      const expired=items.some((row,i)=>row.valuationOnly&&!result.items[i].valuationOnly);
+      // Headroom depends on the entire book, including other securities.
+      if(expired)for(const item of items)item.acts=item.acts.filter(a=>a.type!=='加仓');
+      result={...result,items,...(expired?{level:'unknown',summary:{...result.summary,positionPct:null}}:{})};
+      const priced=row=>{
+        const snap=basis.quotes.get(row.code);
+        if(!Number.isFinite(snap?.price)||snap.price<=0||snap.price!==row.price)return false;
+        if(['withdrawn','revoked','retracted','superseded','invalidated'].some(k=>snap[k]===true))return false;
+        if(snap.quoteAt!=null&&(!Number.isSafeInteger(snap.quoteAt)||snap.quoteAt<=0||snap.quoteAt>at))return false;
+        if(snap.receivedAt!=null&&(!Number.isSafeInteger(snap.receivedAt)||snap.receivedAt<=0||snap.receivedAt>at||snap.receivedAt<snap.quoteAt))return false;
+        return !['conflicting-quote-evidence','future-original-time','invalid-reception-time'].includes(row.quoteQuality.missingReason);
+      };
+      // Valued describes the declared book only. It cannot upgrade quote
+      // eligibility, broker verification or the authority to trade.
+      if (result.items.every(priced)) return {...result,valuationStatus:'valued'};
       return {
-        ...result, valuationStatus:'incomplete',
+        ...result, valuationStatus:'incomplete',level:'unknown',
         items:result.items.map(row => priced(row) ? {...row,weight:null} : {
-          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,
+          ...row, price:null, pct:null, market:null, weight:null, floatPct:null,observedActs:[],
           profitAmt:null, dayPnl:null
         }),
         summary:{...result.summary,market:null,profit:null,floatPct:null,positionPct:null,dayPnl:null}
@@ -953,12 +1166,80 @@ module.exports = function createHoldings(dep) {
     }
   }
 
+  // The original observation belongs to this computation only. Never serialize
+  // it or let a newer quote renew a decision made against an older price.
+  const noticeBasis = new WeakMap();
+  function currentBasis(result,x,type,at) {
+    const basis=noticeBasis.get(result),snap=basis?.quotes.get(x.code);
+    if(!basis||basis.gen!==_gen||!snap||snap.code!==x.code||x.valuationOnly||supersededQuote(snap)||
+       !quoteUseEligibility(snap,at).canNotify)return false;
+    if(type!=='加仓')return true;
+    return basis.complete&&originalFunds(snap,at)!==null&&
+      result.items.every(i=>!supersededQuote(basis.quotes.get(i.code))&&quoteUseEligibility(basis.quotes.get(i.code),at).canNotify);
+  }
+  function mayRearm(result,x,type,at) {
+    if(!currentBasis(result,x,type,at)||x.suspended||!Number.isFinite(x.floatPct))return false;
+    if(type==='止盈')return x.floatPct<=HOLD.takePct;
+    if(type!=='加仓'||x.newsStatus!=='available'||x.aboveMa5==null)return false;
+    const quote=noticeBasis.get(result).quotes.get(x.code);
+    // Missing veto inputs or loss of authority are not a reset of the signal.
+    return Number.isFinite(quote.pct)&&Number.isFinite(quote.mainInflow)&&
+      (x.floatPct<=0||!x.aboveMa5||quote.pct<=0||quote.pct>=5||quote.mainInflow<=0);
+  }
+  // Always recheck *after* formatting and any disk operation. A pass either
+  // returns, drops an action or downgrades it exactly once. No repeat fetch,
+  // refresh of a timestamp, addition of a new signal or rearming on expiry.
+  function prepareNotices(result,entries,manual,release) {
+    const basis=noticeBasis.get(result);
+    while(entries.length){
+      const add=entries.some(f=>f.a.type==='加仓');
+      const head=manual?(add?'═══ ⚖️ 持仓盯盘 · 手动巡检（加减仓） ═══':'═══ 📦 持仓盯盘 · 手动巡检 ═══'):
+        entries.some(f=>['止损','减仓','清仓','回撤止盈'].includes(f.a.type))?'═══ 🚨 持仓风控警报 · 申报估算 ═══':
+        add?'═══ ⚖️ 加减仓风险提醒 · 申报估算 ═══':'═══ 📦 持仓盯盘提醒 · 申报估算 ═══';
+      const message=head+'\n'+entries.map(riskLine).join('\n')+pushTail();
+      // A withdrawal can race formatting or dedupe persistence. Recheck only
+      // actions whose original grounds or veto actually depend on news.
+      const citesNews=({x,a,withoutNews})=>!withoutNews&&x.badNews&&['减仓','风险'].includes(a.type);
+      const news=add||entries.some(citesNews)?readNewsContext():null;
+      const context=readConfirmedPositionContext(),open=manual||_inDataWindow(),at=_nowDate().getTime();
+      const next=[],removed=[];
+      let changed=false;
+      for(const entry of entries) {
+        const {x,a}=entry;
+        if(!open||x.muted||x.legacyNotificationSuppressed||
+           notificationContext(x.code,context).legacyNotificationSuppressed||!currentBasis(result,x,a.type,at)){
+          removed.push(entry);
+        }else if(a.type==='加仓'&&(newsStatusFor(news,x.code)!=='available'||news.badCodes.has(x.code))){
+          removed.push(entry);
+        }else if(citesNews(entry)&&(!news.badCodes.has(x.code)||basis.bad.size&&
+          !news.badAll.some(row=>row.codes?.includes(x.code)&&basis.bad.has(row.newsEvidence?.eventHash)))){
+          // Keep a same-type alert independently justified by the original
+          // price or funds. Do not substitute a newly arrived headline.
+          const standalone=verdict(x.code,basis.quotes.get(x.code),basis.rowMap.get(x.code),{
+            observedAt:at,confirmedPositionContext:context,newsContext:{...news,badCodes:new Set()}
+          }).acts.find(candidate=>candidate.type===a.type&&pushable(candidate));
+          if(standalone){next.push({x,a:standalone,withoutNews:true});changed=true;}
+          else removed.push(entry);
+        }else if(a.dependsOnFunds&&!(originalFunds(basis.quotes.get(x.code),at)<0)){
+          const standalone=basis.independent.get(a.type+':'+x.code);
+          if(standalone){next.push({x,a:standalone});changed=true;}
+          else removed.push(entry);
+        }else next.push(entry);
+      }
+      if(!removed.length&&!changed)return {message,fired:entries.length};
+      if(removed.length&&release&&!release(removed,next.length))
+        return {ok:false,reason:'holding-notice-rollback-failed',fired:0};
+      entries=next;
+    }
+    return {ok:false,reason:'holding-notice-basis-expired',fired:0};
+  }
+
   async function _computeCore(gen) {
     const items = HOLD.items || [];
     if (!items.length) {
       const empty = {
         ...DECLARED_RECORD,
-        items: [], level: 'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
+        items: [], level: 'empty', valuationStatus:'empty', time: new Date().toLocaleTimeString('zh-CN'), allTags: [],
         summary: { ...DECLARED_RECORD, market: 0, cost: 0, profit: 0, floatPct: 0, dayPnl: 0, capital: HOLD.capital || 0, positionPct: 0, count: 0 },
         cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
       };
@@ -966,15 +1247,20 @@ module.exports = function createHoldings(dep) {
       return empty;
     }
     const codes = items.map(h => h.code);
-    const q = await quotes(codes);
+    const q = await quotes(codes,gen);
+    if(gen!==_gen)return pendingDeclaration();
+    // 逐股取 K 线（5日线是减仓/加仓判断的关键依据），优先走缓存
+    const rowMap = new Map();
+    for (const h of items) rowMap.set(h.code, await klineOf(h.code));
+    if(gen!==_gen)return pendingDeclaration();
+    for(const [code,row] of q)if(supersededQuote(row))q.delete(code);
+    return evaluate(gen,items,q,rowMap,readNewsContext(),Date.now());
+  }
+  function evaluate(gen,items,q,rowMap,currentNews,cacheAt) {
     // 先按市值粗算总仓位，用于加仓建议的仓位约束
     let preMarket = 0;
     for (const h of items) preMarket += num((q.get(h.code) || {}).price) * num(h.shares);
 
-    // 逐股取 K 线（5日线是减仓/加仓判断的关键依据），优先走缓存
-    const rowMap = new Map();
-    for (const h of items) rowMap.set(h.code, await klineOf(h.code));
-    const currentNews = readNewsContext();
     const confirmedContext=readConfirmedPositionContext();
     // Recheck the complete set after asynchronous K-line reads. Missing/stale
     // marks must not silently reduce the portfolio valuation for add advice.
@@ -990,11 +1276,20 @@ module.exports = function createHoldings(dep) {
     const rawPositionPct = number(calculatedPositionPct) ? calculatedPositionPct : null;
     const positionPct = rawPositionPct === null ? null : +rawPositionPct.toFixed(1);
     let _nameDirty = false;   // 是否补到了真实名称（补到就回写，避免下次再查）
+    const independent=new Map();
     const list = items.map(h => {
       const snap = q.get(h.code) || {};
       const quoteQuality=quoteUseEligibility(snap,observedAt);
       const rows = rowMap.get(h.code) || [];
-      const v = verdict(h.code, snap, rows, { positionPct:rawPositionPct, observedAt, newsContext:currentNews,confirmedPositionContext:confirmedContext });
+      const inputs={positionPct:rawPositionPct,observedAt,newsContext:currentNews,confirmedPositionContext:confirmedContext};
+      const v = verdict(h.code, snap, rows, inputs);
+      // Use the very same rules and facts minus funds. Only an already
+      // triggered action of the same type may survive with fewer reasons.
+      if(quoteQuality.canNotify&&v.acts.some(a=>a.dependsOnFunds&&pushable(a)&&a.type!=='清仓')){
+        const without=verdict(h.code,{...snap,fundsRetracted:true,fundsSourceTimestamp:null},rows,inputs);
+        for(const a of without.acts)if(pushable(a)&&!a.dependsOnFunds&&v.acts.some(x=>x.type===a.type&&x.dependsOnFunds))
+          independent.set(a.type+':'+h.code,a);
+      }
       const researchRisk=holdingEvidence({code:h.code,bars:rows,quote:snap,
         announcements:[...currentNews.badAll,...currentNews.goodAll],
         now:observedAt});
@@ -1005,14 +1300,16 @@ module.exports = function createHoldings(dep) {
       const acts=quoteQuality.canNotify?observedActs.map(a=>({...a,canNotify:a.canNotify!==false})):[{
         type:'观察',urgent:false,quiet:true,canNotify:false,color:'info',
         text:'行情来源或原始时点证据不足，暂不给出交易动作',
-        why:({'invalid-price':'缺少有效价格','missing-source':'未提供报价来源',
+        why:snap.priceBasisConflict?'价格口径与申报成本不符，无法估算':({'invalid-price':'缺少有效价格','missing-source':'未提供报价来源',
           'missing-original-time':'未提供供应商原始报价时点','missing-received-time':'未记录本次接收时点',
           'future-original-time':'原始报价时点晚于当前时刻','invalid-reception-time':'原始与接收时点顺序异常',
           'stale-original-time':'原始报价已超过15秒','different-trade-date':'报价属于其他交易日期',
           'observation-only-source':'该来源仅供观察','use-disabled-by-source':'本来源未允许交易提醒'})[quoteQuality.missingReason]||'报价使用条件尚未确认'}];
       const cost = num(h.cost), shares = num(h.shares);
       const price = num(snap.price);
-      const prevClose = rows.length ? rows[rows.length - 1].close : null;
+      // Today's adjusted candle can be the last cached row. It is not
+      // yesterday's reference. Bind day P&L only to this quote's own close.
+      const prevClose=snap.priceBasis==='unadjusted'&&Number.isFinite(snap.preClose)&&snap.preClose>0?snap.preClose:null;
       const market = +(price * shares).toFixed(0);
       // 名称兜底：早年/手机录入时若留空名称，会把「代码」当成名字存下来（当时查不到名称）。
       // 存下来的假名字是 truthy，导致下面 snap.name 永远轮不上 → 手机上"只显示代码"。
@@ -1027,17 +1324,18 @@ module.exports = function createHoldings(dep) {
       return {
         ...DECLARED_RECORD,...notificationContext(h.code,confirmedContext),
         code: h.code, name: nm || snap.name || '',
-        cost, shares, note: h.note || '', tags: h.tags || [], locked: !!h.locked, muted: !!h.mute,
-        price, pct: num(snap.pct), proxy: !!snap.proxy,quoteQuality,fundsQuality:fundsObservationView(snap,observedAt),
+        cost, shares, ...(h.costObservation ? {costObservation:{...h.costObservation}} : {}), note: h.note || '', tags: h.tags || [], locked: !!h.locked, muted: !!h.mute,
+        price, pct:Number.isFinite(snap.pct)?snap.pct:null, proxy: !!snap.proxy,quoteQuality,fundsQuality:fundsObservationView(snap,observedAt),
+        activeOrderObservation:activeEvidence(h.code,snap.activeOrderObservation,observedAt),
         valuationOnly:!quoteQuality.canNotify,observedActs:quoteQuality.canNotify?undefined:observedActs,
         market, costAmt: +(cost * shares).toFixed(0),
         weight: preMarket ? +((market / preMarket) * 100).toFixed(1) : 0,
         profitAmt: okP ? Math.round((price - cost) * shares) : 0,
         floatPct: okP ? +(((price - cost) / cost) * 100).toFixed(2) : null,
-        dayPnl: (prevClose && price) ? Math.round((price - prevClose) * shares) : 0,
+        dayPnl:prevClose&&price>0?Math.round((price-prevClose)*shares):null,
         ma5: v.ma5, aboveMa5: v.aboveMa5,
-        mainIn:typeof snap.mainInflow==='number'&&Number.isFinite(snap.mainInflow)?Math.round(snap.mainInflow):null,
-        mainPct:typeof snap.mainPct==='number'&&Number.isFinite(snap.mainPct)?snap.mainPct:null,
+        mainIn:Number.isFinite(v.mainIn)?Math.round(v.mainIn):null,
+        mainPct:Number.isFinite(v.mainPct)?v.mainPct:null,
         badNews: v.badNews, isLimitUp: v.isLimitUp,
         // Compatibility aliases stay historical-only; no actual-period peak
         // or profit drawdown can be derived from this aggregate manual book.
@@ -1049,7 +1347,7 @@ module.exports = function createHoldings(dep) {
       };
     });
     if (_nameDirty) { try { saveHold(); } catch {} }   // 补到的真实名称立刻落盘
-    const summary = list.reduce((a, x) => { a.market += x.market; a.cost += x.costAmt; a.profit += x.profitAmt; a.dayPnl += x.dayPnl; return a; }, { market: 0, cost: 0, profit: 0, dayPnl: 0 });
+    const summary = list.reduce((a, x) => { a.market += x.market; a.cost += x.costAmt; a.profit += x.profitAmt; a.dayPnl=a.dayPnl==null||x.dayPnl==null?null:a.dayPnl+x.dayPnl; return a; }, { market: 0, cost: 0, profit: 0, dayPnl: 0 });
     summary.floatPct = summary.cost ? +((summary.profit / summary.cost) * 100).toFixed(2) : 0;
     summary.capital = HOLD.capital || 0;
     summary.positionPct = positionPct;
@@ -1069,7 +1367,10 @@ module.exports = function createHoldings(dep) {
       cfg: { stopPct: HOLD.stopPct, reducePct: HOLD.reducePct, takePct: HOLD.takePct, maxPosPct: HOLD.maxPosPct }
     };
     // ⛔ 只有"算的过程中没人改过持仓"才准落缓存（详见 compute 上方 2026-10-06 说明）
-    if (gen == null || gen === _gen) _cache = { t: Date.now(), data: ret };
+    const news=new Map(items.map(h=>[h.code,newsKey(currentNews,h.code)]));
+    const bad=new Set(currentNews.badAll.map(row=>row.newsEvidence?.eventHash).filter(Boolean));
+    noticeBasis.set(ret,{gen,complete,independent,news,bad,rowMap,quotes:new Map([...q].map(([code,row])=>[code,{...row}]))});
+    if (gen == null || gen === _gen) _cache = { t: cacheAt, data: ret };
     return ret;
   }
 
@@ -1107,7 +1408,7 @@ module.exports = function createHoldings(dep) {
     if (num(x.dayPnl) !== 0) p.push(x.dayPnl > 0 ? `当日估算 +${x.dayPnl} 元` : `当日估算 ${x.dayPnl} 元`);
     return p.length ? `  💰 ${p.join(' · ')}` : '';
   }
-  // ⚠️ 脱敏只跟"发到哪里"走：配了私密机器人 → 写全；没配（仍发群里）→ 照旧用 stripAmt 抹掉。
+  // ⚠️ 未核验私密通道时，站内摘要仍须使用 stripAmt 脱敏。
   //    绝不出现"配了私密却仍脱敏"（白配）或"没配却把金额发进群"（泄露）这两种错。
   const riskLine = ({ x, a }) => {
     const priv = _priv();
@@ -1120,7 +1421,7 @@ module.exports = function createHoldings(dep) {
   };
   // 尾注：私密通道已开就明说"金额已显示、仅本人可见"，没开就沿用"不显示金额"的旧说法。
   const pushTail = () => (_priv()
-    ? '\n（含成本/金额/股数：本条只发你的私密机器人，群里看不到）'
+    ? '\n（含成本/金额/股数：本条只发你的私密机器人）'
     : '\n（本推送只报风险与动作；成本、金额、股数不在消息中显示，详见面板「我的持仓」）');
 
   // la 轮：两份去重表都改为「内存视图 + 落盘持久」（初始化时从 _pushState 恢复），
@@ -1133,6 +1434,14 @@ module.exports = function createHoldings(dep) {
     busy = true;
     try {
       const r = await compute(true);
+      // 无论是否推送都实时刷新面板（手机端能实时看到估值与建议变动）
+      sseSendEdit('holding', {
+        ...DECLARED_RECORD,
+        time: r.time, level: r.level,
+        items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
+      });
+      // A closed delivery window cannot consume a once or repetition key.
+      if (!_inDataWindow() || noticeBasis.get(r)?.gen!==_gen) return;
       const confirmedContext=readConfirmedPositionContext();
       const suppressed=x=>x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed;
       const now = Date.now();
@@ -1143,16 +1452,25 @@ module.exports = function createHoldings(dep) {
       const _wd = _nowDate().getDay();
       const weekend = (_wd === 0 || _wd === 6);
       const weekendSkip = t => weekend && (t === '止盈' || t === '回撤提醒' || t === '回撤止盈');
-      const curOnce = new Set();
-      for (const x of r.items) { if (x.muted||suppressed(x)) continue; for (const a of (x.acts || [])) if (a.once && !weekendSkip(a.type)) curOnce.add(a.type + ':' + x.code); }
       const previousPushed = new Map(pushed), previousOnce = new Set(oncePushed);
+      const restoreDedupe=()=>{
+        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
+        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+      };
       let _stateDirty = false;
-      for (const k of [...oncePushed]) if (!curOnce.has(k)) { oncePushed.delete(k); _stateDirty = true; }
+      const byCode=new Map(r.items.map(x=>[x.code,x]));
+      for(const key of previousOnce){
+        const [type,code]=key.split(':'),x=byCode.get(code);
+        if(!x||x.muted||(!weekendSkip(type)&&!suppressed(x)&&
+           !(x.acts||[]).some(a=>a.type===type&&a.once)&&mayRearm(r,x,type,_nowDate().getTime()))){
+          oncePushed.delete(key);_stateDirty=true;
+        }
+      }
       for (const x of r.items) {
         if (x.muted||suppressed(x)) continue;   // Keep facts; the confirmed-position monitor owns its external alerts.
         for (const a of (x.acts || [])) {
           if (weekendSkip(a.type)) continue;   // 周末不提醒止盈/回撤
-          if (!pushable(a)) continue;          // quiet=只面板；加仓靠 once 走一次性提醒
+          if (!pushable(a)||!currentBasis(r,x,a.type,_nowDate().getTime())) continue;          // quiet=只面板；加仓靠 once 走一次性提醒
           const key = a.type + ':' + x.code;
           if (a.once) {                          // 到止盈线 / 回撤 3%~5%：只提醒一次
             if (oncePushed.has(key)) continue;
@@ -1164,33 +1482,32 @@ module.exports = function createHoldings(dep) {
           fired.push({ x, a });
         }
       }
-      // 无论是否推送都实时刷新面板（手机端能实时看到估值与建议变动）
-      sseSendEdit('holding', {
-        ...DECLARED_RECORD,
-        time: r.time, level: r.level,
-        items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) }))
-      });
       if (_stateDirty && !savePushState()) {
         // No dispatch occurred. Restore the original in-memory dedupe view so
         // a storage recovery can retry this event instead of suppressing it.
-        pushed.clear(); for (const [key, value] of previousPushed) pushed.set(key, value);
-        oncePushed.clear(); for (const key of previousOnce) oncePushed.add(key);
+        restoreDedupe();
         return {ok:false, reason:'holding-notice-state-save-failed', fired:0};
       }
       if (!fired.length) return;
-      // la 轮：盘外不自动打扰 —— A 股价格只在数据窗口（9:15–15:40）内变动，凌晨/深夜的
-      // 「风控警报」用的是上一收盘价，零增量信息、纯属重复轰炸（用户"两天弹了将近20次"）。
-      // 命中的条目本tick已记入去重标记（已落盘）：若标记 30 分钟窗口在开盘前过期，窗口开启
-      // 后会推一次；若仍在窗口内则不再重放 —— 无论哪种，夜间都是零推送。
-      // ⛔ 只闸 watch 的自动推送：上方面板刷新照常，手动「立即盯一次」（checkNow）不受影响。
-      if (!_inDataWindow()) return;
-      const hasAddReduce = fired.some(f => f.a.type === '加仓');
-      const head = fired.some(f => f.a.type === '止损' || f.a.type === '减仓' || f.a.type === '清仓' || f.a.type === '回撤止盈')
-        ? '═══ 🚨 持仓风控警报 · 申报估算 ═══'
-        : hasAddReduce ? '═══ ⚖️ 加减仓风险提醒 · 申报估算 ═══'
-          : '═══ 📦 持仓盯盘提醒 · 申报估算 ═══';
-      pushAll(head + '\n' + fired.map(riskLine).join('\n') + pushTail(), false, { private: true });
-    } catch (e) { console.error('[holdings]', e && e.message); }
+      const dispatch=prepareNotices(r,fired,false,(removed,remaining)=>{
+        if(!remaining)restoreDedupe();
+        else for(const {x,a} of removed){
+          const key=a.type+':'+x.code;
+          if(a.once){if(previousOnce.has(key))oncePushed.add(key);else oncePushed.delete(key);}
+          else if(previousPushed.has(key))pushed.set(key,previousPushed.get(key));
+          else pushed.delete(key);
+        }
+        if(savePushState())return true;
+        restoreDedupe();
+        return false;
+      });
+      if(!dispatch.fired)return dispatch;
+      pushAll(dispatch.message, false, { private: true });
+    } catch {
+      // Delivery may already have started. Never claim zero sends or retry here.
+      console.error('[holdings] 持仓巡检异常，本轮结果未核实');
+      return {ok:false,reason:'holding-watch-failed'};
+    }
     finally { busy = false; }
   }
 
@@ -1201,14 +1518,12 @@ module.exports = function createHoldings(dep) {
     sseSendEdit('holding', { ...DECLARED_RECORD,time: r.time, level: r.level, items: r.items.map(i => ({ code: i.code, name: i.name, level: i.level, acts: (i.acts || []).map(a => a.type) })) });
     const urgent = [];
     // 手动巡检同样只报 urgent 动作（面板提示类的 quiet 不占手机消息额度）；静音的票跳过
-    for (const x of r.items) { if (x.muted||x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed) continue; for (const a of (x.acts || [])) if (pushable(a)) urgent.push({ x, a }); }
-    const hasAddReduce = urgent.some(u => u.a.type === '加仓');
-    if (urgent.length) {
-      // 是否带金额由私密通道决定（_priv 里判），此处不再写死"一律脱敏"
-      pushAll((hasAddReduce ? '═══ ⚖️ 持仓盯盘 · 手动巡检（加减仓） ═══' : '═══ 📦 持仓盯盘 · 手动巡检 ═══') + '\n'
-        + urgent.map(riskLine).join('\n') + pushTail(), true, { private: true });
-    }
-    return { ok: true, fired: urgent.length, time: r.time };
+    for (const x of r.items) { if (x.muted||x.legacyNotificationSuppressed||notificationContext(x.code,confirmedContext).legacyNotificationSuppressed) continue; for (const a of (x.acts || [])) if (pushable(a)&&currentBasis(r,x,a.type,_nowDate().getTime())) urgent.push({ x, a }); }
+    if(!urgent.length)return {ok:true,fired:0,time:r.time};
+    const dispatch=prepareNotices(r,urgent,true);
+    if(!dispatch.fired)return {...dispatch,time:r.time};
+    pushAll(dispatch.message, true, { private: true });
+    return { ok: true, fired: dispatch.fired, time: r.time };
   }
 
   return {
@@ -1216,7 +1531,8 @@ module.exports = function createHoldings(dep) {
     applyRemoteRemoval, addRemoteItem, lastAddAt, lastRemoveAt,   // 线上→本地对账（治「删不干净」）
     add: addItem, update: updateItem, remove: removeItem, removeMany, clearAll,
     lock: lockItem, setLocked, setMute, setTags, PRESET_TAGS, normTags,
-    setCapital, setThresholds, compute, readForDisplay, watch, checkNow, verdict,
+    setCapital, setThresholds, compute, readForDisplay, pendingDeclaration, declarationRevision, watch, checkNow, verdict,
+    reserveFocus, collectFocus,
     get raw() { return HOLD; }
   };
 };

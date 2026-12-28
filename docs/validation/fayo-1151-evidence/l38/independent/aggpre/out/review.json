@@ -1,0 +1,61 @@
+{
+  "scope": "isolated original published-market fixture, browser on actual nova assets with pinned market.js and synthetic old-reason canaries added to authority response; no production or external traffic",
+  "marketSha256": "411e6c45d5240030a776499a7dee27da4b399890ee2fdbebbcac694b7e7fd88e",
+  "reads": [
+    {
+      "phase": "pending",
+      "endpoint": "/api/state",
+      "status": 200,
+      "record": 8.25,
+      "current": 14.56,
+      "focused": true,
+      "pending": true,
+      "snapshot": false
+    }
+  ],
+  "errors": [],
+  "tests": {
+    "card": {
+      "oldWhy": false,
+      "oldRisk": false,
+      "oldHit": false,
+      "recordPrice": true,
+      "currentPrice": true,
+      "count": 1,
+      "status": [
+        "重点跟踪 · 未判定 · 未取得完整扫描回执"
+      ]
+    },
+    "aggregation": [
+      {
+        "pending": true,
+        "card": true,
+        "status": "已汇总 1 只候选",
+        "why": true,
+        "click": {
+          "code": "600000",
+          "source": [
+            "首页候选"
+          ],
+          "selectionWhy": "归档原因标记Q729",
+          "selectionRisk": "失效风险标记R830"
+        }
+      },
+      {
+        "pending": false,
+        "card": true,
+        "status": "已汇总 1 只候选",
+        "why": true,
+        "click": {
+          "code": "600000",
+          "source": [
+            "重点跟踪",
+            "首页候选"
+          ],
+          "selectionWhy": "归档原因标记Q729",
+          "selectionRisk": "失效风险标记R830"
+        }
+      }
+    ]
+  }
+}

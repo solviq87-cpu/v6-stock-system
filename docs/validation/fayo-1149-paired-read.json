@@ -1,0 +1,20 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "77ffbe63516d384061f9301d",
+  "oldStatus": 400,
+  "notifications": 0,
+  "calls": [
+    [
+      "/api/close-review-evidence?view=paired&retained=1&date=2026-12-21",
+      503
+    ]
+  ],
+  "rejected": 3,
+  "relay": "/api/close-review-evidence?view=relay&retained=1&date=2026-12-21",
+  "views": [
+    [
+      "C40",
+      "HTTP 503"
+    ]
+  ]
+}

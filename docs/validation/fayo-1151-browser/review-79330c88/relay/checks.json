@@ -1,0 +1,183 @@
+{
+  "base": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "changes": {
+    "V6_BO/public/nova/card-audit.mjs": "75994430dbe0a24f09a7c87ab496f4e453f046cfb8a214fc2fc4d96a7024612e",
+    "V6_BO/public/nova/market-read-scope.mjs": "b769f7bc71913439d9a43d6fd6b633d42c766d1cb80aa24820b80b3067edb2b5",
+    "V6_BO/public/nova/opportunity-radar.js": "ac991bcd53c458e08ddcfed101c404d362f5c03c4298060e4eb53f46e15cbaff",
+    "V6_BO/public/nova/stock-close-binding.mjs": "9a89abd3051fbcde3f99b53ebcce59f0ef104ebbf279ac57c3e5917551c0b16b",
+    "V6_BO/public/sw.js": "09fd49c8377e07fe1497dbf265c1e0559abcc75bd6580460188d8eb53f72ecec",
+    "V6_BO/src/server/close-scan-runtime.js": "c4cc29e6c3110b0f71d1c38d4b1377350ea95d37b325f077000634bbd1ff9503"
+  },
+  "quoteBatch": "8205d7e80f220bf7511f446f",
+  "day": "2026-12-25",
+  "scope": "Three separate isolated checks on the same immutable inputs; no merged all-card run, no new requests to upstream, no trading, no delivery, no live clock or formal acceptance claim.",
+  "inputs": {
+    "result.json": "3a780b304f7ac98f426036eee99009c6aff80734f23aba2454aca2ff2a6cef6a",
+    "prior.json": "c958f2ccedfcac19922393f0fce536cc7b6d03afff8ba82f8f10a045c2ffd58c",
+    "down.json": "0c75af4742305a17854ef2f296bf9baf355e60c18ba8214130bc2ce395e5dbe9",
+    "/workspace/live/review-2026-12-25-unified/2026-12-25.json": "28aae83b1811fa7b7f7fc7afa4760d5dbaf5affd5b29187058956f2b9c48b93f",
+    "/tmp/md336/record.json": "7274ccfd0f9899ee3bcfc54524b7b6f9acb66ebd73288739a79a71d7d7715381",
+    "/tmp/close314.json": "eb4d563f0e644f40f6369d371c83bbcde80204857e97a0afc64b653d61437e9c",
+    "/tmp/orig314-sealed.json": "876a5178d5ed3e546462706f0309844143574dd24b4c1d321cdbc9d11d4cf2dc",
+    "/tmp/orig314-broken.json": "90c2fef8775d144dc275b31607ae824204820d69d1a5a0bd3842bff21940cf5b",
+    "/workspace/live/review-2026-12-25-unified/archive/2026-12-25.yesterday.json": "23c2c4c3490febf55cd4d18cbf3527fd7cabe0c182c0a48217b245c95f6d640f",
+    "/workspace/live/review-2026-12-25-unified/archive/2026-12-25.down.json": "0cf4a39d8638d62d1025e9daee9d4e59b160e861ad2e545a39755ae6de7c4725",
+    "/tmp/md336/prior24.json": "120391e7b392636041504d0fc499ee06a78b35d8d6f87d9c70fd45c4b31513ff",
+    "/workspace/unified/docs/validation/fayo-1149-pool-review.json": "b98e696f77be259faefb223784ffa524b5f71924ce24ee08e2073b8764384b22",
+    "/workspace/unified/docs/validation/fayo-1149-relay-ranking.json": "829f0ef0c6c8d1b28298d14014c9070c33d2156eab4ecb640af6da286edc5845",
+    "/workspace/unified/docs/validation/fayo-1149-continuation-recovered.json": "c57f24990ed805109e87197cf6cbd00f6443647191a1523981bec5add65da2a9",
+    "/workspace/live/review2133/reports/2026-12-21.yesterday.json": "27a8b3cc69094435048057fa06b1b1784e937b410cc73b9cafa7e725964a392b",
+    "/workspace/live/review2133/receipt2322.json": "2cc353053b192cc41f99e9a43c2a763f3dc8e9dd0ef909dd34beb76a3a7bfec4"
+  },
+  "EV12": {
+    "routeRows": {
+      "05": 17,
+      "06": 4,
+      "07": 7
+    },
+    "sealed": 24,
+    "brokenExcluded": 15,
+    "sealSource": "Eastmoney fund CNY. Tencent corroborates close only.",
+    "poolReceivedAt": 1798264868937,
+    "decisions": {
+      "excluded": 2,
+      "ranked": 2,
+      "unknown": 20
+    },
+    "ranked": [
+      "002104",
+      "002235"
+    ],
+    "unknown": [
+      "002889",
+      "000985",
+      "002212",
+      "600392",
+      "603138",
+      "600293",
+      "600058",
+      "002702",
+      "603221",
+      "002012",
+      "002474",
+      "002439",
+      "603906",
+      "600120",
+      "002645",
+      "002882",
+      "300340",
+      "600152",
+      "600579",
+      "603232"
+    ],
+    "todayFromPrior": {
+      "priorDay": "2026-12-24",
+      "members": 62,
+      "stages": [
+        {
+          "level": 3,
+          "total": 1,
+          "promoted": 1,
+          "codes": [
+            "002101"
+          ]
+        },
+        {
+          "level": 2,
+          "total": 7,
+          "promoted": 2,
+          "codes": [
+            "002104",
+            "603221"
+          ]
+        },
+        {
+          "level": 1,
+          "total": 54,
+          "promoted": 4,
+          "codes": [
+            "000985",
+            "002212",
+            "600293",
+            "600579"
+          ]
+        }
+      ],
+      "opened": [
+        "002104",
+        "000985"
+      ]
+    },
+    "excludedReceipt": {
+      "qdate": 20261225,
+      "failure": "复盘池返回了不同交易日",
+      "count": 62,
+      "hash": "53f9b88d92aa0ba0a0ab8528cc18a7e17ef706cc8db7b47a9bcd8c50ac1df3f3"
+    },
+    "remaining": "12/24 direct pool rejected on qdate. 12/25 yesterday performance and close support retrospective promotions, not independent authentication of 12/24 order books or actual 12/25 intraday order timing. 12/25 picks require 12/28 next-session evidence."
+  },
+  "REVIEW04": {
+    "rows": 66,
+    "sourceFields": [
+      "amount",
+      "c",
+      "days",
+      "fba",
+      "fund",
+      "hs",
+      "hybk",
+      "lbt",
+      "ltsz",
+      "m",
+      "n",
+      "oc",
+      "p",
+      "pe",
+      "tshare",
+      "zdp"
+    ],
+    "opened": [
+      "603311",
+      "002242"
+    ],
+    "remaining": "No substantiated per-security cause in original down pool. Industry, consecutive days, openings and last seal time do not explain cause."
+  },
+  "earlierPair": {
+    "day": "2026-12-18",
+    "target": "2026-12-21",
+    "matchedPriorFundsAndLevels": 50,
+    "matchedPriorLastSeal": 50,
+    "stages": [
+      {
+        "level": 3,
+        "total": 2,
+        "promoted": 1,
+        "codes": [
+          "002045"
+        ]
+      },
+      {
+        "level": 2,
+        "total": 8,
+        "promoted": 5,
+        "codes": [
+          "000573",
+          "002368",
+          "002583",
+          "002724",
+          "603578"
+        ]
+      },
+      {
+        "level": 1,
+        "total": 40,
+        "promoted": 3,
+        "codes": [
+          "000796",
+          "000888",
+          "603360"
+        ]
+      }
+    ]
+  }
+}

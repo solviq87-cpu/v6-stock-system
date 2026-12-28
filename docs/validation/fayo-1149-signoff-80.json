@@ -1,0 +1,30 @@
+{
+  "batch": "1149-80",
+  "reviewedCommit": "41d5e405c23310eb356827a950dabc247598d7a6",
+  "reviewedAt": "2026-12-22T14:56:42+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅雷达跨端正式业务操作与显示一致性。",
+  "impactReview": "实测原产品入口、实际规则及来源。临时副本仅采样匿名时钟和公开提名，不修改报价与业务状态。",
+  "evidenceSHA256": {
+    "fayo-1149-final-hour.json": "9bd954356636ee39b9ee66a6179fa541fbf9d33e0a2e29d18a8c0758dc1ceeec",
+    "fayo-1149-radar-settings.json": "4bbd2fa073bf6b4707d0b4e6c49c7f54dc2d7ded085448e1eb47ac09d54446f6",
+    "fayo-1149-radar-access.json": "12ed377d9f137588448834802f22514302f2fea7a9b9644dbd044e987636b629"
+  },
+  "items": [
+    {
+      "id": "R22",
+      "subject": "R22 手机与电脑双端 · Radar→原24项对应（高级/详情按需展开）",
+      "group": "雷达手机与电脑双端",
+      "decision": "正式验收",
+      "finding": "自然盘中同一 603712 雷达实收版本，桌面鼠标及 390 触控分别展开依据、来源与评分变化，核对版本、涨停及连板观察、规则首见 14:43:56、报价 14:43:51、来源腾讯，原策略分数均显示待核验。核对展开前后服务端版本及本地公开原始记录。复用双角色权限及设置回执。",
+      "evidence": [
+        "fayo-1149-final-hour.json",
+        "fayo-1149-radar-settings.json",
+        "fayo-1149-radar-access.json"
+      ],
+      "exception": "依用户授权豁免手机实机，仅验触控浏览器与桌面一致性。未签因子贡献、通知或生产。"
+    }
+  ]
+}

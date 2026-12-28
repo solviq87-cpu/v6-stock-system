@@ -1,24 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import {validateFeishuDraft} from '../public/nova/push-log-readout.mjs';
+import {projectLearningProgress} from '../public/nova/learning-readout.mjs';
 const read=name=>readFileSync(new URL('../public/nova/'+name,import.meta.url),'utf8');
 const research=read('research.js'),risk=read('risk-workbench-view.mjs'),shell=read('product-shell.css'),css=read('fayo.css'),kline=read('kline-learning-view.js');
 test('learning counts preserve genuine zero and reject missing or invalid counts',()=>{
- const source=research.match(/function learningCount\(value\)\{[^}]+\}/)?.[0];assert.ok(source);
- const count=vm.runInNewContext('('+source+')');for(const v of [null,undefined,'0',-1,1.5,Infinity,NaN])assert.equal(count(v),'未知');
- assert.equal(count(0),0);assert.equal(count(9),9);
+ const project=n=>projectLearningProgress({ok:true,status:{outcomeVersion:'calendar-final-ohlcv-v1',
+  counts:{pending:n,total:n,live:n,matured:0,invalid:0,backtest:0,posthoc:0,void:0,malformed:0},
+  operation:{state:'idle'},evidenceReview:{canTrade:false,independentlyVerifiedStrategyEffect:null}}});
+ for(const v of [null,undefined,'0',-1,1.5,Infinity,NaN,Number.MAX_SAFE_INTEGER+1])
+  assert.throws(()=>project(v),/学习计数与原始回执不一致/);
+ assert.equal(project(0).counts.pending,0);assert.equal(project(9).counts.pending,9);
 });
 test('palette remains geometry-free and business status styling is preserved',()=>{
  const index=css.lastIndexOf('/* FAYO shared pink-purple interaction palette (desktop + phone).');assert.ok(index>0);
  assert.match(css.slice(0,index),/\[data-operations-view\] \.fy-status:not\(:empty\)\{display:block/);
  assert.doesNotMatch(css.slice(index),/display\s*:|font-size\s*:|(?:min-|max-)?(?:width|height)\s*:/);
 });
-test('invalid webhook keeps readable original browser contract and redacts input',()=>{
- const value='https://example.invalid/not-a-real-secret';const issue=validateFeishuDraft(value,'',false);
- assert.match(issue,/完整的飞书机器人 HTTPS 地址/);assert.ok(!issue.includes(value));
- assert.equal(validateFeishuDraft('https://open.feishu.cn/open-apis/bot/v2/hook/fixture-only','',false),null);
+test('notification settings have no editable credentials or outbound probe controls',()=>{
+ for(const name of ['operations.js','app.js','tianshu.html']){
+  assert.doesNotMatch(read(name),/validateFeishuDraft|feishu(?:Sec)?Webhook|\/api\/test-push|feishuSecret/);
+ }
 });
 test('risk reading retains original evidence and restrictions without granting permission',()=>{
  for(const text of ['当日买入限制','冻结数量','可卖数量','原回执的限制，不是下单许可','规则清单尚未返回','账户修订','查看完整依据','原订单','成交事件'])assert.ok(risk.includes(text),text);

@@ -1,5 +1,5 @@
 'use strict';
-const {timestamp}=require('./public-market');
+const {timestamp,matchesIndexLabel}=require('./public-market');
 const {quoteObservationView}=require('./quote-observation-view');
 const {requestResearchBytes}=require('./research-curl-bytes');
 
@@ -15,10 +15,12 @@ const crossDiffers=(a,b)=>Math.abs(a.price-b.price)>0.01000001||
   a.pct!=null&&b.pct!=null&&Math.abs(a.pct-b.pct)>0.01000001;
 
 function sinaIndices(raw,receivedAt){
-  const rows=[];
+  const rows=[],rejected=new Set();
   for(const match of new TextDecoder('gb18030').decode(raw).matchAll(/hq_str_((?:sh|sz)\d{6})="([^"]+)"/g)){
     const identity=symbols[match[1]],fields=match[2].split(',');
-    if(!identity||!/^\d{4}-\d{2}-\d{2}$/.test(fields[30])||!/^\d\d:\d\d:\d\d$/.test(fields[31]))continue;
+    if(!identity)continue;
+    if(!matchesIndexLabel(match[1],fields[0])){rejected.add(identity[0]);continue;}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(fields[30])||!/^\d\d:\d\d:\d\d$/.test(fields[31]))continue;
     const price=positive(fields[3]),previous=positive(fields[2]);
     if(!price)continue;
     let quoteAt;
@@ -26,7 +28,7 @@ function sinaIndices(raw,receivedAt){
     rows.push({code:identity[0],name:identity[1],price,pct:previous?Math.round((price/previous-1)*10000)/100:null,
       quoteAt,receivedAt,quoteSource:'sina-index',quoteMode:'index-observation',canTrade:false,canNotify:false});
   }
-  return rows;
+  return rows.filter(row=>!rejected.has(row.code));
 }
 async function fetchSinaIndices(){
   const url='https://hq.sinajs.cn/list='+Object.keys(symbols).join(',');
@@ -65,6 +67,7 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
       row.quoteAt<=row.receivedAt&&row.receivedAt>=startedAt&&row.receivedAt<=now&&dayOf(row.quoteAt)===day;
   }
   function valid(row,source,now){
+    if(row.tradeDate!=null&&String(row.tradeDate).replaceAll('-','')!==day)return false;
     if(row.quoteSource!==source||!Number.isFinite(row.price)||row.price<=0||
       row.pct!=null&&(typeof row.pct!=='number'||!Number.isFinite(row.pct)))return false;
     const view=quoteObservationView(row,now);

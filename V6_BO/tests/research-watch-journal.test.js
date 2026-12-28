@@ -16,7 +16,9 @@ test('private local daily journal advances two days and same-day rerun is exactl
  const initial=commitWatchJournal(file,{date:'2026-11-06',inputFingerprint:fingerprint('1'),
   states:[stage()],expectedDigest:null});
  assert.equal(initial.revision,1);assert.equal(initial.reused,false);
- assert.equal(fs.statSync(file).mode&0o777,0o600);
+ // POSIX private-mode bits are not an ACL representation on Windows.
+ if(process.platform!=='win32')assert.equal(fs.statSync(file).mode&0o777,0o600);
+ else assert.equal(fs.statSync(file).isFile(),true);
  const firstContent=fs.readFileSync(file,'utf8');
  assert.equal(readWatchJournal(file).digest,initial.digest);
  const repeat=commitWatchJournal(file,{date:'2026-11-06',inputFingerprint:fingerprint('1'),
@@ -51,7 +53,7 @@ test('old day, revised same-day inputs, mismatched expected digest and concurren
  finally{fs.closeSync(lock);fs.unlinkSync(file+'.lock');}
  assert.equal(fs.readFileSync(file,'utf8'),before);
 }));
-test('tamper, malformed records and symlinked paths cannot be silently reused',()=>withDir(({file,dir})=>{
+test('tamper, malformed records and symlinked paths cannot be silently reused',t=>withDir(({file,dir})=>{
  const one=commitWatchJournal(file,{date:'2026-11-06',inputFingerprint:fingerprint('1'),
   states:[stage()],expectedDigest:null});
  const unchanged=fs.readFileSync(file,'utf8');
@@ -68,11 +70,20 @@ test('tamper, malformed records and symlinked paths cannot be silently reused',(
   [{...stage(),lastSeen:'2027-01-01'}]
  ])assert.throws(()=>commitWatchJournal(file,{date:'2026-11-09',
   inputFingerprint:fingerprint('2'),states:broken,expectedDigest:one.digest}));
- const link=path.join(dir,'alias.json');fs.symlinkSync(file,link);
- assert.throws(()=>readWatchJournal(link));
- assert.throws(()=>commitWatchJournal(link,{date:'2026-11-09',
-  inputFingerprint:fingerprint('2'),states:[stage()],expectedDigest:null}));
- const nested=path.join(dir,'folder-link');fs.symlinkSync(dir,nested,'dir');
+ const link=path.join(dir,'alias.json');let fileLinkCreated=true;
+ try{fs.symlinkSync(file,link,'file');}catch(e){
+  if(process.platform==='win32'&&['EPERM','EACCES'].includes(e.code))fileLinkCreated=false;
+  else throw e;
+ }
+ if(fileLinkCreated){
+  assert.throws(()=>readWatchJournal(link));
+  assert.throws(()=>commitWatchJournal(link,{date:'2026-11-09',
+   inputFingerprint:fingerprint('2'),states:[stage()],expectedDigest:null}));
+ }else t.diagnostic('Windows文件符号链接权限不可用；该子断言保留给适用环境，目录junction反例仍执行');
+ // Directory junctions exercise the same parent-link rejection without the
+ // developer-mode privilege required for Windows directory symlinks.
+ const nested=path.join(dir,'folder-link');
+ fs.symlinkSync(dir,nested,process.platform==='win32'?'junction':'dir');
  assert.throws(()=>readWatchJournal(path.join(nested,'daily-watch.json')));
  assert.equal(fs.readFileSync(file,'utf8'),unchanged);
 }));

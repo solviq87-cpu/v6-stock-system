@@ -1,0 +1,240 @@
+{
+  "scope": "Targeted historical replay and consumer tests. No full matrix rerun, no mixing across days or symbols. Not a signoff.",
+  "base": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+  "tests": [
+    "V6_BO/scripts/verify-1151-auction-read.py",
+    "V6_BO/tests/phoenix-fast-moves-receipt.test.mjs"
+  ],
+  "fast": {
+    "ids": [
+      "C38",
+      "RT015"
+    ],
+    "baseline": {
+      "day": "2026-12-22",
+      "code": "600884",
+      "snapshot": "0e68cff9016f842566b44e8f",
+      "versions": [
+        {
+          "version": "12dc1a96d7c8bb3ac9d13c4a4dea72049991df31",
+          "totals": {
+            "read": 59,
+            "exactFields": 230
+          }
+        },
+        {
+          "version": "00b7cf19f18e09dd58b286a2a67241f00e538d77",
+          "totals": {
+            "read": 58,
+            "exactFields": 230
+          }
+        }
+      ],
+      "statuses": [
+        "已读取",
+        "业务条件未满足"
+      ],
+      "retainedDiag": [
+        "/api/fast-stock-moves · 业务条件未满足 · 非交易时段，暂无异动快照"
+      ]
+    },
+    "finding": "Prior matrices retained route labels, not response bodies. No proof of a lost stock-move observation. Reproduction confirms a null snapshot escaped the previous rejection gate. Provider telemetry alone must not count as a snapshot.",
+    "targetedGet": [
+      {
+        "role": "edit",
+        "providerLimits": true,
+        "fields": {
+          "schemaVersion": 1,
+          "servedAt": 1797951017858,
+          "trading": false,
+          "isSnapshot": true,
+          "fastStockMoves": null
+        },
+        "legacyIntegrityIssue": [
+          null,
+          null
+        ]
+      },
+      {
+        "role": "view",
+        "providerLimits": false,
+        "fields": {
+          "schemaVersion": 1,
+          "servedAt": 1797951020209,
+          "trading": false,
+          "isSnapshot": true,
+          "fastStockMoves": null
+        },
+        "legacyIntegrityIssue": [
+          null,
+          null
+        ]
+      }
+    ],
+    "isolatedAfter": [
+      {
+        "role": "edit",
+        "consumer": "isolated edit test harness with archived API payload",
+        "routes": [
+          {
+            "path": "/api/fast-stock-moves",
+            "reason": "业务条件未满足 · 非交易时段，暂无异动快照"
+          }
+        ]
+      },
+      {
+        "role": "view",
+        "consumer": "isolated edit test harness with archived API payload",
+        "routes": [
+          {
+            "path": "/api/fast-stock-moves",
+            "reason": "业务条件未满足 · 非交易时段，暂无异动快照"
+          }
+        ]
+      }
+    ],
+    "consumerSha256": "85ba658cc99113b1b5172b616b773852e5b309be49203ee77f25b0a13b8540bb"
+  },
+  "missingOriginal": {
+    "ok": false,
+    "status": "archive-unavailable",
+    "code": "600884",
+    "date": "20261222",
+    "error": "未找到该日竞价信号留档（可能早于留档启用日，或当日未进强势池）"
+  },
+  "independentAuction": {
+    "scope": "Separate historical C04 observation, no full-market roster or next-day certification",
+    "tasks": [
+      "C04",
+      "FN017",
+      "REVIEW08",
+      "RT004"
+    ],
+    "live": false,
+    "physicalDevice": false,
+    "notifications": 0,
+    "observedAt": 1798168890000,
+    "signal": {
+      "date": "20261225",
+      "code": "300696",
+      "name": "爱乐达",
+      "auctionPct": 2.99,
+      "floatCap": 4054000000,
+      "mainInflow": null,
+      "score": 30,
+      "trap": false,
+      "trapWhy": "",
+      "why": [
+        "竞价2.99%黄金区",
+        "本批金额居前35%",
+        "小盘易拉升"
+      ],
+      "risk": [
+        "竞价资金证据待核验"
+      ],
+      "factors": [
+        "竞价涨幅黄金区",
+        "本批金额居前35%",
+        "小盘易拉"
+      ],
+      "prob": 8,
+      "mktUpRatio": null,
+      "auctionSignalEvidence": {
+        "status": "observed-unverified",
+        "phase": 3,
+        "kind": "provider-opening-field-before-continuous",
+        "observedAt": 1798161939081,
+        "recordedAt": 1798162053530,
+        "quoteAt": 1798161900000,
+        "receivedAt": 1798161920243,
+        "source": "tencent",
+        "price": 14.8
+      },
+      "ticks": null
+    },
+    "views": [
+      {
+        "entry": "/",
+        "width": 1440,
+        "role": "edit",
+        "label": "爱乐达 300696\n20261225\n\t+3.0%\t14.80\t未知\t未知",
+        "code": "300696",
+        "day": "20261225",
+        "logCount": 40,
+        "status": 200,
+        "text": "开盘观察价 14.80 元\n\n次日表现待核验 · 无K线\n\n复盘日线缺档 · 无K线\n\n竞价留档分时\n\n接收 2026/12/25 09:25:20 · 观察 2026/12/25 09:25:39 · 未独立核价\n\n入选依据 · 竞价2.99%黄金区，本批金额居前35%，小盘易拉升\n\n风险提示 · 竞价资金证据待核验\n\n未留存该股竞价分时\n\n历史观察 · 2026/12/25 11:20:06 · 13.72 元 · 较开盘 -7.30%\n\n距09:30已过110分6秒 · 高开后低于昨收 · 较昨收 -4.52%\n\n昨收 14.37 元 · 开盘 14.8 元 · 开盘涨跌幅 2.99%\n\ntencent 不复权 · 接收 2026/12/25 11:20:13 · 快照 2026/12/25 11:20:30 · c8bf9a45940e\n\n仅比较单个观察点与开盘价，未判定信号失效或实际收益。\n\n查看原始记录",
+        "reviewScope": "opening",
+        "outcome": {
+          "pending": true,
+          "reason": "无K线"
+        },
+        "followup": {
+          "status": "historical-observation",
+          "code": "300696",
+          "day": "2026-12-25",
+          "source": "tencent",
+          "priceBasis": "unadjusted",
+          "availableAt": 1798168830900,
+          "snapshotVersion": "c8bf9a45940eb0139aaa0be056ef7bc8f266e7359368cc4d7bf78fb7325d8492",
+          "publishedAt": 1798168830900,
+          "quoteAt": 1798168806000,
+          "receivedAt": 1798168813327,
+          "open": 14.8,
+          "price": 13.72,
+          "preClose": 14.37,
+          "openingGapPct": 2.992345,
+          "fromOpenPct": -7.297297,
+          "direction": "below",
+          "researchOnly": true,
+          "canTrade": false,
+          "canNotify": false
+        },
+        "responseSha256": "1fbd1da2d2630ca4fd0a4715730d02885bc76d0ecb28a5243a9146f36bb7a33d"
+      },
+      {
+        "entry": "/m",
+        "width": 390,
+        "role": "view",
+        "label": "爱乐达 300696\n20261225\n\t+3.0%\t未知",
+        "code": "300696",
+        "day": "20261225",
+        "logCount": 40,
+        "status": 200,
+        "text": "开盘观察价 14.80 元\n\n次日表现待核验 · 无K线\n\n复盘日线缺档 · 无K线\n\n竞价留档分时\n\n接收 2026/12/25 09:25:20 · 观察 2026/12/25 09:25:39 · 未独立核价\n\n入选依据 · 竞价2.99%黄金区，本批金额居前35%，小盘易拉升\n\n风险提示 · 竞价资金证据待核验\n\n未留存该股竞价分时\n\n历史观察 · 2026/12/25 11:20:06 · 13.72 元 · 较开盘 -7.30%\n\n距09:30已过110分6秒 · 高开后低于昨收 · 较昨收 -4.52%\n\n昨收 14.37 元 · 开盘 14.8 元 · 开盘涨跌幅 2.99%\n\ntencent 不复权 · 接收 2026/12/25 11:20:13 · 快照 2026/12/25 11:20:30 · c8bf9a45940e\n\n仅比较单个观察点与开盘价，未判定信号失效或实际收益。\n\n查看原始记录",
+        "reviewScope": "opening",
+        "outcome": {
+          "pending": true,
+          "reason": "无K线"
+        },
+        "followup": {
+          "status": "historical-observation",
+          "code": "300696",
+          "day": "2026-12-25",
+          "source": "tencent",
+          "priceBasis": "unadjusted",
+          "availableAt": 1798168830900,
+          "snapshotVersion": "c8bf9a45940eb0139aaa0be056ef7bc8f266e7359368cc4d7bf78fb7325d8492",
+          "publishedAt": 1798168830900,
+          "quoteAt": 1798168806000,
+          "receivedAt": 1798168813327,
+          "open": 14.8,
+          "price": 13.72,
+          "preClose": 14.37,
+          "openingGapPct": 2.992345,
+          "fromOpenPct": -7.297297,
+          "direction": "below",
+          "researchOnly": true,
+          "canTrade": false,
+          "canNotify": false
+        },
+        "responseSha256": "1fbd1da2d2630ca4fd0a4715730d02885bc76d0ecb28a5243a9146f36bb7a33d"
+      }
+    ],
+    "inputSha256": {
+      "research/auction_log.json": "d6be2bf3b2e88bf327ec25f200ac065e9259c12b3789e21f5cb04fba3269bfe1",
+      "auction-observations/2026-12-25.json": "afb7d82e461048bd0928a372bf9000f8f0466787b54bb63a043ac22f804a1b5e",
+      "auction-observations/2026-12-25.cutoff.json": "e3986c73f6743a0d5909c17a67bd36b37e79a28099ec49eb0dffcbe9cc24a09f",
+      "stocks-1798168830900.json": "3a226e19aa8c102e0810244ffc9a61e2a22bcb5a9be61c5137d7c346d937bdab"
+    }
+  }
+}

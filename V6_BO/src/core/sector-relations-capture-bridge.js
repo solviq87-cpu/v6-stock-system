@@ -56,19 +56,12 @@ function normalizeCalendar(calendar, asOf, { historySessions } = {}) {
     firstObservedAt: calendar.firstObservedAt ?? null, sourceAuthenticated: false, sha256: sha(calendar) } };
 }
 
-function validateSelection(sectorIds) {
-  if (sectorIds === undefined) return null;
-  if (!Array.isArray(sectorIds) || !sectorIds.length || sectorIds.length > 30 ||
-    new Set(sectorIds).size !== sectorIds.length || sectorIds.some(s => typeof s !== 'string' ||
-      !/^(?:industry|concept)\|[A-Za-z0-9_-]{2,30}$/.test(s)))
-    throw Error('sectorIds须为1至30个不重复的category|code明确身份');
-  return [...sectorIds].sort();
-}
+const {validateSelection}=require('./sector-selection');
 
 function buildSectorRelationsCaptureInput(entries, { asOf, calendar, sectorIds } = {}) {
   return buildCaptureInput(entries, { asOf, sectorIds }, normalizeCalendar(calendar, asOf));
 }
-function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
+function buildCaptureInput(entries, { asOf, sectorIds, directoryOnly }, { dates, metadata }) {
   const selection = validateSelection(sectorIds);
   if (!Array.isArray(entries) || entries.length > 120) throw Error('采集历史必须为至多120项的数组');
   const accepted = new Map(), blocked = new Set(), rejectedEntries = [], evidence = [];
@@ -92,6 +85,12 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
       archive.canTrade !== false || archive.verifiedLive !== false || archive.weightsChanged !== false) {
       reject(date, end > asOf ? 'future-observation' : 'invalid-capture-contract'); continue;
     }
+    // A later classification cannot supply a historical member list. Older
+    // archives with no declared update date stay explicitly unverified.
+    const classified = membership.provenance.classificationDate;
+    if (classified != null && (!day(classified) || classified > date)) {
+      reject(date, 'invalid-or-future-classification-date'); continue;
+    }
     const replay = bridgeExistingMarketSector(snapshot, membership, { asOf: end });
     if (replay.status !== 'imported-unverified') { reject(date, 'capture-replay-' + replay.reason); continue; }
     const proof = freezeSectorMemberIdentity(membership);
@@ -109,6 +108,14 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
       reject(date, 'capture-derived-or-member-identity-mismatch'); continue;
     }
     const available = new Map(membership.sectors.map(s => [id(s), s]));
+    // Directory requests read a single verified archive. Never emit members,
+    // calculate pairs or select the first 30 industries on the editor's behalf.
+    if (directoryOnly) {
+      const choices = [...available].map(([key, s]) => ({id:key, name:s.name}));
+      for (const choice of choices) validateSelection([choice.id]);
+      return {status:'directory',tradeDate:date,observedAt:end,classificationVersion:replay.classificationVersion,
+        membershipSha256:sha(membership),choices};
+    }
     if (!selection && available.size > 30) throw Error('板块超过30个，必须提供明确sectorIds，不能自动截取');
     const chosen = selection || [...available.keys()].sort();
     const study = new Map(replay.study.sectors.map(s => [id(s), s]));
@@ -135,13 +142,26 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
       missingSelectedSectorIds: chosen.filter(key => !available.has(key)),
       inputSha256: { snapshot: sha(snapshot), membership: sha(membership), archive: sha(archive) } });
   }
+  if (directoryOnly) return {status:'unknown',tradeDate:dates.at(-1),choices:[],
+    reason:'本交易日没有可复核的冻结目录，未使用历史或公共目录替代。'};
   const current = accepted.get(dates.at(-1)) || null;
   if (current) {
-    const anchor = minute(current.observedAt);
-    for (const [date, row] of accepted) if (minute(row.observedAt) > anchor || minute(row.observedAt) < anchor - 30) {
+    // readDaily narrows files to a minute bucket. Recheck the exact instant
+    // to avoid using later seconds or a capture more than 30 minutes earlier.
+    const timeOfDay = row => row.observedAt - Date.parse(row.tradeDate + 'T00:00:00+08:00');
+    const anchor = timeOfDay(current);
+    for (const [date, row] of accepted) if (timeOfDay(row) > anchor || timeOfDay(row) < anchor - 1800000) {
       accepted.delete(date); reject(date, 'unaligned-intraday-capture-window');
     }
   }
+  const selected = current?.sectors.map(id) || [];
+  const selectionCoverage = selection ? {
+    requested: selection.length,
+    observed: selected.length,
+    missing: selection.filter(key => !selected.includes(key)),
+    status: !selected.length ? 'unknown' : selected.length < selection.length ? 'partial' : 'complete',
+    tradeDate: dates.at(-1)
+  } : null;
   rejectedEntries.sort((a, b) => (a.tradeDate || '').localeCompare(b.tradeDate || '') || a.reason.localeCompare(b.reason));
   return { schemaVersion: 1, mode: 'sector-relations-capture-input-research-only', asOf,
     status: current ? 'descriptive-unverified' : 'unknown',
@@ -149,7 +169,7 @@ function buildCaptureInput(entries, { asOf, sectorIds }, { dates, metadata }) {
     tradeDates: dates, sectorHistory: dates.filter(d => d !== dates.at(-1) && accepted.has(d)).map(d => accepted.get(d)),
     sectorCurrent: current,
     provenance: { calendar: metadata, selection: selection ? 'explicit-sector-subset' : 'all-supplied-sectors',
-      requestedSectorIds: selection, dailyEvidence: evidence.filter(e => accepted.has(e.tradeDate)).sort((a, b) => a.tradeDate.localeCompare(b.tradeDate)),
+      requestedSectorIds: selection, selectionCoverage, dailyEvidence: evidence.filter(e => accepted.has(e.tradeDate)).sort((a, b) => a.tradeDate.localeCompare(b.tradeDate)),
       rejectedEntries, missingTradeDates: dates.filter(d => !accepted.has(d)),
       observationTimeMeaning: 'original-capture-completed-at-not-import-time',
       returnMethod: 'equal-weight-constituents-proxy', benchmarkMethod: 'equal-weight-valid-constituents-universe' },
@@ -182,7 +202,11 @@ function read(file, limit = MAX_BYTES) {
   if (!stat.isFile() || stat.size < 1 || stat.size > limit) throw Error('采集研究JSON类型或大小无效');
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
-function readSectorRelationsCaptureInput({ captureRoot, calendarFile, asOf, sectorIds, historySessions = 120 } = {}) {
+function readSectorRelationsCaptureInput({ captureRoot, calendarFile, asOf, sectorIds, historySessions = 120, directoryOnly = false } = {}) {
+  if (directoryOnly) {
+    if (sectorIds !== undefined) throw Error('读取目录不能同时分析板块');
+    historySessions = 1;
+  }
   const root = safePath(captureRoot), calendarPath = safePath(calendarFile);
   if (root === calendarPath || calendarPath.startsWith(root + path.sep)) throw Error('日历与采集根目录须独立');
   const calendar = read(calendarPath, 4 * 1024 * 1024), normalizedCalendar = normalizeCalendar(calendar, asOf, { historySessions });
@@ -214,7 +238,8 @@ function readSectorRelationsCaptureInput({ captureRoot, calendarFile, asOf, sect
       entries.push({ snapshot, membership, archive });
     }
   }
-  const result = buildCaptureInput(entries, { asOf, sectorIds }, normalizedCalendar);
+  const result = buildCaptureInput(entries, { asOf, sectorIds, directoryOnly }, normalizedCalendar);
+  if (directoryOnly) return result;
   result.provenance.sampling = { method: 'latest-at-or-before-asof-with-historical-30-minute-preceding-window',
     anchorChinaMinute: latest ? minute(latest.observedAt) : null, maxHistoricalLagMinutes: 30 };
   return result;

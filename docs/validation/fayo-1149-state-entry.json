@@ -1,0 +1,188 @@
+{
+  "views": [
+    {
+      "route": "/",
+      "width": 1440,
+      "raw": {
+        "sessionRole": "edit",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "configRevisionHint": 0,
+        "marketClock": {
+          "day": "2026-12-22",
+          "trading": true
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "0"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "0"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "0"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "0"
+        }
+      }
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "raw": {
+        "sessionRole": "view",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "marketClock": {
+          "day": "2026-12-22",
+          "trading": true
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        }
+      }
+    },
+    {
+      "route": "/m",
+      "width": 390,
+      "raw": {
+        "sessionRole": "edit",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "configRevisionHint": 1,
+        "marketClock": {
+          "day": "2026-12-22",
+          "trading": true
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "1"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "1"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "1"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "编辑",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供",
+          "configRevisionHint": "1"
+        }
+      }
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "raw": {
+        "sessionRole": "view",
+        "snapshotDay": "",
+        "snapshotSchemaVersion": 1,
+        "marketClock": {
+          "day": "2026-12-22",
+          "trading": true
+        }
+      },
+      "cards": {
+        "C01": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C02": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C38": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        },
+        "C17": {
+          "snapshotSchemaVersion": "1",
+          "sessionRole": "只读",
+          "marketClock.day": "2026-12-22",
+          "marketClock.trading": "是",
+          "snapshotDay": "未提供"
+        }
+      }
+    }
+  ],
+  "notifications": 0,
+  "physicalDevice": false
+}

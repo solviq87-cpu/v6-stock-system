@@ -39,7 +39,7 @@ console.log('【① themePersistOf：题材持久度分档】');
     { code: 'C3', sector: '中档', limitUpCount: 1 },
   ] };
   const themePersistOf = new Function('S', 'THEME_RULES',
-    [grab(/function themeKeyOf\(z\) \{/), grab(/function themePersistOf\(theme\) \{/), 'return themePersistOf;']
+    [grab(/function boardHeight\(row\) \{/), grab(/function themeKeyOf\(z\) \{/), grab(/function themePersistOf\(theme\) \{/), 'return themePersistOf;']
       .join('\n'))(S, []); // THEME_RULES=[] → themeKeyOf 退回 sector 名，便于可控构造主题
 
   const hi = themePersistOf('新能源');
@@ -60,9 +60,11 @@ console.log('【① themePersistOf：题材持久度分档】');
 // ---------- ② inferZTProb：情绪乘权 + 字段附加 ----------
 console.log('\n【② inferZTProb：情绪乘权(非降门槛) + theme/persist 字段】');
 {
-  const mk = (moodVar) => new Function('S', 'THEME_RULES', [
+  const mk = (moodVar) => new Function('require','S', 'THEME_RULES', [
+    grab(/function reviewSnapshotFields\(/),
+    src.match(/function annotateSignalConditions[^]*?\n}/)[0],
     'const MOOD = ' + JSON.stringify(moodVar) + ';',
-    grab(/function themeKeyOf\(z\) \{/),
+    grab(/function boardHeight\(row\) \{/), grab(/function themeKeyOf\(z\) \{/),
     grab(/function themeStrengthOf\(z\) \{/),
     grab(/function themePersistOf\(theme\) \{/),
     'function classifySectorRoles(arr){ return {}; }', // 桩：只影响 roleScore，不影响分档口径
@@ -74,7 +76,7 @@ console.log('\n【② inferZTProb：情绪乘权(非降门槛) + theme/persist �
     'const ZT_INFER_PUSH_PROB = 55;',
     grab(/function inferZTProb\(\) \{/),
     'return inferZTProb(S);'
-  ].join('\n'));
+  ].join('\n')).bind(null,require);
 
   const S = {
     auction: { strong: [{ code: 'X1', name: '测试票', sector: '新能源', score: 65, auctionPct: 5, mainInflow: 1e8, why: ['放量'], risk: [], factors: [] }] },
@@ -108,6 +110,9 @@ console.log('\n【② inferZTProb：情绪乘权(非降门槛) + theme/persist �
 console.log('\n【③ buildAuctionAlertMessage：情绪摘要行 + 同板块去重(≤2) + 持久度优先】');
 {
   const buildAuctionAlertMessage = new Function([
+    // Format-only fixture records have no live credentials or market entitlement.
+    grab(/function reviewedRows/),
+    'function reviewRecommendation(row){ return {canRecommend:row.formatFixtureApproved===true}; }',
     'const ZT_INFER_PUSH_PROB = 55;',
     // ⛔ 2026-10-28 A 方案：auczt 闸门独立成常量，沙箱必须同源注入（漏一个符号=整套崩，已踩过）
     'const AUCZT_PUSH_PROB = 18;',
@@ -134,6 +139,7 @@ console.log('\n【③ buildAuctionAlertMessage：情绪摘要行 + 同板块去�
       { code: 'B2', name: '锂电2', prob: 95, auctionPct: 9, reason: '放量', theme: '锂电池', themeStrength: '弱', themeScore: 20, persist: '低' },
     ]
   };
+  for(const row of au.ztInfers)row.formatFixtureApproved=true;
   const msg = buildAuctionAlertMessage(au, false);
 
   ok('正文含市场情绪摘要行', /📊 市场情绪/.test(msg), msg.slice(0, 60));

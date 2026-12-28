@@ -1,0 +1,14 @@
+{
+  "sha": "6558cf64476b0060df24d421dd6221dc8f04096e",
+  "pageSHA256": "b6fa6f56166045169adbfaa7bfe08f01d48cd7889a4ba6567586da62a12e3153",
+  "digestSHA256": "6c8a6b79cdf79cf26ae349ccd9817a768269a68bdf5f4ff22f3621199065df4b",
+  "capturedAt": "2026-12-26T10:17:27.092Z",
+  "now": 1798421130000,
+  "item": {
+    "code": "003025",
+    "name": "思进智能",
+    "cost": 10,
+    "shares": 100
+  },
+  "scope": "disposable declaration and public archival summaries only"
+}

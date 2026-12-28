@@ -60,6 +60,20 @@ test('FAYO endpoint denies viewer, replica or cross-site writes, rejects unknown
  let allowed=true;assert.equal((await call({authorize:()=>allowed,job:async()=>{allowed=false;return {ok:true,result:{private:true}};}})).status,403);
   let primary=true;assert.equal((await call({method:'POST',url:'',body:'{"action":"explain"}',primary:()=>primary,
    job:async()=>{primary=false;return {ok:true,result:{private:true}};}})).status,403);
+ const busy={ok:false,code:'WORKSPACE_BUSY',httpStatus:503};
+ let attempts=0;
+ const recovered=await call({job:async(p,g)=>{
+   assert.equal(Object.hasOwn(p,'input'),false);assert.equal(g.connected(),true);
+   return ++attempts===1?busy:{ok:true,result:{templates:[],canTrade:false}};
+ }});
+ assert.equal(recovered.status,200);assert.equal(attempts,2);
+ for(const options of [{method:'POST',url:'',body:'{"action":"save-template"}'},{url:'?mode=discipline'}]){
+   attempts=0;assert.equal((await call({...options,job:async()=>{attempts++;return busy;}})).status,503);
+   assert.equal(attempts,1);
+ }
+ let authorized=true;attempts=0;
+ const revoked=await call({authorize:()=>authorized,job:async()=>{authorized=false;attempts++;return busy;}});
+ assert.equal(revoked.status,403);assert.equal(attempts,1);
  const read=await call();assert.equal(read.status,200);assert.match(read.headers['Cache-Control'],/no-store/);
 });
 test('shared template commit rechecks authorization inside the original journal lock',async t=>{
@@ -99,4 +113,44 @@ test('shared template deletion keeps the original CAS and audit, rejects stale d
  let checks=0;assert.throws(()=>W.deleteTemplate(root,{...command,expectedRevision:3,requestId:'template_revoked_del'},
   {authorize:()=>++checks<3}),/授权/);
  assert.equal(W.readTemplates(root).templates[0].revision,3);
+});
+
+test('workbench POST reports the current active list separately from the idempotent receipt',async t=>{
+ const {root}=setup(t),authorize=()=>true;
+ const save={action:'save-template',raw:'精选评分前5',expectedRevision:0,requestId:'template_projection_001'};
+ const post=input=>require('../src/server/research-workspace-job').runWorkbenchRequest({roots:{root},query:{},input},authorize);
+ const saved=await post(save);
+ assert.deepEqual(saved.templates,W.readTemplates(root).templates);
+ assert.equal(saved.templates[0].revision,1);
+ const deleted=await post({action:'delete-template',id:saved.id,expectedRevision:1,requestId:'template_projection_002'});
+ assert.deepEqual(deleted.templates,[]);
+ assert.equal(deleted.removed,true);
+ const old=await post(save);
+ assert.equal(old.reused,true);
+ assert.deepEqual(old.templates,[]);
+ assert.equal(old.revision,1);
+});
+test('replay separates a known weekend from an unavailable exchange calendar without deleting historical rows',async t=>{
+ const roots=setup(t);
+ for(const [date,expected] of [['2026-12-11','session'],['2026-12-12','closed'],['2025-12-12','unknown']]){
+  const asOf=Date.parse(date+'T14:30:00+08:00');
+  const out=await W.readReplay(roots,{symbol:'600877',asOf,window:7},{readShortline:async()=>[]});
+  assert.equal(out.calendarAtCutoff.day,date);assert.equal(out.calendarAtCutoff.status,expected);
+  assert.equal(out.rows.length,7);assert.equal(out.canTrade,false);assert.equal(out.canNotify,false);
+ }
+});
+
+test('private template readback rechecks authority after the journal projection',async t=>{
+ const {root}=setup(t);
+ const input={action:'save-template',raw:'精选评分前5',expectedRevision:0,requestId:'template_revoke_130'};
+ const read=W.readTemplates;
+ let allowed=true;
+ t.mock.method(W,'readTemplates',(...args)=>{
+   const result=read(...args);
+   allowed=false;
+   return result;
+ });
+ await assert.rejects(require('../src/server/research-workspace-job').runWorkbenchRequest(
+   {roots:{root},query:{},input},()=>allowed),{httpStatus:403});
+ assert.equal(read(root).templates[0].revision,1);
 });

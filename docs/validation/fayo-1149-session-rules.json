@@ -1,0 +1,44 @@
+{
+  "day": "2026-12-21",
+  "snapshot": "d5826a23dff4fa679b4b03e6",
+  "views": [
+    {
+      "code": "600884",
+      "width": 1440,
+      "role": "edit",
+      "quoteRecordId": "a6952b10029213fd8531c50e930fbecdba3255e78c58cf147750208f40d12713",
+      "availableAt": 1797852942308,
+      "states": {
+        "insufficient_data": 35,
+        "not_matched": 1
+      },
+      "card": "600884 · 2026-12-21 · 36 策略可判 1/36 · 研究候选 0 · 未命中 1 · 证据不足 35 · 停用 0 · 仅供复盘",
+      "earlyRejected": true,
+      "inputs": {
+        "dailyReturnPct": 2.5000000000000133,
+        "turnoverPct": 1.23,
+        "closeLocation": 0.9230769230769247
+      }
+    },
+    {
+      "code": "600884",
+      "width": 390,
+      "role": "edit",
+      "quoteRecordId": "a6952b10029213fd8531c50e930fbecdba3255e78c58cf147750208f40d12713",
+      "availableAt": 1797852942308,
+      "states": {
+        "insufficient_data": 35,
+        "not_matched": 1
+      },
+      "card": "600884 · 2026-12-21 · 36 策略可判 1/36 · 研究候选 0 · 未命中 1 · 证据不足 35 · 停用 0 · 仅供复盘",
+      "earlyRejected": true,
+      "inputs": {
+        "dailyReturnPct": 2.5000000000000133,
+        "turnoverPct": 1.23,
+        "closeLocation": 0.9230769230769247
+      }
+    }
+  ],
+  "pushCalls": 0,
+  "physicalDevice": false
+}

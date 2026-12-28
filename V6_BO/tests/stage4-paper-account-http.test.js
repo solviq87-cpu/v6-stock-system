@@ -21,7 +21,7 @@ async function setup(t,id){
   fs.writeFileSync(clockFile,String(Date.parse(date+'T'+time+'+08:00')));
   // A cross-day clock correctly expires the existing editor session. Renew
   // through the original password route rather than extending/bypassing auth.
-  const login=await fixture.request('/api/lock/unlock','POST',{role:'edit',password:fixture.password,fp:'studio-fixture-admin',name:'fixture-admin'},'');
+  const login=await fixture.relogin('studio-fixture-admin','fixture-admin');
   assert.equal(login.body?.ok,true,JSON.stringify(login.body));fixture.token=login.body.token;
  };
  await call('initialize',{initialCash:100000});
@@ -109,4 +109,34 @@ test('B07/G01/G02/G03/G04/G08 actual HTTP multiday partial fills conserve fees, 
  assert.deepEqual(book.account.events.slice(-2).map(e=>[e.quantity,e.costBasis,e.fee,e.feeEvidence.version]),[[200,2205.22,5.72,'stage4-fees-v2'],[5,40,.02,'stage4-fees-v2']]);
  const realizedCents=book.account.events.filter(e=>e.side==='sell').reduce((n,e)=>n+Math.round(e.realizedPnl*100),0);assert.equal(realizedCents,69157);assert.equal(book.account.cash*100,10000000+realizedCents);
  assert.equal((await f.call('reconcile')).internallyConsistent,true);
+});
+
+test('RT078 rejected sessions and malformed account actions preserve the exact book and allow editor recovery',async t=>{
+ const f=await setup(t,'rt078_recovery');
+ const before=fs.readFileSync(f.file),original=await f.call('read');
+ for(const token of ['',f.viewerToken]){
+  const denied=await f.request('configure',{expectedRevision:original.revision,config:{maxSectorPct:25}},token);
+  assert.equal(denied.body.locked,true);assert.notEqual(denied.body.ok,true);
+  assert.equal(denied.body.result,undefined);
+ }
+ await f.unchanged('read',{token:f.viewerToken},/会话/);
+ await f.unchanged('unrecognized',{},/未知账户操作/);
+ await f.unchanged('risk-evidence-status',{query:{symbol:2045,tradeDate:f.day()}},/证券/);
+ assert.deepEqual(await f.call('read'),original);
+ assert.deepEqual(fs.readFileSync(f.file),before);
+});
+
+test('C27 ambiguous order IDs cannot cancel another pending order or release its cash',{timeout:45000},async t=>{
+ const f=await setup(t,'typed_cancel');
+ for(const [id,ambiguous] of [['buy-a',['buy-a']],['null',null],['false',false],['undefined',undefined]]){
+  await f.call('submit',{order:f.order(id,'buy',100)});
+  const before=await f.call('reconcile');
+  await f.unchanged('cancel',{orderId:ambiguous,eventId:'cancel-'+id},/订单/);
+  assert.equal((await f.call('reconcile')).reservedCash,before.reservedCash);
+  const valid={orderId:id,eventId:'cancel-'+id};
+  const cancelled=await f.call('cancel',valid);
+  assert.equal(cancelled.orders[id].state.status,'canceled');
+  assert.equal((await f.call('cancel',valid)).revision,cancelled.revision);
+  assert.equal((await f.call('reconcile')).reservedCash,0);
+ }
 });

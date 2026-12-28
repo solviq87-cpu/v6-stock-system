@@ -9,7 +9,7 @@ const {assessDailyBarFinality,isAShareCalendarDate:day}=require('./a-share-calen
 const {auditKlineSourceContinuity,dailyKlineMetadataValid}=require('./kline-source-continuity');
 const {assessDailyTurnoverBar}=require('./daily-turnover-sanity');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
-const {exactLimitPrices,priceToTickCents,boardOf}=require('./a-share-price-limit');
+const {exactLimitPrices,priceToTickCents,boardOf,isLimitUp,isLimitDown}=require('./a-share-price-limit');
 const {digest,FLAGS}=require('./research-workspace-store');
 const {resolveEvidenceUpstream}=require('./data-source-lineage');
 const shift=(d,n)=>new Date(Date.parse(d)+86400000*n).toISOString().slice(0,10);
@@ -47,8 +47,8 @@ function limitObservation(symbol,bar,master,basis,previous){
  if(rule.status!=='ok'||rule.rateBp!==master.limitPct*100)return null;
  const [high,low,close]=[bar.high,bar.low,bar.close].map(priceToTickCents);
  if(!high||!low||!close||high>rule.limitUpCents||low<rule.limitDownCents)throw Error('原价超出已声明涨跌停规则');
- const up=close===rule.limitUpCents;
- return {up,down:close===rule.limitDownCents,broken:!up&&high===rule.limitUpCents,
+ const up=isLimitUp(close,rule.limitUpCents);
+ return {up,down:isLimitDown(close,rule.limitDownCents),broken:!up&&isLimitUp(high,rule.limitUpCents),
   observedStreak:up?(previous?.observedStreak??0)+1:0,leftCensored:up&&(!previous||previous.leftCensored),
   regime:rule.regime,status:rule.evidenceStatus};
 }

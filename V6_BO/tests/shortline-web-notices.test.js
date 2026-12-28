@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
-const {noticeView,noticeDeviceAction,hasDueWebNotices,syncNoticeSchedule,resetNoticeArchive,tickWebNotices,vapidHeaders}=require('../src/research/shortline/web-notices.mjs');
+const {noticeView,hasDueWebNotices,syncNoticeSchedule,tickWebNotices}=require('../src/research/shortline/web-notices.mjs');
 const {settingsAt}=require('../public/nova/shortline/settings.mjs');
-const {enableDevice,noticeList}=require('../public/nova/shortline/web-notices.mjs');
+const {noticeList}=require('../public/nova/shortline/web-notices.mjs');
 const day='2024-01-23',now=Date.parse(day+'T16:00:01+08:00'),url='https://fcm.googleapis.com/fcm/send/FakeTestEndpointForUnitTests';
 const initial=()=>({scope:'live',settingsHistory:[{version:1,effectiveAt:'2024-01-01T00:00:00Z',config:{...settingsAt({}),dailyReviewTime:'16:00'}}]});
 function fixture(t){
@@ -9,7 +9,6 @@ function fixture(t){
  fs.mkdirSync(dir,{recursive:true,mode:0o700});t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  return {root,dir,state:initial(),book:'book-1000000000000000',primary:true,tradingDay:true,day,now};
 }
-function addDevice(o,endpoint=url){return noticeDeviceAction({...o,action:'notice:subscribe',payload:{endpoint}});}
 test('inactive or demo schedules, replicas, nontrading days and early times do not create a notification',async t=>{
  const x=fixture(t);
  assert.equal(hasDueWebNotices(x),false);syncNoticeSchedule(x);assert.equal(hasDueWebNotices(x),true);
@@ -22,83 +21,19 @@ test('inactive or demo schedules, replicas, nontrading days and early times do n
 });
 test('due research review is a durable account-local inbox without devices; resuming a process does not repeat the day',async t=>{
  const x=fixture(t);syncNoticeSchedule(x);
- const result=await tickWebNotices({...x,sendPush:()=>assert.fail('no authorized device')});assert.deepEqual(result,{sent:0,generated:1});
+ const result=await tickWebNotices({...x,sendPush:()=>assert.fail('no authorized device')});assert.equal(result.sent,0);assert.equal(result.generated,1);assert.deepEqual(result.messages.map(n=>n.type),['review']);
  assert.equal(hasDueWebNotices(x),false);let inbox=noticeView(x);
  assert.equal(inbox.notices[0].day,day);assert.equal(inbox.devices,0);assert.ok(inbox.notices[0].text);
  assert.deepEqual(await tickWebNotices({...x}),{sent:0,generated:0});
  assert.equal(noticeView({...x,dir:x.root,book:'main'}).notices.length,0);
- resetNoticeArchive(x);assert.equal(noticeView(x).notices.length,0);
+ x.state.ledgerStartAt=now+1;assert.equal(noticeView(x).notices.length,0);
 });
-test('fixed push service endpoints, eight-device bound, redacted public view, mode 0600, VAPID signature and blank payload',async t=>{
- const x=fixture(t);
- assert.throws(()=>addDevice({...x,replica:true}));assert.throws(()=>addDevice({...x,book:'demo'}));
- for(const bad of ['http://fcm.googleapis.com/fcm/send/abcdef','https://127.0.0.1/abcd','https://fcm.googleapis.com:8443/fcm/send/token','https://fcm.googleapis.com.evil.test/fcm/send/z','https://fcm.googleapis.com/anything/else','https://user@web.push.apple.com/abc'])assert.throws(()=>addDevice(x,bad));
- const key=noticeDeviceAction({...x,action:'notice:key',payload:{}}).publicKey;
- assert.equal(Buffer.from(key,'base64url').length,65);
- assert.equal(addDevice(x).devices,1);assert.equal(addDevice(x).devices,1);
- const keysFile=path.join(x.root,'research-vapid-key-v1.json');
- assert.equal(fs.statSync(keysFile).mode&0o777,0o600);
- const keys=JSON.parse(fs.readFileSync(keysFile,'utf8')),headers=vapidHeaders(url,keys,'t',now);
- const token=/^vapid t=([^,]+), k=(.+)$/.exec(headers.Authorization);
- const [h,claims,sig]=token[1].split('.');
- assert.equal(JSON.parse(Buffer.from(h,'base64url')).alg,'ES256');
- assert.equal(JSON.parse(Buffer.from(claims,'base64url')).aud,'https://fcm.googleapis.com');
- assert.equal(JSON.parse(Buffer.from(claims,'base64url')).exp,Math.floor(now/1000)+3600);assert.equal(headers['Content-Length'],'0');
- const pub=crypto.createPublicKey(crypto.createPrivateKey({key:keys.jwk,format:'jwk'}));
- assert.ok(crypto.verify('sha256',Buffer.from(h+'.'+claims),{key:pub,dsaEncoding:'ieee-p1363'},Buffer.from(sig,'base64url')));
- for(let i=1;i<8;i++)addDevice(x,url+i);
- assert.throws(()=>addDevice(x,url+'tooMany'),/8 台/);
- assert.equal(noticeView(x).devices,8);assert.ok(!JSON.stringify(noticeView(x)).includes(url));
- assert.equal(fs.statSync(path.join(x.dir,'research-notices-v1.json')).mode&0o777,0o600);
- assert.equal(noticeDeviceAction({...x,action:'notice:unsubscribe',payload:{endpoint:url}}).devices,7);
-});
-test('concurrent ticks reserve one delivery, retry honours supplier delay, gone endpoint is removed',async t=>{
- const x=fixture(t);syncNoticeSchedule(x);addDevice(x);
- let calls=0,release;const latch=new Promise(r=>release=r);
- const first=tickWebNotices({...x,sendPush:async(endpoint,keys,topic,when)=>{
-  assert.equal(endpoint,url);assert.equal(when,now);assert.ok(keys.publicKey);assert.ok(topic.length<=32);calls++;await latch;return {status:429,retryAt:now+180000};
- }});
- await new Promise(r=>setImmediate(r));
- const second=await tickWebNotices({...x,sendPush:()=>assert.fail('duplicate send')});assert.equal(second.sent,0);
- release();await first;assert.equal(calls,1);
- assert.equal(hasDueWebNotices({...x,now:now+120000}),false);
- assert.equal(hasDueWebNotices({...x,now:now+180000}),true);
- const retry=await tickWebNotices({...x,now:now+180000,sendPush:async()=>410});assert.equal(retry.sent,0);
- assert.equal(noticeView(x).devices,0);assert.equal(hasDueWebNotices({...x,now:now+800000}),false);
- const data=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
- assert.deepEqual(data.expiredDeviceAttempts.map(r=>r.status),[429,410]);
- assert.equal(new Set(data.expiredDeviceAttempts.map(r=>r.attemptId)).size,2);
- assert.ok(data.expiredDeviceAttempts.every(r=>r.noticeIds.includes('review/'+day)));
- assert.ok(!JSON.stringify(data.expiredDeviceAttempts).includes(url));
- const history=noticeView(x).notices[0].deliveryAttempts;
- assert.deepEqual(history.map(r=>[r.gatewayStatusCode,r.gatewayStatus,r.channel]),[[429,'rejected','web-push'],[410,'rejected','web-push']]);
- assert.ok(history.every(r=>!r.receiverConfirmed&&!r.readConfirmed&&!Object.hasOwn(r,'deviceId')));
- assert.deepEqual(history.map(r=>r.attemptId),data.expiredDeviceAttempts.map(r=>r.attemptId));
-});
-test('muted categories retain private facts without sending; withdrawing a subscription cancels retries',async t=>{
- const x=fixture(t);addDevice(x);x.state.settingsHistory[0].config.mutedAlertTypes=['review'];
- const quiet=await tickWebNotices({...x,sendPush:()=>assert.fail('muted delivery')});
- assert.equal(quiet.generated,1);assert.equal(noticeView(x).notices[0].muted,true);
- resetNoticeArchive(x);x.state.settingsHistory[0].config.mutedAlertTypes=[];
- await tickWebNotices({...x,sendPush:async()=>502});
- noticeDeviceAction({...x,action:'notice:unsubscribe',payload:{endpoint:url}});
- await tickWebNotices({...x,now:now+90000,sendPush:()=>assert.fail('cancelled retry')});
-});
-test('authenticated replica inbox renders escaped private notes and never requests a device subscription',async()=>{
- const x={state:{permissions:{canWrite:false}},readView:async()=>({notices:[{title:'收盘<script>',text:'私有正文'}]}),modal(title,html,save){assert.equal(save,null);assert.match(html,/&lt;script&gt;/);},save(){assert.fail();}};
- await enableDevice(x,{canEdit:true},'main');
- assert.match(noticeList([]),/暂无/);assert.match(noticeList([{title:'<',text:'a"&'}]),/a&quot;&amp;/);
-});
-test('web push banner discards supplied payload and click opens a fixed same-origin authenticated route',async()=>{
- const handlers={},shown=[];let pending,opened;
- const self={location:{origin:'https://example.test'},addEventListener:(key,fn)=>handlers[key]=fn,
-   registration:{showNotification:(title,params)=>shown.push([title,params])},
-   clients:{matchAll:async()=>[],openWindow:u=>{opened=u;}}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../public/sw.js'),'utf8'),{self,URL,location:self.location,caches:{},Date,Set,Map});
- handlers.push({data:{text(){assert.fail('private push payload read');}},waitUntil:p=>pending=p});await pending;
- assert.equal(shown.length,1);assert.equal(shown[0][1].data.researchNotice,true);
- handlers.notificationclick({notification:{data:{researchNotice:true,url:'https://foreign.example/'},close(){}},waitUntil:p=>pending=p});await pending;
- assert.equal(opened,'https://example.test/#/lab/shortline-settings');
+test('retired background subscriptions cannot be created; inbox markup remains escaped',()=>{
+ const module=require('../src/research/shortline/web-notices.mjs');
+ assert.equal(module.noticeDeviceAction,undefined);
+ assert.equal(module.vapidHeaders,undefined);
+ const markup=noticeList([{title:'<img>',text:'<script>unsafe</script>',deliveryAttempts:[]}]);
+ assert.doesNotMatch(markup,/<script>|<img>/);
 });
 test('matching consecutive-month risk becomes an account inbox item with its costs and support, once per warning period',async t=>{
  const x=fixture(t),date='2024-04-18',instant=Date.parse(date+'T16:00:01+08:00');
@@ -114,7 +49,7 @@ test('matching consecutive-month risk becomes an account inbox item with its cos
  assert.equal(noticeView(x).notices.filter(n=>n.type==='risk').length,1);
 });
 test('archive reset epoch hides stale bodies and suppresses writes when snapshot guard becomes stale',async t=>{
- const x=fixture(t);addDevice(x);syncNoticeSchedule(x);
+ const x=fixture(t);syncNoticeSchedule(x);
  const stale=await tickWebNotices({...x,isCurrent:()=>false,sendPush:()=>assert.fail('stale')});assert.equal(stale.generated,0);
  const statuses=[true,true,false];await tickWebNotices({...x,isCurrent:()=>statuses.shift()??false,sendPush:()=>assert.fail('stale')});
  assert.equal(noticeView(x).notices.length,0);
@@ -124,78 +59,28 @@ test('archive reset epoch hides stale bodies and suppresses writes when snapshot
  assert.ok(noticeView(x).notices.every(n=>n.createdAt>=x.state.ledgerStartAt));
 });
 
-test('Bark uses the leased account queue, hides keys and cancels revoked work',async t=>{
- const x=fixture(t),key='fixture-bark-only',other='fixture-bark-two';
- const add=key=>noticeDeviceAction({...x,action:'notice:bark-enable',payload:{key}});
- assert.throws(()=>add('https://foreign.example'));add(key);add(key);add(other);
- const ids=noticeView(x).deviceIds;
- assert.equal(ids.length,2);assert.ok(!JSON.stringify(noticeView(x)).includes(key));
- noticeDeviceAction({...x,action:'notice:bark-disable',payload:{id:ids[1]}});
- const calls=[];
- const sendBark=async value=>{calls.push(value);return 200;};
- await tickWebNotices({...x,sendBark});await tickWebNotices({...x,sendBark});
- assert.deepEqual(calls,[key]);assert.equal(noticeView(x).deliveryEvidence[0].receiverConfirmed,false);
- assert.equal(noticeView(x).deliveryEvidence[0].channel,'bark');
- assert.equal(fs.existsSync(path.join(x.root,'research-vapid-key-v1.json')),false);
-});
-test('Bark provider response must contain an application acceptance; payload has no private facts',async()=>{
- const {sendBarkNotice}=await import('../src/research/shortline/bark-notice.mjs');
- const send=async body=>sendBarkNotice('fixture-only',async(url,init)=>{
-  assert.equal(url,'https://api.day.app/push');assert.equal(init.redirect,'error');
-  assert.deepEqual(Object.keys(JSON.parse(init.body)).sort(),['body','device_key','title']);return new Response(body);
- });
- assert.equal(await send('{"code":200}'),200);assert.equal(await send('{"code":400}'),0);
- assert.equal(await send('x'.repeat(4100)),0);await assert.rejects(()=>send('not-json'));
-});
-
-test('a lost review receipt or permanent refusal does not resubmit the ordinary prompt',async t=>{
- for(const result of [0,400,403]){
-  const x=fixture(t);addDevice(x);let sends=0;
-  const sendPush=async()=>{sends++;if(!result)throw Error('receipt unavailable');return result;};
-  await tickWebNotices({...x,sendPush});
-  await tickWebNotices({...x,now:now+190000,sendPush});
-  assert.equal(sends,1);
-  const ledger=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
-  const device=ledger.devices[0];
-  assert.equal(device.pending,undefined);assert.equal(device.gatewayAttempts.length,1);
-  assert.match(device.lastGatewayReceipt.attemptId,/^[0-9a-f-]{36}$/);
-  assert.equal(device.lastGatewayReceipt.status,result||null);
-  assert.equal(ledger.notices[0].id,'review/'+day);
- }
-});
-test('an expired dispatch fence cannot repeat a pending push after restart',async t=>{
- const x=fixture(t);addDevice(x);let sends=0,beforeReply;
+test('old device pending attempts stay inert across restarts and are never mutated',async t=>{
+ const x=fixture(t);
  const file=path.join(x.dir,'research-notices-v1.json');
- await tickWebNotices({...x,sendPush:async()=>{
-  sends++;beforeReply=fs.readFileSync(file,'utf8');return 201;
- }});
- fs.writeFileSync(file,beforeReply);
- const before=JSON.parse(beforeReply).devices[0];
- assert.equal(before.pending.phase,'submitting');
- assert.equal(before.lastGatewayReceipt.status,null);
- await tickWebNotices({...x,now:now+180000,sendPush:async()=>{sends++;return 201;}});
- assert.equal(sends,1);
- const after=JSON.parse(fs.readFileSync(file,'utf8')).devices[0];
- assert.equal(after.pending,undefined);assert.equal(after.gatewayAttempts.length,1);
- assert.equal(after.lastGatewayReceipt.attemptId,before.pending.token);
- assert.equal(after.lastGatewayReceipt.status,null);
+ const devices=['web-push','bark'].map(channel=>({channel,id:crypto.randomUUID(),enabledAt:now-1000,
+   key:'fixture-secret',endpoint:url,pending:{day,types:['risk'],attempts:1,at:now-10}}));
+ fs.writeFileSync(file,JSON.stringify({notices:[],devices,checkedDay:''}),{mode:0o600});
+ const deny=()=>assert.fail('retired transport called');
+ const batch=await tickWebNotices({...x,sendPush:deny,sendBark:deny});
+ assert.equal(batch.messages.length,1);
+ assert.deepEqual(await tickWebNotices({...x,sendPush:deny,sendBark:deny}),{sent:0,generated:0});
+ assert.deepEqual(JSON.parse(fs.readFileSync(file)).devices,devices);
+ assert.doesNotMatch(JSON.stringify(noticeView(x)),/fixture-secret|FakeTestEndpoint/);
 });
-
-test('missing local push credentials are distinguished from a lost gateway response',async t=>{
- const x=fixture(t);addDevice(x);fs.unlinkSync(path.join(x.root,'research-vapid-key-v1.json'));
- let calls=0;await tickWebNotices({...x,sendPush:async()=>{calls++;return 201;}});
- const [receipt]=noticeView(x).deliveryEvidence;
- assert.equal(calls,0);assert.equal(receipt.gatewayStatus,'not-submitted');assert.equal(receipt.attemptedAt,null);
- const ledger=JSON.parse(fs.readFileSync(path.join(x.dir,'research-notices-v1.json'),'utf8'));
- assert.deepEqual(ledger.devices[0].gatewayAttempts[0].noticeIds,['review/'+day]);
-});
-
 test('attempts are projected only onto the original account, notice, day and ledger epoch',async t=>{
- const x=fixture(t),clock=t.mock.method(Date,'now',()=>now-1000);addDevice(x);
+ const x=fixture(t),clock=t.mock.method(Date,'now',()=>now-1000);
  clock.mock.mockImplementation(()=>now+1000);
  await tickWebNotices({...x,sendPush:async()=>201});
  const file=path.join(x.dir,'research-notices-v1.json');
- const data=JSON.parse(fs.readFileSync(file)),n=data.notices[0],receipt=data.devices[0].gatewayAttempts[0];
+ const data=JSON.parse(fs.readFileSync(file)),n=data.notices[0],receipt={attemptId:crypto.randomUUID(),day,attemptedAt:now,
+   recordedAt:now+1,status:201,disposition:'gateway-response',noticeIds:[n.id]};
+ data.devices=[{enabledAt:now-1000,id:crypto.randomUUID(),gatewayAttempts:[receipt]}];
+ fs.writeFileSync(file,JSON.stringify(data));
  const {deliveryAttempts}=noticeView(x).notices[0];
  assert.equal(deliveryAttempts[0].gatewayStatus,'accepted');assert.equal(deliveryAttempts[0].receiverConfirmed,false);
  const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
@@ -215,4 +100,31 @@ test('attempts are projected only onto the original account, notice, day and led
  assert.equal(noticeView({...x,dir:x.root}).notices.length,0);
  assert.equal(noticeView({...x,book:'demo'}).notices.length,0);
  assert.ok(noticeView({...x,state:{...x.state,ledgerStartAt:now-100}}).notices.every(r=>!r.deliveryAttempts.length));
+});
+
+test('a full research inbox is not overwritten with unreadable data or used to resend an old notice',async t=>{
+ const x=fixture(t),file=path.join(x.dir,'research-notices-v1.json');
+ syncNoticeSchedule(x);
+ const data={notices:[],devices:[],checkedDay:'',legacyEvidence:''};
+ data.legacyEvidence='a'.repeat(2*1024*1024-Buffer.byteLength(JSON.stringify(data))-4);
+ const old=JSON.stringify(data);fs.writeFileSync(file,old,{mode:0o600});
+ await assert.rejects(tickWebNotices(x),/原件保留/);
+ assert.equal(fs.readFileSync(file,'utf8'),old);assert.deepEqual(noticeView(x).notices,[]);
+});
+
+test('archived inbox projections never expose retired credentials and leave receipt bytes unchanged',t=>{
+ const x=fixture(t),file=path.join(x.dir,'research-notices-v1.json');
+ const marker=crypto.randomBytes(16).toString('hex');
+ const hook=new URL('/open-apis/bot/v2/hook/'+marker,'https://open.feishu.cn').href;
+ const old=JSON.stringify({devices:[{id:hook,enabledAt:now-1,endpoint:url,
+   lastGatewayReceipt:{day,attemptedAt:now,recordedAt:now,status:429,attemptId:marker,disposition:'gateway-response'}}],
+   notices:[{id:'review/'+day,type:'review',title:hook,text:'签名密钥='+marker,day,createdAt:now,
+     raw:marker,endpoint:url,reviewAuthority:{allowed:false,configured:true,revision:2,private:marker}}]});
+ fs.writeFileSync(file,old,{mode:0o600});
+ const result=noticeView(x);
+ assert.equal(result.deliveryEvidence[0].gatewayStatus,'rejected');
+ assert.deepEqual(result.notices[0].reviewAuthority,{allowed:false,configured:true,revision:2});
+ assert.equal(JSON.stringify(result).includes(marker),false);
+ assert.equal(JSON.stringify(result).includes(url),false);
+ assert.equal(fs.readFileSync(file,'utf8'),old);
 });

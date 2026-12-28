@@ -16,7 +16,15 @@ async function readCurrent(panel,page){
  for(let attempt=0;attempt<6;attempt++){
   const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/research/deep'&&r.request().method()==='GET');
   await panel.getByRole('button',{name:'读取当前证据',exact:true}).click();const receipt=await (await response).json();
-  if(receipt.ok){await panel.getByText('已读取服务端证据。真实数据、验证和部署状态分别展示。',{exact:true}).waitFor();return;}
+  if(receipt.ok){
+   const report=receipt.result;
+   assert.equal(report.mode,'fayo-deep-research');assert.equal(report.researchOnly,true);
+   assert.equal(report.canTrade,false);assert.equal(report.canNotify,false);
+   assert.equal(report.generatedAt,report.research.asOf);
+   assert.ok(Number.isSafeInteger(report.revision)&&report.revision>=0);
+   const generated=await page.evaluate(async at=>(await import('/nova/ui.js')).dateTime(at),report.generatedAt);
+   await panel.getByText('服务端研究 · '+generated+' · 档案版本 '+report.revision,{exact:true}).waitFor();return;
+  }
   assert.match(receipt.error||'',/任务正在运行|繁忙|稍后/);await page.waitForTimeout(250);
  }
  throw Error('original deep workspace stayed busy after six explicit read attempts');
@@ -70,9 +78,10 @@ async function run(){
   const picks=(await app.request('/api/decision-center/pick-review?day='+day)).body;assert.equal(picks.ok,true);
   const byCode=new Map(picks.result.rows.map(r=>[r.code,r.execution.observationExecution]));assert.equal(byCode.get('600000').manualSettlement.netPnlCny,67);assert.equal(byCode.get('600000').paperFill,null);
   assert.equal(byCode.get('000001').paperFill.price,10);assert.equal(byCode.get('000001').paperFill.feeCny,null);assert.equal(byCode.get('000001').manualSettlement,null);assert.ok(byCode.get('600002').intent);assert.equal(byCode.get('000002').submission,null);
-  const pending=await app.request('/api/lock/unlock','POST',{role:'view',password:app.password+'-viewer',fp:'typed-execution-viewer',name:'已审批观察者夹具'},'');assert.equal(pending.body.pending,true);
-  assert.equal((await app.request('/api/lock/pending-approve','POST',{req:pending.body.req,allow:true})).body.state,'allowed');
-  const granted=await app.request('/api/lock/pending-status?req='+encodeURIComponent(pending.body.req),'GET',null,'');assert.ok(granted.body.token);const viewToken=granted.body.token;
+  const retired=await app.request('/api/lock/unlock','POST',{role:'view',password:app.password+'-viewer',fp:'typed-execution-viewer'},'');
+  assert.equal(retired.body.ok,false);assert.equal(retired.body.pending,undefined);assert.equal(retired.body.token,undefined);
+  const viewToken=app.viewerToken;
+  assert.equal((await app.request('/api/state','GET',null,viewToken)).status,403);
   for(const url of ['/api/research/deep','/api/decision-center/pick-review?day='+day])for(const token of ['',viewToken]){const denied=await app.request(url,'GET',null,token);assert.notEqual(denied.body.ok,true);assert.equal(denied.body.result,undefined);}
   const publicState=JSON.stringify((await app.request('/api/state','GET',null,viewToken)).body);assert.equal(publicState.includes('covarianceDiagnostics'),false);assert.equal(publicState.includes('observationExecution'),false);
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox']});const origin='http://127.0.0.1:'+app.port;
@@ -129,20 +138,25 @@ async function run(){
     const denied=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
     await denied.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
     await denied.addInitScript(({token,now})=>{if(token){localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');}const D=Date;globalThis.Date=class extends D{constructor(...args){super(...(args.length?args:[now]));}static now(){return now;}};},{...authorization,now});
-    const restricted=await denied.newPage();await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
-    if(authorization.role==='view'){
-     const original=restricted.locator('[data-deep-research]');await original.getByText('需要原编辑者身份才能读取私有研究。',{exact:true}).waitFor();assert.equal(await original.getByRole('button',{name:'读取当前证据',exact:true}).isDisabled(),true);
-     assert.equal(await original.locator('[data-covariance-diagnostics]').count(),0);
-    }else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    const restricted=await denied.newPage(),privateReads=[];
+    restricted.on('request',req=>{
+     const path=new URL(req.url()).pathname;
+     if(['/api/research/deep','/api/decision-center/pick-review'].includes(path))privateReads.push(path);
+    });
+    await restricted.goto(origin+'/nova/index.html'+'#/lab/desk');
+    await restricted.locator('.fy-gate input[name=password]').waitFor();
+    assert.equal(await restricted.locator('[data-deep-research],[data-covariance-diagnostics]').count(),0);
+    assert.equal(await restricted.getByRole('button',{name:'读取当前证据',exact:true}).count(),0);
     assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67|original-calendar-aligned-gross/);
     await restricted.goto(origin+'/nova/index.html'+'#/opportunities/intraday');
-    if(authorization.role==='view')await restricted.getByRole('region',{name:'盘中新机会'}).waitFor();else await restricted.getByLabel('登录身份',{exact:true}).waitFor();
+    await restricted.locator('.fy-gate input[name=password]').waitFor();
     assert.equal(await restricted.locator('[data-observation-execution]').count(),0);assert.equal(await restricted.getByLabel('冻结名单日期',{exact:true}).count(),0);assert.doesNotMatch(await restricted.locator('body').innerText(),/人工对账净盈亏 67/);
-    negativeViews.push({width,role:authorization.role,mountedBoundary:authorization.role==='view'?'readonly-deep-and-public-radar':'original-login-gate',privateFieldsAbsent:true});await denied.close();
+    assert.deepEqual(privateReads,[]);
+    negativeViews.push({width,role:authorization.role,mountedBoundary:'owner-login-gate',privateFieldsAbsent:true});await denied.close();
    }
   }
   const sourceRevision=require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{cwd:path.join(__dirname,'../..'),encoding:'utf8'}).trim(),consumerSha256=Object.fromEntries(['deep-research.js','daily-pick-review.mjs'].map(name=>[name,require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(app.tmp,'public/nova',name))).digest('hex')]));
-  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:true,viewerAndAnonymousDenied:negativeViews.length===4,negativeViews,missingCovarianceDualWidth:missingViews.length===2,missingViews,foldAddedPrivateReads:results.reduce((sum,r)=>sum+r.foldAddedPrivateReads,0),externalMessages:0,realTrades:0,results};
+  const result={sourceRevision,consumerSha256,scope:'native-private-HTTP-worker-original-archive-ledger-manual-and-browser',actualDevice:false,synthetic:true,viewerApproved:false,retiredViewerDenied:true,viewerAndAnonymousDenied:negativeViews.length===4,negativeViews,missingCovarianceDualWidth:missingViews.length===2,missingViews,foldAddedPrivateReads:results.reduce((sum,r)=>sum+r.foldAddedPrivateReads,0),externalMessages:0,realTrades:0,results};
   if(out)fs.writeFileSync(path.join(out,'risk-execution-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
  }finally{await browser?.close();await app?.close();fs.rmSync(base,{recursive:true,force:true});}
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {renderRuntimeObservationCoverage,renderBackgroundArchive} from '../public/nova/deep-research.js';
+import {renderRuntimeObservationCoverage,renderBackgroundArchive,acceptanceReadoutReason,acceptanceReadoutBlock} from '../public/nova/deep-research.js';
 class Element {
  constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attrs={};this.text='';this.listeners={};}
  replaceChildren(...nodes){this.children=nodes;this.text='';}
@@ -133,4 +133,12 @@ test('calendar range confirmation cannot contradict missing or changed calendar 
   assert.match(render(t,{elapsedTradingDaysComplete:true,calendar:{...calendar,...change},days:[]}),/完整范围待核/);
  }
  assert.match(render(t,{elapsedTradingDaysComplete:true,calendar,days:[]}),/范围已核对/);
+});
+// WB-112 append-only contract: the acceptance page gained a pure, read-only
+// strict gate; every pre-existing count/order/text assertion above is untouched.
+test('acceptance readout gate stays unknown on a missing original report',t=>{
+ assert.equal(acceptanceReadoutReason(null),'acceptance-readout-missing');
+ const node=renderElement(t,null,acceptanceReadoutBlock),text=node.textContent;
+ assert.match(text,/未知 · acceptance-readout-missing/);
+ assert.doesNotMatch(text,/observation only|electricity-meter-and-tariff/);
 });

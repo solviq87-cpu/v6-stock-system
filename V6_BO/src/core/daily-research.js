@@ -35,4 +35,5 @@ function dailyResearch(history,{includeBacktest=false}={}){
  if(includeBacktest){const result=runValidatedBacktest(history);out.backtest={status:result.status,metrics:result.metrics,holdout:result.holdout,institutionalReview:result.institutionalReview,releaseEligible:false};}
  return out;
 }
-module.exports={dailyResearch};
+const {bind:bindRun}=require('../strategy/strategy-run');
+module.exports={dailyResearch:bindRun(dailyResearch)};

@@ -1,0 +1,86 @@
+{
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "scope": "Isolated owner / and /m, historical POST items only, mock transport and clock for UI replay. No live or quota use; natural POST proof retained separately.",
+  "cases": [
+    {
+      "id": "FD205",
+      "key": "auction",
+      "width": 1440,
+      "source": "docs/validation/fayo-1149-pool183.json",
+      "sha256": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+      "displayedCards": 16,
+      "defaultScoreOrder": true,
+      "sameOrderedCodes": true,
+      "priceAndScoreMatched": true,
+      "nonInstantOnly": true,
+      "openingFieldsMatched": 16,
+      "previousSessionLabels": 0,
+      "retiredRealStatus": 403,
+      "originalAction": [
+        "POST"
+      ],
+      "rootOverflow": 0,
+      "summary": "主动重算 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照"
+    },
+    {
+      "id": "FD205",
+      "key": "auction",
+      "width": 390,
+      "source": "docs/validation/fayo-1149-pool183.json",
+      "sha256": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+      "displayedCards": 16,
+      "defaultScoreOrder": true,
+      "sameOrderedCodes": true,
+      "priceAndScoreMatched": true,
+      "nonInstantOnly": true,
+      "openingFieldsMatched": 16,
+      "previousSessionLabels": 0,
+      "retiredRealStatus": 403,
+      "originalAction": [
+        "POST"
+      ],
+      "rootOverflow": 0,
+      "summary": "主动重算 · 全部市场 · 2026-12-21\n\n竞价观察 2026/12/21 09:28:54 · 原档保存 2026/12/21 09:30:48\n\n接口报告数量 16 只 · 返回 16 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照"
+    },
+    {
+      "id": "FD187",
+      "key": "quant",
+      "width": 1440,
+      "source": "docs/validation/fayo-1149-quant184.json",
+      "sha256": "9f9f0c629880761e1e95628f6db6be1682922310e92ff83845e66a7fa49bb00b",
+      "displayedCards": 50,
+      "defaultScoreOrder": true,
+      "sameOrderedCodes": true,
+      "priceAndScoreMatched": true,
+      "nonInstantOnly": true,
+      "openingFieldsMatched": null,
+      "previousSessionLabels": 28,
+      "retiredRealStatus": 403,
+      "originalAction": [
+        "POST"
+      ],
+      "rootOverflow": 0,
+      "summary": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 373 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 2877 只，样本内命中 373 只。 其中 2739 只从收盘档"
+    },
+    {
+      "id": "FD187",
+      "key": "quant",
+      "width": 390,
+      "source": "docs/validation/fayo-1149-quant184.json",
+      "sha256": "9f9f0c629880761e1e95628f6db6be1682922310e92ff83845e66a7fa49bb00b",
+      "displayedCards": 50,
+      "defaultScoreOrder": true,
+      "sameOrderedCodes": true,
+      "priceAndScoreMatched": true,
+      "nonInstantOnly": true,
+      "openingFieldsMatched": null,
+      "previousSessionLabels": 28,
+      "retiredRealStatus": 403,
+      "originalAction": [
+        "POST"
+      ],
+      "rootOverflow": 0,
+      "summary": "主动重算 · 全部市场 · 2026-12-21\n\n接口报告数量 373 只 · 返回 50 行 · 范围回退 否\n\n收盘冻结 否 · 归档缺失 否 · 保留快照 否\n\n收到 5582 行，实际判定 2877 只，样本内命中 373 只。 其中 2739 只从收盘档"
+    }
+  ]
+}

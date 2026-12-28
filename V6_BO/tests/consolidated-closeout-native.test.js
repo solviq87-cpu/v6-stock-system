@@ -65,22 +65,31 @@ async function noticeFixture(t){
  const root=temp(t),dir=path.join(root,'book'),api=await import('../src/research/shortline/web-notices.mjs'),{settingsAt}=await import('../public/nova/shortline/settings.mjs');
  const stamp=Date.parse('2026-11-27T16:00:00+08:00');let clock=stamp;t.mock.method(Date,'now',()=>clock);
  const state={scope:'live',settingsHistory:[{version:1,effectiveAt:new Date(stamp-1000).toISOString(),config:{...settingsAt({}),dailyReviewTime:'15:30'}}],catalog:[],trades:[],plans:[],checks:[],candidates:[],versions:[],market:[],signals:[],marketHistory:[]};
- const endpoint='https://fcm.googleapis.com/fcm/send/abcdefghijk',device=action=>api.noticeDeviceAction({root,dir,book:'main',action,payload:{endpoint},replica:false});device('notice:subscribe');
+ fs.mkdirSync(dir,{recursive:true,mode:0o700});
  const tick=extra=>api.tickWebNotices({root,dir,book:'main',state,day:'2026-11-27',tradingDay:true,primary:true,now:stamp,...extra});
- return {api,root,dir,stamp,state,device,tick,view:()=>api.noticeView({dir,state,book:'main'}),advance:ms=>{clock+=ms;}};
+ return {api,root,dir,stamp,state,tick,view:()=>api.noticeView({dir,state,book:'main'}),advance:ms=>{clock+=ms;}};
 }
-test('F14.5 original notice ledger persists gateway acceptance without falsely certifying device receipt or reading',async t=>{
- const f=await noticeFixture(t);let calls=0;const result=await f.tick({sendPush:async()=>{calls++;f.advance(50);return {status:201}}});assert.equal(calls,1);assert.equal(result.sent,1);const v=f.view(),r=v.deliveryEvidence[0];assert.equal(r.gatewayStatus,'accepted');assert.equal(r.gatewayStatusCode,201);assert.equal(r.recordedAt,f.stamp+50);assert.equal(r.receiverConfirmed,false);assert.equal(r.readConfirmed,false);assert.ok(!JSON.stringify(v).includes('fcm.googleapis.com'));
- await f.tick({sendPush:async()=>{calls++;return 201}});assert.equal(calls,1);
+test('F14.4/F14.5 retired external device path cannot submit or replay a private review',async t=>{
+ const f=await noticeFixture(t);
+ const sendPush=()=>assert.fail('legacy gateway must not be used');
+ assert.equal(f.api.noticeDeviceAction,undefined);
+ assert.equal((await f.tick({isPrimary:()=>false,sendPush})).generated,0);
+ const result=await f.tick({sendPush});
+ assert.equal(result.sent,0);assert.equal(result.messages.length,1);
+ assert.equal(f.view().devices,0);assert.deepEqual(f.view().deliveryEvidence,[]);
+ assert.equal((await f.tick({sendPush})).generated,0);
 });
-test('F14.4/F14.5 original device revocation during dispatch does not restore the device or receipt; stale primary cannot dispatch',async t=>{
- const f=await noticeFixture(t);let calls=0;await f.tick({isPrimary:()=>false,sendPush:async()=>{calls++;return 201}});assert.equal(calls,0);
- const result=await f.tick({sendPush:async()=>{calls++;f.device('notice:unsubscribe');return 201}});assert.equal(result.sent,0);assert.equal(f.view().devices,0);assert.deepEqual(f.view().deliveryEvidence,[]);
- await f.tick({sendPush:async()=>{calls++;return 201}});assert.equal(calls,1);
-});
-test('F14.5 gateway timeout is unknown and retry is not a device delivery claim',async t=>{
- const f=await noticeFixture(t);await f.tick({sendPush:async()=>{throw Error('timeout')}});const r=f.view().deliveryEvidence[0];assert.equal(r.gatewayStatus,'unknown');assert.equal(r.gatewayStatusCode,null);assert.equal(r.receiverConfirmed,false);assert.equal(r.readConfirmed,false);
-});
+for(const [status,expected] of [[201,'accepted'],[408,'unknown'],[403,'rejected']])
+ test('F14.5 original archived gateway status '+status+' does not imply receipt or read',async t=>{
+  const f=await noticeFixture(t);
+  const file=path.join(f.dir,'research-notices-v1.json');
+  const receipt={day:'2026-11-27',attemptedAt:f.stamp,recordedAt:f.stamp,status};
+  const data={notices:[],devices:[{id:'retired',enabledAt:f.stamp-1,lastGatewayReceipt:receipt}]};
+  fs.writeFileSync(file,JSON.stringify(data),{mode:0o600});
+  const r=f.view().deliveryEvidence[0];
+  assert.equal(r.gatewayStatus,expected);assert.equal(r.receiverConfirmed,false);assert.equal(r.readConfirmed,false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),data);
+ });
 test('F12.5 original model approval refuses failed validation without writing versions',async()=>{
  const {learningAction}=await import('../public/nova/shortline/learning.mjs');const state={scope:'live',versions:[],candidates:[{id:'not-approved',status:'待人工审批',steps:[{name:'数据',status:'失败'}]}]};const before=structuredClone(state);assert.throws(()=>learningAction(state,'learn:decision',{id:'not-approved',decision:'approve',reviewer:'operator',reason:'review'}),/五项验证/);assert.deepEqual(state,before);
 });

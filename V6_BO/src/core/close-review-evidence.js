@@ -233,7 +233,22 @@ function createPromotionStore(file,canPersist){
  };
 }
 
-function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchReason=fetchF10Reason,fetchBrief,clock=Date.now,poolFile,reportDirectory,canPersist=()=>true}){
+function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchReason=fetchF10Reason,fetchBrief,clock=Date.now,poolFile,reportDirectory,canPersist=()=>true,supplementMs=16000}){
+ // Slow optional suppliers cannot hold an already received close pair.
+ // Keep unfinished work registered until it settles, even after the caller
+ // times out. A later batch must never inherit a late callback or receipt.
+ const active=new Set();
+ async function supplement(id,load,ms=supplementMs){
+  if(active.has(id))throw Error('supplement-pending');
+  active.add(id);
+  let timer;
+  const work=Promise.resolve().then(load).finally(()=>active.delete(id));
+  try{
+   return await Promise.race([work,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error('supplement-timeout')),ms);
+   })]);
+  }finally{clearTimeout(timer);}
+ }
  const previousPools=createPromotionStore(poolFile,canPersist);
  const days=new Map(), pending=new Map();
  function denials(day,previousDay){
@@ -293,15 +308,26 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
   if(cached?.key===key&&!cachedRejected&&clock()-cached.at<(cached.report.retryAfterMs??readyInterval))return cached.report;
   if(pending.has(key))return pending.get(key);
   const task=(async()=>{
-   const seats=new Map();
-   const [reasonResult,sealedResult,brokenResult,previousResult,downResult,northResult,indexResult,seatResult,briefResult]=await Promise.allSettled([
-    market.fetchZtReason(day,{deadline:clock()+16000}),
-    fetchPool(day,'sealed'),fetchPool(day,'broken'),previousDay?fetchPool(previousDay,'sealed'):null,
-    market.fetchDTCount(day.replaceAll('-','')),northTurnover(day,market.get),market.fetchIdxRt(),
-    seatsReady?market.fetchLhb(day,{deadline:clock()+16000,onSeat:raw=>{
+   // Reserve the close pair before other Eastmoney jobs. The pool transport
+   // prepares a private directory asynchronously; array order alone lets
+   // synchronous optional requests occupy the entire shared supplier FIFO.
+   const pool=(date,kind)=>Promise.resolve().then(()=>fetchPool(date,kind));
+   const [sealedResult,brokenResult]=await Promise.allSettled([pool(day,'sealed'),pool(day,'broken')]);
+   const pairReceivedAt=clock();
+   const [previousResult]=await Promise.allSettled([previousDay?pool(previousDay,'sealed'):null]);
+   const seats=new Map(),deadline=clock()+supplementMs;
+   let receivingSeats=true;
+   const optional=(name,load)=>supplement(day+':'+name,load);
+   const [reasonResult,downResult,northResult,indexResult,seatResult,briefResult]=await Promise.allSettled([
+    optional('reasons',()=>market.fetchZtReason(day,{deadline})),
+    optional('down',()=>market.fetchDTCount(day.replaceAll('-',''))),
+    optional('north',()=>northTurnover(day,market.get)),optional('index',()=>market.fetchIdxRt()),
+    seatsReady?optional('seats',()=>market.fetchLhb(day,{deadline,onSeat:raw=>{
+     if(!receivingSeats)return;
      const row=seatFrom(raw,day);
      if(row)seats.set(JSON.stringify(row),row);
-    }}):null, fetchBrief?fetchBrief(day,clock):null
+    }})).finally(()=>{receivingSeats=false;}):null,
+    fetchBrief?optional('brief',()=>fetchBrief(day,clock)):null
    ]);
    const result=x=>x.status==='fulfilled'?x.value:null;
    const freshSealed=result(sealedResult),freshBroken=result(brokenResult),freshPrevious=result(previousResult);
@@ -315,7 +341,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
    const known=new Set([...reasons,...(days.get(day)?.report?.reasons||[])].map(row=>row.code));
    const priority=(poolMatches(freshSealed,day)&&!poolBad(freshSealed)?freshSealed.records:[]).filter(row=>poolRowValid(row,freshSealed,day)&&!known.has(row.symbol))
     .sort((a,b)=>(height(b)||0)-(height(a)||0)||(b.amountCny||0)-(a.amountCny||0)).slice(0,4);
-   const backups=await Promise.allSettled(priority.map(row=>fetchReason(row.symbol,day)));
+   const backups=await Promise.allSettled(priority.map(row=>supplement(day+':f10:'+row.symbol,()=>fetchReason(row.symbol,day),Math.min(5000,supplementMs))));
    for(const [i,response] of backups.entries()){
     const row=result(response);
     if(row&&row.code===priority[i].symbol&&typeof row.text==='string'&&row.text.trim()&&row.source==='同花顺 F10'&&
@@ -387,7 +413,7 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
     marketTurnover:recover('marketTurnover',marketTurnover(result(indexResult),day)),
     sealRate:touched?sealed.records.length/touched:null,
     poolPair:{compatible,basis:!compatible?'incomplete-conflicting-or-mixed-batch':sealedRetained?'retained-same-pair':'same-read-batch',
-     originalPairReceivedAt:compatible?sealedRetained?older?.poolPair?.originalPairReceivedAt??older?.receivedAt??null:clock():null,
+     originalPairReceivedAt:compatible?sealedRetained?older?.poolPair?.originalPairReceivedAt??older?.receivedAt??null:pairReceivedAt:null,
      quoteTimeVerified:false,canTrade:false},promotion,
     down:recover('down',freshDown),
     seats:keepSeats?older.seats:[...seats.values()].sort((a,b)=>Math.abs(b.net)-Math.abs(a.net)),
@@ -406,3 +432,65 @@ function createCloseReviewReader({market,fetchPool=fetchReviewLimitPool,fetchRea
 }
 
 module.exports={createCloseReviewReader,summarizePromotion,seatFrom,marketTurnover,reasonFromF10,thsDailyBrief,fetchThsDailyBrief};
+
+// Compare final prices and percentage changes with a separately received
+// closing tape. This does not certify the vendor's intraday seal timestamps.
+function pairedClosePrices(report,context,day,now=Date.now()){
+ const pair=report?.poolPair,at=pair?.originalPairReceivedAt;
+ if(context?.breadth?.day!==day||report?.day!==day||report.source!=='东方财富'||
+    poolBad(report)||poolBad(pair)||report.poolRejections||pair.compatible!==true||
+    !['same-read-batch','retained-same-pair'].includes(pair.basis)||pair.canTrade!==false||
+    !Number.isSafeInteger(at)||at<Date.parse(day+'T15:00:00+08:00')||at>now||
+    !completePool(report.sealed,day)||!completePool(report.broken,day)||
+    !samePoolScope(report.sealed,report.broken))return null;
+ const quotes=new Map(Array.from(context.observations(),q=>[q.code,q]));
+ const seen=new Set(),items=[];
+ for(const kind of ['sealed','broken']){
+  const pool=report[kind];
+  if(pool.source!=='eastmoney'||pool.unit!=='CNY'||pool.dateMatched!==true||
+     pool.status!=='observed-unverified'||pool.requestedDate!==day)return null;
+  for(const r of pool.records){
+   const q=quotes.get(r.symbol);
+   if(!q||seen.has(r.symbol)||q.name!==r.name||q.price!==r.price||q.tradeDate!==day||
+      !Number.isFinite(r.changePct)||!Number.isFinite(q.pct)||Math.abs(q.pct-r.changePct)>.011||
+      q.quoteSource!=='tencent'||q.canTrade!==false||q.canNotify!==false)return null;
+   seen.add(q.code);
+   items.push({code:q.code,name:q.name,kind,price:q.price,pct:q.pct,reportedPct:r.changePct,
+    quoteAt:q.quoteAt,receivedAt:q.receivedAt});
+  }
+ }
+ const sealed=report.sealed.records.length,broken=report.broken.records.length;
+ if(!items.length||report.sealRate!==sealed/items.length)return null;
+ return {day,sealed,broken,sealRate:report.sealRate,items,source:'eastmoney+tencent',
+  poolReceivedAt:at,knownAt:Math.max(at,context.breadth.knownAt),historicalOnly:true,
+  intradayTimeVerified:false,canTrade:false,canNotify:false,decisionUsable:false};
+}
+module.exports.pairedClosePrices=pairedClosePrices;
+module.exports.invalidPoolEvidence=poolBad;
+
+// Only the two dated pools provide sector membership here. The public
+// industry label is kept verbatim and never expanded into a full roster.
+function datedMainline(report,context,day,compute){
+ const pair=pairedClosePrices(report,context,day);
+ if(!pair||!pair.sealed)return null;
+ const ztPool=[],members=[];
+ for(const kind of ['sealed','broken'])for(const row of report[kind].records){
+  const sector=row.industry;
+  if(typeof sector!=='string'||!sector.trim()||sector==='未知'||sector.length>48||Object.hasOwn(Object.prototype,sector)){
+   if(kind==='sealed')return null;
+   continue;
+  }
+  const member={code:row.symbol,name:row.name,sector,kind};
+  members.push(member);
+  if(kind==='sealed'){
+   if(!Number.isSafeInteger(row.consecutiveLimits)||row.consecutiveLimits<1)return null;
+   ztPool.push({...member,limitUpCount:row.consecutiveLimits});
+  }
+ }
+ const top=compute({ztPool,ztDay:day,sectors:[]})?.items;
+ if(!top?.length)return null;
+ return {day,source:'eastmoney+tencent',knownAt:pair.knownAt,sealed:pair.sealed,broken:pair.broken,
+  members,top:top.map(({sector,count,maxLb,lbSum})=>({sector,count,maxLb,lbSum,points:2*count+lbSum})),
+  historicalOnly:true,fullMarketVerified:false,canTrade:false,canNotify:false};
+}
+module.exports.datedMainline=datedMainline;

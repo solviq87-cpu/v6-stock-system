@@ -1,0 +1,1280 @@
+{
+  "scope": "isolated local Chromium / contract fixtures only",
+  "production": false,
+  "physicalDevice": false,
+  "liveMarket": false,
+  "signed": 0,
+  "checks": {
+    "V6_BO/scripts/fayo-authority-linkage-browser-check.js": {
+      "scriptSha256": "e3a0e9d0f9b4aa7851da2570d4a3381ad2064c15f09085b419a5f9457036d60e",
+      "logSha256": "5272e75036b75239a46adbfbc343c69616ef075de2127c7267b82591f3117956",
+      "result": {
+        "scope": "actual nova app, isolated source/HTTP fixtures, not physical-device or production verification",
+        "browser": "156.0.8078.79",
+        "cases": [
+          {
+            "width": 390,
+            "kind": "authoritative empty and restoration",
+            "oldRows": 8,
+            "emptyRows": 0,
+            "recoveredRows": 8
+          },
+          {
+            "width": 390,
+            "kind": "optional pool failure and recovery",
+            "failedCurrentRows": 0,
+            "recoveredRows": 8
+          },
+          {
+            "width": 390,
+            "kind": "retained empty metadata without scan receipt stays unknown",
+            "unprovenZeroRejected": true,
+            "negativeVariants": [
+              {},
+              {
+                "count": 0,
+                "completeForScope": false
+              },
+              {
+                "count": 0,
+                "completeForScope": true,
+                "freezeUnavailable": true
+              },
+              {
+                "count": 2,
+                "completeForScope": true
+              },
+              {
+                "count": null,
+                "completeForScope": true
+              }
+            ],
+            "recoveredRows": 8
+          },
+          {
+            "width": 390,
+            "kind": "background completion, inactive pane and authority recovery",
+            "completionReads": 1,
+            "hiddenReads": 0,
+            "completionDelayMs": 452.73,
+            "completionAndRecoveryMs": 2150.91
+          },
+          {
+            "width": 390,
+            "kind": "push result, missed-event recovery and unrelated-event isolation",
+            "pushUpdateReads": 1,
+            "unrelatedHistoryReads": 0,
+            "deviceConfirmed": false
+          },
+          {
+            "width": 1366,
+            "kind": "authoritative empty and restoration",
+            "oldRows": 8,
+            "emptyRows": 0,
+            "recoveredRows": 8
+          },
+          {
+            "width": 1366,
+            "kind": "optional pool failure and recovery",
+            "failedCurrentRows": 0,
+            "recoveredRows": 8
+          },
+          {
+            "width": 1366,
+            "kind": "retained empty metadata without scan receipt stays unknown",
+            "unprovenZeroRejected": true,
+            "negativeVariants": [
+              {},
+              {
+                "count": 0,
+                "completeForScope": false
+              },
+              {
+                "count": 0,
+                "completeForScope": true,
+                "freezeUnavailable": true
+              },
+              {
+                "count": 2,
+                "completeForScope": true
+              },
+              {
+                "count": null,
+                "completeForScope": true
+              }
+            ],
+            "recoveredRows": 8
+          },
+          {
+            "width": 1366,
+            "kind": "background completion, inactive pane and authority recovery",
+            "completionReads": 1,
+            "hiddenReads": 0,
+            "completionDelayMs": 147.67,
+            "completionAndRecoveryMs": 2517.6
+          },
+          {
+            "width": 1366,
+            "kind": "push result, missed-event recovery and unrelated-event isolation",
+            "pushUpdateReads": 1,
+            "unrelatedHistoryReads": 0,
+            "deviceConfirmed": false
+          },
+          {
+            "kind": "B05/L38 independent mobile and desktop shared prices, withdrawal and offline peer",
+            "widths": [
+              390,
+              1366
+            ],
+            "sameCommittedRead": true,
+            "recordPrice": 8.25,
+            "currentPrice": 14.56,
+            "withdrawnCurrent": "unknown",
+            "expiredCurrent": "unknown",
+            "recordBasis": "qfq",
+            "currentBasis": "unadjusted"
+          }
+        ],
+        "stateReads": 41,
+        "learningReads": 6,
+        "historyReads": 6,
+        "originalPublication": {
+          "scope": "original durable writer, original authenticated HTTP and actual nova assets; isolated synthetic source only",
+          "cases": [
+            {
+              "kind": "original durable publisher to two authenticated HTTP readers and real DOM",
+              "widths": [
+                390,
+                1440
+              ],
+              "sameCommittedFields": true,
+              "failedWriteRetainedPrevious": true,
+              "updatedPrice": 15.67,
+              "recordPrice": 8.25
+            },
+            {
+              "kind": "source invalidity and independent refresh/reopen",
+              "withdrawn": "unknown",
+              "future": "unknown",
+              "missing": "unknown",
+              "expired": "unknown",
+              "otherClientOffline": true,
+              "historyPreserved": true
+            }
+          ],
+          "sourceAssets": {
+            "390:/nova/app.js": "0df64434f571d85a76bbe0f3cf2f9134836c7f10195792d3559a1c2108d9d71b",
+            "390:/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+            "390:/nova/market.js": "77fcb16602f38be84783d9a67d14223c2d3db6ecadcf34b76c6fe0e53963ee3e",
+            "390:/nova/market-evidence.js": "e6d7e62b6a97142f6a6bc191bc1cb1c91f00c09af62088ddb4f49dd6a641ae35",
+            "1440:/nova/app.js": "0df64434f571d85a76bbe0f3cf2f9134836c7f10195792d3559a1c2108d9d71b",
+            "1440:/nova/client.js": "828cea433459f76acd2561c058709971f77c57d754bfa7cbaf98edd34422e36a",
+            "1440:/nova/market.js": "77fcb16602f38be84783d9a67d14223c2d3db6ecadcf34b76c6fe0e53963ee3e",
+            "1440:/nova/market-evidence.js": "e6d7e62b6a97142f6a6bc191bc1cb1c91f00c09af62088ddb4f49dd6a641ae35"
+          },
+          "requestCounts": {
+            "/api/lock/status": 3,
+            "/api/config": 18,
+            "/api/stream": 3,
+            "/api/state": 37,
+            "/api/research/shortline": 3,
+            "/api/mobile-digest": 8
+          },
+          "pageErrors": []
+        }
+      }
+    },
+    "V6_BO/scripts/fayo-decision-browser-check.js": {
+      "scriptSha256": "c754a373c06d40f83690e41d14ad4f1123ffd711a327af5be9a51887051934df",
+      "logSha256": "7cc889af4d065b21dadf4c1801ee3a1ef2d703cefb27eda261a1c4b87fa13112",
+      "result": {
+        "passed": true,
+        "views": [
+          {
+            "width": 1366,
+            "height": 900,
+            "path": "/nova/index.html",
+            "firstPlanMs": 3904,
+            "firstPlanRequests": 15,
+            "shape": {
+              "titleTop": 590.71875,
+              "planBottom": 760.453125,
+              "checklistTop": 503.421875,
+              "checklistBottom": 521.421875,
+              "boardDisplay": "flex",
+              "children": [
+                {
+                  "class": "",
+                  "order": "0"
+                },
+                {
+                  "class": "fy-decision-cards",
+                  "order": "2"
+                },
+                {
+                  "class": "fy-decision-execution fy-station-card",
+                  "order": "1"
+                },
+                {
+                  "class": "fy-details",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-decision-coverage",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-details",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-decision-linked",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-details fy-command-selection fy-decision-query",
+                  "order": "4"
+                }
+              ],
+              "usableBottom": 900,
+              "height": 900,
+              "overflow": 0
+            },
+            "linkedCode": "600001",
+            "linkedDay": "2026-11-16",
+            "scrollRestored": true,
+            "horizontalScrollRestored": true,
+            "savedHorizontal": 0,
+            "reasoningRestored": true,
+            "sectorBeyondBrief": true,
+            "sectorPickerAligned": true,
+            "sectorDisclosurePreserved": true,
+            "fundsOriginalTimeUnknown": true,
+            "executionStates": [
+              "not-planned",
+              "waiting-condition",
+              "frozen"
+            ],
+            "linkingPaperMutations": 0,
+            "paperMutations": 3,
+            "errors": []
+          },
+          {
+            "width": 390,
+            "height": 844,
+            "path": "/nova/index.html",
+            "firstPlanMs": 3875,
+            "firstPlanRequests": 15,
+            "shape": {
+              "titleTop": 672.875,
+              "planBottom": 825.953125,
+              "checklistTop": 578.375,
+              "checklistBottom": 596.375,
+              "boardDisplay": "flex",
+              "children": [
+                {
+                  "class": "",
+                  "order": "0"
+                },
+                {
+                  "class": "fy-decision-cards",
+                  "order": "2"
+                },
+                {
+                  "class": "fy-decision-execution fy-station-card",
+                  "order": "1"
+                },
+                {
+                  "class": "fy-details",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-decision-coverage",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-details",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-decision-linked",
+                  "order": "4"
+                },
+                {
+                  "class": "fy-details fy-command-selection fy-decision-query",
+                  "order": "4"
+                }
+              ],
+              "usableBottom": 788,
+              "height": 844,
+              "overflow": 0
+            },
+            "linkedCode": "600001",
+            "linkedDay": "2026-11-16",
+            "scrollRestored": true,
+            "horizontalScrollRestored": true,
+            "savedHorizontal": 323,
+            "reasoningRestored": true,
+            "sectorBeyondBrief": true,
+            "sectorPickerAligned": true,
+            "sectorDisclosurePreserved": true,
+            "fundsOriginalTimeUnknown": true,
+            "executionStates": [
+              "not-planned",
+              "waiting-condition",
+              "frozen"
+            ],
+            "linkingPaperMutations": 0,
+            "paperMutations": 3,
+            "errors": []
+          }
+        ],
+        "rejections": 4,
+        "races": 2,
+        "conditionalOrders": [
+          {
+            "path": "/nova/index.html",
+            "code": "600001",
+            "day": "2026-11-16",
+            "status": "cancelled",
+            "createdAt": 1794808800000,
+            "explicitCreate": true,
+            "explicitCancel": true,
+            "originalAccountLedgerUnchanged": true,
+            "actions": [
+              "preparePlan",
+              "queuePlan",
+              "cancelConditionalOrder"
+            ]
+          },
+          {
+            "path": "/nova/index.html",
+            "code": "600001",
+            "day": "2026-11-16",
+            "status": "cancelled",
+            "createdAt": 1794808807000,
+            "explicitCreate": true,
+            "explicitCancel": true,
+            "originalAccountLedgerUnchanged": true,
+            "actions": [
+              "preparePlan",
+              "queuePlan",
+              "cancelConditionalOrder"
+            ]
+          }
+        ],
+        "privateViews": [
+          {
+            "path": "/nova/index.html",
+            "width": 1366,
+            "privateReads": 0,
+            "privateExecutionRows": 0
+          },
+          {
+            "path": "/nova/index.html",
+            "width": 390,
+            "privateReads": 0,
+            "privateExecutionRows": 0
+          }
+        ],
+        "ledgerUnchanged": true
+      }
+    },
+    "V6_BO/scripts/fayo-pending-evidence-browser-check.js": {
+      "scriptSha256": "176d730d0785eff1a6628f78fd761d76a4a2d479a9ee4a1281dd1da4e8105ce8",
+      "logSha256": "7e69443f89c3f9fffe18198e5d0465a6d4babbbf8cce9c419b41139a099092bf",
+      "result": [
+        {
+          "drawerHistoryReceipt": [
+            {
+              "width": 1440,
+              "missingReceiptHistorical": true,
+              "invalidAndFutureNotFresh": true,
+              "fiveBasisLabels": true,
+              "knownReceiptPreserved": true,
+              "intradayLastClosePreserved": true,
+              "lateSecurityDiscarded": true
+            },
+            {
+              "width": 390,
+              "missingReceiptHistorical": true,
+              "invalidAndFutureNotFresh": true,
+              "fiveBasisLabels": true,
+              "knownReceiptPreserved": true,
+              "intradayLastClosePreserved": true,
+              "lateSecurityDiscarded": true
+            }
+          ]
+        },
+        {
+          "dataKind": "isolated-fixture",
+          "tradeDate": "2026-11-13",
+          "realDevice": false,
+          "productionDeployed": false,
+          "results": [
+            {
+              "width": 1536,
+              "height": 1000,
+              "mode": "success",
+              "http": 200,
+              "verification": "available",
+              "posts": 1,
+              "ledgerUnchanged": true,
+              "strategyPoolUnchanged": true
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "mode": "success",
+              "http": 200,
+              "verification": "available",
+              "posts": 1,
+              "ledgerUnchanged": true,
+              "strategyPoolUnchanged": true
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "mode": "ENOSPC",
+              "http": 200,
+              "verification": "failed",
+              "posts": 1,
+              "ledgerUnchanged": true,
+              "strategyPoolUnchanged": true
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "mode": "ENOSPC-current",
+              "http": 200,
+              "verification": "failed",
+              "posts": 1,
+              "ledgerUnchanged": true,
+              "strategyPoolUnchanged": true
+            },
+            {
+              "width": 390,
+              "height": 844,
+              "mode": "historical",
+              "http": 200,
+              "verification": "not-current-date",
+              "posts": 1,
+              "ledgerUnchanged": true,
+              "strategyPoolUnchanged": true
+            }
+          ]
+        }
+      ]
+    },
+    "V6_BO/scripts/fayo-opportunity-visual-browser.cjs": {
+      "scriptSha256": "fc993cf1b550228f0c0ebea970b7cfa2f79480d82620630d2f244d9bc6f2d22d",
+      "logSha256": "3446f6d4c46a1c067f2757d9ae1836046bff8b0d4b72855f3643a4ffe8d84f01",
+      "result": {
+        "scope": "synthetic inputs through native publication; isolated browser engineering evidence",
+        "results": [
+          {
+            "width": 1440,
+            "colorScheme": "light",
+            "heatGroups": 4,
+            "frames": 4,
+            "scoreSnapshots": 4,
+            "drilldown": true,
+            "namedGroupTransitions": true,
+            "viewerGroupAccessDenied": true,
+            "candleClick": true,
+            "attributionClick": true,
+            "frozenEvidence": true,
+            "replayIsolation": true,
+            "radarViewRestored": true,
+            "focusIdentityIsolated": true,
+            "notificationIdentityExact": true,
+            "missingNotificationNeverFallsBack": true,
+            "cohortEditorNativeRead": true,
+            "cohortSamples": 1,
+            "cohortObserved": 0,
+            "cohortUnknown": 1,
+            "cohortDailyConserved": true,
+            "cohortUnknownNotZero": true,
+            "cohortScopeCleared": true,
+            "cohortInvalidRangeNoRequest": true,
+            "cohortViewerDenied": true,
+            "cohortNoHorizontalOverflow": true,
+            "errors": []
+          },
+          {
+            "width": 390,
+            "colorScheme": "light",
+            "heatGroups": 4,
+            "frames": 4,
+            "scoreSnapshots": 4,
+            "drilldown": true,
+            "namedGroupTransitions": true,
+            "viewerGroupAccessDenied": true,
+            "candleClick": true,
+            "attributionClick": true,
+            "frozenEvidence": true,
+            "replayIsolation": true,
+            "radarViewRestored": true,
+            "focusIdentityIsolated": true,
+            "notificationIdentityExact": true,
+            "missingNotificationNeverFallsBack": true,
+            "cohortEditorNativeRead": true,
+            "cohortSamples": 1,
+            "cohortObserved": 0,
+            "cohortUnknown": 1,
+            "cohortDailyConserved": true,
+            "cohortUnknownNotZero": true,
+            "cohortScopeCleared": true,
+            "cohortInvalidRangeNoRequest": true,
+            "cohortViewerDenied": true,
+            "cohortNoHorizontalOverflow": true,
+            "errors": []
+          }
+        ],
+        "signalFieldGroups": {
+          "completed": true,
+          "scope": "synthetic original publication and HTTP; native 24-group map pagination, not production or physical-device evidence",
+          "artifact": false,
+          "cases": [
+            {
+              "width": 1366,
+              "colorScheme": "light",
+              "role": "edit",
+              "nativeHTTPRows": 100,
+              "uniqueGroups": 100,
+              "pageCounts": [
+                24,
+                24,
+                24,
+                24,
+                4
+              ],
+              "completeMapEqualsList": true,
+              "selectedListGroupLocated": true,
+              "visibleGroupTitles": true,
+              "keyboardFocusRetained": true,
+              "sameSourceRefreshRetained": true,
+              "dimensionReset": true,
+              "historicalScopePreserved": true,
+              "pagingTarget": {
+                "x": 308.234375,
+                "y": 828,
+                "width": 58.015625,
+                "height": 44
+              },
+              "noHorizontalOverflow": true
+            },
+            {
+              "width": 390,
+              "colorScheme": "light",
+              "role": "edit",
+              "nativeHTTPRows": 100,
+              "uniqueGroups": 100,
+              "pageCounts": [
+                24,
+                24,
+                24,
+                24,
+                4
+              ],
+              "completeMapEqualsList": true,
+              "selectedListGroupLocated": true,
+              "visibleGroupTitles": true,
+              "keyboardFocusRetained": true,
+              "sameSourceRefreshRetained": true,
+              "dimensionReset": true,
+              "historicalScopePreserved": true,
+              "pagingTarget": {
+                "x": 36,
+                "y": 750.390625,
+                "width": 58.015625,
+                "height": 48
+              },
+              "noHorizontalOverflow": true
+            },
+            {
+              "width": 1366,
+              "colorScheme": "dark",
+              "role": "view",
+              "nativeHTTPRows": 100,
+              "uniqueGroups": 100,
+              "pageCounts": [
+                24,
+                24,
+                24,
+                24,
+                4
+              ],
+              "completeMapEqualsList": true,
+              "selectedListGroupLocated": true,
+              "visibleGroupTitles": true,
+              "keyboardFocusRetained": true,
+              "sameSourceRefreshRetained": true,
+              "dimensionReset": true,
+              "historicalScopePreserved": true,
+              "pagingTarget": {
+                "x": 308.234375,
+                "y": 828,
+                "width": 58.015625,
+                "height": 44
+              },
+              "noHorizontalOverflow": true
+            },
+            {
+              "width": 390,
+              "colorScheme": "dark",
+              "role": "view",
+              "nativeHTTPRows": 100,
+              "uniqueGroups": 100,
+              "pageCounts": [
+                24,
+                24,
+                24,
+                24,
+                4
+              ],
+              "completeMapEqualsList": true,
+              "selectedListGroupLocated": true,
+              "visibleGroupTitles": true,
+              "keyboardFocusRetained": true,
+              "sameSourceRefreshRetained": true,
+              "dimensionReset": true,
+              "historicalScopePreserved": true,
+              "pagingTarget": {
+                "x": 36,
+                "y": 749.890625,
+                "width": 58.015625,
+                "height": 48
+              },
+              "noHorizontalOverflow": true
+            }
+          ],
+          "errors": [],
+          "externalRequests": [],
+          "mutationRequests": [],
+          "boundary": {
+            "width": 390,
+            "role": "view",
+            "requestedGroup": "合成行业24",
+            "mapTiles": 24,
+            "selectedTiles": 1
+          },
+          "labelGeometry": {
+            "width": 390,
+            "role": "view",
+            "labels": [
+              {
+                "name": "合成行业24",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业25",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业26",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业27",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业28",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业29",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业30",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业31",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业32",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业33",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业34",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业35",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业36",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业37",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业38",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业39",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业40",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业41",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业42",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业43",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业44",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业45",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业46",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              },
+              {
+                "name": "合成行业47",
+                "height": 15.59375,
+                "lineHeight": 15.6,
+                "inside": true
+              }
+            ]
+          }
+        }
+      }
+    },
+    "V6_BO/scripts/fayo-records-storage-browser.cjs": {
+      "scriptSha256": "78bbdbdc2cce045914c856a45a37690a940b981686885bce2561344f81aa4af9",
+      "logSha256": "b190556b3db46a3fdbced1d4385f40c57857c6714b979ab5b560e05d8bdc3f2d",
+      "result": {
+        "scope": "native-workspace-GET-original-records-legacy-and-storage",
+        "actualDevice": false,
+        "synthetic": true,
+        "externalMessages": 0,
+        "results": [
+          {
+            "width": 1440,
+            "legacyRun": "b475a5e62074acb9ccd7b75eee39fafacbcddf14e21684b9e19c104d7b13b044",
+            "validRun": "f45a94bc427cf6de23d31a52a03ede0458c996f5eef54e9cf9159acdbf2aed3a",
+            "legacyRawExportPreserved": true,
+            "automaticReadDisclosureRetained": true,
+            "tabReads": 0,
+            "stableViewFiles": 2,
+            "committedJsonBytes": 86974,
+            "readAttempts": 1,
+            "completeBufferReads": 2,
+            "completeBufferBytes": 86974,
+            "errors": []
+          },
+          {
+            "width": 390,
+            "legacyRun": "b475a5e62074acb9ccd7b75eee39fafacbcddf14e21684b9e19c104d7b13b044",
+            "validRun": "f45a94bc427cf6de23d31a52a03ede0458c996f5eef54e9cf9159acdbf2aed3a",
+            "legacyRawExportPreserved": true,
+            "automaticReadDisclosureRetained": true,
+            "tabReads": 0,
+            "stableViewFiles": 2,
+            "committedJsonBytes": 86974,
+            "readAttempts": 1,
+            "completeBufferReads": 2,
+            "completeBufferBytes": 86974,
+            "errors": []
+          }
+        ]
+      }
+    },
+    "V6_BO/scripts/fayo-session-paths-browser-check.js": {
+      "scriptSha256": "f7cb7c82ad799c4d6ae46fed8b6aa2d168a09fe7ec9b5a17c5536e58f3c3df3b",
+      "logSha256": "f5a6960b4b2e0b33c74312693dc2b963c2ceb8d206c260b0ef08790339f12c87",
+      "result": [
+        "1440 登录",
+        "1440 全局搜索键盘与迟到收藏",
+        "1440 市场行情",
+        "1440 账户风险",
+        "1440 板块主线",
+        "1440 选股",
+        "1440 个股K线",
+        "1440 策略依据",
+        "1440 原文证据",
+        "1440 模拟账户",
+        "1440 持仓风险",
+        "1440 推送回执",
+        "1440 收盘复盘",
+        "1440 自主学习",
+        "1440 后台健康",
+        "1440 授权设置",
+        "1440 同一会话切端与退出",
+        "390 登录",
+        "390 全局搜索键盘与迟到收藏",
+        "390 市场行情",
+        "390 账户风险",
+        "390 板块主线",
+        "390 选股",
+        "390 个股K线",
+        "390 策略依据",
+        "390 原文证据",
+        "390 模拟账户",
+        "390 持仓风险",
+        "390 推送回执",
+        "390 收盘复盘",
+        "390 自主学习",
+        "390 后台健康",
+        "390 授权设置",
+        "390 同一会话切端与退出"
+      ]
+    },
+    "V6_BO/scripts/fayo-operations-browser-check.js": {
+      "scriptSha256": "7198e205c360cfb21d552a215aeea0d8bdde30443f124d1f7cf6d8303a6ac233",
+      "logSha256": "9c740310ae29b2b2be5160018e5357fee4b9ee96a00b4471b2865d287877d29b",
+      "result": "FAYO operations: 19 native views, 6 live state projections, changed-only preference writes, viewer privacy, navigation zero-writes, 4 frozen confirmation plans, authority context invalidation, first-password setup, weekend news refresh, dirty-form retention, and 38 narrow-screen route layouts passed."
+    },
+    "V6_BO/scripts/fayo-browser-check.js": {
+      "scriptSha256": "8fa2d28e6abb9a3f9356cff336a4e749b43662f4c43dc0389c355f1c0754d225",
+      "logSha256": "6689bea34c65e903cfd063261a670f18f4c6fb15b57be2d74e0d9d9097956cd7",
+      "result": [
+        {
+          "width": 390,
+          "workspaces": [
+            {
+              "label": "市场",
+              "routes": [
+                "pulse/overview",
+                "pulse/market-overview",
+                "pulse/global",
+                "pulse/stock",
+                "pulse/chart",
+                "pulse/etf",
+                "pulse/events",
+                "lab/sources",
+                "pulse/sectors"
+              ]
+            },
+            {
+              "label": "选股",
+              "routes": [
+                "opportunities/ranked",
+                "opportunities/all",
+                "opportunities/quant",
+                "opportunities/auction",
+                "opportunities/intraday",
+                "opportunities/relay-first",
+                "opportunities/relay-second",
+                "opportunities/relay-next",
+                "opportunities/movement",
+                "opportunities/conditions",
+                "opportunities/focused",
+                "opportunities/matches",
+                "opportunities/trend",
+                "opportunities/ztpre",
+                "opportunities/steady",
+                "opportunities/smallyang",
+                "opportunities/pre",
+                "opportunities/buzhang",
+                "opportunities/limits",
+                "opportunities/wash",
+                "opportunities/preseal",
+                "opportunities/shortline",
+                "lab/strategies"
+              ]
+            },
+            {
+              "label": "持仓",
+              "routes": [
+                "assets/holdings",
+                "assets/overview",
+                "assets/history",
+                "settings/preferences",
+                "settings/diagnostics",
+                "settings/channels",
+                "settings/devices",
+                "settings/security",
+                "settings/source",
+                "settings/release",
+                "assets/paper",
+                "assets/ledger",
+                "assets/risk",
+                "assets/authority"
+              ]
+            },
+            {
+              "label": "推送",
+              "routes": [
+                "inbox/all",
+                "inbox/assistant",
+                "inbox/alerts",
+                "inbox/signals",
+                "lab/evidence",
+                "inbox/push",
+                "inbox/compose",
+                "settings/channels"
+              ]
+            },
+            {
+              "label": "复盘",
+              "routes": [
+                "pulse/review",
+                "lab/strategies",
+                "pulse/review-details",
+                "pulse/auction-review",
+                "assets/daily-review",
+                "lab/learning",
+                "assets/closure",
+                "lab/shortline-trades",
+                "lab/shortline-review",
+                "lab/shortline-mistakes",
+                "lab/shortline-journal",
+                "lab/shortline-setup"
+              ]
+            },
+            {
+              "label": "复盘",
+              "routes": [
+                "lab/strategies",
+                "lab/desk",
+                "lab/records",
+                "lab/models",
+                "lab/memory",
+                "pulse/plans",
+                "lab/shortline-overview",
+                "lab/shortline-new",
+                "lab/shortline-checks",
+                "lab/shortline-library",
+                "lab/shortline-versions",
+                "lab/shortline-settings",
+                "lab/shortline-dictionary",
+                "lab/shortline-structure",
+                "lab/shortline-pressure",
+                "lab/backtest",
+                "lab/experiments",
+                "lab/evolution",
+                "lab/shortline-backtest",
+                "lab/shortline-import",
+                "opportunities/scan",
+                "pulse/review"
+              ]
+            },
+            {
+              "label": "市场",
+              "routes": [
+                "pulse/overview",
+                "pulse/market-overview",
+                "pulse/global",
+                "pulse/stock",
+                "pulse/chart",
+                "pulse/etf",
+                "pulse/events",
+                "lab/sources",
+                "pulse/sectors"
+              ]
+            }
+          ],
+          "ledgerParity": {
+            "positionCode": true,
+            "authoritativeCash": true,
+            "realizedPnl": true
+          },
+          "entryReadyMs": 2682,
+          "checks": [
+            "new-native-shell",
+            "five-workspaces",
+            "workflow-board",
+            "source-date",
+            "three-period-chart",
+            "older-history",
+            "focus-return",
+            "local-filter",
+            "weekend-retention",
+            "accounting-schema",
+            "no-automatic-writes",
+            "revocation-clears",
+            "no-external-egress"
+          ]
+        },
+        {
+          "width": 1366,
+          "workspaces": [
+            {
+              "label": "市场",
+              "routes": [
+                "pulse/overview",
+                "pulse/market-overview",
+                "pulse/global",
+                "pulse/stock",
+                "pulse/chart",
+                "pulse/etf",
+                "pulse/events",
+                "lab/sources",
+                "pulse/sectors"
+              ]
+            },
+            {
+              "label": "选股",
+              "routes": [
+                "opportunities/ranked",
+                "opportunities/all",
+                "opportunities/quant",
+                "opportunities/auction",
+                "opportunities/intraday",
+                "opportunities/relay-first",
+                "opportunities/relay-second",
+                "opportunities/relay-next",
+                "opportunities/movement",
+                "opportunities/conditions",
+                "opportunities/focused",
+                "opportunities/matches",
+                "opportunities/trend",
+                "opportunities/ztpre",
+                "opportunities/steady",
+                "opportunities/smallyang",
+                "opportunities/pre",
+                "opportunities/buzhang",
+                "opportunities/limits",
+                "opportunities/wash",
+                "opportunities/preseal",
+                "opportunities/shortline",
+                "lab/strategies"
+              ]
+            },
+            {
+              "label": "持仓",
+              "routes": [
+                "assets/holdings",
+                "assets/overview",
+                "assets/history",
+                "settings/preferences",
+                "settings/diagnostics",
+                "settings/channels",
+                "settings/devices",
+                "settings/security",
+                "settings/source",
+                "settings/release",
+                "assets/paper",
+                "assets/ledger",
+                "assets/risk",
+                "assets/authority"
+              ]
+            },
+            {
+              "label": "推送",
+              "routes": [
+                "inbox/all",
+                "inbox/assistant",
+                "inbox/alerts",
+                "inbox/signals",
+                "lab/evidence",
+                "inbox/push",
+                "inbox/compose",
+                "settings/channels"
+              ]
+            },
+            {
+              "label": "复盘",
+              "routes": [
+                "pulse/review",
+                "lab/strategies",
+                "pulse/review-details",
+                "pulse/auction-review",
+                "assets/daily-review",
+                "lab/learning",
+                "assets/closure",
+                "lab/shortline-trades",
+                "lab/shortline-review",
+                "lab/shortline-mistakes",
+                "lab/shortline-journal",
+                "lab/shortline-setup"
+              ]
+            },
+            {
+              "label": "复盘",
+              "routes": [
+                "lab/strategies",
+                "lab/desk",
+                "lab/records",
+                "lab/models",
+                "lab/memory",
+                "pulse/plans",
+                "lab/shortline-overview",
+                "lab/shortline-new",
+                "lab/shortline-checks",
+                "lab/shortline-library",
+                "lab/shortline-versions",
+                "lab/shortline-settings",
+                "lab/shortline-dictionary",
+                "lab/shortline-structure",
+                "lab/shortline-pressure",
+                "lab/backtest",
+                "lab/experiments",
+                "lab/evolution",
+                "lab/shortline-backtest",
+                "lab/shortline-import",
+                "opportunities/scan",
+                "pulse/review"
+              ]
+            },
+            {
+              "label": "市场",
+              "routes": [
+                "pulse/overview",
+                "pulse/market-overview",
+                "pulse/global",
+                "pulse/stock",
+                "pulse/chart",
+                "pulse/etf",
+                "pulse/events",
+                "lab/sources",
+                "pulse/sectors"
+              ]
+            }
+          ],
+          "ledgerParity": {
+            "positionCode": true,
+            "authoritativeCash": true,
+            "realizedPnl": true
+          },
+          "entryReadyMs": 2084,
+          "checks": [
+            "new-native-shell",
+            "five-workspaces",
+            "workflow-board",
+            "source-date",
+            "three-period-chart",
+            "older-history",
+            "focus-return",
+            "local-filter",
+            "weekend-retention",
+            "accounting-schema",
+            "no-automatic-writes",
+            "revocation-clears",
+            "no-external-egress"
+          ]
+        },
+        {
+          "kind": "readonly",
+          "width": 390,
+          "checks": [
+            "restricted-features-explained",
+            "no-private-endpoint-attempt",
+            "valid-reader-session-retained",
+            "native-identity-switch",
+            "prior-session-and-views-cleared"
+          ]
+        },
+        {
+          "kind": "fresh-login",
+          "width": 390,
+          "checks": [
+            "new-gate",
+            "wrong-password-denied",
+            "real-login-form",
+            "token-only-persistence",
+            "password-cleared"
+          ]
+        }
+      ],
+      "geometryFailures": []
+    },
+    "V6_BO/scripts/fayo-account-browser.cjs": {
+      "scriptSha256": "8a86fbde11e2947ac07ea8da85e6cdeefc6b5bbe157b8067861bbf6a8564d745",
+      "logSha256": "d412c92d014925ec71d43bee3bdb2201cec381f38ff15ba889b719dadf63e88a",
+      "result": [
+        "390 C30 viewer has no task reads or cancellation controls",
+        "1440 C30 viewer has no task reads or cancellation controls",
+        "390 C01 clock visible, C12 raw UTC and delivery status matched, returned",
+        "390 C30 both task receipts, archive unconfigured, cancellation disabled",
+        "390 C23 editor workbench queried symbol 600001",
+        "390 [",
+        "  'pool/read',",
+        "  'pool/reconcile',",
+        "  'pool/audit',",
+        "  'pool/audit',",
+        "  'pool/audit',",
+        "  'pre/read',",
+        "  'pre/reconcile',",
+        "  'pool/risk-evidence-status'",
+        "] cleared after symbol change",
+        "1440 C01 clock visible, C12 raw UTC and delivery status matched, returned",
+        "1440 C30 both task receipts, archive unconfigured, cancellation disabled",
+        "1440 C23 editor workbench queried symbol 600001",
+        "1440 [",
+        "  'pool/read',",
+        "  'pool/reconcile',",
+        "  'pool/audit',",
+        "  'pool/audit',",
+        "  'pool/audit',",
+        "  'pre/read',",
+        "  'pre/reconcile',",
+        "  'pool/risk-evidence-status'",
+        "] cleared after symbol change"
+      ]
+    }
+  }
+}

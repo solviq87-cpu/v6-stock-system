@@ -1,0 +1,632 @@
+[
+  {
+    "id": "RT001",
+    "method": "GET",
+    "path": "/api/analyze"
+  },
+  {
+    "id": "RT002",
+    "method": "GET",
+    "path": "/api/auction-log"
+  },
+  {
+    "id": "RT003",
+    "method": "GET",
+    "path": "/api/auction-resonance"
+  },
+  {
+    "id": "RT003",
+    "method": "POST",
+    "path": "/api/auction-resonance"
+  },
+  {
+    "id": "RT004",
+    "method": "GET",
+    "path": "/api/auction-review"
+  },
+  {
+    "id": "RT005",
+    "method": "POST",
+    "path": "/api/auth/code"
+  },
+  {
+    "id": "RT006",
+    "method": "POST",
+    "path": "/api/backtest"
+  },
+  {
+    "id": "RT007",
+    "method": "GET",
+    "path": "/api/backtest/result"
+  },
+  {
+    "id": "RT008",
+    "method": "GET",
+    "path": "/api/close-review-evidence"
+  },
+  {
+    "id": "RT009",
+    "method": "GET",
+    "path": "/api/config"
+  },
+  {
+    "id": "RT009",
+    "method": "POST",
+    "path": "/api/config"
+  },
+  {
+    "id": "RT010",
+    "method": "GET",
+    "path": "/api/decision-center"
+  },
+  {
+    "id": "RT011",
+    "method": "GET",
+    "path": "/api/decision-center/account-summary"
+  },
+  {
+    "id": "RT012",
+    "method": "GET",
+    "path": "/api/decision-center/pick-review"
+  },
+  {
+    "id": "RT013",
+    "method": "GET",
+    "path": "/api/decision-sector-context"
+  },
+  {
+    "id": "RT014",
+    "method": "GET",
+    "path": "/api/diag"
+  },
+  {
+    "id": "RT015",
+    "method": "GET",
+    "path": "/api/fast-stock-moves"
+  },
+  {
+    "id": "RT016",
+    "method": "GET",
+    "path": "/api/fast-stock-moves/watch"
+  },
+  {
+    "id": "RT016",
+    "method": "POST",
+    "path": "/api/fast-stock-moves/watch"
+  },
+  {
+    "id": "RT017",
+    "method": "GET",
+    "path": "/api/holdings"
+  },
+  {
+    "id": "RT017",
+    "method": "POST",
+    "path": "/api/holdings"
+  },
+  {
+    "id": "RT018",
+    "method": "GET",
+    "path": "/api/holdings/ops"
+  },
+  {
+    "id": "RT019",
+    "method": "GET",
+    "path": "/api/intraday-strong"
+  },
+  {
+    "id": "RT019",
+    "method": "POST",
+    "path": "/api/intraday-strong"
+  },
+  {
+    "id": "RT020",
+    "method": "GET",
+    "path": "/api/investment-assistant"
+  },
+  {
+    "id": "RT021",
+    "method": "GET",
+    "path": "/api/investment-assistant/history"
+  },
+  {
+    "id": "RT022",
+    "method": "GET",
+    "path": "/api/kline"
+  },
+  {
+    "id": "RT023",
+    "method": "GET",
+    "path": "/api/kline-marks"
+  },
+  {
+    "id": "RT024",
+    "method": "GET",
+    "path": "/api/learn-fused"
+  },
+  {
+    "id": "RT025",
+    "method": "GET",
+    "path": "/api/learn-status"
+  },
+  {
+    "id": "RT025",
+    "method": "POST",
+    "path": "/api/learn-status"
+  },
+  {
+    "id": "RT026",
+    "method": "GET",
+    "path": "/api/learnall-status"
+  },
+  {
+    "id": "RT027",
+    "method": "POST",
+    "path": "/api/lock/bind-phone"
+  },
+  {
+    "id": "RT028",
+    "method": "POST",
+    "path": "/api/lock/change"
+  },
+  {
+    "id": "RT029",
+    "method": "GET",
+    "path": "/api/lock/devices"
+  },
+  {
+    "id": "RT029",
+    "method": "POST",
+    "path": "/api/lock/devices"
+  },
+  {
+    "id": "RT030",
+    "method": "POST",
+    "path": "/api/lock/forgot"
+  },
+  {
+    "id": "RT031",
+    "method": "POST",
+    "path": "/api/lock/otp-delivery"
+  },
+  {
+    "id": "RT032",
+    "method": "POST",
+    "path": "/api/lock/pending-approve"
+  },
+  {
+    "id": "RT033",
+    "method": "POST",
+    "path": "/api/lock/pending-list"
+  },
+  {
+    "id": "RT034",
+    "method": "GET",
+    "path": "/api/lock/phone"
+  },
+  {
+    "id": "RT035",
+    "method": "POST",
+    "path": "/api/lock/revoke"
+  },
+  {
+    "id": "RT036",
+    "method": "GET",
+    "path": "/api/lock/status"
+  },
+  {
+    "id": "RT037",
+    "method": "POST",
+    "path": "/api/lock/trust"
+  },
+  {
+    "id": "RT038",
+    "method": "POST",
+    "path": "/api/lock/unlock"
+  },
+  {
+    "id": "RT039",
+    "method": "POST",
+    "path": "/api/lock/verify-code"
+  },
+  {
+    "id": "RT040",
+    "method": "GET",
+    "path": "/api/mobile-digest"
+  },
+  {
+    "id": "RT041",
+    "method": "GET",
+    "path": "/api/opportunity-radar"
+  },
+  {
+    "id": "RT041",
+    "method": "POST",
+    "path": "/api/opportunity-radar"
+  },
+  {
+    "id": "RT042",
+    "method": "GET",
+    "path": "/api/opportunity-radar/receiver"
+  },
+  {
+    "id": "RT042",
+    "method": "POST",
+    "path": "/api/opportunity-radar/receiver"
+  },
+  {
+    "id": "RT043",
+    "method": "GET",
+    "path": "/api/paper"
+  },
+  {
+    "id": "RT043",
+    "method": "POST",
+    "path": "/api/paper"
+  },
+  {
+    "id": "RT044",
+    "method": "GET",
+    "path": "/api/paper/execution-report"
+  },
+  {
+    "id": "RT045",
+    "method": "GET",
+    "path": "/api/paper/execution-score"
+  },
+  {
+    "id": "RT046",
+    "method": "GET",
+    "path": "/api/paper/ledger"
+  },
+  {
+    "id": "RT047",
+    "method": "GET",
+    "path": "/api/preseal"
+  },
+  {
+    "id": "RT048",
+    "method": "GET",
+    "path": "/api/push-log"
+  },
+  {
+    "id": "RT049",
+    "method": "GET",
+    "path": "/api/quant-picks"
+  },
+  {
+    "id": "RT049",
+    "method": "POST",
+    "path": "/api/quant-picks"
+  },
+  {
+    "id": "RT050",
+    "method": "GET",
+    "path": "/api/reference-indexes"
+  },
+  {
+    "id": "RT051",
+    "method": "POST",
+    "path": "/api/reference-strategy-research"
+  },
+  {
+    "id": "RT052",
+    "method": "GET",
+    "path": "/api/reference-strategy-stats"
+  },
+  {
+    "id": "RT053",
+    "method": "GET",
+    "path": "/api/release/command"
+  },
+  {
+    "id": "RT054",
+    "method": "POST",
+    "path": "/api/release/publish"
+  },
+  {
+    "id": "RT055",
+    "method": "GET",
+    "path": "/api/release/requests"
+  },
+  {
+    "id": "RT056",
+    "method": "POST",
+    "path": "/api/release/update"
+  },
+  {
+    "id": "RT057",
+    "method": "GET",
+    "path": "/api/research/adaptive-latest"
+  },
+  {
+    "id": "RT058",
+    "method": "POST",
+    "path": "/api/research/adaptive-market"
+  },
+  {
+    "id": "RT059",
+    "method": "GET",
+    "path": "/api/research/agent-status"
+  },
+  {
+    "id": "RT060",
+    "method": "GET",
+    "path": "/api/research/automatic-evidence"
+  },
+  {
+    "id": "RT061",
+    "method": "POST",
+    "path": "/api/research/cache-ledger"
+  },
+  {
+    "id": "RT062",
+    "method": "POST",
+    "path": "/api/research/cache-scan"
+  },
+  {
+    "id": "RT063",
+    "method": "GET",
+    "path": "/api/research/capabilities"
+  },
+  {
+    "id": "RT064",
+    "method": "POST",
+    "path": "/api/research/complete-run"
+  },
+  {
+    "id": "RT065",
+    "method": "POST",
+    "path": "/api/research/decision-pipeline"
+  },
+  {
+    "id": "RT066",
+    "method": "GET",
+    "path": "/api/research/deep"
+  },
+  {
+    "id": "RT067",
+    "method": "GET",
+    "path": "/api/research/deep/capital-policy"
+  },
+  {
+    "id": "RT068",
+    "method": "POST",
+    "path": "/api/research/disk-ledger"
+  },
+  {
+    "id": "RT069",
+    "method": "POST",
+    "path": "/api/research/disk-save"
+  },
+  {
+    "id": "RT070",
+    "method": "POST",
+    "path": "/api/research/disk-scan"
+  },
+  {
+    "id": "RT071",
+    "method": "POST",
+    "path": "/api/research/eastmoney-breadth"
+  },
+  {
+    "id": "RT072",
+    "method": "GET",
+    "path": "/api/research/evidence-workbench"
+  },
+  {
+    "id": "RT072",
+    "method": "POST",
+    "path": "/api/research/evidence-workbench"
+  },
+  {
+    "id": "RT073",
+    "method": "POST",
+    "path": "/api/research/history-refresh"
+  },
+  {
+    "id": "RT074",
+    "method": "POST",
+    "path": "/api/research/import-workbook"
+  },
+  {
+    "id": "RT075",
+    "method": "GET",
+    "path": "/api/research/learning-runtime"
+  },
+  {
+    "id": "RT075",
+    "method": "POST",
+    "path": "/api/research/learning-runtime"
+  },
+  {
+    "id": "RT076",
+    "method": "GET",
+    "path": "/api/research/news-evidence"
+  },
+  {
+    "id": "RT077",
+    "method": "POST",
+    "path": "/api/research/observe-stock"
+  },
+  {
+    "id": "RT078",
+    "method": "POST",
+    "path": "/api/research/order-account"
+  },
+  {
+    "id": "RT079",
+    "method": "GET",
+    "path": "/api/research/paper-account"
+  },
+  {
+    "id": "RT079",
+    "method": "POST",
+    "path": "/api/research/paper-account"
+  },
+  {
+    "id": "RT080",
+    "method": "POST",
+    "path": "/api/research/public-factors"
+  },
+  {
+    "id": "RT081",
+    "method": "GET",
+    "path": "/api/research/public-sectors"
+  },
+  {
+    "id": "RT081",
+    "method": "POST",
+    "path": "/api/research/public-sectors"
+  },
+  {
+    "id": "RT082",
+    "method": "POST",
+    "path": "/api/research/sector-capture-relations"
+  },
+  {
+    "id": "RT083",
+    "method": "GET",
+    "path": "/api/research/shortline"
+  },
+  {
+    "id": "RT083",
+    "method": "POST",
+    "path": "/api/research/shortline"
+  },
+  {
+    "id": "RT084",
+    "method": "GET",
+    "path": "/api/research/stock-memory"
+  },
+  {
+    "id": "RT085",
+    "method": "GET",
+    "path": "/api/research/stock-observation-status"
+  },
+  {
+    "id": "RT086",
+    "method": "GET",
+    "path": "/api/research/stock-observations"
+  },
+  {
+    "id": "RT087",
+    "method": "GET",
+    "path": "/api/research/strategy36"
+  },
+  {
+    "id": "RT087",
+    "method": "POST",
+    "path": "/api/research/strategy36"
+  },
+  {
+    "id": "RT088",
+    "method": "POST",
+    "path": "/api/research/strategy36/observe"
+  },
+  {
+    "id": "RT089",
+    "method": "GET",
+    "path": "/api/research/workspace"
+  },
+  {
+    "id": "RT089",
+    "method": "POST",
+    "path": "/api/research/workspace"
+  },
+  {
+    "id": "RT090",
+    "method": "GET",
+    "path": "/api/review-detail"
+  },
+  {
+    "id": "RT091",
+    "method": "GET",
+    "path": "/api/risk-workbench"
+  },
+  {
+    "id": "RT092",
+    "method": "POST",
+    "path": "/api/risk-workbench/alerts"
+  },
+  {
+    "id": "RT093",
+    "method": "GET",
+    "path": "/api/search"
+  },
+  {
+    "id": "RT094",
+    "method": "GET",
+    "path": "/api/settings/feishu"
+  },
+  {
+    "id": "RT094",
+    "method": "POST",
+    "path": "/api/settings/feishu"
+  },
+  {
+    "id": "RT095",
+    "method": "GET",
+    "path": "/api/shortline"
+  },
+  {
+    "id": "RT096",
+    "method": "GET",
+    "path": "/api/signals/evidence"
+  },
+  {
+    "id": "RT097",
+    "method": "GET",
+    "path": "/api/source"
+  },
+  {
+    "id": "RT097",
+    "method": "POST",
+    "path": "/api/source"
+  },
+  {
+    "id": "RT098",
+    "method": "GET",
+    "path": "/api/source-all"
+  },
+  {
+    "id": "RT099",
+    "method": "GET",
+    "path": "/api/state"
+  },
+  {
+    "id": "RT100",
+    "method": "GET",
+    "path": "/api/stock-news-risk"
+  },
+  {
+    "id": "RT101",
+    "method": "GET",
+    "path": "/api/strategy/dashboard"
+  },
+  {
+    "id": "RT102",
+    "method": "GET",
+    "path": "/api/system/readiness"
+  },
+  {
+    "id": "RT103",
+    "method": "POST",
+    "path": "/api/test-push"
+  },
+  {
+    "id": "RT104",
+    "method": "GET",
+    "path": "/api/v6/matches"
+  },
+  {
+    "id": "RT105",
+    "method": "GET",
+    "path": "/api/wash-trend"
+  },
+  {
+    "id": "RT105",
+    "method": "POST",
+    "path": "/api/wash-trend"
+  }
+]

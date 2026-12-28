@@ -45,30 +45,76 @@ function normalizeStock(stock){
  return {symbol:String(stock.symbol||stock.code),name:String(stock.name||'').slice(0,64),source:typeof stock.source==='string'?stock.source.trim().slice(0,160):'',...(stock.provider?{provider:String(stock.provider).slice(0,160)}:{}),priceBasis:typeof stock.priceBasis==='string'?stock.priceBasis.trim().slice(0,80):'',observedAt:stock.observedAt??null,bars};
 }
 function interval(w,n){if(!n)return null;const z=1.95996398454,p=w/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,r=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [Math.max(0,c-r),Math.min(1,c+r)];}
-function estimate(samples,minSamples){const wins=samples.reduce((s,x)=>s+x.y,0),n=samples.length;return {status:n>=minSamples?'empirical-research':'insufficient-samples',probability:n>=minSamples?(wins+1)/(n+2):null,samples:n,wins,confidenceInterval:n>=minSamples?interval(wins,n):null,confidenceLevel:.95,trainedThrough:samples.at(-1)?.targetDate||null,method:'laplace-conditional-frequency',sampleDependence:'same-stock daily observations may overlap'};}
+const laplace=(wins,n)=>(wins+1)/(n+2);
+function estimate(samples,minSamples){const wins=samples.reduce((s,x)=>s+x.y,0),n=samples.length;return {status:n>=minSamples?'empirical-research':'insufficient-samples',probability:n>=minSamples?laplace(wins,n):null,samples:n,wins,confidenceInterval:n>=minSamples?interval(wins,n):null,confidenceLevel:.95,trainedThrough:samples.at(-1)?.targetDate||null,method:'laplace-conditional-frequency',sampleDependence:'same-stock daily observations may overlap'};}
 // This is EOD research eligibility, never evidence of availability at the open.
 // A later status/action correction becomes usable only when actually received.
 function evidenceAt(b){return Math.max(stamp(b.knownAt),stamp(b.statusKnownAt),stamp(b.corporateActionKnownAt));}
-function tradable(b,at){return at>=researchAt(b.date)&&b.volume>0&&b.suspended===false&&b.tradable===true&&b.isST===false&&b.corporateAction===false&&finite(evidenceAt(b))&&evidenceAt(b)<=at;}
+function eligibleAt(b){
+ if(!(b.volume>0&&b.suspended===false&&b.tradable===true&&b.isST===false&&b.corporateAction===false))return NaN;
+ return Math.max(researchAt(b.date),evidenceAt(b));
+}
+function tradable(b,at){return eligibleAt(b)<=at;}
 function limitLabel(b,basis,reference){
  const known=stamp(b.limitKnownAt),open=Date.parse(b.date+'T09:30:00+08:00');
  if(basis!=='unadjusted'||b.noPriceLimit!==false||!finite(b.limitUpPrice)||!finite(b.limitReferencePrice)||b.limitReferencePrice<=0||b.limitUpPrice<=b.limitReferencePrice||b.limitUpPrice/b.limitReferencePrice>1.5||b.high>b.limitUpPrice+.011||finite(reference)&&Math.abs(reference-b.limitReferencePrice)>.011||!finite(known)||known>open)return null;
  return Math.round(b.close*100)===Math.round(b.limitUpPrice*100)?1:0;
 }
-function stateAt(bars,i,cut,indices){
+function stateAt(bars,i,cut,indices,eligible){
  if(i<20)return null;const rows=bars.slice(i-20,i+1),start=indices.get(rows[0].date);
- if(rows.some((b,j)=>indices.get(b.date)!==start+j||!finite(stamp(b.knownAt))||stamp(b.knownAt)>cut||stamp(b.knownAt)<closeAt(b.date)||!tradable(b,cut)))return null;
+ // bars passed the original close-time check. NaN eligibility must fail closed.
+ if(rows.some((b,j)=>indices.get(b.date)!==start+j||!(eligible[i-20+j]<=cut)))return null;
  const ma=mean(rows.slice(1).map(b=>b.close));
  return (bars[i].close>=ma?'above':'below')+'-'+(bars[i].close>=bars[i-5].close?'up':'down');
 }
+/*! Numeric specialization of d3-array src/bisector.js left (24c015e).
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+*/
+// First subsequent decision that can see this outcome, even if evidence
+// arrived out of target-date order. cuts are nondecreasing by normalizeStock.
+function firstVisible(cuts,knownAt,lo){
+ let hi=cuts.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>>1;
+  if(cuts[mid]<knownAt)lo=mid+1;
+  else hi=mid;
+ }
+ return lo;
+}
 function causalStats(bars,states,labels,minSamples,asOf,currentState){
- const matured=[],oos=[];
+ const matured=[],oos=[],byState=new Map(),pending=[];
+ const cuts=bars.map(b=>Math.min(asOf,endAt(b.date)));
+ let count=0,wins=0;
  for(let i=20;i<bars.length;i++){
-  const cut=Math.min(asOf,endAt(bars[i].date));
-  const available=matured.filter(s=>s.knownAt<=cut),same=available.filter(s=>s.state===states[i]);
-  const p=estimate(same,minSamples),base=estimate(available,minSamples);
-  const label=labels[i];
-  if(states[i]&&label){if(p.probability!==null&&base.probability!==null)oos.push({signalDate:bars[i].date,targetDate:label.targetDate,knownAt:label.knownAt,p:p.probability,baseline:base.probability,y:label.y});matured.push({...label,state:states[i]});}
+  for(const sample of pending[i]||[]){
+   const group=byState.get(sample.state)||{count:0,wins:0};
+   group.count++;group.wins+=sample.y;byState.set(sample.state,group);
+   count++;wins+=sample.y;
+  }
+  const state=states[i],label=labels[i];
+  if(!state||!label)continue;
+  const group=byState.get(state);
+  if(group&&group.count>=minSamples){
+   oos.push({signalDate:bars[i].date,targetDate:label.targetDate,knownAt:label.knownAt,
+    p:laplace(group.wins,group.count),baseline:laplace(wins,count),y:label.y});
+  }
+  // Keep signal order for trainedThrough, independent of receipt order.
+  const sample={...label,state};
+  matured.push(sample);
+  const index=firstVisible(cuts,label.knownAt,i+1);
+  if(index<cuts.length)(pending[index]??=[]).push(sample);
  }
  const current=currentState,usable=matured.filter(s=>s.knownAt<=asOf),selected=current?usable.filter(s=>s.state===current):[];
  const evaluated=oos.filter(s=>s.knownAt<=asOf);
@@ -84,12 +130,13 @@ function analyzeStockHistory(stock,{asOf=Date.now(),tradeDates,minSamples=20}={}
  if(s.bars.some(b=>!indices.has(b.date)))throw Error('K线日期不在显式交易日历');
  const bars=s.bars.filter(b=>finite(observed)&&observed<=asOf&&b.date<=chinaDay(asOf)&&closeAt(b.date)<=asOf&&finite(stamp(b.knownAt))&&stamp(b.knownAt)<=Math.min(asOf,observed)&&stamp(b.knownAt)>=closeAt(b.date));
  if(s.bars.length!==bars.length)missing.push('UNAVAILABLE_OR_UNCLOSED_BARS_EXCLUDED');
- const states=bars.map((b,i)=>missing.some(x=>x!=='UNAVAILABLE_OR_UNCLOSED_BARS_EXCLUDED')?null:stateAt(bars,i,Math.min(asOf,observed,endAt(b.date)),indices));
+ const eligible=bars.map(eligibleAt);
+ const states=bars.map((b,i)=>missing.some(x=>x!=='UNAVAILABLE_OR_UNCLOSED_BARS_EXCLUDED')?null:stateAt(bars,i,Math.min(asOf,observed,endAt(b.date)),indices,eligible));
  const directionLabels=bars.map((b,i)=>{const next=bars[i+1];return next&&indices.get(next.date)===indices.get(b.date)+1&&tradable(b,Math.min(asOf,observed))&&tradable(next,Math.min(asOf,observed))?{y:next.close>b.close?1:0,targetDate:next.date,knownAt:Math.max(evidenceAt(b),evidenceAt(next))}:null;});
  const limitLabels=directionLabels.map((label,i)=>{if(!label)return null;const y=limitLabel(bars[i+1],s.priceBasis,bars[i].close);return y===null?null:{...label,y};});
  // A newly received prior-session bar may inform a decision made now. It must
  // still never manufacture the formation that was unavailable on that old day.
- const currentState=missing.some(x=>x!=='UNAVAILABLE_OR_UNCLOSED_BARS_EXCLUDED')||!bars.length?null:stateAt(bars,bars.length-1,Math.min(asOf,observed),indices);
+ const currentState=missing.some(x=>x!=='UNAVAILABLE_OR_UNCLOSED_BARS_EXCLUDED')||!bars.length?null:stateAt(bars,bars.length-1,Math.min(asOf,observed),indices,eligible);
  const last=bars.at(-1),direction=causalStats(bars,states,directionLabels,minSamples,asOf,currentState),limitUp=causalStats(bars,states,limitLabels,minSamples,asOf,currentState);
  const nextSession=last?tradeDates[indices.get(last.date)+1]||null:null;
  const patterns=detectPatterns({...s,bars});

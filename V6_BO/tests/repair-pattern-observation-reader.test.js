@@ -194,3 +194,60 @@ test('unavailable archive roots are read-only and do not create a new collection
   assert.equal(createRepairObservationReader({root: absent, clock: () => NOW}).read('600000'), null);
   assert.equal(fs.existsSync(absent), false);
 });
+
+test('snapshot review alone reads Sina shares and rejects altered bytes or mismatched codes', async t => {
+  const {root, reader} = fixture(t);
+  const {fetchSinaHistory, archivedSinaRows} = require('../src/research/public-history-fallback');
+  const data = rows().map(({date, open, high, low, close, volume}) => ({day: date, open, high, low, close, volume}));
+  const raw = Buffer.from(JSON.stringify({result: {status: {code: 0}, data}}));
+  const symbol = '688049', request = async () => ({raw, status: 200});
+  const f = await fetchSinaHistory({symbol}, {request});
+  assert.equal((await fetchSinaHistory({symbol}, {request: async () => ({raw, status: 503})})).stock, null);
+  assert.throws(() => archivedSinaRows('688048', f.provenance, raw));
+  const rawEvidence = archiveRawEvidence(root, f.rawEvidence);
+  retainStockObservation(root, {stock: f.stock, observedAt: NOW,
+    context: {sourceEvidence: f.provenance, units: f.units, rawEvidence}});
+  assert.equal(reader.read(symbol), null);
+  const review = () => createRepairObservationReader({root, closeReview: true}).read(symbol);
+  assert.equal(review().rows.at(-1).volume, data.at(-1).volume);
+  raw[1] ^= 1;
+  fs.writeFileSync(path.join(root, 'source-responses', rawEvidence.sha256 + '.json'), raw);
+  assert.equal(review(), null);
+});
+
+test('C26/C29 verify the contiguous same-source archive behind a short incremental response', async t => {
+  const {root, state} = fixture(t);
+  const {fetchSinaHistory} = require('../src/research/public-history-fallback');
+  const {verifiedSinaBars} = require('../src/server/repair-pattern-observation-reader');
+  const {readObservedStock} = require('../src/core/stock-observation-store');
+  const symbol = '600884';
+  const data = rows().map(({date, open, high, low, close, volume}) => ({day: date, open, high, low, close, volume}));
+  async function save(part) {
+    const raw = Buffer.from(JSON.stringify({result: {status: {code: 0}, data: part}}));
+    const f = await fetchSinaHistory({symbol, historyDays: part.length}, {request: async () => ({raw, status: 200})});
+    const rawEvidence = archiveRawEvidence(root, f.rawEvidence);
+    const saved = retainStockObservation(root, {stock: f.stock, observedAt: state.now,
+      context: {sourceEvidence: f.provenance, units: f.units, rawEvidence}});
+    return {saved, rawEvidence};
+  }
+  const {saved, rawEvidence} = await save(data.slice(0, -4));
+  state.now += 1000;
+  await save(data.slice(-4, -2));
+  state.now += 1000;
+  const last = await save(data.slice(-2));
+  const review = () => createRepairObservationReader({root, closeReview: true}).read(symbol);
+  const read = untilHash => verifiedSinaBars(root, symbol, state.now, readObservedStock(root, symbol,
+    {provider: 'sina', priceBasis: 'unadjusted', untilHash}));
+  const series = read();
+  assert.equal(series.length, 80);
+  assert.equal(series[75].knownAt, NOW);
+  assert.equal(series[76].knownAt, NOW + 1000);
+  assert.equal(series[79].knownAt, NOW + 2000);
+  assert.deepEqual(series.slice(0, 76), read(saved.observationHash));
+  assert.deepEqual(review().rows, series);
+  assert.equal(review().observationHash, last.saved.observationHash);
+  assert.equal(createRepairObservationReader({root}).read(symbol), null);
+  fs.writeFileSync(path.join(root, 'source-responses', rawEvidence.sha256 + '.json'), '[]');
+  assert.equal(review(), null);
+  assert.throws(() => read(), /原响应/);
+});

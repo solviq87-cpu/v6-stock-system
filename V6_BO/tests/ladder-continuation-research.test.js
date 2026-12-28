@@ -42,3 +42,25 @@ test('both existing universe scanners carry the same descriptive research withou
   assert.equal(row.quality.usable,true);assert.equal(row.ladder.streak,2);assert.equal(row.ladder.continuationResearch.current.height,2);
  }
 });
+
+test('immutable replay pairs retain the close cut-off, issuer, status and adjacent-bar identity',()=>{
+ const {prepareLadderReplay}=require('../src/strategy/research-v2-limit-ladder-engine');
+ const {bars}=fixture(),stock={symbol:'600001',market:'main',bars};
+ const cutoff=Date.parse(bars.at(-1).date+'T15:10:00+08:00');
+ const expected=(s,t)=>classifyLimitLadder(structuredClone(s),{asOf:t});
+ const before=expected(stock,cutoff-1),after=expected(stock,cutoff);
+ assert.notDeepEqual(before.continuationResearch,after.continuationResearch);
+ prepareLadderReplay([stock]);
+ assert.ok(Object.isFrozen(bars[0]));
+ assert.deepEqual(classifyLimitLadder(stock),after);
+ for(const t of [cutoff-1,cutoff,NaN,cutoff-86400000,cutoff])
+  assert.deepEqual(classifyLimitLadder(stock,{asOf:t}),expected(stock,t));
+ const changed=bars.slice();changed[32]={...bars[32],close:11.8};
+ for(const sample of [{...stock,isST:true},{...stock,market:'star',symbol:'688001'},
+   {...stock,bars:changed},{...stock,feed:{priceBasis:'adjusted'}},stock])
+  assert.deepEqual(classifyLimitLadder(sample),expected(sample));
+ const mutable=structuredClone(stock);
+ mutable.bars[1].corporateAction={};
+ prepareLadderReplay([mutable]);
+ assert.equal(Object.isFrozen(mutable.bars[0]),false);
+});

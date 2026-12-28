@@ -1,0 +1,292 @@
+源码索引,目录,直接文件数,适用文本或例外,直接导入Tivelo的文件数,处置
+tsp,.,17,LICENSE (MIT),0,仅自有代码，资料和构建输入另核
+tsp,.github,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,.github/workflows,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,assets,1,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,assets/readme,2,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,assets/support,2,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,backend,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app,19,LICENSE (MIT),3,按实际导入隔离，不搬运依赖链
+tsp,backend/app/api,44,LICENSE (MIT),3,按实际导入隔离，不搬运依赖链
+tsp,backend/app/backtest,35,LICENSE (MIT),29,按实际导入隔离，不搬运依赖链
+tsp,backend/app/bootstrap,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/custom,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/custom/assistant,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/custom/auction_scan,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/custom/paper_execution,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/custom/source_packages,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/data_providers,13,LICENSE (MIT),4,按实际导入隔离，不搬运依赖链
+tsp,backend/app/data_providers/custom,7,LICENSE (MIT),3,按实际导入隔离，不搬运依赖链
+tsp,backend/app/desktop_engines,8,LICENSE (MIT),5,按实际导入隔离，不搬运依赖链
+tsp,backend/app/extensions,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/factors,7,LICENSE (MIT),3,按实际导入隔离，不搬运依赖链
+tsp,backend/app/indicators,7,LICENSE (MIT),1,按实际导入隔离，不搬运依赖链
+tsp,backend/app/jobs,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/plugins/fuyao,4,LICENSE (MIT),1,按实际导入隔离，不搬运依赖链
+tsp,backend/app/repository,9,LICENSE (MIT),1,按实际导入隔离，不搬运依赖链
+tsp,backend/app/services,120,LICENSE (MIT),17,按实际导入隔离，不搬运依赖链
+tsp,backend/app/services/engine_jobs,18,LICENSE (MIT),17,按实际导入隔离，不搬运依赖链
+tsp,backend/app/services/watchlist_ocr,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/strategy,25,LICENSE (MIT),4,按实际导入隔离，不搬运依赖链
+tsp,backend/app/strategy/builtin,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/strategy/prompts,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/strategy/research,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/strategy/seeds,25,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/app/tickflow,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/scripts,14,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/tests,451,LICENSE (MIT),19,按实际导入隔离，不搬运依赖链
+tsp,backend/tests/backtest,45,LICENSE (MIT),5,按实际导入隔离，不搬运依赖链
+tsp,backend/tests/fixtures/custom_signals,20,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/tests/fixtures/strategies,25,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,backend/tests/fixtures/strategies_minute,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,brand,12,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,brand/png,37,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,docs,39,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,docs/engine-platform,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,docs/engine-platform/evidence,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,docs/examples/custom-data-source,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,docs/sponsors,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,examples/data-source-plugin,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,examples/dual-host-data-source,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,examples/open-api,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/page-pack-template,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/page-pack-template/src,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/public,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/public/third-party/lightweight-charts,2,本目录 LICENSE + NOTICE,0,Apache-2.0 含署名要求
+tsp,frontend/src,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components,79,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/charts,18,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/dashboard,13,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/data,29,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/ext-data,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/financials,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/monitor,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/navigation,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/screener,28,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/settings,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/signals,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/stock-analysis,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/stock-table,12,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/components/virtual-list,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/_template,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/abnormal,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/assistant,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/assistant/ui,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/auction-scan,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/concept-analysis,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/financials,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/industry-analysis,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/limit-ladder,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/lots,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/market-regime,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/monitor,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/paper,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/review,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/sidebar-index-intraday,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/signals,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/source-packages,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/stock-analysis,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/stock-auction,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/custom/tivelo,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/data,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/extensions,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/lib,159,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages,20,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/backtest,15,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/backtest/charts,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/backtest/components,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/factors,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/settings,22,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,frontend/src/pages/settings/ai-logos,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,gui-test-screenshots,24,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,mcp-server,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,mcp-server/src/tsp_mcp_server,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,mcp-server/tests,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+tsp,packages/tivelo-contracts,5,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-contracts/examples,2,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-contracts/schemas,1,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-contracts/src/tivelo_contracts,23,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",1,限制・排除
+tsp,packages/tivelo-contracts/src/tivelo_contracts/fixtures,2,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-contracts/tests,12,"packages/tivelo-contracts/{LICENSE,LICENSE-MIT,NOTICE}",12,限制・排除
+tsp,packages/tivelo-data,5,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-data/examples/cn-stock-factors,3,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-data/examples/native-provider,3,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",1,限制・排除
+tsp,packages/tivelo-data/examples/tsp-extension-field,3,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",1,限制・排除
+tsp,packages/tivelo-data/src/tivelo_data,27,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",24,限制・排除
+tsp,packages/tivelo-data/src/tivelo_data/adapters,9,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",7,限制・排除
+tsp,packages/tivelo-data/src/tivelo_data/http,7,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",4,限制・排除
+tsp,packages/tivelo-data/src/tivelo_data/legacy,11,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",2,限制・排除
+tsp,packages/tivelo-data/tests,24,"packages/tivelo-data/{LICENSE,LICENSE-MIT,NOTICE}",23,限制・排除
+tsp,packages/tivelo-extensions,5,"packages/tivelo-extensions/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-extensions/src/tivelo_extensions,7,"packages/tivelo-extensions/{LICENSE,LICENSE-MIT,NOTICE}",5,限制・排除
+tsp,packages/tivelo-extensions/tests,1,"packages/tivelo-extensions/{LICENSE,LICENSE-MIT,NOTICE}",1,限制・排除
+tsp,packages/tivelo-market-cn,5,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn,16,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",13,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/calendar_presets,2,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/etf_presets,1,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/fee_presets,2,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/legacy,3,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/price_presets,2,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/src/tivelo_market_cn/quantity_presets,2,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",0,限制・排除
+tsp,packages/tivelo-market-cn/tests,16,"packages/tivelo-market-cn/{LICENSE,LICENSE-MIT,NOTICE}",16,限制・排除
+tsp,packaging,8,LICENSE + 另核语言包、图标及打包输入,1,第三方与引擎链暂停
+tsp,screenshots,22,LICENSE (MIT),0,宣传素材/标识/截图另核权
+tsp,scripts,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.,17,LICENSE (MIT),0,仅自有代码，资料和构建输入另核
+dsa,.agents/plugins,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.agents/skills/analyze-issue,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.agents/skills/analyze-pr,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.agents/skills/fix-issue,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.claude-plugin,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.claude/skills/analyze-issue,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.claude/skills/analyze-pr,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.claude/skills/fix-issue,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.github,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.github/ISSUE_TEMPLATE,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.github/instructions,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.github/scripts,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,.github/workflows,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,api,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,api/middlewares,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,api/v1,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,api/v1/endpoints,17,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,api/v1/schemas,17,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-desktop,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-desktop/renderer,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-desktop/scripts,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-desktop/tests,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/public,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/public/assets,3,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,apps/dsa-site/scripts,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/assets,1,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,apps/dsa-site/src/components,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/docs,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/docs/deployment,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/docs/features,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/docs/getting-started,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/docs/reference,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/en/docs,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/en/docs/deployment,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/en/docs/features,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/en/docs/getting-started,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/docs/en/docs/reference,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/content/i18n,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/data,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/pages,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/pages/en,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/src/styles,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-site/tests,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web,14,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/e2e,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/e2e/fixtures,18,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/public,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/api,16,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/api/__tests__,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/assets,1,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,apps/dsa-web/src/components/StockAutocomplete,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/StockAutocomplete/__tests__,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/alerts,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/alerts/__tests__,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/backtest,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/backtest/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/common,29,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/common/__tests__,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/dashboard,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/dashboard/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/decision-signals,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/decision-signals/__tests__,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/history,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/history/__tests__,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/i18n,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/layout,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/layout/__tests__,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/market-review,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/market-review/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/report,17,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/report/__tests__,16,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/run-flow,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/run-flow/__tests__,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/screening,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/screening/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/settings,17,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/settings/__tests__,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/strategy,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/strategy/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/tasks,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/tasks/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/theme,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/theme/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/watchlist,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/components/watchlist/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/contexts,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/contexts/__tests__,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/data,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/desktop,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/desktop/__tests__,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/hooks,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/hooks/__tests__,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/i18n,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/locales,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/pages,12,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/pages/__tests__,14,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/stores,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/stores/__tests__,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/types,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/utils,34,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/src/utils/__tests__,22,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,apps/dsa-web/tests,6,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,bot,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,bot/commands,13,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,bot/platforms,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,data_provider,26,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docker,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs,60,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs/architecture,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs/assets,22,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,docs/assets/dsa_vi,10,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,docs/assets/dsa_vi/darklogo.iconset,11,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,docs/assets/dsa_vi/lightlogo.iconset,11,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,docs/bot,21,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs/docker,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs/examples,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,docs/examples/grok_bot,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,evals/agent_trajectory,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,plugin/.claude-plugin,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,plugin/.codex-plugin,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,plugin/skills/stock_analyzer,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,scripts,28,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,scripts/stock_index_seeds,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src,33,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/agent,30,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/agent/agents,7,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/agent/skills,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/agent/strategies,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/agent/tools,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/assets/share_image,1,LICENSE (MIT),0,宣传素材/标识/截图另核权
+dsa,src/brokers,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/brokers/futu,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/brokers/ibkr,4,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/core,16,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/data,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/llm,23,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/notification_sender,16,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/patches,2,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/repositories,11,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/schemas,10,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/services,75,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,src/services/screening,24,THIRD_PARTY_NOTICES.md + src/services/screening/LICENSE,0,衍生 Apache-2.0，根 MIT 原创例外 factor_mapping.py
+dsa,src/services/screening/strategies,12,THIRD_PARTY_NOTICES.md + src/services/screening/LICENSE,0,衍生 Apache-2.0，根 MIT 原创例外 us_liquid_momentum.yaml
+dsa,src/utils,8,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,strategies,21,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,templates,5,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,tests,375,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,tests/agent,9,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,tests/fixtures,1,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,tests/fixtures/agent_trajectory,3,LICENSE (MIT),0,核原作与依赖后可带声明复用
+dsa,tests/fixtures/notification_reports,3,LICENSE (MIT),0,核原作与依赖后可带声明复用

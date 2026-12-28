@@ -1,0 +1,285 @@
+{
+  "fixtureOnly": true,
+  "originalWorker": true,
+  "originalReply": true,
+  "scope": "No authentication, account or live network test. Injected bytes and fixed clock.",
+  "reports": {
+    "normal": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "4455930a18eef99105f3d2a7ee9305b0acf081d987b0f575655d6a2542db03db",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-25",
+          "memberCount": 247,
+          "complete": true,
+          "declared": 247,
+          "pages": 3,
+          "fetched": 247
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-25",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "observed-unverified",
+      "errors": [],
+      "versions": 1,
+      "daily": 1,
+      "admission": {
+        "eligible": true,
+        "reason": null
+      },
+      "overlap": 1
+    },
+    "old": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "5f10db8982998a0629ad9589b77474d63017617fd17a66222a81547a1933f043",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-24",
+          "memberCount": 247,
+          "complete": true,
+          "declared": 247,
+          "pages": 3,
+          "fetched": 247
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-24",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "observed-unverified",
+      "errors": [],
+      "versions": 1,
+      "daily": 0,
+      "admission": {
+        "eligible": false,
+        "reason": "provider-members-or-same-day-evidence-incomplete"
+      },
+      "overlap": 1
+    },
+    "future": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "4eaeca850b88400ff17263d99acac371fffc80f3241f40f6f00fa57f51fbd701",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": null,
+          "memberCount": 247,
+          "complete": true,
+          "declared": 247,
+          "pages": 3,
+          "fetched": 247
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": null,
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "unknown",
+      "errors": [],
+      "versions": 1,
+      "daily": 0,
+      "admission": {
+        "eligible": false,
+        "reason": "provider-members-or-same-day-evidence-incomplete"
+      },
+      "overlap": 1
+    },
+    "denominator": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "86c53cbb7f23696d85d8a0b6bebbf86d45c07dbd4aa93bad93b2fd59a2cd6fd7",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-25",
+          "memberCount": null,
+          "complete": false,
+          "declared": 247,
+          "pages": 2,
+          "fetched": 100
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-25",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "unknown",
+      "errors": [
+        {
+          "source": "members",
+          "code": "BK1234",
+          "message": "分页期间总数变化"
+        }
+      ],
+      "versions": 1,
+      "daily": 0,
+      "admission": {
+        "eligible": false,
+        "reason": "provider-members-or-same-day-evidence-incomplete"
+      },
+      "overlap": 0
+    },
+    "duplicate": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "e0afbad1d7d20f9ffb3068cc1b9e4c7fcf2cfc22be6de0cf2618676b249f149c",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-25",
+          "memberCount": null,
+          "complete": false,
+          "declared": 247,
+          "pages": 2,
+          "fetched": 100
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-25",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "unknown",
+      "errors": [
+        {
+          "source": "members",
+          "code": "BK1234",
+          "message": "分页身份、名称、市场或唯一性无效"
+        }
+      ],
+      "versions": 1,
+      "daily": 0,
+      "admission": {
+        "eligible": false,
+        "reason": "provider-members-or-same-day-evidence-incomplete"
+      },
+      "overlap": 0
+    },
+    "missing": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "dadf572b90d403b1f08e419522d42dcf53984df43b42031cdcacf469a67e2bc8",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-25",
+          "memberCount": null,
+          "complete": false,
+          "declared": 247,
+          "pages": 1,
+          "fetched": 100
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-25",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "unknown",
+      "errors": [
+        {
+          "source": "members",
+          "code": "BK1234",
+          "message": "HTTP 503"
+        }
+      ],
+      "versions": 1,
+      "daily": 0,
+      "admission": {
+        "eligible": false,
+        "reason": "provider-members-or-same-day-evidence-incomplete"
+      },
+      "overlap": 0
+    },
+    "recovered": {
+      "postStatus": 200,
+      "readStatus": 200,
+      "ok": true,
+      "provider": "eastmoney-current-board-members",
+      "readbackMatches": true,
+      "snapshotHash": "dc872e204718562fafc02b162ce1f1879d3ad93cd67b8b672e3ef58fbf064c92",
+      "coverage": [
+        {
+          "code": "BK1234",
+          "quoteDate": "2026-12-25",
+          "memberCount": 247,
+          "complete": true,
+          "declared": 247,
+          "pages": 3,
+          "fetched": 247
+        },
+        {
+          "code": "BK1034",
+          "quoteDate": "2026-12-25",
+          "memberCount": 103,
+          "complete": true,
+          "declared": 103,
+          "pages": 2,
+          "fetched": 103
+        }
+      ],
+      "status": "observed-unverified",
+      "errors": [],
+      "versions": 2,
+      "daily": 1,
+      "admission": {
+        "eligible": true,
+        "reason": null
+      },
+      "overlap": 1
+    }
+  }
+}

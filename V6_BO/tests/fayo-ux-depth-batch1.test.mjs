@@ -6,7 +6,7 @@ const source=name=>readFileSync(new URL('../public/nova/'+name,import.meta.url),
 test('17 original workspace routes survive; restricted workspaces are not promoted',()=>{
  assert.equal(productRows.length,17);
  for(const row of productRows){assert.equal(activeProduct(row[2],row[3])?.[0],row[0]);}
- assert.deepEqual(visibleProductRows('read'),productRows.filter(row=>!row[5]));
+ assert.deepEqual(visibleProductRows('read'),[]);assert.deepEqual(visibleProductRows('edit'),productRows);
 });
 test('strategy alias maps to the original strategy workspace and missing subroute is safe',()=>{
  assert.equal(activeProduct('lab','strategies')[0],'strategy');

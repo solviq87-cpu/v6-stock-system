@@ -269,7 +269,104 @@ function closeModelTrials(archive,{now=Date.now()}={}){
  }
  return {closedCandidateIds};
 }
-function buildGovernance({archive,samples=[],walkforward={},quality={},execution={},feedback={},now=Date.now()}={}){
+// Read-only projection of the already frozen industry/size-neutral multi-horizon
+// IC audit. It is a descriptive receipt inside the governance report only: it
+// never changes decay reasons, factor review triggers, model comparison,
+// environments, probability, weights or any approval/trade authority.
+const INDUSTRY_HORIZON_NOTE='行业内双侧去均值IC不是行业中性化可成交净收益；不自动改正式权重、原四策略或模拟盘；仅为只读描述，不触发晋级或既有限定判定。';
+const INDUSTRY_HORIZON_FLAGS=Object.freeze({researchOnly:true,canTrade:false,
+ canNotify:false,canApprove:false,productionWeightsChanged:false,writesAccount:false});
+const HORIZON_WINDOW_FIELDS=['tradingDays','signalDays','observedSignals',
+ 'pendingSignals','missingOrCorporateAction','observedFraction'];
+const HORIZON_FACTOR_FIELDS=['rawICDays','meanRawIC','industryNeutralICDays',
+ 'meanIndustryNeutralIC','insufficientIndustryDays','taxonomyMismatchDays',
+ 'matchedIndustryDays','meanMatchedRawIC','meanMatchedNeutralIC',
+ 'withinIndustrySelectionDays','meanWithinIndustrySelectionSpreadPct',
+ 'styleExposure','independentHoldoutCertified','industryNeutralStatus'];
+const pickFields=(row,fields)=>Object.fromEntries(fields.filter(key=>row&&Object.hasOwn(row,key)).map(key=>[key,row[key]]));
+function industryHorizonReadout(audit,{now=Date.now()}={}){
+ const unknown=reason=>({status:'unknown',asOf:now,reason,batchCount:null,
+  factorIds:[],feedFingerprint:null,fingerprint:null,windows:[],consistency:{},
+  sourceStatus:'imported-unverified',limitations:[],note:INDUSTRY_HORIZON_NOTE,
+  ...INDUSTRY_HORIZON_FLAGS});
+ if(!audit||typeof audit!=='object')return unknown('missing-industry-horizon-audit');
+ const checked=require('./factor-industry-multihorizon').validateIndustryHorizonAudit(audit,{now});
+ if(!checked.valid)return unknown(checked.reason);
+ return {status:'descriptive-unverified',asOf:now,batchCount:audit.batchCount,
+  factorIds:[...audit.factorIds],feedFingerprint:audit.feedFingerprint,
+  fingerprint:audit.fingerprint,
+  windows:audit.windows.map(w=>({...pickFields(w,HORIZON_WINDOW_FIELDS),
+   factors:Object.fromEntries(audit.factorIds.map(id=>[id,
+    pickFields(w.factors[id],HORIZON_FACTOR_FIELDS)]))})),
+  consistency:Object.fromEntries(Object.entries(audit.consistency).map(([id,row])=>[id,{...row}])),
+  sourceStatus:'imported-unverified',limitations:[...audit.limitations],
+  note:INDUSTRY_HORIZON_NOTE,...INDUSTRY_HORIZON_FLAGS};
+}
+// Read-only projection of the already computed research attempt coverage. It is
+// a descriptive receipt inside the governance report only: unknown stays null,
+// no factor rows are invented, and no gate, weight or authority is changed.
+const ATTEMPT_COVERAGE_NOTE='描述性尝试覆盖，不是因子晋级、训练批准或交易权限；未知不填 0';
+const ATTEMPT_COVERAGE_FLAGS=Object.freeze({researchOnly:true,canTrade:false,
+ canNotify:false,canApprove:false,productionWeightsChanged:false,writesAccount:false});
+const ATTEMPT_COVERAGE_LIMITATIONS=Object.freeze([
+ '描述性尝试覆盖只记录已有研究尝试与对齐计数，不构成因子晋级、训练批准或交易权限。',
+ '未知不填 0；未观测不写成失败或零，不补造逐因子记录。',
+ '不自动改正式权重、原四策略或模拟盘；不新增状态枚举、阈值或审批逻辑。']);
+const ATTEMPT_COVERAGE_FACTOR_FIELDS=['factorId','attempts','observed','unknown',
+ 'observedZero','aligned','notAlignedOrUnknown','coverage'];
+const attemptCoverageUnit=x=>x===null||finite(x)&&x>=0&&x<=1;
+const attemptCoverageRatio=(x,aligned,attempts)=>x===null||attemptCoverageUnit(x)&&x===(attempts?aligned/attempts:null);
+const attemptCount=x=>Number.isSafeInteger(x)&&x>=0;
+function attemptCoverageReason(coverage){
+ if(!coverage||typeof coverage!=='object'||Array.isArray(coverage))return 'missing-attempt-coverage';
+ if(coverage.mode!=='research-attempt-coverage-v1')return 'invalid-attempt-coverage-mode';
+ if(coverage.canTrade!==false||coverage.canApprove!==false||coverage.productionWeightsChanged!==false)return 'invalid-attempt-coverage-authority-flag';
+ if(!['observed-coverage','no-observations','unknown'].includes(coverage.status))return 'invalid-attempt-coverage-status';
+ const reasons=coverage.reasons;
+ if(!reasons||typeof reasons!=='object'||Array.isArray(reasons)||Object.keys(reasons).some(key=>!key)||
+    Object.values(reasons).some(value=>!attemptCount(value)))return 'invalid-attempt-coverage-reasons';
+ // The producer's 'unknown' skeleton intentionally carries null counters.
+ if(coverage.status==='unknown')return null;
+ if(!attemptCount(coverage.attempts)||!attemptCount(coverage.aligned)||!attemptCount(coverage.excluded)||
+    !attemptCount(coverage.duplicateChecks)||coverage.aligned+coverage.excluded>coverage.attempts)return 'invalid-attempt-coverage-counts';
+ if(!attemptCoverageUnit(coverage.coverage))return 'invalid-attempt-coverage-ratio';
+ if(!Array.isArray(coverage.factors))return 'invalid-attempt-coverage-factors';
+ const seen=new Set();
+ for(const row of coverage.factors){
+  if(!row||typeof row!=='object'||Array.isArray(row)||typeof row.factorId!=='string'||!row.factorId||seen.has(row.factorId))return 'invalid-attempt-coverage-factor-identity';
+  seen.add(row.factorId);
+  if(!['attempts','observed','unknown','observedZero','aligned','notAlignedOrUnknown'].every(key=>attemptCount(row[key])))return 'invalid-attempt-coverage-factor-counts';
+  if(row.observed+row.unknown!==row.attempts||row.aligned+row.notAlignedOrUnknown!==row.attempts||
+     row.observedZero>row.observed||row.aligned>row.observed)return 'inconsistent-attempt-coverage-factor-arithmetic';
+  if(!attemptCoverageRatio(row.coverage,row.aligned,row.attempts))return 'inconsistent-attempt-coverage-factor-ratio';
+ }
+ if(coverage.status==='observed-coverage'&&coverage.attempts===0)return 'inconsistent-attempt-coverage-status';
+ if(coverage.status==='no-observations'&&coverage.attempts!==0)return 'inconsistent-attempt-coverage-status';
+ return null;
+}
+function factorAttemptCoverageReadout(coverage,{now=Date.now()}={}){
+ const unknown=(reason,reasons={})=>({status:'unknown',asOf:now,reason,mode:null,
+  attempts:null,aligned:null,excluded:null,duplicateChecks:null,coverage:null,
+  reasons:{...reasons},factors:[],note:ATTEMPT_COVERAGE_NOTE,
+  limitations:[...ATTEMPT_COVERAGE_LIMITATIONS],...ATTEMPT_COVERAGE_FLAGS});
+ if(!Number.isSafeInteger(now)||now<=0)return unknown('invalid-attempt-coverage-clock');
+ if(now>Date.now())return unknown('future-as-of');
+ const reasons=coverage?.reasons;
+ const preserved=reasons&&typeof reasons==='object'&&!Array.isArray(reasons)&&
+  Object.values(reasons).every(value=>attemptCount(value))?reasons:{};
+ const reason=attemptCoverageReason(coverage);
+ if(reason)return unknown(reason,preserved);
+ if(coverage.status==='unknown')return unknown('unknown-attempt-coverage',preserved);
+ if(coverage.status==='no-observations')return unknown('no-observations',preserved);
+ return {status:'descriptive-unverified',asOf:now,mode:coverage.mode,
+  attempts:coverage.attempts,aligned:coverage.aligned,excluded:coverage.excluded,
+  duplicateChecks:coverage.duplicateChecks,coverage:coverage.coverage,
+  reasons:{...coverage.reasons},
+  factors:coverage.factors.map(row=>pickFields(row,ATTEMPT_COVERAGE_FACTOR_FIELDS)),
+  note:ATTEMPT_COVERAGE_NOTE,limitations:[...ATTEMPT_COVERAGE_LIMITATIONS],
+  ...ATTEMPT_COVERAGE_FLAGS};
+}
+function buildGovernance({archive,samples=[],walkforward={},quality={},execution={},feedback={},industryHorizonAudit=null,factorAttemptCoverage=null,now=Date.now()}={}){
  const normalized=samples.map(r=>({...r,definitionFingerprints:Object.fromEntries(Object.keys(r.values||{}).map(id=>[id,r.evidence?.[id]?numeric.fingerprint(numeric.numericDefinition(id,r.evidence[id])):null]))}));
  const drift=pairedFactorDiagnostics(normalized,walkforward,{now});
  const latest=(walkforward.folds||[]).filter(f=>f.status==='evaluated').at(-1);
@@ -288,6 +385,6 @@ function buildGovernance({archive,samples=[],walkforward={},quality={},execution
  if(execution.overall?.costStressPassed===false)reasons.push({code:'COST_PRESSURE',scope:'verified-settlements',meaning:'原结算在假设成本压力下未通过；不等于真实成本已经上涨'});
  const executionSummary=groups=>Object.fromEntries(Object.entries(groups||{}).map(([k,v])=>[k,{samples:v.samples,status:v.status,netReturnPct:v.scenarios?.find(r=>r.slippageBps===0&&r.feeMultiplier===1)?.meanTradeNetReturnPct??null,costStressPassed:v.costStressPassed??null,portfolioDrawdownPct:null}]));
  const environments=executionSummary(execution.byRegime);
- return {schemaVersion:1,mode:'fayo-research-governance-readonly',asOf:now,status:reasons.some(r=>r.code!=='INSUFFICIENT_MATCHED_SAMPLES')?'review-observed-unverified':'unknown',decay:{status:'unverified',reasons,verifiedDecay:false,drift,executionDeviation:null,causalAttribution:null},factors:health,modelComparison:comparison,modelHistory:{approved:(archive?.versions||[]).filter(v=>real(v)&&time(v.approvedAt)!==null&&time(v.approvedAt)<=now).slice(-20).map(v=>({number:v.number,candidateId:v.candidateId,approvedAt:v.approvedAt,modelFingerprint:v.numericModel?.fingerprint??null,trainingFingerprint:v.numericModel?.trainingFingerprint??null,previousVersion:(v.number||1)-1,reason:v.reason??null})),candidates:(feedback.archivedCandidates||[]).slice(-20)},environments:{status:Object.keys(environments).length?'observed-unverified':'missing-original-regime-settlements',byRegime:environments,byStrategy:executionSummary(execution.byStrategy),byCycle:execution.byCycle||{},factorHoldoutByCycle:latest?.strata?.test||{},applicableStrategies:null,changesRiskThresholds:false},probability:{status:'not-certified',targets:require('./probability-reliability').TARGETS,types:{score:'规则评分，非概率','historical-frequency':'对应成熟样本的历史频率','model-estimate':'未经独立校准的事件估计','calibrated-probability':'需独立校准验证及认证；当前无认证'},calibrationCertified:false},executionAttribution:execution.overall?.scenarios?.find(r=>r.slippageBps===0&&r.feeMultiplier===1)?.attribution??null,canTrade:false,canApprove:false,canNotify:false,productionWeightsChanged:false,writesAccount:false};
+ return {schemaVersion:1,mode:'fayo-research-governance-readonly',asOf:now,status:reasons.some(r=>r.code!=='INSUFFICIENT_MATCHED_SAMPLES')?'review-observed-unverified':'unknown',decay:{status:'unverified',reasons,verifiedDecay:false,drift,executionDeviation:null,causalAttribution:null},factors:health,modelComparison:comparison,modelHistory:{approved:(archive?.versions||[]).filter(v=>real(v)&&time(v.approvedAt)!==null&&time(v.approvedAt)<=now).slice(-20).map(v=>({number:v.number,candidateId:v.candidateId,approvedAt:v.approvedAt,modelFingerprint:v.numericModel?.fingerprint??null,trainingFingerprint:v.numericModel?.trainingFingerprint??null,previousVersion:(v.number||1)-1,reason:v.reason??null})),candidates:(feedback.archivedCandidates||[]).slice(-20)},environments:{status:Object.keys(environments).length?'observed-unverified':'missing-original-regime-settlements',byRegime:environments,byStrategy:executionSummary(execution.byStrategy),byCycle:execution.byCycle||{},factorHoldoutByCycle:latest?.strata?.test||{},applicableStrategies:null,changesRiskThresholds:false},probability:{status:'not-certified',targets:require('./probability-reliability').TARGETS,types:{score:'规则评分，非概率','historical-frequency':'对应成熟样本的历史频率','model-estimate':'未经独立校准的事件估计','calibrated-probability':'需独立校准验证及认证；当前无认证'},calibrationCertified:false},executionAttribution:execution.overall?.scenarios?.find(r=>r.slippageBps===0&&r.feeMultiplier===1)?.attribution??null,industryHorizonReadout:industryHorizonReadout(industryHorizonAudit,{now}),factorAttemptCoverageReadout:factorAttemptCoverageReadout(factorAttemptCoverage,{now}),canTrade:false,canApprove:false,canNotify:false,productionWeightsChanged:false,writesAccount:false};
 }
 module.exports={pairedFactorDiagnostics,prospectiveComparison,modelComparison,buildGovernance,registerModelTrials,closeModelTrials,TRIAL_POLICY};

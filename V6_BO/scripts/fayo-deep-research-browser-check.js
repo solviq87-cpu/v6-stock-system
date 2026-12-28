@@ -162,7 +162,12 @@ async function checkDerivativeImport(page,current,viewport){
  await page.screenshot({path:path.join(output,'deep-'+viewport.width+'-derivatives-isolated.png'),fullPage:true});
  const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'导出本次研究证据',exact:true}).click();
  const exported=JSON.parse(fs.readFileSync(await (await downloaded).path(),'utf8')).research.modules[69].assetTransmission.derivatives;
- assert.deepEqual(exported,p);assert.equal(JSON.stringify(current.account),current.accountBytes);
+ const expected=structuredClone(p);
+ for(const snapshot of expected.snapshots){
+  assert.equal(snapshot.result.authorizationVerified,false);
+  delete snapshot.result.authorizationVerified; // Export redacts authorization fields, even false flags.
+ }
+ assert.deepEqual(exported,expected);assert.equal(JSON.stringify(current.account),current.accountBytes);
 }
 async function checkRelationshipImport(page,current,viewport){
  await page.getByLabel('深度研究主题',{exact:true}).selectOption('relations');

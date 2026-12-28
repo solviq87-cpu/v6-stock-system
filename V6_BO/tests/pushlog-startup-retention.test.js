@@ -31,7 +31,7 @@ function roundTrip(t, current, durable) {
     () => { startupCapCalls++; throw Error("Cannot access 'DATA_CAP' before initialization"); }, quiet);
   assert.equal(startupCapCalls, 0, 'startup must not read the later DATA_CAP binding');
   assert.equal(JSON.stringify(durable), beforeDurable, 'input durable rows must not be edited');
-  const atomicWrite = new Function('fs', 'console', originalFunction('atomicWrite') + ';return atomicWrite;')(fs, quiet);
+  const atomicWrite = new Function('fs', 'console', 'require', originalFunction('atomicWrite') + ';return atomicWrite;')(fs, quiet, require('node:module').createRequire(path.join(__dirname, '..', 'server.js')));
   const mirror = new Function('fs', 'path', 'DURABLE_DIR', 'atomicWrite', 'PUSH_LOG', 'S', 'console', originalFunction('mirrorDurable') + ';return mirrorDurable;')
     (fs, path, durableDir, atomicWrite, memory, {marketBeta: {synthetic: true}}, quiet);
   const flush = new Function('atomicWrite', 'PUSH_LOG_FILE', 'PUSH_LOG', 'dataCapOf', 'mirrorDurable', 'pushIsOutStatus', 'console', originalFunction('pushLogFlush') + ';return pushLogFlush;')

@@ -95,7 +95,8 @@ console.log('\n[3] 关键聚合字段不许被 undefined 污染成 NaN');
   // computeMainline 的 lbSum 曾是最大嫌疑：`g.lbSum += lb` 若 lb 为 undefined → 整个板块的键变 NaN
   const i = SRC.indexOf('function computeMainline');
   const seg = SRC.slice(i, i + 2600);
-  ok(/const lb = z\.limitUpCount \|\| 1;/.test(seg), '⚠️ computeMainline 的 lb 有 || 兜底（否则 lbSum 变 NaN，主线排序全废）');
+  ok(seg.includes('const lb = boardHeight(z);') && seg.includes('if (lb === null)') &&
+    seg.includes('else if (g.lbSum !== null)') && seg.includes('incompleteGroups:arr'), '缺板位禁止累加及发布主线排名');
   ok(/g\.lbSum \+= lb;/.test(seg), 'lbSum 确实在累加 lb（兜底位置正确）');
   // 反证
   ok(!Number.isFinite(undefined + 1), '反证前提：undefined 参与加法确实是 NaN（所以兜底不能省）');

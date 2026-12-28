@@ -1,0 +1,53 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-88",
+ "workItem": "notification-dedup-audit 预留去重只读审计接进风险工作台只读 view",
+ "capturedAt": "2026-12-24T20:57:43+08:00",
+ "baselineHead": "9ac1290",
+ "scope": "V6_BO/src/server/risk-workbench-runtime.js（:15 require、:18-100 严格校验 + unknown 块、:258-261 report.runtime 追加字段；84 insertions / 1 deletion）、新增 V6_BO/tests/risk-workbench-notification-dedup-audit.test.js（6 测试）、新增本证据。未改 server.js、src/core 下任何生产者、src/server/participation-lifecycle-runtime.js、三处文档或其它代理独占文件。",
+ "rootCause": "V6_BO/src/core/notification-dedup-audit.js:31-91 仅被 tests/notification-dedup-audit.test.js 调用；预留去重只读审计（diagnosticOnly/canNotify=false/cooldownCoverage='unknown'）已实现，但风险工作台只读 view 不投影它。",
+ "modules": [
+  {
+   "id": "WB-88-A",
+   "workItem": "report.runtime 追加严格校验后的只读审计",
+   "consumer": "/api/risk-workbench (server.js:29887) 与 /api/research/risk-center (server.js:29932) → createRiskWorkbenchRuntime#read → notifications.read（现 :237，createRiskAlertLifecycle#view 的 groups[].notificationReview.rows）→ report.runtime（:258-261）→ filterRiskWorkbench（:262）→ 原风险中心页；同内核亦由 src/server/participation-lifecycle-runtime.js:6 复用。",
+   "implementation": "复用同一次 alertView.groups[].notificationReview.rows 与同一 now，无新权限/请求/读取/clock（实测 clock=6、readers=BASE_CALLS 与 HEAD 一致）。:18-100 严格校验 schemaVersion=1/kind/status、diagnosticOnly=true、canNotify/canTrade=false、cooldownCoverage 仅 'unknown'、summary 与 reservedKeys.supplied===null 的缺项语义、rows verdict 枚举与 digest([eventId,'private-original-queue']) 绑定；不符一律整块 unknown + 6 个可核 reason 码，summary/rows 为 null（不补零），不生成通知/交易入口。既有 13 个 runtime 字段与其它段落逐字不变。",
+   "before": "git show HEAD:V6_BO/src/server/risk-workbench-runtime.js 覆盖后新测试 6 项 1 pass / 5 fail（编号 1-5）。",
+   "after": "恢复修复版（cmp 逐字验证）6 pass / 0 fail；主代理统一红态覆盖 4 个已跟踪生产文件后 18 项 1 pass / 17 fail，恢复后 18/18/0。",
+   "test": "tests/risk-workbench-notification-dedup-audit.test.js（6 测试：:120 源码字面接线、:133 形状枚举、:162 无预留/无视图、:187 23 组伪造、:217 非有限值伪造视图、:230 既有合同/请求数）。因该链环境门较多，红绿主口径用纯 JS 直调与源码字面断言，不以 0700/fsync 环境门为主口径。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 git diff stat（+84/-1）、独立复跑新测试 6/6/0，确认既有 13 个 runtime 字段与其它段落未动。",
+  "adjacent": "四文件组合（三相邻 + 新测试）：红 38/10/28（失败 4、11-15、17-38）、绿 38/15/23（失败 4、17-38），逐条一致。环境门集中登记：4 = notification-dedup-audit.test.js 第 4 项『研究目录须为0700』（3/4）；17-38 = risk-workbench-runtime-notifications.test.js 1-22 共 22 项『账户锁需要可用的系统util-linux flock工具』；notification-delivery-view.test.js 两态均 6/6/0；skipped 0、条件跳过 0、不绕过、不计通过。主代理 12 文件相邻大组合两树同为 93/50/43、失败编号逐条一致。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-09；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线一致。",
+  "projectCheck": "npm run check exit=0、failures=[]；git diff --check OK；两个改动文件 node --check OK。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "四份名单（policyFiles=16、SEEDS=26、research-workspace.js:15 files=24、signal-rule-manifest.js:5 FILES=25）实测均不含落点及相关 core 生产者；落点与 notification-dedup-audit.js 全 OUT 闭包与四名单（research-workspace-store.js 为既有 rw 名单/闭包成员，未改）。diagnosticImplementationManifest({root}) 实测 456 文件、fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4（非 455/5256ca6a）：并行 WB-87 在闭包内 src/server/research-workspace-job.js:212 新增 require('../core/pick-review-precheck') 使 pick-review-precheck.js 进入闭包并改指纹；本代理以 HEAD 态/修复态两态实测指纹与文件数完全相同，本批自身改动不产生指纹变化。",
+  "distinction": "本批既无 implementationFingerprint 变化也无 policyFiles 预注册算法源码指纹失效；指纹变化完全由并行 WB-87 产生，已在 UNIFIED-09 按既有 fail-closed 登记。"
+ },
+ "tradeoffs": [
+  "只投影既有 diagnosticOnly 审计；cooldownCoverage 保持 'unknown'，无预留数据时 verdict 全 unknown、不补零，不把未知冷却覆盖写成已验证。",
+  "复用同一次 alertView 与同一 now，无第二读取或预留来源；既有 notifications.read() 与 filterRiskWorkbench 合同不受影响。",
+  "红绿主口径避开 0700/fsync 环境门噪声，用源码字面接线 + 纯 JS 直调断言。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、util-linux flock 缺失（22 项）、symlink、目录 fsync、隔离 HTTP/私有夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式权重、风险门、试验预算、预注册或历史冻结档",
+   "server.js、src/core/notification-dedup-audit.js、src/server/participation-lifecycle-runtime.js、src/core/research-workspace-store.js 均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 risk-workbench-runtime.js 的 :15、:18-100、:258-261，删除新增测试与本文档即可恢复旧 risk runtime；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

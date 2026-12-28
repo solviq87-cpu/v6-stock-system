@@ -1,0 +1,4 @@
+{"test":"ordinary","attempts":1,"returnedNoMarketData":true,"stopped":true,"remaining":1,"nextProcessWouldAllow":false,"passed":true}
+{"test":"rollback","attempts":1,"returnedNoMarketData":true,"stopped":false,"remaining":1,"nextProcessWouldAllow":true,"passed":false}
+{"test":"http-error","attempts":1,"returnedNoMarketData":true,"stopped":false,"remaining":1,"nextProcessWouldAllow":true,"passed":false}
+{"test":"service-unavailable","attempts":1,"returnedNoMarketData":true,"stopped":false,"remaining":1,"nextProcessWouldAllow":true,"passed":true}

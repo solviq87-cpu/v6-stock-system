@@ -1,0 +1,153 @@
+{
+  "quotes": {
+    "views": [
+      {
+        "entry": "/",
+        "role": "edit",
+        "code": "000586",
+        "original": 12.61,
+        "quoteAt": 1797840555000,
+        "displayed": "—",
+        "isolated": true,
+        "timingControls": [
+          {
+            "deltaMs": -1000,
+            "dated": true,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 0,
+            "dated": true,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 1000,
+            "dated": false,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 1000,
+            "dated": true,
+            "quarantined": false
+          }
+        ]
+      },
+      {
+        "entry": "/",
+        "role": "edit",
+        "code": "600036",
+        "original": 42.52,
+        "quoteAt": 1797840567000,
+        "displayed": "42.52",
+        "isolated": false,
+        "timingControls": []
+      },
+      {
+        "entry": "/m",
+        "role": "view",
+        "code": "000586",
+        "original": 12.61,
+        "quoteAt": 1797840555000,
+        "displayed": "—",
+        "isolated": true,
+        "timingControls": [
+          {
+            "deltaMs": -1000,
+            "dated": true,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 0,
+            "dated": true,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 1000,
+            "dated": false,
+            "quarantined": true
+          },
+          {
+            "deltaMs": 1000,
+            "dated": true,
+            "quarantined": false
+          }
+        ]
+      },
+      {
+        "entry": "/m",
+        "role": "view",
+        "code": "600036",
+        "original": 42.52,
+        "quoteAt": 1797840567000,
+        "displayed": "42.52",
+        "isolated": false,
+        "timingControls": []
+      }
+    ],
+    "sourceSHA256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+    "historicalOnly": true,
+    "control": "000586 duplicate price +1 and timestamp offsets in isolated controls only",
+    "pushCalls": 0
+  },
+  "workers": {
+    "day": "2026-12-21",
+    "reopenedWithNewIdentity": true,
+    "sectorOnly": [],
+    "sectorInput": 0,
+    "boardLookupsPerFlight": 2,
+    "snapshot": "fdd46116e962bd20b5267714",
+    "counts": {
+      "roster": 5582,
+      "observed": 5574,
+      "unobserved": 8,
+      "outsideBoard": 0,
+      "excludedByPolicy": 2543,
+      "missingCapital": 0,
+      "missingHistory": 3001,
+      "invalidHistory": 0,
+      "evaluated": 30,
+      "prescreened": 566,
+      "scored": 26,
+      "rankingCut": 1458,
+      "matched": 15,
+      "marketTurnoverInputs": 9,
+      "turnoverInputs": 5
+    },
+    "perf": {
+      "elapsedMs": 812,
+      "cpuMs": 1117,
+      "maxRssKiB": 140796
+    },
+    "refreshCalls": 32,
+    "scanStarts": 1,
+    "subscribers": 32,
+    "readStarts": 1,
+    "aborted": 16,
+    "completed": 16,
+    "reviewed": 26,
+    "allCancelledUnpublished": true,
+    "changedSessionRejected": true,
+    "forcedTimeoutIsolated": true,
+    "shutdownReleased": true,
+    "stats": {
+      "type": "close-review",
+      "active": 0,
+      "declaredOldGenerationSizeMb": 384,
+      "admitted": 9,
+      "rejected": 0
+    },
+    "historicalOnly": true
+  },
+  "retry": {
+    "forcedFirstDeadlineMs": 1,
+    "admissions": 2,
+    "retryDelayMs": 1012,
+    "additionalRefreshes": 100,
+    "warnings": [
+      "CLOSE_TIMEOUT"
+    ],
+    "snapshot": "fdd46116e962bd20b5267714",
+    "active": 0,
+    "unchangedCounts": true
+  }
+}

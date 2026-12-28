@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-49",
+  "workItem": "第4段攻防策略回放准入与第六章决策身份版本证据",
+  "capturedAt": "2026-12-24T13:52:00+08:00",
+  "baselineHead": "635bd66",
+  "scope": "两处互不重叠的生产门禁/身份接线闭合；不改阈值、白名单、schema、正式权重、验收状态或历史冻结档。",
+  "modules": [
+    {
+      "id": "WB-49-A",
+      "workItem": "不利来源信号不得经白名单洗白为纸面委托（DTL 21.a/21.b、32.h、40.a；FAYO_78 第25项样本隔离与试验预算）",
+      "rootCause": "V6_BO/src/core/market-evidence-quality.js:44-52 的 marketEvidenceAdverse 原只接在 strategy-evidence-replay.js 的分层维度路径（dimensionProblem, historical:true）；replay() 主链 signals 校验不含该门禁，:61-63 白名单重建 signals 与 independent-strategy-attribution.js:173-175 白名单 records 把 adverse 标记全部丢弃，CLI/纸面委托链把 synthetic 等信号当合法原生证据。offline-research-closure.js:31 的 strategyEvidence 入口同样绕过。",
+      "implementation": [
+        "V6_BO/src/core/strategy-evidence-replay.js:55-57：在白名单重建前对原始 s 调用既有 marketEvidenceAdverse，命中即 fail-closed 抛出『策略信号来源含不利证据标记』。",
+        "V6_BO/src/core/independent-strategy-attribution.js:12,136-138：同一门禁接在原始 e 上，覆盖 offline-research-closure 入口。",
+        "V6_BO/tests/strategy-evidence-replay.test.js:182-211：11 种不利标记（synthetic/simulated/mock/fixture/sourceConflict/quoteSourceConflict/retracted、evidenceStatus:conflict、quoteStatus:simulated、retractedAt、expiredAt）逐一断言门禁为真且 throws，并保留干净 signal 正例。"
+      ],
+      "consumer": "V6_BO/scripts/strategy-evidence-replay.js:10-12 的 CLI、V6_BO/src/core/native-strategy-daily-runner.js:319、V6_BO/src/core/strategy-paper-intent-plan.js:24；反例同时验证 buildPaperIntentPlan 的 intentCount 不再由伪造信号产生，干净正例仍为 1。",
+      "before": "node --test V6_BO/tests/strategy-evidence-replay.test.js → 16 项 14 通过 2 失败，新 test 在 {\"synthetic\":true} 报 Missing expected exception",
+      "after": "同命令 16/16、0 失败 0 跳过",
+      "adjacent": "node --test V6_BO/tests/strategy-replay-evidence-integrity.test.js V6_BO/tests/strategy-version-comparison.test.js V6_BO/tests/strategy-evidence-drawdown.test.js V6_BO/tests/independent-strategy-attribution.test.js V6_BO/tests/fayo-d42-native-input-admission.test.js → 40/40，与侦察基线一致，无回归"
+    },
+    {
+      "id": "WB-49-B",
+      "workItem": "decisionId 绑定实际加载的评估器源码指纹（第六章 signalId+版本、同一原发布版本到各接口一致）",
+      "rootCause": "V6_BO/src/core/decision-identity.js:5-12 的 canonical 只含 ruleVersion/day/code/strategyAt/source/mode/plan/positionCapPct/(approvedFactorRanking)，未含 ruleFingerprint；两个不同源码发布版本下做出的同参数决策产生同一个 64hex decisionId，卡片与总账无法回溯实际评估器版本。已实跑确认 a===b 为 true。",
+      "implementation": [
+        "V6_BO/src/core/decision-identity.js：仅当 /^[a-f0-9]{64}$/ 时把 ruleFingerprint 纳入 canonical；缺失或非法值保持原冻结 canonical 对象与旧哈希，绝不重写历史冻结档、不回落或伪造版本。",
+        "V6_BO/src/core/decision-center.js:261,271：两处 decisionIdentity 调用均传入 state.decisionRuleFingerprint（:305 已返回该值，源自 server.js:19007 的 SIGNAL_RULE_SOURCE_HASH）。",
+        "V6_BO/tests/decision-identity-version.test.js：不同合法指纹产生不同 id、12 类无效/缺失指纹保持 LEGACY 且不伪造 A/B、approvedFactorRanking 仍独立参与 canonical，以及 buildDecisionCenter 的 cards 与 decisionEntries 在同一指纹下仍一致、替换评估器版本不能复用旧 id。"
+      ],
+      "consumer": "V6_BO/src/core/decision-center.js 是 decisionIdentity 唯一调用者；卡片侧 V6_BO/public/nova/daily-pick-review.mjs:379-400 的 decisionLedgerReadout 消费 decisionId 与 identityStatus。",
+      "before": "node --test V6_BO/tests/decision-identity-version.test.js → 4 项 0 通过 4 失败",
+      "after": "同命令 4/4、0 失败 0 跳过",
+      "adjacent": {
+        "fayo-decision-model": "32 项 31 通过 1 失败，唯一失败为既有『研究目录须为0700』前置门，业务断言未执行",
+        "fayo-c37-execution-outcome-summary": "7/7",
+        "muse-p1a43-extract + muse-backend-producers": "24/24"
+      }
+    }
+  ],
+  "verification": {
+    "combinedTargeted": {
+      "command": "node --test V6_BO/tests/strategy-evidence-replay.test.js V6_BO/tests/decision-identity-version.test.js V6_BO/tests/fayo-c37-execution-outcome-summary.test.js V6_BO/test/muse-p1a43-extract.test.mjs V6_BO/test/muse-backend-producers.test.mjs",
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "projectCheck": "npm --prefix V6_BO run check 通过，failures=[]；node --check 与 git diff --check 通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "boundaries": {
+    "unchanged": [
+      "不新增第二套门禁或身份引擎，不改阈值/白名单字段/receipt 或 stratification 判定/正式策略权重/风险门/试验预算/预注册",
+      "旧档案无 ruleFingerprint 时 decisionId 逐位保持原冻结哈希",
+      "canTrade、verifiedLive、productionWeightsChanged 语义不变"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 WB-49-A 的 3 个文件与 WB-49-B 的 3 个文件即可分别恢复旧行为；旧冻结档 decisionId 未被重写，无历史数据迁移。"
+}

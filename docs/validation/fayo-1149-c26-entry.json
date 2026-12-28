@@ -1,0 +1,27 @@
+{
+  "isolated": true,
+  "views": [
+    {
+      "width": 1440,
+      "route": "/",
+      "destination": "desk",
+      "stockModuleFailureInjected": true,
+      "links": 2,
+      "actions": [
+        "运行决策链",
+        "读取市场宽度"
+      ]
+    },
+    {
+      "width": 390,
+      "route": "/m",
+      "destination": "sources",
+      "stockModuleFailureInjected": true,
+      "links": 2,
+      "actions": [
+        "分析所选冻结板块"
+      ]
+    }
+  ],
+  "navigationTriggeredJobs": 0
+}

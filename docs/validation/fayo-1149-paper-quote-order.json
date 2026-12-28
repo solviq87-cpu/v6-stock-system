@@ -1,0 +1,24 @@
+{
+  "day": "2026-12-21",
+  "provider": "tencent",
+  "sourceSHA256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "projectionSHA256": "8a0353f0f78667ff0ae98b3038358436e9062ae5d0c43991a2472370ee4e2a07",
+  "original": {
+    "observed": 5574,
+    "previous": 5574,
+    "volume": 5574,
+    "lots": 4958,
+    "shares": 616,
+    "blocked": 5574
+  },
+  "controls": {
+    "numericText": 5574,
+    "contradictions": 5574,
+    "heldOlder": 5574,
+    "sparse": 5574
+  },
+  "live": false,
+  "orders": 0,
+  "notifications": 0,
+  "unchanged": true
+}

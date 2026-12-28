@@ -28,3 +28,34 @@ test('F37 original audit review groups multi-label rejection evidence without ca
  const page=a.review({afterSequence:1,limit:1});assert.equal(page.completeArchive,false);assert.equal(page.coveredEvents,1);
  const cli=require('../scripts/rejection-audit').execute(['review',x.file]);assert.deepEqual(cli,r);assert.deepEqual(a.read(),before);
 });
+
+test('day projection scans rotated records by original request date without guessing missing dates',t=>{
+ const x=setup(t),a=createRejectionAudit(x.auditFile);
+ a.append(rejection(1));
+ a.rotate();
+ const late=rejection(2),missing=rejection(3);
+ late.input.tradeDate='2026-11-04';
+ delete missing.input.tradeDate;
+ a.append(late);
+ a.append(missing);
+ const r=x.app.rejectionsForDay('2026-11-05');
+ assert.equal(r.total,3);
+ assert.equal(r.undated,1);
+ assert.equal(r.count,1);
+ assert.deepEqual(r.rows.map(row=>row.orderId),['o1']);
+ assert.equal(r.head,a.read().head);
+ assert.equal(a.forTradeDay('2026-11-04').rows[0].orderId,'o2');
+});
+
+test('storage faults remain in the verified chain without becoming policy rejections or training leads',t=>{
+ const x=setup(t),a=createRejectionAudit(x.auditFile);
+ a.append(rejection(0));a.rotate();
+ for(const i of [1,2,3])a.append({...rejection(i),reasonCodes:[i===1?'PAPER_WRITE_FAILED':'PAPER_WRITE_UNCERTAIN'],policyVersion:'r1'});
+ const page=a.read(),result=a.review(),day=a.forTradeDay('2026-11-05');
+ assert.equal(page.total,4);assert.equal(page.verified,true);
+ assert.equal(result.coveredEvents,4);assert.equal(result.storageFaults,3);
+ assert.equal(result.distinctRequests,1);
+ assert.deepEqual(result.groups.map(g=>g.reasonCode),['EXAMPLE_TEST_REJECTION']);
+ assert.equal(day.total,4);assert.equal(day.storageFaults,3);assert.equal(day.count,1);
+ assert.equal(day.head,page.head);assert.equal(day.undated,0);
+});

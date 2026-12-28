@@ -1,0 +1,236 @@
+{
+  "start": "2026-12-26T13:17:20.532Z",
+  "end": "2026-12-26T13:17:43.181Z",
+  "revision": "7e33433a2a288a2c5bd107c3ca3faeec61bcb06c",
+  "files": {
+    "src/core/factor-forward-progress.js": "91c7a639bc1467074b23d43df83418b050935fa986fea3966931629553cbe470",
+    "src/core/learning-runtime-preflight.js": "748d71d7bda3c838a75a6d21de14675f8bec612d29f457062f4e4513559156b0",
+    "scripts/factor-research-agent.js": "0b397e1ba7ba5495367475c89a94151de0bc7c4e55e6080c103c42c48228e07e",
+    "public/nova/learning-readout.mjs": "c617a99d988f1f30e52efe0ed484ed74c2714664313290746ddd8940074ace40",
+    "public/nova/tianshu.html": "c9de1d8ff895e79ebade4bf1b550120850577035616c6265cf2c37b0e35ac2c4"
+  },
+  "synthetic": true,
+  "liveForwardDaysAdded": 0,
+  "series": [
+    {
+      "k": 0,
+      "at": 1794816240000,
+      "status": "research-cycle-completed-not-certified",
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "forward60": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-16",
+        "targetDay": null,
+        "frozenDays": 1,
+        "signals": 6,
+        "elapsed": 0,
+        "recorded": 0,
+        "missing": 0,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    {
+      "k": 1,
+      "at": 1794902640000,
+      "status": "research-cycle-completed-not-certified",
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "forward60": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-17",
+        "targetDay": null,
+        "frozenDays": 1,
+        "signals": 6,
+        "elapsed": 1,
+        "recorded": 1,
+        "missing": 0,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    {
+      "k": 5,
+      "at": 1795421040000,
+      "status": "research-cycle-completed-not-certified",
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "forward60": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2026-11-23",
+        "targetDay": null,
+        "frozenDays": 1,
+        "signals": 6,
+        "elapsed": 5,
+        "recorded": 2,
+        "missing": 3,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    {
+      "k": 59,
+      "at": 1802765040000,
+      "status": "research-cycle-completed-not-certified",
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "forward60": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2027-02-16",
+        "targetDay": null,
+        "frozenDays": 1,
+        "signals": 6,
+        "elapsed": 59,
+        "recorded": 3,
+        "missing": 56,
+        "observed": 0,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 6,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    {
+      "k": 60,
+      "at": 1802851440000,
+      "status": "research-cycle-completed-not-certified",
+      "shadow": "skipped-insufficient-matured-h5-days",
+      "forward60": {
+        "status": "recorded",
+        "firstDay": "2026-11-16",
+        "asOf": "2027-02-17",
+        "targetDay": "2027-02-17",
+        "frozenDays": 1,
+        "signals": 6,
+        "elapsed": 60,
+        "recorded": 4,
+        "missing": 56,
+        "observed": 6,
+        "missingOrSuspended": 0,
+        "corporateAction": 0,
+        "immature": 0,
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  ],
+  "reader": {
+    "editor": 200,
+    "viewer": 403,
+    "viewerData": false,
+    "readOnly": true,
+    "forward60": {
+      "status": "recorded",
+      "firstDay": "2026-11-16",
+      "asOf": "2027-02-17",
+      "targetDay": "2027-02-17",
+      "frozenDays": 1,
+      "signals": 6,
+      "elapsed": 60,
+      "recorded": 4,
+      "missing": 56,
+      "observed": 6,
+      "missingOrSuspended": 0,
+      "corporateAction": 0,
+      "immature": 0,
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "autoPromotion": false,
+      "eligibleForPromotion": false,
+      "productionWeightsChanged": false,
+      "prospectiveCertified": false,
+      "verifiedLive": false
+    }
+  },
+  "cards": [
+    {
+      "width": 390,
+      "card": "C21",
+      "lines": [
+        "首批冻结 2026-11-16 · 截至 2027-02-17 已过 60/60 个交易日，逐日归档 4 天，缺 56 天",
+        "首批 6 条 · T+60 到期日 2027-02-17，可核价格 6 条，缺价或停牌 0 条，公司行动待核 0 条",
+        "五交易日学习 · 成熟的独立信号日不足，未更新影子模型",
+        "归档只用于价格观察，真实前向尚未认证，禁止自动晋级"
+      ],
+      "browser": "156.0.8078.79"
+    },
+    {
+      "width": 390,
+      "card": "C32",
+      "lines": [
+        "首批冻结 2026-11-16 · 截至 2027-02-17 已过 60/60 个交易日，逐日归档 4 天，缺 56 天",
+        "首批 6 条 · T+60 到期日 2027-02-17，可核价格 6 条，缺价或停牌 0 条，公司行动待核 0 条",
+        "五交易日学习 · 成熟的独立信号日不足，未更新影子模型",
+        "归档只用于价格观察，真实前向尚未认证，禁止自动晋级"
+      ],
+      "browser": "156.0.8078.79"
+    },
+    {
+      "width": 1280,
+      "card": "C21",
+      "lines": [
+        "首批冻结 2026-11-16 · 截至 2027-02-17 已过 60/60 个交易日，逐日归档 4 天，缺 56 天",
+        "首批 6 条 · T+60 到期日 2027-02-17，可核价格 6 条，缺价或停牌 0 条，公司行动待核 0 条",
+        "五交易日学习 · 成熟的独立信号日不足，未更新影子模型",
+        "归档只用于价格观察，真实前向尚未认证，禁止自动晋级"
+      ],
+      "browser": "156.0.8078.79"
+    },
+    {
+      "width": 1280,
+      "card": "C32",
+      "lines": [
+        "首批冻结 2026-11-16 · 截至 2027-02-17 已过 60/60 个交易日，逐日归档 4 天，缺 56 天",
+        "首批 6 条 · T+60 到期日 2027-02-17，可核价格 6 条，缺价或停牌 0 条，公司行动待核 0 条",
+        "五交易日学习 · 成熟的独立信号日不足，未更新影子模型",
+        "归档只用于价格观察，真实前向尚未认证，禁止自动晋级"
+      ],
+      "browser": "156.0.8078.79"
+    }
+  ]
+}

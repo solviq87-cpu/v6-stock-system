@@ -26,3 +26,62 @@ test('duplicate same rule with conflicting prices is ambiguous and cannot inflat
 test('same-price archive expires and a missing evidence record blocks current confluence',()=>{const hits=[hit('radar/x',{price:10}),hit('radar/y',{price:10})];a.equal(run(row(hits),{now:now+16000}).confluence.status,'no-current-confirmation');a.equal(run(row([...hits,hit('bad',{version:null})])).confluence.status,'blocked');});
 
 test('retained unversioned legacy provenance cannot be certified as current confluence',()=>{const hits=[hit('radar/x',{version:null,price:10}),hit('radar/y',{version:null,price:10})];const r=run(row(hits,{sourceConclusions:[part(hits,{strategyVersion:null})]}));a.equal(r.missingEvidenceCount,2);a.equal(r.archivedRuleCount,0);a.equal(r.confluence.status,'blocked');a.equal(r.confluence.ruleCount,0);a.equal(r.independentEvidenceCount,null);});
+
+test('same-version same-quote family grouping separates labels without changing rank',()=>{
+ const limit=hit('radar/limit-observation',{price:10});
+ const second=(id,patch={})=>run(row([limit,hit(id,{price:10,...patch})]));
+ const relay=second('native/涨停');
+ a.deepEqual(relay.familyReview,{scope:'current-source-time-aligned',distinctFamilies:1,ruleCount:2,rankingModified:false});
+ a.equal(second('radar/flow-trend').familyReview.distinctFamilies,2);
+ a.equal(second('radar/flow-trend').independentEvidenceCount,null);
+ for(const other of [second('native/其他'),second('radar/flow-trend',{version:'v2'}),
+  second('radar/flow-trend',{price:9}),second('radar/flow-trend',{source:'eastmoney'}),
+  second('radar/flow-trend',{quoteAt:at-1})])a.equal(other.familyReview,null);
+});
+
+test('R16 mismatched security IDs cannot reinforce a same-time quote',()=>{
+ const r=run(row([hit('radar/limit-observation',{price:10}),hit('radar/flow-trend',{price:10,code:'600009'})]));
+ a.equal(r.confluence.status,'blocked');a.equal(r.currentAlignedRuleCount,0);a.equal(r.familyReview,null);
+});
+
+test('R16 recomputes family count from original rule IDs even when a cached count is plausible',async()=>{
+ const {strategyReadout}=await import('../public/nova/radar-receipt-view.mjs');
+ const {originalRuleFamily,RULES}=require('../src/core/radar-rule-execution');
+ const names=['竞价','涨停','连板','反包','龙头','资金','大单','流入','回踩','修复','弱转强','趋势','突破','板块','轮动','公告','事件','业绩'];
+ for(const first of RULES)for(const name of names){
+  const second='native/'+name;
+  const x=row([hit(first,{price:10}),hit(second,{price:10})]);
+  const review=x.publicStrategyReview=run(x);
+  const n=new Set([first,second].map(originalRuleFamily)).size;
+  a.equal(review.familyReview.distinctFamilies,n);
+  a.ok(strategyReadout(x,day,now).join(' ').includes(n+' 类策略'),name);
+  review.familyReview.distinctFamilies=3-n;
+  a.deepEqual(strategyReadout(x,day,now),['公开策略证据待核验']);
+ }
+});
+test('R16 a late or withdrawn hit invalidates current confirmation before and after readback',async()=>{
+ const {publicReadoutClocks,radarSourceRules,strategyReadout}=await import('../public/nova/radar-receipt-view.mjs');
+ for(const layer of ['','quality','feed','sourceReceipt','feed.quality','sourceReceipt.quality']){
+  for(const patch of [{withdrawn:true},{revoked:true},{status:'retracted'},{firstKnownAt:now+1},{publishedAt:now+1},
+   {receivedAt:now+1},{availableAt:now+1},{invalidatedAt:now},{complete:false}]){
+   const x=row([hit('radar/limit-observation',{price:10}),hit('radar/flow-trend',{price:10})]);
+   const p=x.sourceConclusions[0];p.observedAt=now;
+   let part=p.strategyEvidence[1];
+   for(const key of layer.split('.').filter(Boolean))part=part[key]??={};
+   part.firstKnownAt=now;
+   const good=x.publicStrategyReview=run(x);
+   a.equal(good.currentAlignedRuleCount,2);
+   Object.assign(part,patch);
+   const saved=structuredClone(x);
+   const readAt=now+2;
+   const next=run(x,{now:readAt});
+   a.equal(next.currentAlignedRuleCount,0);
+   a.equal(next.confluence.status,'blocked');
+   a.equal(next.familyReview,null);
+   a.deepEqual(strategyReadout(x,day,readAt),['公开策略证据待核验']);
+   a.deepEqual(publicReadoutClocks({items:[x],day,asOf:readAt},readAt),[]);
+   a.deepEqual(radarSourceRules(p,day,readAt).map(r=>r.id),['radar/limit-observation']);
+   a.deepEqual(x,saved);
+  }
+ }
+});

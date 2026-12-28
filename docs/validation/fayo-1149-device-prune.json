@@ -1,0 +1,31 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "fault": "get-disconnected",
+      "cancelPosts": 0,
+      "uncertainShown": true,
+      "retryRemoved": 0,
+      "retained": 2,
+      "automaticRetries": 0
+    },
+    {
+      "width": 1440,
+      "fault": "missing-removed",
+      "cancelPosts": 0,
+      "uncertainShown": true,
+      "retryRemoved": 0,
+      "retained": 2,
+      "automaticRetries": 0
+    }
+  ],
+  "denied": [
+    "anonymous",
+    "view",
+    "invalid-action"
+  ],
+  "unchanged": true,
+  "setupEvents": "push;push;",
+  "notifications": 0,
+  "physicalDevice": false
+}

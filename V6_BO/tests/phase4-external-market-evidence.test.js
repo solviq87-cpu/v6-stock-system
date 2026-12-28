@@ -38,11 +38,16 @@ test('representative stocks cannot infer a return without a valid previous close
  assert.equal(a.receivedAt,now);assert.equal(a.decisionEligible,false);assert.equal(a.canTrade,false);
 });
 function moodContext(global){
- const start=server.indexOf('function marketMood()'),end=server.indexOf('// ═══ go 轮 C2',start);
- const S={global,stocks:[{code:'600001',pct:1},{code:'600002',pct:-1}],ztPool:[]};
- S.stocks=S.stocks.map(row=>({...row,price:10,volume:100,quoteAt:now,receivedAt:now,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canTrade:true}));
+ const start=server.indexOf('function marketMood()'),end=server.indexOf('// ═══ go 轮 C2',start),day='2026-11-27';
+ const rosterSha256='a'.repeat(64),snapshotVersion='b'.repeat(64),codes=new Set(['600001','600002']);
+ const roster={day,codes,counts:{'沪市主板':2},boards:new Map([...codes].map(code=>[code,'沪市主板'])),receivedAt:now-5000,sha256:rosterSha256,identity:{verifiedMembership:true}};
+ const S={global,stocks:[{code:'600001',pct:1},{code:'600002',pct:-1}],ztPool:[],stocksAt:now,stocksVersion:snapshotVersion,
+  marketAcquisition:{snapshotVersion,stockSnapshotAt:now,rosterSha256,startedAt:now-4000,publishedAt:now,
+   listings:{day,expected:2,covered:2,missing:0,receivedAt:roster.receivedAt},captureSession:{status:'continuous'},
+   canTrade:false,canNotify:false,fullMarketCertified:false}};
+ S.stocks=S.stocks.map(row=>({...row,price:10,volume:100,tradeDate:day,priceBasis:'unadjusted',quoteAt:now,receivedAt:now,quoteSource:'eastmoney',quoteMode:'public-live-unverified',canTrade:true}));
  const c=vm.createContext({require:require('node:module').createRequire(require.resolve('../server.js')),Date:Clock,S,A:{isLimitUp:()=>false,limitPctOf:()=>10},sectorMktFlow:()=>null,
-  boardQualityOf:()=>({hardRate:null,hard:0,weak:0,missing:0}),idxRtLine:()=>null,todayStr:()=> '20261127'});
+  boardQualityOf:()=>({hardRate:null,hard:0,weak:0,missing:0}),idxRtLine:()=>null,todayStr:()=> '20261127',exchangeRoster:{forDay:()=>roster}});
  vm.runInContext(server.slice(start,end),c);return c;
 }
 test('undated overseas changes cannot warm or cool the domestic decision, and genuine zero remains visible',()=>{
@@ -63,7 +68,7 @@ test('display refresh and scheduled external linkage retain research mapping wit
  const c=vm.createContext({Date:Clock,S,console,EXT_PUSH_GAP:7200000,EXT_MAP:[{name:'fixture',exts:['usIXIC'],keys:['板块']}],
  em:{fetchExtQuotes:async()=>[]},A:{isJunkName:()=>false},capTooSmall:()=>false,reviewSnapshotFields:x=>x,reviewedRows:x=>x,isTradingTime:()=>true,
  sign:x=>x>0?'+':'',recommendationSendOptions:()=>({}),pushAll:()=>{sends++;}});
- const helperStart=server.indexOf('function boardQuotePublication()'),helperEnd=server.indexOf('async function scanPreBreakout(',helperStart);
+ const helperStart=server.indexOf('function boardQuotePublication('),helperEnd=server.indexOf('async function scanPreBreakout(',helperStart);
  vm.runInContext(server.slice(helperStart,helperEnd)+'\n'+server.slice(start,end),c);
  await c.refreshExtLink({notify:false});await c.refreshExtLink();
  assert.equal(sends,0);assert.equal(S.extPushed,undefined);assert.equal(S.extLink.basePct,null);

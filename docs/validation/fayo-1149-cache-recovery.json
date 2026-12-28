@@ -1,0 +1,114 @@
+{
+  "scope": "temporary research disk, retained Tencent forward-adjusted observations only",
+  "viewerAndAnonymousDenied": true,
+  "widths": {
+    "1440": {
+      "saved": [
+        {
+          "code": "002045",
+          "hash": "74614fefd554432beb1a9942444c1b18e5609b07eb6d45bb8e2835457c5ddb20",
+          "cachedAt": 1797773615835,
+          "origin": "imported",
+          "provider": "tx",
+          "priceBasis": "qfq",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "code": "600519",
+          "hash": "61a6b70e794998eca9f8bdadf11dcfb83b092defe50734c0ab814318636ce945",
+          "cachedAt": 1797773615965,
+          "origin": "imported",
+          "provider": "tx",
+          "priceBasis": "qfq",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "skipped": [
+        {
+          "code": "600001",
+          "reason": "内存K线不存在"
+        }
+      ],
+      "read": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ]
+    },
+    "390": {
+      "saved": [
+        {
+          "code": "002045",
+          "hash": "74614fefd554432beb1a9942444c1b18e5609b07eb6d45bb8e2835457c5ddb20",
+          "cachedAt": 1797773615835,
+          "origin": "imported",
+          "provider": "tx",
+          "priceBasis": "qfq",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "code": "600519",
+          "hash": "61a6b70e794998eca9f8bdadf11dcfb83b092defe50734c0ab814318636ce945",
+          "cachedAt": 1797773615965,
+          "origin": "imported",
+          "provider": "tx",
+          "priceBasis": "qfq",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ],
+      "skipped": [
+        {
+          "code": "600001",
+          "reason": "内存K线不存在"
+        }
+      ],
+      "read": [
+        {
+          "symbol": "002045",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797727461366,
+          "from": "2026-07-24",
+          "to": "2026-12-18",
+          "bars": 100
+        },
+        {
+          "symbol": "600519",
+          "priceBasis": "qfq",
+          "provider": "tx",
+          "observedAt": 1797721620572,
+          "from": "2025-12-09",
+          "to": "2026-12-18",
+          "bars": 250
+        }
+      ]
+    }
+  }
+}

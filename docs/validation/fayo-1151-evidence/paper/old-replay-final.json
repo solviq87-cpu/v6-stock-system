@@ -1,0 +1,1 @@
+{"basis":"isolated-prepatch-fill-for-replay-only","symbol":"600000","lower":2.38,"calculation":"Math.round(preClose * (1 +/- limitPct) * 100) / 100","bytesUnchanged":true}

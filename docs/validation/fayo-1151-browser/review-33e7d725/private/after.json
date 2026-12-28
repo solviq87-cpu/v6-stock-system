@@ -1,0 +1,492 @@
+{
+  "source": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "html": "a3f3a7c8cb8f77ac8af7bca66ae8aa59b8bb0272c9d22892afbb04052b6478d8",
+  "day": "2026-12-22",
+  "snapshot": "0e68cff9016f842566b44e8f",
+  "code": "600884",
+  "sha256": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "historicalOnly": true,
+  "physicalDevice": false,
+  "notifications": 0,
+  "entries": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "historicalQuote": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "riskReads": [
+        "pool/risk-evidence-status"
+      ],
+      "cards": {
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 1164,
+          "status": "以任务回执为准",
+          "digest": "f16829a126e89e609c662723274efcce64fb2f0a2018793ccbf63ea00ad9ef2c",
+          "length": 111,
+          "label": "全市场历史评分检验",
+          "startDisabled": false,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/paper-account",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 834,
+          "status": "已读取 · 22:50:21",
+          "digest": "2261f74915a8f80adf9f229c409fad4e8e7f3f4bfc7b408c9952f6f725c1ec12",
+          "length": 335,
+          "label": "策略跟踪模拟账本",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/holdings/ops",
+              200
+            ],
+            [
+              "GET",
+              "/api/paper/ledger",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/order-account",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1072,
+          "status": "暂无适用结果",
+          "digest": "9268beceae90d14772cc3a0115718b98a6c74e8ad53e05dc50536867c5324a6c",
+          "length": 568,
+          "label": "当前模拟账户策略未要求这些证据",
+          "riskStatus": "当前模拟账户策略未要求这些证据\nok\ntrue\naccountId\npool\npaperOnly\ntrue\nverifiedLive\nfalse\nbrokerConnected\nfalse\nresult.accountRevision\n1\nresult",
+          "httpDuringView": [
+            [
+              "POST",
+              "/api/research/order-account",
+              200
+            ]
+          ]
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 1049,
+          "status": "部分未接通 · 22:50:25",
+          "digest": "8af1a59cb49842878a6e047484ecb22fcb842a34b226816c864ce185dc31d171",
+          "length": 275,
+          "label": "unconfigured",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/adaptive-latest",
+              200
+            ]
+          ]
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 466,
+          "status": "已读取 · 22:50:26",
+          "digest": "244aa1a367eae083c71050e4fa270e6fceef2739b5399816218abe13398e4cbc",
+          "length": 454,
+          "label": "磁盘证券文件",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 1366,
+          "status": "已读取 · 22:50:28",
+          "digest": "a9bcf3b68500ad4d3f85755d95d154df4f7907a7f668f559370fe3d34b2c97c3",
+          "length": 456,
+          "label": "运行预检",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/research/agent-status",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/capabilities",
+              200
+            ],
+            [
+              "GET",
+              "/api/research/learning-runtime",
+              200
+            ]
+          ]
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 557,
+          "status": "已读取 · 22:50:29",
+          "digest": "a58fe1f9718ef0246e2f12e00de383c63432f59e41384ca1e2efaacc68f6e019",
+          "length": 112,
+          "label": "源码权限",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 230,
+          "status": "已读取 · 22:50:32",
+          "digest": "c58c4250378e0cc8e5bf48d9375a4f1e3cace7461cdd468188532ace5b9c5e84",
+          "length": 120,
+          "label": "收件箱来源",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/release/requests",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 633,
+          "status": "已读取 · 22:50:35",
+          "digest": "5f3b7a20ce07f64ac9a76fcd2d87857244a305c1181dc2318bd400cb3be21c64",
+          "length": 372,
+          "label": "发送条件与历史覆盖",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/investment-assistant",
+              200
+            ],
+            [
+              "GET",
+              "/api/investment-assistant/history",
+              200
+            ]
+          ]
+        }
+      },
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/backtest/result",
+          "status": 200,
+          "sha256": "c2ec04a61709ba79e92e1bbc0ac41d98f5afe13dec7c97bd77b5d6ce6723e4c3"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/paper-account",
+          "status": 200,
+          "sha256": "680e0de713b2f49a07949830834033a261abe1a7447d242bfbb363c17c075417"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/order-account",
+          "status": 200,
+          "sha256": "f6dae3665a7280d2ec64871dc221431ad410135052b9c426adf1501368aee0d3"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/order-account",
+          "status": 200,
+          "sha256": "a8142ba5f42bd4855273447c4dff327288b2f67d4398da1a13b88df3fe24d415"
+        },
+        {
+          "method": "GET",
+          "path": "/api/holdings/ops",
+          "status": 200,
+          "sha256": "36764250157236a174d8148783698f75dfa2eafe6c82fd77077619764d356077"
+        },
+        {
+          "method": "GET",
+          "path": "/api/paper/ledger",
+          "status": 200,
+          "sha256": "1a04d96f38b9a59e42de7c42be410db654d515cd551c4ae5e33c8143afbc19d7"
+        },
+        {
+          "method": "POST",
+          "path": "/api/research/order-account",
+          "status": 200,
+          "sha256": "25e8e87130eeb17d166f979706a121d612204b099548fc58f1a5abc828323b47"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/adaptive-latest",
+          "status": 200,
+          "sha256": "90c70517d04cfb93bdd882de69a1bdc17ee815398e02b13b151a346d8920e0f5"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/adaptive-market",
+          "status": 200,
+          "sha256": "db42c20db61326c9034a1cbf5911b0524149ca3c5a5be950d90ba0bf7bc720fe"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/complete-run",
+          "status": 200,
+          "sha256": "db42c20db61326c9034a1cbf5911b0524149ca3c5a5be950d90ba0bf7bc720fe"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/capabilities",
+          "status": 200,
+          "sha256": "4979e7c0ad8a364e841b05582067d6f74b0c23d10ae52390960e2b8d52914097"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/capabilities",
+          "status": 200,
+          "sha256": "4979e7c0ad8a364e841b05582067d6f74b0c23d10ae52390960e2b8d52914097"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/agent-status",
+          "status": 200,
+          "sha256": "e4f042775089df91dcf3b1a908b276b0c16ddb0017cac78d5b01e8a1e003caae"
+        },
+        {
+          "method": "GET",
+          "path": "/api/research/learning-runtime",
+          "status": 200,
+          "sha256": "c1e9992f75e4c0827d8aca78c24b9374fc2597661288a074fb987059bed103b5"
+        },
+        {
+          "method": "GET",
+          "path": "/api/lock/status",
+          "status": 200,
+          "sha256": "1d41f7c759fc788c556870bbe24aee7b78d867a210eb716a489ab01da486227b"
+        },
+        {
+          "method": "GET",
+          "path": "/api/release/requests",
+          "status": 200,
+          "sha256": "94dee93753196b575c887f801ddacbdff37307061a298bc973158a5046961893"
+        },
+        {
+          "method": "GET",
+          "path": "/api/investment-assistant/history",
+          "status": 200,
+          "sha256": "5ed1d48fc0eef45aa300eb436c570470cd8a7c8d5bcdfc266bec99561152c847"
+        },
+        {
+          "method": "GET",
+          "path": "/api/investment-assistant",
+          "status": 200,
+          "sha256": "f8004e899aa30c3579c992988d6b184fc6239da5c5f6d8e6f7dd83c832231bd6"
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "historicalQuote": "42921937f2175889652ecd41963da50ba37c2ec7d8e77ef914fc40c1be5b0e0b",
+      "riskReads": [],
+      "cards": {
+        "C22": {
+          "target": "research",
+          "anchor": "catalog-C22",
+          "state": "readout",
+          "elapsedMs": 1178,
+          "status": "以任务回执为准",
+          "digest": "6f8bb574e0bc48ba0a892df4023432fa40d04f9a9d6c785f39836eab602efd29",
+          "length": 89,
+          "label": "全市场历史评分检验",
+          "startDisabled": true,
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/backtest/result",
+              200
+            ]
+          ]
+        },
+        "C27": {
+          "target": "advanced",
+          "anchor": "catalog-C27",
+          "state": "readout",
+          "elapsedMs": 1408,
+          "status": "需要编辑权限",
+          "digest": "e12a995634cd5931a7a9e023eab536922ce56dc90fe829237d2d591f5a5d202b",
+          "length": 14,
+          "access": "denied-locally",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C28": {
+          "target": "advanced",
+          "anchor": "catalog-C28",
+          "state": "readout",
+          "elapsedMs": 1052,
+          "status": "需要编辑权限",
+          "digest": "e12a995634cd5931a7a9e023eab536922ce56dc90fe829237d2d591f5a5d202b",
+          "length": 14,
+          "access": "denied-locally",
+          "httpDuringView": []
+        },
+        "C30": {
+          "target": "advanced",
+          "anchor": "catalog-C30",
+          "state": "readout",
+          "elapsedMs": 1015,
+          "status": "需要编辑权限",
+          "digest": "a937fcfadc3ebf2d07d397912eb71e624a8f0db442dc0aa46254aed83dc72b88",
+          "length": 20,
+          "access": "denied-locally",
+          "httpDuringView": []
+        },
+        "C31": {
+          "target": "advanced",
+          "anchor": "catalog-C31",
+          "state": "readout",
+          "elapsedMs": 1055,
+          "status": "需要编辑权限",
+          "digest": "6dd2a5ba046863361ac5b2ea6b5965ce950e6641af7388b594298281211d84e3",
+          "length": 20,
+          "access": "denied-locally",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C32": {
+          "target": "advanced",
+          "anchor": "catalog-C32",
+          "state": "readout",
+          "elapsedMs": 992,
+          "status": "需要编辑权限",
+          "digest": "a9afaeb2a8f1960ffea78e1ca6d85586d68781c77eb7c54b69bf717f29cfa9f4",
+          "length": 22,
+          "access": "denied-locally",
+          "httpDuringView": []
+        },
+        "C34": {
+          "target": "advanced",
+          "anchor": "catalog-C34",
+          "state": "readout",
+          "elapsedMs": 1109,
+          "status": "已读取 · 22:50:54",
+          "digest": "34ddb495fc2a59503ed0d56ac3513884e2eb1d6d2f2f67f680f83cc6ba5fc38a",
+          "length": 107,
+          "label": "源码权限",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/lock/status",
+              200
+            ],
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        },
+        "C35": {
+          "target": "advanced",
+          "anchor": "catalog-C35",
+          "state": "readout",
+          "elapsedMs": 449,
+          "status": "需要编辑权限",
+          "digest": "35b9051e3779f125b8547c9c4dd92e12de614248b9c7f39fbbfb73fdf65388b5",
+          "length": 21,
+          "access": "denied-locally",
+          "httpDuringView": []
+        },
+        "C39": {
+          "target": "research",
+          "anchor": "catalog-C39",
+          "state": "readout",
+          "elapsedMs": 1052,
+          "status": "需要编辑权限",
+          "digest": "9b89fd4ae905c39116b0a047a444344d7aa8f3b887442b74ec24d3952eb3b743",
+          "length": 22,
+          "access": "denied-locally",
+          "httpDuringView": [
+            [
+              "GET",
+              "/api/state",
+              200
+            ]
+          ]
+        }
+      },
+      "responses": [
+        {
+          "method": "GET",
+          "path": "/api/backtest/result",
+          "status": 200,
+          "sha256": "c2ec04a61709ba79e92e1bbc0ac41d98f5afe13dec7c97bd77b5d6ce6723e4c3"
+        },
+        {
+          "method": "GET",
+          "path": "/api/lock/status",
+          "status": 200,
+          "sha256": "a009fb8a6f8e3d7945213fd52c165e2159dd068aca41b20c296c2dadca794dc1"
+        }
+      ]
+    }
+  ]
+}

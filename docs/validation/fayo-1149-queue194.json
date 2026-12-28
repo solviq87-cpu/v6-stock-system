@@ -1,0 +1,1810 @@
+{
+  "agesAtPublication": {
+    "min": 2697,
+    "max": 87697,
+    "median": 12697,
+    "base": 5582,
+    "instant": 2900,
+    "sources": [
+      "tencent"
+    ]
+  },
+  "originalRoots": 13,
+  "reads": [
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 0,
+          "notChecked": 110,
+          "missing": 0,
+          "withMatch": 0
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822329898,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 5472,
+          "evaluated": 110,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 110,
+        "evaluatedListed": 110,
+        "evaluationAccountedListed": 110,
+        "processedPct": 1.97,
+        "evaluatedPct": 1.97,
+        "evaluationAccountedPct": 1.97,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 5472,
+        "reportedAt": 1797822329898,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822329896,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 14,
+          "notChecked": 516,
+          "missing": 0,
+          "withMatch": 3
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822330205,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 5052,
+          "evaluated": 530,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 530,
+        "evaluatedListed": 530,
+        "evaluationAccountedListed": 530,
+        "processedPct": 9.49,
+        "evaluatedPct": 9.49,
+        "evaluationAccountedPct": 9.49,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 5052,
+        "reportedAt": 1797822330205,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822330204,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 1,
+              "notChecked": 9,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 9,
+                    "reused": 0
+                  },
+                  {
+                    "reason": "history-missing",
+                    "evaluated": 1,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 42,
+          "notChecked": 1818,
+          "missing": 0,
+          "withMatch": 6
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822330509,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 3722,
+          "evaluated": 1860,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 1860,
+        "evaluatedListed": 1860,
+        "evaluationAccountedListed": 1860,
+        "processedPct": 33.32,
+        "evaluatedPct": 33.32,
+        "evaluationAccountedPct": 33.32,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 3722,
+        "reportedAt": 1797822330509,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822330508,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 67,
+          "notChecked": 2823,
+          "missing": 0,
+          "withMatch": 15
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822330810,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 2692,
+          "evaluated": 2890,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 2890,
+        "evaluatedListed": 2890,
+        "evaluationAccountedListed": 2890,
+        "processedPct": 51.77,
+        "evaluatedPct": 51.77,
+        "evaluationAccountedPct": 51.77,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 2692,
+        "reportedAt": 1797822330810,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822330810,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 101,
+          "notChecked": 4319,
+          "missing": 0,
+          "withMatch": 24
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822331099,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 1162,
+          "evaluated": 4420,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 4420,
+        "evaluatedListed": 4420,
+        "evaluationAccountedListed": 4420,
+        "processedPct": 79.18,
+        "evaluatedPct": 79.18,
+        "evaluationAccountedPct": 79.18,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 1162,
+        "reportedAt": 1797822331099,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822331098,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 125,
+          "notChecked": 5385,
+          "missing": 0,
+          "withMatch": 30
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822331385,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 72,
+          "evaluated": 5510,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 5510,
+        "evaluatedListed": 5510,
+        "evaluationAccountedListed": 5510,
+        "processedPct": 98.71,
+        "evaluatedPct": 98.71,
+        "evaluationAccountedPct": 98.71,
+        "status": "pending",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "pending-reported",
+        "pending": 72,
+        "reportedAt": 1797822331385,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822331385,
+        "received": 10,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 10,
+          "receivedRows": 10,
+          "distinctSecurities": 10,
+          "modes": {
+            "evaluated": 10,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 10,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 10,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 10,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 10,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "publicationCoverage": {
+        "schemaVersion": 1,
+        "branches": {
+          "checked": 129,
+          "notChecked": 5453,
+          "missing": 0,
+          "withMatch": 32
+        },
+        "scope": "original-market-publication-dated-listing",
+        "day": "2026-12-21",
+        "snapshotVersion": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+        "rosterSha256": "6540e9ea9b603b22e6e09dce5d8ff0079e840371d0c20f00f93c7cab0b6daa14",
+        "rosterReceivedAt": 1797814090481,
+        "receivedAt": 1797822018697,
+        "checkedAt": 1797822331444,
+        "listed": 5582,
+        "receivedListed": 5582,
+        "outsideRoster": 0,
+        "missingListed": 0,
+        "counts": {
+          "pending": 0,
+          "evaluated": 5582,
+          "reused": 0,
+          "duplicate": 0,
+          "quote-blocked": 0,
+          "older-quote": 0,
+          "superseded": 0,
+          "abandoned": 0
+        },
+        "processedListed": 5582,
+        "evaluatedListed": 5582,
+        "evaluationAccountedListed": 5582,
+        "processedPct": 100,
+        "evaluatedPct": 100,
+        "evaluationAccountedPct": 100,
+        "status": "settled-received-scope",
+        "fullMarketCertified": false,
+        "allRulesCertified": false,
+        "tradablePopulation": null,
+        "canTrade": false
+      },
+      "work": {
+        "status": "queue-empty-reported",
+        "pending": 0,
+        "reportedAt": 1797822331445,
+        "failure": null
+      },
+      "lastBatch": {
+        "checkedAt": 1797822331443,
+        "received": 2,
+        "qualified": 0,
+        "firstQuoteAt": null,
+        "lastQuoteAt": null,
+        "spanMs": null,
+        "scope": "last-public-observation-batch",
+        "ruleExecution": {
+          "scope": "original-public-sub-batch-rule-execution",
+          "baseOnly": 2,
+          "receivedRows": 2,
+          "distinctSecurities": 2,
+          "modes": {
+            "evaluated": 2,
+            "reused": 0,
+            "duplicate": 0,
+            "quote-blocked": 0,
+            "older-quote": 0
+          },
+          "rules": [
+            {
+              "id": "radar/market-discovery",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 2,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/prior-high",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 2,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/small-up",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 2,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/flow-trend",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 2,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            },
+            {
+              "id": "radar/limit-observation",
+              "matched": 0,
+              "checkedNoHit": 0,
+              "notChecked": 2,
+              "reusedMatched": 0,
+              "reusedCheckedNoHit": 0,
+              "reusedNotChecked": 0,
+              "reusedUnknown": 0
+            }
+          ],
+          "patternExecution": {
+            "schemaVersion": 1,
+            "scope": "original-public-sub-batch-pattern-execution",
+            "evaluated": 2,
+            "reused": 0,
+            "verifiedLive": false,
+            "canTrade": false,
+            "canNotify": false,
+            "sourceAndFinalityCertified": false,
+            "patterns": [
+              {
+                "id": "research/n-reversal",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/volume-left-peak",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "fourteen/ma-glue-break",
+                "version": "v6-fourteen-native-2",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/web-box-break-close",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "research/old-duck-head",
+                "version": "research-bar-patterns-v1",
+                "kind": "research",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              },
+              {
+                "id": "analysis/strong-trend-shape",
+                "version": "native-analysis-shapes-v1",
+                "kind": "native",
+                "matched": 0,
+                "checkedNoHit": 0,
+                "notChecked": 2,
+                "reusedMatched": 0,
+                "reusedCheckedNoHit": 0,
+                "reusedNotChecked": 0,
+                "reusedUnknown": 0,
+                "missingReasons": [
+                  {
+                    "reason": "evaluator-not-eligible",
+                    "evaluated": 2,
+                    "reused": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "panels": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "coverage": "公开扫描 · 原队列曾报告为空，非全市场扫描完成 · 2026/12/21 11:05:31\n\n上次行情发布批次（历史进度，非实时行情） · 2026/12/21 11:00:18 · 批次 dee8c6e96fb2\n\n交易所挂牌名册 5582 只 · 本批收到 5582 只 · 名册内未收到 0 只 · 名册外 0 只\n\n入口筛选实算覆盖 5582/5582 · 100.00% · 原缓存复用 0 只 · 实算或缓存覆盖 100.00%\n\n五条公开规则中至少核对一条 129 只 · 均未检查 5453 只 · 缺回执 0 只\n\n核对范围内至少一条匹配 32 只 · 含缓存，不代表即时确认或全规则命中\n\n实际经过原队列处理 5582/5582 · 100.00% · 待处理 0 只\n\n重复 0 · 报价门禁 0 · 旧报价 0 · 被新报价替换 0 · 中止 0\n\n原挂牌成员均有实算或缓存记录 · 2026/12/21 11:05:31\n\n名册证据 6540e9ea9b60 · 2026/12/21 08:48:10 · 挂牌分母非可交易总数，不认证全部策略、行情真实性或交易许可。\n\n上次公开子批：0/2 行满足即时门槛 · 2026/12/21 11:05:31\n\n实算 2 只 · 缓存 0 只 · 重复 0 · 报价门禁 0 · 旧报价 0\n\n其中仅基础筛选 2 行，规则命中不表示即时确认。\n\n市场异动：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n突破前高：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n连续小阳观察：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n资金趋势：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n涨停观察：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n六类形态 · 本公开子批所供日线识别；实验定义与原条件分别列示。\n\nN字反转（实验定义）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\nN字反转（实验定义） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n倍量过左峰（原第13条）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n倍量过左峰（原第13条） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n均线粘合突破（原第3条子条件）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n均线粘合突破（原第3条子条件） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n箱体突破（原WEB收盘重放）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n箱体突破（原WEB收盘重放） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n老鸭头（实验定义）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n老鸭头（实验定义） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n强势趋势（原形态条件）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n强势趋势（原形态条件） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n形态识别不改变原信号、排名、推送或交易准入；日线来源与定稿仍按原证据核验。\n\n公开归档：有规则证据 13 只 · 缺证据 0 只（可重叠）\n\n归档 涨停观察 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 13 只\n\n子批、缓存及归档观察不是全市场覆盖率、当前命中总量或策略收益。",
+      "progress": "策略扫描进度\n\n历史批次 · 挂牌名册范围，非全市场策略认证\n\n入口筛选实算 5582/5582\n\n至少核对一条公开规则（含缓存） 129/5582\n\n已处理 5582/5582",
+      "example": "2026/12/21 11:05:31 · 公开子批 0/2 行满足即时门槛 · 仅基础筛选 2 行 · 实算 2 · 缓存 0"
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "coverage": "公开扫描 · 原队列曾报告为空，非全市场扫描完成 · 2026/12/21 11:05:31\n\n上次行情发布批次（历史进度，非实时行情） · 2026/12/21 11:00:18 · 批次 dee8c6e96fb2\n\n交易所挂牌名册 5582 只 · 本批收到 5582 只 · 名册内未收到 0 只 · 名册外 0 只\n\n入口筛选实算覆盖 5582/5582 · 100.00% · 原缓存复用 0 只 · 实算或缓存覆盖 100.00%\n\n五条公开规则中至少核对一条 129 只 · 均未检查 5453 只 · 缺回执 0 只\n\n核对范围内至少一条匹配 32 只 · 含缓存，不代表即时确认或全规则命中\n\n实际经过原队列处理 5582/5582 · 100.00% · 待处理 0 只\n\n重复 0 · 报价门禁 0 · 旧报价 0 · 被新报价替换 0 · 中止 0\n\n原挂牌成员均有实算或缓存记录 · 2026/12/21 11:05:31\n\n名册证据 6540e9ea9b60 · 2026/12/21 08:48:10 · 挂牌分母非可交易总数，不认证全部策略、行情真实性或交易许可。\n\n上次公开子批：0/2 行满足即时门槛 · 2026/12/21 11:05:31\n\n实算 2 只 · 缓存 0 只 · 重复 0 · 报价门禁 0 · 旧报价 0\n\n其中仅基础筛选 2 行，规则命中不表示即时确认。\n\n市场异动：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n突破前高：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n连续小阳观察：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n资金趋势：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n涨停观察：实算 命中 0 / 未产生信号 0 / 未执行 2；缓存 命中 0 / 未产生信号 0 / 未执行 0 / 未知 0\n\n六类形态 · 本公开子批所供日线识别；实验定义与原条件分别列示。\n\nN字反转（实验定义）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\nN字反转（实验定义） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n倍量过左峰（原第13条）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n倍量过左峰（原第13条） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n均线粘合突破（原第3条子条件）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n均线粘合突破（原第3条子条件） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n箱体突破（原WEB收盘重放）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n箱体突破（原WEB收盘重放） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n老鸭头（实验定义）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n老鸭头（实验定义） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n强势趋势（原形态条件）：实算 命中 0 / 未命中 0 / 未检查 2；缓存 命中 0 / 未命中 0 / 未检查 0 / 回执未知 0\n\n强势趋势（原形态条件） · 缺项：原评价门禁未通过（实算 2 / 缓存 0）\n\n形态识别不改变原信号、排名、推送或交易准入；日线来源与定稿仍按原证据核验。\n\n公开归档：有规则证据 13 只 · 缺证据 0 只（可重叠）\n\n归档 涨停观察 · live-signal-v3:complete:49e3cd0d9668a7b3b7305482cf0c9a2730c6ea8e094ae6c2e7c3cd3d62d3749b · 13 只\n\n子批、缓存及归档观察不是全市场覆盖率、当前命中总量或策略收益。",
+      "progress": "策略扫描进度\n\n历史批次 · 挂牌名册范围，非全市场策略认证\n\n入口筛选实算 5582/5582\n\n至少核对一条公开规则（含缓存） 129/5582\n\n已处理 5582/5582",
+      "example": "2026/12/21 11:05:31 · 公开子批 0/2 行满足即时门槛 · 仅基础筛选 2 行 · 实算 2 · 缓存 0"
+    }
+  ],
+  "pushCalls": 0,
+  "live": false,
+  "startedAt": 1797822329591,
+  "inputRows": 5582,
+  "snapshot": "dee8c6e96fb2885a6c6458681ef6a55da6fba141593783b7264dcb3029fd2257",
+  "receivedAt": 1797822018697
+}

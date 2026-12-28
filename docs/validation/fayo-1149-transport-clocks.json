@@ -1,0 +1,254 @@
+{
+  "index": {
+    "ok": true,
+    "source": "tencent-qt",
+    "asOf": "2026-12-20T16:03:39.256Z",
+    "asOfKind": "retrieved-at-not-quote-time",
+    "crossValidated": false,
+    "items": {
+      "sh": {
+        "quoteAt": 1797581667000,
+        "quoteSource": "tencent-index",
+        "source": "tencent-index",
+        "receivedAt": 1797782619256,
+        "tradeDate": "2026-12-18",
+        "mode": "index-observation",
+        "quoteAgeMs": 200952256,
+        "quoteStatus": "stale",
+        "freshness": "stale",
+        "missingReason": "stale-original-time",
+        "canTrade": false,
+        "canNotify": false,
+        "verifiedLive": false,
+        "price": 3619.74,
+        "changePct": 0.1,
+        "previousClose": 3616.04,
+        "code": "sh000001",
+        "name": "上证指数"
+      },
+      "sz": {
+        "quoteAt": 1797581646000,
+        "quoteSource": "tencent-index",
+        "source": "tencent-index",
+        "receivedAt": 1797782619256,
+        "tradeDate": "2026-12-18",
+        "mode": "index-observation",
+        "quoteAgeMs": 200973256,
+        "quoteStatus": "stale",
+        "freshness": "stale",
+        "missingReason": "stale-original-time",
+        "canTrade": false,
+        "canNotify": false,
+        "verifiedLive": false,
+        "price": 10722.55,
+        "changePct": -0.84,
+        "previousClose": 10813.23,
+        "code": "sz399001",
+        "name": "深证成指"
+      },
+      "cyb": {
+        "quoteAt": 1797581661000,
+        "quoteSource": "tencent-index",
+        "source": "tencent-index",
+        "receivedAt": 1797782619256,
+        "tradeDate": "2026-12-18",
+        "mode": "index-observation",
+        "quoteAgeMs": 200958256,
+        "quoteStatus": "stale",
+        "freshness": "stale",
+        "missingReason": "stale-original-time",
+        "canTrade": false,
+        "canNotify": false,
+        "verifiedLive": false,
+        "price": 2338.39,
+        "changePct": -1.19,
+        "previousClose": 2366.47,
+        "code": "sz399006",
+        "name": "创业板指"
+      },
+      "kc50": {
+        "quoteAt": 1797581649000,
+        "quoteSource": "tencent-index",
+        "source": "tencent-index",
+        "receivedAt": 1797782619256,
+        "tradeDate": "2026-12-18",
+        "mode": "index-observation",
+        "quoteAgeMs": 200970256,
+        "quoteStatus": "stale",
+        "freshness": "stale",
+        "missingReason": "stale-original-time",
+        "canTrade": false,
+        "canNotify": false,
+        "verifiedLive": false,
+        "price": 1343.9,
+        "changePct": 0.28,
+        "previousClose": 1340.12,
+        "code": "sh000688",
+        "name": "科创50"
+      }
+    },
+    "rejected": {},
+    "closeDay": "2026-12-18",
+    "canTrade": false,
+    "canNotify": false,
+    "verifiedLive": false,
+    "missing": []
+  },
+  "live": false,
+  "widths": [
+    {
+      "width": 1440,
+      "checked": {
+        "近期发起观察时长": "10310 毫秒",
+        "窗口内实际发起": "1 次",
+        "近期完成任务": "1",
+        "连续传输任务失败": "0",
+        "传输任务完成率": "100%",
+        "提交至发起 P95": "2 毫秒",
+        "发起至传输回调 P95": "1536 毫秒",
+        "发起至结束 P95": "1537 毫秒"
+      },
+      "at": 1797782622929,
+      "measurement": {
+        "scope": "this-governor-instance-since-start",
+        "observationId": "9d4d2becd0215c3f6f94c3bf",
+        "provider": "tencent",
+        "recent": {
+          "limit": 128,
+          "count": 1,
+          "completed": 1,
+          "completionPct": 100,
+          "transferSamples": 1,
+          "transferP95Ms": 1536,
+          "consecutiveFailures": 0,
+          "queueP95Ms": 2,
+          "transportP95Ms": 1537
+        },
+        "starts": {
+          "durationMs": 10310,
+          "complete": true,
+          "count": 1
+        },
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": null,
+          "failures": 0,
+          "resumeAt": null,
+          "probing": false,
+          "openings": 0,
+          "recoveries": 0,
+          "refused": 0
+        },
+        "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+        "submitted": 1,
+        "dispatched": 1,
+        "queued": 0,
+        "rejectedBeforeStart": 0,
+        "rejectedAfterStart": 0,
+        "cooldownRejected": 0,
+        "stateRejected": 0,
+        "queueRejected": 0,
+        "transports": {
+          "node-https": {
+            "attempts": 0,
+            "responses": 0,
+            "completedTasks": 0,
+            "rejectedTasks": 0
+          },
+          "curl": {
+            "attempts": 1,
+            "responses": 1,
+            "completedTasks": 1,
+            "rejectedTasks": 0
+          }
+        },
+        "unobservedDispatches": 0,
+        "observedConsumers": [
+          "em.nodeGetBytes",
+          "em.curlGet"
+        ],
+        "businessSuccessObserved": false,
+        "crossProcessStartBudget": false,
+        "providerEntitlementVerified": false
+      }
+    },
+    {
+      "width": 390,
+      "checked": {
+        "近期发起观察时长": "14887 毫秒",
+        "窗口内实际发起": "1 次",
+        "近期完成任务": "1",
+        "连续传输任务失败": "0",
+        "传输任务完成率": "100%",
+        "提交至发起 P95": "2 毫秒",
+        "发起至传输回调 P95": "1536 毫秒",
+        "发起至结束 P95": "1537 毫秒"
+      },
+      "at": 1797782627511,
+      "measurement": {
+        "scope": "this-governor-instance-since-start",
+        "observationId": "9d4d2becd0215c3f6f94c3bf",
+        "provider": "tencent",
+        "recent": {
+          "limit": 128,
+          "count": 1,
+          "completed": 1,
+          "completionPct": 100,
+          "transferSamples": 1,
+          "transferP95Ms": 1536,
+          "consecutiveFailures": 0,
+          "queueP95Ms": 2,
+          "transportP95Ms": 1537
+        },
+        "starts": {
+          "durationMs": 14887,
+          "complete": true,
+          "count": 1
+        },
+        "circuit": {
+          "failureLimit": 3,
+          "recoveryDelay": 30000,
+          "lastFailureStatus": null,
+          "failures": 0,
+          "resumeAt": null,
+          "probing": false,
+          "openings": 0,
+          "recoveries": 0,
+          "refused": 0
+        },
+        "meaning": "transport attempts count actual API invocation; responses count observed HTTP status; completedTasks means transport callback returned under valid governor state, not business success",
+        "submitted": 1,
+        "dispatched": 1,
+        "queued": 0,
+        "rejectedBeforeStart": 0,
+        "rejectedAfterStart": 0,
+        "cooldownRejected": 0,
+        "stateRejected": 0,
+        "queueRejected": 0,
+        "transports": {
+          "node-https": {
+            "attempts": 0,
+            "responses": 0,
+            "completedTasks": 0,
+            "rejectedTasks": 0
+          },
+          "curl": {
+            "attempts": 1,
+            "responses": 1,
+            "completedTasks": 1,
+            "rejectedTasks": 0
+          }
+        },
+        "unobservedDispatches": 0,
+        "observedConsumers": [
+          "em.nodeGetBytes",
+          "em.curlGet"
+        ],
+        "businessSuccessObserved": false,
+        "crossProcessStartBudget": false,
+        "providerEntitlementVerified": false
+      }
+    }
+  ]
+}

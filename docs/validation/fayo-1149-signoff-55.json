@@ -1,0 +1,132 @@
+{
+  "batch": "1149-55",
+  "reviewedCommit": "5519e9d5d61726c62ec48def108ab2133b0417cc",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-watch-capacity.py": "2834cdac83fcdacc24ac231e1ddb3b9e562ad3eca495b03f3478bcbdce4532cb",
+    "V6_BO/public/nova/account-write.mjs": "7e39a6ebf9b9c570e83b611c9d4ae248d93250be7b66e367f01558162deb1f69",
+    "V6_BO/public/nova/opportunity-radar.js": "7ef4e7f90fe9c839c19142c99e89bbc714ad66a9050418d26002db30542c4474",
+    "V6_BO/public/nova/tianshu.html": "3b0cd09fb00cf446562ff62bbc3a740b5e1906f35ba33e115e909a7efeb7999c",
+    "V6_BO/tests/watch-readback.test.mjs": "f1491540f33c39eac82933db90a76448c091109b56a6e6763a5f7860c65e6927"
+  },
+  "reviewedAt": "2026-12-22T07:39:09+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原标准正式签收，免手机实机。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅自选配置与路由，不含通知、策略触发及整卡。",
+  "impactReview": "基线加所列文件，隔离实例真实配置。C07 自选增删、C38 价格条件共用回读，两端本批重验。旧证据仅辅助核对权限及到期处理。",
+  "evidenceSHA256": {
+    "fayo-1149-watch-capacity.json": "6f7391db41dd0c160401f6a05540ca6630e245283b527a1cfaa3a93d3d833f9a",
+    "fayo-1149-watch-settings.json": "4705f6ba2a973b2c0870802bdc202300e3455299977b239c3ebf688e609c8d8e",
+    "fayo-1149-access.json": "9a062241b42a668bb62de3cde974542f0391cc98e63e2c517719a75afc944e4c"
+  },
+  "items": [
+    {
+      "id": "FD159",
+      "subject": "C07、C38 GET /api/fast-stock-moves/watch items[].code",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "GET 双端配置与落盘核对。20 只真实档案证券代码逐行核对，删除、重加及重复保存无重复项。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD163",
+      "subject": "C07、C38 POST /api/fast-stock-moves/watch items[].code",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "POST 原页面保存后独立 GET，核对回执和文件。20 只真实档案证券代码逐行核对，删除、重加及重复保存无重复项。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD160",
+      "subject": "C07、C38 GET /api/fast-stock-moves/watch items[].name",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "GET 双端配置与落盘核对。证券名称来自服务端档案，两页逐只比对。故障对照篡改回读名称，清除旧名单，重读恢复。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD164",
+      "subject": "C07、C38 POST /api/fast-stock-moves/watch items[].name",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "POST 原页面保存后独立 GET，核对回执和文件。证券名称来自服务端档案，两页逐只比对。故障对照篡改回读名称，清除旧名单，重读恢复。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD161",
+      "subject": "C07、C38 GET /api/fast-stock-moves/watch items[].condition",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "GET 双端配置与落盘核对。恒瑞医药不高于 45.17 元，真实配置接近差值零和北京时间到期值，未配置单列。重复自选保留条件，移除条件保留股票。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD165",
+      "subject": "C07、C38 POST /api/fast-stock-moves/watch items[].condition",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "POST 原页面保存后独立 GET，核对回执和文件。恒瑞医药不高于 45.17 元，真实配置接近差值零和北京时间到期值，未配置单列。重复自选保留条件，移除条件保留股票。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD162",
+      "subject": "C07、C38 GET /api/fast-stock-moves/watch limit",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "GET 双端配置与落盘核对。两页显示真实 0/20 与 20/20。第 21 只拒绝，文件字节未变，重读可恢复。未代签通知。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "FD166",
+      "subject": "C07、C38 POST /api/fast-stock-moves/watch limit",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "POST 原页面保存后独立 GET，核对回执和文件。两页显示真实 0/20 与 20/20。第 21 只拒绝，文件字节未变，重读可恢复。未代签通知。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-watch-settings.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    },
+    {
+      "id": "RT016",
+      "subject": "/api/fast-stock-moves/watch 路由权限及异常边界 GET E、POST E",
+      "group": "C07、C38 共享编辑自选配置",
+      "decision": "正式验收",
+      "finding": "匿名 GET、POST 身份锁定，只读均 403，均无名单及写入。编辑非法差值及超限拒绝，错名回读不自动重发，页面手动恢复并成功再写。",
+      "evidence": [
+        "fayo-1149-watch-capacity.json",
+        "fayo-1149-access.json"
+      ],
+      "exception": "用户免手机实机，390 为触摸浏览器。"
+    }
+  ]
+}

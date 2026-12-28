@@ -16,6 +16,84 @@ function write(root,p,now=p.capturedAt){return freezeProducerPublication(root,p,
 function receipt(event,verifiedAt=event.recordedAt){return {ok:true,result:{hash:event.hash,key:event.data.key,producer:event.data.producer,day:event.data.day,recordedAt:event.recordedAt,capturedAt:event.data.capturedAt,reused:event.reused===true,verifiedAt,
  sourceRowCount:event.data.sourceRowCount,taskIds:event.data.rows.flatMap(r=>r.tasks.map(t=>t.id))}};}
 const turn=()=>new Promise(setImmediate);
+test('a conflicting reimport cannot replace, withdraw, or become an idempotent reply to a valid publication',t=>{
+ const cfg=setup(t),dir=path.join(cfg.root,day),list=rows(2);
+ const first=write(cfg.root,publication('yier',list,at));
+ const other=write(cfg.root,publication('lianban',rows(1,600002),at+1));
+ const replacement=publication('yier',list.slice(1),at+2);
+ const original=write(path.join(cfg.root,'source'),replacement);
+ const bad=structuredClone(original.data);
+ bad.rows[0].raw.price=9;
+ const imported=store.appendEvent(dir,'diagnostic',bad,{now:at+2,requestId:'conflicting_import'});
+ const previous=store.readEvents(dir);
+ const before=dailyReview({...cfg,day,now:at+3}).producerReview;
+ assert.equal(before.unverifiedPublications,1);
+ assert.deepEqual(before.sourceHashes,[first.hash,other.hash]);
+ assert.equal(before.producerCounts.yier.currentSelected,2);
+ assert.equal(before.producerCounts.yier.withdrawn,0);
+ assert.equal(before.producerCounts.lianban.currentSelected,1);
+ const good=write(cfg.root,replacement,at+3);
+ assert.equal(good.reused,false);
+ assert.notEqual(good.hash,imported.hash);
+ assert.equal(good.data.withdrawn[0].from,first.hash);
+ assert.equal(good.data.withdrawn[0].code,'600000');
+ assert.deepEqual(store.readEvents(dir).slice(0,3),previous);
+ const after=dailyReview({...cfg,day,now:at+4}).producerReview;
+ assert.equal(after.producerCounts.yier.withdrawn,1);
+ assert.equal(after.producerCounts.yier.currentSelected,1);
+ assert.equal(after.producerCounts.lianban.currentSelected,1);
+ assert.equal(write(cfg.root,replacement,at+4).hash,good.hash);
+ const delayed=write(cfg.root,publication('yier',list,at+1),at+5);
+ assert.equal(delayed.data.outOfOrder,true);
+ assert.equal(delayed.data.completePublishedList,false);
+ assert.deepEqual(delayed.data.withdrawn,[]);
+ const late=dailyReview({...cfg,day,now:at+6}).producerReview;
+ assert.equal(late.producerCounts.yier.withdrawn,1);
+ assert.equal(late.producerCounts.yier.currentSelected,1);
+ assert.equal(late.producerCounts.lianban.currentSelected,1);
+});
+test('a later publication of the same delayed inputs can replace the list without a second set of review windows',t=>{
+ const cfg=setup(t),first=write(cfg.root,publication('yier',rows(1),at+20));
+ const repeat=stamp=>publication('yier',rows(1,600001),stamp);
+ const delayed=write(cfg.root,repeat(at+15),at+21);
+ assert.equal(delayed.data.outOfOrder,true);
+ assert.equal(write(cfg.root,repeat(at+15),at+22).hash,delayed.hash);
+ const later=write(cfg.root,repeat(at+30));
+ assert.equal(later.reused,false);
+ assert.equal(later.data.key,delayed.data.key);
+ assert.equal(later.data.completePublishedList,true);
+ assert.equal(later.data.withdrawn[0].from,first.hash);
+ assert.equal(write(cfg.root,repeat(at+30),at+31).hash,later.hash);
+ const view=dailyReview({...cfg,day,now:at+32}).producerReview;
+ assert.equal(view.freezeCount,3);
+ assert.equal(view.taskCount,10);
+ assert.equal(view.rows.find(r=>r.code==='600000').currentStatus,'withdrawn');
+ const selected=view.rows.find(r=>r.code==='600001');
+ assert.equal(selected.currentStatus,'selected');
+ assert.equal(selected.firstFreezeHash,delayed.hash);
+ assert.deepEqual(selected.tasks.map(t=>t.id),delayed.data.rows[0].tasks.map(t=>t.id));
+});
+test('every window remains bound to its captured issuer, target, horizon, status and calendar',t=>{
+ const cfg=setup(t),frozen=write(cfg.root,publication('yier',rows(1),at));
+ const {reviewProducerPublications}=require('../src/core/pick-producer-freeze');
+ const inspect=event=>reviewProducerPublications({...cfg,events:[event],day,now:at+1});
+ for(const change of [
+  r=>r.registration.originalOrdinal++,r=>r.registration.capturedAt++,r=>r.registration.registeredAt++,
+  r=>r.registration.prospective=false,r=>r.registration.calendarHash='0'.repeat(64),
+  r=>r.tasks.pop(),r=>r.tasks.reverse(),r=>r.tasks[0].id='a'.repeat(64),r=>r.tasks[0].days++,
+  r=>r.tasks[0].target='2026-11-24',r=>r.tasks[0].dueAt++,r=>r.tasks[0].status='observed',
+  r=>r.tasks[0].code='600001',r=>r.tasks[0].observation={changePct:100},
+  r=>r.tasks[0].producer='trend-pool',r=>r.tasks[1]={...r.tasks[0]}
+ ]){
+  const copy=structuredClone(frozen);
+  change(copy.data.rows[0]);
+  const view=inspect(copy);
+  assert.equal(view.unverifiedPublications,1,String(change));
+  assert.equal(view.taskCount,0);
+  assert.equal(view.producerCounts.yier.selected,0);
+ }
+ assert.equal(inspect(frozen).taskCount,5);
+});
 test('same signal under conflicting original rule fingerprints remains unverified for producer evaluation',t=>{
  const cfg=setup(t),first=publication('yier',rows(1));
  write(cfg.root,first);
@@ -59,7 +137,23 @@ test('every original producer horizon consumes compatible frozen history, retain
  assert.equal(row.firstFreezeHash,frozen.hash);assert.equal(row.price,10);
  for(const task of row.tasks){assert.equal(task.status,'observed');assert.ok(Math.abs(task.changePct+5)<1e-8);assert.equal(task.netReturn,null);}
  assert.equal(result.producerReview.performanceCertified,false);
- const research=readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ const originalRead=store.readEvents,reads=new Map();
+ let unavailable=true;
+ const probe=t.mock.method(store,'readEvents',(file,options)=>{
+  reads.set(file,(reads.get(file)||0)+1);
+  if(file===cfg.workspaceRoot&&unavailable)throw Error('workspace unavailable');
+  return originalRead(file,options);
+ });
+ const request=()=>readPickReviewResearch({...cfg,day:originDay,now:now+1000});
+ assert.equal(request().producerReview.historyStatus,'unavailable');
+ assert.equal(reads.get(cfg.workspaceRoot),1,'no second, inconsistent attempt inside a failed request');
+ unavailable=false;
+ const research=request();
+ assert.equal(reads.get(cfg.workspaceRoot),2,'new request reopens the verified observation chain once');
+ assert.equal(reads.get(path.join(cfg.root,originDay)),2,'one frozen journal pass per request');
+ probe.mock.restore();
+ assert.deepEqual(research.producerReview.rows[0].tasks.map(t=>t.originalWindowVerified),[true,true,true,true,true]);
+ assert.ok(row.tasks.every(t=>!Object.hasOwn(t,'originalWindowVerified')));
  assert.equal(research.strategyEvaluation.summary.selected,0,'independent selections do not acquire central admission');
  const evaluation=research.producerStrategyEvaluation;
  assert.equal(evaluation.mode,'independent-producer-strategy-evidence-v1');
@@ -420,4 +514,67 @@ test('the original 870-row trend scope writes 4350 compact registrations and the
  assert.deepEqual(old.producerReview.rows[0].tasks,read.producerReview.rows[0].tasks);
  assert.equal(old.producerReview.rows[0].price,read.producerReview.rows[0].price);
  assert.throws(()=>captureProducerPublication({producer:'trend-pool',sourceDay:day,rows:Array(871).fill(raw[0])},{capturedAt:now}));
+});
+
+test('repeat close scan does not register again, but new evidence, model and discrepancies remain distinct',t=>{
+ const cfg=setup(t),firstRow=rows(1)[0];
+ for(const producer of ['trendScan','steadyUp','ztPre']){
+  const make=(stamp,raw={},context={})=>publication(producer,[{...firstRow,trendScannedAt:stamp,...raw}],stamp,{
+   sourceContext:{day,stale:false,publication:{model:'b'.repeat(64),codes:[firstRow.code],scannedAt:stamp,...context}}
+  });
+  const a=make(at),b=make(at+1);
+  assert.equal(a.key,b.key);
+  assert.equal(b.sourceContext.publication.scannedAt,at+1);
+  assert.equal(b.rows[0].trendScannedAt,at+1);
+  const stored=write(cfg.root,a,at+10),again=write(cfg.root,b,at+10);
+  assert.equal(again.reused,true);
+  assert.equal(again.hash,stored.hash);
+  assert.equal(again.data.rows[0].tasks[0].id,stored.data.rows[0].tasks[0].id);
+  for(const other of [make(at+1,{price:11}),make(at+1,{researchEvidence:{...firstRow.researchEvidence,receivedAt:at-1}}),
+   make(at+1,{trendScannedAt:at}),make(at+1,{}, {model:'c'.repeat(64)}),make(at+1,{}, {codes:['600001']})])
+   assert.notEqual(other.key,a.key);
+ }
+});
+
+test('an independent close binds only on first registration and never retrofits a superseded receipt',t=>{
+ const cfg=setup(t),code='600000',quoteAt=Date.parse(day+'T15:00:01+08:00'),receivedAt=quoteAt+1000;
+ const raw={code,name:'测试证券',price:10,researchEvidence:{tradeDate:day,source:'tx',receivedAt:at-5000}};
+ const q={status:'aligned',code,tradeDate:day,source:'tencent',quoteAt,receivedAt,preClose:10,adjustedPrevious:10,
+  historyReceivedAt:at-5000,price:10,adjustedClose:10,label:null,reportedPct:0,changePct:0,canTrade:false,canNotify:false,canTrain:false,retrospective:true};
+ q.quoteRecordId=require('../src/core/quote-observation-view').quoteRecordId({...q,quoteSource:q.source,priceBasis:'unadjusted'});
+ function record(producer,stamp,proof){
+  const sourceContext={day,stale:false,publication:{model:'b'.repeat(64),codes:[code],scannedAt:stamp}};
+  if(proof)sourceContext.originalCloses={0:proof};
+  return write(cfg.root,publication(producer,[{...raw,trendScannedAt:stamp}],stamp,{sourceContext}));
+ }
+ record('trendScan',at,null);
+ record('trendScan',at+1,q);
+ record('steadyUp',at+2,q);
+ record('ztPre',at+3,{...q,quoteRecordId:'0'.repeat(64)});
+ const report=dailyReview({...cfg,day,now:at+4}).producerReview;
+ assert.equal(report.rows.length,3);
+ for(const r of report.rows){
+  if(r.producer==='steadyUp'){
+   assert.equal(r.source,'tencent');assert.equal(r.originalClose.quoteRecordId,q.quoteRecordId);
+   assert.equal(r.priceBasis,'unadjusted');assert.equal(r.tasks[0].status,'pending-close');
+  }else{assert.equal(r.source,'tx');assert.equal(r.priceBasis,null);assert.equal(r.originalClose,undefined);}
+ }
+});
+
+test('candidate attribution from another day cannot reuse the same publication or register outcomes',t=>{
+ const {root}=setup(t);
+ const capture=asOf=>publication('candidate-pool',rows(1),at,{sourceContext:{day,strategyAttribution:{asOf}}});
+ const good=write(root,capture(at-1));
+ assert.equal(good.data.completePublishedList,true);
+ assert.equal(write(root,capture(at)).hash,good.hash);
+ for(const bad of [at-86400000,at+1,'invalid',Number.MAX_SAFE_INTEGER]){
+  const result=write(root,capture(bad));
+  assert.notEqual(result.hash,good.hash);
+  assert.equal(result.data.sourceContext.strategyAttribution.asOf,bad);
+  assert.equal(result.data.completePublishedList,false);
+  assert.equal(result.data.rows[0].canObserve,false);
+  assert.ok(result.data.rows[0].reasons.includes('ORIGINAL_ATTRIBUTION_TIME_CONFLICT'));
+  assert.ok(result.data.rows[0].tasks.every(t=>t.status==='original-evidence-incomplete'));
+  assert.deepEqual(result.data.withdrawn,[]);
+ }
 });

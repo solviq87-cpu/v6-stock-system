@@ -13,3 +13,21 @@ for(const module of ['position-ledger-backtest','research-v2-position-ledger-bac
 
 test('explicit odd-lot liquidation can exit all distributed remaining shares but cannot bypass whole-position or T+1 checks',t=>{const x=setup(t);x.app.settle(event({eventId:'oddshares',kind:'share-distribution',shareDelta:5,cashDelta:0}),x.app.read().revision);const base={orderId:'oddexit',symbol:'600000',side:'sell',quantity:105,limitPrice:9,tradeDate:'2026-11-05',liquidateOddLot:true};assert.throws(()=>x.app.submit({...base,quantity:5}),/全部剩余/);x.app.submit(base);const s=x.app.fill('oddexit','odd-fill',{symbol:'600000',source:'simulated',tradeDate:'2026-11-05',timestamp:now,volumeUnit:'shares',volume:20000,price:10,upperLimit:11,lowerLimit:9,suspended:false,tradable:true});assert.equal(s.account.positions['600000'].quantity,0);assert.equal(s.orders.oddexit.state.status,'filled');assert.equal(s.account.cash,100039.47);});
 test('delisting realized losses participate in the main account consecutive-loss gate',t=>{const x=setup(t);x.app.settle(event({eventId:'loss',kind:'delisting-cash',cashDelta:900,shareDelta:-100,basisDelta:-1005}),x.app.read().revision);x.app.configure({expectedRevision:x.app.read().revision,riskPolicy:{version:'loss-guard',maxConsecutiveLosses:1}});assert.throws(()=>x.app.submit({orderId:'new',symbol:'600001',side:'buy',quantity:100,limitPrice:10,tradeDate:'2026-11-05'}),/CONSECUTIVE_LOSS_LIMIT/);});
+
+test('new settlements reject conflicting identities, withdrawals and future receipts before changing cash',t=>{
+ const x=setup(t),before=fs.readFileSync(x.file),book=x.app.read();
+ for(const fields of [{code:'600001'},{complete:false},{withdrawn:true},{invalidatedAt:now-1},
+  {firstKnownAt:new Date(now+1).toISOString()},{knownAt:now+1},{revisedAt:now+1},{receivedAt:now+1},
+  {firstKnownAt:now,knownAt:now-1},{asOf:now+1},{sourceReceipt:{knownAt:now+1}},
+  {sourceReceipt:{quality:{revoked:true}}},{feed:{quality:{validUntil:now-1}}},{quality:{revoked:true}},{evidence:{sourceRecordId:'other'}},
+  {feed:{expiresAt:now-1}},{status:'withdrawn'},{evidenceStatus:'invalidated'}]){
+  assert.throws(()=>x.app.settle(event(fields),book.revision),/已知证据/);
+  assert.deepEqual(fs.readFileSync(x.file),before);
+ }
+ const input=event({firstKnownAt:now,validUntil:now,complete:true,revoked:false,feed:{status:'confirmed'}});
+ const committed=x.app.settle(input,book.revision);
+ assert.equal(committed.account.cash,book.account.cash+10);
+ const later=createPaperApplicationService({file:x.file,clock:()=>now+1000,calendar:{isOpen:()=>true}});
+ assert.deepEqual(later.read(),committed);
+ assert.deepEqual(later.settle(input,book.revision),committed);
+});

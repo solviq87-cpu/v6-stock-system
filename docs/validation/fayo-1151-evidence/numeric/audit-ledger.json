@@ -1,0 +1,592 @@
+{
+  "main": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+  "independent": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+  "standards": {
+    "09.p": "近期A股真实行情专项 · 研究明显退化策略",
+    "09.r": "近期A股真实行情专项 · 研究行情异常导致漏选",
+    "11.a": "全市场大面积下跌 · 研究普跌、恐慌抛售、风险扩散、策略集体退化",
+    "11.b": "全市场大面积下跌 · 分析不同策略风险暴露、错误入选比例、风险过滤价值",
+    "12.a": "千股跌停及流动性枯竭 · 研究大量跌停、连续跌停、成交不足、无法合理退出",
+    "13.a": "千股涨停及极端普涨 · 研究普涨、大量同时命中、涨停排队和买不进",
+    "15.a": "盘中突然跳水 · 研究指数、板块、个股快速下跌",
+    "17.a": "冲高回落与突破失败 · 研究放量冲高回落、假突破、诱多、价格资金背离",
+    "18.a": "天地板与地天板 · 研究极端日内反转、信号状态快速变化",
+    "20.a": "热点快速轮动 · 研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+    "21.b": "大小盘严重分化 · 评价各策略适配范围",
+    "22.b": "缩量反弹与放量暴跌 · 区分弱反弹、趋势修复、风险释放和真实反转",
+    "25.a": "市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+    "27.a": "全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵",
+    "28.a": "策略生存能力 · 研究极端下仍有统计优势和明显退化的策略",
+    "31.a": "全策略独立实验 · 全部现有正式策略独立历史验证",
+    "31.b": "全策略独立实验 · 全部现有研究策略独立历史验证",
+    "32.j": "六大形态专项验证 · 分析实际可成交表现",
+    "40.a": "机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+    "41.c": "四类样本体系 · 研究未选中但后来表现突出的股票",
+    "41.d": "四类样本体系 · 研究被排除且后来表现不佳的股票",
+    "42.b": "成功案例研究 · 区分统计优势和偶然市场上涨",
+    "44.a": "漏选案例研究 · 分析明显上涨股票未选原因",
+    "45.a": "正确拒绝研究 · 观察风险条件/策略门禁排除后的后效",
+    "45.b": "正确拒绝研究 · 验证过滤条件真实价值",
+    "48.c": "因子消融实验 · 识别有效因子",
+    "48.e": "因子消融实验 · 识别无效因子",
+    "49.b": "数据增量价值实验 · 研究资金独立贡献",
+    "49.e": "数据增量价值实验 · 研究基本面独立贡献",
+    "49.g": "数据增量价值实验 · 研究历史经验独立贡献",
+    "51.a": "公平策略排名 · 全部策略同数据口径",
+    "51.b": "公平策略排名 · 全部策略同时间范围",
+    "51.c": "公平策略排名 · 全部策略同基准",
+    "51.d": "公平策略排名 · 全部策略同可成交条件",
+    "80.i": "全系统最终实验评价 · 形成四类样本研究"
+  },
+  "metrics": {
+    "drift": {
+      "keys": 11,
+      "windows": 22,
+      "estimates": 20,
+      "declines": 11,
+      "lowerCI": 3,
+      "minHolm": 0.417582,
+      "directionPreserved": 10
+    },
+    "pool": {
+      "sealed": {
+        "original": 32,
+        "szse": 32,
+        "originalOnly": [],
+        "venueOnly": []
+      },
+      "broken": {
+        "original": 7,
+        "szse": 9,
+        "originalOnly": [],
+        "venueOnly": [
+          "000818",
+          "000859"
+        ]
+      }
+    },
+    "touch": [
+      {
+        "code": "603109",
+        "inNative": "False",
+        "openingAtLimit": "False",
+        "firstUpperIntervalEnd": "09:35",
+        "openToCloseBp": "160.944206"
+      },
+      {
+        "code": "603069",
+        "inNative": "True",
+        "openingAtLimit": "True",
+        "firstUpperIntervalEnd": "09:35",
+        "openToCloseBp": "-625.0"
+      }
+    ],
+    "fades": {
+      "primary": 813,
+      "statuses": {
+        "price_only": 705,
+        "unmatured": 74,
+        "closing_limit_down": 22,
+        "suspended_or_no_amount": 2,
+        "reference_break": 9,
+        "opening_limit_up": 1
+      },
+      "nonPositiveNet": 469,
+      "positiveNet": 236
+    },
+    "regime": {
+      "days": [
+        "2026-09-28",
+        "2026-12-25"
+      ],
+      "daysDownOver80": [
+        "2026-09-28",
+        "2026-10-14",
+        "2026-10-15",
+        "2026-10-22",
+        "2026-10-27",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-11-06",
+        "2026-11-12",
+        "2026-11-13",
+        "2026-11-16",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-25",
+        "2026-12-04",
+        "2026-12-09",
+        "2026-12-23",
+        "2026-12-25"
+      ],
+      "observed": 174101,
+      "nov20": {
+        "down": "2752",
+        "observed": "2902"
+      },
+      "knownSessions": 60,
+      "divergenceDays": 9,
+      "longWindow": {
+        "sessions": 60,
+        "cumulativeIndexReturnPct": -22.558432,
+        "turnoverFirstHalfMean": 878812483433.3334,
+        "turnoverSecondHalfMean": 815557776090,
+        "turnoverShrinking": true,
+        "weakReboundDays": null,
+        "weakReboundBasis": "unknown-qs-definition-required"
+      }
+    },
+    "warm": {
+      "all": {
+        "passRows": "1793",
+        "hitsWithPrice": "1515",
+        "netNegative": "1031",
+        "opening_limit_up": "49",
+        "closing_limit_down": "40",
+        "unmatured": "174",
+        "suspended_or_no_amount": "2",
+        "ex_memo": "13",
+        "dailyDeltaBp": "-10.871004",
+        "pairedDays": "55",
+        "lower95Bp": "-84.928027",
+        "upper95Bp": "51.742003"
+      },
+      "declineMajority": {
+        "passRows": "881",
+        "hitsWithPrice": "739",
+        "netNegative": "492",
+        "opening_limit_up": "30",
+        "closing_limit_down": "23",
+        "unmatured": "83",
+        "suspended_or_no_amount": "1",
+        "ex_memo": "5",
+        "dailyDeltaBp": "-51.739773",
+        "pairedDays": "33",
+        "lower95Bp": "-127.509531",
+        "upper95Bp": "6.706993"
+      },
+      "otherBreadth": {
+        "passRows": "912",
+        "hitsWithPrice": "776",
+        "netNegative": "539",
+        "opening_limit_up": "19",
+        "closing_limit_down": "17",
+        "unmatured": "91",
+        "suspended_or_no_amount": "1",
+        "ex_memo": "8",
+        "dailyDeltaBp": "50.432148",
+        "pairedDays": "22",
+        "lower95Bp": "-53.15781",
+        "upper95Bp": "184.272066"
+      }
+    },
+    "limits": {
+      "rows": 29709,
+      "blocked": {
+        "2015-07-08": {
+          "lowerOpen": 723,
+          "blockedSellLower": 723
+        },
+        "2025-04-07": {
+          "lowerOpen": 122,
+          "blockedSellLower": 122
+        },
+        "2025-04-08": {
+          "lowerOpen": 55,
+          "blockedSellLower": 55
+        }
+      },
+      "queueFill": "unknown-daily-data-cannot-prove-fill",
+      "exitability": "unknown-daily-data-cannot-prove-exit",
+      "up": {
+        "highEqualsUpper": "1305",
+        "openEqualsUpper": "931",
+        "limitUp": "460"
+      }
+    },
+    "edge": {
+      "status": "insufficient-samples",
+      "total": 5,
+      "knownDenominator": 3,
+      "yes": 1,
+      "no": 2,
+      "unknown": 2
+    },
+    "inheritedMinutes": {
+      "实证结论": "原 603960 两日 288 根，现有 5 股 25 个股日 6050 根分时。5 个显著低开的盘后承接可见，非同步指数或板块跳水。",
+      "缺口或依据": "指数与板块同窗缺失"
+    },
+    "order": {
+      "series": 19,
+      "direction": {
+        "lowerFirst": 12,
+        "upperFirst": 7
+      },
+      "status": {
+        "matched": 19
+      },
+      "flips": 0
+    },
+    "rotation": {
+      "industries": 19,
+      "observations": 9,
+      "changes": 6,
+      "nextObservations": 8
+    },
+    "style": {
+      "indexCells": 924,
+      "last60Pairs": {
+        "trailing": 33,
+        "leading": 26,
+        "tie": 1
+      }
+    },
+    "matrix": {
+      "registryLeaves": 54,
+      "registryCells": 702,
+      "registrySupplied": 130,
+      "allPeriodWithPrice": 11,
+      "eval": 11,
+      "environments": 13
+    },
+    "official": {
+      "rawCodeCount": 1167,
+      "alignedFull84": 1149,
+      "fullUnknownSignals": 386064,
+      "symbolsMissing": 18
+    },
+    "research": {
+      "leaves": 36,
+      "pricedLeaves": 8,
+      "passRows": 25470,
+      "failRows": 435036,
+      "unknownOrOutside": 2060214,
+      "symbolDays": 2520720
+    },
+    "cost": {
+      "rows": 400,
+      "balancedSymbols": 27,
+      "scenario": {
+        "3": {
+          "arms": {
+            "ranked": 7,
+            "excluded": 32
+          },
+          "rankedMinusExcludedBp": -97.711621
+        },
+        "5": {
+          "arms": {
+            "ranked": 8,
+            "excluded": 28
+          },
+          "rankedMinusExcludedBp": 310.844571
+        }
+      }
+    },
+    "ablation": {
+      "n": 12330,
+      "pAdj": {
+        "qlib_cord20": 1,
+        "qlib_vsumd20": 1,
+        "qlib_wvma20": 1,
+        "amihud_illiq20_rmb": 1,
+        "qlib_sumd20": 1
+      },
+      "checks": 2700,
+      "exactMatches": 2700,
+      "omittedWVMA20": [
+        {
+          "scope": "postFit",
+          "sample": "daily",
+          "netDays": "25",
+          "deltaNet5": "4.198309398"
+        },
+        {
+          "scope": "postFit",
+          "sample": "strict",
+          "netDays": "5",
+          "deltaNet5": "-147.884163293"
+        },
+        {
+          "scope": "originalTail",
+          "sample": "daily",
+          "netDays": "10",
+          "deltaNet5": "-34.98021689"
+        },
+        {
+          "scope": "originalTail",
+          "sample": "strict",
+          "netDays": "2",
+          "deltaNet5": "-212.252794839"
+        }
+      ]
+    },
+    "funds": {
+      "paired": 180,
+      "tierIdentity": 180,
+      "residualNotLarge": 180,
+      "mainSignConflict": 40,
+      "netRatioOverOne": 1,
+      "vendorPriceMismatch": 24,
+      "directMinuteIdentity": 714,
+      "directNondecreasingInAndOut": 711,
+      "eligiblePointInTime": 0,
+      "isolated": {
+        "n": 135,
+        "changed": 41
+      }
+    },
+    "financial": {
+      "nPeriod": 12,
+      "nQuarter": 12,
+      "day": "2026-12-27",
+      "reportDate": "2026-09-30",
+      "scores": {
+        "eventDayClose": null,
+        "day25Close": null,
+        "preQuarter": null,
+        "both": 100
+      }
+    },
+    "memory": {
+      "from": "2026-11-30",
+      "to": "2026-12-25",
+      "sessions": 20,
+      "queries": 40,
+      "observedAtDecision": 0,
+      "stillAvailableAtReview": 0,
+      "genuinePredictionPairs": 0,
+      "correctedAnchored": 5,
+      "earned": 0
+    },
+    "common": {
+      "days": 60,
+      "denominator": 70020,
+      "complete": 57777,
+      "priceEligible": 51602,
+      "available": 11,
+      "unsupported": 43,
+      "pricedAnyDays": 55,
+      "pricedAllDays": 50,
+      "allBasketsPricedDays": 0,
+      "oversold": {
+        "slip0ReferenceBp": "-84.148927",
+        "slip0DeltaBp": "26.295607",
+        "slip0Lo95": "-40.084117",
+        "slip0Hi95": "104.892427"
+      }
+    }
+  },
+  "sources": {
+    "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json": {
+      "pin": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "path": "V6_BO/docs/validation/digital-twin-20261211/acceptance-80.json",
+      "sha256": "dcb147c4bb4de4f30c0353d5e15ed6826042babff5106979b300dd2e6b98df3e",
+      "bytes": 1464727
+    },
+    "docs/validation/fayo-unified-20261226/open.csv": {
+      "pin": "7b30a02ad046ec3361b21680e548c22ad793abe3",
+      "path": "docs/validation/fayo-unified-20261226/open.csv",
+      "sha256": "c5472d019494110cb166135384b72d6f4995f977da225b3fcead9cca1980c2e8",
+      "bytes": 218200
+    },
+    "strategy/drift.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/drift.csv",
+      "sha256": "7577b90840f94dadfe2a9466a1ba4c39a45f3f37714a5d9a563ea12f531bd958",
+      "bytes": 6891
+    },
+    "strategy/drift.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/drift.json",
+      "sha256": "fe343378fab55d1943a77ca909be8e3b1b6597d9931d1cc9c900032e2548854c",
+      "bytes": 1272
+    },
+    "strategy/r5404/inputs.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r5404/inputs.json",
+      "sha256": "c3e17cb7b983a1a1dbf70c57f6191ae0dfd9cd911112952fcb2cd3444b7d4a5d",
+      "bytes": 6646
+    },
+    "strategy/r5404/minutes.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r5404/minutes.csv",
+      "sha256": "39b7ceccebef85799b4b7f434021b83c49c35a6107e53888899209b7d501abac",
+      "bytes": 3564
+    },
+    "strategy/extension-results.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/extension-results.json",
+      "sha256": "f38b61860d16fa0c01ee39f9031738fdce3a99152a77130ef013835b20c58055",
+      "bytes": 37239
+    },
+    "market/regime-daily.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/regime-daily.csv",
+      "sha256": "570bcb1b2fba5e4ad0b79c1bb8affd703f7551ca2874427468e202213aa5aa0d",
+      "bytes": 14947
+    },
+    "strategy/cross-summary.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/cross-summary.json",
+      "sha256": "3cbb742d35a46b0c4d99753ce7cf192f51300e059a52d8bb8067e4a01b60fe44",
+      "bytes": 10298
+    },
+    "strategy/warm-technical.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/warm-technical.csv",
+      "sha256": "52a1864ba059bb5759f8a94d66b39d139f14c0448b3dbb66a2a5ceb8da8aec46",
+      "bytes": 144679
+    },
+    "market/extreme.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/extreme.json",
+      "sha256": "dcdfb240bcee7f894ff4cc62e83312d617187bd324355fd2057da33f2eb96a68",
+      "bytes": 6527
+    },
+    "market/extremes.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/extremes.csv",
+      "sha256": "5b42b42b354b575fc205e494cb721b2596b7da48d80ae7abda6514db7f7f1d33",
+      "bytes": 2262
+    },
+    "market/edge-after.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/edge-after.json",
+      "sha256": "add505635fecec4540fedf8bfec1edd8d02d1e82795d61305041235edf0c6651",
+      "bytes": 7828
+    },
+    "root/order.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/root/order.csv",
+      "sha256": "37b51c061b189b5de6eeabe42778e109da1ec14b35c13d4809866c020bee5b18",
+      "bytes": 2108
+    },
+    "root/order-runtime.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/root/order-runtime.json",
+      "sha256": "38218b44d8ac15f3e0545690cd1b2ccf48f9e47f4108814384aa0e94ba0bcd5a",
+      "bytes": 5993
+    },
+    "market/industry.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/industry.json",
+      "sha256": "f9bdbe6111c493edbadd31854b4cf013dc515e7ddcd52ed8115ff1950e730c56",
+      "bytes": 4222
+    },
+    "market/rotation.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/rotation.csv",
+      "sha256": "2863d9b746d986e2b8b81603b71782c27c4a12bcd92e7850dec43e90a9c806b5",
+      "bytes": 605
+    },
+    "market/style-daily.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv",
+      "sha256": "505bd8036a50a3c9efc926599ecb7795397ab10e0b7f80b7dc4cb18348de7ab7",
+      "bytes": 10870
+    },
+    "strategy/panel-matrix.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.json",
+      "sha256": "e131af4c516299307c6750d2a2adcf49ebf2d2376501e08c572cee4ca98d8fcc",
+      "bytes": 3210
+    },
+    "strategy/panel-matrix.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/panel-matrix.csv",
+      "sha256": "18649b2fd44f25cfea1c71f65b1e8b8429c90a77d1898515bb8d2051e43a4484",
+      "bytes": 119679
+    },
+    "strategy/projection.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/projection.json",
+      "sha256": "6dd45f0e5db3d97493aad87a84ce03f83acc802d3655ad97c1bbe1561682d18c",
+      "bytes": 15605
+    },
+    "strategy/panel-extra.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/panel-extra.json",
+      "sha256": "8a8f0235bb57fb5832177fffaf429435460dcc92156c527ca9000e95e807ef3e",
+      "bytes": 50221
+    },
+    "strategy/r5404/cost.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r5404/cost.csv",
+      "sha256": "cefb231394b95ca9e51d2edfc170d8e0470f9a56679e5d490dbd67e9030dcf69",
+      "bytes": 23964
+    },
+    "strategy/r5404/balanced.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r5404/balanced.json",
+      "sha256": "0b0dbc7467217333f23b6aa7c4272513e3b0deccd2d5c00b78204aaf88974e31",
+      "bytes": 24110
+    },
+    "strategy/transfer.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/transfer.json",
+      "sha256": "5489df441d327b288b53d7ac21a02e1240dec4a10cc70e1f59296ea6ccdad3ec",
+      "bytes": 7784
+    },
+    "strategy/raa52/transfer-ranks.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/raa52/transfer-ranks.json",
+      "sha256": "7e48825f7b04d9d8e7023eece528c6f22f0e7f11c8e691bcd04f8bdf06d08b2c",
+      "bytes": 338
+    },
+    "strategy/transfer-summary.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/transfer-summary.csv",
+      "sha256": "ffe873e092cf313c3de2ff44c6dd3266d459a668b99b541eac566bd7a5f6d983",
+      "bytes": 60933
+    },
+    "strategy/r1973/flow-source.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-source.json",
+      "sha256": "d665c834a8e4d11534afa8ef405e41fb0cb9559148af60f075a85cc9964ccac4",
+      "bytes": 17574
+    },
+    "strategy/r1973/flow-after.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-after.json",
+      "sha256": "931cb2322fb313d70cbb20837c598a4367353e979007f0319a49efb6aaf3000e",
+      "bytes": 8169
+    },
+    "strategy/r1973/financial-reader.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/r1973/financial-reader.json",
+      "sha256": "5eeb33b6e5634f7f2a1ef0eae0ffd4fcb6c2ae7d232396b07ad8b9a32fbb6204",
+      "bytes": 8080
+    },
+    "strategy/raa52/source-window.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/raa52/source-window.json",
+      "sha256": "6fd069d7c35c5f964778cf998cd9b50c9424f2ccb8392444ee253b16c38aaca1",
+      "bytes": 13438
+    },
+    "strategy/raa52/pair-horizon.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/raa52/pair-horizon.json",
+      "sha256": "4cf5fc96393c5feea1b2a36da40949a21a8655af299233e5d72d9dd842b3f2bd",
+      "bytes": 35382
+    },
+    "strategy/common.json": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/common.json",
+      "sha256": "78ae0fdec7fe6b16f2f5509d51be2734ebd5175f981a1b85fa6303395783df46",
+      "bytes": 1223
+    },
+    "strategy/common-days.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/common-days.csv",
+      "sha256": "7533a2ac61fb9cc80bbe11314f1515fbca543997a475afe5aa6a97b295c31939",
+      "bytes": 1812
+    },
+    "strategy/common.csv": {
+      "pin": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+      "path": "docs/validation/fayo-independent-20261226/recheck/strategy/common.csv",
+      "sha256": "4aa24b02ac6fdb86ccd47b554475e4bd8d5e067b6eec3a530fea6d173f881038",
+      "bytes": 13411
+    }
+  }
+}

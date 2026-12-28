@@ -79,9 +79,9 @@ test('only one workbook process can run and the slot is reusable after failure',
 test('HTTP route requires editor before parsing and bounds requests and methods', async () => {
   const server = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
   const route = server.slice(server.indexOf("  if (p === '/api/research/import-workbook')"), server.indexOf("  if (p === '/api/research/public-factors')"));
-  async function call(method, body, editor = true) {
+  async function call(method, body, editor = true, query = '') {
     const calls = [], headers = {}; let result;
-    await vm.runInNewContext('(function(){' + route + '})()', { p: '/api/research/import-workbook', req: { method }, body, Buffer,
+    await vm.runInNewContext('(function(){' + route + '})()', { p: '/api/research/import-workbook', req: { method }, body, Buffer, u: new URL('http://localhost/' + query),
       requireEditor: () => editor, isEditorReq: () => editor,
       require: module => module === './src/server/research-read-reply'
         ? require('../src/server/research-read-reply')
@@ -89,6 +89,7 @@ test('HTTP route requires editor before parsing and bounds requests and methods'
       res: { setHeader: (k, v) => { headers[k] = v; }, writeHead: code => { result = { code }; }, end: b => { result.body = JSON.parse(b); } } });
     return { calls, result, headers };
   }
+  assert.equal((await call('POST', '{}', true, '?sheet=wrong')).result.code, 400);
   assert.equal((await call('POST', '{}', false)).calls.length, 0);
   for (const [method, body, code] of [['GET', '{}', 405], ['POST', 'x', 400], ['POST', ' '.repeat(MAX_REQUEST + 1), 413]]) {
     const r = await call(method, body); assert.equal(r.result.code, code); assert.equal(r.calls.length, 0);

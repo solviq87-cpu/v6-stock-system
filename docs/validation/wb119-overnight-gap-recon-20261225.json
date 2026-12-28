@@ -1,0 +1,140 @@
+{
+  "scope": "隔夜低开风险防御",
+  "requirements": [
+    {
+      "id": 1,
+      "text": "将 nextDayLimitProb 的「次日触板机会」与「次日低开风险」独立评价，禁止高上涨评分掩盖高风险",
+      "status": "真实缺口",
+      "evidence": [
+        "V6_BO/analysis.js:1150 nextDayLimitProb 唯一产出单一 logit 标量；V6_BO/analysis.js:1246 const p = +(100/(1+Math.exp(-z))).toFixed(0)；V6_BO/analysis.js:1137 结局=次日最高价触板",
+        "V6_BO/analysis.js:1444 module.exports 导出 nextDayLimitProb，无伴生风险评价函数",
+        "V6_BO/src/core/probability-contract.js:5 TARGETS={ztToday:'当日封板',ztNext:'次日封板',up3Next:'次日最高涨≥3%'}；无低开/下侧风险目标",
+        "V6_BO/server.js:22459 硬板无开板 prob+=8；V6_BO/server.js:22515 prob=Math.max(15,Math.min(92,Math.round(prob)))；V6_BO/server.js:22518 仅 useProb<ZT_INFER_PUSH_PROB 门槛排除（连板同款 V6_BO/server.js:22728/22731）",
+        "V6_BO/server.js:13256 riskNoteOf 只拼文案（涨幅已高/主力净流出/距涨停），无风险否决或覆盖 prob 的门",
+        "V6_BO/tests/probability-target-integrity.test.js:269-280 'turnover missing at the model boundary cannot earn a low or moderate turnover bonus' 只约束机会侧加分；V6_BO/tests/probability-target-integrity.test.js:166 'actual relay scanners and push builders carry the sealing target'",
+        "反向对照（说明仓库已有独立风险范式但未被本域采用）：V6_BO/src/strategy/auction-evidence-rules.js:95-101 riskBlocked 覆盖看涨命中；V6_BO/src/strategy/early-opportunity-research.js:58/96 independentRisk；V6_BO/src/strategy/repair-pattern-plan.js:34 independent-risk 优先"
+      ],
+      "gap": "全仓无 lowOpenRisk/downsideRisk/overnightGapRisk/gapRisk 字段（grep V6_BO/src、V6_BO/public、V6_BO/tests、V6_BO/server.js、V6_BO/analysis.js 均无命中）。nextDayLimitProb 是纯「次日触板机会」logit，所有 16 个入参的加减项都在同一 z 上聚合，风险只能以「扣一点上涨分」的形式出现；消费端又在 V6_BO/server.js:22440/22659 之后单向本地加分并 clamp 到 15~92，最终只按 ZT_INFER_PUSH_PROB 排序门槛出榜，不存在与机会分并列的独立低开风险评价，也不存在「风险高则无论机会分多高一律不得出榜/降级」的覆盖门。这正是用户所指「高上涨评分掩盖高风险」的具体机制。"
+    },
+    {
+      "id": 2,
+      "text": "复用首末封时间、炸板次数、封单强度、换手、量价、累计涨幅、板块联动、市场情绪及真实公告",
+      "status": "部分闭合",
+      "evidence": [
+        "已入 nextDayLimitProb 的 16 项（V6_BO/analysis.js:1150）：limitUpCount, sealRatio, sealStrength, breakCount, sectorZT, turnover, aboveMa5, capYi, rangePos, volRatio, brkEngulf, mktUpRatio, gapUp, sigDate, cci, firstSeal；V6_BO/analysis.js:1166 封单强度比 2.2*min(sealStrength,0.6)；V6_BO/analysis.js:1227-1244 firstSeal 首封时段/炸板/换手项",
+        "首末封时间：V6_BO/src/core/public-market-context.js:62 产出 firstSealTime/lastSealTime/breakCount/turnoverPct/floatCapCny；V6_BO/src/core/relay-close-review.js:114-118 firstSeal 与 breakCount 配对；V6_BO/src/strategy/research-v2-limit-ladder-engine.js:66 历史 ladder shape",
+        "累计涨幅：V6_BO/src/core/shortline/recognize.mjs:34 '25:4 41:2 近20日累计涨幅不高于15%'；V6_BO/src/strategy/repair-pattern-evaluation.js:13 cumulativeGainPct",
+        "板块联动/市场情绪：V6_BO/server.js:22488-22502 sectorZT、marketMood、themeStrengthOf、isMainlineStock 硬闸门；V6_BO/analysis.js:1174-1186 mktUpRatio/sigDate",
+        "真实公告：V6_BO/src/core/shortline/recognize.mjs:54/105 announcementType 类别判定；V6_BO/tests/evolution-market-similarity.test.js:7 newsSource/newsPublishedAt/newsKnownAt/newsStatus:'已核实'；V6_BO/server.js:22499 'Positive news classification does not change the probability estimate'（连板同款 V6_BO/server.js:22711）",
+        "量价/换手/封单：V6_BO/analysis.js:1008-1090 reviewFlags 产出 volRatio/volPriceUp/brkEngulf/gapUp/cci/rangePos；V6_BO/server.js:22290-22310 sealRatio/sealStrength 计算"
+      ],
+      "gap": "证据源齐备但未被组织成「低开风险」评价：nextDayLimitProb 只吃 firstSeal（首封），不吃 lastSeal/lastSealTime、累计涨幅、真实公告时点；真实公告在 V6_BO/server.js:22499 与 V6_BO/server.js:13264 明确被排除在数值估计之外，且这些字段均没有「收盘前/9:25/开盘后」的时点绑定，也没有进入任何下行侧评价。要求 2 的复用应指复用既有证据读取器，而不是再建一套采集。"
+    },
+    {
+      "id": 3,
+      "text": "收盘前只使用当时已知证据；次日 9:25 根据真实竞价更新风险；开盘后结合量价及承接确认",
+      "status": "部分闭合",
+      "evidence": [
+        "收盘前/收盘门：V6_BO/src/core/close-review-evidence.js:84 knownAt>=T15:00；V6_BO/src/core/close-market-scan.js:16 cutoff=T15:00；V6_BO/src/core/learning-outcome-integrity.js:95 finalAt=T15:10、:105-106 signal.ts>now 或 now<knownAt 返回 pending；V6_BO/src/core/learning-outcome-integrity.js:53-62 barReceiptValid/barValid",
+        "9:25 真实竞价：V6_BO/src/strategy/auction-evidence-rules.js:49/54/63 原始时点 555~566 分、executed 只能来自 9:25 后、gap=100*(final.indicativePrice/previousClose-1)；V6_BO/src/research/shortline-auction-observation.js:21/41-43/48-49 09:25 final 与 daily.open 相符才写 auctionGap；V6_BO/src/core/auction-resonance-basis.js:69-80 09:25 cutoff 与逐票原始开盘回执；V6_BO/src/core/expectation-gap-replay.js:47-51 09:25 唯一原始撮合回执 + openingGapPct",
+        "时点测试：V6_BO/tests/auction-evidence-rules.test.js:38 '9:20 preliminary observation never becomes a fictitious 9:25 open'、:59 'future, received-before-quote, stale receipt, wrong day and duplicated timestamps fail closed'、:79 'stale 9:19 indicative price cannot stand in for a valid final opening auction'、:93 '9:20 cancellable-price spike that fades is a blocking risk'、:105 'ST, suspended and near-limit gaps override any bullish match'；V6_BO/tests/shortline-auction-observation.test.js:19/22/29",
+        "开盘后确认：V6_BO/src/core/market-mechanism-risk.js:202-225 projectAuctionIntradayWindows 按 auction(555~565)/open(570)/minute 分相，:245 maxFadeFromOpenPct 相对 openPrice、:267 reversalAfterSpikePct；V6_BO/src/core/evolution-workflow.js:394-399 pre-market/auction/intraday/close/post-market 五阶段；V6_BO/src/core/live-fourteen-evidence.js:111 09:25~09:30 竞价额窗口",
+        "隔夜事件门：V6_BO/src/core/expectation-gap-replay.js:79 '隔夜变化' confirm='周一盘后至开盘前已接收的原始事件及首笔报价'、invalidate='首次披露或接收晚于开盘'"
+      ],
+      "gap": "三段时点门各自都已存在且严格（反未来函数充分），但没有任何一条链把它们接到同一个「低开风险」状态机上：auction-evidence-rules.js BASE 明示 historicalOnly:true,certifiedLive:false,canTrade:false,canNotify:false（V6_BO/src/strategy/auction-evidence-rules.js:15-18）；market-mechanism-risk.js 与 recent-market-expansion.js 均为 descriptive-only/researchOnly；nextDayLimitProb 的调用点（V6_BO/server.js:22303/22440/22659）不接收任何竞价/开盘后证据，故 9:25 的 auctionGap 无法更新任何风险结论，开盘后的 maxFadeFromOpenPct 也不会回头修正收盘前的机会评价。缺的是「同一风险对象的三段状态迁移与证据时钟绑定」，不是时点门本身。"
+    },
+    {
+      "id": 4,
+      "text": "统一 openGap 百分数与小数口径，区别隔夜低开、开盘后不利波动与反弹，禁止未来函数",
+      "status": "部分闭合",
+      "evidence": [
+        "口径冲突：V6_BO/server.js:2186 nd.openGap=+(((nxOpen-entry)/entry)*100).toFixed(2)（百分数）vs V6_BO/server.js:14380 computeNdOutcome 的 openGap=open/pre-1（小数，:14381 与 highPct/lowPct/closePct 同族）vs V6_BO/public/assets/app.js:3307 以 o.openGap*100 显示百分比（期望小数）",
+        "V6_BO/src/core/learning-outcome-integrity.js:94 对 nd.openGap 只做 finite/null 校验，不约束单位；V6_BO/tests/learning-contract-boundaries.test.js:16-18 'next-day opening gap is finite or explicitly unknown' 用 -2.5 作合法值（百分数）",
+        "百分数阵营：V6_BO/src/strategy/auction-evidence-rules.js:63/131 openGapPct；V6_BO/src/strategy/research-v2-limit-ladder-engine.js:66/94 openGapPct；V6_BO/src/research/shortline-auction-observation.js:43/48 auctionGap；V6_BO/src/core/market-mechanism-risk.js:236/267 auctionGapPct；V6_BO/src/core/expectation-gap-replay.js:51 openingGapPct；V6_BO/tests/auction-evidence-rules.test.js:31 assert.equal(r.factors.openGapPct,2)；V6_BO/src/core/recent-market-expansion.js:48-54 openingGap 返回 100*(open/preClose-1)",
+        "三类区分已有描述性基础：隔夜低开=V6_BO/src/core/shortline/recognize.mjs:89 '29:1 竞价低开'、V6_BO/src/core/shortline/stock-risk-evidence.mjs:621-623 auctionGap<=-5 的 30:0/30:3、V6_BO/src/core/recent-market-expansion.js:98-99 'low-open-repair 低开修复'；开盘后不利波动=V6_BO/src/core/market-mechanism-risk.js:245 maxFadeFromOpenPct、V6_BO/src/core/recent-market-expansion.js:96-97 'high-open-fade 高开回落'；反弹/修复=V6_BO/src/core/market-mechanism-risk.js:267 reversalAfterSpikePct、V6_BO/src/core/recent-market-expansion.js:76 aboveOpeningShare",
+        "反未来函数：V6_BO/src/core/market-mechanism-risk.js:201-202 'Rows first known after their minute are rejected as look-ahead'、:221 'invalid-duplicate-or-lookahead-row'；V6_BO/src/core/forward-rule-audit.js:86 '缺少样本外、前视偏差及多重检验控制'；V6_BO/src/strategy/public-rule-forward-audit.js:63 anti-lookahead boundary；V6_BO/tests/strategy-evidence-replay.test.js:9 'refuses lookahead and missing observation cutoff'；V6_BO/tests/dtl-nextbatch2-consumers.test.js:87 'gap/fade/spike measured, verdict unknown without QS, lookahead rejected'"
+      ],
+      "gap": "「统一口径」是真实未闭合项：同名 openGap 在 V6_BO/server.js 两个产出点分别是百分数与小数，前端 V6_BO/public/assets/app.js:3307 又按小数解释，V6_BO/src/core/learning-outcome-integrity.js:94 完全不校验单位，跨模块直接比较会产生 100 倍误判。三类波动虽已在不同研究模块被分开度量，但都是 descriptive-only 且未落成风险评价字段；反未来函数基础设施已充分，无需重做。"
+    }
+  ],
+  "nextDayLimitProb": {
+    "producer": "V6_BO/analysis.js:1150 function nextDayLimitProb({...}) —— 单一 logit 标量模型，z=-2.1 起 16 项加减后 sigmoid 取整 0~100（V6_BO/analysis.js:1157/1246-1247），导出于 V6_BO/analysis.js:1444；目标为「次日最高价触板」（V6_BO/analysis.js:1137），契约目标 ztNext='次日封板'（V6_BO/src/core/probability-contract.js:5/10）",
+    "consumers": [
+      "V6_BO/server.js:1235 sectorSurgeScan 板块异动（精简入参，仅 limitUpCount/sealRatio/breakCount/firstSeal/sectorZT/turnover/aboveMa5）",
+      "V6_BO/server.js:22303 _computeReviewInner 复盘 items.prob（全 16 项入参，V6_BO/server.js:22303-22324）",
+      "V6_BO/server.js:22440 一进二 scanYiEr（此后本地加分，V6_BO/server.js:22459-22515）",
+      "V6_BO/server.js:22659 连板接力 scanLianbanRelay（此后本地加分，V6_BO/server.js:22678-22728）",
+      "V6_BO/tests/probability-target-integrity.test.js:270 require('../analysis').nextDayLimitProb 直接真跑；:277-279 用源码正则核对 A.nextDayLimitProb({...}) 调用点均带 turnover",
+      "V6_BO/tests/pool-linkage-review.test.js:13、V6_BO/tests/signal-condition-producers.test.js:21、V6_BO/tests/recommendation-purpose-producers.test.js:109、V6_BO/tests/fayo-news-action-boundary.test.js:12 以 vm 夹具 mock A.nextDayLimitProb（说明它是既有生产者的稳定契约边界）",
+      "V6_BO/_probe_fallback.js:20-24、V6_BO/_test_research_gq.js:53、V6_BO/_test_research_gr.js:28、V6_BO/_test_research_gs.js:34、V6_BO/_test_research_hf.js:33 研究脚本按源码切出函数原样跑"
+    ],
+    "currentFields": [
+      "limitUpCount", "sealRatio", "sealStrength", "breakCount", "sectorZT", "turnover",
+      "aboveMa5", "capYi", "rangePos", "volRatio", "brkEngulf", "mktUpRatio",
+      "gapUp", "sigDate", "cci", "firstSeal"
+    ],
+    "hasIndependentDownsideRisk": false
+  },
+  "openGapConventions": [
+    {"path": "V6_BO/server.js:2186", "unit": "percent", "evidence": "sig.nd.openGap=+(((nxOpen-entry)/entry)*100).toFixed(2)；学习结果落库口径，-3.5 表示 -3.5%"},
+    {"path": "V6_BO/server.js:14380", "unit": "fraction", "evidence": "computeNdOutcome: const openGap=open/pre-1，与 highPct/lowPct/closePct 同族；-0.035 表示 -3.5%"},
+    {"path": "V6_BO/public/assets/app.js:3307", "unit": "fraction", "evidence": "以 (o.openGap*100).toFixed(1)+'%' 显示「开盘跳空」；消费的是 computeNdOutcome 的小数口径，若喂 nd.openGap 会放大 100 倍"},
+    {"path": "V6_BO/src/core/learning-outcome-integrity.js:94", "unit": "percent", "evidence": "只校验 (result.openGap!==null&&!finite(result.openGap))，不约束单位；其数据来自 V6_BO/server.js:2186；V6_BO/tests/learning-contract-boundaries.test.js:18 以 -2.5 为合法值"},
+    {"path": "V6_BO/src/strategy/auction-evidence-rules.js:63/131", "unit": "percent", "evidence": "gap=100*(final.indicativePrice/previousClose-1)，factors.openGapPct:round(gap)；V6_BO/tests/auction-evidence-rules.test.js:31 assert.equal(r.factors.openGapPct,2)"},
+    {"path": "V6_BO/src/strategy/research-v2-limit-ladder-engine.js:66/94", "unit": "percent", "evidence": "openGapPct:round((Number(bar.open)/Number(prior.close)-1)*100)；current.openGapPct 沿用同口径"},
+    {"path": "V6_BO/src/research/shortline-auction-observation.js:43/48", "unit": "percent", "evidence": "gap=Math.round(10000*(final.price/ticks.preClose-1))/100，evidence.auctionGap=gap；V6_BO/tests/shortline-auction-observation.test.js:19 断言 2.6 表示 2.6%"},
+    {"path": "V6_BO/src/core/market-mechanism-risk.js:236/267", "unit": "percent", "evidence": "auctionGapPct=+((auction.price/prevClose-1)*100).toFixed(6)；maxFadeFromOpenPct/reversalAfterSpikePct 亦为百分数但基准是 openPrice 而非 prevClose"},
+    {"path": "V6_BO/src/core/expectation-gap-replay.js:51", "unit": "percent", "evidence": "facts:[{price,openingGapPct:r.openPct,receivedAt:r.knownAt}]，openPct 来自 09:25 原始撮合回执"},
+    {"path": "V6_BO/src/core/recent-market-expansion.js:48-54/75", "unit": "percent", "evidence": "openingGap() 返回 100*(row.open/row.preClose-1)；facts.medianOpeningGapPct 为其中位数"},
+    {"path": "V6_BO/src/core/shortline/stock-risk-evidence.mjs:621-623", "unit": "percent", "evidence": "b.auctionGap<=-5 以「竞价涨幅 ...%（≤−5%）」文案输出，与 auctionGap 百分数口径一致"},
+    {"path": "V6_BO/public/nova/muse-semantics-mod0912.mjs:1073", "unit": "percent", "evidence": "线索校正：此处 openGaps=p.sources.filter(x=>x.gap).length 是「有缺口无解决方案」的来源计数，与价格跳空口径无关，不应纳入口径统一范围"}
+  ],
+  "timeGates": [
+    {"phase": "收盘前/收盘", "path": "V6_BO/src/core/close-review-evidence.js:84", "evidence": "knownAt<Date.parse(day+'T15:00:00+08:00') 直接返回 null，禁止盘中冒充收盘证据"},
+    {"phase": "收盘前/收盘", "path": "V6_BO/src/core/close-market-scan.js:16", "evidence": "prescreen cutoff=T15:00，同一截止用于上市天数与候选筛选"},
+    {"phase": "收盘后成熟", "path": "V6_BO/src/core/learning-outcome-integrity.js:95/105-110", "evidence": "finalAt=T15:10；signal.ts>now 或 now<knownAt → pending；temporalNext/validNext/hasOutcome 统一门"},
+    {"phase": "收盘后成熟", "path": "V6_BO/src/core/learning-outcome-integrity.js:53-62/77-80", "evidence": "barReceiptValid 要求所有 knownAt/availableAt/receivedAt 介于 T15:00 与接收时点；usableBars 要求 k.receivedAt>=次日 T15:10"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/strategy/auction-evidence-rules.js:49/54/63/95-101", "evidence": "minuteOf 555~566（09:15~09:26），executed=true 仅限 565~566（09:25 这一分钟），finalQuoteAt 与 riskBlocked 覆盖看涨命中"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/research/shortline-auction-observation.js:21/26-31/41-45/54-58", "evidence": "opening=T09:25；daily.knownAt=max(ticks.receivedAt,daily.knownAt)；final.price 必须与 daily.open 一致；仅在 knownAt<=barCut 时写回历史 bar"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/core/auction-resonance-basis.js:38-39/53-55/69-80", "evidence": "phase 1/2/3 对应 555~560/560~565/565~570；cutoff=T09:25、continuous=cutoff+300000；finalOpeningEvidence 要求 quoteAt>=cutoff 且 receivedAt<09:30"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/core/expectation-gap-replay.js:42-51/79", "evidence": "四阶段截止（周五15:10/周一15:10/周二09:30/周二15:10）；09:30 阶段只认 quoteAt===T09:25 且 knownAt<=cutoff 的唯一原始开盘撮合回执；隔夜变化 invalidate='首次披露或接收晚于开盘'"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/core/live-fourteen-evidence.js:111-113", "evidence": "open=T09:25、end=T09:30，e.quoteAt 必须落在 [open,end)"},
+    {"phase": "09:25 竞价", "path": "V6_BO/src/core/investment-assistant-preferences.js:10/78-80", "evidence": "REPORT_TIMES.auction='09:25'；竞价报告时间须在 09:25~09:29，盘前报告须早于 09:25，收盘报告须在 15:00 后"},
+    {"phase": "开盘后", "path": "V6_BO/src/core/market-mechanism-risk.js:202-225/230-245/267", "evidence": "phase='open' 固定 minute===570（09:30）；已知时点晚于其分钟即判 invalid-duplicate-or-lookahead-row；maxFadeFromOpenPct 以 openPrice 为基准，volumeBaseline='prior-positive-upper-median' 只用事前量"},
+    {"phase": "开盘后", "path": "V6_BO/src/core/evolution-workflow.js:394-399/409/508-509/524-538", "evidence": "pre-market/auction/intraday/midday/close/post-market 六阶段；auctionBars 限 09:15~09:25，continuousBars 从 09:30 起；'15:00以前绝不产生收盘结果'"},
+    {"phase": "收盘前假设冻结", "path": "V6_BO/src/core/shortline/pattern-evidence.mjs:361-362", "evidence": "frozen.frozenAt < 09:25 且 frozen.expectedAuctionGap 与实际 b.auctionGap 同为有限数，才判 '10:0' 预期差；是「收盘前冻结→9:25 复核」的现成范式"},
+    {"phase": "隔夜风险控制", "path": "V6_BO/src/core/shortline/stock-risk-evidence.mjs:787", "evidence": "63:1 '冻结隔夜计划；最近36小时已收悉的指数涨跌 ≤−3%'，要求 seen(m.externalIndexSource,m.externalIndexAt,m.externalIndexReceivedAt,cutoff) 且 cutoff-time(m.externalIndexAt)<=36h"}
+  ],
+  "reusableModules": [
+    {"path": "V6_BO/src/core/learning-outcome-integrity.js", "evidence": ":94-107 outcomeWindow/:108-110 validNext/:53-62 barReceiptValid/:45-46 tradeDay+nextDay 交易日历", "provides": "真实已知时点、跨日归属、模拟/撤回/过期证据拒绝，可直接作为三段状态机的时序内核"},
+    {"path": "V6_BO/src/strategy/auction-evidence-rules.js", "evidence": ":20-23 RULES 三条（noncancel-volume-hold/open-amount-confirmation/first-to-second-sector）、:63 gap、:95-101 riskBlocked、:131 factors.openGapPct", "provides": "9:25 真实竞价量价确认与「风险覆盖看涨命中」范式；注意 BASE historicalOnly/canTrade=false/canNotify=false"},
+    {"path": "V6_BO/src/research/shortline-auction-observation.js", "evidence": ":19-22/41-49/54-60", "provides": "09:25 逐票真实竞价与未复权日开盘一致性、auctionGap（百分数）、auctionEvidence 原时点回执"},
+    {"path": "V6_BO/src/core/auction-resonance-basis.js", "evidence": ":22-62/:63-80/:85-96", "provides": "竞价日/阶段/归属日与逐股原始开盘回执认证，杜绝跨日拼接与盘中累计行情补算"},
+    {"path": "V6_BO/src/core/market-mechanism-risk.js", "evidence": ":202-225/:230-245/:267", "provides": "隔夜竞价缺口（相对 prevClose）与开盘后不利波动（相对 openPrice）、反弹（reversalAfterSpikePct）三类分开度量 + 反 lookahead"},
+    {"path": "V6_BO/src/core/expectation-gap-replay.js", "evidence": ":39-80", "provides": "收盘/隔夜/开盘/收盘四阶段截止与 09:25 唯一原始撮合回执、openingGapPct"},
+    {"path": "V6_BO/src/core/recent-market-expansion.js", "evidence": ":56-62/:74-77/:93-101", "provides": "high-open-fade 高开回落、low-open-repair 低开修复、aboveOpeningShare/belowOpeningShare 三类描述性假设（researchOnly, probability:null）"},
+    {"path": "V6_BO/src/core/shortline/stock-risk-evidence.mjs", "evidence": ":621-623 30:0/30:3 高标显著低开、:762 首封时间序列、:787 63:1 冻结隔夜计划", "provides": "已编号的低开/隔夜风险事实与连续交易日、已知时点约束"},
+    {"path": "V6_BO/src/core/shortline-factor-catalog.json", "evidence": ":720-727 id=63 '隔夜风险规避因子'（晚间重大政策/外围大跌/个股公告风险，kind=control，guidance='控制隔夜仓位'）", "provides": "正式因子编号与语义，无需新造因子名"},
+    {"path": "V6_BO/src/core/public-market-context.js", "evidence": ":62", "provides": "firstSealTime/lastSealTime/breakCount/turnoverPct/floatCapCny/sealedFundsCny 统一读取"},
+    {"path": "V6_BO/src/core/probability-contract.js", "evidence": ":5-12/:14-21/:24-28", "provides": "事件目标契约与 bounded 上限；新增风险侧目标应在此扩展而非另起契约"},
+    {"path": "V6_BO/src/core/paper-plan-notice-review.js", "evidence": ":45-69", "provides": "「首笔不是开盘价，未证实高低开」的显式未知声明范式，防止把离散采样冒充开盘路径"},
+    {"path": "V6_BO/tests/auction-evidence-rules.test.js", "evidence": ":25/:38/:59/:79/:93/:105/:130", "provides": "可复用的 9:25 时点/未来时点/风险覆盖断言集合"},
+    {"path": "V6_BO/tests/dtl-nextbatch2-consumers.test.js", "evidence": ":87/:95", "provides": "'16/17 auction windows: gap/fade/spike measured, verdict unknown without QS, lookahead rejected' 与 auctionGapPct=5/maxFadeFromOpenPct<-9 的数值口径断言"}
+  ],
+  "realGaps": [
+    {"id": "G1", "title": "缺与「次日触板机会」并列的独立「次日低开风险」评价对象", "evidence": "V6_BO/analysis.js:1150/1246/1444 单一标量；V6_BO/src/core/probability-contract.js:5 无下侧目标；全仓 grep 无 lowOpenRisk/downsideRisk/overnightGapRisk/gapRisk 字段", "minimalClosure": "新增单一风险评价函数/模块，产出与 nextDayLimitProb 平级、不可相互折算的 {status, level/score, factors, knownAt, evidenceClock}；在 probability-contract.js 扩展风险侧目标标识，不改既有 ztNext 语义"},
+    {"id": "G2", "title": "缺「高风险覆盖高机会分」的聚合门", "evidence": "V6_BO/server.js:22459/22515/22518 与 :22728/22731 单向加分+clamp+仅门槛排序；V6_BO/server.js:13256 riskNoteOf 仅文案；对照 V6_BO/src/strategy/auction-evidence-rules.js:95-101 riskBlocked 与 V6_BO/src/strategy/repair-pattern-plan.js:34", "minimalClosure": "在既有三处消费链（复盘/一进二/连板）之后加一处独立 veto/降级门：风险结论达成即禁止上调或出榜，机会分不得回填风险分；只做门，不重排既有排序权重"},
+    {"id": "G3", "title": "openGap 同名百分数/小数双口径未统一", "evidence": "V6_BO/server.js:2186(percent) vs V6_BO/server.js:14380(fraction) vs V6_BO/public/assets/app.js:3307(按 fraction 显示)；V6_BO/src/core/learning-outcome-integrity.js:94 不校验单位；V6_BO/tests/learning-contract-boundaries.test.js:18 以 -2.5 为合法值", "minimalClosure": "定一处显式单位字段/归一化入口（建议统一 percent 并与 openGapPct/auctionGapPct 对齐），在完整性校验处加单位声明与范围拒绝；前端按声明口径渲染，不新增第三套字段"},
+    {"id": "G4", "title": "收盘前/9:25/开盘后三段门未串成同一风险对象的状态迁移", "evidence": "时点门见 timeGates 各条，但 V6_BO/src/strategy/auction-evidence-rules.js:15-18 BASE 为 historicalOnly/canTrade=false/canNotify=false；V6_BO/server.js:22303/22440/22659 的 nextDayLimitProb 调用均不接收竞价/开盘后证据", "minimalClosure": "加一个三段状态机（pre-close 冻结已知证据 → 09:25 用 auctionGap/auctionEvidence 更新 → 开盘后用 maxFadeFromOpenPct/承接量价确认），复用 timeGates 中的现成门与 knownAt 时钟，禁止新写时点判定"},
+    {"id": "G5", "title": "隔夜低开/开盘后不利波动/反弹三类未落到评价字段", "evidence": "V6_BO/src/core/market-mechanism-risk.js:236/245/267、V6_BO/src/core/recent-market-expansion.js:96-99、V6_BO/src/core/shortline/recognize.mjs:89 均为 descriptive-only/researchOnly；V6_BO/src/core/paper-plan-notice-review.js:69 明示未证实高低开", "minimalClosure": "在 G1 的风险对象上定义三个互斥的类别字段与各自基准（prevClose / openPrice / spike.price），直接消费既有度量值，不重算指标、不把描述性假设升级为概率"},
+    {"id": "G6", "title": "要求 2 的证据复用不完整：末封时间、累计涨幅、真实公告未进任何低开风险评价", "evidence": "V6_BO/analysis.js:1150 仅 firstSeal；V6_BO/src/core/public-market-context.js:62 lastSealTime 已有；V6_BO/src/core/shortline/recognize.mjs:34/54/105 累计涨幅与 announcementType 已有；V6_BO/server.js:22499 与 :13264 明确公告不入数值估计", "minimalClosure": "在 G1 的证据装配处引用既有读取器并绑定 knownAt/publishedAt 时点；公告只作为时点已知的风险事实，不转为机会加分，不新建采集通道"}
+  ],
+  "recommendedMinimalImplementation": "只做真实缺口 G1~G6 的最小闭环，落点限于 4 处：(1) 新增 V6_BO/src/core/overnight-gap-risk-evaluation.js（或 V6_BO/src/strategy/ 下同类单一模块）承载 G1/G4/G5：独立风险对象、三段状态机、三类波动类别，输入只取 openGapConventions 与 reusableModules 中已存在的字段与已知时点；(2) 在 V6_BO/src/core/probability-contract.js 扩展风险侧目标标识（G1），在 V6_BO/src/core/learning-outcome-integrity.js:94 附近补单位声明与范围拒绝（G3），两处均为最小追加不重写；(3) 在 V6_BO/server.js 三处 nextDayLimitProb 消费链（:22303/:22440/:22659）之后加一处独立 veto/降级门（G2/G6），只引用风险结论，不改 prob 的 logit 与本地加分；(4) 新增一个针对性测试文件覆盖 G1~G6 的单位、时点、覆盖门与反未来函数断言。明确禁止重复开发/重写：V6_BO/analysis.js:1150 的 nextDayLimitProb 及其 16 项系数（机会模型保持原样）、V6_BO/src/strategy/auction-evidence-rules.js（9:25 竞价规则与 riskBlocked）、V6_BO/src/research/shortline-auction-observation.js（09:25 真实竞价回执）、V6_BO/src/core/auction-resonance-basis.js（竞价归属日认证）、V6_BO/src/core/market-mechanism-risk.js（gap/fade/spike 度量与反 lookahead）、V6_BO/src/core/expectation-gap-replay.js（隔夜四阶段）、V6_BO/src/core/recent-market-expansion.js（低开修复/高开回落假设）、V6_BO/src/core/shortline/stock-risk-evidence.mjs 与 V6_BO/src/core/shortline-factor-catalog.json（已编号风险事实与因子 63）、V6_BO/src/core/public-market-context.js（首末封/炸板/换手读取）、V6_BO/server.js:14380 computeNdOutcome 的既有小数计算（只在边界声明单位，不改公式语义）、V6_BO/public/nova/muse-semantics-mod0912.mjs:1073 的 openGaps（语义无关）。不得以「统一口径」为由批量改名历史字段或迁移既有台账与历史样本。",
+  "boundaries": [
+    "本次为只读核实：未修改任何生产代码、测试、正式台账，未 git 提交，未运行全量测试；核实基线 HEAD=7e47716a，工作区干净（git status --porcelain 为空）",
+    "docs/validation/fayo-168-20261217/items.csv 是 Issue #168 唯一正式台账且为 GBK 编码；相关既有条目 16.a/16.b（高开低走与竞价失效，约 :109-110）、22.b（缩量反弹与放量暴跌区分，约 :119）均为「处理中/部分实现待补齐」，本报告不新增、不改动台账编号与分母",
+    "现有时点门与竞价模块普遍带 researchOnly/historicalOnly、canTrade:false、canNotify:false、probability:null（如 V6_BO/src/strategy/auction-evidence-rules.js:15-18、V6_BO/src/core/recent-market-expansion.js:61、V6_BO/src/core/market-mechanism-risk.js:10）；本报告的最小实现建议不授予交易/推送权限、不宣称预测或收益",
+    "线索校正：V6_BO/public/nova/muse-semantics-mod0912.mjs:1073 的 openGaps 是来源缺口计数而非价格跳空；V6_BO/tests/learning-contract-boundaries.test.js 含 openGap 但不含 nextDayLimitProb（:16-18 与 :7 为 openGap 有限性夹具）；V6_BO/src、V6_BO/public 中 nextDayLimitProb 零命中，仅 V6_BO/server.js 与 V6_BO/analysis.js 有生产引用",
+    "所有 evidence 中的路径与行号均由 grep/sed 逐条核对；openGapConventions 的 unit 只描述该处实际写法，不代表已存在全局单位契约"
+  ]
+}

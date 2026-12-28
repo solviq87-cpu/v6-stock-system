@@ -1,0 +1,15 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -12150,7 +12150,11 @@
+     //   「算已发」却只走 3 秒节流 → 这 3 秒里进程一死，证据没了、去重却当它发过 →
+     //   既可能漏推（判据查不到）又可能重复（内存闭锁在、证据不在）。现在两侧同义。
+     const _st0 = String(status || '');
+-    if ((_st0.indexOf('\u2705') === 0 && _st0.indexOf('未发送') < 0) || _st0.indexOf('送达结果未知') >= 0) {
++    // A manual private probe has an immediate user-visible receipt even on refusal.
++    // Flush this projection without counting a refusal as outbound or scheduling a retry.
++    const rejectedProbe=_st0==='❌ 发送失败·网关拒绝·未发送(私密)' &&
++      rec.channel==='飞书·私密' && rec.detail==='rejected';
++    if (rejectedProbe || (_st0.indexOf('\u2705') === 0 && _st0.indexOf('未发送') < 0) || _st0.indexOf('送达结果未知') >= 0) {
+       if (_pushLogTimer) { clearTimeout(_pushLogTimer); _pushLogTimer = null; }
+       pushLogFlush();
+       return;

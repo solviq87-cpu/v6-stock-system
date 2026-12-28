@@ -1,0 +1,20 @@
+{
+  "sha": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "ids": [
+    "EV12",
+    "REVIEW05"
+  ],
+  "day": "2026-12-24",
+  "providers": [
+    {
+      "kind": "sealed",
+      "startedAt": 1798269501240,
+      "hash": "53f9b88d92aa0ba0a0ab8528cc18a7e17ef706cc8db7b47a9bcd8c50ac1df3f3",
+      "code": 0,
+      "qdate": 20261225,
+      "count": 62,
+      "failure": "复盘池返回了不同交易日",
+      "receivedAt": 1798269501974
+    }
+  ]
+}

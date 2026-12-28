@@ -1,0 +1,433 @@
+{
+  "node": "v22.23.4",
+  "head": "46fe428e035c775db0f8bf3593ce9f8d78dd3300",
+  "scope": "WB122 archived unadjusted observations, historical research only. Mutations on isolated in-memory copies. No broker orders, simulated orders submitted externally, signals, notifications or investment performance.",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "versions": {
+    "taskbook-real-verification-runtime.cjs": "6a567a42c27c33571f37531c43c427fa27ff499bec10defdc0969b6f7cb61dc4",
+    "total-taskbook-closure-runtime.cjs": "3f7cda3ae8569a6a69a38281ddd6596f5acff1800888fe789d7aaec83ef9a2b7"
+  },
+  "cases": {
+    "normal": {
+      "newSignals": 24,
+      "byHorizon": {
+        "1": {
+          "kind": "both",
+          "observed": 24,
+          "meanReturnPct": -0.337928
+        },
+        "3": {
+          "kind": "original",
+          "observed": 24,
+          "meanReturnPct": -1.084568
+        },
+        "5": {
+          "kind": "both",
+          "observed": 24,
+          "meanReturnPct": -1.099732
+        },
+        "10": {
+          "kind": "original",
+          "observed": 24,
+          "meanReturnPct": -0.568582
+        },
+        "20": {
+          "kind": "both",
+          "observed": 24,
+          "meanReturnPct": -0.995535
+        },
+        "60": {
+          "kind": "research",
+          "observed": 24,
+          "meanReturnPct": -1.654131
+        }
+      },
+      "matured": 144,
+      "excluded": 0,
+      "meanReturnPct": -0.956746,
+      "changes": [
+        [
+          "qlib_cord20",
+          -0.3016,
+          -0.3016
+        ],
+        [
+          "qlib_vsumd20",
+          -0.1353,
+          -0.1353
+        ],
+        [
+          "qlib_wvma20",
+          -0.2528,
+          -0.2528
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null,
+          0
+        ],
+        [
+          "qlib_sumd20",
+          -0.3019,
+          -0.3019
+        ]
+      ],
+      "missing": [
+        [
+          "amihud_illiq20_rmb",
+          0
+        ]
+      ],
+      "ic": [
+        [
+          "qlib_cord20",
+          -0.043704
+        ],
+        [
+          "qlib_vsumd20",
+          -0.034094
+        ],
+        [
+          "qlib_wvma20",
+          -0.056374
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null
+        ],
+        [
+          "qlib_sumd20",
+          -0.009828
+        ]
+      ],
+      "forecastUnchanged": "ae5601992fea48963a8a10998c39048911c96ea7dc3a49a31e012f916ef47e25"
+    },
+    "foreign": {
+      "newSignals": 23,
+      "byHorizon": {
+        "1": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -0.388819
+        },
+        "3": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -1.237966
+        },
+        "5": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.352199
+        },
+        "10": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -0.811113
+        },
+        "20": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.18306
+        },
+        "60": {
+          "kind": "research",
+          "observed": 23,
+          "meanReturnPct": -2.643924
+        }
+      },
+      "matured": 138,
+      "excluded": 6,
+      "meanReturnPct": -1.269514,
+      "changes": [
+        [
+          "qlib_cord20",
+          -0.3016,
+          -0.3016
+        ],
+        [
+          "qlib_vsumd20",
+          -0.1353,
+          -0.1353
+        ],
+        [
+          "qlib_wvma20",
+          -0.2528,
+          -0.2528
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null,
+          0
+        ],
+        [
+          "qlib_sumd20",
+          -0.3019,
+          -0.3019
+        ]
+      ],
+      "missing": [
+        [
+          "amihud_illiq20_rmb",
+          0
+        ]
+      ],
+      "ic": [
+        [
+          "qlib_cord20",
+          -0.043703
+        ],
+        [
+          "qlib_vsumd20",
+          -0.034249
+        ],
+        [
+          "qlib_wvma20",
+          -0.056354
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null
+        ],
+        [
+          "qlib_sumd20",
+          -0.009827
+        ]
+      ],
+      "forecastUnchanged": "ae5601992fea48963a8a10998c39048911c96ea7dc3a49a31e012f916ef47e25"
+    },
+    "late": {
+      "newSignals": 23,
+      "byHorizon": {
+        "1": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -0.388819
+        },
+        "3": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -1.237966
+        },
+        "5": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.352199
+        },
+        "10": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -0.811113
+        },
+        "20": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.18306
+        },
+        "60": {
+          "kind": "research",
+          "observed": 23,
+          "meanReturnPct": -2.643924
+        }
+      },
+      "matured": 138,
+      "excluded": 6,
+      "meanReturnPct": -1.269514,
+      "changes": [
+        [
+          "qlib_cord20",
+          -0.3016,
+          -0.3016
+        ],
+        [
+          "qlib_vsumd20",
+          -0.1353,
+          -0.1353
+        ],
+        [
+          "qlib_wvma20",
+          -0.2528,
+          -0.2528
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null,
+          0
+        ],
+        [
+          "qlib_sumd20",
+          -0.3019,
+          -0.3019
+        ]
+      ],
+      "missing": [
+        [
+          "amihud_illiq20_rmb",
+          0
+        ]
+      ],
+      "ic": [
+        [
+          "qlib_cord20",
+          -0.043703
+        ],
+        [
+          "qlib_vsumd20",
+          -0.034249
+        ],
+        [
+          "qlib_wvma20",
+          -0.056354
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null
+        ],
+        [
+          "qlib_sumd20",
+          -0.009827
+        ]
+      ],
+      "forecastUnchanged": "ae5601992fea48963a8a10998c39048911c96ea7dc3a49a31e012f916ef47e25"
+    },
+    "absent": {
+      "newSignals": 23,
+      "byHorizon": {
+        "1": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -0.388819
+        },
+        "3": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -1.237966
+        },
+        "5": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.352199
+        },
+        "10": {
+          "kind": "original",
+          "observed": 23,
+          "meanReturnPct": -0.811113
+        },
+        "20": {
+          "kind": "both",
+          "observed": 23,
+          "meanReturnPct": -1.18306
+        },
+        "60": {
+          "kind": "research",
+          "observed": 23,
+          "meanReturnPct": -2.643924
+        }
+      },
+      "matured": 138,
+      "excluded": 6,
+      "meanReturnPct": -1.269514,
+      "changes": [
+        [
+          "qlib_cord20",
+          -0.3016,
+          -0.3016
+        ],
+        [
+          "qlib_vsumd20",
+          -0.1353,
+          -0.1353
+        ],
+        [
+          "qlib_wvma20",
+          -0.2528,
+          -0.2528
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null,
+          0
+        ],
+        [
+          "qlib_sumd20",
+          -0.3019,
+          -0.3019
+        ]
+      ],
+      "missing": [
+        [
+          "amihud_illiq20_rmb",
+          0
+        ]
+      ],
+      "ic": [
+        [
+          "qlib_cord20",
+          -0.043703
+        ],
+        [
+          "qlib_vsumd20",
+          -0.034249
+        ],
+        [
+          "qlib_wvma20",
+          -0.056354
+        ],
+        [
+          "amihud_illiq20_rmb",
+          null
+        ],
+        [
+          "qlib_sumd20",
+          -0.009827
+        ]
+      ],
+      "forecastUnchanged": "ae5601992fea48963a8a10998c39048911c96ea7dc3a49a31e012f916ef47e25"
+    }
+  },
+  "native": {
+    "days": 109,
+    "distinctHealth": 109,
+    "invalidShifts": 113,
+    "unknownFactor": 109,
+    "head": "7534864a0d87cda8fa0817fdd15e72793bb242f996a3209a14776b6f352f6b2c",
+    "proof": {
+      "scope": "isolated-offline-learning-restore-v1",
+      "checkpoint": "2026-10-27",
+      "head": "2026-12-25",
+      "records": 114,
+      "historicalTrials": 3,
+      "retainedTrials": 5,
+      "remainingTrials": 1,
+      "days": 109,
+      "bars": 9336
+    },
+    "reportsWithoutShifts": "6c2729cd96605feff094ab74b7ec7221757c49326ffb6a88e7fa7856ade5fa82"
+  },
+  "views": {
+    "learning": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "verification": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "learnSection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    },
+    "verifySection": {
+      "valid": 432,
+      "missing": 113,
+      "bad": 0,
+      "zero": 2
+    }
+  }
+}

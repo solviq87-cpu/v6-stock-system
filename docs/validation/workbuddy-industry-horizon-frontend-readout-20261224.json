@@ -1,0 +1,60 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-79",
+ "workItem": "governance.industryHorizonReadout（行业多期限 IC 冻结诊断）接进智能中心 L2 前端只读展示",
+ "capturedAt": "2026-12-24T19:42:30+08:00",
+ "baselineHead": "566500c",
+ "scope": "V6_BO/public/nova/intelligence-view.mjs（:3 import、:307-346 industryHorizonDetail、:419 唯一只读 detail 插入）、新增 V6_BO/public/nova/industry-horizon-readout.mjs（146 行纯投影）、新增 V6_BO/tests/intelligence-view-industry-horizon-readout.test.mjs（306 行，5 用例）、新增本证据。未改 buildGovernance、intelligence-research.js、research-workspace-job.js、research-governance-cache.js 或任何后端合同；无新请求、无新接口、无阈值/状态枚举/可操作控件。",
+ "rootCause": "WB-69 已在 fayo-research-governance.js:287 产出 industryHorizonReadout 并挂到 buildGovernance(:388) 的 governance 对象，intelligence-research.js:1042 透传 → research-workspace-job.js:272 → hash(report) → research-governance-cache.js#project（只投影 sourceFingerprint/day/status/reasons，:46 identity 同字段）→ createIntelligenceCenter → researchPanels → L2；但 public/nova/intelligence-view.mjs:374 之后直接是「模型资料库」detail，前端字面消费者为 0，合法冻结诊断回执无展示入口。",
+ "modules": [
+  {
+   "id": "WB-79-A",
+   "workItem": "新增严格纯投影模块",
+   "consumer": "public/nova/industry-horizon-readout.mjs 导出 industryHorizonReadoutView(report)，由 intelligence-view.mjs 的 industryHorizonDetail 唯一消费；返回 {status,title,description,facts,rows,limits} 纯数据，不做 DOM、不取数、不改原报告。",
+   "implementation": ":12 HORIZONS=[1,5,20,60]；:41 rejection 严格校验 mode/schemaVersion（缺省或 ===1，继承 governance schemaVersion）、五个权限标志全 false、readout 骨架字段齐备与 flags 全等、status、asOf<=now、64hex 指纹（占位串与等值亦拒）、factorIds、四窗口 tradingDays、各字段类型与非负整数、observedFraction∈[0,1]、逐因子 HORIZON_FACTOR_FIELDS 有限或 null、consistency 三态、sourceStatus、limitations 与固定 note；:111 unknown 返回整块未知 + 可核原因，无指标、不补零；:122 合法输出明确「不是行业中性化可成交净收益；不自动改正式权重、原四策略或模拟盘；仅为只读描述，不触发晋级」。",
+   "before": "代理用 git show HEAD 覆盖 intelligence-view.mjs 后新测试 5 项 2 pass / 3 fail（#2 合法 descriptive-unverified 渲染、#3 整块未知反例、#4 整树文本）。",
+   "after": "恢复修复版 5 pass / 0 fail；主代理统一红态覆盖三新测试合计 16 项 3 pass / 13 fail，恢复后 16/16/0。",
+   "test": "tests/intelligence-view-industry-horizon-readout.test.mjs 复用 governance-industry-horizon-readout.test.js 真实冻结 audit 夹具 + intelligence-view-governance-drift-readout.test.mjs 的 Element harness / :44 HEAD_L2_TEXT / :255 DRIFT_TEXT 整树文本法，走 createIntelligenceCenter→researchPanels→L2。5 个 test：HORIZONS 一致、合法渲染（四窗口×两因子、IC、一致性、限制、两 URL 无额外 fetch）、17 个反例（unknown/指纹篡改/HORIZONS 不符/非有限/canTrade:true/未来 asOf 等）、既有 L2 逐字 IDENTICAL、纯投影不改原报告。"
+  },
+  {
+   "id": "WB-79-B",
+   "workItem": "L2 面板插入唯一只读 detail",
+   "consumer": "intelligence-view.mjs 的 researchPanels L2：在 governanceDriftReadout(report) 之后、「模型资料库」detail 之前插入 report.governance?.industryHorizonReadout?industryHorizonDetail(report):null。真实 report 恒含该字段；WB-72 旧夹具不含，故既有漂移测试 HEAD_L2_TEXT 不被破坏。",
+   "implementation": ":3 import 新模块；:307-346 用既有 detail/paragraph/table/evidenceDetails/dateTime/format/ic 消费纯投影，horizonValue/horizonCount/horizonUnit 对非有限或不合法值一律「未知」，19 列逐窗口逐因子表 + 固定说明 + 一致性/批次数/指纹/限制原始回执 + 逐条 limitations；整树文本对比验证其余段落、文案与顺序逐字未动。无 innerHTML/fetch/新接口/请求/阈值/状态枚举/可操作控件。",
+   "test": "同上测试文件 #4 既有 L2 除新增 detail 外整树文本与 detail 顺序逐字不变、#2 合法渲染、#3 反例整块未知。"
+  }
+ ],
+ "verification": {
+  "mainAgentRecheck": "主代理复核 intelligence-view.mjs 的 git diff 仅 3 处新增块、ic/detail/paragraph/evidenceDetails 均为文件内既有定义、node --check 通过；复核 industry-horizon-readout.mjs 的 64hex/四窗口/权限标志校验与 unknown 骨架；确认缓存投影合同、buildGovernance 与 hash(report) 结构未改。",
+  "adjacent": "相邻 15 文件组合修复树 136/124/12 与 HEAD 566500c 独立基线同为 136/124/12，失败编号逐条一致；代理另跑既有 4 文件（intelligence-view-governance-drift-readout / research-governance-cache / governance-industry-horizon-readout / intelligence-research）HEAD 48/0、修复版 48/0，含新测试组合 53/53/0。",
+  "uniformRecheck": "见 WB-20261224-UNIFIED-07；C37 86/62/24、C03 40/33/7 与 HEAD 独立基线失败编号逐条一致。",
+  "projectCheck": "npm run check exit=0、failures=[]（435 前端模块）；git diff --check=0；三个文件 node --check 全通过。",
+  "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+ },
+ "implementationFingerprint": {
+  "detail": "本批只新增 public/nova 前端文件并改 intelligence-view.mjs，实测 diagnosticImplementationManifest({root}) 修复树与 HEAD 基线树同为 5256ca6ab92f78c6660e3b0ffdef1db001913f73f94cde208ea0dc146c040356、闭包 455 文件不变，public/nova 命中 0；只调用不改闭包内 fayo-research-governance.js。四份名单（16/26/24/25）均无 public/nova 条目。",
+  "distinction": "既无 implementationFingerprint 变化，也无 policyFiles 预注册算法源码指纹失效；未改 intelligence-evolution.js 或任何 SEEDS。"
+ },
+ "tradeoffs": [
+  "生产者合法回执不自带 readout.schemaVersion（继承 governance schemaVersion 1），故校验为「缺省或 ===1」，避免真实夹具一律未知；report 完全不含该字段时不渲染新块以保护 WB-72 既有整树文本合同，字段存在但不符合同仍一律整块未知 + 原因。",
+  "只读展示增量不动缓存投影合同与后端治理回执结构，不与 WB-72 的 governanceDriftReadout 共用或改写任何既有段落。",
+  "四窗口 × 逐因子 IC 为描述性观察，跨期价格样本有重叠，不按零收益填补、不推断可成交净收益。"
+ ],
+ "boundaries": {
+  "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP/私有夹具超时、浏览器回读需 Playwright/真机与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未跑全量回归、未安装依赖、未触真实交易/通知/生产账户。",
+  "unchanged": [
+   "不新增第二套引擎/依赖/接口/请求/阈值/状态枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+   "src/core/fayo-research-governance.js、src/core/intelligence-research.js、src/core/research-governance-cache.js、server.js 及其它并行代理独占文件均未触碰"
+  ],
+  "formalC03Signed": false,
+  "formalC37Signed": false,
+  "ledgerChanged": false,
+  "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+  "merged": false,
+  "deployed": false,
+  "realNotification": false,
+  "realTrading": false,
+  "newCost": false
+ },
+ "rollback": "回退 intelligence-view.mjs 的 :3/:307-346/:419 三处新增块，删除 industry-horizon-readout.mjs 与新增测试即可恢复旧 L2 面板；不涉及历史档案、账户文件、通知、部署或后端合同。"
+}

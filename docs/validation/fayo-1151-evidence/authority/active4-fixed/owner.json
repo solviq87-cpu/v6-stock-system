@@ -1,0 +1,43 @@
+[
+  {
+    "event": "devices-menu",
+    "at": 1798440964669,
+    "visible": true,
+    "expand": "true"
+  },
+  {
+    "event": "ready",
+    "at": 1798440965517,
+    "width": 390,
+    "paused": true
+  },
+  {
+    "event": "held",
+    "at": 1798440966812,
+    "count": 8
+  },
+  {
+    "event": "late",
+    "at": 1798440966926,
+    "shown": [],
+    "events": 8,
+    "keys": 1,
+    "trigger": 403
+  },
+  {
+    "event": "retired",
+    "at": 1798440972544,
+    "elapsed": 5607,
+    "privateRows": 0,
+    "oldSession": false,
+    "visibleLogin": 1
+  },
+  {
+    "event": "complete",
+    "at": 1798440982749,
+    "restored": 8,
+    "noNetwork": true,
+    "external": false,
+    "realDevice": false
+  }
+]

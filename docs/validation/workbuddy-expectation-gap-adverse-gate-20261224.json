@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-64",
+  "workItem": "写回复盘 09:30 开盘撮合回执行复用既有不利来源门，阻止撤回/冲突/失效/过期来源进入「周二开盘」observed facts",
+  "capturedAt": "2026-12-24T16:28:26+08:00",
+  "baselineHead": "fe64b4fa0ef5d85a6b03a1258bddcee3beef3475",
+  "scope": "仅 V6_BO/src/core/expectation-gap-replay.js 的 09:30 开盘撮合分支追加一个 fail-closed 判定（复用 market-evidence-quality.js:44-52 的 marketEvidenceAdverse 默认参数），并在 V6_BO/tests/daily-pick-review.test.js 末尾追加离线反例与干净正例；不新增第二套引擎/依赖/接口/阈值/枚举，不改 openingArchive 读取路径、不改 :61 收盘历史分支的 declaredObservationProblem 判定、不改正式权重/预算/预注册/历史冻结档。",
+  "rootCause": "V6_BO/src/core/expectation-gap-replay.js:45-47（修复前）对 openingArchive 的开盘撮合回执行只挡 !r.retracted&&!r.sourceConflict&&!r.simulated 三个标记；同一函数 :61 的收盘历史分支却复用 research-workspace-decision.js:100-114 的 declaredObservationProblem（14 类 flag + 状态/时钟/身份）。openingArchive :6-16 经 bounded-evidence-json.js:45-52 只读字节/尺寸/路径，不查不利来源；market-evidence-quality.js:44-52 的 marketEvidenceAdverse 覆盖 withdrawn/revoked/expired/evidenceStatus:'conflict'/quoteRetractedAt 等。带这些标记的行仍进「周二开盘」stage 的 observed facts。离线反例实测：对干净 print 行分别加 {withdrawn:true}、{evidenceStatus:'conflict'}、{revoked:true}、{expired:true}、{quoteRetractedAt} 五例，marketEvidenceAdverse 均为 true，但 stage 仍 status='observed'、facts=1；干净行为 observed，原有 3 个已挡标记确实被挡。",
+  "consumer": "server.js:29457-29466 /api/research/workspace → research-workspace-job.js:154,161-170,364 → daily-pick-review.js:354,508-509（openingArchive / expectationGapReplay）→ scenario 写回复盘投影（四阶段 stages[2] 周二开盘与 hypotheses 隔夜变化）。",
+  "modules": [
+    {
+      "id": "WB-64-A",
+      "workItem": "09:30 开盘撮合分支复用共享不利证据门",
+      "implementation": "V6_BO/src/core/expectation-gap-replay.js:3 增加 const {marketEvidenceAdverse}=require('./market-evidence-quality')；:48-49 在原 filter 条件末尾追加 &&!marketEvidenceAdverse(r)，其余身份/时点/数值条件与 :50 的唯一回执判定逐字不变。选择默认参数（historical=false），与 intelligence-visuals.js:82、kline-source-continuity.js、decision-center.js 的调用一致；不修改 declaredObservationProblem 本身。",
+      "before": "五类不利标记逐例使「周二开盘」status='observed'、facts=[{price,openingGapPct,receivedAt,archive}]、无 missing；同档案内不利行与干净行并存时不利行也算入 rows",
+      "after": "不利行被 filter 排除，rows.length!==1，stage 保持 unavailable-at-cutoff、facts=[]、missing='缺少当时已收到的唯一原始开盘撮合回执'；干净唯一原始回执仍为 observed 且 facts 不变，原有 retracted/sourceConflict/simulated 三标记行为不变"
+    },
+    {
+      "id": "WB-64-B",
+      "workItem": "离线反例与干净正例",
+      "implementation": "V6_BO/tests/daily-pick-review.test.js:812-855 追加 1 个用例（文件末尾追加，既有 42 个用例与断言语义、编号不变）：直接调 expectationGapReplay 传 opening={rows,fingerprint:64hex}，参数化 11 类不利标记（withdrawn / evidenceStatus:'conflict' / revoked / expired / quoteRetractedAt / quoteWithdrawnAt / quoteStatus:'revoked' / superseded / invalidatedAt / sourceConflict:'true' / evidenceStatus:'expired'），逐例断言 marketEvidenceAdverse===true、stage.label='周二开盘'、status!=='observed' 且为 unavailable-at-cutoff、facts=[]、原缺证原因，且周二收盘 stage 仍 pending；干净正例断言 marketEvidenceAdverse===false、observed、facts[0].openingGapPct=-7 与 archive 指纹；另有原有 3 个已挡标记与「不利行 + 干净行」混合档案的正例。",
+      "test": "V6_BO/tests/daily-pick-review.test.js 共 43 用例（原 42 + 新 1）；新用例为纯离线直调，无 0700/flock/网络依赖"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "cp 修复版到 /tmp；git show HEAD:V6_BO/src/core/expectation-gap-replay.js 覆盖工作区跑红；恢复修复版跑绿；恢复后 grep 确认 :3 与 :49 的 marketEvidenceAdverse 均在工作区",
+      "before": "node --test V6_BO/tests/daily-pick-review.test.js：43 项 18 通过 25 失败 0 skipped，失败编号 1,2,3,4,5,6,7,14,16,17,19,20,26,27,28,31,32,34,35,36,37,38,39,40,43；新增用例 not ok 43 首例错误 '{\"withdrawn\":true}'（operator notStrictEqual，expected/actual 均为 'observed'）",
+      "after": "同一命令：43 项 19 通过 24 失败 0 skipped，ok 43 为新增 WB-64 反例；失败编号 1,2,3,4,5,6,7,14,16,17,19,20,26,27,28,31,32,34,35,36,37,38,39,40 与红态逐条一致（其中 23 项 '研究目录须为0700'，1 项 studio fixture 隔离进程 ECONNREFUSED 127.0.0.1:58191），条件跳过 0，不计通过",
+      "note": "红绿对照时工作树 HEAD 为 fe64b4f；运行期间并行代理产生 6b981fb（WB-61）与 3e4d629 提交，末次 HEAD 为 3e4d629。git show fe64b4f 与 git show HEAD 的 V6_BO/src/core/expectation-gap-replay.js blob 哈希同为 ba06b9c6be8118cd4f3d4804058076936909c8cd3ca5fbc0c874ed96e9a03be0，故对照仍以 fe64b4f 为有效代码基线；未触碰 decision-center.js / daily-pick-review.js / decision-center-scan-receipt-gate.test.js"
+    },
+    "adjacent": "逐文件定向复验（HEAD 基线用 git show HEAD:expectation-gap-replay.js 覆盖工作区实测，随后恢复修复版）：daily-pick-review.test.js HEAD 生产文件 43/18/25（失败含新用例 43）→ 修复版 43/19/24；research-workspace-decision.test.js 11/11/0（HEAD 11/11/0）；phase4-workspace-decision-evidence.test.js 14/14/0（HEAD 14/14/0）；daily-pick-review-defect-batch-a.test.js 17/1/16（HEAD 17/1/16，not ok 1-16 逐条一致）。不存在 pick-close-scorecard*.test.js；全仓仅 daily-pick-review.test.js 引用 expectationGapReplay/openingArchive/scenarioForCalendar。四文件组合：HEAD 组合 84/44/40（新增用例加入前基线 84 项），修复版 85/45/40，40 个失败编号按文件归属逐条一致，均为既有 Windows 0700/0600 与隔离 HTTP 进程环境门；条件跳过 0，不计通过。",
+    "projectCheck": "npm --prefix V6_BO run check 通过（failures=[]）；git diff --check 退出码 0；node --check V6_BO/src/core/expectation-gap-replay.js 与 V6_BO/tests/daily-pick-review.test.js 均通过",
+    "fullRegression": "未执行；禁止跑全量测试，完整原生回归与 Linux CI 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "未采用相邻的 declaredObservationProblem：实测对干净开盘行传入与收盘分支同构的 identity（source/provider='tencent'、priceBasis='unadjusted'、currency='CNY'）时，因开盘行的 source='腾讯逐笔成交与当日分时' 与 identity 不一致会误判为 true 而误挡全部干净行；且该函数 :109 的时钟名单不含 quoteRetractedAt，单独使用仍留一个缺口。改用同源共享门 marketEvidenceAdverse 默认参数，一次判定覆盖全部反例，且不改动 declaredObservationProblem 本身或收盘历史分支。",
+    "追加条件与原有 !r.retracted&&!r.sourceConflict&&!r.simulated 存在语义重叠（共享门亦覆盖这三词），但保留原条件逐字不删，确保既有行为不变；不新增枚举、阈值或第二套判定引擎。",
+    "不利行被排除后 rows.length!==1 走既有 :50 分支，复用原缺证文案，不新增状态或错误码"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600 私有目录、flock、目录 fsync、隔离 HTTP 进程端口拒绝与网络依赖按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；24 个既有失败编号修前修后逐条一致，条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值/枚举，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "openingArchive 读取路径与 bounded-evidence-json 边界、收盘历史分支 declaredObservationProblem 判定、scenarioForCalendar 与四阶段 hypotheses 合同、既有 42 个用例语义均未改"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "V6_BO/src/core/expectation-gap-replay.js 与 V6_BO/tests/daily-pick-review.test.js 分别回退即可恢复旧行为；新增证据 JSON 单独删除即可；不涉及历史档案、账户、通知或部署。"
+}

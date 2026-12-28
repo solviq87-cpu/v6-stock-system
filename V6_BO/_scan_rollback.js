@@ -43,8 +43,7 @@ console.log('【① 互斥标志】（标记 ★ = 释放写在回调/异步里�
 console.log('【② 回调式异步发送：失败分支有没有下文】');
 {
   const pats = [
-    [/feishuSend\(/g, '飞书'],
-    [/sendQQMail\(/g, 'QQ邮箱'],
+    [/feishuSendPrivate\(/g, '私密飞书'],
     [/feishuProbe\(/g, '飞书体检'],
   ];
   let n = 0, silent = 0;

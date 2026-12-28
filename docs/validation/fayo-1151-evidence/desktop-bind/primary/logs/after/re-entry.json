@@ -1,0 +1,163 @@
+[
+  {
+    "event": "initial",
+    "at": 1798442319908,
+    "setup": 200,
+    "stored": true,
+    "http": 200,
+    "owner": true,
+    "configured": true
+  },
+  {
+    "event": "logout",
+    "at": 1798442321490,
+    "stored": false,
+    "http": 200,
+    "owner": false,
+    "configured": true
+  },
+  {
+    "event": "wrong",
+    "at": 1798442321704,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": false,
+    "issued": false,
+    "recovery": false
+  },
+  {
+    "event": "forwarded",
+    "at": 1798442321816,
+    "http": 200,
+    "accepted": false,
+    "recovery": false,
+    "issued": false
+  },
+  {
+    "event": "known-password",
+    "at": 1798442321980,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": true,
+    "issued": false,
+    "recovery": true
+  },
+  {
+    "event": "trust",
+    "at": 1798442322463,
+    "http": 200,
+    "privateFields": false,
+    "accepted": false,
+    "otpUnavailable": true,
+    "issued": false,
+    "recovery": true
+  },
+  {
+    "event": "return-path",
+    "at": 1798442322732,
+    "guided": true,
+    "opened": true,
+    "cleared": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442322853,
+    "width": 320,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442322939,
+    "width": 375,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323230,
+    "width": 390,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323292,
+    "width": 393,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323358,
+    "width": 430,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323443,
+    "width": 1024,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323513,
+    "width": 1366,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323584,
+    "width": 1536,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442323658,
+    "width": 1920,
+    "noOverflow": true
+  },
+  {
+    "event": "layout",
+    "at": 1798442324141,
+    "width": 1440,
+    "noOverflow": true
+  },
+  {
+    "event": "invalid-recovery",
+    "at": 1798442324811,
+    "http": 200,
+    "accepted": false,
+    "issued": false
+  },
+  {
+    "event": "real-terminal-recovery",
+    "at": 1798442325079,
+    "http": 200,
+    "accepted": true,
+    "issued": true
+  },
+  {
+    "event": "used-again",
+    "at": 1798442326907,
+    "http": 200,
+    "accepted": false,
+    "issued": false
+  },
+  {
+    "event": "after-restart",
+    "at": 1798442330307,
+    "session": {
+      "stored": true,
+      "http": 200,
+      "owner": true,
+      "configured": true
+    },
+    "state": {
+      "http": 200,
+      "role": "edit",
+      "authenticated": true,
+      "replica": true,
+      "sync": false,
+      "hasDate": false
+    }
+  }
+]

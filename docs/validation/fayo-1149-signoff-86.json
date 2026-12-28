@@ -1,0 +1,133 @@
+{
+  "batch": "1149-86",
+  "reviewedCommit": "6ff10d58ff050d2add9dc3f673a25911ec3718d0",
+  "reviewedAt": "2026-12-22T16:16:07+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "原助手卡片与七个读取权限及异常边界。",
+  "impactReview": "新闻显式刷新按钮独立调整，原分页、深度读取、图表与自适应报告的取证路径未变。",
+  "testedSHA256": {
+    "V6_BO/public/nova/research.js": "5f52121481e6ac79884d7ede11603362eb731bae732cfb4a8825fcfb28af62e6"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-adaptive-report.json": "0e62820acaf64427b8f8e8cbb2e7825bd4a85d2926c5e158b11f4daed5d22d61",
+    "fayo-1149-archive-identity.json": "b235fee672f7cfac41bf82ebe9952e6d8d2d864c3327a514cfc2ff1af9221e68",
+    "fayo-1149-assistant-boundary.json": "461638ca59bcd14ee9500db724882468d555a83e97fb45a9d62909147c1d53ae",
+    "fayo-1149-assistant-session.json": "92137a5b2661fc34df3f51a6e01616ea93ea87b2f1a5ddff4122d48cf9871c3f",
+    "fayo-1149-chart-points.json": "f3f5953db00d291b7d63011d62f3add964ca7614438f94db8bba87ada0d2239c",
+    "fayo-1149-chart-workspaces.json": "08d904d0060712d49a3e0143b2ec85c83383f93f007dd06ff89f635583ff8f77",
+    "fayo-1149-indices.json": "604f71b88a27105259aa240297063a746b4d8e76c4e0d26e5a3b0a03a79a187b",
+    "fayo-1149-minute-restart.json": "83e640741b7e4b89f4ec6ee3824385dcea0577dbd8b10fd2d739ae44f561ffae",
+    "fayo-1149-news-latest.json": "73822f764c0f4b39836b60562f51957f2604af4e767608189e5e3dccac3e4bc5",
+    "fayo-1149-read-roles.json": "b8e1b7f2d21b6a907df80b4c9da8308f425e71392e63a8d30178abd19002093d",
+    "fayo-1149-report-coverage.json": "2485957e0e3c53eb0ed26680cbd82d0b8bc6d71ab598335bfc4ce85572374844",
+    "fayo-1149-research-workspaces.json": "05ddf38bd2a68329551e1b03ba349d17128465aa48fcd49059fc2cf901863919",
+    "fayo-1149-supply.json": "605a45add0cb1c1e578a75a6b83e53f8e0c643d6773ca30e69bee9a17f76e5b6"
+  },
+  "items": [
+    {
+      "id": "C39",
+      "subject": "投资助手 · 只读预览与配置保存分开。历史不可用或分页变化时不显示空历史与送达",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原投资助手页双端读取不写配置。桌面上限改为0，触控旧版保存409，保留草稿同步后改为9，版本0→1→2，两端重启读回。原始新安装区间为零，过往未知。错游标409、存储变化503及断网均不报空历史或送达。",
+      "evidence": [
+        "fayo-1149-assistant-session.json",
+        "fayo-1149-assistant-boundary.json",
+        "fayo-1149-supply.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT020",
+      "subject": "/api/investment-assistant 路由权限及异常边界 GET E",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原预览拒绝匿名与观看，额外参数400，POST 405。双宽断线重读恢复，预览偏好与保存版本相符，历史原件未变。",
+      "evidence": [
+        "fayo-1149-assistant-session.json",
+        "fayo-1149-supply.json",
+        "fayo-1149-assistant-boundary.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT021",
+      "subject": "/api/investment-assistant/history 路由权限及异常边界 GET E",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "隔离服务原生初始归档，匿名与观看锁定，重复参数400、错误方法405、错游标409。双宽断线重查，外部改档503，原件恢复并重启后摘要一致，早期记录未知。",
+      "evidence": [
+        "fayo-1149-assistant-session.json",
+        "fayo-1149-read-roles.json",
+        "fayo-1149-assistant-boundary.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT022",
+      "subject": "/api/kline 路由权限及异常边界 GET V",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原角色与参数拒绝、重读和月线断网后原位重试。失败不留日线口径，日线100根与五分钟48根另有逐根量价核对，离线重启核验缓存原件。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-chart-workspaces.json",
+        "fayo-1149-chart-points.json",
+        "fayo-1149-minute-restart.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT050",
+      "subject": "/api/reference-indexes 路由权限及异常边界 GET V",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原指数回执在查看390、编辑1440各核四指数名、价、昨收和过期提示。断网清空四行，重新打开恢复，结合匿名、方法与重复参数拒绝。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-indices.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT057",
+      "subject": "/api/research/adaptive-latest 路由权限及异常边界 GET E",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原自适应报告只读回查腾讯600519历史120根。双宽丢回包清空、错误清单422、恢复重读，未启动研究或改动原档。匿名和观看拒绝。",
+      "evidence": [
+        "fayo-1149-read-roles.json",
+        "fayo-1149-adaptive-report.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT066",
+      "subject": "/api/research/deep 路由权限及异常边界 GET E",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "深度研究原读口拒绝匿名、观看、错误方法、未来截点及重复参数。600519实证新闻指纹与首次可知时间对照，503清空旧导出，手动读取恢复。仅限只读报告与权限。",
+      "evidence": [
+        "fayo-1149-report-coverage.json",
+        "fayo-1149-archive-identity.json",
+        "fayo-1149-research-workspaces.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    },
+    {
+      "id": "RT076",
+      "subject": "/api/research/news-evidence 路由权限及异常边界 GET E",
+      "group": "投资助手与证据读取",
+      "decision": "正式验收",
+      "finding": "原文证据室双宽读取600418六条快讯，核对原始事件指纹及标题。显式刷新退出历史截点，断线重试沿用查询截点，换股清空。拒绝匿名、查看、重复参数与错误方法，575条原档摘要不变。",
+      "evidence": [
+        "fayo-1149-news-latest.json",
+        "fayo-1149-read-roles.json",
+        "fayo-1149-archive-identity.json"
+      ],
+      "exception": "仅原卡或原路由范围，授权窄屏替代实机。无实发、无盘中认证，不推定研究内容完整。"
+    }
+  ]
+}

@@ -5,6 +5,8 @@ This is a SOURCE archive, not a runtime-data backup, a Git history bundle, or
 proof of production deployment. The manifest verifies every Git tree blob.
 Schema 1 keeps the original flat layout. Larger deliveries use schema 2 with
 bounded ZIP volumes inside the same output ZIP, covered by one root manifest.
+Schema 3 stores the first partition directly at the root to avoid duplicating
+large compressed assets in a nested volume. The combined byte bound is unchanged.
 """
 import argparse
 import hashlib
@@ -26,7 +28,11 @@ MAX_VOLUMES = 2
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
 PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
-PRIVATE_FILENAMES = {"access.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json"}
+PRIVATE_FILENAMES = {"access.json", "config.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json",
+                     ".holdings_pull_history.json", "news.json", "news-journal-tip.json", "owner-setup-token",
+                     "stocks_snapshot.json", "learnall.json", "learn_history.json", "ztpre.json"}
+PRIVATE_PREFIXES = tuple(form for name in PRIVATE_FILENAMES
+                         for form in (name + ".", "." + name + ".", "." + name + "-"))
 REQUIRED = (
     "AGENTS.md", "V6_BO/AGENTS.md", "V6_BO/server.js", "V6_BO/package.json",
     "V6_BO/public/index.html", "V6_BO/public/mobile.html", "V6_BO/public/research.html",
@@ -57,11 +63,12 @@ def check_path(value):
         raise ValueError("unsafe-path")
     if any(part.casefold() in PRIVATE_DIRS for part in path.parts):
         raise ValueError("private-path-tracked")
-    if (path.name.casefold() in PRIVATE_FILENAMES or (path.name == "config.json" and len(path.parts) <= 2)
-            or path.name.startswith((".config.json-", ".access.json-", "config.json.", "access.json."))
+    filename = path.name.casefold()
+    if (filename in PRIVATE_FILENAMES or filename.startswith(PRIVATE_PREFIXES)
+            or filename == "credentials.env" or filename.startswith("credentials.env.")
             or tuple(path.parts[:2]) in (("V6_BO", "data"), ("V6_BO", "durable"))):
         raise ValueError("private-path-tracked")
-    if (path.name.startswith(".env") and path.name != ".env.example") or path.suffix.casefold() in (".pem", ".key", ".pfx", ".p12"):
+    if (filename.startswith(".env") and path.name != ".env.example") or path.suffix.casefold() in (".pem", ".key", ".pfx", ".p12"):
         raise ValueError("private-path-tracked")
     return value
 
@@ -200,7 +207,10 @@ def metadata(manifest):
              "不包含 .git 提交历史、未跟踪运行数据、个人持仓、密钥、凭据或云端部署状态。\n"
              "先核验 ZIP 内 ENGINEERING_MANIFEST.json 的逐文件 SHA-256，再恢复依赖、运行测试。\n"
              "必须使用仓库既定的 V6_BO/AGENTS.md 与 V6_BO/README.md；本包不是已上线证明。\n")
-    if "volumes" in manifest:
+    if manifest["schemaVersion"] == 3:
+        guide += ("首批源码直接存放在外层 ZIP。请先对原包执行 verify，再解压到空目录。\n"
+                  "将 volumes 中的续卷解压至同一目录，保留共同根目录和原相对路径。\n")
+    elif "volumes" in manifest:
         guide += ("分卷快照。请先对外层 ZIP 执行原脚本 verify，核验全部分卷。\n"
                   "按 volumes 顺序将各内层 ZIP 手动展开到同一空目录，保留共同根目录和原相对路径。\n")
     return {"ENGINEERING_MANIFEST.json": canonical(manifest), "ENGINEERING_README.txt": guide.encode("utf-8")}
@@ -264,6 +274,18 @@ def transfer_volume(stream, target):
     return digest.hexdigest()
 
 
+def use_root_partition(repo, entries):
+    # Only the layout depends on this estimate. payload() and snapshot() still
+    # charge every Git byte, every actual nested ZIP and both metadata members.
+    if not MAX_FILES < len(entries) <= 2 * MAX_FILES - 1:
+        return False
+    oids = "".join(oid + "\n" for _, _, oid in entries).encode("ascii")
+    sizes = git(repo, "cat-file", "--batch-check=%(objectsize)", input_bytes=oids).splitlines()
+    if len(sizes) != len(entries) or not all(size.isdigit() for size in sizes):
+        raise ValueError("invalid-blob-size-inventory")
+    return 2 * sum(map(int, sizes)) > MAX_TOTAL_BYTES
+
+
 def snapshot(repo, outer, entries, manifest, writing):
     """Partition from the exact Git tree, never from untrusted manifest fields."""
     sha = manifest["sourceSha"]
@@ -272,14 +294,27 @@ def snapshot(repo, outer, entries, manifest, writing):
     volume_count = (len(entries) + MAX_FILES - 1) // MAX_FILES
     paths = (["volumes/part-%02d.zip" % (i + 1) for i in range(volume_count)]
              if split else [name for name, _, _ in entries])
+    direct = []
+    # On read, accept historical schema 2 as well. The manifest never selects
+    # files or sets limits. Validate either complete layout against the Git tree.
+    if split and (use_root_partition(repo, entries) if writing else
+                  prefix + entries[0][0] in outer.namelist()):
+        direct = entries[:MAX_FILES - 1]  # reserve one payload slot for the continuation
+        if len(entries) - len(direct) > MAX_FILES:
+            raise ValueError("invalid-tree-size-or-duplicates")
+        paths = ["volumes/part-02.zip"]
+        manifest.update(schemaVersion=3, rootFileCount=len(direct))
+    members = [name for name, _, _ in direct] + paths + ["ENGINEERING_MANIFEST.json", "ENGINEERING_README.txt"]
+    if len(members) != len(set(members)):
+        raise ValueError("duplicate-zip-path")
     if not writing:
-        check_members(outer, [prefix + p for p in paths + ["ENGINEERING_MANIFEST.json", "ENGINEERING_README.txt"]])
+        check_members(outer, [prefix + p for p in members])
     if not split:
         used = payload(repo, outer, entries, manifest, 0, writing)
     else:
-        used = 0
+        used = payload(repo, outer, direct, manifest, 0, writing) if direct else 0
         for i, path in enumerate(paths):
-            start = i * MAX_FILES
+            start = len(direct) + i * MAX_FILES
             group = entries[start:start + MAX_FILES]
             prior = manifest["sourceBytes"]
             with tempfile.TemporaryFile() as tmp:

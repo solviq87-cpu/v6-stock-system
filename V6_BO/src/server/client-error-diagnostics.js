@@ -35,8 +35,16 @@ function redactDiagnosticText(value) {
 }
 
 function diagnosticText(value, limit) {
-  return redactDiagnosticText(String(value || '').slice(0, limit * 4))
-    .replace(/[\r\n\u0000-\u001f\u007f]+/g,' ')
+  // A whole Cookie header can contain multiple unlabelled capabilities.
+  // Never retain a prefix of a credential sliced at the input boundary.
+  if(typeof value!=='string')return '';
+  const raw=value.slice(0,limit*4)
+    .replace(/\b(?:set-cookie|cookie|authorization)\s*:\s*[^\r\n]*/gi,'[REDACTED]')
+    .replace(/\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g,'[REDACTED]')
+    .replace(/\bFYR1-[A-Za-z0-9_-]+/g,'[REDACTED]')
+    .replace(/-----BEGIN [^\r\n]*PRIVATE KEY-----[\s\S]*/g,'[REDACTED]');
+  return redactDiagnosticText(raw)
+    .replace(/[\r\n\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g,' ')
     .slice(0, limit);
 }
 
@@ -49,4 +57,19 @@ function sanitizeClientError(input) {
   };
 }
 
-module.exports = { diagnosticUrl, redactDiagnosticText, diagnosticText, sanitizeClientError };
+// Format first so credentials split across console arguments stay together.
+// Never pass objects, format directives or custom inspect hooks to the sink.
+function diagnosticConsole(sink) {
+  const {formatWithOptions}=require('node:util');
+  return Object.fromEntries(['log','warn','error'].map(level=>[level,(...args)=>{
+    let line='[diagnostic-format-failed]';
+    try{
+      const formatted=formatWithOptions({colors:false,customInspect:false,getters:false,
+        depth:2,maxArrayLength:12,maxStringLength:4096},...args);
+      line=diagnosticText(formatted,4096);
+    }catch{}
+    sink[level](line);
+  }]));
+}
+
+module.exports = { diagnosticConsole, diagnosticUrl, redactDiagnosticText, diagnosticText, sanitizeClientError };

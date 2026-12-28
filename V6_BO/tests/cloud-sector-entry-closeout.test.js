@@ -25,7 +25,8 @@ function deferred() { let resolve,reject;const promise=new Promise((a,b)=>{resol
 function fixture() {
   const d=deferred(), busy=new Map(), state={calls:0,reviews:0,pushes:[],remedies:[],warnings:[],day:'20261130'};
   const S={}, quiet={warn:x=>state.warnings.push(x),error:x=>state.warnings.push(x),log(){}};
-  const c=vm.createContext({_taskBusy:busy,S,Date,console:quiet,dataTradeDay:()=>{state.calls++;return d.promise;},
+  const req={},refreshToken=Symbol('owner');
+  const c=vm.createContext({req,refreshToken,isEditorReq:(request,token)=>request===req&&token===refreshToken&&!state.revoked,_taskBusy:busy,S,Date,console:quiet,dataTradeDay:()=>{state.calls++;return d.promise;},
     require(id){if(id.endsWith('limit-review-verification'))return {RETRY_MS:1000,limitReviewVerificationDue:()=>true,reviewSourceSession:()=>{throw Error('stop after first source await');}};if(id.endsWith('limit-reason-evidence'))return {normalizeDay:x=>x};throw Error('unexpected require');},
     computeReview:async()=>{state.reviews++;},todayStr:()=>state.day,ds:state.day,initStep:async(name,work)=>work(),
     isTradingTime:()=>true,setInterval:work=>{c.tick=work;},SECTORS_ZT_MS:30000,
@@ -78,4 +79,11 @@ test('panel error explicitly reports no fresh review; auto refuses work across r
  const h=fixture(),p=h.c.panel();h.d.reject(Error('source unavailable'));await p;
  assert.equal(h.state.reviews,0);assert.match(h.c._refreshErrors[0],/未重算/);assert.equal(h.busy.size,0);
  const x=fixture(),a=x.c.auto();x.state.day='20261201';x.d.resolve('2026-12-01');await a;assert.equal(x.state.reviews,0);assert.equal(x.busy.size,0);
+});
+
+test('panel loses ownership during sector refresh and may not publish a review',async()=>{
+ const h=fixture(),pending=h.c.panel();
+ assert.equal(h.state.calls,1);h.state.revoked=true;
+ h.d.resolve('2026-11-30');await pending;
+ assert.equal(h.state.reviews,0);assert.equal(h.busy.size,0);
 });

@@ -5,6 +5,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const source=fs.readFileSync(path.join(__dirname,'../public/nova/home-layout.js'),'utf8')
  .replace(/^import .*;\r?$/gm,'').replace(/^export function /gm,'function ');
 const market=fs.readFileSync(path.join(__dirname,'../public/nova/market.js'),'utf8');
+const auctionClock=market.slice(market.indexOf('export function auctionDeadlines'),market.indexOf('function auctionOpeningPanel')).replace(/^export function /gm,'function ');
 const discovery=market.slice(market.indexOf('export function listingLabel'),market.indexOf('function simpleNavigation')).replace(/^export function /gm,'function ');
 let projectHomeSession,projectHomePick,createExpiryRepaint,readDecisionBoard;
 test.before(async()=>{
@@ -31,9 +32,9 @@ const day='2026-11-13',at=Date.parse(day+'T09:25:00+08:00');
 function fixture({role='edit',memory={},hasMemory=true}={}){
  const calls=[],controller=new AbortController();let currentMemory=memory;
  const ctx={role,signal:controller.signal,get viewMemory(){return hasMemory?currentMemory:undefined;},navigate:(...args)=>calls.push(['navigate',...args]),selectStock:(code)=>calls.push(['stock',code])};
- const create=vm.runInNewContext(discovery+source+'\ncreateTradingHome',{Date,readDecisionBoard,h,opportunityRadarPanel:()=>h('section',{}),button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
+ const create=vm.runInNewContext(auctionClock+discovery+source+'\ncreateTradingHome',{Date,readDecisionBoard,h,opportunityRadarPanel:()=>h('section',{}),button:(label,onClick)=>h('button',{onClick},label),updateReadout:(node,...children)=>node.replaceChildren(...children),dateTime:String,percent:String,format:String,projectHomeSession,projectHomePick,createExpiryRepaint,
   POOLS:[['relay-first']],closeSessionDay:s=>s.closeSession?.day??null,reviewDate:v=>v||null,marketOverviewParts:()=>({indexAvailability:[],indices:[],sentiment:h('p',{}),environment:h('p',{}),risk:h('p',{}),hasSentiment:true,hasEnvironment:true,hasRisk:true}),
-  poolStateResult:(pool,state)=>state.relay,selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
+  poolStateResult:(pool,state)=>state.relay,homeCommandReadout:()=>({headline:'',cells:[],focused:{count:null,detail:'',names:[]},nextplan:{summary:'',invalid:''},holding:{declared:'',paper:''}}),selectResearchPicks:(_state,{native})=>native||{day,items:[]}});
  const home=create(ctx,h('div',{}));const nodes=()=>descendants(home.opportunity);
  const tab=label=>nodes().find(n=>n.tag==='button'&&n.textContent===label);
  const detail=()=>nodes().find(n=>n.attrs.class==='fy-home-opportunity-detail');
@@ -97,4 +98,39 @@ test('closing observations remain separate and cannot establish a completed zero
 test('same-day strategy matches still count as selected',()=>{
  const f=fixture();f.paint({day,label:'策略精选',items:[{code:'600001',name:'策略命中样本',poolDay:day,pickSource:'V6 策略命中',selectionWhy:'原条件'}]});
  assert.match(f.home.opportunity.textContent,/系统精选 · 1 只/);assert.match(f.home.opportunity.textContent,/策略命中样本/);f.abort();
+});
+
+test('market overview uses the ten-minute roster receipt and treats the focus gate separately',()=>{
+ const {listingLabel,marketCountDetails}=vm.runInNewContext(discovery+'\n({listingLabel,marketCountDetails})',
+  {Date,h,dateTime:String,decisionSelectionSummary:()=>({title:'待核验',count:0})});
+ const checkedAt=at+60000;
+ const base10m={expected:10,eligible:7,expired:2,unverified:1,checkedAt,maxAgeMs:600000};
+ const quotes={batchAt:at,matched:9,absent:1,dated:9,conflict:0,unknown:0,priorDay:0,
+  within15s:1,olderThan15s:8,base10m};
+ const listing={day,listed:10,quotes};
+ const read=record=>marketCountDetails(record,{}).textContent;
+ assert.match(listingLabel(listing),/全市场 10 分钟基础覆盖 7 \/ 10 只/);
+ assert.match(read(listing),/全市场 10 分钟基础覆盖 7 \/ 10 只/);
+ assert.match(read(listing),/超过 10 分钟 2 只，未核 1 只/);
+ assert.match(read(listing),/重点股.*15 秒时效门槛/);
+ assert.doesNotMatch(read(listing),/原时点在 15 秒内|同日超过 15 秒/);
+ const zero={...listing,quotes:{...quotes,base10m:{...base10m,eligible:0,expired:9}}};
+ assert.match(listingLabel(zero),/全市场 10 分钟基础覆盖 0 \/ 10 只/);
+ for(const receipt of [undefined,null,{...base10m,maxAgeMs:15000},{...base10m,eligible:8},
+  {...base10m,checkedAt:at-1},{...base10m,checkedAt:at+86400000},{...base10m,expected:9,eligible:6}]){
+  const archive={...listing,quotes:{...quotes,base10m:receipt}};
+  assert.match(listingLabel(archive),/全市场 10 分钟基础覆盖 待核验/);
+  assert.match(read(archive),/全市场 10 分钟基础覆盖 待核验/);
+  assert.doesNotMatch(read(archive),/全市场 10 分钟基础覆盖 1 \/ 10/);
+ }
+});
+test('home and both auction panels expire indicative prices at the earlier age or matching boundary',()=>{
+ const {auctionDeadlines,indicativeCurrent}=vm.runInNewContext(auctionClock+'\n({auctionDeadlines,indicativeCurrent})');
+ const matchAt=Date.parse('2026-12-21T09:25:00+08:00'),row={quoteAt:matchAt-180000},recent={quoteAt:matchAt-60000};
+ const tape={matchAt,phase:'before-match',indicative:[row,recent]};
+ assert.deepEqual([...auctionDeadlines(tape)],[matchAt,row.quoteAt+120001,recent.quoteAt+120001]);
+ assert.equal(indicativeCurrent(tape,row,row.quoteAt+120000),true);
+ assert.equal(indicativeCurrent(tape,row,row.quoteAt+120001),false);
+ assert.equal(indicativeCurrent(tape,recent,matchAt-1),true);
+ assert.equal(indicativeCurrent(tape,recent,matchAt),false);
 });

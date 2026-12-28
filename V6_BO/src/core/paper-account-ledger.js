@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { acquireProcessLock, releaseProcessLock } = require('./process-file-lock');
+const {encodePaperRecord,replacePaperRecord}=require('./paper-record-io');
+const MAX_BYTES = 20 * 1024 * 1024;
 const {fillEvidenceOf}=require('./paper-fill-evidence');
 const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const numeric = n => (typeof n === 'number' || typeof n === 'string' && n.trim() !== '') && Number.isFinite(Number(n)) ? Number(n) : NaN;
@@ -67,28 +69,39 @@ function validateAccount(account) {
     }
   }
 }
-function atomicWrite(file, value, faultInjector) {
-  const dir = path.dirname(file);
-  const tmp = path.join(dir, `.${path.basename(file)}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`);
-  let fd;
-  try {
-    fd = fs.openSync(tmp, 'wx', 0o600);
-    const payload = JSON.stringify(value, null, 2) + '\n';
-    if (faultInjector) {
-      const split = Math.max(1, Math.floor(payload.length / 2));
-      fs.writeSync(fd, payload.slice(0, split));
-      faultInjector('during-write');
-      fs.writeSync(fd, payload.slice(split));
-    } else fs.writeFileSync(fd, payload);
-    fs.fsyncSync(fd); fs.closeSync(fd); fd = undefined;
-    fs.renameSync(tmp, file);
-    try { const d = fs.openSync(dir, 'r'); fs.fsyncSync(d); fs.closeSync(d); } catch (_) {}
-  } catch (e) { if (fd !== undefined) try { fs.closeSync(fd); } catch (_) {} try { fs.unlinkSync(tmp); } catch (_) {} throw e; }
+// The transaction ID protects a single request, not the order's remaining
+// shares. Old API callers may omit quantity, but a recorded limit is binding.
+function checkOrderCapacity(events, order, fill, originalOrder) {
+  const limit = Object.hasOwn(order, 'quantity') ? numeric(order.quantity) : null;
+  if (limit !== null && (!Number.isSafeInteger(limit) || limit <= 0)) throw Error('委托数量无效');
+  // A new journal under another transaction id is not a harmless retry.
+  // It must never become its own evidence for a legacy order limit.
+  const retry = !originalOrder && events.some(event=>event.eventId === fill.eventId);
+  let total = numeric(fill.quantity);
+  for (const event of events) {
+    if (event.orderId !== order.orderId) continue;
+    if (String(event.symbol) !== String(order.symbol) || event.side !== order.side ||
+        (Object.hasOwn(event, 'orderQuantity') && event.orderQuantity !== limit))
+      throw Error('委托标识与已入账证券、方向或数量冲突');
+    if (!Number.isSafeInteger(event.quantity) || event.quantity <= 0) throw Error('委托历史成交数量无效');
+    // A pre-upgrade fill did not store the limit. Continuing it requires
+    // the original journal or the already verified combined order snapshot.
+    if (!retry && !Object.hasOwn(event,'orderQuantity')) {
+      const prior = originalOrder?.(event);
+      if (!prior || prior.orderId !== order.orderId || prior.side !== order.side ||
+          String(prior.symbol) !== String(order.symbol) || numeric(prior.quantity) !== limit)
+        throw Error('历史委托缺少一致的原始数量，拒绝追加成交');
+    }
+    if (event.eventId !== fill.eventId) total += event.quantity;
+  }
+  if (!Number.isSafeInteger(total) || (limit !== null && total > limit))
+    throw Error('累计成交数量超过委托数量');
+  return limit;
 }
 function createPaperAccountLedger(filePath, { faultInjector } = {}) {
   const file = path.resolve(filePath);
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  function transact(order, fill, tradeDate) {
+  function transact(order, fill, tradeDate, originalOrder) {
     if (!plain(order) || !plain(fill) || !validId(order.orderId) || !['string','number'].includes(typeof order.symbol) || !/^\d{6}$/.test(String(order.symbol)) || !['buy', 'sell'].includes(order.side)) throw new Error('订单或成交信息无效');
     const symbol = String(order.symbol);
     if (fill.orderId !== order.orderId || !validId(fill.eventId)) throw new Error('成交事件与订单不匹配');
@@ -101,7 +114,7 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
       let account;
       try {
         const st = fs.lstatSync(file);
-        if (st.isSymbolicLink() || !st.isFile() || st.size > 20 * 1024 * 1024) throw new Error('账户文件不安全');
+        if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_BYTES) throw new Error('账户文件不安全');
         account = JSON.parse(fs.readFileSync(file, 'utf8'));
       } catch (e) { if (e.code === 'ENOENT') throw new Error('账户账本缺失，拒绝自动重建'); throw e; }
       validateAccount(account);
@@ -116,8 +129,10 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
         // Keep the legacy request hash; separately verify the evidence actually posted.
         const priorEvidence=fillEvidenceOf(prior);
         if ((priorEvidence?.fingerprint ?? null) !== (fillEvidence?.fingerprint ?? null)) throw new Error('成交事件ID冲突：已入账报价证据不一致');
+        checkOrderCapacity(account.events, order, fill);
         return { ...account, idempotent: true };
       }
+      const orderQuantity = checkOrderCapacity(account.events, order, fill, originalOrder);
       const gross = money(qty * price);
       if (gross <= 0) throw new Error('成交金额舍入后必须为正数');
       let costBasis=0;
@@ -152,24 +167,25 @@ function createPaperAccountLedger(filePath, { faultInjector } = {}) {
       }
       if(account.cash<0)throw new Error('成交费用超过现金余额，拒绝透支');
       const event = { eventId: fill.eventId, orderId: order.orderId, symbol: order.symbol, side: order.side, quantity: qty, price, fee, gross, costBasis:money(costBasis), realizedPnl:order.side==='sell'?money(gross-fee-costBasis):0, tradeDate, cashAfter: account.cash,
+        ...(orderQuantity === null ? {} : {orderQuantity}),
         ...(fillEvidence?{timestamp:fillEvidence.executionAt,fillEvidence:JSON.parse(JSON.stringify(fillEvidence))}:{}) };
       account.events.push(event); Object.defineProperty(account.eventHashes, fill.eventId, {value:eventHash, enumerable:true, configurable:true, writable:true});
       account.updatedAt = new Date().toISOString();
       account.fingerprint = hash({ cash: account.cash, positions: account.positions, events: account.events });
       validateAccount(account);
       if (faultInjector) faultInjector('before-write');
-      atomicWrite(file, account, faultInjector);
+      replacePaperRecord(file, encodePaperRecord(account, MAX_BYTES), faultInjector);
       if (faultInjector) faultInjector('after-commit');
       return account;
     } finally { releaseProcessLock(lfd, lock); }
   }
   function read() {
     const st = fs.lstatSync(file);
-    if (st.isSymbolicLink() || !st.isFile() || st.size > 20 * 1024 * 1024) throw new Error('账户文件不安全');
+    if (st.isSymbolicLink() || !st.isFile() || st.size > MAX_BYTES) throw new Error('账户文件不安全');
     const a = JSON.parse(fs.readFileSync(file, 'utf8'));
     validateAccount(a);
     return { ...a, paperOnly: true, brokerConnected: false };
   }
   return Object.freeze({ transact, read });
 }
-module.exports = { createPaperAccountLedger, validateAccount, availableLotQuantity, validatePositionQuantities };
+module.exports = { createPaperAccountLedger, checkOrderCapacity, validateAccount, availableLotQuantity, validatePositionQuantities };

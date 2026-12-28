@@ -75,3 +75,16 @@ test('valid zero, negative, stale and receipt-only funds retain their distinct o
   assert.equal(flow.canNotify,false);
  }
 });
+test('funds delay markers survive fresh clocks and cannot feed current aggregates or receipt-only analysis',()=>{
+ for(const patch of [{fundsSource:'ths-delayed'},{fundsFreshness:'delayed'},{fundsMode:'15-minute-delay'},
+  {fundsStatus:'DELAYED'},{fundsEvidenceStatus:'delayed'}]){
+  const row={...quote(),...patch},flow=fundsObservationView(row,now);
+  assert.equal(marketFrame([row],now).groups[0].flow,null,JSON.stringify(patch));
+  assert.equal(flow.analysisEligible,false);
+  assert.equal(flow.value,100);
+  assert.equal(flow.quoteAt,row.fundsSourceTimestamp);
+  assert.equal(flow.freshness,'stale');
+  assert.equal(fundsObservationView({...row,fundsSourceTimestamp:null},now).receiptAnalysisEligible,false);
+ }
+ assert.equal(fundsObservationView({...quote(),quoteMode:'delayed'},now).analysisValue,100);
+});

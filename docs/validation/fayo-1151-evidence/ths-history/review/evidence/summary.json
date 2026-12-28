@@ -1,0 +1,239 @@
+{
+  "revisions": {
+    "7ffb0c1f": "7ffb0c1f215a5b693d15624bec8f2ac208e5a655",
+    "12ae75ff": "12ae75ff655ac17c976b2e033f067a31a92f525f",
+    "bfbe1324": "bfbe1324a8504d66722a38331e82f08e332a21bf",
+    "ad090be8": "ad090be8a47dadb568f3fbd941fd50b30b02180c",
+    "ef0a2ea6": "ef0a2ea6fc7099b905df3337171f6e6273fdf6b3"
+  },
+  "beforeAfter": [
+    {
+      "before": "before",
+      "after": "after",
+      "cases": 36,
+      "passBefore": 18,
+      "passAfter": 36,
+      "failuresBefore": [
+        [
+          "history",
+          "expires"
+        ],
+        [
+          "history",
+          "clock-back"
+        ],
+        [
+          "history",
+          "cross-stop"
+        ],
+        [
+          "history",
+          "replaced"
+        ],
+        [
+          "history",
+          "renewed"
+        ],
+        [
+          "history",
+          "removed"
+        ],
+        [
+          "prices",
+          "expires"
+        ],
+        [
+          "prices",
+          "cross-stop"
+        ],
+        [
+          "prices",
+          "replaced"
+        ],
+        [
+          "prices",
+          "renewed"
+        ],
+        [
+          "prices",
+          "removed"
+        ],
+        [
+          "prices",
+          "path-dropped"
+        ],
+        [
+          "auction",
+          "expires"
+        ],
+        [
+          "auction",
+          "cross-stop"
+        ],
+        [
+          "auction",
+          "replaced"
+        ],
+        [
+          "auction",
+          "renewed"
+        ],
+        [
+          "auction",
+          "removed"
+        ],
+        [
+          "auction",
+          "path-dropped"
+        ]
+      ]
+    },
+    {
+      "before": "queue",
+      "after": "queue-after",
+      "cases": 9,
+      "passBefore": 5,
+      "passAfter": 9,
+      "failuresBefore": [
+        [
+          "prices",
+          "key-change"
+        ],
+        [
+          "auction",
+          "key-change"
+        ],
+        [
+          "prices",
+          "route-disabled"
+        ],
+        [
+          "auction",
+          "route-disabled"
+        ]
+      ]
+    },
+    {
+      "before": "refusal",
+      "after": "refusal-after",
+      "cases": 4,
+      "passBefore": 2,
+      "passAfter": 4,
+      "failuresBefore": [
+        [
+          null,
+          "rollback"
+        ],
+        [
+          null,
+          "http-error"
+        ]
+      ]
+    }
+  ],
+  "ticketChecks": 10,
+  "ownerChecks": 9,
+  "serverSnippetSha256": "f795333fa05241b330b1963b1bf14f28abf7bc9f70e0fd189754f9f50f188cff",
+  "inheritedTap": {
+    "pre": {
+      "tests": 12,
+      "pass": 0,
+      "fail": 12,
+      "skipped": 0,
+      "sha256": "d3d853fcf4ddf39723ab963036febc2fe162200eb3846b5d54aaaa12cdbf3c3f"
+    },
+    "post": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "02d434db271563b2b532dde76fc07c1ccedd6847d14384a1bd83f6c61ad7a47d"
+    },
+    "namespaced": {
+      "tests": 169,
+      "pass": 168,
+      "fail": 1,
+      "skipped": 0,
+      "sha256": "77768a67c7ade2de225d470dffa9680bc9c50722df29a1738fc507044afc3277"
+    },
+    "related": {
+      "tests": 169,
+      "pass": 169,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "060297f3f79e2586240434b4ceae344a03742e887f9a305bb3da94b166f96e4d"
+    },
+    "frozen": {
+      "tests": 7,
+      "pass": 6,
+      "fail": 1,
+      "skipped": 0,
+      "sha256": "c1de0a86e33ad2b8276b4def47318392f98563257a03215922f287e2d37bd49f"
+    },
+    "dispatch-before": {
+      "tests": 15,
+      "pass": 12,
+      "fail": 3,
+      "skipped": 0,
+      "sha256": "7bfadfbc673903431bc2bda516cd2eabd362d10062fde5c0aa7cd85142066e3b"
+    },
+    "dispatch-after": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "9af3a94f01654b743109b9c4b2ff71f7ebe926881a1e2e3a0bd76ed73041f670"
+    },
+    "dispatch-related": {
+      "tests": 172,
+      "pass": 172,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "43f92e04847d94df6e3a4c3858fd9aeaa7b7a629299b09cd7a0b2bd664bb76ee"
+    },
+    "queue-before": {
+      "tests": 16,
+      "pass": 15,
+      "fail": 1,
+      "skipped": 0,
+      "sha256": "069070645d1026890d56cbdc865425f79145968440468041c89f0940c78fe1e6"
+    },
+    "queue-related": {
+      "tests": 173,
+      "pass": 173,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "0d3c8f498a2af0171477f461ff8cf33e9d7b0aa73572ac8c13d4c353e5434408"
+    },
+    "final-related": {
+      "tests": 176,
+      "pass": 176,
+      "fail": 0,
+      "skipped": 0,
+      "sha256": "1bfda7e29f35aa7eff49d1d5dc798c0a1fb56f11fc874845ec4a3fc1995e8bcd"
+    }
+  },
+  "frozenBlobComparison": {
+    "37c0300e": {
+      "src/core/hithink-history.js": "a7c045f70cd2443412cc354c6481e8ba97dc643b",
+      "src/research/close-stock-details.js": "73440075880f1437e45006cfd9c6ea44df62d238"
+    },
+    "7ffb0c1f": {
+      "src/core/hithink-history.js": "9869217991b5dc2e9358c7d922bbd038fcc7c5e4",
+      "src/research/close-stock-details.js": "d437d34750b58808583400b3c4d86f3231daabaf"
+    },
+    "12ae75ff": {
+      "src/core/hithink-history.js": "faa718b756c92377a34855efa4569ca525d2fdcf",
+      "src/research/close-stock-details.js": "655131fc8dbae4eab79714a60c743291bb90badf"
+    },
+    "ef0a2ea6": {
+      "src/core/hithink-history.js": "bf43b19a0c4a42dad23f7391f49b8b9bd1aa89b8",
+      "src/research/close-stock-details.js": "655131fc8dbae4eab79714a60c743291bb90badf"
+    }
+  },
+  "externalRequests": 0,
+  "realCredentials": false,
+  "liveStatus": "not-verified",
+  "ledgerChanged": false,
+  "budget": "isolated test fixture"
+}

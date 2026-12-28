@@ -1,0 +1,82 @@
+{
+  "batch": "1149-48",
+  "reviewedCommit": "bde8ec776a6768c1018067309d3e6fe4a9cf8cbb",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-board-hold.py": "41014590309e31fce77bead1f493cd4bf2ebb57e87e1006d7c2e0b5a732c9a9a",
+    "V6_BO/scripts/verify-scan-detail-chain.py": "f02400892ba0812a86879459dceedf2e8c0e7c1742395ac2d0a5e2285d13c2e3",
+    "V6_BO/public/nova/market-read-scope.mjs": "e62bb64f3ccd2c2ccb20c2df9b54d4159fcd3de540c095b79954d2740b75b947",
+    "V6_BO/public/nova/market.js": "0fb0fcbbad99450d94715c6f14d874e36a0c43fbd0c8166e83e54479fc293dc0",
+    "V6_BO/public/nova/muse-fourteen-recheck.mjs": "9c36c74d83ba02ec4b467de5dfadf7dc6341d7072383261d0c9ee8be94866572",
+    "V6_BO/public/nova/muse-wiring-batch10.mjs": "560e672b75a96730524c779ad0c09bea1fc4cebb7790f46ac9431d72717e59dd",
+    "V6_BO/public/nova/muse-wiring-shell.mjs": "ccd87be4af9f62328e01232c1b8b6cee2f09f78f9a5ae7c893fb2570f0ae54a5",
+    "V6_BO/public/nova/pool-receipt.mjs": "6ceb051c151f4b033c50a99878d6ecae17fe5d8d8bccfcc53c2e466ec38fe8ab",
+    "V6_BO/public/nova/tianshu.html": "d8b74b06a5eb007e57191d6e92f1151c5640c6678645c233631accd83c8a46db",
+    "V6_BO/server.js": "c1bb669c869fa92001cfe17ff8186d2b8f721a0d0df367a8c602b5c9bb855571",
+    "V6_BO/src/core/candidate-fund-evidence.js": "d142a25d6381e3b05ff5174b2283236264215e1961006673bf689aaf43d82d4a",
+    "V6_BO/tests/close-level-reasons.test.mjs": "64375f04e9bb11fa5c49092c916b8c629a2cc545b4606f1f29b82925d9b3e0a9",
+    "V6_BO/tests/fayo-simple-picks.test.js": "97af2b75e151d47681d02c02736998e81ac52a51fbeb42591d33a2a28e94588c",
+    "V6_BO/tests/recommendation-purpose-producers.test.js": "413977bad773b8312de5b52a7f09088ecd54835052807ad2461b8f62bdeb9216"
+  },
+  "reviewedAt": "2026-12-22T05:45:43+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权批量正式验收，另准仅缺手机实机的项目通过。非用户亲签。",
+  "physicalDevice": false,
+  "scope": "仅同一真实收盘样本四段标识。移动为浏览器触控视口。未签盘中发布、策略完整性、FLOW03、POOL17 或 POOL18。",
+  "impactReview": "实际双端回放覆盖十四条件视图修复。原多页和历史回执未改。板块池更新仅核负控和缺证恢复。最后对板块后备筛选补缺值判断，未改变收盘回放路径。",
+  "evidenceSHA256": {
+    "fayo-1149-scan-detail-chain.json": "9f81309f8bd9f318cb1351d88ec2357d25b24f953fc11db6bccb5ba94284ff41",
+    "fayo-1149-flow-receipts.json": "88f4a70bf167bba154ef31b7b343af0a1c615aab0447c1fe6282be35ecf8eabf",
+    "fayo-1149-close-order.json": "593b4a1fe6c31e4fa906bb04e7489b8fba2284a4a24da712f8233e630187ec4d",
+    "fayo-1149-integrated.json": "fa372ac417b222f56323ec64a189052b20c089c637c004eeb4d890aa66615ccb",
+    "fayo-1149-close-context.json": "e4419dbf0594479ffc39d23d0f768ae9b2afd04312ec3a34295ddd05f0ae5539"
+  },
+  "items": [
+    {
+      "id": "FLOW01",
+      "subject": "市场分析到全市场扫描 · 核同一真实样本全链标识",
+      "group": "市场到扫描",
+      "decision": "正式验收",
+      "finding": "双角色从市场概览进入 12/21 同批扫描，核腾讯名册观察 5574/5582、涨跌平及 30 只日线通过。600797 的价格和报价、接收时点与原行相同。复用 12/18 002432 两身份原件。仅签节点同批传递。",
+      "evidence": [
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-flow-receipts.json"
+      ]
+    },
+    {
+      "id": "FLOW02",
+      "subject": "扫描到策略判断 · 核同一真实样本全链标识",
+      "group": "扫描到判断",
+      "decision": "正式验收",
+      "finding": "600797 以同一报价及 141 根同花顺日线核对命中池、独立评分池和实际面板。第 2 项命中，第 5 项缺证。复用另批 002432 的游标和错批拒绝记录。",
+      "evidence": [
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-flow-receipts.json",
+        "fayo-1149-close-order.json"
+      ]
+    },
+    {
+      "id": "FLOW04",
+      "subject": "入池到详情 · 核同一真实样本全链标识",
+      "group": "入池到详情",
+      "decision": "正式验收",
+      "finding": "两身份各从命中与评分池查看 600797，4 条路径返回同一批次、交易日、9.45 元和报价凭据。实报日线标识可见，与 688049、002077 两条原路径分批核对。",
+      "evidence": [
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-integrated.json",
+        "fayo-1149-close-context.json"
+      ]
+    },
+    {
+      "id": "FLOW05",
+      "subject": "详情到证据 · 核同一真实样本全链标识",
+      "group": "详情到证据",
+      "decision": "正式验收",
+      "finding": "600797 四条路径核对同版十四条件，6 条可判。编辑两次各显示 36 条规则，35 条不足、1 条未命中。查看端不发编辑请求。原 688049 与 002077 路径保留。仅核证据传递及可见性。",
+      "evidence": [
+        "fayo-1149-scan-detail-chain.json",
+        "fayo-1149-integrated.json",
+        "fayo-1149-close-context.json"
+      ]
+    }
+  ]
+}

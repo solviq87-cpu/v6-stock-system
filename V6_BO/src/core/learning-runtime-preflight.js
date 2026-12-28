@@ -2,7 +2,7 @@
 // A read-only view of the agent's current plan and separately its journal.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {safeNew}=require('../../scripts/factor-shadow-evolution');
-const {runAgent,readAgentStatus,validateConfig}=require('./factor-research-agent');
+const {runAgent,readAgentStatus,readResearchCycleStatus,validateConfig}=require('./factor-research-agent');
 const {checkSource}=require('./factor-daily-research-cycle');
 const MAX=65536;
 const actions=new Set(['run-capture-research-cycle','run-observe-research-cycle','provide-current-day-authorized-source','provide-causal-current-day-picks-and-factor-evidence','await-next-source-or-research-lineage','audit-private-research-artifacts-before-retry','provide-sealed-prior-research-or-explicit-preregistration','await-signals-frozen-after-preregistration','await-independent-matured-h5-days','await-preregistered-prefix-h5-maturity','await-global-trial-budget','configure-private-research-agent']);
@@ -56,12 +56,26 @@ function probe(model){return new Promise(resolve=>{
   req.on('error',()=>finish('unavailable'));
  }catch{finish('unavailable');}
 });}
+// Missing local evidence can be diagnosed without disclosing a path, opening a
+// new dataset, or confusing the existence of a file with accepted evidence.
+function missingInputs(cycle){
+ const missing=[];
+ for(const [key,kind] of [['historyFile','history'],['picksFile','picks'],['factorsFile','factors']]){
+  const file=safeNew(cycle[key]);
+  const stat=fs.lstatSync(file,{throwIfNoEntry:false});
+  if(!stat)missing.push(kind);
+  else if(!stat.isFile())throw Error('invalid input type');
+ }
+ return missing;
+}
 async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=process.env}={}){
  const time=Number.isSafeInteger(now)&&now>0?now:null;
  const model=modelConfig(env||{});
  if(probeModel===true&&model.status==='not-probed'){model.status=await probe(model);model.checkedAt=time;}
  delete model.url;
- const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
+ const report={schemaVersion:1,mode:'v6-learning-runtime-preflight',checkedAt:time,readOnly:true,researchOnly:true,canTrade:false,productionWeightsChanged:false,
+  shadowOnly:true,autoPromotion:false,eligibleForPromotion:false,productionStrategyChanged:false,canNotify:false,
+  overall:'unconfigured',nextAction:'configure-private-research-agent',configuration:{status:'unconfigured'},model,current:{status:'unconfigured',nextAction:null,sourceDay:null,captureDays:null},lastRun:null};
  const file=env?.V6_FACTOR_AGENT_CONFIG_FILE;
  if(!file)return report;
  report.configuration.status='invalid';report.current.status='not-checked';
@@ -79,7 +93,14 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
   report.configuration.status='configured';
  }catch{report.overall='blocked';report.nextAction='check-private-configuration';return report;}
  try{
-  const last=readAgentStatus(config.outputDir);
+  // The installed HTTP and CLI readers always use the process environment.
+  // An isolated replay can supply its own cycle clock and private sources.
+  // Earlier cutoffs still select a prefix, with the execution guard intact.
+  const replay=env!==process.env&&now>Date.now()&&
+   (!process.env.V6_FACTOR_AGENT_CONFIG_FILE||path.resolve(process.env.V6_FACTOR_AGENT_CONFIG_FILE)!==path.resolve(file))&&
+   (!process.env.V6_FACTOR_AGENT_DIR||path.resolve(process.env.V6_FACTOR_AGENT_DIR)!==path.resolve(config.outputDir));
+  const last=replay?readResearchCycleStatus(config.outputDir,now):readAgentStatus(config.outputDir,{asOf:now});
+  if(replay)report.clockMode='research-replay';
   if(last.status==='blocked-invalid-agent-journal')throw Error('journal');
   if(last.status!=='unconfigured')report.lastRun=last;
   if(modelKeys.some(k=>(env[k]||'')!==(process.env[k]||'')))throw Error('environment');
@@ -88,11 +109,26 @@ async function inspectLearningRuntime({probeModel=false,now=Date.now(),env=proce
    ['preview-ready','needs-data','unchanged'].includes(preview.status)?preview.status:'blocked';
   let nextAction=actions.has(preview.nextAction)?preview.nextAction:'audit-private-research-artifacts-before-retry';
   if(status==='unchanged'){
+   // The agent validated the frozen receipts under its journal guard.
+   // Once today is frozen only observation can proceed. Capture readiness
+   // does not check historical provider, dataset or price-basis continuity.
+   const today=new Date(now+8*3600000).toISOString().slice(0,10);
+   const frozen=fs.existsSync(safeNew(path.join(config.cycle.captureDir,'receipt-'+today+'.json')));
    let ready=false;
-   for(const mode of ['capture','observe'])try{if(checkSource(config.cycle,mode,now).status==='ready')ready=true;}catch{}
+   if(!frozen){
+    try{ready=checkSource(config.cycle,'capture',now).status==='ready';}
+    catch{/* Missing picks can still allow observation of earlier captures. */}
+   }
+   if(!ready&&fs.existsSync(config.cycle.historyFile))ready=checkSource(config.cycle,'observe',now).status==='ready';
    if(!ready){status='needs-data';nextAction='provide-current-day-authorized-source';}
   }
+  const held=status!=='blocked'&&require('./factor-forward-progress').inputBlock(config.cycle,now);
+  if(held){status='blocked';nextAction=held.nextAction;}
   report.current={status,nextAction,sourceDay:typeof preview.sourceDay==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(preview.sourceDay)?preview.sourceDay:null,captureDays:Number.isSafeInteger(preview.captureDays)&&preview.captureDays>=0?preview.captureDays:null};
+  if(status==='needs-data')report.current.missingInputs=missingInputs(config.cycle);
+  // The editor reads a bounded, sealed projection, never the holdout or raw prices.
+  if(status!=='blocked'&&report.lastRun)
+   report.forward60=require('./factor-forward-progress').readProgress(config,report.lastRun,now);
  }catch{report.current={status:'blocked',nextAction:'audit-private-research-artifacts-before-retry',sourceDay:null,captureDays:null};}
  if(report.current.status==='blocked'){report.overall='blocked';report.nextAction=report.current.nextAction;}
  else if(['invalid-config','unavailable','digest-mismatch'].includes(model.status)){report.overall='blocked';report.nextAction='check-local-model-configuration';}

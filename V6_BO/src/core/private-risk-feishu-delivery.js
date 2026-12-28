@@ -140,7 +140,7 @@ function writeState(file,history){
  }finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(tmp);}catch{}}
 }
 async function sendPrivateRiskSummary({report,webhookUrl,stateFile,
- fetchImpl=globalThis.fetch,now,enableDelivery=false,clock=Date.now,monotonic=()=>performance.now()}={}){
+ fetchImpl,now,enableDelivery=false,clock=Date.now,monotonic=()=>performance.now()}={}){
  const wallStart=clock(),monoStart=monotonic();
  if(now===undefined)now=wallStart;
  if(!validClock(wallStart)||!Number.isFinite(monoStart))throw Error('风险提醒发送时钟无效');

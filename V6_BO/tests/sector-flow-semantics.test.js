@@ -13,6 +13,7 @@ function section(start, end) {
 }
 function parsers(response) {
   const context = vm.createContext({
+  require(name){assert.equal(name,'./src/core/fund-batch-coverage');return require('../src/core/fund-batch-coverage');},
     EM: 'https://eastmoney.invalid', EMH: 'https://eastmoney.invalid',
     Date: class extends Date { static now(){return receivedAt;} },
     get: async () => response, doGet: async () => response,
@@ -157,4 +158,13 @@ test('daily funds reject a mismatched security, future or impossible dates, and 
  }
  const ok=await parsers({data:{code:'600000',klines:[line,'2026-11-11,1,0,0,0,0']}}).fetchFundFlowDays('600000',2);
  assert.deepEqual(Array.from(ok,row=>row.date),['2026-11-11','2026-11-12']);
+});
+test('an adverse board receipt is rejected before projecting a supplier estimate',async()=>{
+ const clean={f12:'BK1000',f14:'A',f62:0};
+ const bad={...clean,f12:'BK1001',f14:'B',f62:1};
+ const input={data:{diff:[clean,bad,{...bad,fundsRevoked:true}]}};
+ const rows=await parsers(input).fetchSectorFlow(2);
+ assert.deepEqual(Array.from(rows,r=>r.code),['BK1000']);
+ assert.equal(rows[0].mainInflow,0);
+ assert.equal((await parsers({...input,rc:4}).fetchSectorFlow(2)).length,0);
 });

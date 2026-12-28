@@ -1,0 +1,58 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "scope": "Isolated original candidate, actual stock news evidence and fresh supplier columns. Archived prices only identify securities; no live trading, no historical clock, no alert dispatch, no cross-run count.",
+  "status": "RT100 dual-role single-snapshot check only; no ledger mutation",
+  "snapshot": 1798266369068,
+  "journal": {
+    "events": 226,
+    "tip": "b72a6f921c71546b946b12425ac218b0fcff541cbb8d5467a21f3a02931338e6"
+  },
+  "wire": [
+    {
+      "finished": 1798266366268,
+      "status": "200",
+      "exit": 0,
+      "url": "https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=101&sortEnd=&pageSize=100&req_trace=1798266364614101886",
+      "bytes": 71914,
+      "sha256": "47c08344241c2fd9a7fc85ef44730fac1fb56f933ef086bddbced8f0b8c6f660"
+    },
+    {
+      "finished": 1798266368714,
+      "status": "200",
+      "exit": 0,
+      "url": "https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=104&sortEnd=&pageSize=100&req_trace=17982663646331047",
+      "bytes": 67110,
+      "sha256": "cefead7a0e3b62ac3d375504f28c4d020832ad4833137e6648ad359ebbea3665"
+    }
+  ],
+  "directEvidence": {
+    "52ce80678c1b0c444d9088e56ab9bf2f3a9ab828d3786c53966f72528aac0a91": {
+      "code": "002146",
+      "column": "101",
+      "sequence": 38,
+      "id": "202612253963698477",
+      "publishedAt": 1798131382000,
+      "knownAt": 1798176852178,
+      "bodyHash": "3135c27b62763b98453276438e8dc50cc9158d131e8024ace0e376155eee0450"
+    },
+    "6a3466753ac02bb6e1b6e61fd6e6e8c3371b355fcaf9836445b6295c94e6c9eb": {
+      "code": "002146",
+      "column": "104",
+      "sequence": 151,
+      "id": "202612263964718371",
+      "publishedAt": 1798239600000,
+      "knownAt": 1798266368726,
+      "bodyHash": "f7fdd315c595582cc1e2fded74f89e66fc6b329108425b984dfa9860a9c11746"
+    },
+    "4b4267dbf567bd0628af76c94beaf49ab5a2e47342a95d0a4fc3dce03aee61ec": {
+      "code": "600537",
+      "column": "101",
+      "sequence": 22,
+      "id": "202612243963580220",
+      "publishedAt": 1798151417000,
+      "knownAt": 1798176852178,
+      "bodyHash": "fe7e5f07ec1048bf95abc041e5947758387b1bfa4bd5c3f8c5c274192134e599"
+    }
+  },
+  "resultsHash": "9830d5f64dc573cee1128fdc586ca1d6d6bcec5619fc9fed9febacca656b706b"
+}

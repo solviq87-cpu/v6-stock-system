@@ -67,47 +67,44 @@ ok(board.includes("border-left:4px solid #e53e3e"), "急修卡片红边标记");
 ok(board.includes("待确认 <b>2</b>") && board.includes("已确认待发布 <b>1</b>"), "顶部统计正确");
 ok(board.indexOf("改A") < board.indexOf("改B"), "看板卡片区内排序稳定");
 
-// ④ notifyNew 注入假 post：成功/失败分流 + private:true + 正文含清单路径
-let captured = [];
-const fakePost = (host, pth, obj) => {
-  captured.push({ host, pth, obj });
-  return Promise.resolve({ ok: true, body: { ok: obj.text.indexOf("失败样例") < 0 } });
+// 隔离收箱快照的最终传输和联检，不运行实际发布。
+const captures = [];
+const fakePost = async (host, route, body, headers) => {
+  captures.push({route, body, headers});
+  return {ok:true,body:{ok:true}};
 };
-C.notifyNew([
-  { file: "a.md", space: "选股体系", summary: "改动A", files: "s.js", impact: "无", urgent: false, dateStr: "2026-10-27" },
-  { file: "b.md", space: "推送模块", summary: "失败样例", files: "p.js", impact: "无", urgent: true, dateStr: "2026-10-27" }
-], "TOKEN", fakePost).then(res => {
-  ok(res.ok.length === 1 && res.ok[0] === "a.md", "notifyNew 成功分流");
-  ok(res.fail.length === 1 && res.fail[0] === "b.md", "notifyNew 失败分流");
-  ok(captured.length === 3 && captured[0].pth === "/api/push-note", "单推2条+汇总1条打线上 push-note 路由");
-  ok(captured[0].obj.private === true && captured[0].obj.token === "TOKEN", "私密+令牌透传");
-  ok(captured[0].obj.text.includes("改动A"), "单推正文含改动摘要");
-  ok(captured[2].obj.title.includes("汇总"), "≥2条时追加汇总推送");
-  ok(captured[2].obj.text.includes("选股体系") && captured[2].obj.text.includes("推送模块"), "汇总含全部新请求");
-
-  // ⑤ main 端到端（沙箱 + dry）：新请求被识别、清单文件生成、dry 不写状态
-  fs.writeFileSync(path.join(SANDBOX, "20261027-220000-选股体系.md"), md, "utf8");
-  const listDir = path.join(SANDBOX, "list");
-  C.main({ box: SANDBOX, listDir: listDir, dry: true, token: "T", postImpl: fakePost, now: new Date(2026, 9, 27, 22, 30) }).then(m1 => {
-    ok(m1.newCount === 1 && m1.total === 1, "main dry 识别新请求");
-    ok(fs.existsSync(path.join(listDir, "待发布清单-2026-10-27.html")), "main 生成当日清单文件");
-    ok(m1.notified.length === 0 && m1.failed.length === 1, "main dry 不实际通知");
-
-    // ⑥ main 实跑（非 dry）：通知成功落状态，二次跑不再重复通知
-    return C.main({ box: SANDBOX, listDir: listDir, dry: false, token: "T", postImpl: fakePost, now: new Date(2026, 9, 27, 22, 31) }).then(m2 => {
-      ok(m2.notified.length === 1, "main 实跑通知成功");
-      ok(fs.existsSync(path.join(SANDBOX, ".notified.json")), "已通知名单落盘");
-      return C.main({ box: SANDBOX, listDir: listDir, dry: false, token: "T", postImpl: fakePost, now: new Date(2026, 9, 27, 22, 32) });
-    }).then(m3 => {
-      ok(m3.newCount === 0 && m3.total === 1, "二次运行不重复通知");
-      for (const f of fs.readdirSync(SANDBOX)) {
-        const p = path.join(SANDBOX, f);
-        fs.statSync(p).isDirectory() ? fs.rmSync(p, { recursive: true }) : fs.unlinkSync(p);
-      }
-      fs.rmdirSync(SANDBOX);
-      console.log("PASS " + n + " 断言  _test_collect_changes.js");
-      // ⛔ 标准汇总行：_runall 总榜只认「N 通过 / M 失败」等四种写法（只打 PASS N 断言会被判零断言→假红）
-      console.log("结果：" + n + " 通过 / 0 失败");
-    });
-  }).catch(e => { console.error(e); process.exit(1); });
-}).catch(e => { console.error(e); process.exit(1); });
+(async () => {
+  const linkage=require("./_module_linkage.js");
+  const previous=linkage.checkFiles;
+  let checked=0;
+  linkage.checkFiles=async()=>{checked++;return {ok:true,moduleDetail:[]};};
+  try {
+    const file="20261027-220000-选股体系.md", listDir=path.join(SANDBOX,"list");
+    const historical=path.join(SANDBOX,".notified.json");
+    const history=JSON.stringify({files:["old.md"]});
+    fs.writeFileSync(historical,history);
+    fs.writeFileSync(path.join(SANDBOX,file),md,"utf8");
+    const options={box:SANDBOX,listDir,noAutoPublish:true,token:"fixture-service",postImpl:fakePost,
+      now:new Date(2026,9,27,22,30)};
+    const dry=await C.main({...options,dry:true});
+    ok(dry.newCount===1 && dry.total===1,"dry 识别新请求");
+    ok(fs.existsSync(path.join(listDir,"待发布清单-2026-10-27.html")),"生成当日清单");
+    ok(captures.length===0 && checked===0,"dry 不同步、不联检");
+    const first=await C.main(options);
+    ok(first.collected.length===1 && first.notified.length===0,"仅记录收箱");
+    const again=await C.main(options);
+    ok(again.newCount===0 && again.total===1 && checked===1,"幂等收箱");
+    ok(captures.length===2 && captures.every(c=>c.route==="/api/release/sync-box"),"维护凭据仅用于同步快照");
+    ok(captures.every(c=>c.headers["X-QD-Token"]===options.token && !JSON.stringify(c.body).includes(options.token)),"凭据仅进入请求头");
+    ok(captures.every(c=>c.body.requests.length===1),"手机发布看板仍能读取请求快照");
+    ok(fs.readFileSync(historical,"utf8")===history,"原通知回执不变");
+    const tracker=require("./_change_tracker.js");
+    ok(!tracker.hasStage(tracker.getTimeline(file),"notified"),"未伪造通知");
+    ok(!fs.existsSync(path.join(SANDBOX,".auto_publish.json")),"没有实际发布");
+    console.log("结果："+n+" 通过 / 0 失败");
+  } finally {
+    linkage.checkFiles=previous;
+    fs.rmSync(SANDBOX,{recursive:true,force:true});
+    fs.rmSync(process.env.CHANGES_STATE_FILE,{force:true});
+  }
+})().catch(e=>{console.error(e);process.exitCode=1;});

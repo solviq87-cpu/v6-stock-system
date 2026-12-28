@@ -1,0 +1,115 @@
+{
+  "scope": "original host bundle, temporary local owner, no outbound route; not market data or physical devices",
+  "reads": [
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441518338,
+      "http": 200,
+      "digest": "ba3e9e95032c2ad5475a7ed3550fef6d8cece2aa07823fbb676df2b80c50b916",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      }
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441519671,
+      "http": 200,
+      "digest": "53891ffded288309ba38dec684eafddf2741f09fc496a31fd36ad1564ede6161",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      }
+    },
+    {
+      "path": "/api/diag",
+      "method": "GET",
+      "time": 1798441519966,
+      "http": 200,
+      "digest": "420f25f7bfd7912233063bd9711cc33561df78f7de682e6502d072624aef927b",
+      "ok": false
+    },
+    {
+      "path": "/api/system/readiness",
+      "method": "GET",
+      "time": 1798441519972,
+      "http": 200,
+      "digest": "e8b271203376e86649c194cfedb41d7cd29d803a29d0c819bbff618f81d0c75a",
+      "ok": true
+    },
+    {
+      "path": "/api/quant-picks",
+      "method": "GET",
+      "time": 1798441520007,
+      "http": 200,
+      "digest": "ab667ef095bd9d3c714a2a839a112bca7b1a64ed0628e4cd3d2f699f454c46fc",
+      "snapshotDay": null,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "itemRows": 0
+    },
+    {
+      "path": "/api/risk-workbench",
+      "method": "GET",
+      "time": 1798441520322,
+      "http": 200,
+      "digest": "f8707d8806a5786ca9648ca5bd90fafe3ffbca1bf753b75c6f7e817d1ff645e0",
+      "ok": true
+    },
+    {
+      "path": "/api/state",
+      "method": "GET",
+      "time": 1798441521622,
+      "http": 200,
+      "digest": "ad498cb4f6e29d84a3fff25b0311f215f1bc5cb139c5706449d2eeaf924312be",
+      "authenticated": true,
+      "sessionRole": "edit",
+      "snapshotDay": "",
+      "stocksAt": 0,
+      "sectorsAt": 0,
+      "marketFrozen": true,
+      "snapshotRetained": false,
+      "marketClock": {
+        "day": "2026-12-28",
+        "trading": false,
+        "openDay": true,
+        "nextOpenAt": 1798506900000
+      },
+      "localMarket": {
+        "syncEnabled": false,
+        "reviewConfigured": false,
+        "publicQuotesPending": true
+      }
+    }
+  ]
+}

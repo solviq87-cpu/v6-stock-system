@@ -1,0 +1,130 @@
+{
+  "base": "79330c887717589ad616d877f7855ad2f4033106",
+  "scope": "Local closed-session check only, no natural-session claim.",
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "readout": {
+        "status": 200,
+        "sha256": "a2f8d3cf7efe6474b3c0d9cf74d047e31366b883b7d1d7cd2ac9f38cf80eec1b",
+        "at": 1798270056896,
+        "ts": "2026-12-26T07:27:36.896Z",
+        "archive": {
+          "ready": true,
+          "lastSuccessAt": 1798270052702,
+          "lastFailureAt": null,
+          "rejectedCalls": 0,
+          "receiverDeliveryCertified": false,
+          "display": "就绪 是 · 上次成功 UTC 2026-12-26T07:27:32.702Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收"
+        },
+        "providers": {
+          "eastmoney": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 11345 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "tencent": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 11345 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "sina": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 11346 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "ths": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 11346 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          }
+        }
+      }
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "readout": {
+        "status": 200,
+        "sha256": "bf4f59edf44cb10f692aa368f8a516561147d5de748ab011c5ca5cf03f0b1273",
+        "at": 1798270061501,
+        "ts": "2026-12-26T07:27:41.501Z",
+        "archive": {
+          "ready": true,
+          "lastSuccessAt": 1798270060739,
+          "lastFailureAt": null,
+          "rejectedCalls": 0,
+          "receiverDeliveryCertified": false,
+          "display": "就绪 是 · 上次成功 UTC 2026-12-26T07:27:40.739Z · 上次失败 UTC 未记录 · 拒绝 0 次 · 不证明用户实收"
+        },
+        "providers": {
+          "eastmoney": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 15948 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "tencent": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 15948 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "sina": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 15948 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          },
+          "ths": {
+            "cooldownLeftMs": 0,
+            "queued": 0,
+            "recent": {
+              "completed": 0,
+              "count": 0,
+              "consecutiveFailures": 0
+            },
+            "display": "冷却 0 毫秒 · 排队 0 · 未熔断 · 熔断 0 次 · 拦截 0 次 · 恢复 0 次 · 同目录共享熔断和恢复，拦截仅计本进程 · 窗口 15948 毫秒发起 0 次 · 近期传输完成 0/0 · 连续失败 0 · 不代表行情有效"
+          }
+        }
+      }
+    }
+  ],
+  "notifications": 0,
+  "live": false,
+  "physicalDevice": false,
+  "program": "1d96d05c4572d4dea9f1b3e42f73c7645e8867f10b9fd857a2aaa1e1e86493b9"
+}

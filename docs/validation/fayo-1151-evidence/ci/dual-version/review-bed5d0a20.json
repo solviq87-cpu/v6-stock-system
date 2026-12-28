@@ -1,0 +1,3 @@
+[
+  ["src/core/shortline/learning.mjs", "de54a24fe0de85bf9382f1f4a08e2189b674d2a3b87b1150c0d1e4b5fd329252", "65e837d2a5a5ee87e914f04e9261f242c4597e13128065a6db90665e39daf5ab", "与 f59c2de2 清理的前端学习模块同步，仅移除无引用、无副作用的 avg 局部定义。20 项模型原字节投影重新一致，原断言未变。"]
+]

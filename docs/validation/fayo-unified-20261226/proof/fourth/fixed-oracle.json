@@ -1,0 +1,51 @@
+{
+  "utc": "2026-12-26T10:49:04.953315+00:00",
+  "inputBase": "bfe92d6dcaee397467a41677d752ac90b9dc2681",
+  "binding": {
+    "V6_BO/src/core/wb129-learning-ledger.cjs": "34b1f82ea49e29b98bef5795053f51d61be2648f23887e9eb699749a8780ae05",
+    "V6_BO/src/core/wb129-eight-api-groups.cjs": "288ba9f83ec9fe090783c7ec22f69a126ead080dc9fd431d63732a2602dd4f40",
+    "V6_BO/config/research-calendar-2026.json": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "docs/validation/fayo-c22-six-strategy-backtest-20261220.json": "0d4f9267acb61a5833cdbe7d894f13fb82da822f4c1deb4fa97d57042adfb2db",
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "docs/validation/fayo-wb128-real-verification-20261226.json": "312ddbc52693a949a1f8075886e341aba64c022af748c4cb7c5a38faaf0596f5"
+  },
+  "counts": {
+    "entered": 651,
+    "entryOpenChecked": 355,
+    "H1mature": 651,
+    "H1priceChecked": 355,
+    "H5mature": 608,
+    "H5priceChecked": 341,
+    "matureFirstEvent": 163,
+    "hasDailySource": 341,
+    "H10mature": 564,
+    "H10priceChecked": 308,
+    "H10unavailable": 94,
+    "H5unavailable": 50,
+    "notEntered": 7,
+    "H1unavailable": 7,
+    "eventTypeRebuilt": 658
+  },
+  "signals": 658,
+  "distinctSecurityDays": 364,
+  "matchedRoster": 10,
+  "pricedSecurityDays": 181,
+  "distinctActivePriceCodes": 9,
+  "firstMature": "2026-09-28",
+  "lastMature": "2026-12-18",
+  "archiveCollectedInChina": "2026-12-20T01:44:56.159000+08:00",
+  "nonemptyDiagnosticBeforeCollection": 55,
+  "daysVerified": 109,
+  "last": {
+    "day": "2026-12-25",
+    "labels": 608,
+    "withIndependentPrices": 341,
+    "knownArchiveByDate": 1,
+    "securityDays": 364,
+    "multiStrategySecurityDays": 185,
+    "extraStrategyRows": 244,
+    "targetDays": 54,
+    "overlappingAdjacentWindows": 53
+  },
+  "findings": []
+}

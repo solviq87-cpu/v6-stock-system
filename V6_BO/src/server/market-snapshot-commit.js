@@ -1,11 +1,11 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
-const {writePrivateSettings}=require('./settings-paths');
+const {writePrivateSettings,syncDirectory}=require('./settings-paths');
 const markerFor=file=>file+'.write-pending';
 function syncParent(file,io){
  const fd=io.openSync(path.dirname(file),'r');
- try{io.fsyncSync(fd);}finally{io.closeSync(fd);}
+ try{syncDirectory(io,fd);}finally{io.closeSync(fd);}
 }
 // A durable pending marker must precede replacement. Keep it on any failed
 // replacement/rollback, or interrupted process, even when the new JSON has a

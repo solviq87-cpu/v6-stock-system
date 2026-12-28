@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-43",
+  "workItem": "C37隔离生产者实际到账不得超过入选数",
+  "capturedAt": "2026-12-24T11:32:09+08:00",
+  "baselineHead": "2d67736b9781e85008aac971fdd3e88a72bd3065",
+  "commitParent": "cc34d84a925c2a8a9ec456a1de76513b10f1ef26",
+  "scope": "仅修正muse-backend-producers的C37隔离适配层上界及双端反例；不改正式decision-center、daily-pick-review、券商回执、账户、交易或通知。",
+  "rootCause": {
+    "producer": "V6_BO/public/nova/muse-backend-producers.mjs原以arrived<=sum(selected,rejected,pending)判定，拒绝和待回验错误扩大实际到账上界。",
+    "extractor": "V6_BO/public/nova/muse-p1a43-extract.mjs已正确要求arrived<=selected，本次只补对应反例，生产提取逻辑不变。",
+    "counterexample": {
+      "decisionId": "d",
+      "batchId": "b",
+      "version": 1,
+      "selected": 0,
+      "rejected": 2,
+      "pending": 0,
+      "arrived": 2,
+      "denominator": 2
+    },
+    "beforeObserved": {
+      "producerState": "produced",
+      "producerMissing": [],
+      "extractorState": "conflict",
+      "extractorConflicts": ["arrived超过selected"]
+    }
+  },
+  "implementation": {
+    "producerRule": "arrived出现时，selected和arrived都必须是非负整数，且arrived<=selected；否则missing包含arrived<=selected，状态不得为produced。",
+    "unchanged": [
+      "denominator仍要求等于selected+rejected+pending",
+      "decisionId/batchId/version身份门不变",
+      "pOut的isolated=true、countsAsReal=false不变",
+      "正式提取器、真实券商到账认定及brokerVerified语义不变",
+      "未把人工对账、模拟账本或未知执行结果认定为券商实际到账"
+    ]
+  },
+  "verification": {
+    "producerBefore": {
+      "command": "node --test --test-name-pattern=P1-A内部17 V6_BO/test/muse-backend-producers.test.mjs",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "observed": "新增selected=0/arrived=2反例得到produced，预期undetermined"
+    },
+    "producerAfter": {
+      "command": "node --test --test-name-pattern=P1-A内部17 V6_BO/test/muse-backend-producers.test.mjs",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 268.2991
+    },
+    "extractorAdjacent": {
+      "command": "node --test --test-name-pattern=complex22 all|counterexamples V6_BO/test/muse-p1a43-extract.test.mjs",
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "durationMs": 319.3096
+    },
+    "fullAffectedFiles": [
+      {
+        "file": "V6_BO/test/muse-backend-producers.test.mjs",
+        "tests": 19,
+        "pass": 19,
+        "fail": 0,
+        "durationMs": 548.8018
+      },
+      {
+        "file": "V6_BO/test/muse-p1a43-extract.test.mjs",
+        "tests": 5,
+        "pass": 5,
+        "fail": 0,
+        "durationMs": 367.6638
+      }
+    ],
+    "syntax": [
+      "V6_BO/public/nova/muse-backend-producers.mjs node --check通过",
+      "V6_BO/test/muse-backend-producers.test.mjs node --check通过",
+      "V6_BO/test/muse-p1a43-extract.test.mjs node --check通过"
+    ],
+    "fullRegression": "未执行；按任务指令仅做受影响定向与相邻验证"
+  },
+  "boundaries": {
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "isolatedFixtureOnly": true,
+    "countsAsReal": false,
+    "realBrokerReceipt": false,
+    "realTrading": false,
+    "realNotification": false,
+    "deployed": false,
+    "merged": false
+  },
+  "rollback": "回退本批producer一行及两处测试新增断言即可恢复旧行为；不涉及历史档案、正式账户或真实通知。"
+}

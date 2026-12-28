@@ -1,0 +1,620 @@
+{
+ "base": "ecc7e414d23170e8e5134f2ba2cb69ac98e295bd",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "baseIntegrationTree": "29dbb58c3ed1351d8a546dcc443c12b66f7e4a22",
+ "testedSha256": {
+  "server.js": "b78313999fb69a8a69354ecbdffe26a9270cc4fe88e9cf8c682e5ca6470800c3",
+  "public/nova/operations.js": "91838752ecc9ff8eb6e9b62f491993bcb7bff01704050c1c9a061533e8fe625e"
+ },
+ "routes": [
+  "RT044 /api/paper/execution-report",
+  "RT045 /api/paper/execution-score"
+ ],
+ "entry": "隔离 /nova/muse-live.html 搜索 C10，编辑身份的策略跟踪账户，模拟执行交易日，读取归档日报或核对该日执行。",
+ "accepted": {
+  "RT044": "编辑读取执行日报按交易日返回，本次两日均无原日报。断网重试恢复，旧日晚回包未覆盖新日期。",
+  "RT045": "编辑读取双模拟账户执行评分，均为无冻结计划、无分数。断网后可恢复，切换账户不接收旧分数。"
+ },
+ "method": "匿名、只读、混合会话、空日期、重复日期、非法日期、休市、未来日、附加参数、错误方法均未返回私密记录。重启复读及只读哈希一致。 时间为 Unix 毫秒。route 0 为 RT044，1 为 RT045。Chromium 1440 鼠标与 390 触摸模拟，额外八宽只作几何检查。原始账户目录和独立断网测试全 data 目录分别做读前读后摘要。",
+ "before": [
+  "/api/paper/execution-report?date= true 2026-12-18 missing undefined undefined undefined",
+  "/api/paper/execution-score?date= true 2026-12-18 missing 无冻结计划 无冻结计划 undefined"
+ ],
+ "after": {
+  "started": 1797593478066,
+  "checks": [
+   {
+    "route": 0,
+    "name": "before",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing"
+   },
+   {
+    "route": 0,
+    "name": "anon",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "viewer",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "wrong-method",
+    "http": 405,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "empty",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "invalid",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "future",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "holiday",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "repeated",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "mixed",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "extra",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 0,
+    "name": "recovered",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing"
+   },
+   {
+    "route": 0,
+    "name": "today",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-18",
+    "report": "missing"
+   },
+   {
+    "route": 0,
+    "name": "default",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-18",
+    "report": "missing"
+   },
+   {
+    "route": 1,
+    "name": "before",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing",
+    "incomplete": true
+   },
+   {
+    "route": 1,
+    "name": "anon",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "viewer",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "wrong-method",
+    "http": 405,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "empty",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "invalid",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "future",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "holiday",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "repeated",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "mixed",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "extra",
+    "http": 200,
+    "ok": false,
+    "noStore": true,
+    "privateData": false
+   },
+   {
+    "route": 1,
+    "name": "recovered",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing",
+    "incomplete": true
+   },
+   {
+    "route": 1,
+    "name": "today",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-18",
+    "report": "missing",
+    "incomplete": true
+   },
+   {
+    "route": 1,
+    "name": "default",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-18",
+    "report": "missing",
+    "incomplete": true
+   },
+   {
+    "route": 0,
+    "name": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing"
+   },
+   {
+    "route": 1,
+    "name": "restart",
+    "http": 200,
+    "ok": true,
+    "noStore": true,
+    "privateData": true,
+    "day": "2026-12-17",
+    "report": "missing",
+    "incomplete": true
+   }
+  ],
+  "ui": [
+   {
+    "width": 1440,
+    "role": "edit",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [
+     [
+      1,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-13"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-18"
+     ]
+    ],
+    "sequence": [
+     [
+      "2026-12-18",
+      "unscored"
+     ],
+     [
+      "2026-12-17",
+      "missing"
+     ],
+     [
+      "2026-12-17",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "missing"
+     ],
+     [
+      "2026-12-17",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ]
+    ],
+    "closedDayDenied": true,
+    "offlineRecovered": true,
+    "rejectedLate": true,
+    "account": true,
+    "geometry": [
+     [
+      1440,
+      0
+     ],
+     [
+      1366,
+      0
+     ],
+     [
+      1536,
+      0
+     ],
+     [
+      1920,
+      0
+     ]
+    ]
+   },
+   {
+    "width": 1440,
+    "role": "view",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [],
+    "sequence": [],
+    "locked": true
+   },
+   {
+    "width": 390,
+    "role": "edit",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [
+     [
+      1,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-13"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-18"
+     ]
+    ],
+    "sequence": [
+     [
+      "2026-12-18",
+      "unscored"
+     ],
+     [
+      "2026-12-17",
+      "missing"
+     ],
+     [
+      "2026-12-17",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "missing"
+     ],
+     [
+      "2026-12-17",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ]
+    ],
+    "closedDayDenied": true,
+    "offlineRecovered": true,
+    "rejectedLate": true,
+    "account": true,
+    "geometry": [
+     [
+      390,
+      0
+     ],
+     [
+      320,
+      0
+     ],
+     [
+      375,
+      0
+     ],
+     [
+      393,
+      0
+     ],
+     [
+      430,
+      0
+     ],
+     [
+      1024,
+      0
+     ]
+    ]
+   },
+   {
+    "width": 390,
+    "role": "view",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [],
+    "sequence": [],
+    "locked": true
+   }
+  ],
+  "startHash": "8e7f87cc5676b25fa98c16c93718204d95c8e8398ea8fd71cfda7ff15ab0e567",
+  "endHash": "8e7f87cc5676b25fa98c16c93718204d95c8e8398ea8fd71cfda7ff15ab0e567",
+  "end": 1797593494246
+ },
+ "recovery": {
+  "started": 1797593522370,
+  "checks": [],
+  "ui": [
+   {
+    "width": 1440,
+    "role": "edit",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [
+     [
+      1,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ]
+    ],
+    "sequence": [
+     [
+      "2026-12-17",
+      "missing"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ]
+    ],
+    "offlineArchive": true,
+    "rejectedDetached": true,
+    "noUndatedRequest": true
+   },
+   {
+    "width": 390,
+    "role": "edit",
+    "write": 0,
+    "outside": 0,
+    "errors": 0,
+    "reads": [
+     [
+      1,
+      "2026-12-18"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      0,
+      "2026-12-17"
+     ],
+     [
+      1,
+      "2026-12-17"
+     ]
+    ],
+    "sequence": [
+     [
+      "2026-12-17",
+      "missing"
+     ],
+     [
+      "2026-12-18",
+      "unscored"
+     ]
+    ],
+    "offlineArchive": true,
+    "rejectedDetached": true,
+    "noUndatedRequest": true
+   }
+  ],
+  "startHash": "1bd8183ec14dd1d3658888d3255cb11a7fae8683857e5a5426bed76287fbcbcd",
+  "endHash": "1bd8183ec14dd1d3658888d3255cb11a7fae8683857e5a5426bed76287fbcbcd",
+  "end": 1797593530258
+ },
+ "scope": "仅 GET 权限、日期、查询拒绝及恢复。真实隔离服务，空模拟账户。无有效交易、拒绝流水或归档执行日报供正例实操。工程夹具只验证账本与日报指纹，不替代业务。未验实机，未验整卡。未发布。",
+ "testEvidence": {
+  "paper.tap": "0cd268c6ac6e1c9ad7b8e4ea4e8cc142eb64294aca9b224d0d02e84a7537e537",
+  "paper-compat.tap": "a7e93f50541bf3f352d8046841e83d1f0474f7520d06b49474bab7c983c75ffb"
+ },
+ "suites": [
+  "paper-decision-plan-http",
+  "fayo-b05-paper-valuation",
+  "fayo-shared-authority-http",
+  "paper-conditional-http",
+  "paper-execution-reports",
+  "execution-evidence-view",
+  "fayo-ux-acceptance-group1",
+  "release-compatibility"
+ ]
+}

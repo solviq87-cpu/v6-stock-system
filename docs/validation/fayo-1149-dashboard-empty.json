@@ -1,0 +1,95 @@
+{
+  "views": [
+    {
+      "role": "edit",
+      "cards": [
+        "C01",
+        "C02",
+        "C38",
+        "C17"
+      ],
+      "width": 1440,
+      "fields": {
+        "reviewDashboard.snapshotId": "2026-12-22 · 03d233a49efdc6e2afac6bef · 2026-12-22 16:15:00",
+        "reviewDashboard.indices": "未提供",
+        "dashboard.rows": "未提供",
+        "dashboard.mood.upRatio": "未提供",
+        "dashboard.indices": "未提供",
+        "reviewDashboard.rows": "本批评分 0 条（不代表全市场无命中）",
+        "reviewDashboard.mood.upRatio": "19.38%（上涨 1080 / 有效 5574）"
+      },
+      "observedAt": 1797927300000,
+      "codes": [],
+      "indices": [],
+      "controls": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "counts": {
+        "adv": 1080,
+        "observed": 5574,
+        "upRatio": 19.3756727664155
+      }
+    },
+    {
+      "role": "view",
+      "cards": [
+        "C01",
+        "C02",
+        "C38",
+        "C17"
+      ],
+      "width": 390,
+      "fields": {
+        "reviewDashboard.snapshotId": "2026-12-22 · 03d233a49efdc6e2afac6bef · 2026-12-22 16:15:00",
+        "reviewDashboard.indices": "未提供",
+        "dashboard.rows": "未提供",
+        "dashboard.mood.upRatio": "未提供",
+        "dashboard.indices": "未提供",
+        "reviewDashboard.rows": "本批评分 0 条（不代表全市场无命中）",
+        "reviewDashboard.mood.upRatio": "19.38%（上涨 1080 / 有效 5574）"
+      },
+      "observedAt": 1797927300000,
+      "codes": [],
+      "indices": [],
+      "controls": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "counts": {
+        "adv": 1080,
+        "observed": 5574,
+        "upRatio": 19.3756727664155
+      }
+    }
+  ],
+  "counts": {
+    "roster": 5582,
+    "observed": 5574,
+    "unobserved": 8,
+    "outsideBoard": 0,
+    "excludedByPolicy": 2587,
+    "missingCapital": 0,
+    "missingHistory": 2986,
+    "invalidHistory": 0,
+    "evaluated": 1,
+    "prescreened": 503,
+    "scored": 0,
+    "rankingCut": 1500,
+    "matched": 1,
+    "marketTurnoverInputs": 1,
+    "turnoverInputs": 0
+  },
+  "day": "2026-12-22",
+  "snapshot": "03d233a49efdc6e2afac6bef",
+  "sourceSha256": "5447f109c521261f8a639aaac04924a6e234be6dff59b7603f41a4a12366f362",
+  "live": false,
+  "physicalDevice": false,
+  "notifications": 0
+}

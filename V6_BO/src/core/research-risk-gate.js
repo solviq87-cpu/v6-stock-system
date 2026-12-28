@@ -2,6 +2,8 @@
 /** Read-only evidence gate. No orders, no rewriting legacy scores. */
 const {isDeepStrictEqual}=require('node:util');
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
+const {QUOTE_NOTIFY_MAX_AGE_MS,negativeQuoteDeclaration,declaredDelayedQuote}=require('./quote-observation-view');
+const {researchCandidateAligned,sameResearchDay,sameResearchBatch}=require('./market-research-context');
 const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;
@@ -46,7 +48,7 @@ function groupRows(rows){
 }
 function sameRows(rows){return rows.length>0&&rows.every(row=>isDeepStrictEqual(rows[0],row));}
 function compatibleContext(value,snapshot){
- return record(value)&&(value.date===undefined||value.date===snapshot?.date)&&
+ return record(value)&&sameResearchDay(value,snapshot?.date)&&sameResearchBatch(value,snapshot)&&
   (value.source===undefined||value.source===snapshot?.source)&&!conflict(value)&&!invalidated(value)&&!artificial(value);
 }
 // 保留各策略的原始引用与排序；同股冲突证据不能因去重而被隐藏。
@@ -63,7 +65,7 @@ function compatibleCandidates(rows){
  const first=content(rows[0]);
  return rows.every(row=>isDeepStrictEqual(first,content(row)));
 }
-function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], intersection={}, {requireOriginalQuoteTime=false}={}) {
+function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], intersection={}, {requireOriginalQuoteTime=false,asOf,scores,publication}={}) {
  const originals=groupRows(snapshot?.stocks),joined=groupRows(intersection?.items),candidateGroups=groupRows(candidates);
  const snapshotReady=record(snapshot)&&dateOK(snapshot.date)&&typeof snapshot.source==='string'&&!!snapshot.source.trim()&&
   !conflict(snapshot)&&!invalidated(snapshot)&&!artificial(snapshot)&&Array.isArray(snapshot.stocks);
@@ -72,6 +74,7 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   (regime.breadth===undefined||(regime.breadth?.usable===true&&compatibleContext(regime.breadth,snapshot)));
  const intersectionReady=snapshotReady&&compatibleContext(intersection,snapshot)&&
   (intersection.usable===undefined||intersection.usable===true)&&Array.isArray(intersection.items);
+ const researchInstantOfReceipt=snapshotCaptureWindow(snapshot||{}).originalRetrievedAt;
  const supplied=Array.isArray(candidates)?candidates:[];
  const validCount=supplied.filter(row=>record(row)&&codeOf(row)).length;
  const items=[];
@@ -83,8 +86,12 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
   // A strategy projection may omit source fields; it cannot erase a veto or
   // unknown risk already carried by the same security's original evidence.
   const riskEvidence=[...rows,...raws,...matches];
+  const publishedOriginal=publication?.originals?.get(code);
+  if(publishedOriginal)riskEvidence.push(publishedOriginal);
   const risk=riskEvidence.some(knownRisk),riskUnknown=riskEvidence.some(missingRisk);
-  const identityReady=!candidateGroups.badCodes.has(code)&&compatibleCandidates(rows);
+  const identityReady=!candidateGroups.badCodes.has(code)&&compatibleCandidates(rows)&&
+   sameResearchBatch(snapshot,observed,c,breadth,intersection,match,regime,scores,publication)&&
+   rows.every(row=>researchCandidateAligned(row,observed,snapshot,asOf??researchInstantOfReceipt,{scores,publication}));
   const scoreReady=scoreOK(c.finalScore)&&(match?.candidateScore===undefined||Object.is(match.candidateScore,c.finalScore));
   const rawReady=!originals.badCodes.has(code)&&sameRows(raws)&&!conflict(observed)&&!invalidated(observed)&&!artificial(observed)&&
    (observed?.source===undefined||observed.source===snapshot?.source)&&
@@ -100,15 +107,20 @@ function assessCandidateEvidence(snapshot, breadth, regime, candidates=[], inter
    // may increase age relative to the receipt; it cannot decrease that age.
    const {originalRetrievedAt:receipt,invalidStart}=snapshotCaptureWindow(snapshot);
    if(receipt!==null&&!invalidStart){
-    const original=classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:receipt,invalidStart});
+    const cutoff=asOf===undefined?receipt:asOf;
+    const original=Number.isSafeInteger(cutoff)&&cutoff>=receipt&&cutoff<=8e15?
+      classifyQuoteTime(observed,{requestDate:snapshot.date,retrievedAt:cutoff,originalRetrievedAt:receipt,
+       maxAgeMs:QUOTE_NOTIFY_MAX_AGE_MS,invalidStart}):{};
     timeReady=original.quoteTimeStatus==='recent-source-unverified'&&match.source===snapshot.source&&match.requestDate===snapshot.date&&
      match.quoteAt===original.quoteAt&&match.quoteDate===original.quoteDate&&Number.isSafeInteger(match.quoteAgeMs)&&
-     match.quoteAgeMs>=original.quoteAgeMs&&match.quoteAgeMs<=90000;
+     match.quoteAgeMs>=original.quoteAgeMs&&match.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS&&
+     (asOf===undefined||match.quoteAgeMs===original.quoteAgeMs)&&
+     ![snapshot,observed,match].some(r=>negativeQuoteDeclaration(r)||declaredDelayedQuote(r));
    }
    if(!timeReady)timeStatus='unknown';
   }
   if(risk)reasons.push('候选或原始同股证据标记为高风险或不可交易');
-  if(!identityReady)reasons.push('候选证券身份或重复证据存在冲突');
+  if(!identityReady)reasons.push('候选证券身份或重复证据存在冲突，或时点、批次、发布回执不一致');
   if(riskUnknown)reasons.push('原风险或选股证据缺失、异常或冲突');
   if(!breadthReady)reasons.push('市场宽度覆盖不足或来源日期不一致');
   if(!matchReady)reasons.push('未匹配到唯一一致的原始公开行情');

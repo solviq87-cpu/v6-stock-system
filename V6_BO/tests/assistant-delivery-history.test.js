@@ -70,7 +70,7 @@ function writer(root) {
     },
     readFileSync(...args) { if (fault === 'readback' && wrote) return '{}'; return fs.readFileSync(...args); }
   };
-  const atomic = new Function('fs', 'console', atomicSource + '\nreturn atomicWrite;')(io, { error() {} });
+  const atomic = new Function('fs', 'console', 'require', atomicSource + '\nreturn atomicWrite;')(io, { error() {} }, require('node:module').createRequire(require.resolve('../server.js')));
   return {
     file, document: () => JSON.parse(fs.readFileSync(file, 'utf8')),
     fault(value) { fault = value; wrote = false; },
@@ -271,9 +271,11 @@ for (const fault of ['write', 'after-rename', 'file-sync', 'directory-sync', 're
     store.fault(''); assert.equal(store.commit(candidate), false);
     const restarted = writer(path.dirname(store.file)), restored = restarted.document();
     assert.ok(normalize(restored.assistantHistory, { index: restored.assistantMessages }));
-    assert.equal(restored.assistantHistory.records.length, fault === 'write' ? 0 : 1);
+    // A missed rename acknowledgement can leave a whole new record. Earlier
+    // faults and failed sync/readback retain the previous verified version.
+    assert.equal(restored.assistantHistory.records.length, fault === 'after-rename' ? 1 : 0);
     assert.deepEqual(restored.messageQuota, doc.messageQuota); assert.deepEqual(restored.retainedLegacy, doc.retainedLegacy);
-    if (fault !== 'write') assert.equal(capturedRead(restarted).rows[0].status, 'queued');
+    if (fault === 'after-rename') assert.equal(capturedRead(restarted).rows[0].status, 'queued');
   });
 
 test('a second process cannot write while the existing stable guard is held', t => {

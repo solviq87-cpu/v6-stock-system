@@ -1,0 +1,24 @@
+[
+  {
+    "width": 1440,
+    "links": 40,
+    "rendered": {
+      "C10": "assets/paper",
+      "C27": "assets/ledger",
+      "C28": "assets/authority",
+      "C30": "lab/experiments",
+      "C24": "lab/records"
+    }
+  },
+  {
+    "width": 390,
+    "links": 40,
+    "rendered": {
+      "C10": "assets/paper",
+      "C27": "assets/ledger",
+      "C28": "assets/authority",
+      "C30": "lab/experiments",
+      "C24": "lab/records"
+    }
+  }
+]

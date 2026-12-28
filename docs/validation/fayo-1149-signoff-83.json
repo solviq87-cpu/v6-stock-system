@@ -1,0 +1,68 @@
+{
+  "batch": "1149-83",
+  "reviewedCommit": "57b5f7d7e4c35cdffbe3a5906edccc43c6219c0e",
+  "reviewedAt": "2026-12-22T15:32:35+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "依原标准获授权验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "临时服务与真实浏览器，路由权限和失败恢复。",
+  "impactReview": "见 V6_BO/scripts/verify-1149-device-window.py，及 verify-1149-trust-expiry.py，原鉴权与应用页面，外发仅本地替身。",
+  "evidenceSHA256": {
+    "fayo-1149-device-window.json": "a577165894aa63e3e48eda61d92e466483b601f33b3b3fe6e6da07b68c39634d",
+    "fayo-1149-bind-recovery.json": "f40e6b337725c70be6c0bc7b4ce8d371af7ee09acb571038b0d588248c248b89",
+    "fayo-1149-trust-expiry.json": "f32f50fd852fc054157ea45f02933cabe4c962a6f11ed23617b7020aab4dd69b",
+    "fayo-1149-proxy-status.json": "e85e282fcdac3455c2c33b0b70c5871fa2ec2860f4f635dbbdb021d7304a7c94",
+    "fayo-1149-recovery-ui.json": "a392944cf0e9d7779615f3b4e07f313c7dae9cacfa3174ed01ca3433daaa624b",
+    "fayo-1149-external-conditions.json": "fd7ce60e39d262e6df63bd9ce4bdec5ef5afea9bfb767411689668dd68d65925"
+  },
+  "items": [
+    {
+      "id": "RT030",
+      "subject": "/api/lock/forgot 路由权限及异常边界 POST A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "原登录页申请设备核验，原十分钟预算耗尽时正确请求被限流，未新增消息或设备。恢复后两个独立浏览器分别成功核验并进入安全设置。复用私密通道不可用、拒绝、断连及同票据重发、异会话隔离的实测记录。",
+      "evidence": [
+        "fayo-1149-device-window.json",
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-trust-expiry.json",
+        "fayo-1149-proxy-status.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    },
+    {
+      "id": "RT037",
+      "subject": "/api/lock/trust 路由权限及异常边界 POST A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "独立临时服务原时钟核验不同浏览器来源、不同设备及过期原授权均拒绝，名单不变。实际登录页过期后重新申请，经信任本设备进入安全设置。撤权刷新返回登录。复用只读审批与身份隔离证据。",
+      "evidence": [
+        "fayo-1149-device-window.json",
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-trust-expiry.json",
+        "fayo-1149-proxy-status.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    },
+    {
+      "id": "RT038",
+      "subject": "/api/lock/unlock 路由权限及异常边界 POST A",
+      "group": "账户权限与异常恢复",
+      "decision": "正式验收",
+      "finding": "临时设备实际登录页正确口令在服务端限流时遭拒，原十分钟窗口后重新提交，独立私密验证完成并进入设置页。撤权后身份回读为空，页面重连返回登录。复用只读重审与角色拒绝记录。",
+      "evidence": [
+        "fayo-1149-device-window.json",
+        "fayo-1149-bind-recovery.json",
+        "fayo-1149-trust-expiry.json",
+        "fayo-1149-proxy-status.json",
+        "fayo-1149-recovery-ui.json",
+        "fayo-1149-external-conditions.json"
+      ],
+      "exception": "仅原路由边界。未验证生产代理、实机或飞书真实送达。"
+    }
+  ]
+}

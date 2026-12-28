@@ -116,6 +116,17 @@ class BundleTests(unittest.TestCase):
             bundle.build(self.repo, sha, self.out)
         self.assertFalse(self.out.exists())
 
+    def test_hithink_and_local_recovery_files_are_not_engineering_source(self):
+        for name in ('V6_BO/config/hithink-finance/credentials.env', 'src/Credentials.ENV.bak',
+                     'V6_BO/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
+                     'V6_BO/.access.json.0b171495-e050-4552-b22d-04288761d503.tmp',
+                     'V6_BO/holdings.json.corrupt-100', 'V6_BO/news.json', 'V6_BO/news.json.bak',
+                     'V6_BO/.news.json-fc9867.tmp', 'V6_BO/run/owner-setup-token'):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'private-path-tracked'):
+                bundle.check_path(name)
+        for source in ('.env.example', 'V6_BO/config/data-source-catalog.json', 'V6_BO/scripts/configure-hithink-key.py'):
+            self.assertEqual(bundle.check_path(source), source)
+
     def test_rejects_nonexact_revision_and_output_inside_repo(self):
         with self.assertRaisesRegex(ValueError, 'full-source-sha-required'):
             bundle.build(self.repo, 'HEAD', self.out)
@@ -151,6 +162,37 @@ class BundleTests(unittest.TestCase):
         overflow = self.add_index_files(24001 - len(bundle.REQUIRED) - 1)
         with self.assertRaisesRegex(ValueError, 'invalid-tree-size'):
             bundle.tree_files(self.repo, overflow)
+
+    def test_root_partition_keeps_exact_source_and_combined_budget(self):
+        (self.repo / '000-first.txt').write_bytes(b'X' * 100000)
+        git(self.repo, 'add', '.')
+        git(self.repo, 'commit', '-qm', 'large fixture')
+        sha = git(self.repo, 'rev-parse', 'HEAD')
+        prefix = bundle.root_name(sha)
+        limit = len(bundle.REQUIRED) + 1
+        with mock.patch.object(bundle, 'MAX_FILES', limit), mock.patch.object(bundle, 'MAX_TOTAL_BYTES', 160000):
+            receipt = bundle.build(self.repo, sha, self.out)
+            with zipfile.ZipFile(self.out) as zf:
+                members = {item.filename: zf.read(item) for item in zf.infolist()}
+            doc = json.loads(members[prefix + 'ENGINEERING_MANIFEST.json'])
+            self.assertEqual(doc['schemaVersion'], 3)
+            self.assertEqual(doc['rootFileCount'], limit - 1)
+            self.assertEqual(doc['volumes'][0]['firstFileIndex'], limit - 1)
+            self.assertEqual(doc['volumes'][0]['fileCount'], 2)
+            self.assertEqual(members[prefix + '000-first.txt'], b'X' * 100000)
+            charged = receipt['payloadBytes'] + sum(len(members[prefix + x]) for x in
+                ['volumes/part-02.zip', 'ENGINEERING_MANIFEST.json', 'ENGINEERING_README.txt'])
+            with mock.patch.object(bundle, 'MAX_TOTAL_BYTES', charged - 1):
+                with self.assertRaisesRegex(ValueError, 'total-source-too-large'):
+                    bundle.verify(self.repo, sha, self.out)
+            for name in ['000-first.txt', 'volumes/part-02.zip']:
+                bad = self.base / 'bad.zip'
+                with zipfile.ZipFile(bad, 'w') as zf:
+                    for key, data in members.items():
+                        if key != prefix + name:
+                            zf.writestr(bundle.zipinfo(key), data)
+                with self.assertRaisesRegex(ValueError, 'incomplete-or-extra'):
+                    bundle.verify(self.repo, sha, bad)
 
     def test_split_source_and_reject_incomplete_or_forged_volumes(self):
         sha = self.add_index_files(bundle.MAX_FILES - len(bundle.REQUIRED))

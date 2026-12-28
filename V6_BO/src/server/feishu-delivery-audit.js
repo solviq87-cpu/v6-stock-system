@@ -3,13 +3,13 @@
 // Metadata only for the original sender and original pushlog. This module has
 // no transport, persistence, retry, recipient lookup or sending authority.
 const MAX_EVENTS=8;
-const MAX_ATTEMPTS=3;
+const MAX_ATTEMPTS=1;
 const integer=value=>Number.isSafeInteger(value)&&value>=0?value:null;
 const instant=value=>Number.isSafeInteger(value)&&value>0&&value<=8640000000000000?value:null;
 const outcomes=new Set(['accepted','rejected','unknown']);
 
 function createFeishuDeliveryAudit({recipientClass,channelRevision,authority,capturedAt,clock}={}){
- if(!['private','public'].includes(recipientClass)||typeof clock!=='function')throw TypeError('invalid Feishu audit scope');
+ if(recipientClass!=='private'||typeof clock!=='function')throw TypeError('invalid Feishu audit scope');
  const binding=Object.freeze({schemaVersion:1,recipientClass,channelRevision:integer(channelRevision),
   authorityRevision:integer(authority?.revision),authorityEpoch:integer(authority?.epoch),capturedAt:instant(capturedAt)});
  let attempts=0,truncated=false;

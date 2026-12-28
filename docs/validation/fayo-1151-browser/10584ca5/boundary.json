@@ -1,0 +1,31 @@
+{
+  "commit": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "scope": "Native nova index desktop header against controlled Beijing clock, isolated disposable sessions only",
+  "calendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "runs": [
+    {
+      "calendar": "bundled",
+      "sessions": [
+        {
+          "at": "10-01T10:30",
+          "http": 200,
+          "day": "2026-10-01",
+          "trading": false,
+          "openDay": false,
+          "nextOpenAt": 1791422100000,
+          "header": "休市"
+        },
+        {
+          "at": "10-08T09:30",
+          "http": 200,
+          "day": "2026-10-08",
+          "trading": true,
+          "openDay": true,
+          "nextOpenAt": null,
+          "header": "盘中"
+        }
+      ],
+      "push": 0
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: C22 原档五日标签有重复证券日和重叠持有期，不能报告组合收益/回撤
+not ok 1 - C22 原档五日标签有重复证券日和重叠持有期，不能报告组合收益/回撤
+  ---
+  duration_ms: 8.045646
+  type: 'test'
+  location: '/workspace/unify/fair-head/tree/V6_BO/tests/fayo-competition-overlap.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    -45.1418 !== null
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual: -45.1418
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/unify/fair-head/tree/V6_BO/tests/fayo-competition-overlap.test.js:13:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: C22 空窗、未到期、单个非重叠窗口、重复投递及冲突行均不能产生虚构净值
+not ok 2 - C22 空窗、未到期、单个非重叠窗口、重复投递及冲突行均不能产生虚构净值
+  ---
+  duration_ms: 1.804638
+  type: 'test'
+  location: '/workspace/unify/fair-head/tree/V6_BO/tests/fayo-competition-overlap.test.js:37:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'securityDays')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/workspace/unify/fair-head/tree/V6_BO/tests/fayo-competition-overlap.test.js:41:30)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 735.682656

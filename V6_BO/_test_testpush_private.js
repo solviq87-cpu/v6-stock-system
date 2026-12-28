@@ -1,21 +1,5 @@
 #!/usr/bin/env node
-/**
- * 守门：推送通道自检必须走私密通道（_test_testpush_private.js，2026-10-28）
- *
- * 背景（用户铁律：所有推送一律私密通道，发群必须显式 {public:true}）：
- *   /api/test-push（面板「推送通道自检」按钮）原先固定走 feishuId()（公开群机器人）+ feishuSecret，
- *   而正常推送早已默认走私密机器人 feishuSecId()。两个后果：
- *     ① 体检的不是实际生效的通道 → 「自检收到了」≠「真推送能收到」，误导排障；
- *     ② 自检本身往公开通道外发 → 违反私密铁律（2026-10-28 01:39 流水 channel='飞书' 即此路径）。
- *
- * 本守门钉死三件事：
- *   A. 私密优先：先取 feishuSecId()，私密没配才退回 feishuId()（并如实标注通道名）；
- *   B. 不再硬编码 channel:'飞书' 与 feishuSecret 直推（旧写法反证：改回去即失守）；
- *   C. 掩码跟着走（私密体检返回私密掩码，不拿公开掩码冒充）。
- *
- * 做法：从 server.js 里按函数名显式 grab 出 /api/test-push 那段代码做源码断言
- *      （不靠"相邻吞到下一个顶层 }"，避免并行改码后误抓）。
- */
+// 自检只能通过已核验的私密通道，不能借用旧机器人、签名或掩码。
 const fs = require('fs');
 const path = require('path');
 
@@ -45,7 +29,7 @@ function grabBlock(src, marker) {
 }
 
 const block = grabBlock(src, "p === '/api/test-push'");
-console.log('\n=== A. 私密优先 ===');
+console.log('\n=== A. 私密唯一 ===');
 ok('抓到 /api/test-push 代码段', block.length > 200, '长度=' + block.length);
 ok('读取私密通道', block.includes('const _pid = feishuSecId()'));
 ok('没有私密地址时明确拒绝', block.includes('if (!_pid) return json(res,{ok:false'));
@@ -74,6 +58,6 @@ ok('server.js 仍存在私密通道能力（feishuSecId / feishuSecMask 可复�
   /function\s+feishuSecId\s*\(/.test(src) && /function\s+feishuSecMask\s*\(/.test(src));
 
 console.log('\n' + (fail === 0
-  ? `✅ 推送通道自检私密优先守门：${pass} 通过 / 0 失败`
-  : `❌ 推送通道自检私密优先守门：${pass} 通过 / ${fail} 失败`));
+  ? `✅ 推送通道自检私密唯一守门：${pass} 通过 / 0 失败`
+  : `❌ 推送通道自检私密唯一守门：${pass} 通过 / ${fail} 失败`));
 process.exit(fail === 0 ? 0 : 1);

@@ -1,0 +1,102 @@
+{
+  "mixed": {
+    "scope": "C03 FN004 one real pre-match batch, 2 public close watch seeds, isolated startup, no signals or execution",
+    "events": "",
+    "codes": [
+      "002724",
+      "603668"
+    ],
+    "day": "2026-12-21",
+    "observed": 1797816139963,
+    "matchAt": 1797816300000,
+    "channel": {
+      "requested": 2,
+      "failed": 1,
+      "count": 1,
+      "missing": 0,
+      "reasons": [
+        "HTTP 503"
+      ],
+      "checkedAt": 1797816139848
+    },
+    "roles": {
+      "edit": {
+        "width": 1440,
+        "text": "集合竞价指示价\n\n2026-12-21 · 09:25 封板及昨日梯队高开观察 · 展示 1 / 1 只\n\n本轮指示价 · 请求 2 只 · 有效 1 只 · 缺少有效报价 0 只 · 取数失败 1 只（HTTP 503） · 2026/12/21 09:22:19\n\n天马科技 603668\n指示涨幅 +8.06%\n\n指示价 5.50 元\n\n东方财富竞价分时\n指示报价 2026/12/21 09:22:00 · 回执 2026/12/21 09:22:19",
+        "at": 1797816141200
+      },
+      "view": {
+        "width": 390,
+        "text": "集合竞价指示价\n\n2026-12-21 · 09:25 封板及昨日梯队高开观察 · 展示 1 / 1 只\n\n本轮指示价 · 请求 2 只 · 有效 1 只 · 缺少有效报价 0 只 · 取数失败 1 只（HTTP 503） · 2026/12/21 09:22:19\n\n天马科技 603668\n指示涨幅 +8.06%\n\n指示价 5.50 元\n\n东方财富竞价分时\n指示报价 2026/12/21 09:22:00 · 回执 2026/12/21 09:22:19",
+        "at": 1797816141946
+      }
+    }
+  },
+  "transition": {
+    "scope": "C03 FN004 one real pre-match batch, 2 public close watch seeds, isolated startup, no signals or execution",
+    "events": "",
+    "codes": [
+      "603163",
+      "002031"
+    ],
+    "day": "2026-12-21",
+    "observed": 1797816175103,
+    "matchAt": 1797816300000,
+    "channel": {
+      "requested": 2,
+      "failed": 2,
+      "count": 0,
+      "missing": 0,
+      "reasons": [
+        "HTTP 503"
+      ],
+      "checkedAt": 1797816174347
+    },
+    "roles": {
+      "edit": {
+        "width": 1440,
+        "text": "集合竞价指示价\n\n2026-12-21 · 09:25 封板及昨日梯队高开观察\n\n本轮指示价 · 请求 2 只 · 有效 0 只 · 缺少有效报价 0 只 · 取数失败 2 只（HTTP 503） · 2026/12/21 09:22:54\n\n尚无有效指示价，不能判定是否命中。",
+        "at": 1797816175981
+      },
+      "view": {
+        "width": 390,
+        "text": "集合竞价指示价\n\n2026-12-21 · 09:25 封板及昨日梯队高开观察\n\n本轮指示价 · 请求 2 只 · 有效 0 只 · 缺少有效报价 0 只 · 取数失败 2 只（HTTP 503） · 2026/12/21 09:22:54\n\n尚无有效指示价，不能判定是否命中。",
+        "at": 1797816176758
+      }
+    },
+    "observations": [],
+    "after": {
+      "edit": {
+        "text": "09:25 集合竞价观察\n\n指示价已结束，等待同日撮合回执。",
+        "at": 1797816300637
+      },
+      "view": {
+        "text": "09:25 集合竞价观察\n\n指示价已结束，等待同日撮合回执。",
+        "at": 1797816300647
+      },
+      "cutoff": {
+        "day": "2026-12-21",
+        "cutoffAt": 1797816300000,
+        "recordedAt": 1797816300616,
+        "expectedListed": null,
+        "indicativeRecords": 0,
+        "finalEvidenceCount": 0,
+        "firstObservedAt": 1797816170177,
+        "scope": "observed-securities-only",
+        "qualifiedCandidates": null
+      },
+      "archive": {
+        "schema": 1,
+        "day": "2026-12-21",
+        "cutoffAt": 1797816300000,
+        "recordedAt": 1797816300616,
+        "firstObservedAt": 1797816170177,
+        "listing": null,
+        "indicative": [],
+        "finalEvidence": [],
+        "qualifiedCandidates": null,
+        "scope": "observed-securities-only"
+      }
+    }
+  }
+}

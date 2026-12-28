@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261224-47",
+  "item": "C37",
+  "capturedAt": "2026-12-24T13:02:18+08:00",
+  "parent": "d1dd36a49a6c850cd0f3961d72e714e6884dfad4",
+  "scope": "Reuse the original review-case manual-nonexecution receipt validation in the frozen-strategy execution summary.",
+  "defect": {
+    "before": "frozenPickStrategyEvaluation counted manualNonexecution from a bare settledReturn status, plan hash, decisionId and symbol. It did not require the original observationExecution projection, its version and read-only flags, empty manual fills in both compatibility views, a valid selection/receipt clock, or the original nonexecution basis and reason.",
+    "impact": "A missing, altered or future manual-nonexecution claim could still close the manual denominator as not executed instead of remaining executionUnknown. This did not create a fill or broker arrival, but it misclassified the original execution evidence."
+  },
+  "implementation": {
+    "sharedRule": "V6_BO/src/core/pick-review-diagnostics.js exports originalManualNonexecutionVerified, preserving the original case-index checks and making its already-required cutoff, freeze and symbol prerequisites explicit.",
+    "consumers": [
+      "V6_BO/src/core/pick-review-diagnostics.js buildReviewCaseIndex",
+      "V6_BO/src/core/strategy-health-monitor.js frozenPickStrategyEvaluation"
+    ],
+    "reusedProducer": "V6_BO/src/core/pick-execution-evidence.js executionEvidence",
+    "rule": "Count only the same-decision, same-symbol original manual nonexecution receipt with a valid freeze and clock, version=1 read-only projection, original basis/reason, brokerVerified=false, and zero fills in both the projected and compatibility views.",
+    "legacyBoundary": "A bare or incomplete historical not-executed status remains executionUnknown; no historical record is repaired or reclassified as a fill, settlement or broker arrival.",
+    "producerSchemaChanged": false,
+    "newEngineSchedulerOrLedger": false,
+    "brokerArrived": null,
+    "productionWeightsChanged": false
+  },
+  "tests": {
+    "preChange": {
+      "file": "V6_BO/tests/fayo-c37-execution-outcome-summary.test.js",
+      "tests": 7,
+      "pass": 6,
+      "fail": 1,
+      "detail": "The new test's original-producer positive case passed, but deleting observationExecution still left manualNonexecution=1 instead of executionUnknown=1. The original case-index positive assertion and two additional parent-identity/permission mutations were added after this red run and are not claimed as separate pre-change results."
+    },
+    "finalTarget": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "coverage": [
+        "actual executionEvidence nonexecution output consumed by both buildReviewCaseIndex and frozenPickStrategyEvaluation without filesystem mocking",
+        "missing or wrong-version/wrong-decision projection rejection",
+        "canTrade and brokerVerified forgery rejection",
+        "missing or fabricated manual fills in either compatibility view rejection",
+        "wrong basis/reason and future or missing receipt-clock rejection",
+        "manual, paper, unknown, revision, browser and decision-ledger contracts retained"
+      ]
+    },
+    "originalProjectionAndExecutionConsistency": {
+      "files": [
+        "V6_BO/tests/stage4-observation-execution-projection.test.js",
+        "V6_BO/tests/pick-execution-evidence-consistency.test.js"
+      ],
+      "tests": 10,
+      "pass": 10,
+      "fail": 0
+    },
+    "strategyCohortPureAdjacent": {
+      "file": "V6_BO/tests/fayo-l32-strategy-review-linkage.test.js",
+      "namePattern": "L32 within-budget original cohorts",
+      "tests": 1,
+      "pass": 1,
+      "fail": 0
+    },
+    "originalManualCaseIntegration": {
+      "file": "V6_BO/tests/intelligent-linkage-review-case-index.test.js",
+      "namePattern": "L33 actual manual not-executed",
+      "tests": 1,
+      "pass": 0,
+      "fail": 1,
+      "detail": "The test stopped at the pre-existing private research directory 0700 gate during setup, before the manual business assertions. No permission gate or assertion was weakened. The added pure-memory original case-index consumer check passed separately in the final target."
+    },
+    "projectCheck": "npm --prefix V6_BO run check passed; 433 independent native frontend modules verified and checked-in configuration failures=[].",
+    "syntaxAndDiff": "Three changed JavaScript files passed node --check; git diff --check passed before evidence/handoff additions and was rerun for the final candidate.",
+    "fullSuiteRun": false,
+    "linuxRun": false,
+    "realTwoRoleOrMobileRun": false
+  },
+  "boundaries": {
+    "syntheticDataRole": "Only original pure-projection and consumer paths were tested; no synthetic record is presented as a real account, real market result, nonexecution event or broker receipt.",
+    "realBrokerReceiptSource": "unavailable",
+    "manualNonexecutionIsBrokerArrival": false,
+    "remainingIntegration": "Run the original private manual case integration under an applicable POSIX permission environment and then collect authorized real two-role/mobile evidence.",
+    "remotePushAtEvidenceCapture": "WB-42 through WB-47 remain local candidates at evidence capture. The user subsequently requested a normal push after this task completes; only an actual later push receipt may change that state."
+  },
+  "formalC37": {
+    "state": 2,
+    "signed": false,
+    "countsAsReal": false,
+    "merged": false,
+    "deployed": false,
+    "realNotifications": 0,
+    "realTrades": 0,
+    "newFees": 0,
+    "totalTaskCountChanged": false
+  }
+}

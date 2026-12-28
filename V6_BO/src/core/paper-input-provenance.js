@@ -1,4 +1,5 @@
 'use strict';
+const {priceToTickCents,roundToTickCents}=require('./a-share-price-limit');
 // Describe the inputs the paper engine actually used, without certifying the feed.
 const validTime=v=>Number.isSafeInteger(v)&&v>0&&v<=8e15;
 const at=v=>validTime(v)?v:null;
@@ -24,9 +25,54 @@ function validOrigin(v,price=false){
   [v.quoteAt,v.receivedAt,v.rowQuoteAt,v.rowReceivedAt].every(t=>t===null||validTime(t))&&
   (price||v.quoteAt===null&&v.receivedAt===null);
 }
+// Accept provider decimal strings without coercing booleans, arrays or hex.
+// Preserve the raw input in the fill record; historical validation stays unchanged.
+function executionPreClose(raw){
+ if(typeof raw==='string'){
+  if(raw.length>120||!/^\d+(?:\.\d+)?$/.test(raw.trim()))return null;
+  raw=Number(raw);
+ }
+ return Number.isFinite(raw)&&raw>0?raw:null;
+}
+// Preserve v1 engine rows verbatim. Provider units must survive the wire cache
+// and the ledger. A conflicting declaration cannot supply execution capacity.
+function executionVolume(stock){
+ const rawValue=stock.volume;
+ if(!Number.isFinite(rawValue)||rawValue<=0||stock.volumeUnitConflict===true)return null;
+ const legacy=!Object.hasOwn(stock,'volumeUnit');
+ if(legacy&&(stock.volumeShares!=null||stock.sharesPerLot!=null))return null;
+ const rawUnit=legacy?'engine-100-share-lot':stock.volumeUnit;
+ const lots=legacy||rawUnit==='lots'||rawUnit==='手';
+ if(!lots&&!['shares','share','股'].includes(rawUnit))return null;
+ const value=legacy?rawValue*100:require('./quote-observation-view').quoteMeasureFields(stock).volumeShares;
+ if(!Number.isSafeInteger(value)||value<=0)return null;
+ return {value,rawValue,rawUnit,unit:'shares',calculation:lots?'rawValue * 100':'rawValue'};
+}
+function validVolume(volume,version){
+ if(version===1)return Number.isFinite(volume.rawValue)&&volume.rawValue>0&&volume.value===volume.rawValue*100&&
+   volume.rawUnit==='engine-100-share-lot'&&volume.unit==='shares'&&volume.calculation==='rawValue * 100';
+ const measured=executionVolume({volume:volume.rawValue,volumeUnit:volume.rawUnit});
+ return !!measured&&measured.value===volume.value&&volume.unit===measured.unit&&volume.calculation===measured.calculation;
+}
+const legacyLimitCalculation='Math.round(preClose * (1 +/- limitPct) * 100) / 100';
+// Keep the original board rate. New cent-aligned rows use the shared decimal
+// tick rule. Old receipts and non-stock precision remain reproducible.
+function executionLimits(previous,limitPct,legacy=false){
+ const cents=priceToTickCents(previous),bps=limitPct*10000;
+ if(!legacy&&cents!==null&&Number.isSafeInteger(bps)&&bps>0&&bps<10000){
+  return {upperLimit:roundToTickCents(cents,bps,'up')/100,lowerLimit:roundToTickCents(cents,bps,'down')/100,
+   calculation:'roundToTickCents(preCloseCents, limitPct * 10000, direction) / 100'};
+ }
+ return {upperLimit:Math.round(previous*(1+limitPct)*100)/100,lowerLimit:Math.round(previous*(1-limitPct)*100)/100,
+  calculation:legacyLimitCalculation};
+}
+function validLimits(limits){
+ const calculated=executionLimits(limits.preClose.value,limits.rule.limitPct,limits.calculation===legacyLimitCalculation);
+ return limits.calculation===calculated.calculation&&limits.upperLimit===calculated.upperLimit&&limits.lowerLimit===calculated.lowerLimit;
+}
 function validateInputProvenance(value,expected={}){
  boundedJson(value);
- if(!keys(value,['schemaVersion','mode','independentlyVerified','price','volume','limits','status'])||value.schemaVersion!==1||
+ if(!keys(value,['schemaVersion','mode','independentlyVerified','price','volume','limits','status'])||![1,2].includes(value.schemaVersion)||
   value.mode!=='paper-input-audit'||value.independentlyVerified!==false)throw Error('成交字段来源版本或结构无效');
  const {price,volume,limits,status}=value;
  const priceOrigin=price?.origin==='S.lastPx'?{...price,origin:'S.stocks'}:price;
@@ -34,8 +80,7 @@ function validateInputProvenance(value,expected={}){
   !['S.lastPx','S.stocks','S.lastPx.wireQuote'].includes(price.origin)||!Number.isFinite(price.value)||price.value<=0||!validTime(price.quoteAt)||
   price.rowQuoteAt!==price.quoteAt||price.rowReceivedAt!==price.receivedAt||
   !keys(volume,[...recordKeys,'value','rawValue','rawUnit','unit','calculation'])||!validOrigin(volume)||
-  !Number.isFinite(volume.rawValue)||volume.rawValue<=0||volume.value!==volume.rawValue*100||
-  volume.rawUnit!=='engine-100-share-lot'||volume.unit!=='shares'||volume.calculation!=='rawValue * 100'||
+  !validVolume(volume,value.schemaVersion)||
   !keys(limits,['upperLimit','lowerLimit','preClose','rule','calculation'])||
   !keys(limits.preClose,[...recordKeys,'value','rawValue','rawTruncated'])||!validOrigin(limits.preClose)||
   !Number.isFinite(limits.preClose.value)||limits.preClose.value<=0||
@@ -45,9 +90,7 @@ function validateInputProvenance(value,expected={}){
   !keys(limits.rule,['method','code','name','nameTruncated','limitPct'])||limits.rule.method!=='limitPctOfCode(code,name)'||
   !/^\d{6}$/.test(limits.rule.code)||!(limits.rule.name===null||typeof limits.rule.name==='string'&&limits.rule.name.length<=120)||
   typeof limits.rule.nameTruncated!=='boolean'||!Number.isFinite(limits.rule.limitPct)||limits.rule.limitPct<=0||
-  limits.calculation!=='Math.round(preClose * (1 +/- limitPct) * 100) / 100'||
-  limits.upperLimit!==Math.round(limits.preClose.value*(1+limits.rule.limitPct)*100)/100||
-  limits.lowerLimit!==Math.round(limits.preClose.value*(1-limits.rule.limitPct)*100)/100||
+  !validLimits(limits)||
   !keys(status,['suspended','tradable']))throw Error('成交字段来源内容无效');
  for(const key of ['suspended','tradable']){
   const row=status[key];
@@ -73,19 +116,21 @@ function createAutomaticInputProvenance({stock,observation,priceOrigin,stockOrig
   mode:clip(input.quoteMode||input.mode,80),modeTruncated:typeof (input.quoteMode||input.mode)==='string'&&(input.quoteMode||input.mode).length>80,
   quoteAt:timeScope==='price-observation'?at(input.quoteAt):null,receivedAt:timeScope==='price-observation'?at(input.receivedAt):null,
   rowQuoteAt:at(input.quoteAt),rowReceivedAt:at(input.receivedAt),timeScope});
- const origin=row(stock,stockOrigin,'row-metadata-only'),previous=Number(stock.preClose);
+ const origin=row(stock,stockOrigin,'row-metadata-only'),previous=executionPreClose(stock.preClose);
+ if(previous===null)throw Error('昨收价无法核对');
  const status=key=>{const raw=stock[key],rawType=raw===null?'null':Array.isArray(raw)?'array':typeof raw;return {...origin,
   value:key==='suspended'?raw===true:raw!==false,rawBoolean:typeof raw==='boolean'?raw:null,rawType,
   present:Object.hasOwn(stock,key),defaulted:typeof raw!=='boolean'};};
- const value={schemaVersion:1,mode:'paper-input-audit',independentlyVerified:false,price:{...row(observation,priceOrigin,'price-observation'),value:Number(observation.price)},
-  volume:{...origin,value:stock.volume*100,rawValue:stock.volume,rawUnit:'engine-100-share-lot',unit:'shares',calculation:'rawValue * 100'},
-  limits:{upperLimit:Math.round(previous*(1+limitPct)*100)/100,lowerLimit:Math.round(previous*(1-limitPct)*100)/100,
+ const measurement=executionVolume(stock);
+ if(!measurement)throw Error('成交量单位或数量无法核对');
+ const value={schemaVersion:measurement.rawUnit==='engine-100-share-lot'?1:2,mode:'paper-input-audit',independentlyVerified:false,price:{...row(observation,priceOrigin,'price-observation'),value:Number(observation.price)},
+  volume:{...origin,...measurement},
+  limits:{...executionLimits(previous,limitPct),
    preClose:{...origin,value:previous,rawValue:typeof stock.preClose==='string'?stock.preClose.slice(0,120):stock.preClose,
     rawTruncated:typeof stock.preClose==='string'&&stock.preClose.length>120},
-   rule:{method:'limitPctOfCode(code,name)',code:stock.code,name:clip(stock.name,120),nameTruncated:typeof stock.name==='string'&&stock.name.length>120,limitPct},
-   calculation:'Math.round(preClose * (1 +/- limitPct) * 100) / 100'},
+   rule:{method:'limitPctOfCode(code,name)',code:stock.code,name:clip(stock.name,120),nameTruncated:typeof stock.name==='string'&&stock.name.length>120,limitPct}},
   status:{suspended:status('suspended'),tradable:status('tradable')}};
  // Validate on the fill boundary; do not serialize every unused full-market quote.
  return value;
 }
-module.exports={createAutomaticInputProvenance,validateInputProvenance};
+module.exports={executionLimits,executionPreClose,executionVolume,createAutomaticInputProvenance,validateInputProvenance};

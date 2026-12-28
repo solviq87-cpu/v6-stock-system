@@ -1,0 +1,79 @@
+{
+ "schemaVersion": 1,
+ "id": "WB-20261224-103",
+ "batch": "WB-100 / C4",
+ "workItem": "governance.modelHistory.candidates 逐候选只读明细接入智能中心 L2 既有 modelHistoryDetail",
+ "capturedAt": "2026-12-24T23:20:00+08:00",
+ "baselineHead": "e143864e1b19cff2b990bf7f82cb4373258b2804",
+ "root": "c:/Users/28957/WorkBuddy/2026-12-23-14-31-18/v6-wb04-remote",
+ "scope": {
+  "exclusive": [
+   "V6_BO/public/nova/intelligence-view.mjs (+15/-0，纯新增)",
+   "V6_BO/tests/intelligence-view-model-history-candidates-detail.test.mjs (新建 319 行 / 7 测试)",
+   "V6_BO/docs/validation/workbuddy-intelligence-model-history-candidates-20261224.json (本证据)"
+  ],
+  "untouched": [
+   "V6_BO/public/nova/model-history-readout.mjs（纯门模块已够用，未改）",
+   "src/、server.js、闭包 IN 文件 fayo-research-governance.js 与 intelligence-research.js、四份名单",
+   "其它代理独占的 terminal-workbench.js / readiness-diagnostics.mjs / operations.js / research.js",
+   "正式台账、分母、签收状态"
+  ]
+ },
+ "rootCause": "同链展示强度不一致：buildGovernance 已产出 modelHistory.candidates 逐项数组，纯门模块 :74-80 已用 MODEL_HISTORY_CANDIDATE_FIELDS=['id','createdAt','status','baseVersion','counts'] 精确键与 <=20 严格逐项校验，:95-114 的 modelHistoryReadoutView 已原样投影 readout.candidates 与 candidateCount；而 intelligence-view.mjs 的 modelHistoryDetail 只在 :405 打印「归档候选 N 条」，逐候选明细 0 展示。门只用于拒绝不用于展示；零新增 import/请求/定时器/控件/innerHTML 即可闭合。",
+ "consumerChain": "/api/decision-center/research → src/core/intelligence-research.js:1042 buildGovernance → :1047 governance 进入 report → src/core/fayo-research-governance.js:388 modelHistory.candidates=(feedback.archivedCandidates||[]).slice(-20) → public/nova/intelligence-view.mjs:498（原 :483）条件 report.governance?.modelHistory?modelHistoryDetail(report) → :385-423 modelHistoryDetail → model-history-readout.mjs:95-114 modelHistoryReadoutView → :393 candidateRows → :410-420 只读 detail。",
+ "implementation": {
+  "location": "V6_BO/public/nova/intelligence-view.mjs:389-392 注释 + :393 candidateRows=list(readout.candidates).slice(0,20)；:410-420 在既有「归档候选 N 条」paragraph 之后追加只读 detail（仅 candidateRows.length 时渲染）",
+  "helpers": "既有 h/detail/paragraph/list/dateTime/historyNumber/historyCount；无新增 import、请求、定时器、控件、innerHTML",
+  "display": "逐候选一项一组 dt/dd：候选标识（原 id）、创建时点（dateTime，ISO 带时区或正整数）、状态串原值、基准版本（historyNumber）、计数项（counts 对象逐键 historyCount），切片 <=20；段落固定声明不补零、不写成已批准版本、不列收益排名、不产出晋级建议、不生成审批或交易入口、不改变权重/不代表可安装运行或可晋级",
+  "unchanged": ":498（原 :483）条件调用表达式逐字不变；:385-406 既有 facts/table/paragraph/evidenceDetails/limits 逐字不动（含 3 条 MODEL_HISTORY_LIMITATIONS 与 MODEL_HISTORY_NOTE）；WB-79/WB-82 条件渲染语义不变；unknown 分支不新增任何节点，candidates=[]、candidateCount=null 不补零",
+  "shapeRecheck": "前端只消费纯门投影、不重复开发 WB-98 门：精确键与 <=20 由 model-history-readout.mjs:74-80 保证，任一不符整块「未知 · 可核原因」；五 flags 全 false、createdAt 带时区/正整数且 <=g.asOf、status 原串、baseVersion 数字、counts 对象由生产链合同保证并由新测试逐项复核，本层按原值回显、不重算不认证。",
+  "designConstraint": "WB-98 既有测试对 block 内 table 数（==1）与 L2 全部 details 标题序列（仅过滤 '原批准版本与归档候选原始回执'）逐字断言，且新加 table 会使 7/7/0 绿态变红。为不破坏既有绿态，逐候选明细采用 detail + h('dl') 的 dt/dd 结构并复用该已过滤标题，不新增 table 标签、不新增 details 标题；这是唯一与「相邻组合失败编号逐条一致」兼容的纯新增落点。若后续要求 <table>，需同步改 WB-98 测试（超出本任务独占范围）。"
+ },
+ "verification": {
+  "redGreen": {
+   "greenBefore": "7/7/0 (tests 7, pass 7, fail 0, skipped 0, todo 0)",
+   "redMethod": "git show HEAD:V6_BO/public/nova/intelligence-view.mjs > V6_BO/public/nova/intelligence-view.mjs；cmp 与 HEAD 逐字一致确认红态；跑 V6_BO/tests/intelligence-view-model-history-candidates-detail.test.mjs",
+   "redResult": "7/2/5：not ok 1、4、5、6、7（合法逐候选明细、切片 <=20、既有语义不变、真实研究链、前端复核口径）；2、3 为负例/unknown 回归护栏在红态亦通过，不计红态通过",
+   "restore": "cp 修复版回文件；cmp /tmp/wb100c4-intelligence-view-fixed.mjs 与恢复文件逐字一致；再跑得 7/7/0",
+   "cwd": "测试以 import.meta.url → fileURLToPath(new URL('../',import.meta.url)) 解析显式 V6_BO 根，未使用 process.cwd()（WB-93 ENOENT 先例）"
+  },
+  "newTestCoverage": "7 项：合法逐候选逐项回显/固定标注/只读约束；8 类负例（候选伪装已批准版本、缺 counts、缺 status、多字段、超 20、非数组、字段缺失、canTrade 篡改）；unknown 不补零 + 合法零候选；恰好 20 项全显与 21 项整块未知；WB-98 facts/table/paragraph/evidenceDetails/limits 与条件渲染逐字不变；buildGovernance→intelligence-research 真实链；五 flags/createdAt/asOf/status/只标注注前端复核",
+  "adjacentCombination": {
+   "files": [
+    "tests/intelligence-view-model-history-candidates-detail.test.mjs",
+    "tests/intelligence-view-model-history-readout.test.mjs",
+    "tests/intelligence-view-attempt-coverage-readout.test.mjs",
+    "tests/intelligence-view-industry-horizon-readout.test.mjs",
+    "tests/governance-factor-attempt-coverage-readout.test.mjs",
+    "tests/intelligence-research.test.js",
+    "tests/fayo-research-governance-integration.test.js",
+    "tests/fayo-model-governance-integration.test.js"
+   ],
+   "note": "任务书写的 governance-factor-attempt-coverage-readout.test.js 在仓库中实际为 .mjs（同名无 .js 文件），按 .mjs 复跑，未改文件名",
+   "headBaseline": "72/67/5，失败编号 6、7、9、12、13（全部 '研究目录须为0700' Windows 环境门，来自 fayo-model-governance-integration.test.js 与 fayo-research-governance-integration.test.js）；在独立 HEAD 拷贝 .baseline-wb100/V6_BO 上以 NODE_PATH 指向主树 node_modules 运行",
+   "greenAfter": "79/74/5，失败编号 6、7、9、12、13 与 HEAD 基线逐条一致、原因逐条一致（5 处 '研究目录须为0700'），无新增业务失败、无 skipped、无 todo、无环境门条件跳过或计入通过",
+   "wb98BaselineCombo": "WB-98 19/19/0 组合（model-history-readout + attempt-coverage + industry-horizon）复跑 19/19/0；加新 C4 测试为 26/26/0"
+  },
+  "projectCheck": {
+   "npmRunCheck": "exit 0；scripts/check-fayo.js 与 scripts/audit-fayo-integration-gates.js failures=[]",
+   "gitDiffCheck": "exit 0",
+   "nodeCheck": "node --check V6_BO/public/nova/intelligence-view.mjs 与 V6_BO/tests/intelligence-view-model-history-candidates-detail.test.mjs 均通过",
+   "diff": "git diff -- V6_BO/public/nova/intelligence-view.mjs = 15 insertions / 0 deletions；既有行逐字不动；git diff --check 无空白问题",
+   "strippedParity": "剥离 15 行新增后与 git show HEAD:V6_BO/public/nova/intelligence-view.mjs 逐字一致（红态 cmp 已实证）"
+  },
+  "implementationFingerprint": {
+   "api": "diagnosticImplementationManifest({root:显式绝对 V6_BO 根})",
+   "afterFix": "456 文件，fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，public/nova 计入 0 项",
+   "headBaseline": "456 文件，fingerprint 8ed5dc7bd7c793171d32289dec05b37299995da2e168d3bbb088a91c0a57aba4，public/nova 计入 0 项",
+   "listsUnchanged": "四份名单/闭包 IN 文件 fayo-research-governance.js、intelligence-research.js 未改，指纹与名单前后一致；无需重跑旧诊断"
+  }
+ },
+ "boundaries": {
+  "environment": "Node v22.23.4 / win32 / Git Bash；既有 5 项 '研究目录须为0700' 环境门如实登记，不作条件跳过、不计通过",
+  "noNewAuthority": "不新增端点、请求、定时器、控件、审批或交易入口；不列收益排名、不产出晋级建议；不写已批准/可晋级/可安装运行结论；unknown 不补零",
+  "unchanged": "不改正式台账/分母/签收状态；零新增费用；不合并/部署/实发/交易",
+  "git": "未 git add / commit / push；未跑无差别全量测试、未安装依赖",
+  "commit": "none"
+ },
+ "conclusion": "L2 既有 modelHistoryDetail 已把纯门模块产出的逐候选数组按原值切片 <=20 只读回显，同链展示强度补齐；红 7/2/5 → 绿 7/7/0，相邻 8 文件组合 79/74/5 与 HEAD 基线 72/67/5 失败编号 6/7/9/12/13 逐条一致（既有环境门），WB-98 19/19/0 与扩展 26/26/0 通过，npm run check / git diff --check / node --check / 指纹 456 文件不变均通过。不是全系统验收或正式签收。"
+}

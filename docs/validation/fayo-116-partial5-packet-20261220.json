@@ -1,0 +1,67 @@
+{
+ "_historicalNote": "历史时点快照：308/309为写作时点历史记录，保留原值；现行剩余307（中央台账§16），不得作现行分母",
+  "tradeDay": "2026-12-18",
+  "cross": {
+    "quoteName": "浦发银行",
+    "quotePrice": 10.41,
+    "quoteDay": "2026-12-18",
+    "quoteTime": "15:34:58"
+  },
+  "items": [
+    {
+      "id": "C05",
+      "verdict": "candidate-public-caliber",
+      "lacking": "",
+      "countsAsComplete": false,
+      "caliber": "adapter-mapped",
+      "countsAsReal": false
+    },
+    {
+      "id": "C06",
+      "verdict": "candidate-public-caliber",
+      "lacking": "",
+      "countsAsComplete": false,
+      "caliber": "adapter-mapped",
+      "countsAsReal": false
+    },
+    {
+      "id": "EV13",
+      "verdict": "candidate-public-caliber",
+      "lacking": "",
+      "countsAsComplete": false,
+      "caliber": "adapter-mapped",
+      "countsAsReal": false
+    },
+    {
+      "id": "R04",
+      "verdict": "candidate-public-caliber",
+      "lacking": "",
+      "countsAsComplete": false,
+      "caliber": "adapter-mapped",
+      "countsAsReal": false
+    },
+    {
+      "id": "R05",
+      "verdict": "candidate-public-caliber",
+      "lacking": "",
+      "countsAsComplete": false,
+      "caliber": "adapter-mapped",
+      "countsAsReal": false
+    }
+  ],
+  "candidates": [
+    "C05",
+    "C06",
+    "EV13",
+    "R04",
+    "R05"
+  ],
+  "candidateCount": 5,
+  "intersection309": 0,
+  "remaining309": 309,
+  "remaining309Delta": 0,
+  "completeNew": 0,
+  "signoffDelta": 0,
+  "acceptance": "not-formally-accepted",
+  "line": "116 partial5候选 5/5(C05/C06/EV13/R04/R05)待中央裁决；116与309交集0，剩余309不变，签收新增0"
+}

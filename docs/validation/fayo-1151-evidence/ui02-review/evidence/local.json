@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-28T07:18:00.607930+00:00",
+  "client": "Local fresh Chromium with no account. GET constrained to specified share, its static Muse assets and original frame. No shared browser.",
+  "responses": [],
+  "chromium": "156.0.8078.79",
+  "requests": {
+    "allowed_get": 1
+  }
+}

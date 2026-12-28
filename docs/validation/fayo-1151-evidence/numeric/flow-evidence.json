@@ -1,0 +1,240 @@
+{
+  "scope": "49.b input semantics only; no live data or earned predictive pairs. New test rows are deliberately artificial error controls. Public counts derive from archived independent source analyses, not private original quotes.",
+  "base": "b5df1ae01ddd7df461acebe5e669fd8b1415ef88",
+  "independent": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52",
+  "patchSha256": "a3b426b657c4c2d4ad4ae31e3bf7ee8d5fbfe602ce9865bf252a9c4bdeccd9aa",
+  "sourceBindings": {
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-source.json": "d665c834a8e4d11534afa8ef405e41fb0cb9559148af60f075a85cc9964ccac4",
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-before.json": "08f2bca0e864a45b7a82620dcaad627ae2f7bbf22e233720c9d70543389e3a0b",
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-before.csv": "2bd6ee3a31b712b47456b8e7a5ed95cddb14d349f6a937f6c752957f440792d8",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/src/research/close-stock-details.js": "3c4cd996b4dec66e49071d8b52d82e83867775acdf11fed5af9a3385dea2089d",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-source-sina-extra.mjs": "37dfd5012f968eff3a8799286677b0a954b61e5b96a88cc9715b1f5b8ce71c14",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-source-supply.mjs": "65ad7df22d120297007e3614fd4e008fd798c525a7ed9649b6f4fb95047a7887",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-core-chain.mjs": "44c9771998154b0b8e8b7f16c9d363d6982abcb65bf22ea09525056529b1a13b",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-pipeline.mjs": "7bc8ff581f95fe6935a5558ba689922ee0f73a6ca3876f37e8b7604e439ed0c3",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-fund-flow.mjs": "bb505e715940f01c64fa8dcf15697e203f0b875b68301498efa57e3cfdad3440",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/public/nova/muse-source-mainflow.mjs": "415abb614c020b047a3bab71d801c1d75a94bf90d3df39fe0544565c61307421",
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-after.json": "931cb2322fb313d70cbb20837c598a4367353e979007f0319a49efb6aaf3000e",
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-after.csv": "b719b76aff68e40e1520f6155a53082104c478c1575ddb641d355ec8949f50b2",
+    "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/r1973/flow-fields.patch": "30286eb21b51435df178e5a6fb15a51442d547303bed78cb1140c44c8909f9e5",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/test/muse-core-chain.test.mjs": "19bf3d8db94427e92a205a7a8f68b50ab46d103f1b6d2b754484f0be9d7ab133",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/test/muse-source-mainflow.test.mjs": "da34fd39bbe3ac9ae77856b2e7fa8ab0ae8417a26e54dc896ac656508001a78c",
+    "b5df1ae01ddd7df461acebe5e669fd8b1415ef88:V6_BO/test/muse-storage-history-wiring.test.mjs": "481b5e4e8f13ae6c382b4845cbff823a988976d5ee2e0866a7f423b9876db507"
+  },
+  "definitions": {
+    "ssl_qsfx_zjlrqs": {
+      "netamount": [
+        "净流入/万",
+        -4
+      ],
+      "r0_net": [
+        "主力净流入/万",
+        -4
+      ],
+      "ratioamount": [
+        "净流入率",
+        2
+      ],
+      "r0_ratio": [
+        "主力净流入率",
+        2
+      ],
+      "turnover": [
+        "换手率",
+        -2
+      ],
+      "r0x_ratio": [
+        "主力罗盘",
+        0
+      ]
+    },
+    "ssl_qsfx_lscjfb": {
+      "netamount": [
+        "全部",
+        -4
+      ],
+      "r0_net": [
+        "超大单",
+        -4
+      ],
+      "r1_net": [
+        "大单",
+        -4
+      ],
+      "r2_net": [
+        "小单",
+        -4
+      ],
+      "r3_net": [
+        "散单",
+        -4
+      ]
+    },
+    "ssl_bkzj_ssggzj": {
+      "amount": [
+        "成交额/万",
+        -4
+      ],
+      "inamount": [
+        "流入资金/万",
+        -4
+      ],
+      "outamount": [
+        "流出资金/万",
+        -4
+      ],
+      "r0_in": [
+        "主力流入/万",
+        -4
+      ],
+      "r0_out": [
+        "主力流出/万",
+        -4
+      ]
+    }
+  },
+  "archivedIdentities": {
+    "paired": 180,
+    "tierIdentity": 180,
+    "residualNotLarge": 180,
+    "mainSignConflict": 40,
+    "netRatioOverOne": 1,
+    "vendorPriceMismatch": 24,
+    "directMinuteIdentity": 714,
+    "directNondecreasingInAndOut": 711,
+    "eligiblePointInTime": 0
+  },
+  "top20": {
+    "rows": 20,
+    "equalNet": 20,
+    "equalR0Net": 20,
+    "denominator": "reported amount, CNY",
+    "maxNetRatioDifference": "4.964560332445611865763E-7",
+    "maxR0RatioDifference": "4.760272165588970973596E-7",
+    "hasTime": false
+  },
+  "sameOriginalModules": {
+    "src/research/close-stock-details.js": false,
+    "public/nova/muse-source-sina-extra.mjs": true,
+    "public/nova/muse-source-supply.mjs": true,
+    "public/nova/muse-core-chain.mjs": true,
+    "public/nova/muse-pipeline.mjs": true,
+    "public/nova/muse-fund-flow.mjs": true,
+    "public/nova/muse-source-mainflow.mjs": true
+  },
+  "inheritedReceiptCrossCheck": {
+    "before": {
+      "muse": {
+        "invalid": 31,
+        "ok": 149
+      },
+      "supplyR0": {
+        "blank": 31,
+        "false": 149
+      },
+      "falseLarge": {
+        "false": 31,
+        "true": 149
+      },
+      "scopeSign": {
+        "false": 140,
+        "true": 40
+      }
+    },
+    "after": {
+      "muse": {
+        "invalid": 12,
+        "ok": 168
+      },
+      "supplyR0": {
+        "blank": 12,
+        "true": 168
+      },
+      "falseLarge": {
+        "false": 180
+      },
+      "scopeSign": {
+        "false": 140,
+        "true": 40
+      }
+    },
+    "disclosure": "Independent original historical evidence. Its after column is the archived isolated patch on 19739e0ab5c7fef6c40ec41002877c2fe1c30e89, not an execution on the latest private raw files. Six front-end source hashes match this pre-fix revision; the updated backend was integrated separately."
+  },
+  "localRegressions": {
+    "flow-before.tap": {
+      "sha256": "0857f5953258fb247618d380ed41181c2bb68cd69c17ca03e8e69e691918ec40",
+      "tests": 8,
+      "pass": 0,
+      "fail": 8,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "flow-after.tap": {
+      "sha256": "c28057d2f35e0c41a3ec132644ca0d4b4f4c90cbe48d45e5144b6c9b6a38bcb7",
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "flow-old-contracts.tap": {
+      "sha256": "5c8340b0c648d05312ac44e0e3789d070be603ab563e64401ae392eb0b3b7453",
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "flow-regress.tap": {
+      "sha256": "f4facdb337656e0cf96050406818f4134dd4f9e767460e6b4228302c5c3cff86",
+      "tests": 212,
+      "pass": 206,
+      "fail": 6,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "conflicts": [
+    {
+      "path": "V6_BO/test/muse-core-chain.test.mjs",
+      "line": 432,
+      "assertion": "assert.equal(r.fundFlow.status,'ok');assert.ok(r.wired.some(w=>w.startsWith('fundFlow:主力净1000000元')));",
+      "reason": "把四档合计1000000作为主力展示，应展示r0 42711126并另列合计。"
+    },
+    {
+      "path": "V6_BO/test/muse-core-chain.test.mjs",
+      "line": 485,
+      "assertion": "assert.equal(r.r1NetYuan,25520048-42711126);assert.equal(r.r1Kind,'calculated');",
+      "reason": "合计减r0是其余三档合计，不能作为单独r1；第486行还断言错误的主力定义。"
+    },
+    {
+      "path": "V6_BO/test/muse-source-mainflow.test.mjs",
+      "line": 81,
+      "assertion": "assert.equal(r.status, 'partial'); assert.equal(r.usable, true);",
+      "reason": "同一来源的主力30000000与r0 20000000冲突，不能继续作为可用或推导大单。"
+    },
+    {
+      "path": "V6_BO/test/muse-source-mainflow.test.mjs",
+      "line": 152,
+      "assertion": "assert.equal(rs.main.netYuan, 30_000_000);",
+      "reason": "原桥接应保留四档合计30000000，主力仅r0 20000000。"
+    },
+    {
+      "path": "V6_BO/test/muse-source-mainflow.test.mjs",
+      "line": 327,
+      "assertion": "assert.equal(batch.groups.daily.agreement, 'agree-direction-only');",
+      "reason": "同一记录主力55000000与r0 40000000不一致，不能给另一个来源充当独立方向佐证。"
+    },
+    {
+      "path": "V6_BO/test/muse-storage-history-wiring.test.mjs",
+      "line": 131,
+      "assertion": "assert.equal(a.mainNet, 25520048);",
+      "reason": "历史缓存应继续保留总额25520048，主力为r0 20000000，不应命中旧错误口径缓存。"
+    }
+  ],
+  "missing": "原六条历史接口断言与实证口径冲突，需按原责任人流程裁定字段定义。不得以四档合计填主力。49.b另缺事前同股双臂预测和成熟成本后效，不能正式签收。"
+}

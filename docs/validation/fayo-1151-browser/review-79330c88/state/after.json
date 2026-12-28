@@ -1,0 +1,478 @@
+{
+  "base": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+  "paths": [
+    {
+      "role": "edit",
+      "entry": "/",
+      "width": 1440,
+      "phases": [
+        {
+          "phase": "aged",
+          "dom": {
+            "stockPrice": "9.76",
+            "stockPct": "+0.62%",
+            "stockQuoteConflict": "",
+            "stockVolume": "tencent 报价成交量 14826300 股 · 换手率 0.83% · 盘中量比待核",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "ab094abaf7d4a6df51ad6ccf3d6d085bc760bcf3ac1c19a9a5fdf49e6c758f79",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "4a6262d1a6630b661b61fa7ed460b26e7ea54af6a2787c0e1de19feb69618167",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "chart": {
+              "http": 200,
+              "digest": "22f66b5e69a60dfc8807fc440594b73689e82daabc056afe5c79621c8a077def",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "withdrawn",
+          "dom": {
+            "stockPrice": "未知",
+            "stockPct": "未知",
+            "stockQuoteConflict": "",
+            "stockVolume": "",
+            "stockStamp": "原始报价时点未知"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "6ca5a745e2495da952274941f5a47a37581855e8305d54874cd3e3d225f60b5b",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "1e3288716ed5053bec1a79bb6989a679951dfa26a5e6dffaf955251e43493fdc",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            },
+            "chart": {
+              "http": 200,
+              "digest": "eabe5ab9606c9f809de5088110dbe286438786a11457610d1657e759d79ce0e3",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "conflict",
+          "dom": {
+            "stockPrice": "—",
+            "stockPct": "—",
+            "stockQuoteConflict": "同一报价时点冲突 · 当前不可用 · 2026-12-25 13:10:37 北京时间\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 9.76\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 10.76",
+            "stockVolume": "",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "6ca5a745e2495da952274941f5a47a37581855e8305d54874cd3e3d225f60b5b",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "03b9250137c0de38b6b5083c5c572a8300a8b0ea7c9a46fa67aa93093bedd5c4",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": "conflict",
+              "hidden": null
+            },
+            "chart": {
+              "http": 200,
+              "digest": "c8955e4da084da206ec4bf4582ecee2a3cb691358797df4e09582bf06eaf42df",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": "conflict",
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "oneSide",
+          "dom": {
+            "stockPrice": "—",
+            "stockPct": "—",
+            "stockQuoteConflict": "同一报价时点冲突 · 当前不可用 · 2026-12-25 13:10:37 北京时间\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 9.76\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 10.76",
+            "stockVolume": "",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "d7520264e94787b7b9f55dc0eb19aad22cb3c6847279a099a57702a4810aa6ac",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "fb6a613d75950f93ab7581f715f9c5e1cd9ff2e48a829d17c11f5b8a63c85f6a",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "chart": {
+              "http": 200,
+              "digest": "bd5256c232091d90f8d8a4e460d6fb2ce44027a50e9162c3ed69fff865d6b2a0",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "restored",
+          "dom": {
+            "stockPrice": "9.75",
+            "stockPct": "+0.52%",
+            "stockQuoteConflict": "",
+            "stockVolume": "tencent 报价成交量 15200700 股 · 换手率 0.85% · 盘中量比待核",
+            "stockStamp": "报价 2026-12-25 13:20:22 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "4a4574ac503f81e089030f9cae1efd893c239107935089371e87f51a62dd94b9",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "849c0c3ebd9b4d1eb41087b6ec2160e43958f7451a5577c4f2c11ab7fdef7dd4",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "chart": {
+              "http": 200,
+              "digest": "62f7433b19434774395f5d6af4bfa37bbb9a29fd2c6fb2afb271b2d52e3613cf",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "role": "view",
+      "entry": "/m",
+      "width": 390,
+      "phases": [
+        {
+          "phase": "aged",
+          "dom": {
+            "stockPrice": "9.76",
+            "stockPct": "+0.62%",
+            "stockQuoteConflict": "",
+            "stockVolume": "tencent 报价成交量 14826300 股 · 换手率 0.83% · 盘中量比待核",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "411e7e6d94d27da630b715055d89126c2e944b823b2955b9493d907aee3eaddd",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "0faa7c2ea4a750d924b395010b694196f043a1d3c262f6e972928b3afae53cc1",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+            },
+            "chart": {
+              "http": 200,
+              "digest": "80ef9273c95c91470325f8e7ec5aadf1ef1fb5e1a3152f53e01c7cfc82d3dbb8",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "withdrawn",
+          "dom": {
+            "stockPrice": "未知",
+            "stockPct": "未知",
+            "stockQuoteConflict": "",
+            "stockVolume": "",
+            "stockStamp": "原始报价时点未知"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "6ca5a745e2495da952274941f5a47a37581855e8305d54874cd3e3d225f60b5b",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "f5ab15c54b875bfa0bf73148e1f0e1f126b3aca08bfdb8ac155d955859b755de",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+            },
+            "chart": {
+              "http": 200,
+              "digest": "eabe5ab9606c9f809de5088110dbe286438786a11457610d1657e759d79ce0e3",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "conflict",
+          "dom": {
+            "stockPrice": "—",
+            "stockPct": "—",
+            "stockQuoteConflict": "同一报价时点冲突 · 当前不可用 · 2026-12-25 13:10:37 北京时间\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 9.76\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 10.76",
+            "stockVolume": "",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "6ca5a745e2495da952274941f5a47a37581855e8305d54874cd3e3d225f60b5b",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "7624a1615754420cac89225572b14ffc60968129b39c921753c854b6732eaf64",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": "conflict",
+              "hidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+            },
+            "chart": {
+              "http": 200,
+              "digest": "c8955e4da084da206ec4bf4582ecee2a3cb691358797df4e09582bf06eaf42df",
+              "price": null,
+              "status": null,
+              "quoteAt": null,
+              "canTrade": null,
+              "canNotify": null,
+              "review": "conflict",
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "oneSide",
+          "dom": {
+            "stockPrice": "—",
+            "stockPct": "—",
+            "stockQuoteConflict": "同一报价时点冲突 · 当前不可用 · 2026-12-25 13:10:37 北京时间\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 9.76\ntencent · 接收 2026/12/25 13:10:39 · 价格（元） 10.76",
+            "stockVolume": "",
+            "stockStamp": "报价 2026-12-25 13:10:37 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "2443e40472210bd3369388e7511f446b43f57aa49f8469ba33142c22c6430290",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "0b288931d6b47b2a67d803184bd9e7a6b4f0cb625ef60be5a3e99fa079223c98",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+            },
+            "chart": {
+              "http": 200,
+              "digest": "962d1866d4377226807afebccc4c56e31e725364d99fb9cf4a76c0d756b672c9",
+              "price": 9.76,
+              "status": "stale",
+              "quoteAt": 1798175437000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        },
+        {
+          "phase": "restored",
+          "dom": {
+            "stockPrice": "9.75",
+            "stockPct": "+0.52%",
+            "stockQuoteConflict": "",
+            "stockVolume": "tencent 报价成交量 15200700 股 · 换手率 0.85% · 盘中量比待核",
+            "stockStamp": "报价 2026-12-25 13:20:22 北京时间 · 历史"
+          },
+          "receipts": {
+            "search": {
+              "http": 200,
+              "digest": "39697777242303fa339af9f586f8021d77060eb5ed714c5789daa659f9420769",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            },
+            "analysis": {
+              "http": 200,
+              "digest": "5fc57d8b6ea5e885ba5b7804ec6fe2ef63f3823fc441b7ce4338b4b35a1f1089",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": "模拟盘成交层属私密数据，只读（观看）权限不可查看"
+            },
+            "chart": {
+              "http": 200,
+              "digest": "7b822b36e24dd26598e5e3f84c5f4c094a6049c3b17a7ef883f47986c8bb26d7",
+              "price": 9.75,
+              "status": "stale",
+              "quoteAt": 1798176022000,
+              "canTrade": false,
+              "canNotify": false,
+              "review": null,
+              "hidden": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "firstBatch": "87ac1540142e73a3e731bfa122b878a1971e5e892d90034f9740021fb867b193",
+  "secondBatch": "c66841f9f863d24ce0907dd0be2cf09afafc8e79fb1fb5960b8eb3b32dac2de7",
+  "kline": "e1da648c182660efba87966e475588146bb81c0afb687ecb8c0d29fb7bb48885",
+  "sourceDay": "2026-12-25",
+  "replayAt": 1798176026853,
+  "live": false,
+  "notifications": 0,
+  "physicalDevice": false,
+  "control": "Isolated delivery of archived rows. Withdrawn retains only the identity of 600884. Conflict adds a deliberately altered duplicate +1 CNY in memory. Not an actual observation."
+}

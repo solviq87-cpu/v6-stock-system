@@ -1,0 +1,13 @@
+[
+  ["server.js", "b7d181f5b9c1a7f433b59e27a1d39990a3fd480b2c4be876f3a53c415da7f051", "f78f4dd6144c8c401e76d0bc8e79fdd91ad9d826c7ec1a46873de2d24fa5a8c7", "SYS06 STATE01 C03 C37 POOL17 学习原价和权限交集、预选评分原流入、扫描至模拟成交前的时点核验、决策缓存与日线、埋伏池原量额分列和流通市值释义。未变更总市值入池条件或评分阈值。"],
+  ["src/core/candidate-entry-receipt.js", null, "b9fba9952d9e9dd550141ea620916d08e9350140f22ee14836832056f711a3c4", "STATE01 核实原批次、价格及有效期，限制研究候选进入模拟账，独立保留成交价检查。"],
+  ["src/core/candidate-scan-coverage.js", "5f40627fd78d90481a2e1043b3376b074927093c7bcc1ebef2fd7ac994513603", "32a7c8e64429323727911d0318130b8dfb7afb85fc4129a14cfcb3b0fdce156b", "C03 FD179 在预筛与六条件准入核实批次时间及质量和数据源的原始否决，仍保留排除分母。"],
+  ["src/core/daily-pick-review.js", "cb317c6dab539202dafcfb092e896043151d4d743b02210c1f93a8f9c1574a1d", "3c2d7d1fb69bd1cfc384c69c80a21b3dd1c2a6aa74938d712298450142608bc9", "C37 冻结日选前核实账本和决策卡片逐条一致，指纹纳入原可得和到期时点，旧档无新增字段时沿用原始格式。"],
+  ["src/core/decision-center.js", "36e81f5ea207b335720a0cc64d8a064364269dfd051bc7db0a039d2b42f6bef1", "638dd5e001f9cb2e27aa2b1774e89cf167589be46483b3a2a6542a5cd49a42d9", "FD155 FD156 FD157 决策合并时检查同刻原始报价的每份回执，取最严格权限与时限，核实策略时间、入选分母及支撑价位。"],
+  ["src/core/decision-market-input.js", null, "4bb3155d508dcd7577412d54e7919d97b97b535f9b57bba012661b2e6a805255", "C37 绑定价格缓存、原始报价和前复权日线到同股的实际取得时点，冲突不回退生成价位。"],
+  ["src/core/decision-model.mjs", "242be06c76f807bf1003089fbfd64bcb8ce108bbe53f4dd3645b6f84d86ce3ed", "438ce48acbd7b58634557b7867a1f3c21c3435b5d45c39e73c5bb17f766b0c3e", "C37 保留同刻拒绝与原报价可用期，兼容旧版依据字段，陈旧输入不生成新决策。"],
+  ["src/core/decision-quote-receipt.js", null, "3392c8fc5afa9805d2f13653e3d5ae7d2a40a6d3e494ae324631a9ea82db1662", "SYS06 C37 集中核验原价、标的、来源、风险和供应商权限，存档前比对报价、入选卡和总账。"],
+  ["src/core/quote-observation-view.js", "5c44d6ac58e91853141615a11d7bd0ed9476d7a3cba9ae45e2cba7e54ca99271", "f59759fc2bbea113c33d0714aeb980110d33720a3c8704a6001e132001595c44", "FD179 SYS42 延续原基础研究窗口并核查供应商附加时钟、嵌套权限及收盘原时点，不借缓存续期。"],
+  ["src/core/recommendation-evidence-review.js", "a5da06eaed2543eaf9de4d083087e05f59db5f25fb16d6a1135b0cd42a726cd3", "36422b22ecc9b0b7b32de0b6dc763b68e714822a00dc1f8f8c286e51a47148bf", "SYS06 取根与嵌套回执的最早截止，只有通过原基础观察的瞬时超时可保留为研究，双用途权限均关闭。"],
+  ["src/core/system-pick-rules.mjs", "d99f6a76324b6cc64a0e84c758d2b1764afe28a968ec94e1857b1dcacda6e8db", "b60c31b60aac124b98ecb3566202a2578848f1d43ff6d1bac5712ee749585f16", "STATE01 精选原码和日期核查加入延迟、用途否决、最早可知时间和失效时间，保持双端纯规则一致。"]
+]

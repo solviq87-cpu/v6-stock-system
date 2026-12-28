@@ -1,0 +1,68 @@
+{
+  "denied": {
+    "/api/decision-center/pick-review": [
+      "anonymous",
+      "view"
+    ],
+    "/api/learnall-status": [
+      "anonymous",
+      "view"
+    ]
+  },
+  "viewerAction": false,
+  "runs": [
+    {
+      "width": 1440,
+      "C23": {
+        "day": "2026-12-21",
+        "status": "no-freeze",
+        "asOf": 1797899596378
+      },
+      "C37": {
+        "day": "2026-12-21",
+        "status": "no-freeze",
+        "asOf": 1797899596879
+      },
+      "recovered": [
+        "pick-review",
+        "learnall-status"
+      ],
+      "cancelledPosts": 0,
+      "confirmedPosts": 1,
+      "receipt": {
+        "pending": 0,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 0
+      },
+      "newOutcomes": 0
+    },
+    {
+      "width": 390,
+      "C23": {
+        "day": "2026-12-21",
+        "status": "no-freeze",
+        "asOf": 1797899606371
+      },
+      "C37": {
+        "day": "2026-12-21",
+        "status": "no-freeze",
+        "asOf": 1797899607105
+      },
+      "recovered": [
+        "pick-review",
+        "learnall-status"
+      ],
+      "cancelledPosts": 0,
+      "confirmedPosts": 1,
+      "receipt": {
+        "pending": 0,
+        "attempted": 0,
+        "fetched": 0,
+        "resolved": 0
+      },
+      "newOutcomes": 0
+    }
+  ],
+  "scope": "隔离空库，未验证真实跨日标签或实体手机"
+}

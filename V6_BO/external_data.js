@@ -215,7 +215,7 @@ function combineMarginSummaries(sse, szse, receivedAt) {
     const sum = key => [sse[key],szse[key]].every(Number.isFinite) ? sse[key] + szse[key] : null;
     return { ...base, date:sse.date, partial:false, scope:'sse+szse-summary-ex-bse',
       rzBalance:sse.rzBalance + szse.rzBalance, rqBalance:sse.rqBalance + szse.rqBalance,
-      rzBuyAmount:sum('rzBuyAmount'), rqSellShares:sum('rqSellShares') };
+      totalBalance:sum('totalBalance'), rzBuyAmount:sum('rzBuyAmount'), rqSellShares:sum('rqSellShares') };
   }
   const present = sse || szse;
   return { ...base, date:sse && szse ? null : present.date, partial:true,
@@ -224,6 +224,21 @@ function combineMarginSummaries(sse, szse, receivedAt) {
 }
 const marginRestricted = e => e?.code === 'MARKET_RESTRICTED' || [401,403,429].includes(e?.status ?? e?.response?.status);
 const marginDayOffset = (day, offset) => new Date(Date.parse(day + 'T00:00:00Z') + offset * 86400000).toISOString().slice(0,10);
+async function fetchMarginDay(date,read=jget){
+  if(!date||marginDay(date)!==date||date>extDay(Date.now()))throw Error('两融归档日期无效');
+  const compact=date.replaceAll('-','');
+  const sseUrl='https://query.sse.com.cn/marketdata/tradedata/queryMargin.do?isPagination=true&pageHelp.pageSize=10&pageHelp.pageNo=1&pageHelp.beginPage=1&pageHelp.cacheSize=1&pageHelp.endPage=5&stockCode=&beginDate='+compact+'&endDate='+compact+'&tabType=';
+  const szseUrl='https://www.szse.cn/api/report/ShowReport/data?SHOWTYPE=JSON&CATALOGID=1837_xxpl&TABKEY=tab1&txtDate='+date;
+  async function get(url){
+    try{return await read(url);}catch(e){if(marginRestricted(e))throw e;return null;}
+  }
+  const sh=await get(sseUrl),sz=await get(szseUrl),at=Date.now();
+  const first=sh&&normalizeSseMarginSummary(sh,at).find(r=>r.date===date);
+  const second=sz&&normalizeSzseMarginSummary(sz,date,at);
+  const result=combineMarginSummaries(first,second,at);
+  if(!result)throw Error('两所均无可核验的当日披露');
+  return result;
+}
 async function fetchMargin() {
   const startedAt = Date.now();
   if (!extClock(startedAt)) throw Error('两融采集时钟无效');
@@ -255,29 +270,40 @@ async function fetchMargin() {
 }
 // T+1 日频降频：每小时至多真实抓取一次；间隔内复用上次结果（receivedAt 不刷新，
 // 不冒充新抓取）或重抛上次错误（mergeExt 保留旧值+stale），不再 60 秒一轮打交易所。
-let _marginAttempt = { at:0, result:null, error:null };
+let marginAttempt;
 async function fetchMarginThrottled() {
   const now = Date.now();
-  if (_marginAttempt.at && now - _marginAttempt.at < MARGIN_MIN_INTERVAL_MS) {
-    if (_marginAttempt.result) return _marginAttempt.result;
-    throw _marginAttempt.error;
+  if (!extClock(now) || (marginAttempt && now < marginAttempt.at)) throw Error('两融采集时钟无效或倒退');
+  // 缓存同一轮的 Promise，进行中、成功、失败都只占一次额度。
+  if (!marginAttempt || (!marginAttempt.pending && now - marginAttempt.at >= MARGIN_MIN_INTERVAL_MS)) {
+    const attempt = {at:now, pending:true};
+    attempt.read = Promise.resolve().then(fetchMargin).finally(() => { attempt.pending = false; });
+    marginAttempt = attempt;
   }
-  _marginAttempt = { at:now, result:null, error:null };
-  try { const result = await fetchMargin(); _marginAttempt.result = result; return result; }
-  catch (e) { _marginAttempt.error = e; throw e; }
+  const attempt = marginAttempt;
+  const result = await attempt.read;
+  const end = Date.now();
+  if (!extClock(end) || !extClock(result.receivedAt) || result.receivedAt < attempt.at ||
+      end < result.receivedAt || end < now) throw Error('两融采集时钟无效或倒退');
+  return structuredClone(result);
 }
 
 // ── 财报（业绩预告/财报季，A股年报季报）── datacenter-web RPT_LICO_FN_CPD（2026-10-13 实测可用）
 //    行含 BASIC_EPS/PARENT_NETPROFIT/YSTZ(营收同比)/SJLTZ(净利润同比)/DATATYPE(2025年 年报)。
 //    解禁/增减持/调研/舆情/汇率 本网络报表未注册→诚实降级。
-const FIN_URL = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REPORTDATE,BASIC_EPS,PARENT_NETPROFIT,YSTZ,SJLTZ,DATATYPE,UPDATE_DATE&pageSize=40&sortColumns=UPDATE_DATE&sortTypes=-1&source=WEB&client=WEB';
+const FIN_URL = 'https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=SECUCODE,SECURITY_CODE,SECURITY_NAME_ABBR,TRADE_MARKET,REPORTDATE,BASIC_EPS,PARENT_NETPROFIT,YSTZ,SJLTZ,DATATYPE,UPDATE_DATE&pageSize=40&sortColumns=UPDATE_DATE&sortTypes=-1&source=WEB&client=WEB&filter='+encodeURIComponent('(SECURITY_TYPE_CODE="058001001")');
 function normalizeFinancialPage(j,receivedAt){
  if(!extClock(receivedAt)||j?.success!==true||!Array.isArray(j.result?.data)||!j.result.data.length||j.result.data.length>40)
   throw Error('财报原始报表无效');
  const day=extDay(receivedAt),valid=[];
  for(const r of j.result.data){
-  if(!r||typeof r!=='object'||typeof r.SECURITY_CODE!=='string'||!/^\d{6}$/.test(r.SECURITY_CODE)||
-     !(typeof r.TRADE_MARKET==='string'&&/沪|深/.test(r.TRADE_MARKET)||typeof r.SECUCODE==='string'&&/(SH|SZ)$/i.test(r.SECUCODE)))continue;
+  // A page of all security types can consist entirely of NEEQ
+  // corrections. Filter upstream, then cross-check the exchange locally.
+  if(!r||typeof r.SECURITY_CODE!=='string')continue;
+  const exchange=/^(?:60|68)\d{4}$/.test(r.SECURITY_CODE)?'SH':/^(?:00|30)\d{4}$/.test(r.SECURITY_CODE)?'SZ':null;
+  if(!exchange||r.SECUCODE!=null&&r.SECUCODE!==r.SECURITY_CODE+'.'+exchange)continue;
+  const market=typeof r.TRADE_MARKET==='string'?r.TRADE_MARKET.trim():'';
+  if(market?!(exchange==='SH'?/^(沪|上交所)/:/^(深|深交所)/).test(market):!r.SECUCODE)continue;
   const reportdate=marginDay(r.REPORTDATE);
   if(!reportdate||reportdate>day||!/-(03-31|06-30|09-30|12-31)$/.test(reportdate))continue;
   const updatedSrc=typeof r.UPDATE_DATE==='string'&&r.UPDATE_DATE.length<=64?r.UPDATE_DATE:null;
@@ -313,13 +339,36 @@ async function fetchFinancials() {
 
 // 宏观/政策/舆情：走平台已有 news 通道（analysis 层从公告/新闻流抽取），本模块不重复造轮子。
 
-async function fetchAll() {
+// The page is a small sample of disclosures, not a symbol financial feed.
+// A cache hit must preserve both the original receipt time and its provenance.
+const FINANCIAL_TTL=60*60*1000;
+function retainedFinancialPage(previous,now){
+ const f=previous?.items?.financials;
+ if(previous?.ok?.financials!==true||previous.fail?.financials!=null||!f||f.stale||f.error||f.mock||f.partial||f.simulated||
+    !extClock(now)||!extClock(f.receivedAt)||now<f.receivedAt||now-f.receivedAt>=FINANCIAL_TTL||
+    f.source!=='eastmoney'||f.coverage!=='provider-limited-latest-report-page'||
+    !marginDay(f.reportSeason)||f.reportSeason>extDay(f.receivedAt)||
+    !/-(03-31|06-30|09-30|12-31)$/.test(f.reportSeason)||
+    !marginDay(f.updated)||f.updated>extDay(f.receivedAt)||f.providerPublishedAt!==null||
+    ![f.total,f.knownGrowthCount,f.unknownGrowthCount,f.highGrow,f.lowGrow,f.conflictingSecurityCount]
+      .every(n=>Number.isSafeInteger(n)&&n>=0)||
+    !f.total||f.total!==f.knownGrowthCount+f.unknownGrowthCount||f.highGrow+f.lowGrow>f.knownGrowthCount||
+    !Array.isArray(f.top)||f.top.length!==Math.min(f.knownGrowthCount,5)||
+    new Set(f.top.map(x=>x?.code)).size!==f.top.length)return null;
+ const inert=r=>Object.entries(displayOnly).every(([k,v])=>r?.[k]===v);
+ if(!inert(f)||!f.top.every((r,i)=>inert(r)&&r.source===f.source&&r.receivedAt===f.receivedAt&&
+   r.reportdate===f.reportSeason&&/^(?:60|68|00|30)\d{4}$/.test(r.code)&&!r.stale&&!r.error&&
+   Number.isFinite(r.sjltz)&&(!i||r.sjltz<=f.top[i-1].sjltz)))return null;
+ return f;
+}
+async function fetchAll(previous,readFinancials=fetchFinancials) {
   const snap = { time: new Date().toLocaleString('zh-CN'), items: {}, ok: {}, fail: {} };
   let connect; const sharedConnect=()=>connect??=readConnect();
-  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', fetchFinancials]];
+  const retained=retainedFinancialPage(previous,Date.now());
+  const tasks = [['north',()=>fetchNorth(sharedConnect())], ['south',()=>fetchSouth(sharedConnect())], ['commodities', fetchCommodities], ['margin', fetchMarginThrottled], ['financials', ()=>retained||readFinancials()]];
   for (const [k, fn] of tasks) {
     try { snap.items[k] = await fn(); snap.ok[k] = true; }
-    catch (e) { snap.fail[k] = e.message; }
+    catch (e) { snap.fail[k] = e?.message || k + ' 采集失败'; }
   }
   return snap;
 }
@@ -416,7 +465,9 @@ function publicMarginReceipt(row, asOf, withPrevious=true){
   const previousSummary=withPrevious&&row.partial===true?publicMarginReceipt(row.previousSummary,row.receivedAt,false):null;
   return {...fields,scope:row.scope,source:row.source,unit:'CNY',partial:!complete,
     date:complete?fields.date:sse&&szse?null:(sse??szse)?.date??null,
-    amounts:complete?fields.amounts:[null,null,szse?.amounts[0]??null,null],
+    amounts:complete?[...fields.amounts.slice(0,3),
+      [sse,szse].every(x=>x.amounts[3]!==null&&Math.abs(x.amounts[3]-x.amounts[0]-x.amounts[1])<=5e6)&&
+      fields.amounts[3]===sse.amounts[3]+szse.amounts[3]?fields.amounts[3]:null]:[null,null,szse?.amounts[0]??null,null],
     rzBuyAmount:complete?publicAmount(row.rzBuyAmount):null,rqSellShares:complete?publicAmount(row.rqSellShares):null,
     exchanges:{sse,szse},...(previousSummary&&!previousSummary.error?{previousSummary}:{})};
 }
@@ -484,13 +535,41 @@ function displayExternalSnapshot(external, asOf=Date.now()){
   return {...selected,items:{...selected.items,margin:{...margin,note:marginScopeNote(margin),sourceQuoteAt:null,...displayOnly,...(error?{error}:{})}}};
 }
 
+// Only read an explicitly configured, private daily receipt. The shared
+// external snapshot and all strategy inputs stay untouched.
+function archivedMargin(state,directory,now=Date.now()){
+  const day=state?.closeSession?.day;
+  if(!directory||!day||marginDay(day)!==day||day>extDay(now)||state.closeSession.archiveOnlyRead!==true||
+     state.marketClock?.trading!==false||state.external?.items?.margin)return null;
+  try{
+    const row=require('./src/core/bounded-evidence-json').readBoundedJson(path.join(directory,'margin-'+day+'.json'),
+      {maxBytes:32768,localOnly:true,rejectPublic:true,requireMode600:true});
+    if(row?.date!==day||row.canNotify!==false||row.canTrade!==false||row.source!=='sse+szse'||
+       row.stale||row.retracted||row.receivedAt>now||row.receivedAt<Date.parse(day+'T15:00:00+08:00'))return null;
+    const m=displayExternalSnapshot({items:{margin:row}},now).items.margin;
+    if(m?.date!==day||m.partial!==row.partial||m.scope!==row.scope)return null;
+    for(const x of Object.values(m.exchanges)){
+      if(x&&(x.stale||x.date!==day||!marginPlausible(x.rzBalance)||!Number.isFinite(x.rqBalance)||
+        x.totalBalance!=null&&Math.abs(x.totalBalance-x.rzBalance-x.rqBalance)>5e6))return null;
+    }
+    return {...state.external,items:{...state.external?.items,margin:m}};
+  }catch{return null;}
+}
+
 function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) {
   S.external = loadExt() || { time: '', items: {} };
-  let busy = false;
+  // Do not poll a restricted disclosures feed at the quote timer cadence.
+  // A failed refresh still goes through mergeExt and keeps the prior page stale.
+  let busy = false,financialRetryAt=0;
+  const readFinancials=async()=>{
+    if(Date.now()<financialRetryAt)throw Error('财报采集退避中');
+    try{return await fetchFinancials();}
+    catch(error){financialRetryAt=Date.now()+15*60*1000;throw error;}
+  };
   const tick = async () => {
     if (busy) return; busy = true;
     try {
-      const snap = await fetchAll();
+      const snap = await fetchAll(S.external,readFinancials);
       S.external = mergeExt(S.external, snap);
       saveExt(S.external);
     } catch (e) {
@@ -512,5 +591,5 @@ function initExternalData(S, { isPrimary = true, intervalMs = 60 * 1000 } = {}) 
   return { tick };
 }
 
-module.exports = { initExternalData, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
+module.exports = { retainedFinancialPage, archivedMargin, initExternalData, fetchFinancials, fetchMarginDay, fetchAll, loadExt, mergeExt, EXT_FILE, normalizeSseMarginSummary, normalizeSzseMarginSummary, combineMarginSummaries, MARGIN_MIN_INTERVAL_MS,
   prepareExternalSnapshot,displayExternalSnapshot };

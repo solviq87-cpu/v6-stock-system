@@ -1,0 +1,65 @@
+{
+  "scope": "Muse live, historical close, browser offline, injected 503, stripped authorization",
+  "rawHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "day": "2026-12-21",
+  "snapshot": "bec29fb45c21c39f33df5a02",
+  "code": "600797",
+  "views": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "original": {
+        "close": 9.45,
+        "bars": 60,
+        "id": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc"
+      },
+      "failures": [
+        {
+          "mode": "offline",
+          "cleared": true,
+          "chart": "市场核验失败，旧图表已清空。"
+        },
+        {
+          "mode": "503",
+          "cleared": true,
+          "chart": "市场核验失败，旧图表已清空。"
+        },
+        {
+          "mode": "denied",
+          "cleared": true,
+          "chart": "未登录或授权失效，未查询。"
+        }
+      ],
+      "recoveredSameQuoteTwice": true
+    },
+    {
+      "role": "view",
+      "width": 390,
+      "original": {
+        "close": 9.45,
+        "bars": 60,
+        "id": "be4f3e324ad135374e84f0c41ce0cf1366fcef149f0149a5bbcc60903d485fcc"
+      },
+      "failures": [
+        {
+          "mode": "offline",
+          "cleared": true,
+          "chart": "市场核验失败，旧图表已清空。"
+        },
+        {
+          "mode": "503",
+          "cleared": true,
+          "chart": "市场核验失败，旧图表已清空。"
+        },
+        {
+          "mode": "denied",
+          "cleared": true,
+          "chart": "未登录或授权失效，未查询。"
+        }
+      ],
+      "recoveredSameQuoteTwice": true
+    }
+  ],
+  "physicalDevice": false,
+  "pushCalls": 0
+}

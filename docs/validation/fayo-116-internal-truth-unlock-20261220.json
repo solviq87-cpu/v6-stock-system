@@ -1,0 +1,1535 @@
+{
+  "total": 89,
+  "byCategory": {
+    "public-partial": 31,
+    "login-backend": 32,
+    "internal-ledger": 22,
+    "view-device": 4
+  },
+  "byChannel": {
+    "direct-view": 37,
+    "route": 40,
+    "poolBoard+denominator": 12
+  },
+  "items": [
+    {
+      "id": "C01",
+      "category": "public-partial",
+      "need": "tradingDay/quoteAt/receivedAt 公开报价可供，returnedFromBackground 为视图状态",
+      "unlock": "页面视图生产者供给切后台状态",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "tradingDay",
+        "quoteAt",
+        "receivedAt",
+        "returnedFromBackground"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C03",
+      "category": "public-partial",
+      "need": "七池分母/分页公开可核，逐池状态与行须内部池真值",
+      "unlock": "登录后端七池回包逐池供给",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/quant-picks|/api/auction-resonance|/api/intraday-strong|/api/wash-trend|/api/preseal|/api/shortline|/api/v6/matches",
+      "missingFields": [
+        "pools",
+        "day"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C04",
+      "category": "public-partial",
+      "need": "nextTradingDay 日历公开，frozenSignal 竞价冻结信号为内部存档",
+      "unlock": "后端竞价冻结信号存档回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/auction-review",
+      "missingFields": [
+        "code",
+        "auctionDay",
+        "frozenSignal",
+        "nextTradingDay"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C08",
+      "category": "login-backend",
+      "need": "持仓/资产/模拟盘账户真值，须登录账户隔离供给",
+      "unlock": "本人登录后宿主供给（账户锚点只认会话）",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "accountId",
+        "capital",
+        "positionValue",
+        "claimedPositionPct",
+        "missingPriceCount",
+        "claimedPnl"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C10",
+      "category": "login-backend",
+      "need": "持仓/资产/模拟盘账户真值，须登录账户隔离供给",
+      "unlock": "本人登录后宿主供给（账户锚点只认会话）",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "accountId",
+        "day",
+        "orders",
+        "displayedAccountId"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C11",
+      "category": "login-backend",
+      "need": "推送记录/回执真值，须真实通道配置与发送回执",
+      "unlock": "飞书通道配置后宿主供给 push-log 回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "logId",
+        "receipts"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C12",
+      "category": "public-partial",
+      "need": "覆盖分子分母可由公开扫描供，archiveState/lastSuccessAt 为内部采集真值",
+      "unlock": "后端检测中心回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "coverageNumerator",
+        "coverageDenominator",
+        "archiveState",
+        "lastSuccessAt",
+        "rawResponseAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C17",
+      "category": "public-partial",
+      "need": "板块/指数日公开可供，成分生效范围constituentFrom/To 无公开真源",
+      "unlock": "板块档案供给成分生效区间",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "sectorDay",
+        "constituentFrom",
+        "constituentTo",
+        "indexDay"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C18",
+      "category": "public-partial",
+      "need": "ETF 行情公开可取，大资金金额口径/估计标记须数据源真值",
+      "unlock": "ETF 份额/大资金数据源接入裁决",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/research/deep/capital-policy",
+      "missingFields": [
+        "amount",
+        "unit",
+        "source",
+        "clockAt",
+        "isEstimate",
+        "claimedAsTrade"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C19",
+      "category": "public-partial",
+      "need": "publishedAt/knownAt/source 公开公告可供，withdrawn/conclusion 为内部判断真值",
+      "unlock": "新闻证据后端供给撤回标记与结论",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/research/news-evidence",
+      "missingFields": [
+        "publishedAt",
+        "knownAt",
+        "source",
+        "withdrawn",
+        "conclusion"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C20",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "strategyVersion",
+        "sampleSize",
+        "score",
+        "calibrated"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C21",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "modelVersion",
+        "outOfSample",
+        "missingFactors",
+        "disabledFeatures"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C22",
+      "category": "internal-ledger",
+      "need": "回测任务/缓存持久化/决策账本/复盘原始记录内部真值",
+      "unlock": "后端任务与账本回读供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "route:/api/backtest/result",
+      "missingFields": [
+        "taskId",
+        "resultTaskId",
+        "cancelQueried",
+        "claimedStopped"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C23",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "originDay",
+        "days",
+        "windows"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C24",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/workspace",
+      "missingFields": [
+        "mode",
+        "source"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C26",
+      "category": "public-partial",
+      "need": "code/provider 公开可供，mode/impactChecked 为采集动作真值",
+      "unlock": "采集/导入显式触发后后端回读",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "code",
+        "provider",
+        "mode",
+        "impactChecked"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C29",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "rules",
+        "ranCount",
+        "zeroHitCount",
+        "noEvidenceCount"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C30",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/adaptive-latest",
+      "missingFields": [
+        "taskId",
+        "progressPct",
+        "failed",
+        "pageClosed",
+        "claimedTerminated"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C31",
+      "category": "internal-ledger",
+      "need": "回测任务/缓存持久化/决策账本/复盘原始记录内部真值",
+      "unlock": "后端任务与账本回读供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "route:/api/research/cache-ledger",
+      "missingFields": [
+        "scanState",
+        "cacheState",
+        "persisted",
+        "writeConfirmed",
+        "readbackOk",
+        "priorStateKept"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C32",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/capabilities",
+      "missingFields": [
+        "capacityOk",
+        "experimentReady",
+        "productionReady"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C33",
+      "category": "view-device",
+      "need": "页面/服务版本与部署提交须宿主版本真值",
+      "unlock": "宿主供给版本三元组",
+      "owner": "页面生产者/真机实测",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "pageVersion",
+        "serviceVersion",
+        "deployCommit",
+        "claimedUpdated"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C36",
+      "category": "view-device",
+      "need": "theme/density 本机偏好视图真值",
+      "unlock": "页面本机偏好生产者供给",
+      "owner": "页面生产者/真机实测",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "theme",
+        "density"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C37",
+      "category": "internal-ledger",
+      "need": "回测任务/缓存持久化/决策账本/复盘原始记录内部真值",
+      "unlock": "后端任务与账本回读供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "route:/api/decision-center",
+      "missingFields": [
+        "decisionId",
+        "batchId",
+        "version",
+        "denominator",
+        "selected",
+        "rejected",
+        "pending",
+        "arrived"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C38",
+      "category": "login-backend",
+      "need": "雷达接收/异动订阅身份与启用状态后端真值",
+      "unlock": "后端订阅回读供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "receiverId",
+        "enabled",
+        "triggers",
+        "subscriptionId"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C39",
+      "category": "login-backend",
+      "need": "投资助手历史/送达后端真值",
+      "unlock": "后端助手历史回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/investment-assistant",
+      "missingFields": [
+        "mode",
+        "historyAvailable",
+        "historyShownEmpty",
+        "deliveredClaimed"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "C40",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "code",
+        "day",
+        "mode",
+        "outcome"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV02",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "code",
+        "day",
+        "conditions"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV03",
+      "category": "internal-ledger",
+      "need": "策略竞争/因子/36规则/十四条件逐条证据为内部策略判定真值（阈值 spec 未裁决不自创）",
+      "unlock": "策略口径裁决后后端判定供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "code",
+        "day",
+        "rules"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV06",
+      "category": "internal-ledger",
+      "need": "回测任务/缓存持久化/决策账本/复盘原始记录内部真值",
+      "unlock": "后端任务与账本回读供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "conclusionDay",
+        "chartValues",
+        "rawValues"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV07",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "code",
+        "day",
+        "scene",
+        "evidenceCode",
+        "evidenceDay",
+        "evidenceScene"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV08",
+      "category": "public-partial",
+      "need": "rowCount 可随池行供，poolState（没运行/未判/零命中）为内部运行真值",
+      "unlock": "宿主供给池运行状态",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "poolId",
+        "rowCount",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV09",
+      "category": "internal-ledger",
+      "need": "学习档案/精选隔离/异动批次内部账本",
+      "unlock": "内部账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "poolId",
+        "modelVersion",
+        "learningProfileDay"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV10",
+      "category": "internal-ledger",
+      "need": "学习档案/精选隔离/异动批次内部账本",
+      "unlock": "内部账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "inputCount",
+        "keptCount",
+        "invalidatedCount"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV11",
+      "category": "internal-ledger",
+      "need": "学习档案/精选隔离/异动批次内部账本",
+      "unlock": "内部账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "batchId",
+        "candidateCount",
+        "summaryAt",
+        "batchAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV12",
+      "category": "public-partial",
+      "need": "封单金额公开池 fund 可供，promoted/sealVerified 晋级核验为内部真值",
+      "unlock": "后端晋级核验回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "poolId",
+        "null:sealedAmount",
+        "null:promoted",
+        "null:sealVerified"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "EV14",
+      "category": "view-device",
+      "need": "缺项呈现五要素须页面错误上下文生产者",
+      "unlock": "页面视图生产者供给",
+      "owner": "页面生产者/真机实测",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "missingItems",
+        "errorText",
+        "cause",
+        "impact",
+        "recheckCondition"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN004",
+      "category": "public-partial",
+      "need": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+      "unlock": "登录后端取声明路由回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/auction-resonance",
+      "missingFields": [
+        "day",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN005",
+      "category": "public-partial",
+      "need": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+      "unlock": "登录后端取声明路由回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/intraday-strong",
+      "missingFields": [
+        "day",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN006",
+      "category": "public-partial",
+      "need": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+      "unlock": "登录后端取声明路由回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/wash-trend",
+      "missingFields": [
+        "day",
+        "count",
+        "items",
+        "snapshotDay"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN007",
+      "category": "public-partial",
+      "need": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+      "unlock": "登录后端取声明路由回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/preseal",
+      "missingFields": [
+        "day",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN008",
+      "category": "public-partial",
+      "need": "声明路由为内部候选池，公开行情只能供候选原料，items/count 须内部判定",
+      "unlock": "登录后端取声明路由回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/shortline",
+      "missingFields": [
+        "day",
+        "candidates",
+        "snapshotDay",
+        "marketFrozen"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN011",
+      "category": "login-backend",
+      "need": "策略统计/仪表盘后端真值（版本/样本/胜率口径）",
+      "unlock": "后端策略路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/reference-strategy-stats",
+      "missingFields": [
+        "strategyVersion",
+        "sampleSize",
+        "winCount",
+        "claimedWinRate"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN015",
+      "category": "login-backend",
+      "need": "K线策略标记为内部策略标注真值（K线本身公开）",
+      "unlock": "后端 kline-marks 回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/kline-marks",
+      "missingFields": [
+        "code",
+        "day",
+        "marks"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN016",
+      "category": "public-partial",
+      "need": "竞价行情公开可取，竞价日志/原分时归档为内部真值",
+      "unlock": "登录后端取竞价日志/复盘回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/auction-log",
+      "missingFields": [
+        "day",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN017",
+      "category": "public-partial",
+      "need": "竞价行情公开可取，竞价日志/原分时归档为内部真值",
+      "unlock": "登录后端取竞价日志/复盘回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/auction-review",
+      "missingFields": [
+        "code",
+        "auctionDay",
+        "nextDayReturnPct"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN018",
+      "category": "login-backend",
+      "need": "策略统计/仪表盘后端真值（版本/样本/胜率口径）",
+      "unlock": "后端策略路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/strategy/dashboard",
+      "missingFields": [
+        "day",
+        "strategies"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN021",
+      "category": "login-backend",
+      "need": "持仓/资产/模拟盘账户真值，须登录账户隔离供给",
+      "unlock": "本人登录后宿主供给（账户锚点只认会话）",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/holdings",
+      "missingFields": [
+        "accountId",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN047",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/lock/devices",
+      "missingFields": [
+        "count",
+        "devices"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN048",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/devices",
+      "missingFields": [
+        "count",
+        "devices"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN049",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/lock/phone",
+      "missingFields": [
+        "findState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN050",
+      "category": "login-backend",
+      "need": "推送记录/回执真值，须真实通道配置与发送回执",
+      "unlock": "飞书通道配置后宿主供给 push-log 回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/push-log",
+      "missingFields": [
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN053",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/release/requests",
+      "missingFields": [
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN067",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/lock/status",
+      "missingFields": [
+        "authenticated",
+        "role",
+        "expiresAt",
+        "nowAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN072",
+      "category": "login-backend",
+      "need": "锁/设备/发布请求：须本人登录会话真值，开发侧不可自产，敏感值不入供数",
+      "unlock": "本人登录后宿主取声明路由回包供给",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/lock/pending-status",
+      "missingFields": [
+        "pendingCount",
+        "oldestPendingAt",
+        "nowAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN076",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/workspace",
+      "missingFields": [
+        "page",
+        "pageSize",
+        "total",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN079",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/stock-observations",
+      "missingFields": [
+        "code",
+        "rows"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN080",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/stock-observation-status",
+      "missingFields": [
+        "queued",
+        "running",
+        "failed",
+        "done"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN081",
+      "category": "public-partial",
+      "need": "板块清单公开可取，archiveDay 档案口径当前快照不得冒充",
+      "unlock": "后端板块档案回包（archiveDay+source）",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "route:/api/research/public-sectors",
+      "missingFields": [
+        "sectorId",
+        "archiveDay",
+        "source"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN085",
+      "category": "login-backend",
+      "need": "研究记忆/观察/档案/证据工作台后端真值",
+      "unlock": "登录后端取研究类路由回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/stock-memory",
+      "missingFields": [
+        "code",
+        "memoryDay",
+        "source"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN091",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/risk-center",
+      "missingFields": [
+        "day",
+        "riskLevel",
+        "evidenceCount"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN092",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/agent-status",
+      "missingFields": [
+        "agentState",
+        "heartbeatAt",
+        "nowAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN094",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/adaptive-latest",
+      "missingFields": [
+        "runId",
+        "status"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN098",
+      "category": "login-backend",
+      "need": "学习状态/样本数后端真值",
+      "unlock": "后端 learn-status 回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/learn-status",
+      "missingFields": [
+        "learnState",
+        "updatedAt",
+        "sampleCount"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN100",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/learning-runtime",
+      "missingFields": [
+        "runtimeReady",
+        "conditions"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "FN102",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "route:/api/research/capabilities",
+      "missingFields": [
+        "capacity",
+        "used",
+        "unit"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL03",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(竞价引力)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL04",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(盘中动量)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL08",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(异动轨迹)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL09",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(十四条件)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL12",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(趋势轨道)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL13",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(形态前沿)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL14",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(全市场扫描)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL15",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(稳态上行)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL16",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(小阳线)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL17",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(蓄势池)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL18",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(补涨链)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "POOL19",
+      "category": "public-partial",
+      "need": "逐池分母可由公开名册/扫描供，count/items 为内部池判定真值，公开池不得改名冒充",
+      "unlock": "宿主以 poolBoard 行+逐池同日分母供给（登录后端回包），或主工程裁决公开池口径替代",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "poolBoard+denominator(涨停图谱)",
+      "missingFields": [
+        "poolId",
+        "poolName",
+        "day",
+        "denominator",
+        "count",
+        "items",
+        "poolState"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R14",
+      "category": "login-backend",
+      "need": "研究运行/容量/代理/日志后端状态真值",
+      "unlock": "后端运行状态回包",
+      "owner": "本人登录后宿主取声明路由",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "runId",
+        "logLines",
+        "lastLineAt",
+        "startedAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R15",
+      "category": "internal-ledger",
+      "need": "Radar 扫描/因子/战绩/排行内部口径与账本",
+      "unlock": "Radar 后端账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "strategyId",
+        "paramKeys",
+        "scanning",
+        "lastScanAt"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R17",
+      "category": "internal-ledger",
+      "need": "Radar 扫描/因子/战绩/排行内部口径与账本",
+      "unlock": "Radar 后端账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "strategyId",
+        "factors",
+        "totalScore"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R18",
+      "category": "internal-ledger",
+      "need": "Radar 扫描/因子/战绩/排行内部口径与账本",
+      "unlock": "Radar 后端账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "signalCount",
+        "hitCount",
+        "claimedHitRate"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R20",
+      "category": "internal-ledger",
+      "need": "Radar 扫描/因子/战绩/排行内部口径与账本",
+      "unlock": "Radar 后端账本供给",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "samplePeriod",
+        "rows",
+        "rankedBy"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "R22",
+      "category": "view-device",
+      "need": "手机/电脑双端同日真机实测",
+      "unlock": "真机双端实测后供给",
+      "owner": "页面生产者/真机实测",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "desktopOk",
+        "mobileOk",
+        "sameDataDay",
+        "desktopDay",
+        "mobileDay"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW08",
+      "category": "public-partial",
+      "need": "竞价行情公开可取，复盘池 items 口径为内部归档",
+      "unlock": "后端集合竞价复盘回包",
+      "owner": "宿主/后端回包（公开部分已验）",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "count",
+        "items"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW09",
+      "category": "internal-ledger",
+      "need": "复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推",
+      "unlock": "内部复盘账本供给（首次确认凭据口径）",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "denominator",
+        "selected",
+        "hitCount"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW10",
+      "category": "internal-ledger",
+      "need": "复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推",
+      "unlock": "内部复盘账本供给（首次确认凭据口径）",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "cohortSize",
+        "stillValid",
+        "claimedRate"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW11",
+      "category": "internal-ledger",
+      "need": "复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推",
+      "unlock": "内部复盘账本供给（首次确认凭据口径）",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "strategyId",
+        "sampleSize",
+        "winCount",
+        "claimedWinRate"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW12",
+      "category": "internal-ledger",
+      "need": "复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推",
+      "unlock": "内部复盘账本供给（首次确认凭据口径）",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "planDay",
+        "watchCodes"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    },
+    {
+      "id": "REVIEW13",
+      "category": "internal-ledger",
+      "need": "复盘分母/命中/持续性/观察计划/历史档案为内部账本真值，公开行情不得反推",
+      "unlock": "内部复盘账本供给（首次确认凭据口径）",
+      "owner": "内部账本/策略口径供给方",
+      "supplyNeed": "direct-view(supplyById)",
+      "missingFields": [
+        "day",
+        "archiveDay",
+        "source"
+      ],
+      "stateWithoutSupply": "missing",
+      "acceptance": "sourceKind=fetched喂入后auditP1aRealPayloads+adjudicateP1a116Closure复跑，ready+ok+无missing/conflicts/externalRemaining才候选，中央裁决销账",
+      "antiFake": "公开原料不改名内部真值；拒绝/模拟信封整条不供；敏感值不入供数；阈值不自创"
+    }
+  ],
+  "remaining309": 309,
+  "signoffDelta": 0,
+  "countsAsReal": false,
+  "line": "116内部真值解除包89条（public-partial31/login-backend32/internal-ledger22/view-device4），材料齐待真值喂入，转完整0",
+  "_historicalNote": "本文/快照中308/309为写作时点历史记录，保留原值；现行剩余307（中央台账§16：FD025 309→308、C31 308→307，307=ready100+blocked207），不得作现行分母/重复销账。（2026-12-20 307口径防重门滚动复核）"
+}

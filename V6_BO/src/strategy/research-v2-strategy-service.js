@@ -16,7 +16,7 @@ function evaluateCandidate({stock={},market={},strategies,requireLiquidityEviden
   if(ownedContext)indicatorContext=createHistoricalIndicatorContext();
   try{
   const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});
-  const pack=strategies||loadPack();
+  const pack=strategies||require('./strategy-run').defaultPack(loadPack);
   // Bind the actual evaluated pack, not the application release or another strategy.
   const strategyVersion=!Array.isArray(pack)&&typeof pack.version==='string'&&pack.version.trim()&&pack.version.length<=160?pack.version:null;
   let strategyConfigHash=null;
@@ -41,4 +41,4 @@ function rankCandidates({stocks=[],market={},strategies,requireLiquidityEvidence
   return stocks.map(stock=>evaluateCandidate({stock,market,strategies,requireLiquidityEvidence}))
     .sort((a,b)=>Number(b.pass)-Number(a.pass)||b.finalScore-a.finalScore);
 }
-module.exports={loadPack,evaluateCandidate,rankCandidates};
+module.exports={loadPack,evaluateCandidate,rankCandidates:require('./strategy-run').bind(rankCandidates)};

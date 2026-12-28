@@ -1,0 +1,105 @@
+{
+  "page": "3cb8b4c3bf5ef3c081bdebe8d426c1c6007394a0c9c8d86ac7af2683dff4cfee",
+  "server": "c7960ab51e72f9b8d0970fef381f744cfb052c7618c37f5882e2c115015b368f",
+  "now": 1798005900000,
+  "output": [
+    {
+      "capital": 0,
+      "second": null,
+      "age": 0,
+      "price": 9,
+      "revision": "c8965dc832bb11945281d29a8120fce4476d4ee8b39d8fce3f3a8b9a78315b4e",
+      "bookStatus": "valued",
+      "summaryPct": null,
+      "clock": 1798005900000,
+      "eligible": true,
+      "urgent": [
+        "止损"
+      ],
+      "warnings": null,
+      "visible": "止损",
+      "tag": "red"
+    },
+    {
+      "capital": 10000,
+      "second": null,
+      "age": 0,
+      "price": 9,
+      "revision": "9c23577dede1066c845019537fae0e777a301946399a1ad14be7b63ad9b9789a",
+      "bookStatus": "valued",
+      "summaryPct": 9,
+      "clock": 1798005900000,
+      "eligible": true,
+      "urgent": [
+        "止损"
+      ],
+      "warnings": 1,
+      "visible": "止损",
+      "tag": "red"
+    },
+    {
+      "capital": 10000,
+      "second": "missing",
+      "age": 0,
+      "price": 9,
+      "revision": "15d3b810e42dc6e9acbafa22c5175244eb4ee3dcb3e5b2c9c868d3498cc9555b",
+      "bookStatus": "incomplete",
+      "summaryPct": null,
+      "clock": 1798005900000,
+      "eligible": true,
+      "urgent": [
+        "止损"
+      ],
+      "warnings": null,
+      "visible": "止损",
+      "tag": "red"
+    },
+    {
+      "capital": 10000,
+      "second": "old",
+      "age": 0,
+      "price": 9,
+      "revision": "15d3b810e42dc6e9acbafa22c5175244eb4ee3dcb3e5b2c9c868d3498cc9555b",
+      "bookStatus": "valued",
+      "summaryPct": null,
+      "clock": 1798005900000,
+      "eligible": true,
+      "urgent": [
+        "止损"
+      ],
+      "warnings": null,
+      "visible": "止损",
+      "tag": "red"
+    },
+    {
+      "capital": 10000,
+      "second": null,
+      "age": 5000,
+      "price": 10,
+      "revision": "9c23577dede1066c845019537fae0e777a301946399a1ad14be7b63ad9b9789a",
+      "bookStatus": "valued",
+      "summaryPct": 10,
+      "clock": 1798005895000,
+      "eligible": true,
+      "urgent": [],
+      "warnings": 0,
+      "visible": "持有",
+      "tag": "green"
+    },
+    {
+      "capital": 10000,
+      "second": null,
+      "age": 15001,
+      "price": 9,
+      "revision": "9c23577dede1066c845019537fae0e777a301946399a1ad14be7b63ad9b9789a",
+      "bookStatus": "valued",
+      "summaryPct": null,
+      "clock": 1798005884999,
+      "eligible": false,
+      "urgent": [],
+      "warnings": null,
+      "visible": "仅估值，风险待核对",
+      "tag": "amber"
+    }
+  ]
+}

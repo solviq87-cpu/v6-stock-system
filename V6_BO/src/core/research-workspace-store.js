@@ -21,7 +21,8 @@ function canonical(value,depth=0){
  }throw Error('研究记录必须为有限JSON数据');
 }
 const encode=value=>JSON.stringify(canonical(value));
-const digest=value=>crypto.createHash('sha256').update(encode(value)).digest('hex');
+const digestCanonical=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const digest=value=>digestCanonical(canonical(value));
 function privateRoot(root,create=false){
  if(typeof root!=='string'||!path.isAbsolute(root)||root.includes('\0'))throw Error('研究存储需要私有绝对路径');
  const full=path.resolve(root);if(full===path.parse(full).root||full.split(path.sep).some(p=>p.toLowerCase()==='public'))throw Error('禁止公开研究存储');
@@ -65,9 +66,12 @@ function readVerifiedEventsOnce(root,{asOf,includeReceipt},cost){
   if(!e||typeof e!=='object'||Array.isArray(e))throw Error('研究历史完整性校验失败');
   const {hash,...body}=e,revisionMap=e.kind==='preset'?presets:revisions,revisionKey=e.kind==='preset'?e.data?.name:e.kind;
   const nextRevision=(revisionMap.get(revisionKey)||0)+1;
-  if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(previous?.hash??null)||digest(body)!==hash||
+  // Both original digests cover the same nested payload at the same depth.
+  // Normalize it once per read. Keep both hashes and the on-disk format.
+  const normalized=canonical(body);
+  if(e.schemaVersion!==1||e.sequence!==i+1||e.previousHash!==(previous?.hash??null)||digestCanonical(normalized)!==hash||
     !EVENT_KINDS.includes(e.kind)||!Object.hasOwn(e,'data')||typeof e.requestId!=='string'||!/^[a-zA-Z0-9_-]{8,100}$/.test(e.requestId)||requests.has(e.requestId)||
-    e.inputHash!==digest({kind:e.kind,data:e.data})||e.revision!==nextRevision||
+    e.inputHash!==digestCanonical({data:normalized.data,kind:normalized.kind})||e.revision!==nextRevision||
     !Number.isSafeInteger(e.recordedAt)||e.recordedAt<=0||e.recordedAt>Date.now()||previous&&e.recordedAt<previous.recordedAt||
     Number.isSafeInteger(e.data?.asOf)&&e.data.asOf>e.recordedAt||
     Object.keys(FLAGS).some(k=>e[k]!==FLAGS[k]))throw Error('研究历史完整性校验失败');

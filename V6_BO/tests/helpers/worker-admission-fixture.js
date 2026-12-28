@@ -17,6 +17,11 @@ const freePort=()=>new Promise((resolve,reject)=>{
 });
 async function createFixtureService({adaptive=false,singleCpu=false,startupPause=''}={}){
  const boundary=isolation(),before=boundary.inventory(),fixture=boundary.create();
+ const retiredToken=crypto.randomBytes(32).toString('hex');
+ const accessFile=path.join(fixture.root,'access.json'),access=JSON.parse(fs.readFileSync(accessFile));
+ access.view={devices:{[crypto.createHash('sha256').update(retiredToken).digest('hex')]:{role:'view'}}};
+ fs.writeFileSync(accessFile,JSON.stringify(access));
+ let device=fixture.device;
  const preload=path.join(fixture.root,'worker-admission-fixture.cjs');
  fs.copyFileSync(path.join(__dirname,'worker-admission-fixture-preload.cjs'),preload);
  fs.copyFileSync(path.join(source,'config/research-calendar-2026.json'),path.join(fixture.root,'config/research-calendar-2026.json'));
@@ -68,17 +73,19 @@ async function createFixtureService({adaptive=false,singleCpu=false,startupPause
   const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('fixture command timeout: '+op));},30000);
   pending.set(id,{resolve,reject,timer});child.send({id,op,input});
  });
- async function login(role='edit'){
-  const result=await request('/api/lock/unlock',{method:'POST',body:{
-   password:role==='edit'?'V6-FIXTURE-EDIT-ONLY-20261114':'V6-FIXTURE-VIEW-ONLY-20261114',role:'auto',fp:'B13-B15-fixture-'+role}});
-  assert.equal(result.value.ok,true);assert.equal(result.value.role,role);return result.value.token;
+ async function login(){
+  const result=await request('/api/lock/unlock',{method:'POST',token:device,body:{
+   password:'V6-FIXTURE-EDIT-ONLY-20261114',role:'edit',fp:'fixture-device-1'}});
+  assert.equal(result.value.ok,true);assert.equal(result.value.role,'edit');
+  assert.ok(result.value.deviceToken);assert.ok(result.value.token);
+  device=result.value.deviceToken;return result.value.token;
  }
  async function close(){
   await stop();const violations=fs.existsSync(fixture.violations)?fs.readFileSync(fixture.violations,'utf8'):'';
   fs.rmSync(fixture.root,{recursive:true,force:true});assert.equal(violations,'','private-copy boundary');
   assert.deepEqual(boundary.inventory(),before,'source private state changed');
  }
- try{await start();return {root:fixture.root,request,command,login,close,async restart(){await stop();await start();}};}
+ try{await start();return {root:fixture.root,get base(){return 'http://127.0.0.1:'+port;},request,command,login,retiredToken,close,async restart(){await stop();await start();}};}
  catch(error){await close();throw error;}
 }
 function factorPayload(stocks=100){

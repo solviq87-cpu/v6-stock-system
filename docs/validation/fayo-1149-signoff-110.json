@@ -1,0 +1,39 @@
+{
+  "batch": "1149-110",
+  "reviewedCommit": "6221c2e2f606580e30f9cd27d66939187ba5688a",
+  "reviewedAt": "2026-12-23T13:36:20+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户授权按原始标准自主正式验收，仅限字段，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "FD104 申报估值仓位字段",
+  "impactReview": "同一版本真实连续交易窗口，隔离申报、原行情适配器，未改产品与阈值。未使用竞价或历史价格作盘中证据。",
+  "testedSHA256": {
+    "V6_BO/server.js": "d619c8480fc14b53c762224228a41532d1e1852af4185d31b1939240b56367d5",
+    "V6_BO/scripts/verify-live-declared-position.py": "539b52fc48864d74e14eff05826d24580588cf8ff29a1932a8f84aa9d23805da",
+    "V6_BO/scripts/verify_brief58.py": "9bb5173e9a4a417d31a5306a3cc17b02a685a005343d71480465e3b92d4dd576",
+    "V6_BO/public/nova/account-readout.mjs": "d62ce5750592e85500219bb7bbee85f51aa8ace15c8e41c82a866a80a7af4c3a",
+    "V6_BO/public/nova/operations.js": "3731bc47f5b4410d7db2ea7349760a320a13da6902e4e654a7ee30b151e41df9"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-declared-position-pm.json": "88a5e1901005190b2627238caebfa4e272bde3180bcdacf503e788bcdaf8a075",
+    "fayo-1149-holding-valuation.json": "0dcce4ae8e424294ca0cc5427e999fdd07b2eaae99195038c2099c2c6d9ceb69",
+    "fayo-1149-holding-pending.json": "94f0d698c56f0a9ec4ef75b29e27901f37d3ccccce602fb309e3fc276cb4fede",
+    "fayo-1149-declaration-expiry.json": "72ecd0138077627d0361db0e14a2f6461c1e63fac45a466a5b862018ecee7dea"
+  },
+  "items": [
+    {
+      "id": "FD104",
+      "subject": "C07、C08、C09 GET /api/holdings summary.positionPct",
+      "group": "申报仓位",
+      "decision": "正式验收",
+      "finding": "12 月 23 日下午临时申报 600519 共 100 股、资金 100 万元。两次腾讯行情 1530.51、1532 元，市值 153051、153200 元。双宽 C07/C08/C09 和风控显示 15.3%，各自报价过 15 秒后仓位转未知。复用空仓真零及缺价未知回执。",
+      "evidence": [
+        "fayo-1149-declared-position-pm.json",
+        "fayo-1149-holding-valuation.json",
+        "fayo-1149-holding-pending.json",
+        "fayo-1149-declaration-expiry.json"
+      ],
+      "exception": "仅申报口径及到期保护。报价为单源 recent-unverified，非券商认证。390 触控模拟，未连接实盘，未发通知。"
+    }
+  ]
+}

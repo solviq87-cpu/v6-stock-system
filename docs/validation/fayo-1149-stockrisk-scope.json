@@ -1,0 +1,209 @@
+{
+  "browser": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "scopeRequests": [
+        "600276",
+        "600418"
+      ],
+      "code": "600418",
+      "coverage": 1797774077146,
+      "matches": [
+        {
+          "eventId": "202612193959706798",
+          "eventHash": "c64518bc77ac6d9d3d9759bf752893807a165402eb39b62d442ec8dc99dd6ba7",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797646559000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959703741",
+          "eventHash": "111bead3f2fb3922fd50d25551eb051ba6d77e58d54f583c641095599d15908f",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797645184000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959696216",
+          "eventHash": "02f558d4d188768c07ddaa0b9d6e64049d95a81433a51efee696fdf6938400e4",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797641967000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959712177",
+          "eventHash": "ca68383abd3717d9a292ee19ff3669de860448e47834605cfb52dd46c49177dd",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797649152000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        }
+      ],
+      "canRecommend": false
+    },
+    {
+      "width": 390,
+      "role": "edit",
+      "scopeRequests": [
+        "600276",
+        "600418"
+      ],
+      "code": "600418",
+      "coverage": 1797774077146,
+      "matches": [
+        {
+          "eventId": "202612193959706798",
+          "eventHash": "c64518bc77ac6d9d3d9759bf752893807a165402eb39b62d442ec8dc99dd6ba7",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797646559000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959703741",
+          "eventHash": "111bead3f2fb3922fd50d25551eb051ba6d77e58d54f583c641095599d15908f",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797645184000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959696216",
+          "eventHash": "02f558d4d188768c07ddaa0b9d6e64049d95a81433a51efee696fdf6938400e4",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797641967000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959712177",
+          "eventHash": "ca68383abd3717d9a292ee19ff3669de860448e47834605cfb52dd46c49177dd",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797649152000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        }
+      ],
+      "canRecommend": false
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "scopeRequests": [],
+      "code": "600418",
+      "coverage": 1797774077146,
+      "matches": [
+        {
+          "eventId": "202612193959706798",
+          "eventHash": "c64518bc77ac6d9d3d9759bf752893807a165402eb39b62d442ec8dc99dd6ba7",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797646559000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959703741",
+          "eventHash": "111bead3f2fb3922fd50d25551eb051ba6d77e58d54f583c641095599d15908f",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797645184000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959696216",
+          "eventHash": "02f558d4d188768c07ddaa0b9d6e64049d95a81433a51efee696fdf6938400e4",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797641967000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        },
+        {
+          "eventId": "202612193959712177",
+          "eventHash": "ca68383abd3717d9a292ee19ff3669de860448e47834605cfb52dd46c49177dd",
+          "source": "eastmoney-fast-news",
+          "publishedAt": 1797649152000,
+          "receivedAt": 1797774076028,
+          "knownAt": 1797774076028,
+          "association": "direct-security",
+          "sectors": [],
+          "sectorBasis": []
+        }
+      ],
+      "canRecommend": false
+    }
+  ],
+  "archivedQuote": {
+    "quoteSource": "tencent",
+    "priceBasis": "unadjusted",
+    "quoteAt": 1797581689000,
+    "receivedAt": 1797722170579,
+    "quoteFreshness": "stale",
+    "baseAnalysisAllowed": true,
+    "canTrade": false,
+    "quoteMode": "public-live-unverified",
+    "tradeDate": "2026-12-18",
+    "canNotify": false,
+    "code": "600418",
+    "name": "江淮汽车",
+    "price": 17.97,
+    "pct": 0.06,
+    "volume": 544254,
+    "volumeUnit": "lots",
+    "amount": 981270000,
+    "amountUnit": "CNY",
+    "amountMethod": "reported",
+    "turnover": 2.41,
+    "high": 18.35,
+    "low": 17.72,
+    "open": 17.98,
+    "preClose": 17.96,
+    "mktcap": 40508000000,
+    "floatCap": 40508000000,
+    "speed": null,
+    "speedStatus": "no-verified-field",
+    "listedDate": null,
+    "mainInflow": null,
+    "mainPct": null,
+    "pctChange": 0.06
+  },
+  "noCrossDayJoin": true,
+  "pushCalls": 0,
+  "coldUnknown": true
+}

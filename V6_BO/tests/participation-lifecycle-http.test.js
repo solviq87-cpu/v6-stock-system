@@ -49,7 +49,7 @@ async function setup(t) {
     }
   }
   t.after(async()=>{await stopRestarted();if(f)await f.close();fs.rmSync(clockRoot,{recursive:true,force:true});});
-  f=await createFixture({count:1,clockFile,serverSource:source});
+  f=await createFixture({enrolled:['participation-after-restart', 'withdraw-after-restart'],count:1,clockFile,serverSource:source});
   const plan=P.createParticipationPlan(input),runtime=createParticipationLifecycleRuntime({
     root:path.join(f.tmp,'data','participation-lifecycle'),clock:()=>now,isPrimary:()=>true,
     readManual:async()=>require('../src/core/manual-decision-loop').view(path.join(f.tmp,'data','manual-decision-loop'),{asOf:now})});
@@ -187,7 +187,7 @@ test('real HTTP saves exact fills, corrections and parameters with CAS and survi
   assert.equal((await f.request(endpoint,'POST',preference)).status,200);
   assert.equal((await f.request(endpoint,'POST',{...preference,locked:false})).status,409);
   await x.restart();
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'participation-after-restart',name:'relogged-editor'},'');
+  const login=await f.relogin('participation-after-restart');
   assert.equal(login.body?.ok,true,JSON.stringify(login.body));assert.ok(login.body.token);
   const response=await f.request(endpoint,'GET',null,login.body.token);assert.equal(response.status,200,JSON.stringify(response.body));
   const restored=response.body.result;
@@ -217,7 +217,7 @@ test('real HTTP withdrawal has monitor CAS and exact retries, and its source con
   const tick=await f.request('/__fixture/participation-tick','POST',{});assert.equal(tick.status,200,JSON.stringify(tick.body));
   assert.equal((await x.read()).candidates.find(p=>p.planId===x.plan.planId).state,'invalid');
   await x.restart();
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'withdraw-after-restart',name:'relogged-editor'},'');
+  const login=await f.relogin('withdraw-after-restart');
   assert.equal(login.body?.ok,true,JSON.stringify(login.body));assert.ok(login.body.token);
   const restoredResponse=await f.request(endpoint,'GET',null,login.body.token);
   assert.equal(restoredResponse.body?.ok,true,JSON.stringify(restoredResponse.body));const restored=restoredResponse.body.result;

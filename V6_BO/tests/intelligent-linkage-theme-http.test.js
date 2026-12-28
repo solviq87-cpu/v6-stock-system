@@ -11,7 +11,7 @@ test('L20/L21 original HTTP and persisted close reader carry same-scope themes, 
  assert.equal(good.rows.find(r=>r.code==='600001').reason,'同日原归因');
  assert.deepEqual(good.themeRisk.groups,[{name:'电子',sealed:1,broken:1,codes:['600002']}]);
  assert.equal(good.themeRisk.unclassifiedBroken,1);assert.equal(good.themeRisk.scope,'沪深专题池');
- assert.equal((await f.request('/api/close-review-evidence?date='+f.day,'GET',null,f.viewerToken)).status,200);
+ assert.equal((await f.request('/api/close-review-evidence?date='+f.day,'GET',null,f.viewerToken)).status,403);
  assert.equal((await f.request('/api/close-review-evidence?date=2026-02-30')).status,404);
  assert.equal((await f.request('/api/close-review-evidence','POST',{})).status,405);
  for(const mode of ['scope-conflict','overlap','mixed','withdrawn','expired']){

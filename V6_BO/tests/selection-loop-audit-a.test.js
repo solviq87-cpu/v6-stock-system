@@ -75,4 +75,18 @@ test('producer counts disclose current selected denominator beside signal versio
  const counts=reviewProducerPublications({root,day,now:at+2000}).producerCounts.yier;
  assert.equal(counts.uniqueSignalVersions,2);assert.equal(counts.selected,2);
  assert.equal(counts.currentSelected,1);assert.equal(counts.superseded,1);
+ assert.deepEqual(counts.windowCoverage,{total:10,verified:0,pendingClose:10,missingOriginal:0,unresolved:0});
+ const due=reviewProducerPublications({root,day,now:Date.parse('2026-11-23T15:30:00+08:00')});
+ assert.deepEqual(due.producerCounts.yier.windowCoverage,{total:10,verified:0,pendingClose:8,missingOriginal:2,unresolved:0});
+});
+
+test('base candidates use the original stock clock separately from historical selection',()=>{
+ const baseAt=Date.parse('2026-12-18T10:15:00+08:00');
+ const options={isJunkName:()=>false,listedDaysAgo:()=>100,capTooSmall:()=>false};
+ const rows=[600000,600001,15001].map((age,i)=>({code:String(600000+i),name:'审核',price:10,pct:1,turnover:2,
+  quoteSource:'tencent',priceBasis:'unadjusted',quoteAt:baseAt-age,receivedAt:baseAt}));
+ const screen=prescreenCandidates(rows,{...options,baseAt});
+ assert.equal(screen.exclusions['base-quote-unavailable'],1);
+ assert.deepEqual(screen.all.map(x=>x.code),['600000','600002']);
+ assert.equal(prescreenCandidates(rows,options).all.length,3);
 });

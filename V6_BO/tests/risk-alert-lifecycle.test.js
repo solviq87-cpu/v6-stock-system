@@ -226,7 +226,7 @@ test('future or missing source time cannot resolve a root and duplicate IDs are 
   assert.throws(() => observe(store, [risk(), risk()]), /标识重复/);
 }));
 test('legacy risk sender treats contradictory gateway code envelopes and HTTP 408 as uncertain, with no retry', () => space(async ({root}) => {
-  const url = 'https://open.feishu.cn/open-apis/bot/v2/hook/isolated-fixture-not-a-real-webhook';
+  const url = new URL('/open-apis/bot/v2/hook/' + 'isolated-fixture-not-a-real-webhook', 'https://open.feishu.cn').href;
   const report = {schemaVersion: 1, mode: 'manual-holding-risk-readonly', status: 'evaluated', asOf: new Date(epoch).toISOString(),
     canTrade: false, canNotify: false, verifiedLive: false, alerts: [{id: 'private-risk', code: 'loss-warning', severity: 'warning', canNotify: false}],
     counts: {positions: 1, warningAlerts: 1, withRecentSourceQuote: 0, conflictingQuotes: 0}};
@@ -240,7 +240,7 @@ test('legacy risk sender treats contradictory gateway code envelopes and HTTP 40
     assert.equal(next.status, 'deduplicated-pending-unknown'); assert.equal(calls, 1);
   }
 }));
-test('old queue retries only definite rate rejection; uncertain 429 and thrown errors never duplicate transport', () => {
+test('definite rate rejection, uncertain 429 and thrown errors never duplicate risk transport', () => {
   for (const mode of ['uncertain', 'thrown', 'definite']) {
     let calls = 0, settled = 0;
     const queue = createQueue((_text, cb) => {
@@ -249,7 +249,7 @@ test('old queue retries only definite rate rejection; uncertain 429 and thrown e
       cb(false, mode === 'uncertain' ? '送达结果未知：HTTP 429 response lost' : 'HTTP 429 Too Many Requests');
     }, {minGap: 0, retry: 2, sleep: (_ms, run) => run(), setTimer: () => 1, clearTimer() {}});
     queue.send('isolated-risk', () => { settled++; });
-    assert.equal(calls, mode === 'definite' ? 3 : 1); assert.equal(settled, 1); assert.equal(queue.running, false);
+    assert.equal(calls, 1); assert.equal(settled, 1); assert.equal(queue.running, false);
   }
 });
 test('old sender result normalization requires affirmative gateway evidence and never invents receiver proof', () => {

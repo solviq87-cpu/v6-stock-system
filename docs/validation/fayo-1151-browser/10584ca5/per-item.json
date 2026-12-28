@@ -1,0 +1,4017 @@
+{
+  "sha": "10584ca578bb5c3e0fc6e70f1e13902357461d34",
+  "formalUpdate": false,
+  "counts": {
+    "待技术裁定": 152,
+    "外部阻断42": 42,
+    "C剩余23": 23,
+    "D依赖条件33": 33,
+    "盘中待验8": 8
+  },
+  "scope": "不含已提请的18项。只列原技术复核余152及遗留106。finding为空时无新增业务证明。proof相对本目录或上级 fayo-1151-browser。原证据逐项定位见WB123及WB129。",
+  "items": [
+    {
+      "id": "09.a",
+      "status": "待技术裁定",
+      "claim": "近期A股真实行情专项 · 纳入2026年12月以来已发生且有合法完整数据支持的阶段",
+      "boundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "prior": "合法免费真实日线归档（10 标的 × 90 根）与 400 根 × 6 标的历史输入已取得；24 只合法免费真实日线 × 389 共同交易日已取得并落盘，4 个既有 CLI 真实执行",
+      "remaining": "原 500 只研究取得时点/分母/失败组仍按原条件待验。原 500 只研究取得时点、分母与失败组仍按原验收条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "09.o",
+      "status": "待技术裁定",
+      "claim": "近期A股真实行情专项 · 研究正确拒绝的股票",
+      "boundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "prior": "正确拒绝样本的日线口径已可核；scan 24/24 在质量门真实拒绝",
+      "remaining": "当日正式冻结的拒绝后效原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "09.p",
+      "status": "待技术裁定",
+      "claim": "近期A股真实行情专项 · 研究明显退化策略",
+      "boundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "prior": "walk-forward-v2 与 holdout 真实执行，status=descriptive-only、零成交",
+      "remaining": "明显退化策略的同日冻结归因原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "09.r",
+      "status": "待技术裁定",
+      "claim": "近期A股真实行情专项 · 研究行情异常导致漏选",
+      "boundary": "复用本轮500/12月9根及已完成统计，保原取得时点；优先在原入口积累新合法日线/冻结证据并补未覆盖的日线原条件，不重复本五形态或等待分钟数据，不预填全市/全策略结论。",
+      "prior": "真实共同交易日对齐（389 日，2 只标的起始日不同如实保留）",
+      "remaining": "行情异常导致漏选的原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "11.a",
+      "status": "待技术裁定",
+      "claim": "全市场大面积下跌 · 研究普跌、恐慌抛售、风险扩散、策略集体退化",
+      "boundary": "可继续真实接口合成风险洪峰且标人工；真实普跌评价须同范围全市场及策略分母",
+      "prior": "12月22日下跌4404/5574，扩大历史复算下跌1930/2652。两宽原页面与六条件分母一致。",
+      "remaining": "下跌样本已核，补同日策略及风险暴露对照，不根据跌幅推断恐慌成交。",
+      "refs": 3,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "11.b",
+      "status": "待技术裁定",
+      "claim": "全市场大面积下跌 · 分析不同策略风险暴露、错误入选比例、风险过滤价值",
+      "boundary": "可继续真实接口合成风险洪峰且标人工；真实普跌评价须同范围全市场及策略分母",
+      "prior": "历史双宽各7页330只命中代码与涨跌逐一核对。六条件逐项区分无样本、真零与未判定。",
+      "remaining": "下跌样本已核，补同日策略及风险暴露对照，不根据跌幅推断恐慌成交。",
+      "refs": 3,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "12.a",
+      "status": "待技术裁定",
+      "claim": "千股跌停及流动性枯竭 · 研究大量跌停、连续跌停、成交不足、无法合理退出",
+      "boundary": "12.b/c限定能力已有证据；12.a真实大量跌停/连续锁板与退出资料仍不足，按该条件自身补证，不能把模型成交冒真实盘口可成交。",
+      "prior": "307 原号 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。",
+      "remaining": "人工压力与续跑隔离已核。待同期真实封板、解锁、可成交量和委托顺序原件，核对当时信号与可买卖约束。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原市场快照可核查清单、量及时点，没有委托顺序或解锁的逐笔交易所回执。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "13.a",
+      "status": "待技术裁定",
+      "claim": "千股涨停及极端普涨 · 研究普涨、大量同时命中、涨停排队和买不进",
+      "boundary": "继承上界开盘拒买，避免同规则重跑；可查原多信号准入/去重容量未覆盖的有限合成，不能编造买得进",
+      "prior": "307 原号 人工压力核对千笔触限拦截、参与量、滑点、剩余现金与续跑不重复。无真实排队依据。",
+      "remaining": "人工压力与续跑隔离已核。待同期真实封板、解锁、可成交量和委托顺序原件，核对当时信号与可买卖约束。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原市场快照可核查清单、量及时点，没有委托顺序或解锁的逐笔交易所回执。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "15.a",
+      "status": "待技术裁定",
+      "claim": "盘中突然跳水 · 研究指数、板块、个股快速下跌",
+      "boundary": "可用合成突然跌价和原真实接口查处理/排队时序，保持人工标签；真实行情延迟待分钟及系统原回执",
+      "prior": "原台账留证（待集成复核） · 未逐条件验收 · 603960 两日共 288 根原生分钟记录。补同期同周期指数、板块和成员时效。五分钟记录不拆成一分钟。",
+      "remaining": "双宽阈值复算已核。补跨层同步原生行情与实际检测、排队回执。",
+      "refs": 3,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "16.a",
+      "status": "待技术裁定",
+      "claim": "高开低走与竞价失效 · 研究强竞价后开盘快速转弱",
+      "boundary": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
+      "prior": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "remaining": "浮点边界已独立复算。保留旧39差异记录，按原号补真实竞价、资金、分钟或独立后效。",
+      "refs": 3,
+      "changed": [],
+      "finding": "同日个股竞价原价与现价回读，不推定资金因果及跨日有效性。",
+      "proof": [
+        "auction-and-moves.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "16.b",
+      "status": "待技术裁定",
+      "claim": "高开低走与竞价失效 · 分析竞价信号有效窗口和失败特征",
+      "boundary": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
+      "prior": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "remaining": "浮点边界已独立复算。保留旧39差异记录，按原号补真实竞价、资金、分钟或独立后效。",
+      "refs": 3,
+      "changed": [],
+      "finding": "同日个股竞价原价与现价回读，不推定资金因果及跨日有效性。",
+      "proof": [
+        "auction-and-moves.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "17.a",
+      "status": "待技术裁定",
+      "claim": "冲高回落与突破失败 · 研究放量冲高回落、假突破、诱多、价格资金背离",
+      "boundary": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
+      "prior": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "remaining": "浮点边界已独立复算。保留旧39差异记录，按原号补真实竞价、资金、分钟或独立后效。",
+      "refs": 3,
+      "changed": [],
+      "finding": "同日个股竞价原价与现价回读，不推定资金因果及跨日有效性。",
+      "proof": [
+        "auction-and-moves.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "18.a",
+      "status": "待技术裁定",
+      "claim": "天地板与地天板 · 研究极端日内反转、信号状态快速变化",
+      "boundary": "可以合成极端逆转验证状态机，不把日OHLC断言天地先后；真实研究等待相应资料",
+      "prior": "12月23日215份公开原件9股，4股7次同信号相邻确认至失效，双宽已核各股最近一组间隔。",
+      "remaining": "已核手工双向触限与4股7组原信号变化，缺同笔双向触限时序及价格对应。",
+      "refs": 3,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "20.a",
+      "status": "待技术裁定",
+      "claim": "热点快速轮动 · 研究板块频繁切换、资金迁移、热点持续缩短和策略滞后",
+      "boundary": "先验证原同窗与成员来源控制，再用真实新资料研究轮动；强弱不能冒资金迁移",
+      "prior": "同花顺同窗封板题材逐组新增、退出、延续已接复盘。旧档未列前日独有。待连续多日同源成员、真实资金迁移及策略滞后研究。",
+      "remaining": "先核同窗、归属和来源；完整对照依赖当期成分、权重和事件原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "21.a",
+      "status": "待技术裁定",
+      "claim": "大小盘严重分化 · 研究权重、小盘、成长、价值分化",
+      "boundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+      "prior": "24 只跨主板/中小/创业/科创的真实日线已取得",
+      "remaining": "权重、小盘、成长、价值分化的同日冻结原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "21.b",
+      "status": "待技术裁定",
+      "claim": "大小盘严重分化 · 评价各策略适配范围",
+      "boundary": "以现有单股/两指数描述作来源检查，继续取得合法风格成员、大小盘分组及策略信号后研究实际适配；不将该单股命名为大小盘样本。",
+      "prior": "walk-forward-v2 真实执行、零成交、无自动晋级",
+      "remaining": "策略适配范围仍需原信号与观察期",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "22.b",
+      "status": "待技术裁定",
+      "claim": "缩量反弹与放量暴跌 · 区分弱反弹、趋势修复、风险释放和真实反转",
+      "boundary": "复用本批实际结果/39差异和边界说明；独立验证数值语义后才能讨论候选，正式策略不动。资金/竞价/分钟及历史证券资格不足只阻对应结论。",
+      "prior": "研究谓词边界已修复，114个截点双谓词独立分数复核一致。307 原号",
+      "remaining": "浮点边界已独立复算。保留旧39差异记录，按原号补真实竞价、资金、分钟或独立后效。",
+      "refs": 3,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "25.a",
+      "status": "待技术裁定",
+      "claim": "市场状态分类 · 研究牛、熊、震荡、弱修复、强加速、退潮、流动收缩及其他适用状态",
+      "boundary": "25.b自身有限能力已完成；25.a仍沿原数据/责任接续真实阶段研究，日线可独立部分不泛挂分钟不足，不改正式分类阈值或另建分类器。",
+      "prior": "389 日真实共同交易日序列已取得",
+      "remaining": "牛熊震荡等市场状态标注仍需同日冻结原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "27.a",
+      "status": "待技术裁定",
+      "claim": "全策略市场适配矩阵 · 全部现有策略按环境建立历史表现矩阵",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "既有回测引擎真实执行并保留 statistics/metrics",
+      "remaining": "全部现有策略历史表现矩阵仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "28.a",
+      "status": "待技术裁定",
+      "claim": "策略生存能力 · 研究极端下仍有统计优势和明显退化的策略",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "零成交、returnPct=0 如实记录，不宣称统计优势",
+      "remaining": "极端下策略生存能力仍需真实历史独立验证",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "31.a",
+      "status": "待技术裁定",
+      "claim": "全策略独立实验 · 全部现有正式策略独立历史验证",
+      "boundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+      "prior": "holdout 样本内外分段真实执行",
+      "remaining": "全部现有正式策略独立历史验证仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "31.b",
+      "status": "待技术裁定",
+      "claim": "全策略独立实验 · 全部现有研究策略独立历史验证",
+      "boundary": "C沿原一次评估/原注册归档两hook保存覆盖并接一致性；DAT/C/QS另补真实PIT与各原生输入。DTL先复用原已存结果，不重算四family×500或追填旧报告，不签31.a/b。",
+      "prior": "walk-forward-v2 181 段净值、361 日逐日净值真实产出",
+      "remaining": "全部现有研究策略独立历史验证仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "32.j",
+      "status": "待技术裁定",
+      "claim": "六大形态专项验证 · 分析实际可成交表现",
+      "boundary": "复用已有五形态与六风险谓词/具体不利后效；32.i有限失败模式已验收，32.h环境与32.j成交各自待真实合格资料；四股风险首次扩样另行准确冻结，不重算既有后效标签。",
+      "prior": "scan 形态池 0、lifecycle canTrade=false 如实记录",
+      "remaining": "六大形态实际可成交表现仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "40.a",
+      "status": "待技术裁定",
+      "claim": "机会容量与可成交性 · 研究不同成交量、股票规模和市场流动性下的策略可执行程度",
+      "boundary": "具备合法同源PIT市值/量额联合cohort时，复用原factor-eod-capture并显式给原monitor --capacity-input-manifest私有0600清单；按新输入身份补跑/旧身份确认复用。真实正向/规模与市场流动性结果成熟后再验40a；不重算旧1071或未执行528d标签组，不改正式策略。",
+      "prior": "真实成交量字段 389 日 × 24 只已取得",
+      "remaining": "不同成交量/规模/流动性下的可执行程度仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "41.c",
+      "status": "待技术裁定",
+      "claim": "四类样本体系 · 研究未选中但后来表现突出的股票",
+      "boundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+      "prior": "真实未选中/排除样本的日线口径已可核；未选中样本真实日线已取得，可与恢复档案 10 只标的交叉核对",
+      "remaining": "同日冻结四类样本归因原档仍待验。同日冻结的四类样本归因原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "41.d",
+      "status": "待技术裁定",
+      "claim": "四类样本体系 · 研究被排除且后来表现不佳的股票",
+      "boundary": "沿原freeze/producer journal自然积累有完整分母和身份绑定的成熟标签及基准；四类本轮null保持，不把资料不足补为零或自动成功/失败。",
+      "prior": "被排除样本真实日线已取得",
+      "remaining": "后来表现不佳的后效原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "42.b",
+      "status": "待技术裁定",
+      "claim": "成功案例研究 · 区分统计优势和偶然市场上涨",
+      "boundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "prior": "holdout 样本内外各 253/109 观察、returnPct=0、零成交",
+      "remaining": "区分统计优势与偶然上涨仍需原信号与观察期",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "44.a",
+      "status": "待技术裁定",
+      "claim": "漏选案例研究 · 分析明显上涨股票未选原因",
+      "boundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "prior": "scan 筛选漏斗 24→0 各步真实记录",
+      "remaining": "明显上涨股票未选原因的原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "45.a",
+      "status": "待技术裁定",
+      "claim": "正确拒绝研究 · 观察风险条件/策略门禁排除后的后效",
+      "boundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "prior": "真实日线与既有回测引擎已可执行",
+      "remaining": "策略门禁排除后的后效原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "45.b",
+      "status": "待技术裁定",
+      "claim": "正确拒绝研究 · 验证过滤条件真实价值",
+      "boundary": "沿原冻结和成熟检测取得可核样本与分母，按预定义期限/基准统计四类，不用事后突出股反造信号。",
+      "prior": "质量门/风险门真实拒绝链已记录",
+      "remaining": "过滤条件真实价值仍需同日冻结后效",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "48.c",
+      "status": "待技术裁定",
+      "claim": "因子消融实验 · 识别有效因子",
+      "boundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+      "prior": "public-factors 4 因子目录真实执行；24 只全部 unavailable(SOURCE_METADATA_REQUIRED)",
+      "remaining": "需 split-dividend-adjusted 复权元数据与来源证据，不伪造满足",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "48.e",
+      "status": "待技术裁定",
+      "claim": "因子消融实验 · 识别无效因子",
+      "boundary": "直接复用本批替换研究、三股完整五期限六组和全部失败；600050差异保留交原owner诊断，48.c/e按各自真实数据/独立有效性缺口接续，不重跑旧600000或本组凑绿。",
+      "prior": "因子消融的无效因子口径同受该元数据门约束",
+      "remaining": "复权元数据与证据时钟属真实数据条件",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "49.b",
+      "status": "待技术裁定",
+      "claim": "数据增量价值实验 · 研究资金独立贡献",
+      "boundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "prior": "资金独立贡献的公开因子入口真实执行并核到真实拒绝原因",
+      "remaining": "复权元数据与独立贡献实验原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "资金归档 68、100、99 批。没有通过原始响应验证及市场全范围认证的批次。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "journal-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "49.e",
+      "status": "待技术裁定",
+      "claim": "数据增量价值实验 · 研究基本面独立贡献",
+      "boundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "prior": "基本面独立贡献的公开因子入口真实执行",
+      "remaining": "复权元数据与基本面原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "49.g",
+      "status": "待技术裁定",
+      "claim": "数据增量价值实验 · 研究历史经验独立贡献",
+      "boundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "prior": "历史经验独立贡献的公开因子入口真实执行",
+      "remaining": "复权元数据与历史经验原档仍待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "51.a",
+      "status": "待技术裁定",
+      "claim": "公平策略排名 · 全部策略同数据口径",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "remaining": "核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本。",
+      "refs": 2,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "51.b",
+      "status": "待技术裁定",
+      "claim": "公平策略排名 · 全部策略同时间范围",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "remaining": "核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本。",
+      "refs": 2,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "51.c",
+      "status": "待技术裁定",
+      "claim": "公平策略排名 · 全部策略同基准",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "remaining": "核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本。",
+      "refs": 2,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "51.d",
+      "status": "待技术裁定",
+      "claim": "公平策略排名 · 全部策略同可成交条件",
+      "boundary": "从原系统注册/原评价器取得全策略清单及冻结准入，在合格共同窗口运行可支持子集，保unknown和全部失败。",
+      "prior": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "remaining": "核原注册表到评估器的冻结准入及遗漏，公平比较只取同日同股票同成本样本。",
+      "refs": 2,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "80.i",
+      "status": "待技术裁定",
+      "claim": "全系统最终实验评价 · 形成四类样本研究",
+      "boundary": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
+      "prior": "同批复核时间与归档转交已修。12月22日5批中央覆盖不全，23日15批中央均无选中及对照行，独立策略不能替代。",
+      "remaining": "同批研究证据转交已修。按预先声明的成功、漏选阈值及期限核对完整中央冻结和同期限真实后效，禁止回填事后名单。",
+      "refs": 3,
+      "changed": [],
+      "finding": "已验原日线 24 股 389 日。不能扩作当时全市场策略分母、排除及可成交证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C03",
+      "status": "待技术裁定",
+      "claim": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "七池双宽点击，66条同批分页去重，观看不发三条私池请求。部分覆盖，缺同批短线候选及完整零命中。 同日机会池撤回及恢复已隔离验证编辑10池、查看7池，未作真实入选或信号验收。",
+      "remaining": "核空值、冻结、撤回、非空逐值和角色隔离，真实入选与后效仍须同批原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原档录得 5584，实际判定 473，62 行分页 50 + 12。缺全范围命中及排除证据，非全量完成。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C07",
+      "status": "待技术裁定",
+      "claim": "自动推送偏好与实发 · 按通道和规则展示实际范围，配置版本冲突须重读，未经确认不得外发",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "双端取消不写，60/0/5 分钟冷却只变更原字段，C07/C25 与服务端逐版一致。实际外发未授权，未签收。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
+      "remaining": "逐操作核对权限、版本与失败恢复，外发和实收须另获授权。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原界面保存价格条件、共享模板，双角色恢复分列。未向外部通道投递。",
+      "proof": [
+        "configured-cards.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C11",
+      "status": "待技术裁定",
+      "claim": "推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "冻结页双宽已接服务端先核受理再分页。隔离样本区分拒绝、失败、超时与受理。无真实单条计划通知或设备实收凭据，未签。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。",
+      "remaining": "逐操作核对权限、版本与失败恢复，外发和实收须另获授权。",
+      "refs": 3,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C12",
+      "status": "待技术裁定",
+      "claim": "检测中心 · 采集退避、行情覆盖、归档状态及上次成功时点与原始应答一致",
+      "boundary": "等待盘中原批次核对。空时点、倒序不填零，不把计算等待解释为网络耗时。",
+      "prior": "双身份原检测中心每批5个接口各一次。逐源核对冷却、排队、近期传输与连续失败，同批收盘5577/5582及通知归档成功时点逐值核对。断开诊断后清除旧覆盖，原位恢复。归档不证明送达。",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 8,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C20",
+      "status": "待技术裁定",
+      "claim": "策略竞争 · 按策略版本和样本量展示竞争结果，未校准分值不称为胜率",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "双端C20显示同版收盘评分510只，首位002077为76分，报价与36规则一致。拒绝跨版本追加，恢复至100只。实时六项市场输入缺失，未排名或冒充胜率。",
+      "remaining": "缺四套策略同期原始标注与竞赛样本，不按当前策略倒算。",
+      "refs": 7,
+      "changed": [],
+      "finding": "RT052 无同批四体系原始策略归因，不能用普通命中行补算。",
+      "proof": [
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C23",
+      "status": "待技术裁定",
+      "claim": "复盘进化与学习 · 按原交易日和 days 键核对五期限，未到期、无法估值与已观察零变化分列",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "原档双端各核 27 个独立策略信号、135 个期限，五次决策中心冻结覆盖不完整，尚无可判定入选及到期结果。",
+      "remaining": "核空值、冻结、撤回、非空逐值和角色隔离，真实入选与后效仍须同批原件。",
+      "refs": 5,
+      "changed": [
+        "V6_BO/public/nova/muse-live.js"
+      ],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C25",
+      "status": "待技术裁定",
+      "claim": "通知路由与通道 · 公共与私密通道独立。编辑需版本和验证，失败与超时不得自动重发或换通道",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
+      "remaining": "逐操作核对权限、版本与失败恢复，外发和实收须另获授权。",
+      "refs": 3,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C26",
+      "status": "待技术裁定",
+      "claim": "数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "原卡采集和只读回读已核，切换来源空档、混源拒绝、查看身份隔离通过。复用 FN078 及 FN117 导入预览证据，已按授权免手机实机，双宽核对 600884 新浪原档及记忆错股恢复。板块关联和决策链尚缺真实成功回包，保留待集成。 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。",
+      "remaining": "核只读档案和主动采集隔离，标明供应商权限与采集影响。",
+      "refs": 3,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。",
+      "proof": [
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C32",
+      "status": "待技术裁定",
+      "claim": "模型运行与容量检测 · 资源不足时展示拒绝原因和上次成功，实验可用性与生产就绪分列",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "双端原菜单分列试验、推理与生产状态。未配置与后台暂停分别实测，503保留拒绝原因、上次通过记录为空及研究容量。没有运行推理或认证主机容量。",
+      "remaining": "需要原私有环境与获授权输入，隔离替身不能证明实际结果。",
+      "refs": 3,
+      "changed": [],
+      "finding": "RT075 原环境未配置研究模型，不能把运行时检查或空库作真实训练回执。",
+      "proof": [
+        "configured-cards.json",
+        "learning.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C37",
+      "status": "待技术裁定",
+      "claim": "决策中心与每日选股复盘 · 按决策、批次和版本追踪入选、拒绝、待回验及实际到账结果，保留分母",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "首页及复盘五入口已接原档，双宽独立发布27版，切日清旧。五份中心档不可用，未计正式入选，待完整冻结与到期证据。 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。",
+      "remaining": "核空值、冻结、撤回、非空逐值和角色隔离，真实入选与后效仍须同批原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 通过原查询按钮从 24 日切回 25 日，回包与原决策哈希一致。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN011",
+      "status": "待技术裁定",
+      "claim": "strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "boundary": "按 view 权限在冻结位置完成业务动作和结果核对",
+      "prior": "原策略统计与历史复核分开。四套无原始标注，计数均为空。编辑读取25条复核，观看隔离。断线后独立评分仍可读，重试恢复，不触发研究。结合原工作台510只复核与个股回读。",
+      "remaining": "缺四套策略同期原始标注与竞赛样本，不按当前策略倒算。；原验收对象所指原接口/字段/行为：strategyStats · 原策略比较统计 GET /api/reference-strategy-stats",
+      "refs": 2,
+      "changed": [],
+      "finding": "RT052 无同批四体系原始策略归因，不能用普通命中行补算。",
+      "proof": [
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN038",
+      "status": "待技术裁定",
+      "claim": "paper.repairPositions · 修复持仓账实 POST /api/paper",
+      "boundary": "待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入",
+      "prior": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。",
+      "remaining": "非空隔离故障、重启、双盘维护拒权及副本保护已核。需真实异常模拟账原流水核对，不能用人工故障替代。；原验收对象所指原接口/字段/行为：paper.repairPositions · 修复持仓账实 POST /api/paper",
+      "refs": 3,
+      "changed": [],
+      "finding": "隔离模拟与权益记录仍独立。无实际异常盘或原始限价委托配对，未触碰真实账户。",
+      "proof": [
+        "isolated-regression.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN039",
+      "status": "待技术裁定",
+      "claim": "paper.archivePhantomTrades · 归档虚假交易 POST /api/paper",
+      "boundary": "待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入",
+      "prior": "已接原模拟盘，非空故障注入及重启核对完成，待集成实际异常历史副本复核，不以构造流水计完成 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。",
+      "remaining": "非空隔离故障、重启、双盘维护拒权及副本保护已核。需真实异常模拟账原流水核对，不能用人工故障替代。；原验收对象所指原接口/字段/行为：paper.archivePhantomTrades · 归档虚假交易 POST /api/paper",
+      "refs": 3,
+      "changed": [],
+      "finding": "隔离模拟与权益记录仍独立。无实际异常盘或原始限价委托配对，未触碰真实账户。",
+      "proof": [
+        "isolated-regression.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN043",
+      "status": "待技术裁定",
+      "claim": "authority.settle · 导入权益结算 POST /api/research/order-account",
+      "boundary": "待Muse对应位置与真实授权场景复验，隔离只读入口禁止写入",
+      "prior": "临时模拟账户结算。损坏回读不报成功，重复提交仍一笔，分红与成交分列，现金、已实现收益、数量差异为零。Muse 账本进入原工作台复核，未认证外部权益凭据。",
+      "remaining": "需要原私有环境与获授权输入，隔离替身不能证明实际结果。；原验收对象所指原接口/字段/行为：authority.settle · 导入权益结算 POST /api/research/order-account",
+      "refs": 2,
+      "changed": [],
+      "finding": "隔离模拟与权益记录仍独立。无实际异常盘或原始限价委托配对，未触碰真实账户。",
+      "proof": [
+        "isolated-regression.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN061",
+      "status": "待技术裁定",
+      "claim": "bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "boundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "prior": "冻结首页与移动入口均走临时账户原换绑服务，核对取消、错码、浏览器过期、正确核验、换绑和重载脱敏读回。复用原设置页和只读证据。禁外连，未验真实设备、号码归属或实际投递。",
+      "remaining": "需要原私有环境与获授权输入，隔离替身不能证明实际结果。；原验收对象所指原接口/字段/行为：bindPhone · 绑定找回手机 POST /api/lock/bind-phone",
+      "refs": 2,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN073",
+      "status": "待技术裁定",
+      "claim": "forgot · 发送找回验证码 POST /api/lock/forgot",
+      "boundary": "按 public 权限在冻结位置完成业务动作和结果核对",
+      "prior": "双宽登录门实际请求找回、核验和改密，临时实例原后台签发，本地截收且禁外连。核对票据、一次性凭证和重置凭证，拒绝错码及重复消费。换绑凭证无重置用途。未验证真实送达或号码归属。",
+      "remaining": "需要原私有环境与获授权输入，隔离替身不能证明实际结果。；原验收对象所指原接口/字段/行为：forgot · 发送找回验证码 POST /api/lock/forgot",
+      "refs": 1,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN083",
+      "status": "待技术裁定",
+      "claim": "sectorRelations · 板块关联采集 POST /api/research/sector-capture-relations",
+      "boundary": "待真实同刻冻结的成员与行情档案，核对重叠和相关。",
+      "prior": "原有同日冻结目录/手动选择/重叠相关读回证据仍存在",
+      "remaining": "缺真实同刻成员与行情档案，属外部授权条件",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN093",
+      "status": "待技术裁定",
+      "claim": "publicFactors · 因子计算 POST /api/research/public-factors",
+      "boundary": "待带有效调整时点的价格与量、报告成交额复测，待Muse及真机。",
+      "prior": "战法台同股原档双宽实算，四项因子未证实调整版本，不能以估算替代实报成交额。待带时点的价格与量复权版本、实报成交额同日集成及真机。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：publicFactors · 因子计算 POST /api/research/public-factors",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN096",
+      "status": "待技术裁定",
+      "claim": "complete · 完整历史研究 POST /api/research/complete-run",
+      "boundary": "需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。",
+      "prior": "原完整实验双宽逐项展示 54 个策略。600884 新浪未复权 120 日均为后取，缺共同可判窗口、历史状态、同基准及可成交依据，禁止用自报条件排名。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：complete · 完整历史研究 POST /api/research/complete-run",
+      "refs": 2,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN099",
+      "status": "待技术裁定",
+      "claim": "learnRun · 更新学习 POST /api/learn-status",
+      "boundary": "待原始跨日信号及独立目标日证据，不把空库算完成。",
+      "prior": "冻结双端已接确认处理和回执。原历史副本仅核补齐机制，待事前真实信号和独立目标日证据，不以空库或历史回测代签。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：learnRun · 更新学习 POST /api/learn-status",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN103",
+      "status": "待技术裁定",
+      "claim": "scan · 导入历史扫描 POST /api/research/scan",
+      "boundary": "需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。",
+      "prior": "C30 双宽导入 600884 未复权 120 根，扫描核价、四类错配拦截和重试。原档首次观测当日 1 根、后补 119 根，待连续当日证据及证券状态，不外推历史可成交。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：scan · 导入历史扫描 POST /api/research/scan",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN104",
+      "status": "待技术裁定",
+      "claim": "ledger · 导入历史账本 POST /api/research/ledger",
+      "boundary": "需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。",
+      "prior": "C30 双宽导入账本已接逐日净值、订单、持仓与统计核对。600884 缺历史证券状态拒绝且清空旧结果。待具备原始逐日状态和可知时间的真实回测正例。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：ledger · 导入历史账本 POST /api/research/ledger",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN106",
+      "status": "待技术裁定",
+      "claim": "cacheLedger · 内存回测 POST /api/research/cache-ledger",
+      "boundary": "待有真实可知时间历史的成功样本及Muse编辑入口复验",
+      "prior": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：cacheLedger · 内存回测 POST /api/research/cache-ledger",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN109",
+      "status": "待技术裁定",
+      "claim": "diskLedger · 磁盘回测 POST /api/research/disk-ledger",
+      "boundary": "待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。",
+      "prior": "C31 内存与磁盘复用账本明细及期末原价对账。双宽双股前复权样本拒绝成交，断网后重试。待未复权、历史状态和首次可知时间齐全的真实账本正例。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：diskLedger · 磁盘回测 POST /api/research/disk-ledger",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN115",
+      "status": "待技术裁定",
+      "claim": "ruleComparison · 四体系对照 POST /api/research/rule-comparison",
+      "boundary": "待同股同日完整四体系输入与独立逐项验证，待Muse及真机。",
+      "prior": "双宽实际切股及独立导入，跨日拒绝，来源不齐不作完整对照。待同股同日完整十四条件、八字、GPT与Python独立输入及真机。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：ruleComparison · 四体系对照 POST /api/research/rule-comparison",
+      "refs": 2,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN116",
+      "status": "待技术裁定",
+      "claim": "nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research",
+      "boundary": "需合法未复权日线、首次可知时点及历史证券状态。待Muse对应入口和双端正向实测。",
+      "prior": "C20 编辑双宽实入原生回放，900 根未复权日线核交易及 ST 状态，四体系 3600 条逐页查看与导出。均未判定，待首次可知时点、同日因子和 Python 原生证据正向集成。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。；原验收对象所指原接口/字段/行为：nativeDaily · 原生四体系逐日研究 POST /api/reference-strategy-research",
+      "refs": 2,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "复核旧版与当前 POST 路径原文，仅证实路由字面值。9,336 根日线时间均等于标注收盘时刻，不能证明历史首次取得时间。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD139",
+      "status": "待技术裁定",
+      "claim": "C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "同一收盘批次四卡双角色按1080/5574显示19.38%，缺值保留未提供。尚无真实零上涨样本。",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。；原验收对象所指原接口/字段/行为：C01、C02、C17、C38 GET /api/state dashboard.mood.upRatio",
+      "refs": 1,
+      "changed": [],
+      "finding": "查看四卡原字段，缺当日上涨家数确为零的真实样本。",
+      "proof": [
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD155",
+      "status": "待技术裁定",
+      "claim": "C23、C37 GET /api/decision-center/pick-review result.rows[].code",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实 6 位证券代码已从冻结档案恢复",
+      "remaining": "C23/C37 事前真实入选行与目标日后效原档仍按原验收条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD156",
+      "status": "待技术裁定",
+      "claim": "C23、C37 GET /api/decision-center/pick-review result.rows[].freezeHash",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "5 个 centralFreezes 与冻结路由/生产者的 64 位哈希已恢复并去重核对",
+      "remaining": "冻结版本后效回执仍按原验收条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD157",
+      "status": "待技术裁定",
+      "claim": "C23、C37 GET /api/decision-center/pick-review result.rows[].price",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "冻结档 price=11.61 与 quoteAt/receivedAt 时点、浏览器档收盘价已恢复，均为正数真值",
+      "remaining": "目标日原档价格与真零区分仍按原验收条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD158",
+      "status": "待技术裁定",
+      "claim": "C23、C37 GET /api/decision-center/pick-review result.rows[].windows[]",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "T+1/3/5 与档案一致；T+10/T+20 由既有日历模块真实计算解除 calendar-unknown",
+      "remaining": "目标日实际行情后效（ohlc/changePct）仍待观察期",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD179",
+      "status": "待技术裁定",
+      "claim": "C03 GET /api/quant-picks count",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "全部关联卡片字段严格符合",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。；原验收对象所指原接口/字段/行为：C03 GET /api/quant-picks count",
+      "refs": 3,
+      "changed": [],
+      "finding": "双角色 GET 与分页原价核对相符，显示 50/62。缺自然盘中同范围及真实零值端到端。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD243",
+      "status": "待技术裁定",
+      "claim": "C03 GET /api/wash-trend items[]",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "remaining": "查洗盘观察历史输入、返回行与计数，盘中重算仍需自然窗口。；原验收对象所指原接口/字段/行为：C03 GET /api/wash-trend items[]",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "双端隔离重算在期限内返回未判定。无非空有效名单或完整口径零值。",
+      "proof": [
+        "wash-deadline.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD244",
+      "status": "待技术裁定",
+      "claim": "C03 GET /api/wash-trend count",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "remaining": "查洗盘观察历史输入、返回行与计数，盘中重算仍需自然窗口。；原验收对象所指原接口/字段/行为：C03 GET /api/wash-trend count",
+      "refs": 3,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "双端隔离重算在期限内返回未判定。无非空有效名单或完整口径零值。",
+      "proof": [
+        "wash-deadline.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD251",
+      "status": "待技术裁定",
+      "claim": "C03 POST /api/wash-trend items[]",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "remaining": "查洗盘观察历史输入、返回行与计数，盘中重算仍需自然窗口。；原验收对象所指原接口/字段/行为：C03 POST /api/wash-trend items[]",
+      "refs": 3,
+      "changed": [],
+      "finding": "双端隔离重算在期限内返回未判定。无非空有效名单或完整口径零值。",
+      "proof": [
+        "wash-deadline.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD252",
+      "status": "待技术裁定",
+      "claim": "C03 POST /api/wash-trend count",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "洗盘读取与重算已接同批板块校验、候选行及未判定数量。12/21 全批 5574 只回放，量价初选 574 只，按原值剔除市值不足 75 只，499 只缺板块归属。待同日热度和真实入选行、数量逐值集成。",
+      "remaining": "查洗盘观察历史输入、返回行与计数，盘中重算仍需自然窗口。；原验收对象所指原接口/字段/行为：C03 POST /api/wash-trend count",
+      "refs": 3,
+      "changed": [],
+      "finding": "双端隔离重算在期限内返回未判定。无非空有效名单或完整口径零值。",
+      "proof": [
+        "wash-deadline.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "RT065",
+      "status": "待技术裁定",
+      "claim": "/api/research/decision-pipeline 路由权限及异常边界 POST E",
+      "boundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "prior": "决策链匿名和观看锁定，原工作台错误输入、断线、重试与历史降级已核。待真实主源恢复后核对同批原候选与独立评分。",
+      "remaining": "东财早前502，本次并发首屏传输失败，三入口已显示来源错误并清旧。恢复后须取得同一完整原始批次。；原验收对象所指原接口/字段/行为：/api/research/decision-pipeline 路由权限及异常边界 POST E",
+      "refs": 3,
+      "changed": [],
+      "finding": "共用请求原始 HTTP 502。三入口失效清旧，未得到同日可用宽度。",
+      "proof": [
+        "shared-market.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "RT071",
+      "status": "待技术裁定",
+      "claim": "/api/research/eastmoney-breadth 路由权限及异常边界 POST E",
+      "boundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "prior": "固定范围并发读合并、撤权隔离、断网清旧与重试已核。真实源未取得，待集成复验有效原始分页。",
+      "remaining": "东财早前502，本次并发首屏传输失败，三入口已显示来源错误并清旧。恢复后须取得同一完整原始批次。；原验收对象所指原接口/字段/行为：/api/research/eastmoney-breadth 路由权限及异常边界 POST E",
+      "refs": 3,
+      "changed": [],
+      "finding": "共用请求原始 HTTP 502。三入口失效清旧，未得到同日可用宽度。",
+      "proof": [
+        "shared-market.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "RT082",
+      "status": "待技术裁定",
+      "claim": "/api/research/sector-capture-relations 路由权限及异常边界 POST E",
+      "boundary": "仅验证所列分支。payload只代表返回内容，rejected不推定越权。原业务结果、参数、断线与恢复待核。",
+      "prior": "锁定、参数、断线、目录异常恢复既有证据仍存在",
+      "remaining": "缺同一行业与概念连续 20 个有效匹配期的真实冻结成员",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL10",
+      "status": "待技术裁定",
+      "claim": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "真实收盘行受控入池、单股撤回与恢复双端核对。仍需自然盘中同批入池、排除与风险原证据。",
+      "remaining": "先复核跨池归属与清旧，非空入选、排除和风险需同批原件。",
+      "refs": 3,
+      "changed": [
+        "V6_BO/public/nova/market.js"
+      ],
+      "finding": "两身份各核 22 个池的原入口及降级，不补造自然入选或冻结。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL17",
+      "status": "待技术裁定",
+      "claim": "17 蓄势池 · 智能选股→22池目录→蓄势池详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。",
+      "remaining": "先复核跨池归属与清旧，非空入选、排除和风险需同批原件。",
+      "refs": 2,
+      "changed": [
+        "V6_BO/public/nova/market.js"
+      ],
+      "finding": "两身份各核 22 个池的原入口及降级，不补造自然入选或冻结。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL18",
+      "status": "待技术裁定",
+      "claim": "18 补涨链 · 智能选股→22池目录→补涨链详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "上轮名单隔离、未判定与恢复已核。待真实同批候选及排除、风险依据，未以空档或负控签收。",
+      "remaining": "先复核跨池归属与清旧，非空入选、排除和风险需同批原件。",
+      "refs": 2,
+      "changed": [
+        "V6_BO/public/nova/market.js"
+      ],
+      "finding": "两身份各核 22 个池的原入口及降级，不补造自然入选或冻结。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL20",
+      "status": "待技术裁定",
+      "claim": "20 洗盘观察 · 智能选股→22池目录→洗盘观察详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "原台账留证（待集成复核） · Muse冻结迁移 63 行 · 池已切换，只有涨停复盘返回可展示记录；22池实点 21 行",
+      "remaining": "查洗盘观察历史输入、返回行与计数，盘中重算仍需自然窗口。",
+      "refs": 3,
+      "changed": [
+        "V6_BO/public/nova/market.js"
+      ],
+      "finding": "两身份各核 22 个池的原入口及降级，不补造自然入选或冻结。 双端隔离重算在期限内返回未判定。无非空有效名单或完整口径零值。",
+      "proof": [
+        "pools-25.json",
+        "wash-deadline.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R03",
+      "status": "待技术裁定",
+      "claim": "R03 真实扫描队列 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "12/25 PM 12 版本、9 处理中至清空，12/23 两个原档截面双角色队列非空至清空。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R04",
+      "status": "待技术裁定",
+      "claim": "R04 公开扫描批次统计 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "真实同日名册及含信号原档，保留时点重读 5582 行，原队列与双端公开统计核对。129 只至少检查一条，32 只有匹配，未计即时确认。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "12/25 PM 21 次回执按 5584 核名册、已处理与替换分列，实算为 0，12/23 双宽显示实算 5583。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R06",
+      "status": "待技术裁定",
+      "claim": "R06 跨交易日数据隔离 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "三日归档跨日回读、周末归档 19 只，实时价与激活数 0；双角色早先错日 400 及迟回拒绝。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R08",
+      "status": "待技术裁定",
+      "claim": "R08 策略命中去重 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "按两个真实原档截面恢复，编辑及查看核对过期与失效、策略明细去重。688023 和 688489 各两规则共用单条报价，未计独立验证。未发送通知。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "原版读取 1348 条完整归档、逐条规则 ID 无重；7 条多规则同价同源同时同版。双宽七股版号回读，不计同源独立票。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R09",
+      "status": "待技术裁定",
+      "claim": "R09 策略版本区分 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "双身份读取原公开档案 936 条、34 只，分页核对留档和运行策略版本不同，旧版不作当前确认。交易日切换、周末拒绝、返回原页和迟到回包隔离实测。未计盘中八项。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "归档版与活动版 34 只双宽区分，12/23 七股复核各规则版本，排除已经先见的 000573 同批首见。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R13",
+      "status": "待技术裁定",
+      "claim": "R13 六大策略完整识别 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "同批 5582 只雷达原队列及 13 只公开信号原档，双端独立核对六形态与量化六条件。143 只有日线，短窗分列。量化 366 只、367 条，条件5未判，不计即时信号。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "#831 门禁已满足。12/21 六目标同批 5582 与子批 2 分列，双宽各六种一致；12/23 同批六组实算分项合计各 5583，未检查不当未命中。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R14",
+      "status": "待技术裁定",
+      "claim": "R14 实时运行日志 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "12/23 双宽同批原名册实算与公开子批事件日志发生变化；不主张生产实发或持久日志。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R15",
+      "status": "待技术裁定",
+      "claim": "R15 动态策略扫描界面 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "12月23日原名册5583只，双宽同批队列从处理中到清空，8条原档案根标识不变。 12月23日13:50:30原件，空信号库回放5583只。两宽同批处理中至清空，核七只股票的页面规则和版本，其中六只与历史同批首见，000573原先已出现。",
+      "remaining": "先按12月23日雷达原档核版本和事件身份，未保留的同批页面与队列日志需后续实测。",
+      "refs": 1,
+      "changed": [],
+      "finding": "12/23 双宽进度双条与队列同版本从处理中到清空。12/25 原盘中回执另核，未拼为同场。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": "仅原雷达软件迁移"
+    },
+    {
+      "id": "R16",
+      "status": "待技术裁定",
+      "claim": "R16 多策略共振增强 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "滚动转出待集成",
+      "remaining": "从原信号标识反查观察、策略版本和触发时点，补同源真实触发和回读。",
+      "refs": 2,
+      "changed": [],
+      "finding": "原#825同源冲突隔离通过，归档同价规则不等于跨族增益，保留异族独立样本及增益验证。",
+      "proof": [
+        "radar-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R23",
+      "status": "待技术裁定",
+      "claim": "R23 全系统回归 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "滚动转出待集成",
+      "remaining": "从原信号标识反查观察、策略版本和触发时点，补同源真实触发和回读。",
+      "refs": 2,
+      "changed": [],
+      "finding": "继承历史 CI 不足以证明当前固定候选全系统通过，待固定候选完整回归及跳过项处置。 随后固定 10584ca5 的 8 条工作流全部成功，L4 两份树一致，WB129 为 197 项通过，0 跳过。未把条件跳过算成功。",
+      "proof": [
+        "radar-checks.json",
+        "ci.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW04",
+      "status": "待技术裁定",
+      "claim": "04 跌停分析 · 复盘绩效→13项目录→跌停分析",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "两日归档分别 12、10 只。原复盘双入口逐股核对跌停天数、行业、收盘价与开板记录。来源未给出已核实的跌停原因，保留待核，未签收。",
+      "remaining": "缺逐股有据的跌停成因，不能用推断填充。",
+      "refs": 5,
+      "changed": [],
+      "finding": "独立发布不归入每日中心清单，不产生次日计划或跌停后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW09",
+      "status": "待技术裁定",
+      "claim": "09 每日选股复盘 · 复盘绩效→13项目录→每日选股复盘",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "复盘目录 C23/C37 27 版本、双宽 135 窗口已恢复",
+      "remaining": "原业务结果仍待同日冻结后效原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 通过原查询按钮从 24 日切回 25 日，回包与原决策哈希一致。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW10",
+      "status": "待技术裁定",
+      "claim": "10 持续性复盘 · 复盘绩效→13项目录→持续性复盘",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "持续性复盘的 5 期限登记与到期时点已恢复",
+      "remaining": "后效与原档按原条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 通过原查询按钮从 24 日切回 25 日，回包与原决策哈希一致。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW11",
+      "status": "待技术裁定",
+      "claim": "11 策略复盘 · 复盘绩效→13项目录→策略复盘",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "独立策略 27 版本与 5 期限读窗已恢复",
+      "remaining": "策略后效按原条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW12",
+      "status": "待技术裁定",
+      "claim": "12 明日观察计划 · 复盘绩效→13项目录→明日观察计划",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "307 原号",
+      "remaining": "缺同日正式冻结与后效原档。在两张原卡按日期、批次及期限核对，观察不替代正式计划。",
+      "refs": 3,
+      "changed": [],
+      "finding": "独立发布不归入每日中心清单，不产生次日计划或跌停后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REVIEW13",
+      "status": "待技术裁定",
+      "claim": "13 历史复盘 · 复盘绩效→13项目录→历史复盘",
+      "boundary": "待同日完整来源、正式冻结及历史留档后按原口径逐项复验。",
+      "prior": "历史复盘的 2026-12-22 冻结日与双宽读屏已恢复",
+      "remaining": "正式记录按原条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。 WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。",
+      "proof": [
+        "cross-checks.json",
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT04",
+      "status": "待技术裁定",
+      "claim": "全部应展示指标与证据核对",
+      "boundary": "空值和档案映射见字段实测。写入需独立验证。",
+      "prior": "7df006ce，600884 同一历史批次40卡实测。读取59/68、严格符合230/297。C18原月报5字段，非盘中资金证明。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 3,
+      "changed": [],
+      "finding": "40 卡四组入口均可达。偏好账号逐值 238/297。导航与写操作、真值分列。",
+      "proof": [
+        "catalog.json",
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT10",
+      "status": "待技术裁定",
+      "claim": "长期运行与性能",
+      "boundary": "仅 64 次短时读取。需后台跨时段、资源增长与长期样本。",
+      "prior": "复用两小时实测，补真实网络负载、队列、缓存和历史增长及异常恢复。无需生产或付费。",
+      "remaining": "保留资源与队列实测，持续稳定性需连续跨窗口原始记录。",
+      "refs": 2,
+      "changed": [
+        "V6_BO/server.js"
+      ],
+      "finding": "实测上午最大间隔 12454 毫秒。双源皆空时段保留，不能按计划周期当作真实回包。",
+      "proof": [
+        "focus-gaps.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT11",
+      "status": "待技术裁定",
+      "claim": "原有功能保留与迁移",
+      "boundary": "仍缺完整迁移与各写操作验收。",
+      "prior": "#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 3,
+      "changed": [
+        "V6_BO/public/nova/muse-live.js"
+      ],
+      "finding": "40 卡四组入口均可达。偏好账号逐值 238/297。导航与写操作、真值分列。 随后固定 10584ca5 的 8 条工作流全部成功，L4 两份树一致，WB129 为 197 项通过，0 跳过。未把条件跳过算成功。",
+      "proof": [
+        "catalog.json",
+        "configured-cards.json",
+        "ci.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT13",
+      "status": "待技术裁定",
+      "claim": "未通过与未完成及解决方案",
+      "boundary": "持续补原数据及档案。实发、部署等须另获授权。",
+      "prior": "92040233 原包逐项核验280个未签收原号、状态、依据和复验条件，659份原件摘要与 Git 对齐。已提交候选复核。",
+      "remaining": "已逐行核对全部未签收编号、解除条件和依据。每次提交按受测 SHA 再生成原件索引。",
+      "refs": 2,
+      "changed": [],
+      "finding": "回读 #168 三份原件。原 949 加四项，未重复计入。正式记录未改。",
+      "proof": [
+        "cross-checks.json",
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT14",
+      "status": "待技术裁定",
+      "claim": "受测版本、提交记录和测试证据",
+      "boundary": "独立分支。整体回归和增量、CI 与应用级验收分列。",
+      "prior": "逐提交重建并比对全部包内文件，已拒绝错版、等总数换项、改签收依据、重复与缺件。待最终候选全回归、CI 和产品证据统一归档。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 3,
+      "changed": [],
+      "finding": "回读 #168 三份原件。原 949 加四项，未重复计入。正式记录未改。 随后固定 10584ca5 的 8 条工作流全部成功，L4 两份树一致，WB129 为 197 项通过，0 跳过。未把条件跳过算成功。",
+      "proof": [
+        "cross-checks.json",
+        "issue-168.json",
+        "ci.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD03",
+      "status": "待技术裁定",
+      "claim": "逐源频率、成功率及连续故障",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "原台账留证（待集成复核） · 本批不增签，保留原判据。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD06",
+      "status": "待技术裁定",
+      "claim": "按滚动质量动态调整优先级并留痕",
+      "boundary": "仍缺获准来源同名册可比样本及动态优先级和回退验证，不按备用缺口与主源全量直接排行。",
+      "prior": "调序依据和样本已接入冻结检测中心，实测未满三批，待连续同样本接管与回退。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "实测上午最大间隔 12454 毫秒。双源皆空时段保留，不能按计划周期当作真实回包。",
+      "proof": [
+        "focus-gaps.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD08",
+      "status": "待技术裁定",
+      "claim": "独立校验源确认价格，隔离同上游",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "600519 腾讯和新浪同刻同价，东财 302 已拒。上游独立性未认证，不放行策略。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 4,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD10",
+      "status": "待技术裁定",
+      "claim": "依照额度限频及退避，禁止重复撞源",
+      "boundary": "按各来源许可及额度确认跨进程共享起始频率，实测自然恢复，不主动触发上游限制",
+      "prior": "共享预约拒发与到期恢复已核。真实两池回执在预约时间后收到，无法据接收时间倒推发起时间。待逐源许可与额度核实。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD13",
+      "status": "待技术裁定",
+      "claim": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+      "boundary": "同日冻结名册，连续逐轮实测十分钟采集、覆盖、缺口、原始时点及初筛完成。",
+      "prior": "下午 7 批发布各 5583 只满足基础时效，均缺原生涨速。另 2 批仅服务端快照，不代替发布。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD18",
+      "status": "待技术裁定",
+      "claim": "全市场历史日线补齐及交易日连续性",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "601988半档核验后，当晚原件复算2653，次日增量库独立复算2659。两批均保留原取证时点。",
+      "remaining": "按 history242 缺口补327只合格历史或停牌依据。301661上市不足21根，保留缺口，不重复补采。",
+      "refs": 3,
+      "changed": [],
+      "finding": "锁内只读检查 12 月 22 日收盘批次。原三目录 2987 中有效 2653，缺 334，含 301661 上市不足 21 个交易日。次日 2659 单列，不回填。",
+      "proof": [
+        "history-inventory.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD21",
+      "status": "待技术裁定",
+      "claim": "股手单位及科创板原始成交量精度",
+      "boundary": "仍需带证券标识的科创板逐笔原量及对应单位证据。",
+      "prior": "统一股数已接入冻结图表和个股摘要，三股双端核对原始股数与整手差。待带证券标识和单位的科创板逐笔原量。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。 67008 个原行经共享股手换算逐值比对，科创板 7320 个非整手。快照不能代替原逐笔。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD23",
+      "status": "待技术裁定",
+      "claim": "流通盘时点与换手率独立复算",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "北交所 360 只独立复算，350 相符、10 差异保留。盘前双端与市场总览一致。沪市名册无流通股本，盘中分母变化待核。 12月23日午后7批深北22841条可复算，1408条微差无绝对阈值跨界，另40条跨界待核。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。 深北 39192 个位置，服务端接受 39168，均与独立股本复算一致。1322 个原报值与复算误差超过 0.05 个百分点，保留分母差异。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD30",
+      "status": "待技术裁定",
+      "claim": "排名及基础初筛缓存从原报价起10分钟且同交易段。即时信号定向复取，发布前重核15秒及时段",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "沿用排名过期与跨段拒绝实证。自然盘中双宽 17 轮提名共1360股次定向复取，时点前进但缺原生涨速，全部待核。待即时信号准入正例。",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 3,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS01",
+      "status": "待技术裁定",
+      "claim": "交易日历、盘前中后及节假日切换",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "受控时钟重放交易日、午休、收盘、跨周末和国庆前后，覆盖外的五条历史记录保留。非实时",
+      "remaining": "仅按真实跨日、休市或周末窗口取证，保留原验证起点，不用模拟时钟替代。",
+      "refs": 1,
+      "changed": [],
+      "finding": "受控北京时间。现行 /nova/index.html 顶栏与 /api/state 盘前、盘中、午间、收盘、周末9个时点及国庆2个时点一致。首轮9次显示与时钟断言通过后无事件文件导致工具报错，整轮不计绿。空行情 / 的 capMarketState 保留未判定，未当成交易中。 原 closure-actions 要求自然窗口，缺连续实机跨日或节假日切换取证；不得以受控时钟替代。 复核时先建独立的空事件日志，失败的九时点组已完整执行，未出现通知调用。保留初次错误。",
+      "proof": [
+        "system-checks.json",
+        "boundary-recovered.json",
+        "boundary.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS02",
+      "status": "待技术裁定",
+      "claim": "禁止跨日污染、休市误扫与旧值回写",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "启动、定时及手动重建统一限制交接时段，旧日回执、延迟探测及排队结果不能写回，休市按原批次读回。真实历史加受控边界，盘中另验。",
+      "remaining": "仅按真实跨日、休市或周末窗口取证，保留原验证起点，不用模拟时钟替代。",
+      "refs": 1,
+      "changed": [],
+      "finding": "对12月21日原始5574条实收，受控12月22日时钟接纳0，六个关闭时点、六个边界和探测延迟/排队拒绝均无回写。 需同实例自然跨日后核读，覆盖旧在途回执、次日开市前后、休市无新扫及旧值拒绝。",
+      "proof": [
+        "system-checks.json",
+        "day.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS06",
+      "status": "待技术裁定",
+      "claim": "逐次冻结信号命中、排除、风险及通知原始判据",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "原代码完整待集成 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。",
+      "remaining": "从原信号标识反查观察、策略版本和触发时点，补同源真实触发和回读。",
+      "refs": 3,
+      "changed": [],
+      "finding": "三份原档 1184 条信号，1154 条具备顺序时钟和来源，1027 条在 15 秒内，未证明完整触发条件。",
+      "proof": [
+        "journal-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS10",
+      "status": "待技术裁定",
+      "claim": "中断断点续跑及状态一致性",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "隔离副本中两个 600884 研究任务各 120 根原档，第二个尝试提交前强停。新实例保留待办，仅恢复 1 笔，再读未重复。双宽核对完成 2。待真实任务触发及跨队列恢复。",
+      "remaining": "保留已核600884中断续跑，转查其他队列中断一致性及真实任务触发。",
+      "refs": 3,
+      "changed": [],
+      "finding": "隔离恢复与研究续跑回执保留。无现场断电、原私有设备及真实投递记录。",
+      "proof": [
+        "research-resume.json",
+        "state-recovery.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS16",
+      "status": "待技术裁定",
+      "claim": "数据库结构、索引与慢查询剖析",
+      "boundary": "需检验其他库、慢查询、混合负载及长期归档，不跳过全链验证。",
+      "prior": "原代码完整待集成 另核486条新闻和17股694条雷达，按时间截点保留483条，五类查询完整回包摘要一致。未证长期并发。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。",
+      "remaining": "保留资源与队列实测，持续稳定性需连续跨窗口原始记录。",
+      "refs": 3,
+      "changed": [],
+      "finding": "三个原档目录按实际 reader 回读，未测混合负载下的数据库和慢查询。",
+      "proof": [
+        "journal-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS31",
+      "status": "待技术裁定",
+      "claim": "长稳网络、数据库、缓存、队列及历史增长",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "复用两小时实测，补真实网络负载、队列、缓存和历史增长及异常恢复。无需生产或付费。",
+      "remaining": "保留资源与队列实测，持续稳定性需连续跨窗口原始记录。",
+      "refs": 3,
+      "changed": [],
+      "finding": "实测上午最大间隔 12454 毫秒。双源皆空时段保留，不能按计划周期当作真实回包。",
+      "proof": [
+        "focus-gaps.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS32",
+      "status": "待技术裁定",
+      "claim": "升级时自动回归功能、字段、策略及接口",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "0bb477d3 到 8ad99488 隔离升级回放，双角色13命中25评分，原样本缺数据，未证明全量覆盖。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。",
+      "remaining": "按本提交核原型哈希、版本升级与CI明细，跳过项逐条保留。",
+      "refs": 1,
+      "changed": [],
+      "finding": "整仓包格式区别于旧Windows宿主包，按Git逐文件验证V6_BO、按原构建器选载荷再交原升级回放。相邻两份包双角色13命中25评分和权限及四项拒绝重算一致，可提样本范围。 待当前头完整CI及跳过清单。固定历史样本不替代全量策略、接口与字段。",
+      "proof": [
+        "system-checks.json",
+        "upgrade-compare.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS40",
+      "status": "待技术裁定",
+      "claim": "预注册与历史样本首次可知时间独立审计",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "原台账留证（待集成复核） · 隔离工程证据 · red83/84 复现收盘后才公开的因子仍在嵌套日线，green83 43/44 服务与浏览器修复，green84 严格研究分支修复。sys81tap 58/65 预注册封存。",
+      "remaining": "先核原档时钟、版本和跨日归属，缺失的真实版本切换继续采集。",
+      "refs": 3,
+      "changed": [],
+      "finding": "三份原档 1184 条信号，1154 条具备顺序时钟和来源，1027 条在 15 秒内，未证明完整触发条件。",
+      "proof": [
+        "journal-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS42",
+      "status": "待技术裁定",
+      "claim": "统一命中库跨日全策略游标与跨快照拒绝",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "原代码完整待集成 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。",
+      "remaining": "先核原档时钟、版本和跨日归属，缺失的真实版本切换继续采集。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原档录得 5584，实际判定 473，62 行分页 50 + 12。缺全范围命中及排除证据，非全量完成。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS49",
+      "status": "待技术裁定",
+      "claim": "完整回归隔离重跑与超时归因",
+      "boundary": "未归因的历史并行超时、Windows跳过、精确候选的清洁全回归仍待核对。保留首轮失败。",
+      "prior": "59425412 CI 14通过、11条件跳过。保留92040233并发取代取消及PR头变化失败，不代表精确候选完整回归。 6cee552b 覆盖检查159493902061触发GitHub安装限流，未计通过。 8ad99488 检查14通过，10项L4验收及1项合并历史跳过，非全量回归。 55faece9 相邻升级双角色原样本13命中25评分，CI 14通过、11跳过，未代替全量回归。 df83537e 14项通过，10项L4和1项合并历史跳过，保留安装包和一键包原件索引。 e52be678 的25项远端检查14成功、11按条件跳过。此前13项逐提交冒烟因安装限流失败，重试成功。 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 3,
+      "changed": [],
+      "finding": "精确10584ca5的WB129归档21个TAP共197通过0跳，未重跑。前一提交00b7cf19后端及浏览器回执树匹配，不外推。 等当前头后端与浏览器作业回执、Windows覆盖对应性及旧并发超时的可核根因，不把隔离通过等同历史已归因。 随后固定 10584ca5 的 8 条工作流全部成功，L4 两份树一致，WB129 为 197 项通过，0 跳过。未把条件跳过算成功。",
+      "proof": [
+        "system-checks.json",
+        "ci.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR01",
+      "status": "待技术裁定",
+      "claim": "命中准确性 · 按原条件独立复算命中及排除，核对误判漏判。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "原台账留证（待集成复核） · 12/18 行业批次。000586 原 14 条收盘复算可判 8 条独算一致，未判 6 条，无历史命中推断。腾讯前复权 ind53log，独立Decimal复核次根收盘涨幅≥5%标签，156对中分歧0。尚未覆盖全部规则筛选。",
+      "remaining": "可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR02",
+      "status": "待技术裁定",
+      "claim": "后续上涨概率与收益分布 · 按持有期统计完整分母、上涨比例、收益分位数及未成熟样本。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "10 标的 × 5 期限真实收益分位摘要已恢复（含真零与缺值）",
+      "remaining": "完整分母与未成熟样本按原验收条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR03",
+      "status": "待技术裁定",
+      "claim": "最大回撤及失败案例 · 重建净值路径、峰谷及失败原因。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "holdout/walk-forward 真实 maxDrawdownPct=0（零成交）",
+      "remaining": "重建净值路径、峰谷及失败原因仍需真实成交样本",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR04",
+      "status": "待技术裁定",
+      "claim": "市场分层 · 分别核对不同市场环境的样本、收益及风险。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "24 只真实日线分层输入已取得",
+      "remaining": "不同市场环境的样本、收益及风险仍需同日冻结原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR05",
+      "status": "待技术裁定",
+      "claim": "多策略共振 · 用同一可比样本对照单策略，共振是否带来真实增益。",
+      "boundary": "不推断共振改善，待事前独立样本和对照。",
+      "prior": "既有引擎零成交、无共振增益宣称",
+      "remaining": "同一可比样本的单策略/共振对照仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR06",
+      "status": "待技术裁定",
+      "claim": "交易成本与限制 · 扣除适用费用和滑点，核实停牌、涨跌停、流动性、T+1 等可成交约束。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "既有引擎 cost 口径未触发成交",
+      "remaining": "停牌、涨跌停、流动性、T+1 可成交约束仍需原档",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR07",
+      "status": "待技术裁定",
+      "claim": "统计可靠性 · 样本量、缺失、重复、相关性与不确定性独立报告。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "原台账留证（待集成复核） · 腾讯前复权 ind53log，156对仅39个信号日，4次达标全属000586，不能假设独立或外推。待扩大样本及分组估计。",
+      "remaining": "可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR08",
+      "status": "待技术裁定",
+      "claim": "未来数据泄漏 · 只用当时可得的行情、财报、公告及版本。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "原代码完整待集成 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。",
+      "remaining": "可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件。",
+      "refs": 3,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR09",
+      "status": "待技术裁定",
+      "claim": "幸存者偏差 · 使用当时真实名册，包含后来退市、停牌证券。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "真实当时名册的合法免费来源已核实；真实当时名册的合法免费来源已核实",
+      "remaining": "包含后来退市/停牌证券的当时真实名册属外部条件",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR10",
+      "status": "待技术裁定",
+      "claim": "参数过拟合 · 冻结参数版本，记录试验与选择过程，禁止为历史成绩改阈值。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "productionWeightsChanged=false、autoPromotion=false 真实核实",
+      "remaining": "冻结参数版本与试验选择过程仍按原条件待验",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR11",
+      "status": "待技术裁定",
+      "claim": "样本外验证 · 按时间隔离训练与验证，防持有窗口重叠泄漏。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "原策略回放双端独立核对 10 股 90 日四体系共 3600 条，80 条跨界剔除。全部未判定，缺成熟命中、实际成本与亏损案例复算，未签。",
+      "remaining": "可直接核原冻结输入、费用或评估逻辑。全量结论仍依赖当时可知的独立原件。",
+      "refs": 2,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR13",
+      "status": "待技术裁定",
+      "claim": "失效与预警 · 检验绩效衰减和风险预警，真实历史独立验证前不得自动晋级或改策略。",
+      "boundary": "使用真实成熟样本独立复算，保留成本、样本量与失败案例",
+      "prior": "canTrade=false、未自动晋级真实核实",
+      "remaining": "绩效衰减和风险预警的真实历史独立验证前不得改策略",
+      "refs": 0,
+      "changed": [],
+      "finding": "WB122 原逐条认定与 WB123 一致。数据补回、拒绝和描述研究各按原边界保留。 24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV04",
+      "status": "待技术裁定",
+      "claim": "全策略选股清单独立重算，抽核遗漏及排除",
+      "boundary": "待全范围独立抽核、历史首次可知时间与Muse编辑链路；非实时、非正式策略签收。",
+      "prior": "2652股按归档口径独立复算六条件，逐股命中名单与三态合计相符。双宽各核282个排名区间并修正6处同值偏移。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原档录得 5584，实际判定 473，62 行分页 50 + 12。缺全范围命中及排除证据，非全量完成。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV06",
+      "status": "待技术裁定",
+      "claim": "复盘结论和图表逐值回查当时原始记录",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "双端同批 3 股各 60 日 OHLC、82 个做T区间已逐值复核。未覆盖全部复盘结论与图表。",
+      "remaining": "核原始时钟、行情和复盘截点，原分母或同轮证据不全时保留未知。",
+      "refs": 3,
+      "changed": [],
+      "finding": "独立发布不归入每日中心清单，不产生次日计划或跌停后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV11",
+      "status": "待技术裁定",
+      "claim": "异动3006候选的批次与汇总时效核对",
+      "boundary": "原3006不是该次样本，待其原明细及自然盘同轮源时点、接收、判断与发布复核；本地判断不作供应商事件。",
+      "prior": "原代码完整待集成 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。",
+      "remaining": "核原始时钟、行情和复盘截点，原分母或同轮证据不全时保留未知。",
+      "refs": 3,
+      "changed": [],
+      "finding": "核实正式入口显示及未判定原因。当前快照不能代替指定原始批次或缺少的候选。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI02",
+      "status": "待技术裁定",
+      "claim": "核仓库原型字节及预览哈希、PR最终检查",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "12月24日重新核对#1146原件，17检查及1状态成功。公开内页前476513字节相符，尾部新增680字节跨域点击脚本，整页哈希不同。",
+      "remaining": "原共享预览注入680字节脚本，需预览方确认或提供字节相符的版本。",
+      "refs": 1,
+      "changed": [],
+      "finding": "12月24日留存原件重新逐字节比对，#1146的17项检查与另1条状态成功，预览前476513字节相同，尾部680字节不同。未重新访问公网。 原预览平台确认尾部注入或提供全页字节相同的正式版本后再确认。",
+      "proof": [
+        "system-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI03",
+      "status": "待技术裁定",
+      "claim": "保持Muse结构、交互、图表与自适应，逐页比对",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 两个隔离进程双宽12次搜索600276均取得行情分析与K线，原超时未归因。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。 两宽40编号比对、17个研究和高级卡片目录落点与C26菜单实点已核，未替代字段或采集验收。 目录实点1440编辑40项、390查看39项及C37仅编辑限制。仅核入口，未推定数据或写链通过。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "40 卡四组入口均可达。偏好账号逐值 238/297。导航与写操作、真值分列。",
+      "proof": [
+        "catalog.json",
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI04",
+      "status": "待技术裁定",
+      "claim": "逐模块退出演示数据，缺项不回填",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "空目录编辑1440、观看390各12页实点，默认live，指定演示标记未出现，隐藏菜单焦点数均为0。未代替逐卡字段核对。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 两宽各12页无整页横溢，移动抽屉七次返回。C38修复桌面隐藏，切宽保留同一读取区及部分缺项提示。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "40 卡四组入口均可达。偏好账号逐值 238/297。导航与写操作、真值分列。",
+      "proof": [
+        "catalog.json",
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI12",
+      "status": "待技术裁定",
+      "claim": "C07到C11、C25设置及风险巡检写入回执迁移",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "冻结双端进入原双通道设置并重读版本，取消、503 清旧及观看 403 已验。写入回执仅隔离传输对照，待获授权的真实通道验证。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。",
+      "remaining": "只核设置和巡检写入回执迁移。按原件复核 C07/C25 双宽中断与版本，C08/C09 静音和巡检，C10 双盘隔离，C11 日志读回。真实通道与终端送达另列。",
+      "refs": 11,
+      "changed": [],
+      "finding": "原界面保存价格条件、共享模板，双角色恢复分列。未向外部通道投递。",
+      "proof": [
+        "configured-cards.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI13",
+      "status": "待技术裁定",
+      "claim": "剩余编辑写链逐项迁移及幂等核验",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 模拟盘本金调整、重置、改本金并清空已核对连续版本、双账隔离、旧请求拒绝及390丢失回执回读。其余写入按原清单继续。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原界面保存价格条件、共享模板，双角色恢复分列。未向外部通道投递。",
+      "proof": [
+        "configured-cards.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE02",
+      "status": "待技术裁定",
+      "claim": "缺失 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "307 原号 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。 同日机会池撤回及恢复已隔离验证编辑10池、查看7池，未作真实入选或信号验收。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE03",
+      "status": "待技术裁定",
+      "claim": "过期 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE04",
+      "status": "待技术裁定",
+      "claim": "冲突 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "四卡原始批次遇旧版、同时异版、未来时点、503撤回并恢复。待其他业务链实证。 17股694条雷达历史原件，两进程并写，新增与复用各694，逐条一致。 双宽隔离核板块日期，旧日、缺日及模拟行不回填，同日涨跌幅与资金缺项分开处理。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "原隔离快照和失败恢复只证明已测页面。新版四组导航不可直接扩作异常全链。",
+      "proof": [
+        "snapshot-clock.json",
+        "state-recovery.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE05",
+      "status": "待技术裁定",
+      "claim": "断网 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [
+        "V6_BO/public/nova/app.js"
+      ],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE06",
+      "status": "待技术裁定",
+      "claim": "接口异常 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE07",
+      "status": "待技术裁定",
+      "claim": "权限受限 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 双宽观看无维护控件或私账请求，双盘两个动作共8次拒权，版本与指纹未变。 C14两宽隔离服务实测只读口令变更、编辑口令保留与只读身份禁用。未验证真实验证码送达。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C15修复只读误发编辑请求，两宽临时授权码签发、兑换、会话角色一致，重复兑换拒绝。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE08",
+      "status": "待技术裁定",
+      "claim": "恢复 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "Muse 双宽真实收盘选股→分析及日线，断网、503 清旧，重新读取同一报价，撤去请求凭证清除选择。待其余业务链集成复核，不签全系统。 量化池历史回放双宽断网禁重算，重连状态200，自动0次、手动各1次。未替代自然盘中验证。 双入口跨页只读转编辑、清凭证回安全入口、恢复只读，页面写入0。复用降权清持仓、迟到历史和研究回包隔离证据。 本地禁外连实例双宽各测写入回执丢失和读回中断，清除敏感草稿，单次写入，重启保留。未验证真实送达。 双宽隔离自选写入各一次，模拟同会话不同视图及撤权，原页手动重新读取、刷新与雷达读回一致。 新闻末批写入期间跨进程拒读拒写，雷达694条摘要未变。双宽000560遇422清旧，原截点恢复。 C15临时设备取消无写，审批列表中断后恢复，390批准和单台撤销后会话失效，1440拒绝。 C07/C11两宽临时设备流水更新后切回全部、断网清旧、恢复逐行核对，外发0。未验证真实送达。 C07/C25 双宽隔离设置写前中断、丢回执、回读失败重载，版本与双卡核对，409保留并发值。 600276 双宽日周月年及四档分钟周期刻度、量价、月线重试和分钟恢复已核。并发查询一次超时原因待核。 六条件归档12月21和22日共370只，分37页核对，跨进程首次写入互斥，跨日及重启旧游标拒绝。 设备页两宽断开待批或设备读取后标明未确认，恢复回读核对批准、撤销及拒绝。 首页异动逐行跨15秒、断网、失败轮与恢复已隔离核对，未作盘中验收。 异动轨迹同日名单变化、报价到期和原件保留已隔离核对，未作盘中验收。 同日机会池撤回及恢复已隔离验证编辑10池、查看7池，未作真实入选或信号验收。",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 3,
+      "changed": [],
+      "finding": "600884 真实原档双端读回 9.76 与 +0.62%，观看端屏蔽模拟盘。另查新闻传输失败、重试、清旧与过期。",
+      "proof": [
+        "news-live-read.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD36",
+      "status": "待技术裁定",
+      "claim": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+      "boundary": "重点股每 5–10 秒定向批量实收，按同股同源时点、延迟、漏轮及轮转核验。全市十五秒仅作诊断。",
+      "prior": "104 个重叠窗口内腾讯最长相邻实收 9822 毫秒，存在重复源时钟，双宽检测页超时，待完整验证。",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 10,
+      "changed": [],
+      "finding": "实测上午最大间隔 12454 毫秒。双源皆空时段保留，不能按计划周期当作真实回包。",
+      "proof": [
+        "focus-gaps.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS50",
+      "status": "待技术裁定",
+      "claim": "逐模块核对历史、原实现、调用路径和测试，判别复用、接线、缺陷、重复及确缺",
+      "boundary": "沿实际入口逐层跟踪，原测试与真实运行分开。证实同责同口径方可归并，11个开源项目按缺陷取用。",
+      "prior": "#1148 保留141路径，22模块138导出和156个显式路由判断静态可追踪。未推断业务等价。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 3,
+      "changed": [],
+      "finding": "40 卡四组入口均可达。偏好账号逐值 238/297。导航与写操作、真值分列。",
+      "proof": [
+        "catalog.json",
+        "configured-cards.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "04.a",
+      "status": "外部阻断42",
+      "claim": "历史全市场重演 · 在合法历史数据范围按历史交易日真实名册扫描全市场",
+      "boundary": "可以实核原PIT名册控制和可接收范围合同；全市场实跑须新合法名册/对应行情，不能拿今天名册补齐",
+      "prior": "逐日合法历史全市场名册及同日行情",
+      "remaining": "授权读取、存储并用历史名册运行隔离全市场扫描",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "04.b",
+      "status": "外部阻断42",
+      "claim": "历史全市场重演 · 覆盖当时股票、新股、退市股、停牌股和特殊状态",
+      "boundary": "可以实核原PIT名册控制和可接收范围合同；全市场实跑须新合法名册/对应行情，不能拿今天名册补齐",
+      "prior": "含新股、停复牌、ST 和退市有效区间的历史名册",
+      "remaining": "授权历史状态档逐日读取及离线研究",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "14.b",
+      "status": "C剩余23",
+      "claim": "连续阴跌与慢性风险 · 检查长期重复推荐逐渐失效信号",
+      "boundary": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+      "prior": "直接复用已完成50组描述，其他3零匹配形态不可比较连续价值；新正式时效/重复推荐评价须原冻结信号、通知时点及独立成熟路径，不重算旧分组。",
+      "remaining": "未匹配形态缺真实连续事件，保留已观察形态，不以其他形态代入。",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "15.b",
+      "status": "外部阻断42",
+      "claim": "盘中突然跳水 · 验证风险识别、数据更新、策略响应和通知延迟",
+      "boundary": "可用合成突然跌价和原真实接口查处理/排队时序，保持人工标签；真实行情延迟待分钟及系统原回执",
+      "prior": "原跳水分钟行情、策略触发及推送各端时间戳",
+      "remaining": "批准只读原回执及指定私密接收端现场实测",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "23.a",
+      "status": "外部阻断42",
+      "claim": "政策及突发事件冲击 · 仅研究合法历史资料支持的政策、重大公告和外围冲击",
+      "boundary": "优先复用已有事件clock控制；新事件需实际合法时间档，不回填事后解释或造新闻数据",
+      "prior": "原公告或政策原文、发布时间、首次可知时和更正轨迹",
+      "remaining": "确认具体历史来源允许离线研究",
+      "refs": 6,
+      "changed": [],
+      "finding": "双栏实时快讯恢复。603069、002617 切换、失败、重试及受控过期已核。未独立认证公告、政策或触发时点。",
+      "proof": [
+        "journal-checks.json",
+        "news-live-read.json",
+        "news-revision.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "30.d",
+      "status": "C剩余23",
+      "claim": "市场风险恢复研究 · 分析板块恢复顺序",
+      "boundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "prior": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "remaining": "缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推。",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "30.f",
+      "status": "C剩余23",
+      "claim": "市场风险恢复研究 · 分析核心股票恢复顺序",
+      "boundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "prior": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "remaining": "缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推。",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "30.g",
+      "status": "C剩余23",
+      "claim": "市场风险恢复研究 · 分析策略信号恢复顺序",
+      "boundary": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "prior": "按既定身份继续核对板块、核心股和策略信号的逐日证据，缺测不补零。",
+      "remaining": "缺逐日板块归属、核心股和当时实际策略记录，不能从当前归属回推。",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "49.d",
+      "status": "外部阻断42",
+      "claim": "数据增量价值实验 · 研究新闻独立贡献",
+      "boundary": "直接复用四变体及全部五期限；保原35d289db源码、未知资格和失败/零值，取得独立时期/股票/成熟正式样本后再评价，不因有限新增匹配删除正式因子。",
+      "prior": "独立股票与日期段及五期限成熟新闻对照样本",
+      "remaining": "批准合法新闻时点和历史行情用于对照回放",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "53.e",
+      "status": "C剩余23",
+      "claim": "策略衰减检测 · 区分真实策略退化",
+      "boundary": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "prior": "复用原五期/健康/评分统计路径，逐条保分母、时间窗口、成熟状态与不确定性；不用未成熟值。",
+      "remaining": "先复核已存分组、失败和样本量；因子结论缺独立完整样本与同口径五期结果。",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "80.p",
+      "status": "外部阻断42",
+      "claim": "全系统最终实验评价 · 上述每项均有实际运行能力及可追溯证据，不能只有报告",
+      "boundary": "持续执行本附件明确可做事项；其余据真实数据/owner解除条件接续，不能虚称全部独立工作已收口",
+      "prior": "所有尚未签收原项各自的执行证据",
+      "remaining": "由各项所有者分别批准和签收",
+      "refs": 6,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "ACT14",
+      "status": "D依赖条件33",
+      "claim": "周六休市清除旧信号 · 双端真实操作与状态校验",
+      "boundary": "待有实际历史信号的原工作台与真机复验。控制时钟不计真实交易时段，不给无日历的证券下结论。",
+      "prior": "待有实际历史信号的原工作台与真机复验。控制时钟不计真实交易时段，不给无日历的证券下结论。",
+      "remaining": "仅按真实跨日、休市或周末窗口取证，保留原验证起点，不用模拟时钟替代。",
+      "refs": 6,
+      "changed": [],
+      "finding": "真实周六时钟的查档与恢复证据，资源与通知异常处置为隔离测试，无现场收件。",
+      "proof": [
+        "weekend-57721583.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "ACT15",
+      "status": "外部阻断42",
+      "claim": "买卖限价AB原约束 · 双端真实操作与状态校验",
+      "boundary": "账户没有可核对的真实委托成交对，不能从成交价反推委托价。待A/B原单、部分成交、撤单、限价与拒绝原因现场核对及真机。",
+      "prior": "A/B 原委托、部分成交、撤单、限价及拒绝记录",
+      "remaining": "授权脱敏原证据和专用实机，不发真实委托",
+      "refs": 6,
+      "changed": [],
+      "finding": "隔离模拟与权益记录仍独立。无实际异常盘或原始限价委托配对，未触碰真实账户。",
+      "proof": [
+        "isolated-regression.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C18",
+      "status": "外部阻断42",
+      "claim": "ETF 及大资金 · 资金金额和比例带单位、来源、时钟，不能把估计值当作成交记录",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "ETF 及资金逐条带口径、来源和时点的原样本",
+      "remaining": "批准读取原始数据并在现场双端查看",
+      "refs": 6,
+      "changed": [],
+      "finding": "资金归档 68、100、99 批。没有通过原始响应验证及市场全范围认证的批次。",
+      "proof": [
+        "journal-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "C19",
+      "status": "外部阻断42",
+      "claim": "政策事件与新闻公告 · 区分发布时间与可知时间，撤回、失效、缺源时不得生成确定判断",
+      "boundary": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+      "prior": "带首次可知时点且有更正或失效样本的原事件",
+      "remaining": "批准读取事件原档和现场双端核对",
+      "refs": 6,
+      "changed": [],
+      "finding": "双栏实时快讯恢复。603069、002617 切换、失败、重试及受控过期已核。未独立认证公告、政策或触发时点。",
+      "proof": [
+        "journal-checks.json",
+        "news-live-read.json",
+        "news-revision.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV05",
+      "status": "C剩余23",
+      "claim": "风险提示逐笔绑定行情、来源与计算时点",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "核原始时钟、行情和复盘截点，原分母或同轮证据不全时保留未知。",
+      "refs": 6,
+      "changed": [],
+      "finding": "双栏实时快讯恢复。603069、002617 切换、失败、重试及受控过期已核。未独立认证公告、政策或触发时点。 三份原档 1184 条信号，1154 条具备顺序时钟和来源，1027 条在 15 秒内，未证明完整触发条件。",
+      "proof": [
+        "journal-checks.json",
+        "news-live-read.json",
+        "news-revision.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV09",
+      "status": "C剩余23",
+      "claim": "学习池13和全市场池14补充模型和学习档案",
+      "boundary": "待真实ztpre和learnall原档及模型训练回执，不将未加载当零。",
+      "prior": "待真实ztpre和learnall原档及模型训练回执，不将未加载当零。",
+      "remaining": "须取原训练档或原批次差集，不以当前重算替代。",
+      "refs": 6,
+      "changed": [],
+      "finding": "RT075 原环境未配置研究模型，不能把运行时检查或空库作真实训练回执。",
+      "proof": [
+        "configured-cards.json",
+        "learning.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV10",
+      "status": "C剩余23",
+      "claim": "系统精选518/55输入与失效隔离追踪",
+      "boundary": "待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。",
+      "prior": "待定位原批次518与55逐票差集、2股失效凭证及通知隔离，不根据摘要推断当前信号。",
+      "remaining": "须取原训练档或原批次差集，不以当前重算替代。",
+      "refs": 6,
+      "changed": [],
+      "finding": "核实正式入口显示及未判定原因。当前快照不能代替指定原始批次或缺少的候选。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV12",
+      "status": "外部阻断42",
+      "claim": "接力05、06、07分开核对真实封单和晋级",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "接力 05、06、07 同日真实封单及各阶段晋级证据",
+      "remaining": "批准合法盘口数据与现场独立复核",
+      "refs": 6,
+      "changed": [],
+      "finding": "独立竞价与已保留封板池发生在不同日期，不能构成三个阶段同日晋级。",
+      "proof": [
+        "auction-and-moves.json",
+        "preseal.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "EV15",
+      "status": "C剩余23",
+      "claim": "公告政策、新闻及资金按首次可知时点取证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察。",
+      "refs": 6,
+      "changed": [],
+      "finding": "双栏实时快讯恢复。603069、002617 切换、失败、重试及受控过期已核。未独立认证公告、政策或触发时点。 资金归档 68、100、99 批。没有通过原始响应验证及市场全范围认证的批次。",
+      "proof": [
+        "journal-checks.json",
+        "news-live-read.json",
+        "news-revision.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD008",
+      "status": "外部阻断42",
+      "claim": "C11、C25 POST /api/test-push ok",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实原界面测试推送的 ok 字段",
+      "remaining": "批准向指定私密收件端测试一次并核对",
+      "refs": 7,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD009",
+      "status": "外部阻断42",
+      "claim": "C11、C25 POST /api/test-push gatewayStatus",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实网关受理、拒绝或未知结果原回包",
+      "remaining": "批准只读该次指定私密测试回执",
+      "refs": 7,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD010",
+      "status": "外部阻断42",
+      "claim": "C11、C25 POST /api/test-push channel",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实原界面显示所选私密通道",
+      "remaining": "批准核对指定测试通道",
+      "refs": 10,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD011",
+      "status": "外部阻断42",
+      "claim": "C11、C25 POST /api/test-push mask",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "实际私密通道脱敏标识核对",
+      "remaining": "管理端仅核对脱敏值，不导出地址或密钥",
+      "refs": 8,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD012",
+      "status": "外部阻断42",
+      "claim": "C11、C25 POST /api/test-push tip",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实测试反馈中空值、拒绝与未知提示",
+      "remaining": "批准对指定测试回执作只读展示核对",
+      "refs": 7,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD017",
+      "status": "D依赖条件33",
+      "claim": "C11 GET /api/push-log result",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "remaining": "仅接受授权私密投递日志与对应原触发及观察记录，不主动补发。",
+      "refs": 8,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD067",
+      "status": "外部阻断42",
+      "claim": "C14、C16 POST /api/lock/forgot expiresIn",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实找回签发回执及秒数显示",
+      "remaining": "所有者批准专用测试身份的一次私密验证码请求",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD068",
+      "status": "外部阻断42",
+      "claim": "C14、C16 POST /api/lock/forgot resendAfter",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实找回界面重发倒计时及限流回执",
+      "remaining": "所有者批准专用测试身份的限次重试窗口",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD069",
+      "status": "外部阻断42",
+      "claim": "C14、C16 POST /api/lock/forgot deliveryStatus",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "真实私密投递原回执和设备确认",
+      "remaining": "批准专用私密测试收件端与原结果读取",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD070",
+      "status": "外部阻断42",
+      "claim": "C14、C16 POST /api/lock/forgot deliveryChannel",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "实际账户私密验证码通道显示",
+      "remaining": "批准只读核对原身份私密通道",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD073",
+      "status": "外部阻断42",
+      "claim": "C14、C16 POST /api/lock/verify-code expiresIn",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "实际设备验证结果和有效期",
+      "remaining": "所有者在专用测试身份上完成一次验证码验证",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD074",
+      "status": "外部阻断42",
+      "claim": "C16 POST /api/lock/bind-phone bound",
+      "boundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "prior": "实际设备合法绑定与回读",
+      "remaining": "所有者批准专用测试身份和找回标识的绑定",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD075",
+      "status": "外部阻断42",
+      "claim": "C16 POST /api/lock/bind-phone masked",
+      "boundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "prior": "实际设备合法绑定的脱敏回读",
+      "remaining": "所有者批准并只展示脱敏的测试找回标识",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD076",
+      "status": "外部阻断42",
+      "claim": "C16 POST /api/lock/bind-phone ownershipVerified",
+      "boundary": "实际设备和原身份现场验收待补。仅本地临时身份，未使用真实口令、手机或私密通道，未验真实送达。",
+      "prior": "实际操作仍明确未证明归属",
+      "remaining": "所有者批准使用其指定测试标识和实机",
+      "refs": 13,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD116",
+      "status": "D依赖条件33",
+      "claim": "C03 GET /api/shortline candidates[]",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 13,
+      "changed": [],
+      "finding": "核实正式入口显示及未判定原因。当前快照不能代替指定原始批次或缺少的候选。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD176",
+      "status": "D依赖条件33",
+      "claim": "C03 GET /api/v6/matches completeForScope",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 13,
+      "changed": [],
+      "finding": "原档录得 5584，实际判定 473，62 行分页 50 + 12。缺全范围命中及排除证据，非全量完成。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD182",
+      "status": "盘中待验8",
+      "claim": "C03 GET /api/quant-picks items[].currentCardObservation.quote",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "12 月 23 日下午桌面量化 GET 50 行，5 行缺报价、28 行超时。待同批完整双宽即时价。",
+      "remaining": "连续竞价取得量化池自然入选股，读取同批即时价、原报价时点、双端一致性；查5条缺价及28条超时原因。",
+      "refs": 14,
+      "changed": [],
+      "finding": "独立原档只证明历史消费。下次守候 12 月 28 日 09:02，需自然事件及有效即时回执。",
+      "proof": [
+        "auction-and-moves.json",
+        "matches-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD191",
+      "status": "盘中待验8",
+      "claim": "C03 POST /api/quant-picks items[].currentCardObservation.quote",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "午后 390 宽三次量化 POST 各 50 行，代码与七项字段同批核对，均缺 50 条即时价。待双宽有效回执。",
+      "remaining": "在隔离且获授权的正常盘中量化重算验证 POST 入选股及即时报价，核 50 条缺价是否由行情源或字段映射造成；不主动生产重算。",
+      "refs": 14,
+      "changed": [],
+      "finding": "独立原档只证明历史消费。下次守候 12 月 28 日 09:02，需自然事件及有效即时回执。",
+      "proof": [
+        "auction-and-moves.json",
+        "matches-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD200",
+      "status": "盘中待验8",
+      "claim": "C03 GET /api/auction-resonance items[].currentCardObservation.quote",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "早盘未留存原始取证。午后 18 条回溯记录不能证明当时竞价 GET 与候选即时价，待真实竞价双宽。",
+      "remaining": "在真实集合竞价时段留存竞价池GET、同批入选股即时价及双端读回。",
+      "refs": 14,
+      "changed": [],
+      "finding": "独立原档只证明历史消费。下次守候 12 月 28 日 09:02，需自然事件及有效即时回执。",
+      "proof": [
+        "auction-and-moves.json",
+        "matches-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD209",
+      "status": "盘中待验8",
+      "claim": "C03 POST /api/auction-resonance items[].currentCardObservation.quote",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "午后竞价 POST 零行或调用异常。待真实竞价窗口核实重算及入选股双宽即时价。",
+      "remaining": "在获授权隔离环境真实竞价时段核 POST 重算的候选与即时价；记录零结果原因或异常。",
+      "refs": 14,
+      "changed": [],
+      "finding": "独立原档只证明历史消费。下次守候 12 月 28 日 09:02，需自然事件及有效即时回执。",
+      "proof": [
+        "auction-and-moves.json",
+        "matches-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD225",
+      "status": "D依赖条件33",
+      "claim": "C03 GET /api/intraday-strong items[]",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "remaining": "需含原生涨速的真实同批强势入选和排除行，分别核读取和主动重算。",
+      "refs": 13,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD226",
+      "status": "D依赖条件33",
+      "claim": "C03 GET /api/intraday-strong count",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "remaining": "需含原生涨速的真实同批强势入选和排除行，分别核读取和主动重算。",
+      "refs": 13,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD229",
+      "status": "盘中待验8",
+      "claim": "C03 GET /api/intraday-strong items[].currentCardObservation.quote",
+      "boundary": "核对原值、计算口径、时间、页面展示、缺值与真零",
+      "prior": "7 轮发布均缺全名册原生涨速，强势池未取得有效入选行，不能判零命中。",
+      "remaining": "同名册获取含原生涨速的合法实时报价及强势池入选/拒绝证据，核即时价；不能用日涨幅替代涨速。",
+      "refs": 14,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD234",
+      "status": "D依赖条件33",
+      "claim": "C03 POST /api/intraday-strong items[]",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "remaining": "需含原生涨速的真实同批强势入选和排除行，分别核读取和主动重算。",
+      "refs": 8,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD235",
+      "status": "D依赖条件33",
+      "claim": "C03 POST /api/intraday-strong count",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "remaining": "需含原生涨速的真实同批强势入选和排除行，分别核读取和主动重算。",
+      "refs": 10,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FD238",
+      "status": "D依赖条件33",
+      "claim": "C03 POST /api/intraday-strong items[].currentCardObservation.quote",
+      "boundary": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "prior": "未取得自然盘中重算及对应逐股字段，待双端逐值验证。只读不发重算。",
+      "remaining": "需含原生涨速的真实同批强势入选和排除行，分别核读取和主动重算。",
+      "refs": 12,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FLOW07",
+      "status": "D依赖条件33",
+      "claim": "风险到通知 · 核同一真实样本全链标识",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "已核隔离回调、跨进程防重、错期拒绝。优先用同一真实风险事件的已有脱敏投递流水和设备收件凭证。无原件时须另获授权，禁止自行实发。",
+      "refs": 6,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FLOW08",
+      "status": "D依赖条件33",
+      "claim": "通知到持续跟踪 · 核同一真实样本全链标识",
+      "boundary": "须以同一信号核对网关、接收端和首次冻结。不得用代码和日期替代同一信号。",
+      "prior": "须以同一信号核对网关、接收端和首次冻结。不得用代码和日期替代同一信号。",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 6,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FLOW09",
+      "status": "C剩余23",
+      "claim": "跟踪到自动复盘 · 核同一真实样本全链标识",
+      "boundary": "缺同号持续跟踪和自动复盘回执。原1/5/20/60与复盘1/3/5/10/20分列。",
+      "prior": "缺同号持续跟踪和自动复盘回执。原1/5/20/60与复盘1/3/5/10/20分列。",
+      "remaining": "缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联。",
+      "refs": 6,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FLOW10",
+      "status": "C剩余23",
+      "claim": "复盘到效果评估 · 核同一真实样本全链标识",
+      "boundary": "缺真实成熟五期限同一信号、复盘及效果评估档案，样本外和基准待验。",
+      "prior": "缺真实成熟五期限同一信号、复盘及效果评估档案，样本外和基准待验。",
+      "remaining": "缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联。",
+      "refs": 6,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN063",
+      "status": "外部阻断42",
+      "claim": "testPush · 测试推送 POST /api/test-push",
+      "boundary": "按 edit 权限在冻结位置完成业务动作和结果核对",
+      "prior": "指定私密收件端、原网关回执及设备实收",
+      "remaining": "所有者明确批准单次测试消息和接收目标",
+      "refs": 7,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN065",
+      "status": "外部阻断42",
+      "claim": "releasePublish · 确认发布请求 POST /api/release/publish",
+      "boundary": "按 edit 权限在冻结位置完成业务动作和结果核对",
+      "prior": "独立待发布请求及经授权的收箱/发布端",
+      "remaining": "所有者明确批准选择的请求及投放前验收",
+      "refs": 13,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN066",
+      "status": "外部阻断42",
+      "claim": "releaseUpdate · 复核发布请求 POST /api/release/update",
+      "boundary": "按 edit 权限在冻结位置完成业务动作和结果核对",
+      "prior": "受控发布状态转换及独立复核记录",
+      "remaining": "所有者明确批准对指定试验请求记录复核结果",
+      "refs": 12,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN082",
+      "status": "D依赖条件33",
+      "claim": "sectorCapture · 采集板块 POST /api/research/public-sectors",
+      "boundary": "核准供应商权限及有效目录后复核采集、分类、成员与历史边界。",
+      "prior": "核准供应商权限及有效目录后复核采集、分类、成员与历史边界。",
+      "remaining": "先核许可范围。未明确免费可用、留存或再分发权限的来源不得启用。",
+      "refs": 13,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。",
+      "proof": [
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN086",
+      "status": "C剩余23",
+      "claim": "publicContext · 读取公共上下文 POST /api/research/public-context",
+      "boundary": "待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。",
+      "prior": "待同日资金原行与完整板块来源，且采集时间须不晚于研究截点。",
+      "remaining": "缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察。",
+      "refs": 13,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。 资金归档 68、100、99 批。没有通过原始响应验证及市场全范围认证的批次。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN095",
+      "status": "C剩余23",
+      "claim": "adaptiveRun · 自适应研究 POST /api/research/adaptive-market",
+      "boundary": "补可知时点覆盖、样本外及市场权重原证。",
+      "prior": "补可知时点覆盖、样本外及市场权重原证。",
+      "remaining": "先核档案字段与编辑入口，按原条件补齐时点或跨日样本后再评估，空库不计成功。",
+      "refs": 13,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN101",
+      "status": "D依赖条件33",
+      "claim": "runtimeProbe · 本地模型检查 POST /api/research/learning-runtime",
+      "boundary": "待原私有本地模型配置、摘要、推理及独立验证。",
+      "prior": "待原私有本地模型配置、摘要、推理及独立验证。",
+      "remaining": "需要原私有环境与获授权输入，隔离替身不能证明实际结果。",
+      "refs": 13,
+      "changed": [],
+      "finding": "RT075 原环境未配置研究模型，不能把运行时检查或空库作真实训练回执。",
+      "proof": [
+        "configured-cards.json",
+        "learning.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN111",
+      "status": "D依赖条件33",
+      "claim": "observedRegime · 导入市场环境 POST /api/research/observed-regime",
+      "boundary": "待自然盘同名册、独立评分及源端时点核验，待Muse及真机。",
+      "prior": "待自然盘同名册、独立评分及源端时点核验，待Muse及真机。",
+      "remaining": "需原候选、真实同轮名册与源时点，对照独立评分及恢复前后。",
+      "refs": 13,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN112",
+      "status": "D依赖条件33",
+      "claim": "breadth · 市场宽度 POST /api/research/eastmoney-breadth",
+      "boundary": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "prior": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "remaining": "需原候选、真实同轮名册与源时点，对照独立评分及恢复前后。",
+      "refs": 13,
+      "changed": [],
+      "finding": "共用请求原始 HTTP 502。三入口失效清旧，未得到同日可用宽度。",
+      "proof": [
+        "shared-market.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN113",
+      "status": "D依赖条件33",
+      "claim": "liveMarket · 市场与候选交集 POST /api/research/live-market",
+      "boundary": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "prior": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "remaining": "需原候选、真实同轮名册与源时点，对照独立评分及恢复前后。",
+      "refs": 13,
+      "changed": [],
+      "finding": "共用请求原始 HTTP 502。三入口失效清旧，未得到同日可用宽度。",
+      "proof": [
+        "shared-market.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "FN114",
+      "status": "D依赖条件33",
+      "claim": "decisionPipeline · 研究主链 POST /api/research/decision-pipeline",
+      "boundary": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "prior": "待自然盘真实市场快照和原候选、独立评分，恢复前后核对、Muse及真机。",
+      "remaining": "需原候选、真实同轮名册与源时点，对照独立评分及恢复前后。",
+      "refs": 13,
+      "changed": [],
+      "finding": "共用请求原始 HTTP 502。三入口失效清旧，未得到同日可用宽度。",
+      "proof": [
+        "shared-market.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD01",
+      "status": "D依赖条件33",
+      "claim": "逐源接口、授权用途与免费额度逐份核对",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "先核许可范围。未明确免费可用、留存或再分发权限的来源不得启用。",
+      "refs": 8,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD02",
+      "status": "C剩余23",
+      "claim": "逐源市场、品种、字段、交易所及证券覆盖",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "复用实收批次逐来源追踪，缺失的单位、授权、独立性或自然回退不得推断。",
+      "refs": 7,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD07",
+      "status": "D依赖条件33",
+      "claim": "主备切换不接受更旧值",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 7,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD14",
+      "status": "盘中待验8",
+      "claim": "增量更新断档补采、缺页检测与去重",
+      "boundary": "在自然盘中同名册核增量断档、补回及发布时效，未签真实全市。",
+      "prior": "下午未出现失败分页同页修复并新增入版股的可核证样本。主源 3 轮失败、4 轮熔断未派发。",
+      "remaining": "自然出现失败/缺页时留存同页增量补回、去重、发布时间；无自然失败不人为撞源。",
+      "refs": 8,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD15",
+      "status": "盘中待验8",
+      "claim": "自然盘中同名册核主源缺口及备用净救回",
+      "boundary": "按十分钟基础轮核主备真实补回。保留物理失败与本地拒发、授权和独立性核验。",
+      "prior": "下午 3 轮主源实际失败，备用源各补 5583 只基础报价，4 轮未派发不计净救回。待主备独立性及使用授权核实。",
+      "remaining": "同盘中同名册记录主源真实失败与备用净补回，核独立来源和许可；熔断未派发不计救回。",
+      "refs": 8,
+      "changed": [],
+      "finding": "25 日午后 12 批各 5584 只，均为腾讯。61424 次相邻时间戳前进，未触发跨源切换。发布间隔最长 615388 毫秒，未用浮动豁免。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD17",
+      "status": "D依赖条件33",
+      "claim": "核官方文档、开源取数及合规免费备选小样本",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "先核许可范围。未明确免费可用、留存或再分发权限的来源不得启用。",
+      "refs": 8,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD25",
+      "status": "C剩余23",
+      "claim": "板块行业、指数与涨停结构同日联动",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "缺同日同刻成员、资金及消息原件与首次可知时间，不能事后补做首次观察。",
+      "refs": 6,
+      "changed": [],
+      "finding": "12 月 26 日只采目录 1 次，行业与概念均 503。两端编辑读取同版，观看不读取，未发成员采集。",
+      "proof": [
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD34",
+      "status": "外部阻断42",
+      "claim": "交易所或授权供应商原始盘口异动事件逐条核验",
+      "boundary": "核实免费用途、原始事件编号/证券/类型/时点/原文、撤回更正及同源去重，逐条比对。",
+      "prior": "有原事件编号和时点的证券盘口逐事件流",
+      "remaining": "原数据提供者确认免新增费的自动读取、保存和验收用途",
+      "refs": 7,
+      "changed": [],
+      "finding": "原市场快照可核查清单、量及时点，没有委托顺序或解锁的逐笔交易所回执。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "MD35",
+      "status": "外部阻断42",
+      "claim": "板块原始异动逐事件与生效成分核对",
+      "boundary": "核实原始板块身份、事件时钟、原文和交易日成分，交叉核对归属。",
+      "prior": "板块逐事件原文、事件时钟和当日生效成分",
+      "remaining": "原数据提供者确认免新增费的读取和成分交叉核验用途",
+      "refs": 7,
+      "changed": [],
+      "finding": "现有时间戳可分层读取。行业与概念目录两路失败，未形成指数、板块及个股同步事件链。",
+      "proof": [
+        "journal-checks.json",
+        "sector-readback.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "OUT06",
+      "status": "外部阻断42",
+      "claim": "逐任务区分代码、合并、实际运行与正式验收",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "逐任务实际合并、运行回执和签收归档",
+      "remaining": "合并者、环境所有者和验收人分别记录授权事实",
+      "refs": 6,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL01",
+      "status": "D依赖条件33",
+      "claim": "01 系统精选 · 智能选股→22池目录→系统精选详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 6,
+      "changed": [],
+      "finding": "原档录得 5584，实际判定 473，62 行分页 50 + 12。缺全范围命中及排除证据，非全量完成。",
+      "proof": [
+        "matches-25.json",
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL04",
+      "status": "D依赖条件33",
+      "claim": "04 盘中动量 · 智能选股→22池目录→盘中动量详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 7,
+      "changed": [],
+      "finding": "12 批均无原生涨速。没有可用的强势股准入、趋势重算与即时信号。",
+      "proof": [
+        "auction-and-moves.json",
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "POOL22",
+      "status": "D依赖条件33",
+      "claim": "22 短线信号 · 智能选股→22池目录→短线信号详情（七大聚合亦可达）",
+      "boundary": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "prior": "核原始批次、快照、依据、排除、风险和两身份实操；无效样本不报零",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 6,
+      "changed": [],
+      "finding": "两身份各核 22 个池的原入口及降级，不补造自然入选或冻结。",
+      "proof": [
+        "pools-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R17",
+      "status": "盘中待验8",
+      "claim": "R17 策略因子评分可视化 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "下午 215 条公开雷达记录均无原模型评分，待真实带分事件逐因子核验。",
+      "remaining": "自然产生带原模型分数的雷达事件，核同股逐因子与页面显示；无真实事件保留等待。",
+      "refs": 14,
+      "changed": [],
+      "finding": "独立原档只证明历史消费。下次守候 12 月 28 日 09:02，需自然事件及有效即时回执。",
+      "proof": [
+        "auction-and-moves.json",
+        "matches-25.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R18",
+      "status": "C剩余23",
+      "claim": "R18 每日信号战绩统计 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "remaining": "缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用。",
+      "refs": 13,
+      "changed": [],
+      "finding": "同源未复权终值只有两次原失败尝试，不外推其余标的。补齐须匹配每条首次根及真实后续时点。",
+      "proof": [
+        "radar-checks.json",
+        "radar-demand.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R19",
+      "status": "C剩余23",
+      "claim": "R19 次日自动复盘 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "remaining": "缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用。",
+      "refs": 13,
+      "changed": [],
+      "finding": "同源未复权终值只有两次原失败尝试，不外推其余标的。补齐须匹配每条首次根及真实后续时点。",
+      "proof": [
+        "radar-checks.json",
+        "radar-demand.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R20",
+      "status": "C剩余23",
+      "claim": "R20 策略历史表现排行 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "remaining": "缺首次根对应的下一交易日未复权终值与实收时点。已存前复权未收盘条目不适用。",
+      "refs": 13,
+      "changed": [],
+      "finding": "同源未复权终值只有两次原失败尝试，不外推其余标的。补齐须匹配每条首次根及真实后续时点。",
+      "proof": [
+        "radar-checks.json",
+        "radar-demand.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R21",
+      "status": "外部阻断42",
+      "claim": "R21 飞书智能联动 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "待含信号原档与盘中完整流程核验，回执须授权现场验",
+      "prior": "实际雷达触发、两通道回执和实收",
+      "remaining": "批准特定雷达触发与每个接收端测试消息",
+      "refs": 13,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "R24",
+      "status": "外部阻断42",
+      "claim": "R24 生产真实行情验收 · Radar→原24项对应（高级/详情按需展开）",
+      "boundary": "未结案，标注待验收，取得新版真实页面及结果证据",
+      "prior": "生产交易时段行情身份、原始时间及路由回执",
+      "remaining": "批准生产只读核对和供应商许可的样本检查",
+      "refs": 13,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT01",
+      "status": "C剩余23",
+      "claim": "底层架构体检结果",
+      "boundary": "见架构体检各项。",
+      "prior": "见架构体检各项。",
+      "remaining": "按同一候选提交对照原件、调用入口及未覆盖路径，逐项列出失败和跳过，不套用累计通过数。",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有相邻工程包通过隔离升级比对。未替代真实宿主自启、旧 BS 原包或授权端部署版本。 随后固定 10584ca5 的 8 条工作流全部成功，L4 两份树一致，WB129 为 197 项通过，0 跳过。未把条件跳过算成功。",
+      "proof": [
+        "upgrade-compare.json",
+        "ci.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT02",
+      "status": "D依赖条件33",
+      "claim": "行情来源及真实数据质量",
+      "boundary": "需明确供应商授权及额度，再实测独立多源。",
+      "prior": "需明确供应商授权及额度，再实测独立多源。",
+      "remaining": "先核许可范围。未明确免费可用、留存或再分发权限的来源不得启用。",
+      "refs": 6,
+      "changed": [],
+      "finding": "仅午后同一来源的 12 批快照，不能证明独立源对照、实际限频恢复、授权额度或同一市场环境全输入。",
+      "proof": [
+        "exchange-batches.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT06",
+      "status": "外部阻断42",
+      "claim": "策略正确性及有效性",
+      "boundary": "补齐首次可知历史、成本与独立样本外收益。",
+      "prior": "提前冻结规则、首次可知数据、成本及独立样本外收益",
+      "remaining": "批准原数据的离线回测与费用模型取值",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT07",
+      "status": "C剩余23",
+      "claim": "完整业务流程实际运行",
+      "boundary": "缺真实策略入池和后续关联。等待封存及自然成熟。",
+      "prior": "缺真实策略入池和后续关联。等待封存及自然成熟。",
+      "remaining": "缺同一信号原始冻结、自动跟踪、复盘和成熟期限的完整关联。",
+      "refs": 6,
+      "changed": [],
+      "finding": "12 月 25 日中央冻结 18 次覆盖不完整。两策略 8 条独立信号，双宽逐条各核 40 窗，切日期清旧。独立信号不可作为中央入选和已成熟后效。",
+      "proof": [
+        "pick-review.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT08",
+      "status": "D依赖条件33",
+      "claim": "手机端及电脑端验收",
+      "boundary": "390 是触摸视口，iOS 和真实设备仍需现场。",
+      "prior": "390 是触摸视口，iOS 和真实设备仍需现场。",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 6,
+      "changed": [],
+      "finding": "1440 与 390 为 Chromium 双视口，未证明原手机联网与远程访问。",
+      "proof": [
+        "pick-review.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "REPORT09",
+      "status": "C剩余23",
+      "claim": "安全、权限、风控和故障恢复",
+      "boundary": "恢复临时数据通过，须补现场授权、通知和重启去重。",
+      "prior": "恢复临时数据通过，须补现场授权、通知和重启去重。",
+      "remaining": "核隔离故障、队列与恢复。真实投递或现场故障另取授权证据。",
+      "refs": 6,
+      "changed": [],
+      "finding": "隔离恢复与研究续跑回执保留。无现场断电、原私有设备及真实投递记录。",
+      "proof": [
+        "research-resume.json",
+        "state-recovery.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SITE01",
+      "status": "D依赖条件33",
+      "claim": "iOS真机实操与电脑端一致性",
+      "boundary": "需iOS设备及登录",
+      "prior": "需iOS设备及登录",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 6,
+      "changed": [],
+      "finding": "1440 与 390 为 Chromium 双视口，未证明原手机联网与远程访问。",
+      "proof": [
+        "pick-review.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SITE02",
+      "status": "外部阻断42",
+      "claim": "真实身份账户权限和受限状态",
+      "boundary": "所有者现场",
+      "prior": "所有者确认真实身份及可读写边界",
+      "remaining": "所有者提供受控的两类测试身份及现场访问",
+      "refs": 6,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SITE03",
+      "status": "外部阻断42",
+      "claim": "飞书双通道实际发送、设备实收与回执",
+      "boundary": "外发授权、收件人现场",
+      "prior": "两通道实际发送、设备收件及回执",
+      "remaining": "所有者明确批准各通道、收件人和次数",
+      "refs": 6,
+      "changed": [],
+      "finding": "原备份回读验证不产生新回执。须明确接收端和单次外发授权。",
+      "proof": [
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SITE04",
+      "status": "外部阻断42",
+      "claim": "生产投放后运行身份、版本、回退验证",
+      "boundary": "本人投放后授权",
+      "prior": "授权生产安装后身份、版本与回退验证",
+      "remaining": "所有者指定版本和发布窗口并明确批准安装或回退",
+      "refs": 6,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STATE01",
+      "status": "C剩余23",
+      "claim": "正常 · 全链路异常传播与恢复验证",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "在隔离副本沿原业务标识覆盖缺失、版本、权限及恢复，复用原卡已核步骤。",
+      "refs": 6,
+      "changed": [],
+      "finding": "原隔离快照和失败恢复只证明已测页面。新版四组导航不可直接扩作异常全链。",
+      "proof": [
+        "snapshot-clock.json",
+        "state-recovery.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "STR12",
+      "status": "外部阻断42",
+      "claim": "持续跟踪 · 分别记录 T+1、T+3、T+5、T+10、T+20，未成熟、缺价和失败分列。",
+      "boundary": "按T+1/3/5/10/20分别等待交易日成熟，停牌及未运行分列",
+      "prior": "原信号达到 T+1/3/5/10/20 并含缺价、停牌、未运行记录",
+      "remaining": "批准按自然交易日读取已成熟回执",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS04",
+      "status": "外部阻断42",
+      "claim": "上市、ST、停复牌、退市及历史名册有效期",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "证券状态历史有效区间、退市与退市前停牌样本",
+      "remaining": "授权合法状态档及离线研究",
+      "refs": 6,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS11",
+      "status": "D依赖条件33",
+      "claim": "关两端后后台仍执行扫描跟踪及复盘",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "沿原守候在实际交易窗口采集，限同版本原始响应、时钟和产品页面。",
+      "refs": 6,
+      "changed": [],
+      "finding": "实测上午最大间隔 12454 毫秒。双源皆空时段保留，不能按计划周期当作真实回包。",
+      "proof": [
+        "focus-gaps.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS14",
+      "status": "C剩余23",
+      "claim": "通知失败、队列阻塞与资源报警，记录自愈",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "核隔离故障、队列与恢复。真实投递或现场故障另取授权证据。",
+      "refs": 6,
+      "changed": [],
+      "finding": "真实周六时钟的查档与恢复证据，资源与通知异常处置为隔离测试，无现场收件。",
+      "proof": [
+        "weekend-57721583.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS22",
+      "status": "D依赖条件33",
+      "claim": "断电、崩溃、重启恢复写入一致性",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 10,
+      "changed": [],
+      "finding": "隔离恢复与研究续跑回执保留。无现场断电、原私有设备及真实投递记录。",
+      "proof": [
+        "research-resume.json",
+        "state-recovery.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS23",
+      "status": "D依赖条件33",
+      "claim": "重启后通知防重、防错收件人与补偿",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "已核隔离回调、跨进程防重、错期拒绝。优先用同一真实风险事件的已有脱敏投递流水和设备收件凭证。无原件时须另获授权，禁止自行实发。",
+      "refs": 10,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS24",
+      "status": "D依赖条件33",
+      "claim": "区分网关受理、失败、未知和设备实收",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "已核隔离回调、跨进程防重、错期拒绝。优先用同一真实风险事件的已有脱敏投递流水和设备收件凭证。无原件时须另获授权，禁止自行实发。",
+      "refs": 6,
+      "changed": [],
+      "finding": "隔离备份、失败和未知结果可追溯。无实际收件，不能代替真实网关及终端回执。",
+      "proof": [
+        "notification-status.json",
+        "notifications.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS41",
+      "status": "D依赖条件33",
+      "claim": "持仓集中度、避险权重、公告风险联动",
+      "boundary": "待原账户非空样本与避险、公告时点联动复核。",
+      "prior": "待原账户非空样本与避险、公告时点联动复核。",
+      "remaining": "缺授权的非空原账户及当时公告、避险联动证据。",
+      "refs": 6,
+      "changed": [],
+      "finding": "当前样本无法证明账户级集中度与避险，禁止代填持仓。",
+      "proof": [
+        "risk-and-sectors.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS43",
+      "status": "外部阻断42",
+      "claim": "所有者Ubuntu全量回归与开机自启、WSL更新",
+      "boundary": "需所有者本机环境",
+      "prior": "所有者 Ubuntu/WSL 与自启、升级、重启全量回归",
+      "remaining": "所有者批准指定环境和自启配置变更",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有相邻工程包通过隔离升级比对。未替代真实宿主自启、旧 BS 原包或授权端部署版本。",
+      "proof": [
+        "upgrade-compare.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS44",
+      "status": "D依赖条件33",
+      "claim": "BO/BS 70MB旧包与dev逐路径核对，凭据持仓分存",
+      "boundary": "BS仅有历史摘要，缺整包或可信逐文件清单。待隔离对照、逐项差异复核与凭据业务分存恢复演练。",
+      "prior": "BS仅有历史摘要，缺整包或可信逐文件清单。待隔离对照、逐项差异复核与凭据业务分存恢复演练。",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 6,
+      "changed": [],
+      "finding": "现有相邻工程包通过隔离升级比对。未替代真实宿主自启、旧 BS 原包或授权端部署版本。",
+      "proof": [
+        "upgrade-compare.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS45",
+      "status": "外部阻断42",
+      "claim": "Gitee国内镜像及联网可达性",
+      "boundary": "等专门镜像授权及配置",
+      "prior": "指定国内镜像、同步规则和实测网络",
+      "remaining": "仓库所有者批准 Gitee 目标及最小同步凭据",
+      "refs": 6,
+      "changed": [],
+      "finding": "保持待审。未合并、发布或同步镜像，历史开发证据不替代目标环境实测及正式登记。",
+      "proof": [
+        "issue-168.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS46",
+      "status": "外部阻断42",
+      "claim": "前向60交易日因子研究与升级守门",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "自然形成的 60 交易日原始因子和升级复核",
+      "remaining": "指定只读采样、存储与升级守门审批人",
+      "refs": 13,
+      "changed": [],
+      "finding": "24 股共 389 日输入可核。收盘时间标签不证明当时已取得，缺原条件的全量、前向或样本外证据。",
+      "proof": [
+        "cross-checks.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS47",
+      "status": "D依赖条件33",
+      "claim": "手机远程HTTPS及零费用运行核验",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "按该项原标准取得独立证据、实操并复查",
+      "remaining": "需在授权环境取得原条件所列设备、交付物或原始回执，不在当前实例执行破坏性操作。",
+      "refs": 6,
+      "changed": [],
+      "finding": "1440 与 390 为 Chromium 双视口，未证明原手机联网与远程访问。",
+      "proof": [
+        "pick-review.json",
+        "stock-lookup.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "SYS48",
+      "status": "外部阻断42",
+      "claim": "WorkBuddy发现服务与实际版本、身份、行情和回执",
+      "boundary": "需管理端接入及现场授权",
+      "prior": "已授权管理端发现服务与实际版本、行情及回执",
+      "remaining": "批准工作台发现入口与限定只读核对",
+      "refs": 13,
+      "changed": [],
+      "finding": "现有相邻工程包通过隔离升级比对。未替代真实宿主自启、旧 BS 原包或授权端部署版本。",
+      "proof": [
+        "upgrade-compare.json"
+      ],
+      "submittedScope": null
+    },
+    {
+      "id": "UI06",
+      "status": "外部阻断42",
+      "claim": "C16验证码签发、验证、换绑及恢复",
+      "boundary": "按该项原标准取得独立证据、实操并复查",
+      "prior": "真实账户与指定实机签发、验证、换绑及恢复",
+      "remaining": "所有者批准独立测试账号和私密收件端",
+      "refs": 6,
+      "changed": [],
+      "finding": "沿用本地身份及拒权证据。真实身份绑定、设备及验证码需在原授权端操作，不导出密钥。",
+      "proof": [
+        "devices.json"
+      ],
+      "submittedScope": null
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "sha": "c798e631498099f33a2faf57b07aea29a4b24df7",
+  "scope": "Retained close and 20 verified stock histories, isolated account and weekend clock. Unpublished intraday pool separate. Not live.",
+  "views": [
+    {
+      "width": 1440,
+      "scopeArchiveStatus": 200,
+      "scopeCurrentStatus": 200,
+      "liveCount": null,
+      "liveFreezeUnavailable": true,
+      "liveStamp": "未判定",
+      "snapshot": "b2fc4b26b81028b8f3133946",
+      "knownAt": 1798369376159,
+      "evaluated": 20,
+      "knownMatches": 9,
+      "signals": 9,
+      "sameOrderedCodes": true,
+      "allHaveEvidence": true,
+      "canTrade": false,
+      "canNotify": false,
+      "originalReplySHA256": "1a280327170763dbd9c4e0903e08b9bde4e8655a2fdc3b39196e322c6c643bb2",
+      "label": "已读 9/9 · 本批复算 20 只 · 已知命中 9 只 · 条件命中 9 次 · 未经实时认证 · 盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。",
+      "details": [
+        {
+          "ordinal": 1,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 2,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 3,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 4,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 5,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 6,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 7,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 8,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 9,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        }
+      ],
+      "fullReportedAmountDetailAvailable": false
+    },
+    {
+      "width": 390,
+      "scopeArchiveStatus": 200,
+      "scopeCurrentStatus": 200,
+      "liveCount": null,
+      "liveFreezeUnavailable": true,
+      "liveStamp": "未判定",
+      "snapshot": "b2fc4b26b81028b8f3133946",
+      "knownAt": 1798369376159,
+      "evaluated": 20,
+      "knownMatches": 9,
+      "signals": 9,
+      "sameOrderedCodes": true,
+      "allHaveEvidence": true,
+      "canTrade": false,
+      "canNotify": false,
+      "originalReplySHA256": "1a280327170763dbd9c4e0903e08b9bde4e8655a2fdc3b39196e322c6c643bb2",
+      "label": "已读 9/9 · 本批复算 20 只 · 已知命中 9 只 · 条件命中 9 次 · 未经实时认证 · 盘后按原日线条件复算，非盘中冻结名单。缺少完整排名、板块或日线时只统计已证实的命中。",
+      "details": [
+        {
+          "ordinal": 1,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 2,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 3,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 4,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 5,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 6,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 7,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 8,
+          "ruleIds": [
+            "2"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        },
+        {
+          "ordinal": 9,
+          "ruleIds": [
+            "6"
+          ],
+          "priceAndSourceTimeMatch": true,
+          "riskAndRuleTextsMatch": true,
+          "floatingCapInYi": true,
+          "ohlcDatesAndPricesCompared": 24,
+          "estimatedAmountLabelVisible": true
+        }
+      ],
+      "fullReportedAmountDetailAvailable": false
+    }
+  ]
+}

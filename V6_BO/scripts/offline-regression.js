@@ -8,7 +8,7 @@ const checks = [
  ['策略冒烟','npm',['run','smoke:strategy']],
  ['权限矩阵','node',['_test_auth_matrix.js']],
  ['私密信息隔离','node',['_test_priv_no_leak.js']],
- ['只读设备与密码安全回归','node',['scripts/audit-view-idle-secure.js']],
+ ['所有者设备与密码安全回归','node',['scripts/audit-owner-session.js']],
  ['HTTP路由静态检查','node',['_test_routes_smoke.js']]
 ];
 const results = checks.map(([name,cmd,args])=>{

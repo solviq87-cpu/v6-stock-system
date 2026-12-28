@@ -7,6 +7,7 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {aShareCalendarDate}=require('../src/core/a-share-calendar');
 const {evaluateSectorRotation}=require('../src/strategy/sector-rotation-history');
+const {syncDirectory}=require('../src/server/settings-paths');
 const MAX_BYTES=32*1024*1024;
 const dateOK=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&
  Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(Date.parse(x+'T00:00:00Z')).toISOString().slice(0,10)===x;
@@ -84,7 +85,7 @@ function immutable(file,raw){
     throw Error('已有不同的同日轮动证据，拒绝覆盖');
    return false;
   }
-  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
+  const d=fs.openSync(dir,'r');try{syncDirectory(fs,d);}finally{fs.closeSync(d);}
   return true;
  }finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(stage);}catch{}}
 }

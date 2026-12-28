@@ -35,4 +35,16 @@ async function createStockPoolFixture(root,{enabled=true,serverSource}={}){
  try{Object.assign(process.env,env);return await createFixture({count:1,serverSource:source.replace(anchor,control+anchor)});}
  finally{for(const [k,v]of previous){if(v===undefined)delete process.env[k];else process.env[k]=v;}}
 }
-module.exports={createStockPoolFixture};
+// The automatic capture can own the only background slot on a small runner.
+// Retry only its concurrent read, never the publication or an unsuccessful idle read.
+async function readPublishedQueue(f){
+ const deadline=performance.now()+4500;
+ for(;;){
+  const r=await f.request('/api/research/stock-observation-status');
+  if(r.status===200&&r.body.ok===true&&r.body.queue?.counts)return r;
+  if(r.status!==200||r.body.ok!==false||r.body.inFlight!==true||r.body.halted||
+     r.body.error||r.body.queue||performance.now()>=deadline)throw Error('observation status unavailable');
+  await new Promise(resolve=>setTimeout(resolve,100));
+ }
+}
+module.exports={createStockPoolFixture,readPublishedQueue};

@@ -440,3 +440,28 @@ test('quality4: runDailyCycle consumes DTL rerun plan only on apply with admissi
  assert.equal(applied.dtlDispatch.results[0].consumerStatus,'consumed');
  assert.equal(calls,1);
 });
+
+test('SYS39 a contradictory raw sync receipt cannot be projected to success or enter cohort capture',t=>{
+ const {config}=setup(t),now=at(days[currentIndex]);
+ const source=require('../scripts/authorized-factor-market'),old=source.runOnce;
+ const cycle=require.resolve('../src/core/factor-daily-research-cycle'),prior=require.cache[cycle];
+ t.after(()=>{source.runOnce=old;require.cache[cycle]=prior;});
+ source.runOnce=options=>({...old(options),autoPromotion:true});
+ delete require.cache[cycle];
+ const fresh=require(cycle);
+ assert.throws(()=>fresh.runDailyCycle(config,{mode:'capture',apply:true,now}),
+  error=>error.stage==='authorized-market-sync'&&error.completedStages.length===0);
+ assert.ok(fs.existsSync(config.marketFile));
+ assert.ok(!fs.existsSync(config.captureDir)||!fs.readdirSync(config.captureDir).some(n=>n.startsWith('receipt-')));
+ assert.ok(!fs.existsSync(config.manifestFile));
+ assert.ok(!fs.existsSync(config.modelDir));
+});
+
+test('SYS39 shadow handoff admits only known research states and rejects permission claims',()=>{
+ const {checkStage}=require('../src/core/factor-research-boundary');
+ const stage='independent-shadow-model',clean={status:'shadow-retained',ok:true,canTrade:false};
+ assert.equal(checkStage(stage,clean),clean);
+ for(const change of [{status:'shadow-promoted'},{autoPromotion:true},{productionWeightsChanged:true},
+   {weightsChanged:true},{canNotify:true},{eligibleForPromotion:true},{ok:false},{canTrade:1},{researchOnly:false}])
+  assert.throws(()=>checkStage(stage,{...clean,...change}),/研究阶段/);
+});

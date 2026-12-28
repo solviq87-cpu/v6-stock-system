@@ -1,0 +1,55 @@
+{
+  "code": "600797",
+  "day": "2026-12-21",
+  "snapshot": "ac1dc6c660a7eeaabc6a994f",
+  "history": "e139cdce44d7c2608ced91ba5cc3a4f38eb2c3afb1bb838c02becd4e2253f14a",
+  "views": [
+    {
+      "width": 1440,
+      "role": "edit",
+      "fields": {
+        "code": "600797",
+        "flowWhy": "历史日线不混用当前资金流",
+        "historySource": "ths",
+        "historyThrough": "2026-12-21",
+        "asOf": "2026-12-21",
+        "closeSnapshotId": "ac1dc6c660a7eeaabc6a994f",
+        "canTrade": false,
+        "canNotify": false
+      },
+      "label": "资金流（日线 ths · 2026-12-21）：历史日线不混用当前资金流"
+    },
+    {
+      "width": 390,
+      "role": "view",
+      "fields": {
+        "code": "600797",
+        "flowWhy": "历史日线不混用当前资金流",
+        "historySource": "ths",
+        "historyThrough": "2026-12-21",
+        "asOf": "2026-12-21",
+        "closeSnapshotId": "ac1dc6c660a7eeaabc6a994f",
+        "canTrade": false,
+        "canNotify": false
+      },
+      "label": "资金流（日线 ths · 2026-12-21）：历史日线不混用当前资金流"
+    }
+  ],
+  "live": false,
+  "physicalDevice": false,
+  "packageBase": "2512dbfe4ee2c558870389e222832df07b754aba",
+  "roles": {
+    "edit": {
+      "privateSettingsVisible": true
+    },
+    "view": {
+      "privateSettingsVisible": false,
+      "deniedRecomputations": [
+        "quant-picks",
+        "auction-resonance",
+        "intraday-strong",
+        "wash-trend"
+      ]
+    }
+  }
+}

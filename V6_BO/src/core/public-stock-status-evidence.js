@@ -7,7 +7,7 @@ const MAX_BYTES=2*1024*1024,MAX_REQUESTS=8,MAX_TOTAL_MS=35000;
 const EM='https://datacenter-web.eastmoney.com/api/data/v1/get',TX='https://qt.gtimg.cn/q=';
 const REPORTS={dividendEvents:'RPT_SHAREBONUS_DET',suspensionAnnouncements:'RPT_CUSTOM_SUSPEND_DATA_INTERFACE'};
 const REFERENCES={dividendEvents:'https://github.com/akfamily/akshare/blob/main/akshare/stock/issue/stock_fhps_em.py',suspensionAnnouncements:'https://github.com/akfamily/akshare/blob/main/akshare/stock/issue/stock_tfp_em.py',priceLimits:'https://github.com/shidenggui/easyquotation/blob/master/easyquotation/tencent.py'};
-const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|(?:43|83|87|88|92)\d{4})$/.test(s);
+const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const dateOK=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
 const chinaDay=t=>new Date(t+28800000).toISOString().slice(0,10);
 const market=s=>s.startsWith('6')?'sh':/^[03]/.test(s)?'sz':'bj';

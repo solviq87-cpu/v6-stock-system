@@ -1,0 +1,10 @@
+{
+  "status": "passed-isolated-ui",
+  "viewports": [
+    1440,
+    390
+  ],
+  "observations": [
+    "route cancellation and isolated device revocation retained the private boundary at both widths"
+  ]
+}

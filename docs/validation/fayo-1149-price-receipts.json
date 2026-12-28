@@ -1,0 +1,204 @@
+[
+  {
+    "width": 1440,
+    "role": "edit",
+    "checks": [
+      {
+        "symbol": "000586",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "12.39",
+          "previous": "11.26 元",
+          "change": "1.13 元",
+          "changePct": "10.04%",
+          "amplitude": "6.84%",
+          "shares": "47,711,634 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 10:04:29 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "000586",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "11.26",
+          "previous": "10.24 元",
+          "change": "1.02 元",
+          "changePct": "9.96%",
+          "amplitude": "0%",
+          "shares": "8,293,900 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 10:04:29 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "000586",
+        "date": "2026-07-24",
+        "missingPreviousClose": "visible"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "48.39",
+          "previous": "46.9 元",
+          "change": "1.49 元",
+          "changePct": "3.18%",
+          "amplitude": "8.83%",
+          "shares": "17,144,773 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 09:14:24 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "46.90",
+          "previous": "43.8 元",
+          "change": "3.1 元",
+          "changePct": "7.08%",
+          "amplitude": "9.73%",
+          "shares": "16,175,880 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 09:14:24 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-07-24",
+        "missingPreviousClose": "visible"
+      },
+      {
+        "symbol": "600000",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "10.41",
+          "previous": "10.51 元",
+          "change": "-0.1 元",
+          "changePct": "-0.95%",
+          "amplitude": "2%",
+          "shares": "494,765 手（原报） · 49,476,500 股"
+        },
+        "receipt": "tx · 前复权 · 原取得 2026/12/20 07:07:01 · 前收取同口径上一交易日收盘",
+        "source": "tx"
+      },
+      {
+        "symbol": "600000",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "10.51",
+          "previous": "10.4 元",
+          "change": "0.11 元",
+          "changePct": "1.06%",
+          "amplitude": "2.79%",
+          "shares": "585,117 手（原报） · 58,511,700 股"
+        },
+        "receipt": "tx · 前复权 · 原取得 2026/12/20 07:07:01 · 前收取同口径上一交易日收盘",
+        "source": "tx"
+      }
+    ],
+    "failures": []
+  },
+  {
+    "width": 375,
+    "role": "view",
+    "checks": [
+      {
+        "symbol": "000586",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "12.39",
+          "previous": "11.26 元",
+          "change": "1.13 元",
+          "changePct": "10.04%",
+          "amplitude": "6.84%",
+          "shares": "47,711,634 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 10:04:29 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "000586",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "11.26",
+          "previous": "10.24 元",
+          "change": "1.02 元",
+          "changePct": "9.96%",
+          "amplitude": "0%",
+          "shares": "8,293,900 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 10:04:29 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "000586",
+        "date": "2026-07-24",
+        "missingPreviousClose": "visible"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "48.39",
+          "previous": "46.9 元",
+          "change": "1.49 元",
+          "changePct": "3.18%",
+          "amplitude": "8.83%",
+          "shares": "17,144,773 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 09:14:24 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "46.90",
+          "previous": "43.8 元",
+          "change": "3.1 元",
+          "changePct": "7.08%",
+          "amplitude": "9.73%",
+          "shares": "16,175,880 股（原报）"
+        },
+        "receipt": "ths · 前复权 · 原取得 2026/12/20 09:14:24 · 前收取同口径上一交易日收盘",
+        "source": "ths"
+      },
+      {
+        "symbol": "688049",
+        "date": "2026-07-24",
+        "missingPreviousClose": "visible"
+      },
+      {
+        "symbol": "600000",
+        "date": "2026-12-18",
+        "readout": {
+          "close": "10.41",
+          "previous": "10.51 元",
+          "change": "-0.1 元",
+          "changePct": "-0.95%",
+          "amplitude": "2%",
+          "shares": "494,765 手（原报） · 49,476,500 股"
+        },
+        "receipt": "tx · 前复权 · 原取得 2026/12/20 07:07:01 · 前收取同口径上一交易日收盘",
+        "source": "tx"
+      },
+      {
+        "symbol": "600000",
+        "date": "2026-12-17",
+        "readout": {
+          "close": "10.51",
+          "previous": "10.4 元",
+          "change": "0.11 元",
+          "changePct": "1.06%",
+          "amplitude": "2.79%",
+          "shares": "585,117 手（原报） · 58,511,700 股"
+        },
+        "receipt": "tx · 前复权 · 原取得 2026/12/20 07:07:01 · 前收取同口径上一交易日收盘",
+        "source": "tx"
+      }
+    ],
+    "failures": []
+  }
+]

@@ -1,0 +1,91 @@
+{
+  "batch": "1149-23",
+  "reviewedCommit": "2265cd6688515e39d6db24997075f693bd844649",
+  "reviewedChangesSHA256": {
+    "V6_BO/scripts/verify-auction-receipts.py": "3c265f068f8c212ad13e19ea6e0815d0026c444b2c8d94da3bceaff2ef3a2640"
+  },
+  "reviewedAt": "2026-12-22T00:55:43+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "用户《绯曜正式验收及批量签收授权》第1至8条。非用户亲签。",
+  "scope": "仅签竞价读取及主动重算的冻结、缺档和交易日。盘中使用原真实快照同场恢复。闭市用隔离空目录核对缺档。边界注入仅用于客户端拒绝验证。未签股票筛选、评分、即时行情、手机实机或整卡。",
+  "impactReview": "复核 197d0495 后的 server.js marketCardResponse、closedMarketCard 及 market.js 竞价回执。板块评分已变，三项状态由交易时段、快照批次和归档可用性给出，独立于候选排序。现版两宽查看及编辑对照 closeSession.cards.auction 和原 GET，编辑 POST 同值，查看 POST 拒绝。",
+  "evidenceSHA256": {
+    "fayo-1149-auction-boundaries.json": "e6ce7ac1e3b4ec58ee60f145f6ad1b4304f3034f4057e254a37593d401794669",
+    "fayo-1149-auction-closed.json": "bf7b365d3894c5aff229244048fc64e1d90c2d5e80ae9ea1834e65eda9b38330",
+    "fayo-1149-pool183.json": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5"
+  },
+  "items": [
+    {
+      "id": "FD201",
+      "subject": "C03 GET /api/auction-resonance marketFrozen",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "实际盘中读回与闭市双角色双宽页面、原 GET 及状态归档核对。同批盘中 false 显示收盘冻结否，闭市缺档 true 显示是。缺失及数字 0 均显示未知。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    },
+    {
+      "id": "FD202",
+      "subject": "C03 GET /api/auction-resonance freezeUnavailable",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "实际盘中读回与闭市双角色双宽页面、原 GET 及状态归档核对。同批盘中 false 显示归档缺失否，闭市无档 true 显示是，返回空行不推断零命中。缺失及数字 0 均显示未知。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    },
+    {
+      "id": "FD204",
+      "subject": "C03 GET /api/auction-resonance snapshotDay",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "实际盘中读回与闭市双角色双宽页面、原 GET 及状态归档核对。同批盘中交易日 20261221 展示 2026-12-21，与 09:28:54 观察、09:30:48 保存同日。闭市缺档 null、缺失和数字 0 均不补日期。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    },
+    {
+      "id": "FD210",
+      "subject": "C03 POST /api/auction-resonance marketFrozen",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "编辑双宽主动重算，查看角色无重算入口。闭市编辑 POST 核对接口，页面重算禁用。同批盘中 false 显示收盘冻结否，闭市缺档 true 显示是。缺失及数字 0 均显示未知。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    },
+    {
+      "id": "FD211",
+      "subject": "C03 POST /api/auction-resonance freezeUnavailable",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "编辑双宽主动重算，查看角色无重算入口。闭市编辑 POST 核对接口，页面重算禁用。同批盘中 false 显示归档缺失否，闭市无档 true 显示是，返回空行不推断零命中。缺失及数字 0 均显示未知。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    },
+    {
+      "id": "FD213",
+      "subject": "C03 POST /api/auction-resonance snapshotDay",
+      "group": "C03 竞价归档状态",
+      "decision": "正式验收",
+      "finding": "编辑双宽主动重算，查看角色无重算入口。闭市编辑 POST 核对接口，页面重算禁用。同批盘中交易日 20261221 展示 2026-12-21，与 09:28:54 观察、09:30:48 保存同日。闭市缺档 null、缺失和数字 0 均不补日期。",
+      "evidence": [
+        "fayo-1149-pool183.json",
+        "fayo-1149-auction-closed.json",
+        "fayo-1149-auction-boundaries.json"
+      ]
+    }
+  ]
+}

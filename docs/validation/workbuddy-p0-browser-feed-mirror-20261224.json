@@ -1,0 +1,132 @@
+{
+  "id": "WB-20261224-25",
+  "phase": "①基线与P0修复",
+  "scope": "回补V6_WEB浏览器行情质量镜像及其最小纯函数依赖闭包，恢复与V6_BO后端逐字节及时点行为平价；不改后端策略、行情或交易规则",
+  "baseline": {
+    "head": "6232ea8aecaafab0f235c2ee4db64e98b38a5ed0",
+    "headId": "WB-20261224-24",
+    "parent": "39e92c83dcdbdce94cfe81bba9b846f0e5c3374f",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "before": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/browser-contract-parity.test.js",
+    "tests": 6,
+    "pass": 4,
+    "fail": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 193.5693,
+    "failures": [
+      "模拟行情、未来时钟等用例中后端返回visiblePrefixResearchEligible=false，浏览器副本缺少该字段",
+      "证券/市场身份不一致用例同样因浏览器缺少visiblePrefixResearchEligible而与后端deepEqual失败"
+    ],
+    "boundary": "失败发生在纯函数平价断言，不涉及flock、0700/0600、符号链接、外部网络或真实账户"
+  },
+  "rootCause": {
+    "drift": "V6_WEB/src/vendor/feed-quality.js停留在旧副本，V6_BO/src/strategy/feed-quality.js已增加精确股数/手数边界、barEvidenceAsOf证据截止检查、visiblePrefixResearchEligible及重复身份撤销资格",
+    "dependencyReview": "新后端源文件依赖model-evidence-clock；其最小闭包继续依赖research-context-evidence、observed-market-timing和a-share-calendar，V6_WEB此前均缺档",
+    "decision": "按现有browser-contract-parity的明确合同逐字节镜像五份纯函数源码，并新增真实浏览器模块调用反例；没有删除字段比较、修改expected或放宽源文件相等断言"
+  },
+  "implementation": {
+    "test": {
+      "file": "V6_BO/tests/browser-contract-parity.test.js",
+      "blobBefore": "11e8ff08914abdbbca5fcd37b4477ef0e1d4ffe0",
+      "blobAfter": "f98d458dd164f5ec89e96adaead990ca0bbbc9e0",
+      "change": "源相等断言扩展到五组镜像；新增最后一根closed但knownAt晚于截止时点的visible-prefix正例，以及feed不新鲜时资格撤销反例"
+    },
+    "mirrors": [
+      {
+        "source": "V6_BO/src/strategy/feed-quality.js",
+        "target": "V6_WEB/src/vendor/feed-quality.js",
+        "blobBefore": "652f37be3fc35a0936df51b92ac75c18e43ea6d3",
+        "blobAfter": "6b04e7c17177e2e74f62683ac3a8b5833215b6d3",
+        "sourceUnchangedBlob": "6b04e7c17177e2e74f62683ac3a8b5833215b6d3"
+      },
+      {
+        "source": "V6_BO/src/strategy/model-evidence-clock.js",
+        "target": "V6_WEB/src/vendor/model-evidence-clock.js",
+        "blobAfter": "487bc6b756565a8ef9a898da21088bd53595df96",
+        "sourceUnchangedBlob": "487bc6b756565a8ef9a898da21088bd53595df96"
+      },
+      {
+        "source": "V6_BO/src/strategy/research-context-evidence.js",
+        "target": "V6_WEB/src/vendor/research-context-evidence.js",
+        "blobAfter": "df86fafcf55284f7180b7118a46d4fb54e219f49",
+        "sourceUnchangedBlob": "df86fafcf55284f7180b7118a46d4fb54e219f49"
+      },
+      {
+        "source": "V6_BO/src/core/observed-market-timing.js",
+        "target": "V6_WEB/src/core/observed-market-timing.js",
+        "blobAfter": "ac1e08757061f44ba2167c5531fb2c4b35763a7a",
+        "sourceUnchangedBlob": "ac1e08757061f44ba2167c5531fb2c4b35763a7a"
+      },
+      {
+        "source": "V6_BO/src/core/a-share-calendar.js",
+        "target": "V6_WEB/src/core/a-share-calendar.js",
+        "blobAfter": "b38cfc0c389861411bf139f7e43680bb26007533",
+        "sourceUnchangedBlob": "b38cfc0c389861411bf139f7e43680bb26007533"
+      }
+    ],
+    "copyMethod": "在已核实的V6_WEB src/vendor与src/core目录中逐字节复制；没有手工改写后端逻辑或引入网络、存储、账户依赖",
+    "backendFilesChanged": [],
+    "assertionsRemovedOrRelaxed": 0
+  },
+  "verification": {
+    "after": {
+      "command": "node --test --test-reporter=tap V6_BO/tests/browser-contract-parity.test.js V6_BO/tests/feed-date-integrity-regression.test.js",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 210.8306,
+      "browserTests": 7,
+      "backendRegressionTests": 5
+    },
+    "coveredBehavior": [
+      "成员资格、证券主数据可知性、非法时间、旧记录和完整覆盖边界",
+      "模拟、未来、缺失日期、冲突和非法报价时钟在浏览器与后端同样失败关闭",
+      "五组后端/浏览器文件逐字节一致，缺少visiblePrefixResearchEligible的漂移会被直接拒绝",
+      "仅最后一根已声明完成但迟到、其余条件正常且feed新鲜时visiblePrefixResearchEligible=true",
+      "同一迟到前缀在feed不新鲜时visiblePrefixResearchEligible=false，浏览器与后端深度一致",
+      "股票代码、交易所、市场别名、重复身份和严格历史质量门保持平价",
+      "后端完整日历、非法日期、缺失日期、无日期旧兼容及visible-prefix原回归继续通过"
+    ],
+    "syntax": {
+      "changedTestAndFiveMirrorsNodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在WB-25后重跑完整npm test；12项联合结果不改写WB-18完整Windows失败汇总",
+    "browserGeometryAndRealDevices": "未执行Chromium九视口、真机或视觉验证；本批证据仅覆盖Node原生加载的真实浏览器模块、逐字节镜像和纯函数行为"
+  },
+  "unchanged": {
+    "backendStrategyAndFactorCandidates": true,
+    "feedQualityBackendRules": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "marketProviderAndTradingRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-25独立提交移除四份新增镜像并恢复WB-24旧feed-quality和平价测试；先逆序回退后续依赖，保留修前4/6和修后12/12证据"
+}

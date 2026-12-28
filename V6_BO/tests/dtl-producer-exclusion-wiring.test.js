@@ -116,7 +116,13 @@ test('freeze chain preserves decisionStage/exclusionKind/frozenWeather and denom
   // 同一 board 重冻幂等；仅结构化分母变化也必须产生新修订，
   // 否则 quote-gate 等无 control 行的排除计数在冻结档案里静默过期。
   assert.equal(freezeBoard(dir, board, { now, authorize }).hash, first.hash);
-  const changed = { ...board, blockedKindCounts: { ...board.blockedKindCounts, 'quote-gate': 2 } };
+  const forgedCounts = { ...board, blockedKindCounts: { ...board.blockedKindCounts, 'quote-gate': 2 } };
+  assert.throws(() => freezeBoard(dir, forgedCounts, { now, authorize }), /完整决策总账未通过闭合校验/);
+  // Build the denominator through the real ledger. A naked counter edit is not a revision.
+  const extra = state([stock('600001'), stock('600006', { quoteAt: now - 60000 }), stock('600007', { quoteAt: now - 60000 })]);
+  extra.paper.pool.positions = held.paper.pool.positions;
+  const changed = await buildDecisionCenter(extra, { now, config: { ruleVersion: 'test' } });
+  assert.deepEqual(changed.reviewControls, board.reviewControls);
   const second = freezeBoard(dir, changed, { now, authorize });
   assert.notEqual(second.hash, first.hash);
   assert.equal(second.data.blockedKindCounts['quote-gate'], 2);

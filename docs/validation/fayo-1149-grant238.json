@@ -1,0 +1,46 @@
+{
+  "views": [
+    {
+      "width": 390,
+      "requested": [
+        "view"
+      ],
+      "redeemed": "view",
+      "sessionRole": "view",
+      "cancelNoWrite": true,
+      "cleared": true,
+      "secondRejected": true
+    },
+    {
+      "width": 1440,
+      "requested": [
+        "edit"
+      ],
+      "redeemed": "edit",
+      "sessionRole": "edit",
+      "cancelNoWrite": true,
+      "cleared": true,
+      "secondRejected": true
+    }
+  ],
+  "invalidRolesRejected": true,
+  "isolated": true,
+  "externalDelivery": false,
+  "commit": "cbcff8da62ef69c8b089278c93bc78835e0ed0ea",
+  "before": {
+    "requests": [
+      "edit"
+    ],
+    "blocked": true
+  },
+  "suites": [
+    "auth-code-boundary.test.js",
+    "auth-code-http-boundary.test.js",
+    "auth-code-monotonic.test.js",
+    "tianshu-ui-integration.test.js",
+    "tianshu-session-http.test.js"
+  ],
+  "passed": 59,
+  "skipped": 0,
+  "command": "python V6_BO/scripts/verify-frozen-grant-role.py /tmp/result.json"
+}

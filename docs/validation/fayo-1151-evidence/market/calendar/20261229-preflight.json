@@ -1,0 +1,160 @@
+{
+  "issue": 168,
+  "items": [
+    "MD14",
+    "MD15",
+    "FD182",
+    "FD191",
+    "FD200",
+    "FD209",
+    "FD229",
+    "R17"
+  ],
+  "signed": 0,
+  "session": "2026-12-29",
+  "zone": "Asia/Shanghai",
+  "cli": [
+    "--day",
+    "2026-12-29"
+  ],
+  "weekday": "Tuesday",
+  "plannedOpen": true,
+  "observedOpen": null,
+  "liveQuotesCertified": false,
+  "authorityChanged": false,
+  "realQuoteCalls": 0,
+  "notifications": 0,
+  "officialCalendarRecheck": [
+    {
+      "sourceUrl": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml",
+      "status": 200,
+      "receivedAt": "2026-12-28T13:37:05.596557+00:00",
+      "date": "Mon, 28 Dec 2026 13:37:04 GMT",
+      "bytes": 29180,
+      "sha256": "8adf4e5e2c283c886c169bc95f89b23a25c82f8e74bb94520d7e308a5723959d",
+      "exchange": "sse",
+      "annualClosureClausesSha256": "7097ddca744796f7f7430a8fa595506f3faba727da36b3551ade9482e1092c43",
+      "sameBytesAsEarlierArchive": false
+    },
+    {
+      "sourceUrl": "https://www.szse.cn/disclosure/notice/general/t20251222_618087.html",
+      "status": 200,
+      "receivedAt": "2026-12-28T13:37:08.699206+00:00",
+      "date": "Mon, 28 Dec 2026 13:37:08 GMT",
+      "bytes": 24946,
+      "sha256": "1656d8708d5faed33c7588538639d96128f39fdface02cfa6eb66d796c40f14e",
+      "exchange": "szse_canonical",
+      "annualClosureClausesSha256": "7097ddca744796f7f7430a8fa595506f3faba727da36b3551ade9482e1092c43",
+      "sameBytesAsEarlierArchive": true
+    }
+  ],
+  "annualClosures": [
+    [
+      "2026-01-01",
+      "2026-01-03"
+    ],
+    [
+      "2026-02-15",
+      "2026-02-23"
+    ],
+    [
+      "2026-04-04",
+      "2026-04-06"
+    ],
+    [
+      "2026-05-01",
+      "2026-05-05"
+    ],
+    [
+      "2026-06-19",
+      "2026-06-21"
+    ],
+    [
+      "2026-09-25",
+      "2026-09-27"
+    ],
+    [
+      "2026-10-01",
+      "2026-10-07"
+    ]
+  ],
+  "calendarSessionsVerified": 365,
+  "localCalendarSha256": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+  "inheritedFrom": "b4de05332511274587550776b946a2eb7fdef04a",
+  "baseOfPatch": "21a09a42048187022ceecf6ea351abae03c043da",
+  "comparedTo": "74d0eb913a744058e9bacbdd90d7d52bdac35fd8",
+  "integratedAt": "6b8cad8fd273fdf88c8c7e31de7b80eedc433a2a",
+  "verifiedSource": "31d5adaf82bd3532858128062ee3e64e5dc90465",
+  "patchSha256": "d5eee0fd15df016ae90f8f975c196920b327235a13f1e15c9d989a8029b468c6",
+  "deploymentLinesAdded": 1,
+  "deploymentLinesRemoved": 0,
+  "files": [
+    {
+      "path": "V6_BO/scripts/capture-opening-1228.py",
+      "baseline": "b5bf9c7f9d9d2287a70fb74e9895f6826891548c7950f01eb953f1bff89965e5",
+      "asReceived": "3fc7e93a5c568b0ff85aa178b29b2a76ec0080c643ccf093f2eeb7317d24492b",
+      "checked": "12ed3a9a3b9db944abbb2b3d3b5ccabb98c53e0ee21551ee80b3da0951bda408"
+    },
+    {
+      "path": "V6_BO/scripts/capture-opening-1228.cjs",
+      "baseline": "83b08f5700b889a00147cf4d0210ee4a410f96dedbdb438ea23876cff28797b4",
+      "asReceived": "3a564f9f9badfdf5955dd5c137ac8c12c33b57b91c701741824eddadc68378de",
+      "checked": "3c95142fbf6d4d09ad57c0f84ccb9ac3e5b25841d6c42e5b570e6f3e37b5c361"
+    },
+    {
+      "path": "V6_BO/tests/capture-opening-1228.test.js",
+      "baseline": "61896b1dc3b7a2589c6c9760421bc61f639dad1b3b6039b4c4df75daafa8def8",
+      "asReceived": "9ab0c037f4d1a8956435226486714c54eac8df661540335fd261e5523b70b3e9",
+      "checked": "f53df2be0da5e70d88c4b0d592c8f33a31ee24a9c2fdf0798167493ee14538ac"
+    },
+    {
+      "path": "V6_BO/tests/test_capture_opening_1228.py",
+      "baseline": "bf974e197bd5e2baa25966732d2378c400500cd31fb0841063966202d507b1b8",
+      "asReceived": "afdf5add012780c79e5e98af19e18ba957679121d9b4212cfe7bc676cd256e3c",
+      "checked": "f8468918d628b052224dc52cd8b5ca667fc51dd28e39181657538cf8d9b59da6"
+    }
+  ],
+  "catalogSha256": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+  "approvedForCapture": [],
+  "catalog": {
+    "baostock": "enabled-private-research",
+    "ashare": "permission-pending",
+    "mootdx": "permission-pending",
+    "efinance": "permission-pending",
+    "cninfo": "permission-pending",
+    "tencent": "permission-pending",
+    "eastmoney": "permission-pending",
+    "sina": "permission-pending",
+    "ifind": "credentials-required",
+    "choice": "credentials-required",
+    "itick": "credentials-and-plan-required",
+    "joinquant": "credentials-and-plan-required",
+    "tushare": "credentials-and-plan-required",
+    "openbb": "provider-dependent"
+  },
+  "unverifiedSupplement": {
+    "AllTick": {
+      "productsAtMost": 5,
+      "subscriptionsEnabled": 0,
+      "realReceipt": false,
+      "focusCoverage": false,
+      "fullMarket": false
+    }
+  },
+  "isolated": {
+    "timezones": [
+      "UTC",
+      "Asia/Shanghai",
+      "America/New_York"
+    ],
+    "openingPython": 16,
+    "runner1149": 41,
+    "openingAndPhysicalNode": 112,
+    "failed": 0,
+    "replayCommands": [
+      "python3 -IB tests/test_capture_opening_1228.py",
+      "python3 -IB -m unittest discover -s tests -p 'test_1149*.py' -v",
+      "node --test --test-concurrency=2 tests/capture-opening-1228.test.js tests/em-request-budget.test.js tests/fayo-b34-physical-transport.test.js"
+    ]
+  }
+}

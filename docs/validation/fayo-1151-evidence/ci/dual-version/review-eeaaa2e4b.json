@@ -1,0 +1,16 @@
+[
+  ["server.js", "28a8ce4327009bb0b12a386484ea68ff2b88ce9b2addac1c938f5c20bb23b78e", "b7d181f5b9c1a7f433b59e27a1d39990a3fd480b2c4be876f3a53c415da7f051", "SYS31 C07 在未配置私密通道且拒绝和占位退回均已归档后合并同日重复健康提示；FD205 和 POOL20 重验源时点、重复和回退状态。"],
+  ["src/core/decision-evidence.js", "b68bc94c5e7d31fcfc72e9454add7fd00fa7f129d47ffaebb6aefb5a0db1e68c", "c1380a3664731e693b58922978a3987f7fecb04271e3030ef2075a641bb1a023", "STR08 重读财报时核对数据集、记录和原收据的可知时间及冲突声明。"],
+  ["src/core/linked-market-intelligence.js", "3c553ec3f61287db382723efc0d4372f5abc541297df5faf5cbc52ac04fc145f", "e99f7b40f0f434ef2182f8a6db52f362ba844635acd7b815299b491d0fe555b3", "EV15 原资金序列的个股、批次与截止时点校验，收盘研究要求各层证据完整。"],
+  ["src/core/market-evidence-quality.js", "a6207452171871e94189342cf8d4929abc2e91c34f9d63fc6670b5508eab3f4a", "2a1290ae777765473626af9a98f1315f49fdc9d17a51da0403814422ac9acd25", "C29 EV15 核实个股资金逐日交易所、原始金额、来源、时点和收盘状态，不以旧日替补。"],
+  ["src/core/multi-source-price-consensus.js", "abf3774ed0a2dc2d56080a848f7ea6c759b077b36bfb69263fa70a16f98b6042", "f2a13dca3a545e90de7894fcfa6c867a4a1f8c273af0281457380c136ddd236e", "MD08 跨源比对沿用原上游声明和否决标志，列出逐对时间与分差。"],
+  ["src/core/public-quote-probe.js", "6d3882130327ccc67cd4832dd14870f8a8a9663c96db8518d79587af64f78593", "1473d4482f7836a268fb6cd70c2626ab33318a606f3bc6c019c8c915e0ffdc9f", "MD08 投影前核对采集回包、来源对象与原行情，保留上游和矛盾。"],
+  ["src/core/public-stock-financials.js", "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a", "6e60765ccb27715262bf2f07d08dd9b226d46a757cd7bb8d2c77df878a834674", "STR08 原财报响应、结果和逐期原行在投影前拒绝未知、晚到和撤回证据，复算时保持可见边界。"],
+  ["src/core/quote-dual-source-diagnostic.js", "bf80bf85b6f39a363252af6321caec437b4d2efb9bf38bf2ec4282a1909318d6", "6e3d58a78c82e960fb927d0ccda2cf24c64fdf2492816a5e352ebe2680c77fdd", "MD08 双源核对保留原报价，辨别同一供数方和未知价格精度。"],
+  ["src/core/quote-origin.js", null, "0ccc1a159e7e53d91cd4b4ef306d6977699c9498b4b02d1dcc990ee636d52db9", "MD08 新增原上游识别和逐对报价时差、价格分差计算，不按调用次数推断独立性。"],
+  ["src/core/research-evidence-bundle.js", "a633b5f91f1c8224bd2d99ba783ae3ed313f9582792d4f393c5f2cf9fb2831b6", "a0e2aebae365a52c552dd43c269a46524497ba974cc4d5f1f51cb1d1e2850ea8", "STR08 冻结口径的精确时间解析与供应原件读入共用同一规则，保留既有证据格式。"],
+  ["src/core/research-evidence-timing.js", null, "560c8eaee6f2d53f038095be63e2a72ff94b0f1ee5ac1ef3e557d801fcefb5ed", "STR08 提取原证据时点与微秒向上取整逻辑，继续区分计划时间和实际可知时间。"],
+  ["src/core/research-workspace-decision.js", "1eacbf7d44de9667dae443b93b6d3d1fc3b85803ab1cbe740df1b6f25e2a3406", "084edd946a1f31d4336cc67b40187c0ee4a5c2ac65c6946dc5a210367b284964", "C26 C29 SYS42 逐条件核对 36 规则原配置、时点、版本与证据，旧档缺失保持未知，资金和价格同源同日。"],
+  ["src/core/stock-observation-research.js", "f98da8f0ef61ae8feb94f4cae7283482d38990b597fd5a350552b22cec4dfea1", "5ed9bfd52722afc8572065d5d1c58bb8c338b577772dbbe5013a62adc7329bf8", "C26 EV15 个股研究按同一日期读取资金，验证原市场和历史接收者身份。"],
+  ["src/strategy/research36-observation.js", "a670300f837643a8fc7a76115e59d6e62295e9843c92e243aa2dc86bf119f231", "fb0c6a859f56021f71c94c227c705240a85ac7b18673225c8b8e93260c1f6ac0", "C29 EV15 研究观察连续五个交易日逐个核验资金，维持原规则边界和研究权限。"]
+]

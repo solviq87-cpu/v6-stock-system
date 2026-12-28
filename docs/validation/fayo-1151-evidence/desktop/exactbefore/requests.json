@@ -1,0 +1,248 @@
+[
+  {
+    "time": 1798433258981,
+    "path": "/api/lock/status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433259733,
+    "path": "/api/lock/status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433260873,
+    "path": "/api/lock/setup",
+    "http": 200,
+    "method": "POST"
+  },
+  {
+    "time": 1798433260931,
+    "path": "/api/lock/status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433261081,
+    "path": "/api/stream",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433261327,
+    "path": "/api/config",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433261328,
+    "path": "/api/state",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262467,
+    "path": "/api/lock/status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262527,
+    "path": "/api/strategy/dashboard",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262527,
+    "path": "/api/holdings",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262534,
+    "path": "/api/holdings/ops",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262551,
+    "path": "/api/paper/execution-score",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262559,
+    "path": "/api/state",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262592,
+    "path": "/api/paper",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262593,
+    "path": "/api/paper/ledger",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262594,
+    "path": "/api/paper/execution-report",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262599,
+    "path": "/api/research/risk-center",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262637,
+    "path": "/api/learn-status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262638,
+    "path": "/api/learnall-status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262639,
+    "path": "/api/decision-center",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262648,
+    "path": "/api/learn-fused",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262650,
+    "path": "/api/research/agent-status",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262650,
+    "path": "/api/push-log",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262650,
+    "path": "/api/config",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262651,
+    "path": "/api/fast-stock-moves/watch",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262651,
+    "path": "/api/settings/feishu",
+    "http": 403,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262672,
+    "path": "/api/research/capabilities",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262676,
+    "path": "/api/diag",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262676,
+    "path": "/api/system/readiness",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262683,
+    "path": "/api/auction-log",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262683,
+    "path": "/api/research/news-evidence",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262691,
+    "path": "/api/quant-picks",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262874,
+    "path": "/api/research/learning-runtime",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433262943,
+    "path": "/api/risk-workbench",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433263562,
+    "path": "/api/decision-center/pick-review",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433263774,
+    "path": "/api/decision-center/account-summary",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433269103,
+    "path": "/api/investment-assistant/history",
+    "http": 503,
+    "method": "GET"
+  },
+  {
+    "time": 1798433269217,
+    "path": "/api/investment-assistant",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433269339,
+    "path": "/api/lock/phone",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433269340,
+    "path": "/api/state",
+    "http": 200,
+    "method": "GET"
+  },
+  {
+    "time": 1798433274530,
+    "path": "/api/state",
+    "http": 200,
+    "method": "GET"
+  }
+]

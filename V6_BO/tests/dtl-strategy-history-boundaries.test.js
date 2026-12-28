@@ -140,6 +140,27 @@ test('explicitly late bars neither define a formation environment nor complete a
   assert.equal(r.historicalEvaluation80e.evidenceScope.environmentDays.unknown, 32);
 });
 
+test('an unavailable ledger cannot pass for a paper session or hide a conflicting receipt', () => {
+  const h = history();
+  const original = structuredClone(h);
+  for (const field of ['recordedAt','receivedAt','availableAt','knownAt']) {
+    const copy = structuredClone(h);
+    copy.stocks[0].bars[30][field] = Date.now()+86400000;
+    const view = runCompleteWorkbench({history:copy});
+    assert.equal(view.backtest.status,'unavailable');
+    assert.equal(view.paper.status,'unavailable');
+    assert.equal(view.backtest.metrics,undefined);
+    assert.equal(view.releaseEligible,false);
+    assert.equal(view.unavailableRawBars,1);
+    assert.equal(view.finalEvaluation80.autoPromotion,false);
+  }
+  const bad = structuredClone(h);
+  bad.stocks[0].bars[30].quality = {receivedAt:Date.now()+86400000};
+  assert.throws(()=>runCompleteWorkbench({history:bad}),/原始凭据/);
+  assert.deepEqual(h,original);
+  assert.ok(runCompleteWorkbench({history:h}).backtest.metrics);
+});
+
 test('51 workbench rejects both duplicates even when the conflicting row lies beyond history', () => {
   const h = history();
   for (const cells of [
@@ -209,8 +230,15 @@ test('31.a/b explicit bar withdrawal and stale aliases break the native and play
       );
     }
   }
+  const { runNativeDaily } = require('../src/core/native-strategy-daily-runner');
+  const native = runNativeDaily(h);
   bar.withdrawn = true;
-  const r = report(h);
-  assert.equal(leaf(r, 'playbook:momentum_acceleration').evaluated, 4);
-  assert.equal(r.historicalEvaluation80e.evidenceScope.environmentDays.unknown, 32);
+  // The full backtest refuses a withdrawn input. Check the original research
+  // consumers separately to ensure their own window boundaries still hold.
+  assert.throws(() => report(h), /历史行情冲突、失效或未闭合证据: 600001\/2025-01-31/);
+  assert.throws(() => runNativeDaily(h), /历史行情冲突、失效或未闭合证据/);
+  const evidence = require('../src/core/final-evaluation-evidence').buildFinalEvaluationEvidence(h, native);
+  // Even a previously calculated native receipt cannot restore the withdrawn bar.
+  assert.equal(evidence.leafEvaluations.find(x => x.declaredKey === 'playbook:momentum_acceleration').evaluated, 4);
+  assert.equal(evidence.scope.environmentDays.unknown, 32);
 });

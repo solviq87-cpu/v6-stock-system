@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "batch": "WB-20261223-06",
+  "date": "2026-12-23",
+  "base": "c82505631c3ec60f2d92276f44a3a3a026297738",
+  "parentCommit": "56331b881a9a28f8e1a27c6a1e8bf7300195e149",
+  "remoteAtStart": "7bd3ab6f329c655325172d7916f542bb424b9c76",
+  "branch": "workbuddy/fayo-lineage-coverage-20261223",
+  "scope": "修复未知上游被误判为同源重复，以及日期型或不存在的时钟被当成精确行情时点；复用既有规范视图和生产只读投影",
+  "noNewTaskCount": true,
+  "noFormalSignoff": true,
+  "corrections": [
+    {
+      "id": "WB06-UNKNOWN-UPSTREAM",
+      "counterexample": "同一证券、批次和交易日下，unknown-a 与 unknown-b 均未登记，但原实现因 upstreamGroup 都为 null 而增加 duplicates",
+      "counterexampleFirstFailed": {
+        "actualDuplicates": 1,
+        "expectedDuplicates": 0
+      },
+      "fix": "只有 sourceId 相同，或双方 upstreamGroup 非空且相同，才计同源重复；不同未知来源保持 UNKNOWN_SOURCE，不增加 crossSourceAgreements",
+      "productionConsumer": "market-governance-projection.js marketQuoteGovernance(...) -> auditQuoteCoverage(...)",
+      "permissionsChanged": false
+    },
+    {
+      "id": "WB06-PRECISE-CLOCK",
+      "counterexample": "originClock/receivedAt/firstKnownAt 同为 YYYY-MM-DD 时原 Date.parse 路径可形成身份；2026-02-30T... 等不存在的日期也可能被运行时规范化",
+      "counterexampleFirstFailed": "date-only row returned a quote identity instead of null",
+      "fix": "复用 observed-market-timing.js researchInstant(...) 的完整 ISO 日期时刻、时区、真实日历日期和范围校验，再执行 originClock <= receivedAt <= firstKnownAt 与原报价交易日核对",
+      "productionConsumer": "normalized-quote-view.js normalizedQuoteView(...) / batchConsistency(...) -> quoteIdentity(...)",
+      "permissionsChanged": false
+    }
+  ],
+  "targetedRegression": {
+    "command": "node --test tests/source-coverage-audit.test.js tests/normalized-quote-view.test.js tests/candidate-factor-registry.test.js tests/market-governance-projection.test.js tests/market-batch-evidence.test.js tests/muse-brief-scope.test.js tests/diag-snapshot-health.test.js tests/market-governance-http.test.js tests/settings-paths-windows.test.js tests/data-source-lineage.test.js tests/data-source-lineage-invalid-catalog.test.js tests/multi-source-publisher-lineage.test.js tests/dtl-rebound-evidence-boundaries.test.js tests/dtl-nextbatch4-consumers.test.js",
+    "tests": 205,
+    "pass": 205,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 48345.3266,
+    "exitCode": 0,
+    "includes": [
+      "WB-05 原 202 项定向回归及三个新增顶层反例测试",
+      "真实 server.js 临时副本、禁止外网和 replica 只读角色的隔离 HTTP 联调",
+      "不同未知来源经过真实 marketQuoteGovernance 投影后 unknownSources=2、duplicates=0、crossSourceAgreements=0、complete=false",
+      "日期型和不存在日期的时钟进入 normalizedQuoteView 时被拒绝，批次保留无效成员且 consistent=false"
+    ]
+  },
+  "existingFocusRouteRegression": {
+    "command": "node --test tests/em-request-budget.test.js tests/batch-quote-publication.test.js tests/muse-focus-receipt.test.js",
+    "topLevelTests": 147,
+    "pass": 147,
+    "exitCode": 0,
+    "scope": "MD06/MD07 既有动态优先级、三次配对恢复、旧值与冲突回退及 Muse 回执；不冒充真实公开行情样本"
+  },
+  "delivery": {
+    "localParent": "56331b881a9a28f8e1a27c6a1e8bf7300195e149",
+    "remoteLastVerified": "7bd3ab6f329c655325172d7916f542bb424b9c76",
+    "remoteUpdated": false,
+    "prCreated": false,
+    "httpsPush": "非交互 HTTPS 缺少可用用户名/密码，SSH publickey 未授权；没有成功推送回执",
+    "connectorRead": "GitHub 连接器已核实独立远端分支仍为 WB-03，且该头部分支没有既有 PR",
+    "connectorWrite": "可用写入接口要求逐文件完整内容；本批历史包含约 2.3 MB 的 server.js，未用部分文件或截断内容制造不完整远端提交",
+    "next": "获得本机 GitHub 写入授权后普通推送本地提交链，再按实际远端 SHA 核对 Linux CI 并创建独立候选 Draft PR"
+  },
+  "remainingBoundaries": [
+    "205 项和 147 项均为定向隔离回归，不是 npm test 全量通过、生产验收或正式签收",
+    "真实公开行情、MD06 同名册实样、MD17 和其他外部阻断继续按原条件处理",
+    "Windows POSIX mode、symlink 和 flock 仍由原 Linux CI 复核，未放宽或跳过原门禁",
+    "dev、main、PR #1149 原分支、Issue #168 正式台账、生产账户、真实通知、交易和部署均未修改"
+  ],
+  "rollback": "仅回退独立候选分支上的 WB-06/WB-05/WB-04 对应提交，不触碰正式分支或验收状态",
+  "signoff": "不自行签收，交原负责人复核"
+}

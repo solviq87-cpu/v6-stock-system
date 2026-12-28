@@ -1,0 +1,34 @@
+{
+  "sha": "bd15844e0b3cf898bd8afb5a34a80c71789fc936",
+  "ids": [
+    "RT008",
+    "MD25"
+  ],
+  "day": "2026-12-25",
+  "providers": [
+    {
+      "kind": "sealed",
+      "startedAt": 1798264867306,
+      "hash": "876a5178d5ed3e546462706f0309844143574dd24b4c1d321cdbc9d11d4cf2dc",
+      "code": 0,
+      "qdate": 20261225,
+      "count": 24,
+      "provider": "eastmoney",
+      "day": "2026-12-25",
+      "complete": true,
+      "receivedAt": 1798264868485
+    },
+    {
+      "kind": "broken",
+      "startedAt": 1798264868485,
+      "hash": "90c2fef8775d144dc275b31607ae824204820d69d1a5a0bd3842bff21940cf5b",
+      "code": 0,
+      "qdate": 20261225,
+      "count": 15,
+      "provider": "eastmoney",
+      "day": "2026-12-25",
+      "complete": true,
+      "receivedAt": 1798264868937
+    }
+  ]
+}

@@ -1,9 +1,10 @@
 'use strict';
+const {orderExpired}=require('./paper-order-expiry');
 // Additional reconciliation of the original combined snapshot. This module has
 // no persistence, account, price source, order router or independent risk policy.
 const crypto=require('node:crypto');
 const {tradingFees}=require('./trading-fees');
-const {inspectSettlementAmounts}=require('./corporate-settlements');
+const {inspectSettlementAmounts,cents}=require('./corporate-settlements');
 const hash=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const quantity=value=>Number.isSafeInteger(value)&&value>=0;
@@ -32,11 +33,38 @@ function openingReconciliationEvidence(account,{kind,at,sourceFingerprint}={}){
  return {version:1,kind,recordedAt:at,sourceFingerprint:sourceFingerprint||account.fingerprint,
   cash:account.cash,positions:Object.fromEntries(Object.entries(account.positions).map(([symbol,p])=>[symbol,p.quantity]))};
 }
-function pendingBuyOrderBudget(book,item,tradeDate=null){
+// Recheck a floating-point discrepancy against the recorded components.
+// Historical sub-cent values cannot establish this exact proof.
+function recordedCashMatchesInCents(book){
+ const units=value=>BigInt(cents(value));
+ try{
+  let balance=units(book.initialCash);
+  for(const event of book.corporateEvents||[])balance+=units(event.cashDelta);
+  for(const event of book.account.events){
+   const gross=units(event.gross),fee=units(event.fee);
+   balance+=(event.side==='buy'?-gross:gross)-fee;
+  }
+  return balance===units(book.account.cash);
+ }catch{return null;}
+}
+function availableAfterReservations(book,reserved){
+ if(!book||reserved==null)return null;
+ try{
+  const frozen=cents(reserved),cash=cents(book.account.cash);
+  return frozen>=0&&cash>=frozen?(cash-frozen)/100:null;
+ }catch{return null;}
+}
+function cashReadout(book,report){
+ const cashReconciled=recordedCashMatchesInCents(book);
+ return {cashReconciled,availableCash:cashReconciled===true&&report.status==='consistent'
+  ?availableAfterReservations(book,report.reservedCash):null};
+}
+function pendingBuyOrderBudget(book,item,tradeDate=null,checkedAt=null){
  const order=item?.order,state=item?.state;
  if(!order||order.side!=='buy'||!state||typeof state.terminal!=='boolean')throw Error('待买委托冻结预算输入无效');
  if(state.terminal)return 0;
  if(!quantity(state.remainingQuantity)||!state.remainingQuantity||!day(order.tradeDate)||tradeDate!==null&&!day(tradeDate)||!Array.isArray(item.events))throw Error('待买委托冻结预算输入无效');
+ if(orderExpired(order,tradeDate,checkedAt))return 0;
  // Every writer and reconciliation use the same remaining order, execution-day
  // fee schedule and original partial fills. An old order date cannot preserve
  // yesterday's minimum commission credit after the next trading day starts.
@@ -46,11 +74,28 @@ function pendingBuyOrderBudget(book,item,tradeDate=null){
  try{fees=tradingFees({side:'buy',quantity:state.remainingQuantity,price:order.limitPrice,tradeDate:executionDay,
   policy:book.feePolicy,schedules:book.feeSchedules||null,priorFills:item.events.filter(event=>event?.type==='fill')});}
  catch(cause){throw new Error('待买委托冻结预算不可计算：'+(cause?.message||'历史费用证据或费率无效'),{cause});}
- const budget=state.remainingQuantity*order.limitPrice+fees.total;
+ const units=cents(fees.gross)+cents(fees.total);
+ const budget=units/100;
+ if(!Number.isSafeInteger(units)||cents(budget)!==units)throw Error('待买委托冻结预算不可计算');
  if(!finite(fees.total)||fees.total<0||!finite(budget)||budget<0)throw Error('待买委托冻结预算不可计算');
  return budget;
 }
-function reconcileAccountSnapshot(book,{tradeDate=null}={}){
+// Each order has its own rounded notional and commission. Compare integer
+// cents throughout, including a partial fill that excludes its own reservation.
+function addReservation(total,book,item,tradeDate,checkedAt){
+ const sum=total+cents(pendingBuyOrderBudget(book,item,tradeDate,checkedAt));
+ if(!Number.isSafeInteger(sum)||cents(sum/100)!==sum)throw Error('冻结预算超出安全金额范围');
+ return sum;
+}
+function reservedBuyCents(book,tradeDate,exclude=null,checkedAt=null){
+ let units=0;
+ for(const item of Object.values(book.orders)){
+  if(item.order.side==='buy'&&!item.state.terminal&&item.order.orderId!==exclude)
+   units=addReservation(units,book,item,tradeDate,checkedAt);
+ }
+ return units;
+}
+function reconcileAccountSnapshot(book,{tradeDate=null,checkedAt=null}={}){
  const reasons=[],restrictions=[],fail=code=>{if(!reasons.includes(code))reasons.push(code);};
  const corporateAmountEvidence=inspectSettlementAmounts(book?.corporateEvents);
  const openingAmountEvidence=inspectOpeningAmount(book);
@@ -78,7 +123,7 @@ function reconcileAccountSnapshot(book,{tradeDate=null}={}){
  for(const event of book.account.events){
   if(!event||typeof event.eventId!=='string'||byEvent.has(event.eventId))fail('DUPLICATE_LEDGER_EVENT');
   else byEvent.set(event.eventId,event);
-  if(!/^\d{6}$/.test(event?.symbol||'')||!['buy','sell'].includes(event?.side)||!quantity(event?.quantity)||event.quantity===0||!finite(event.price)||event.price<=0||!finite(event.fee)||event.fee<0||!day(event.tradeDate)||!finite(event.gross)||Math.abs(event.gross-money(event.quantity*event.price))>.011||!finite(event.cashAfter)||event.cashAfter<0)fail('INVALID_LEDGER_FILL');
+  if(!/^\d{6}$/.test(event?.symbol||'')||!['buy','sell'].includes(event?.side)||!quantity(event?.quantity)||event.quantity===0||!finite(event.price)||event.price<=0||!finite(event.fee)||event.fee<0||!day(event.tradeDate)||!finite(event.gross)||event.gross!==money(event.quantity*event.price)||!finite(event.cashAfter)||event.cashAfter<0)fail('INVALID_LEDGER_FILL');
   if(!/^[a-f0-9]{64}$/.test(book.account.eventHashes[event?.eventId]||''))fail('INVALID_IDEMPOTENCY_INDEX');
  }
  if(Object.keys(book.account.eventHashes).length!==byEvent.size)fail('INVALID_IDEMPOTENCY_INDEX');
@@ -87,7 +132,7 @@ function reconcileAccountSnapshot(book,{tradeDate=null}={}){
   else corporate.set(event.eventId,event);
  }
  // Never present the sum of only the computable orders as the full frozen cash.
- let reservedCash=0,cashBudgetKnown=true;
+ let reservedUnits=0,cashBudgetKnown=true;
  for(const [id,item] of Object.entries(book.orders)){
   const order=item?.order,state=item?.state;
   if(!plain(order)||id!==order.orderId||!symbolIdentity(order.symbol)||!['buy','sell'].includes(order.side)||!Array.isArray(item.events)||!item.events.every(plain)||!plain(state)||!quantity(state.remainingQuantity)||typeof state.terminal!=='boolean'){fail('INVALID_ORDER_IDENTITY');cashBudgetKnown=false;continue;}
@@ -100,16 +145,17 @@ function reconcileAccountSnapshot(book,{tradeDate=null}={}){
   }
   if(state.terminal)continue;
   if(state.remainingQuantity===0)fail('EMPTY_NONTERMINAL_ORDER');
+  if(orderExpired(order,tradeDate,checkedAt))continue;
   // Aggregate by the string-keyed holding identity, not the raw request type.
   // Keep strict order/fill identity and historical hashes unchanged above.
   if(order.side==='sell'){const symbol=String(order.symbol);reserved.set(symbol,(reserved.get(symbol)||0)+state.remainingQuantity);}
   else if(order.side==='buy')try{
-   reservedCash+=pendingBuyOrderBudget(book,item,tradeDate);
+   reservedUnits=addReservation(reservedUnits,book,item,tradeDate,checkedAt);
   }catch{cashBudgetKnown=false;if(!restrictions.includes('PENDING_BUY_BUDGET_UNKNOWN'))restrictions.push('PENDING_BUY_BUDGET_UNKNOWN');}
  }
  if(fills.size!==byEvent.size)fail('ORPHAN_LEDGER_FILL');
- if(!finite(reservedCash)||reservedCash>book.account.cash+.011)restrictions.push('PENDING_CASH_RESERVATION_MISMATCH');
- const roundedCash=money(reservedCash);
+ if(reservedUnits/100>book.account.cash)restrictions.push('PENDING_CASH_RESERVATION_MISMATCH');
+ const roundedCash=reservedUnits/100;
  if(!finite(roundedCash)){cashBudgetKnown=false;if(!restrictions.includes('PENDING_BUY_BUDGET_UNKNOWN'))restrictions.push('PENDING_BUY_BUDGET_UNKNOWN');}
  for(const [symbol,position] of Object.entries(book.account.positions)){
   if(!/^\d{6}$/.test(symbol)||!plain(position)||!quantity(position?.quantity)||!Array.isArray(position?.lots)){fail('INVALID_POSITION');continue;}
@@ -191,4 +237,4 @@ function appendDefensiveEvent(book,{state,reason,reasonCodes=[],at,actor='origin
  book.defensiveControl={version:1,state,events:[...events,{...payload,hash:hash(payload)}]};
  return book;
 }
-module.exports={openingReconciliationEvidence,inspectOpeningAmount,pendingBuyOrderBudget,reconcileAccountSnapshot,assertAccountReconciliation,defensiveStatus,appendDefensiveEvent};
+module.exports={recordedCashMatchesInCents,availableAfterReservations,cashReadout,reservedBuyCents,openingReconciliationEvidence,inspectOpeningAmount,pendingBuyOrderBudget,reconcileAccountSnapshot,assertAccountReconciliation,defensiveStatus,appendDefensiveEvent};

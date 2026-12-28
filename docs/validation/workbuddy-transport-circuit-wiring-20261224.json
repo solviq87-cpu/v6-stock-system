@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-55",
+  "workItem": "稳定性：三条真实消费链的退避门 receipt 接线（熔断半开一次探测、逐源隔离、超时/失败后按原合法备源）",
+  "capturedAt": "2026-12-24T15:07:15+08:00",
+  "baselineHead": "34e83fa",
+  "scope": "同根因一次性闭合：governor.run 创建冻结 receipt（fetchStart/fetchStatus；curl 类为 start(kind)/response(status)/endWire），只有 task 上报后 complete 才把 wireStatus 与 started 传给 settleCircuit。WB-50-B 只修了 market-data-center.js 一条链，其余 governor.run 任务持续 503/传输超时不进退避门、反复物理请求。不改正式阈值、schema、签收状态或历史冻结档。",
+  "rootCause": "V6_BO/src/core/market-request-governor.js:600-660 创建 receipt，:655 settleCircuit 的 started=transport!==null||fetchStarted，:388 `if(!started&&!probe)return`，:396 只对 status>=500 或 (!published&&status===null) 累加 failures（failureLimit=3、recoveryDelay=30000）；403/429 经 checkResponse cooldown 已接通，5xx/socket 失败只有经 receipt 上报才进熔断。侦察离线复现持续 503 时 physical calls=4、circuit.failures=0、openings=0、resumeAt=null。",
+  "modules": [
+    {
+      "id": "WB-55-A",
+      "workItem": "东财快照链：/api/breadth 与 /api/research/live-market 的持续故障不再绕过退避",
+      "consumer": "server.js:486 createDefaultBreadthReader → server.js:30687 /api/breadth；server.js:30705 /api/research/live-market → live-market-research.js:3,29,41-46 → fetchEastmoneySnapshot；失败抛 sourceFailed='eastmoney-market-snapshot'，server.js:30711/30735 回 200/503 + error，前端 research-workbench.js 显示研究失败。",
+      "implementation": "V6_BO/src/core/eastmoney-market-snapshot.js:103 `request=async receipt=>`；:112 在 fetchImpl 前 `receipt?.fetchStart?.()`；:114 拿到响应后、hasQuoteRedirect 抛出与 checkResponse 之前 `receipt?.fetchStatus?.(response?.status)`。:118 governor.run 不变，非 governor 分支由可选链兼容。",
+      "before": "4 次「行情网关HTTP 503」、physical calls 4、circuit {failures:0,openings:0,resumeAt:null,lastFailureStatus:null}、cooldownUntil 0",
+      "after": "3 次失败后 failures=3、openings=1、lastFailureStatus=503、resumeAt 有值，第 4 次被 MARKET_RESTRICTED 拒绝且不再物理发送，其它供应商族不受牵连",
+      "test": "V6_BO/tests/eastmoney-snapshot-circuit-wiring.test.js（5 用例）：持续 503、socket 抛错、退避到期单次可控探测且失败后延长退避、403/429 原 cooldown 不回归"
+    },
+    {
+      "id": "WB-55-B",
+      "workItem": "主备切换链：scripts/market-failover-sync.js 的 status.json 暴露退避原因",
+      "consumer": "scripts/market-failover-sync.js:13-17 → center.sync() → atomicWrite(<outputFile>.status.json) + console.log(status) + process.exitCode=1（:15 仅 !stale 才写行情投影）；market-failover.js status() 与 attempts 回执暴露给该脚本。",
+      "implementation": "V6_BO/src/core/market-failover.js:111 `governor.run(e.source.url,receipt=>e.client.sync(receipt))`，attempts/restriction 逻辑未动；V6_BO/src/core/market-data-center.js:155 `sync(outerReceipt)`，:200 `governor.run(sourceUrl,r=>receive(r??outerReceipt)):receive(outerReceipt)`，复用 :172/:174 既有 fetchStart/fetchStatus。因 sync() 的 catch 会把 receive 抛错吞成 {updated:false,error}，使外层 governor.run 的 task 变成 published=true 而重置 circuit，故 :159/:201/:210 增加仅当 outerReceipt 存在且非 MARKET_RESTRICTED 的 wire 异常向上传播（不新增 receipt 上报、不编造 HTTP 状态）；无外层 receipt 的 WB-50-B 直连路径行为不变，403/429 cooldown 仍由 guardedFetch 与 :112 处理。",
+      "before": "503 与 'socket hang up' 各 3 次物理调用、attempts=[adapter-unavailable ×3]、circuit.failures 0、resumeAt null；4 次 sync() 连续 503 同样 calls=4、failures=0",
+      "after": "3 次失败后打开退避并阻止后续物理发送、attempts 留下 restricted/resumeAt 原因、status.json 可读到该原因；socket 失败时 attempts 状态由 adapter-unavailable 变为 adapter-threw（failover 代码未改，属异常上抛的必然结果）",
+      "test": "V6_BO/tests/market-failover-circuit-wiring.test.js（5 用例）：503、socket 失败、退避到期单次探测、其它源族不受牵连、status()/attempts 暴露 restricted 原因"
+    },
+    {
+      "id": "WB-55-C",
+      "workItem": "研究 curl 传输链：历史日K相关的公共研究请求退避",
+      "consumer": "V6_BO/src/core/research-curl-bytes.js 的既有消费者（public-market-context / public-stock-status-evidence / eastmoney-current-board-members 等在 research-context-request-budget 夹具中）与 createResearchRequest 注入适配器；public-stock-history.js 经 requestPublicStockJson 使用 createResearchRequest。",
+      "implementation": "V6_BO/src/core/research-curl-bytes.js:38 task 接 receipt；:46 `start('curl')`；:50/:52 `endWire()`（headersFrom 失败分支也调用，位于 body 读取/错误之前）；:56 `response(metadata.status)`；:71-76 `invoke=async receipt=>` 加 fetchStart/fetchStatus；physical?invoke() 与 governor.run(...,{signal}) 不变，避免双重预约。",
+      "before": "注入 503 的 createResearchRequest 4 次 → circuit.failures 0；curl 传输的 start/endWire/response 未上报",
+      "after": "curl receipt 接线：持续 503 计入 transports.curl 与退避门、无 HTTP 头的传输失败由 start/endWire 计入、退避到期只放行一次探测；非 physical 链注入适配器 503/抛错同样打开退避；断言 unobservedDispatches=0、transports.curl.attempts/responses=3、recent.transferSamples=3，并覆盖 physical 分支 submitted=0 无双重预约",
+      "test": "V6_BO/tests/research-curl-circuit-wiring.test.js（7 用例），stateFile:null、minIntervalMs:0、假时钟、离线注入，无网络/无真实 curl 成功依赖"
+    }
+  ],
+  "verification": {
+    "mainAgentRedGreen": {
+      "command": "git show HEAD 的 4 个生产文件覆盖工作区、运行 3 个新测试后恢复",
+      "before": "17 项 5 通过 12 失败（编号 1,2,3,6,7,8,9,11,12,13,14,15；首例错误 0 !== 3，即 circuit.failures / transports.curl.attempts 为 0）",
+      "after": "17 项 17 通过 0 失败 0 skipped"
+    },
+    "adjacent": "必复验 market-data-center-circuit-wiring 3/3 + phase4-market-failover-recovery 6/6 = 9/9（HEAD 9/9）；三链 + 必复验 26/26。实现代理另复验：链A 同组合 18/17/1（隔离 HTTP 进程超时门）、扩 23/22/1；链B 三组 24/22/2（not ok 3 与 20，与 HEAD 同）；链C 同组合 33/32/1（Windows 路径分隔符导致 fakeFS 清理断言）、扩 4 文件 76/75/1，同一用例移至 not ok 64；额外定向组合 74/67/7 与 HEAD 基线同为 74/67/7 且 not ok 编号 35/36/37/40/41/42/49 完全一致（market-data-center-e2e 私有目录/原子写环境门）。",
+    "projectCheck": "npm --prefix V6_BO run check 通过 failures=[]；git diff --check=0；node --check 七个文件全通过",
+    "fullRegression": "未执行；完整原 Linux 门禁按总任务书留到适用阶段集中复核"
+  },
+  "tradeoffs": [
+    "market-data-center.js 的 wire 异常上抛（详见 WB-55-B）是修复根因所必需，已限定 outerReceipt 存在且非 MARKET_RESTRICTED，未改变 WB-50-B 直连路径",
+    "链C 测试改用 push2.eastmoney.com（push2his.eastmoney.com 属 governor 的 history host，wireStatus!==null 时计入 historyCircuit 而非 circuit；该隔离机制属既有设计，未改）",
+    "侦察原述 public-stock-history.js:230 通过 createResearchRequest 取历史日K，实测该文件 :62 自有 curl 传输、:230 直接 governor.run 且其 request 任务忽略 receipt；该链不在本批 7 文件写权限内，未改，作为相邻项如实登记（见 relatedCandidate）"
+  ],
+  "relatedCandidate": "V6_BO/src/core/public-stock-history.js:230 `governor.run(target,request)` 的 request=async()=>... 仍忽略 receipt，仅在 `requestJson!==requestPublicStockJson && requestGovernor` 的注入适配器路径启用；生产默认走 requestPublicStockJson 内部的 createResearchRequest（链C 已闭合）。下一批可评估是否构成同根因第4链的独立缺口，本批不擅自扩大文件范围。",
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、flock、目录 fsync、隔离 HTTP 进程超时与网络 502/schannel 按 docs/validation/workbuddy-environment-external-boundaries-20261224.json 集中登记保留；上述 1+2+7+1 个既有失败编号修前修后一致，条件跳过不计通过；未重试网络、未安装依赖、未跑全量回归",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "403/429 cooldown 与 MARKET_RESTRICTED 语义、cached-degraded 允许行为、WB-48 olderThanPersisted 与 WB-50-B 接线均未破坏"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "四个生产文件与三个新增测试分别回退即可恢复旧行为；不涉及历史档案、账户或通知。"
+}

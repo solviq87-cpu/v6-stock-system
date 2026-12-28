@@ -1,7 +1,7 @@
 'use strict';
 // Descriptive evidence only: these scores never certify a feed, resize an order,
 // change the account's stops or promote a learned parameter.
-const {financialFeatures,parseFinancials}=require('./public-stock-financials');
+const {financialFeatures,parseFinancials,financialDeclarationExcluded}=require('./public-stock-financials');
 const {quoteObservationView}=require('./quote-observation-view');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
@@ -288,7 +288,7 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
      try{
       const bundle=reader(evidenceRoot,{symbol:code,provider,asOf:now}),data=bundle?.marketContext?.financials;
       if(!data)continue;
-      if(bundle.symbol!==code||!time(bundle.decisionAt)||bundle.decisionAt>now||!real(data)||data.symbol!==code||
+      if(bundle.symbol!==code||!time(bundle.decisionAt)||bundle.decisionAt>now||!real(data)||financialDeclarationExcluded(data,bundle.decisionAt)||data.symbol!==code||
        data.code!=null&&data.code!==code||data.source!=='eastmoney-financials')throw Error('invalid financial identity');
       const datasets=data.datasets;
       if(!datasets||typeof datasets!=='object'||Array.isArray(datasets)||!Object.keys(datasets).length||
@@ -300,6 +300,12 @@ function createDecisionFinancialReader({evidenceRoot,observationRoot,clock=Date.
        const refs=Array.isArray(bundle.sourceRefs)?bundle.sourceRefs.filter(ref=>ref.sha256===set.rawHash&&ref.source==='eastmoney-financials'&&ref.receivedAt===set.receivedAt):[];
        if(!real(set)||!time(set.receivedAt)||set.receivedAt>bundle.decisionAt||set.receivedAt>now||!refs.length||refs.some(ref=>!Number.isSafeInteger(ref.byteLength)||ref.byteLength<=0||ref.byteLength>MAX_RAW_BYTES)||
         new Set(refs.map(ref=>ref.byteLength)).size!==1)throw Error('financial receipt not archived');
+       // A byte hash authenticates the stored text. Separately reject any
+       // contradictory declarations attached to the parsed archive or receipt.
+       if(financialDeclarationExcluded(set,set.receivedAt)||
+         refs.some(ref=>financialDeclarationExcluded(ref,set.receivedAt))||
+         !Array.isArray(set.records)||set.records.some(row=>financialDeclarationExcluded(row,set.receivedAt)))
+        throw rawError('财报可得时间或来源状态与归档回执不一致');
        const rawKey=refs[0].sha256+':'+refs[0].byteLength;
        if(!checkedRaw.has(rawKey)){
         const raw=checkRaw(observationRoot,refs[0]);

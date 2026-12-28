@@ -1,0 +1,182 @@
+{
+  "inputHash": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+  "saved": [
+    {
+      "code": "600276",
+      "name": "恒瑞医药",
+      "condition": {
+        "direction": "below",
+        "price": 45.17,
+        "approachDistance": 0,
+        "expiresAt": 1797982680000
+      }
+    }
+  ],
+  "checks": [
+    [
+      "anonymous",
+      "GET",
+      200,
+      [
+        "locked",
+        "msg",
+        "needPassword",
+        "reason"
+      ]
+    ],
+    [
+      "anonymous",
+      "POST",
+      200,
+      [
+        "locked",
+        "msg",
+        "needPassword",
+        "reason"
+      ]
+    ],
+    [
+      "view",
+      "GET",
+      403,
+      [
+        "error",
+        "locked",
+        "ok",
+        "readOnly"
+      ]
+    ],
+    [
+      "view",
+      "POST",
+      403,
+      [
+        "error",
+        "locked",
+        "ok",
+        "readOnly"
+      ]
+    ],
+    [
+      "/",
+      "editor",
+      20
+    ],
+    [
+      "/m",
+      "editor",
+      20
+    ]
+  ],
+  "limit": 20,
+  "full": [
+    {
+      "code": "600276",
+      "name": "恒瑞医药",
+      "condition": {
+        "direction": "below",
+        "price": 45.17,
+        "approachDistance": 0,
+        "expiresAt": 1797982680000
+      }
+    },
+    {
+      "code": "600000",
+      "name": "浦发银行"
+    },
+    {
+      "code": "600004",
+      "name": "白云机场"
+    },
+    {
+      "code": "600006",
+      "name": "东风股份"
+    },
+    {
+      "code": "600007",
+      "name": "中国国贸"
+    },
+    {
+      "code": "600008",
+      "name": "首创环保"
+    },
+    {
+      "code": "600009",
+      "name": "上海机场"
+    },
+    {
+      "code": "600010",
+      "name": "包钢股份"
+    },
+    {
+      "code": "600011",
+      "name": "华能国际"
+    },
+    {
+      "code": "600012",
+      "name": "皖通高速"
+    },
+    {
+      "code": "600015",
+      "name": "华夏银行"
+    },
+    {
+      "code": "600016",
+      "name": "民生银行"
+    },
+    {
+      "code": "600017",
+      "name": "日照港"
+    },
+    {
+      "code": "600018",
+      "name": "上港集团"
+    },
+    {
+      "code": "600019",
+      "name": "宝钢股份"
+    },
+    {
+      "code": "600020",
+      "name": "中原高速"
+    },
+    {
+      "code": "600021",
+      "name": "上海电力"
+    },
+    {
+      "code": "600022",
+      "name": "山东钢铁"
+    },
+    {
+      "code": "600023",
+      "name": "浙能电力"
+    },
+    {
+      "code": "600025",
+      "name": "华能水电"
+    }
+  ],
+  "notifications": 0,
+  "roles": [
+    "desktop-edit",
+    "mobile-edit",
+    "mobile-view"
+  ],
+  "capacityRejected": true,
+  "invalidConditionUnchanged": true,
+  "readbackMismatchCleared": true,
+  "manualRecovery": [
+    19,
+    20
+  ],
+  "removedConditionOnly": {
+    "code": "600276",
+    "name": "恒瑞医药"
+  },
+  "cards": [
+    "C07",
+    "C38"
+  ],
+  "scope": "isolated watch configuration, no send"
+}

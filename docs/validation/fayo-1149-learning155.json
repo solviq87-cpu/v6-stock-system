@@ -1,0 +1,35 @@
+{
+  "models": {
+    "learnall.json": "7c2f416064fe8a2a93c5927d4918c6a18f451dd21a9a3be1c1ecdce0c7d02710",
+    "ztpre.json": "580467c9c774919e3e82dce0a7367532f054af1c54f3a26e0b06db09e999fc74"
+  },
+  "model": {
+    "ver": 3,
+    "n": 837,
+    "base": 4.06,
+    "baseZt": 0.96,
+    "rules": {
+      "up3": 49,
+      "zt": 50
+    }
+  },
+  "completed": {
+    "pending": 2,
+    "attempted": 0,
+    "fetched": 0,
+    "resolved": 2
+  },
+  "added": 62,
+  "unchanged": true,
+  "liveFused": 0,
+  "route": {
+    "denied": [
+      "anonymous",
+      "view"
+    ],
+    "parameters": 400,
+    "method": 405
+  },
+  "notifications": 0,
+  "scope": "historical review and seed only, no production promotion or live signals"
+}

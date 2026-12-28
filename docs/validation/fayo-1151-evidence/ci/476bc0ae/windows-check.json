@@ -1,0 +1,11 @@
+{
+  "head": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+  "windowsArchive": "5715215c28bbd2cf4a915d2810cc1ec3eba5cda26433f240a55b9bb544ec1400",
+  "exeBytes": 10234006,
+  "exeSHA256": "74df0047f3ee940faa2a9a995fdc93a87a57326cfbbbd425a9e257a93074f295",
+  "hostArchive": "901fdf95778e8a21859e951bebf07043094b2ca87fa1b71033d5ca08703a8763",
+  "hostSHA256": "45d9a2ef1e053a76f398dbd1a3f79087adf5c7525078ff57f0478d4fe3fedef6",
+  "payloadFilesMatched": 2746,
+  "controlsSha": "476bc0aec95baccd202f23624f0ee89bc76d7ffd",
+  "visibleStart": false
+}

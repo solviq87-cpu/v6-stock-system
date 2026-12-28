@@ -1,0 +1,35 @@
+{
+  "snapshotId": "5ef83a59a87b5885b72ca474",
+  "day": "2026-12-18",
+  "pages": {
+    "matches": {
+      "count": 215,
+      "first": "688049",
+      "last": "300623",
+      "sha256": "8abb890c2c03cdd703392db0a980641638221e371df2f4420f0430eb15c1072c",
+      "retriedOffset": 50
+    },
+    "quant": {
+      "count": 215,
+      "first": "688049",
+      "last": "300623",
+      "sha256": "8abb890c2c03cdd703392db0a980641638221e371df2f4420f0430eb15c1072c",
+      "retriedOffset": 50
+    },
+    "scores": {
+      "count": 510,
+      "first": "002077",
+      "last": "600675",
+      "sha256": "172a7187d27568f1b2a3dc1c5f536942fee2ac8654977befda405b0dcc944376",
+      "retriedOffset": 50
+    }
+  },
+  "widths": [
+    375,
+    1440
+  ],
+  "roles": [
+    "view",
+    "edit"
+  ]
+}

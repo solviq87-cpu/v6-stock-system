@@ -1,0 +1,236 @@
+{
+  "run": {
+    "failed": true
+  },
+  "live": false,
+  "rows": [
+    {
+      "width": 390,
+      "provider": "eastmoney",
+      "receipt": {
+        "batches": 1,
+        "asOf": 1797783901986,
+        "consecutiveEmpty": 1,
+        "consecutiveUnavailable": 1,
+        "coveragePct": null,
+        "requested": 3,
+        "inWindow": 0,
+        "conflict": 0,
+        "staleAtReceipt": 0,
+        "expiredWaiting": 0,
+        "invalid": 0,
+        "noRow": 0,
+        "unavailable": 3,
+        "notDispatched": 0,
+        "withheld": 0,
+        "blockedByDispute": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        },
+        "currentSession": null
+      },
+      "display": {
+        "逻辑请求股次": "3",
+        "可核对股次": "0",
+        "15 秒时窗覆盖": "未知",
+        "过期占比": "未知",
+        "争议拦下占比": "未知",
+        "缺行": "0"
+      }
+    },
+    {
+      "width": 390,
+      "provider": "tencent",
+      "receipt": {
+        "batches": 1,
+        "asOf": 1797783901986,
+        "consecutiveEmpty": 1,
+        "consecutiveUnavailable": 0,
+        "coveragePct": 0,
+        "requested": 3,
+        "inWindow": 0,
+        "conflict": 0,
+        "staleAtReceipt": 3,
+        "expiredWaiting": 0,
+        "invalid": 0,
+        "noRow": 0,
+        "unavailable": 0,
+        "notDispatched": 0,
+        "withheld": 0,
+        "blockedByDispute": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        },
+        "currentSession": null
+      },
+      "display": {
+        "逻辑请求股次": "3",
+        "可核对股次": "3",
+        "15 秒时窗覆盖": "0%",
+        "过期占比": "100%",
+        "争议拦下占比": "0%",
+        "缺行": "0"
+      }
+    },
+    {
+      "width": 1440,
+      "provider": "eastmoney",
+      "receipt": {
+        "batches": 1,
+        "asOf": 1797783901986,
+        "consecutiveEmpty": 1,
+        "consecutiveUnavailable": 1,
+        "coveragePct": null,
+        "requested": 3,
+        "inWindow": 0,
+        "conflict": 0,
+        "staleAtReceipt": 0,
+        "expiredWaiting": 0,
+        "invalid": 0,
+        "noRow": 0,
+        "unavailable": 3,
+        "notDispatched": 0,
+        "withheld": 0,
+        "blockedByDispute": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        },
+        "currentSession": null
+      },
+      "display": {
+        "逻辑请求股次": "3",
+        "可核对股次": "0",
+        "15 秒时窗覆盖": "未知",
+        "过期占比": "未知",
+        "争议拦下占比": "未知",
+        "缺行": "0"
+      }
+    },
+    {
+      "width": 1440,
+      "provider": "tencent",
+      "receipt": {
+        "batches": 1,
+        "asOf": 1797783901986,
+        "consecutiveEmpty": 1,
+        "consecutiveUnavailable": 0,
+        "coveragePct": 0,
+        "requested": 3,
+        "inWindow": 0,
+        "conflict": 0,
+        "staleAtReceipt": 3,
+        "expiredWaiting": 0,
+        "invalid": 0,
+        "noRow": 0,
+        "unavailable": 0,
+        "notDispatched": 0,
+        "withheld": 0,
+        "blockedByDispute": 0,
+        "timing": {
+          "eligible": 0,
+          "outsideSession": 0,
+          "unverified": 0,
+          "reusedReceipt": 0,
+          "abnormalOrder": 0,
+          "received5To10": 0,
+          "sourceRepeated": 0,
+          "advancedReceived5To10": 0,
+          "receivedGapMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "sourceAdvanceMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "receiveDelayMs": {
+            "count": 0,
+            "min": null,
+            "max": null
+          },
+          "withoutPrevious": 0
+        },
+        "currentSession": null
+      },
+      "display": {
+        "逻辑请求股次": "3",
+        "可核对股次": "3",
+        "15 秒时窗覆盖": "0%",
+        "过期占比": "100%",
+        "争议拦下占比": "0%",
+        "缺行": "0"
+      }
+    }
+  ]
+}

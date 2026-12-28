@@ -45,6 +45,22 @@ async function official(id,work){
   });
  }finally{fs.rmSync(archiveRoot,{recursive:true,force:true});}
 }
+function manualQuoteReceipt(raw, provider, code){
+ const source=raw.sources[0],checkedAt=raw.generatedAt;
+ if(source?.id!==provider)throw Error('报价来源与测试请求不符');
+ const {projectPublicQuoteSource}=load('./src/core/public-quote-probe');
+ const {quote,receivedAt}=projectPublicQuoteSource(source,code,checkedAt);
+ const result={health:source.failureKind||source.status,qualifiedRows:quote?1:0,checkedAt,receivedAt};
+ if(!quote)return result;
+ const purpose='intraday-recommendation';
+ const review=load('./src/core/recommendation-evidence-review').reviewRecommendationEvidence({
+  code,price:quote.price,volume:quote.volume,quoteAt:quote.quoteAt,
+  receivedAt,quoteSource:provider,quoteMode:'public-live-unverified',canNotify:false
+ },{purpose,now:checkedAt});
+ return {...result,quoteAt:quote.quoteAt,quoteAgeMs:checkedAt-quote.quoteAt,
+  verifiedFields:['code','price','previousClose','volume','timestamp'],
+  consumer:{method:'reviewRecommendationEvidence',canRecommend:review.canRecommend,purpose,receivedAt,checkedAt}};
+}
 async function main(){
  if(process.argv[2]==='--szse-monthly'){
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-szse-monthly-'));
@@ -72,19 +88,9 @@ async function main(){
  if(process.argv[2]==='--manual-market-once'){
   for(const provider of ['tencent','sina','eastmoney']){
    await check(provider,true,async(row,fetchImpl)=>{
-    const raw=await load('./src/core/public-market').createPublicMarket({code:'600000',providers:[provider],fetchImpl,timeoutMs:8000}).sync();
-    const source=raw.sources[0],quote=source.snapshot?.quotes?.[0]||source.lastQuote;
-    row.health=source.failureKind||source.status;row.qualifiedRows=quote?1:0;
-    if(quote){
-     row.quoteAt=quote.timestamp;row.quoteAgeMs=raw.generatedAt-quote.timestamp;
-     row.verifiedFields=['code','price','previousClose','volume','timestamp'];
-     const review=load('./src/core/recommendation-evidence-review').reviewRecommendationEvidence({
-      code:'600000',price:quote.price,volume:quote.volume,quoteAt:quote.timestamp,
-      receivedAt:raw.generatedAt,quoteSource:provider,quoteMode:'public-live-unverified',canNotify:false
-     },{purpose:'intraday-recommendation',now:raw.generatedAt});
-     row.consumer={method:'reviewRecommendationEvidence',canRecommend:review.canRecommend,
-      purpose:'intraday-recommendation',observedAt:raw.generatedAt};
-    }
+    const code='600000';
+    const raw=await load('./src/core/public-market').createPublicMarket({code,providers:[provider],fetchImpl,timeoutMs:8000}).sync();
+    Object.assign(row,manualQuoteReceipt(raw,provider,code));
    });
   }
   const restricted=result.routes.find(r=>r.id==='eastmoney')?.requests
@@ -150,4 +156,5 @@ async function main(){
  result.finishedAt=new Date().toISOString();
  console.log(JSON.stringify(result,null,2));
 }
-main().catch(e=>{console.error(e.message);process.exitCode=1;});
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
+module.exports={manualQuoteReceipt};

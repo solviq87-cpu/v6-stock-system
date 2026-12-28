@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "WB-20261224-66",
+  "workItem": "组合攻防研究证据（liquidityStress / jointLoss / heldProfitRisk / additions / pending）接回原风险中心页只读展示",
+  "capturedAt": "2026-12-24T17:39:35+08:00",
+  "baselineHead": "07134e7",
+  "scope": "V6_BO/public/nova/advanced-risk-view.js（独占改）、V6_BO/tests/advanced-risk-view-defense-readout.test.mjs（新增）、docs/validation/workbuddy-portfolio-defense-readout-20261224.json（新增）。纯前端只读展示增量：不改后端、不改阈值/权重/版本/正式签收状态、不新增状态枚举、不发请求、不写账户。",
+  "rootCause": "V6_BO/src/core/portfolio-defense-evidence.js#buildPortfolioDefense 已产出 defense 五类证据并随 V6_BO/src/core/advanced-portfolio-runtime.js:274 下发，链路 advanced-account-risk.js:145 → src/server/advanced-account-risk-job.js:138-140 → server.js:29953-29962 → public/nova/research-extensions.js:163,168 → advanced-risk-view.js:173,183 的 renderAdvancedAccountRisk → portfolioView(r)。但 portfolioView 只渲染 reverseStress（concentrationView）与 styleShock，五类证据在原 /api/research/risk-center?advanced=1 页面完全不可见，属「后端已算出、原用户路径拿不到」的真实业务缺口，而非门禁收紧或重复开发。",
+  "modules": [
+    {
+      "id": "WB-66-A",
+      "workItem": "抽出共用身份绑定合同并新增 defenseReadout，由 portfolioView 真实消费",
+      "consumer": "renderAdvancedAccountRisk(ctx,data) → 每个 account 的 portfolioEvidence → portfolioView(r) → root.append(concentrationView(r)) 之后 append(defenseReadout(r))；原 /api/research/risk-center?advanced=1 页面与 edit 角色身份不变。",
+      "implementation": "advanced-risk-view.js:97-103 抽出 defenseIdentity(r)，把 concentrationView 原有身份合同逐字保留（d.version==='fayo-portfolio-defense-research-v1'、canTrade/writesAccount/canNotify/researchOnly、r.account/r.accountRevision/r.checkedAt 合法、r.accountEvidenceRef 为 64hex、四键 r[key]===d[key]）；:105-106 concentrationView 改用之，文案与返回不变。:130-198 新增 defenseReadout(r)：复用人/版/指纹合同，按 status 与 FLAGS 逐块门控五类字段，仅用文件内既有 h/section/facts/table/disclosure/note/pct/num/val；:217-218 在 portfolioView 接线。liquidityStress 只读 case 级字段、绝不读 case.rows.residualCents；jointLoss 的 worstDecileCoLossFraction 标为「最差十分位同日共跌比例（描述）」并注明不是概率/危机标签/共同因子归因；heldProfitRisk 仅 observed-unverified 行显数值；additions 仅 status==='estimated-unverified' 且 canTrade===false、canAdd===false、writesAccount===false 显数值；pending 三个金额字段缺项一律未知。任一不符显示「未知」+ 缺项原因。",
+      "before": "红（git show HEAD 覆盖 advanced-risk-view.js，最终测试文件在位）：7 项 0 通过 7 失败，编号 1-7 全红。",
+      "after": "绿：7 项 7 通过 0 失败 0 skipped；valid 夹具五类字段出现在渲染文本，fakeVersion/fakeRef/revisionMismatch/residualCents 当 0/共跌比例当概率/canTrade:true 可操作/defense 缺失 七类反例全部守住。",
+      "test": "V6_BO/tests/advanced-risk-view-defense-readout.test.mjs（7 用例）：复用 runtime-acceptance-view.test.mjs:1-19 的 Element/DOM harness，报告由 tests/helpers/advanced-portfolio-fixture.js 的 fixtures() 经 src/core/advanced-account-risk.js#accountExitDiagnostics 生成；夹具加第二原持仓与回执量 100 使后端真产 jointLoss pairs 与 estimated-unverified additions。另做 HEAD 版与修复版整树文本对比（剔除新 section）：valid/fakeVersion/fakeRef/revMismatch/noDefense 五种状态全部 IDENTICAL。"
+    }
+  ],
+  "verification": {
+    "mainAgentRecheck": "主代理独立定向复跑 node --test V6_BO/tests/advanced-risk-view-defense-readout.test.mjs：7/7 通过 0 skipped；复核 diff 确认 concentrationView 身份合同逐字抽出、无 button/a 可操作入口、pct 与 num 的百分比口径未混用。",
+    "newTestsCombined": "五个本批新增测试文件组合 24/24 通过 0 skipped（其余见 WB-67/68/69 与 UNIFIED-04 证据）。",
+    "adjacent": "node --test c-portfolio-defense.test.js + c-portfolio-defense-runtime.test.js + runtime-acceptance-view.test.mjs：HEAD 基线 41/41、修复版 41/41，失败编号集合两边均为空。主代理七文件相邻组合（含 factor-industry-multihorizon、research-governance-cache、research-stage4-covariance-g、stage4-covariance-diagnostics）：HEAD 基线 64/63/1、修复版 64/63/1，唯一失败同为 not ok 33 的 ENV-WIN-FLOCK（forward-tracking-store.js:174 需要 util-linux flock），逐条一致、不计通过。",
+    "uniformRecheck": "C37 8 文件 86/62/24、C03 4 文件 40/33/7，修复版与 HEAD 基线失败编号逐条一致（C37 27,28,29,30,31,32,33,40,42,43,45,46,52,53,54,57,58,60,61,62,63,64,65,66；C03 13,14,16,22,27,29,38）。",
+    "projectCheck": "npm run check 通过（ok=true、failures=[]、433 前端模块语法核验）；git diff --check=0；node --check 两文件通过；主代理独立复跑 npm run check 退出码 0、failures=[]。",
+    "fullRegression": "未执行；完整原生回归与 Linux 门禁按总任务书留到适用阶段集中复核。"
+  },
+  "tradeoffs": [
+    "只做原页面只读投影，不新增卡片/接口/请求/阈值/状态枚举；身份合同从 concentrationView 抽出共用而非复制，避免两份判定漂移，并用整树文本对比证明原 section 未变。",
+    "liquidity 只取 case 级字段（residualCents 已被后端从 rows 剥离），null/undefined 绝不强制为 0；case status 限 estimated-unverified / partial。",
+    "jointLoss 的 100.00% 明确标为「最差十分位同日共跌比例（描述）」，note 明确不是概率、危机标签、共同因子归因或独立危机认证。",
+    "additions 仅后端 estimated-unverified 且 canTrade=false、canAdd=false 行显数值；canTrade=true 行全「未知」，readout 内不含 button/a 等可操作元素；pending 后端真实 0 正常显示，只有缺项才「未知」。"
+  ],
+  "boundaries": {
+    "environmentGates": "Windows 0700/0600、symlink、util-linux flock 缺失、目录 fsync、隔离 HTTP 夹具超时与间歇性网络 502/schannel 集中登记保留；条件跳过 0、不计通过；未重试网络、未安装依赖、未跑全量回归。",
+    "unchanged": [
+      "不新增第二套引擎/依赖/接口/阈值，不改正式策略权重、风险门、试验预算、预注册或历史冻结档",
+      "后端 portfolio-defense-evidence.js / advanced-portfolio-runtime.js / advanced-account-risk.js / server.js / research-extensions.js 均未触碰",
+      "concentrationView 与 portfolioView 既有 section、文案、顺序与 styleShock 判定均未改"
+    ],
+    "formalC03Signed": false,
+    "formalC37Signed": false,
+    "ledgerChanged": false,
+    "fiveCategories": "949 / 43 / 123 / 64 / 8 / 42，合计 1229，不变",
+    "merged": false,
+    "deployed": false,
+    "realNotification": false,
+    "realTrading": false,
+    "newCost": false
+  },
+  "rollback": "回退 V6_BO/public/nova/advanced-risk-view.js 的 defenseIdentity 抽取与 defenseReadout 追加、删除新增测试与本文档即可恢复旧页面；不涉及历史档案、账户文件、通知或部署。"
+}

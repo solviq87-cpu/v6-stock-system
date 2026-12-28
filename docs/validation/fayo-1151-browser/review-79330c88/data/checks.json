@@ -1,0 +1,183 @@
+{
+  "task": "C26",
+  "revision": "79330c887717589ad616d877f7855ad2f4033106",
+  "scope": "数据采集与研究证据 · 股票代码与 provider 同时提供。区分已有档案读取和主动采集、导入，核实影响",
+  "criteria": "真实双角色逐按钮、逐值、逐证据及真机，缺失保留原因",
+  "softwareBoundary": "核只读档案和主动采集隔离，标明供应商权限与采集影响。",
+  "statusAtRead": "待技术裁定",
+  "recommendation": "可按原软件边界提交技术复核，正式签收未操作。不得据此声称所有上游均已完成。",
+  "changedLedger": false,
+  "newEvidence": {
+    "file": "dom.json",
+    "sha256": "447bbcf0d2e3f72f955e957c54eabdcf87ecb7af43ad2cebb8bb47e819d07436",
+    "replay": "隔离副本加载两份独立历史档案，启动本地候选入口，1440 / 及 390 /m 编辑与查看角色实点 C26。两宽编辑均同卡切换 600884 新浪只读与腾讯档，逐日 OHLCV 与原始响应核对，腾讯手转股。DOM 核对观察摘要和末日成交量，切换代码和来源清空原摘要。切到 600519 取消采集，研究端零写请求，原件摘要不变。两宽查看均无研究请求及编辑入口。两源日期不同，不并表、不认证盘中。",
+    "archives": [
+      {
+        "url": "/api/research/stock-observations?symbol=600884&provider=sina&view=bars",
+        "status": 200,
+        "bars": 120,
+        "day": "2026-12-21",
+        "observationHash": "088074253107593d04edfe3861e7f593ac0f55333358e32437217e421a90ec60",
+        "rawHash": "53ceded9c8afecbc32254a93dad8e00da491bbb02e3671d995b13e1ba8a7eb61",
+        "readOnly": true
+      },
+      {
+        "url": "/api/research/stock-observations?symbol=600884&provider=tencent",
+        "status": 200,
+        "bars": 120,
+        "day": "2026-12-22",
+        "observationHash": "eeb912612163ca0e93076c9449bb29559ed16dc69351717f8cda45806936841f",
+        "rawHash": "37d4871d4ac5ef891c53cbaed66353a64d27a93c138ad9aadc5b792bb20ca087",
+        "readOnly": true
+      }
+    ],
+    "pushCalls": 0
+  },
+  "legacyEvidence": {
+    "FN078": {
+      "input": {
+        "symbol": "600519",
+        "provider": "tencent",
+        "historyDays": 120,
+        "includeContext": false
+      },
+      "priceBasis": "unadjusted",
+      "bars": 120,
+      "day": "2026-12-18",
+      "close": 1516.44,
+      "provider": "tencent",
+      "rawHash": "b8b8022153cf31e121d127cc0eb215966603c560372eb27b5c5c1e7c2b47b442",
+      "hash": "2e334d0cfc48a45860cb5405c4509bec51a6053bae523bc4e0ea7ece90349761",
+      "revision": 1,
+      "workspace": "saved",
+      "readback": true,
+      "viewerBlocked": true,
+      "cancelledWrites": 0,
+      "providerSwitchCleared": true,
+      "pushCalls": 0
+    },
+    "archive214": {
+      "invalidQueries": 6,
+      "mixedBarRejected": true,
+      "originalRestored": true,
+      "viewerReadDenied": true,
+      "emptyProvider": "eastmoney"
+    },
+    "FN117": {
+      "source": {
+        "tradeDate": "2026-12-21",
+        "codes": [
+          "600000",
+          "600519"
+        ],
+        "rosterSource": "sina-hs_a",
+        "quoteSource": "tencent",
+        "archiveSha256": "754ff50eb15d28ca63b2d7dcb5c9141e29db13b375293630c4963d40f5b22c06",
+        "uploadedSha256": "79e71029b9fc1f0318101c0e680f7efb084620b779945a1b68c9429724ad2f86",
+        "workbookOrigin": "isolated worksheet built from unmodified historical listing and price rows"
+      },
+      "widths": {
+        "1440": {
+          "c26Href": "/nova/index.html#/lab/sources?focus=workbook",
+          "openedForm": true,
+          "sheets": [
+            "600000",
+            "600519"
+          ],
+          "staleSheetRejected": true,
+          "selectedCode": "600519",
+          "importRequests": 4,
+          "persisted": false,
+          "canTrade": false
+        },
+        "390": {
+          "c26Href": "/nova/index.html#/lab/sources?focus=workbook",
+          "openedForm": true,
+          "sheets": [
+            "600000",
+            "600519"
+          ],
+          "staleSheetRejected": true,
+          "selectedCode": "600519",
+          "importRequests": 4,
+          "persisted": false,
+          "canTrade": false
+        }
+      },
+      "viewerDenied": true,
+      "notifications": 0,
+      "routes": [
+        "/",
+        "/m"
+      ]
+    },
+    "closeOnly": {
+      "day": "2026-12-25",
+      "source": "eastmoney+tencent",
+      "sealed": 24,
+      "broken": 15,
+      "snapshot": "8205d7e80f220bf7511f446f",
+      "recordedBase": "4d7a387a9fa76e75e3db928502c10f621be779c9",
+      "committedIn": "79330c887717589ad616d877f7855ad2f4033106",
+      "fullMarketVerified": false,
+      "decisionUsable": false
+    }
+  },
+  "impact": "编辑可按明确证券和来源查看。东方财富与腾讯可显式主动采集，新浪仅可读取历史。确认采集保存未复权日线、原始响应和研究记录，可能加入复访，卡内不采集市场上下文。导入仅工作簿预览，非持久化，不交易。未重放主动采集，沿用原成功回执。",
+  "code": [
+    "V6_BO/server.js:29847-29903",
+    "V6_BO/server.js:30074",
+    "V6_BO/public/nova/research.js:2593-2641"
+  ],
+  "limits": [
+    "390 为触控视口，未用物理手机。",
+    "缺少完整板块关联采集成功回包。原行业与概念目录 503，关系未配置。收盘摘录 39 票不能替代冻结成员。",
+    "决策链缺少同日完整可核实东财市场快照，原 503 未判定。未新采集。"
+  ],
+  "decisionPrior": {
+    "endpoint": "decision-pipeline",
+    "width": 1440,
+    "status": 503,
+    "ok": false,
+    "sourceFailed": "eastmoney-market-snapshot",
+    "error": "市场研究失败，未取得可核实的东方财富行情快照，当前决策未判定",
+    "noCurrentArchive": true,
+    "outputCleared": true,
+    "sourceErrorVisible": true,
+    "invalidated": false
+  },
+  "sectorPrior": {
+    "width": 1440,
+    "relation": "unconfigured",
+    "directoryHash": "e74cc39c33aa930a7ff573b414ce7c3cdb5dbc54b4d784d573093640a939a690",
+    "directoryComplete": false,
+    "failures": [
+      {
+        "category": "industry",
+        "httpStatus": 503,
+        "reason": "http-error"
+      },
+      {
+        "category": "concept",
+        "httpStatus": 503,
+        "reason": "http-error"
+      }
+    ],
+    "records": 0,
+    "sameArchive": true,
+    "readRetry": true,
+    "relationRetry": true
+  },
+  "evidenceSha256": {
+    "docs/validation/fayo-168-20261217/items.csv": "bd68728d1c8e5417399e399955f858cfad07fa5e4f37f2b07c5bd954fc130472",
+    "docs/validation/fayo-1149-links259.json": "c382745b3a55d156c86bf51a071c5dbc9705d7c389cb8a617a2295c046c332a9",
+    "docs/validation/fayo-1149-upgrade259.json": "90c81edc89965eaa1598a512713d72c8b34d9bcd8affe7efd1474a69422d3b94",
+    "docs/validation/fayo-wb123-per-item-acceptance-20261225.json": "0bb1b7dbbced4465435a4be4898d726879989c8bdf8fa379146582540ea358c3",
+    "docs/validation/fayo-1149-native-capture.json": "f516c7c973da8ed09c6f12b0da481e1db7da19faa5d1e7ccfcca9a40df64f3f0",
+    "docs/validation/fayo-1149-archive214.json": "db3863181af2221d00abc21ebed4df8d9f150c5e7b209511b0e715990584fd13",
+    "docs/validation/fayo-1149-native-workbook.json": "320ab9d5e3522ad81235a9097950100e54ae2a1b94c53366f81a395beb3cdb34",
+    "docs/validation/fayo-1149-sector153.json": "6d9b4d96e69b0fc414cdbca2f635f3ee40cf860d3ddd79e9e0382aad6291185d",
+    "docs/validation/fayo-1149-shared-market-recovery.json": "e4f54f6d740c65bcb49da713f233f6d945fc86d0e39c7d8e9445386cca3705f8",
+    "docs/validation/fayo-1151-browser/review-4d7a387a/sector/sector.json": "cc660f1044214811e1e96fbd4c6585f7b8b26774a28dc8cf95c2bd129f7061bc"
+  }
+}

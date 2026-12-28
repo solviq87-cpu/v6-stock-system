@@ -1,0 +1,66 @@
+{
+  "commit": "33e7d72530b4378c394f3c38b06d2f2da3dc55a8",
+  "scope": "Disposable Chromium / and /m. Actual template operations and role checks. Browser deliberately loses POST replies after local server commits. Same-id replay uses local HTTP. No external services or public delivery.",
+  "setupLocalHooks": 2,
+  "writeHooks": 0,
+  "externalDelivery": false,
+  "physicalDevice": false,
+  "views": [
+    {
+      "width": 1440,
+      "card": "C24",
+      "peer": "C40",
+      "templateId": "2b19e0263e417605657da87cddd0e70c88fe40697fa5a46f6cee7973921c4c51",
+      "writeCount": 2,
+      "saveReceiptLost": true,
+      "deleteReceiptLost": true,
+      "automaticResends": 0,
+      "recordDigests": [
+        "59be99689e0e4dcb3c97e9cb63498302a509a5001ba92c874160cec9c75821e1",
+        "718fa829a919acb475a356ca63cc54805b98ffac0ad03471dfde6cb1c204e485"
+      ],
+      "duplicateRevisions": [
+        1,
+        2
+      ],
+      "missingRevision": 422,
+      "sameIdChangedContent": 422,
+      "stalePeer": 422,
+      "replayedOldSaveRestored": false,
+      "denied": {
+        "viewer": 403,
+        "anonymous": 200
+      },
+      "activeAfter": 0,
+      "removedRevision": 2
+    },
+    {
+      "width": 390,
+      "card": "C40",
+      "peer": "C24",
+      "templateId": "c094dc89cf0abfea2876c264d67d5695af9449446a20e7ac171654edb74c97ff",
+      "writeCount": 2,
+      "saveReceiptLost": true,
+      "deleteReceiptLost": true,
+      "automaticResends": 0,
+      "recordDigests": [
+        "7dea8454325d95148849472c6eb17436b846528f6f2ef05bf6eac719cf86623e",
+        "af45efae32b2ac886d369944eb9d9e2bb750a94cad1e87b6b386fed5500fb636"
+      ],
+      "duplicateRevisions": [
+        1,
+        2
+      ],
+      "missingRevision": 422,
+      "sameIdChangedContent": 422,
+      "stalePeer": 422,
+      "replayedOldSaveRestored": false,
+      "denied": {
+        "viewer": 403,
+        "anonymous": 200
+      },
+      "activeAfter": 0,
+      "removedRevision": 2
+    }
+  ]
+}

@@ -1,0 +1,673 @@
+{
+ "base": "09c154559abd20c93f52175665f157c21f9a0d01",
+ "muse": "200d234b82c0540bdaf0e5c1fdad585c77bab576",
+ "baseIntegrationTree": "1005fd6715b1deb3f063ab7d6d01a6c4e9d6b07b",
+ "sha256": {
+  "server.js": "f509ff721ec7e73a55c16dc88efd91fc58191070dbf69655a398ffb69a8c1725",
+  "src/strategy/research36-observation.js": "a247932b4f69b5542964e99e81481c8f42aabd8597c4b59d90cb1ff96f2df130",
+  "src/strategy/research36.js": "5f4c976446acf23cfc2ddcc98676692b047ce86dfb60402f86753f443025e557",
+  "src/core/stock-observation-research.js": "5aac9cc461ce404ba86c0cee33eff6e4f18dced490f0ada2e153c5f191b66f42",
+  "src/server/exchange-roster.js": "7150e49646d0bfc4e24dc9cf5beff02de5edf76a2a20cecf5ef514beef74697b",
+  "public/nova/research.js": "0235af02430f2854e17b00818e3c3bc2471d413ef75eea0a84e10b67fab29461",
+  "public/nova/muse-live.js": "ba7dafc27023ad15d020fbdafe050e162e1744154e14d37c5ce62954c915c4ba"
+ },
+ "accepted": {
+  "FN089": "由 C29 显式前往原战法实验台。两宽编辑实际导入同日 300470 和 600000 证据，核对 POST 研究回执和条件后返回。前者仅换手规则满足，后者 2 条未满足。只读未获编辑入口。"
+ },
+ "scope": "12/18 北京时间。隔离 Chromium 1440 鼠标、390 触摸模拟。编辑及查看身份独立。预览保持只读，离开后由原授权工作区处理编辑提交，未携带输入或凭证。未使用实时源、真实账户、通知或生产环境。",
+ "steps": "/nova/muse-live.html → 搜索 C29 → 战法实验台 → 300470 → 2026-12-18 → 核对深市换手证据 → 查看深市换手核对依据 → 逐项证据。另走前往编辑工作区检验导入证据 → 重新选择股票及 JSON → 检验导入证据 → 展开量价、换手和尾盘条件 → 返回。",
+ "independent": "300470 按当日深交所流通 A 股与腾讯成交股数复算换手，按分比较收盘位置及涨幅方向。选取正例以检验分支，未改参数。仅股本独立，价格单源。600000 核同日未复权收盘及前收，最近 6 日的量比按成交手数独立复算。100 项条件中分别可判 5 和 13 项。不能外推全市场或认定为交易信号。",
+ "evidence": "GET 核对接口仅核对发布时的收盘快照。2 端比对 36 条名称、100 个条件结构及换手三项展开值。编辑导入核对 36 条名称与失效原因，展开 3 组。证据仅留摘要与判定，不含源报价、股本明细或设备密钥。",
+ "handoff": {
+  "start": 1797595879535,
+  "ui": [
+   {
+    "width": 1440,
+    "role": "edit",
+    "errors": 0,
+    "external": 0,
+    "blocked": [],
+    "cases": [
+     {
+      "code": "300470",
+      "inputHash": "ad4a43492acd8bdda4484db16cca6b724d0484725fd8077d851a53917b1a5182",
+      "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+      "version": "research36-20261113-v1-data1",
+      "decided": 5,
+      "opened": [
+       {
+        "id": "price_volume",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "dailyReturnPct",
+          true
+         ],
+         [
+          "volumeRatio",
+          null
+         ]
+        ]
+       },
+       {
+        "id": "turnover",
+        "status": "research_candidate",
+        "seen": [
+         [
+          "turnoverPct",
+          true
+         ],
+         [
+          "closeLocation",
+          true
+         ],
+         [
+          "dailyReturnPct",
+          true
+         ]
+        ]
+       },
+       {
+        "id": "late_confirm",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "minutesToClose",
+          null
+         ],
+         [
+          "closeLocation",
+          null
+         ],
+         [
+          "dailyReturnPct",
+          null
+         ]
+        ]
+       }
+      ],
+      "statusCounts": {
+       "insufficient_data": 35,
+       "research_candidate": 1
+      }
+     },
+     {
+      "code": "600000",
+      "inputHash": "7fe11e6b3e39d33ece11704bb840234baba56325a20a8de403a97b1907cff832",
+      "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+      "version": "research36-20261113-v1-data1",
+      "decided": 13,
+      "opened": [
+       {
+        "id": "price_volume",
+        "status": "not_matched",
+        "seen": [
+         [
+          "dailyReturnPct",
+          false
+         ],
+         [
+          "volumeRatio",
+          false
+         ]
+        ]
+       },
+       {
+        "id": "turnover",
+        "status": "not_matched",
+        "seen": [
+         [
+          "turnoverPct",
+          false
+         ],
+         [
+          "closeLocation",
+          false
+         ],
+         [
+          "dailyReturnPct",
+          false
+         ]
+        ]
+       },
+       {
+        "id": "late_confirm",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "minutesToClose",
+          null
+         ],
+         [
+          "closeLocation",
+          null
+         ],
+         [
+          "dailyReturnPct",
+          null
+         ]
+        ]
+       }
+      ],
+      "statusCounts": {
+       "insufficient_data": 34,
+       "not_matched": 2
+      }
+     }
+    ],
+    "link": "/nova/index.html#/lab/strategies?focus=strategy36",
+    "opened": true,
+    "returned": true
+   },
+   {
+    "width": 390,
+    "role": "edit",
+    "errors": 0,
+    "external": 0,
+    "blocked": [],
+    "cases": [
+     {
+      "code": "300470",
+      "inputHash": "ad4a43492acd8bdda4484db16cca6b724d0484725fd8077d851a53917b1a5182",
+      "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+      "version": "research36-20261113-v1-data1",
+      "decided": 5,
+      "opened": [
+       {
+        "id": "price_volume",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "dailyReturnPct",
+          true
+         ],
+         [
+          "volumeRatio",
+          null
+         ]
+        ]
+       },
+       {
+        "id": "turnover",
+        "status": "research_candidate",
+        "seen": [
+         [
+          "turnoverPct",
+          true
+         ],
+         [
+          "closeLocation",
+          true
+         ],
+         [
+          "dailyReturnPct",
+          true
+         ]
+        ]
+       },
+       {
+        "id": "late_confirm",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "minutesToClose",
+          null
+         ],
+         [
+          "closeLocation",
+          null
+         ],
+         [
+          "dailyReturnPct",
+          null
+         ]
+        ]
+       }
+      ],
+      "statusCounts": {
+       "insufficient_data": 35,
+       "research_candidate": 1
+      }
+     },
+     {
+      "code": "600000",
+      "inputHash": "7fe11e6b3e39d33ece11704bb840234baba56325a20a8de403a97b1907cff832",
+      "configHash": "b03afbadf703c31ce157bf02b5e7521cd4b15cf750721694eb1552b49a239124",
+      "version": "research36-20261113-v1-data1",
+      "decided": 13,
+      "opened": [
+       {
+        "id": "price_volume",
+        "status": "not_matched",
+        "seen": [
+         [
+          "dailyReturnPct",
+          false
+         ],
+         [
+          "volumeRatio",
+          false
+         ]
+        ]
+       },
+       {
+        "id": "turnover",
+        "status": "not_matched",
+        "seen": [
+         [
+          "turnoverPct",
+          false
+         ],
+         [
+          "closeLocation",
+          false
+         ],
+         [
+          "dailyReturnPct",
+          false
+         ]
+        ]
+       },
+       {
+        "id": "late_confirm",
+        "status": "insufficient_data",
+        "seen": [
+         [
+          "minutesToClose",
+          null
+         ],
+         [
+          "closeLocation",
+          null
+         ],
+         [
+          "dailyReturnPct",
+          null
+         ]
+        ]
+       }
+      ],
+      "statusCounts": {
+       "insufficient_data": 34,
+       "not_matched": 2
+      }
+     }
+    ],
+    "link": "/nova/index.html#/lab/strategies?focus=strategy36",
+    "opened": true,
+    "returned": true
+   },
+   {
+    "width": 390,
+    "role": "view",
+    "errors": 0,
+    "external": 0,
+    "blocked": [],
+    "cases": [],
+    "prevented": true
+   },
+   {
+    "width": 1440,
+    "role": "view",
+    "errors": 0,
+    "external": 0,
+    "blocked": [],
+    "cases": [],
+    "prevented": true
+   }
+  ],
+  "routes": [],
+  "reference": {
+   "symbol": "300470",
+   "method": "historical-import",
+   "rosterDay": "2026-12-18",
+   "source": "tencent",
+   "quoteAt": 1797578085000,
+   "receivedAt": 1797578089798,
+   "publishedAt": 1797578096742,
+   "recordedAt": 1797595880733,
+   "quoteHash": "d985fc4ddf757895e91b01cda0fba428db292f40b270379db2fe15844272d805",
+   "sourceHash": "1f811445ba8a245fda9c4554ee876d50c469124098b8f3ff56f47922c37553c2",
+   "capitalChecked": true,
+   "expected": [
+    true,
+    true,
+    true
+   ]
+  },
+  "negative": {
+   "scope": "market-close",
+   "tradeDate": "2026-12-18",
+   "quoteHash": "47eae980f20e4d8eb7e0360bf69d54c69296b28dea208272fbe1638c253f84dc",
+   "asOf": 1797595880129,
+   "volumeChecked": true
+  },
+  "end": 1797595906717
+ },
+ "preview": {
+  "start": 1797595778909,
+  "cases": [
+   {
+    "role": "edit",
+    "width": 1440,
+    "writes": 0,
+    "external": 0,
+    "errors": 0,
+    "ruleCalls": 4,
+    "proof": {
+     "scope": "szse-turnover",
+     "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+     "registry": "1f811445ba8a245fda9c4554ee876d50c469124098b8f3ff56f47922c37553c2",
+     "source": "tencent",
+     "capital": "szse",
+     "clock": [
+      1797578085000,
+      1797578089798,
+      1797578096742,
+      1797555630886,
+      1797595784187
+     ],
+     "agreement": "91929c968afb0a40ddb9fd0e4b7398144f1abae62404161efa03c7394da56db6",
+     "match": "turnover"
+    },
+    "claim": {
+     "code": "300470",
+     "tradeDate": "2026-12-18",
+     "sourceAt": 1797578085000,
+     "receiptHash": "d985fc4ddf757895e91b01cda0fba428db292f40b270379db2fe15844272d805",
+     "count": 36,
+     "opened": 1,
+     "checked": 3,
+     "decisions": [
+      [
+       "turnover",
+       "research_candidate"
+      ]
+     ],
+     "missing": 35
+    },
+    "geometry": [
+     {
+      "screen": 1440,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 1366,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 1536,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 1920,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 1440,
+      "pageOverflow": 0,
+      "panels": 0
+     }
+    ],
+    "switched": true,
+    "refusedStale": true,
+    "dayMismatch": true
+   },
+   {
+    "role": "edit",
+    "width": 390,
+    "writes": 0,
+    "external": 0,
+    "errors": 0,
+    "ruleCalls": 4,
+    "proof": {
+     "scope": "szse-turnover",
+     "snapshot": "b402cfe32083a731ebf61d32fd7b1b39f4284f57b020f9c3d83212b4b95bd937",
+     "registry": "1f811445ba8a245fda9c4554ee876d50c469124098b8f3ff56f47922c37553c2",
+     "source": "tencent",
+     "capital": "szse",
+     "clock": [
+      1797578085000,
+      1797578089798,
+      1797578096742,
+      1797555630886,
+      1797595790226
+     ],
+     "agreement": "91929c968afb0a40ddb9fd0e4b7398144f1abae62404161efa03c7394da56db6",
+     "match": "turnover"
+    },
+    "claim": {
+     "code": "300470",
+     "tradeDate": "2026-12-18",
+     "sourceAt": 1797578085000,
+     "receiptHash": "d985fc4ddf757895e91b01cda0fba428db292f40b270379db2fe15844272d805",
+     "count": 36,
+     "opened": 1,
+     "checked": 3,
+     "decisions": [
+      [
+       "turnover",
+       "research_candidate"
+      ]
+     ],
+     "missing": 35
+    },
+    "geometry": [
+     {
+      "screen": 390,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 320,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 375,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 393,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 430,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 1024,
+      "pageOverflow": 0,
+      "panels": 0
+     },
+     {
+      "screen": 390,
+      "pageOverflow": 0,
+      "panels": 0
+     }
+    ],
+    "switched": true,
+    "refusedStale": true,
+    "dayMismatch": true
+   },
+   {
+    "role": "view",
+    "width": 390,
+    "writes": 0,
+    "external": 0,
+    "errors": 0,
+    "ruleCalls": 0,
+    "denied": true
+   },
+   {
+    "role": "view",
+    "width": 1440,
+    "writes": 0,
+    "external": 0,
+    "errors": 0,
+    "ruleCalls": 0,
+    "denied": true
+   }
+  ],
+  "end": 1797595798688
+ },
+ "offline": {
+  "refusedMismatchedSymbol": true,
+  "observed": {
+   "unavailable": true,
+   "oldCleared": true,
+   "notRun": true
+  },
+  "time": 1797595433296,
+  "limitation": "原实验台断源后未产生有效采集结果。首次首屏身份刷新时旧结果被清除，待状态稳定后重新提交。"
+ },
+ "rejection": {
+  "before": [
+   {
+    "kind": "valid",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 13,
+    "dailyReturnEvaluated": true
+   },
+   {
+    "kind": "firstKnown",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 10,
+    "dailyReturnEvaluated": false
+   },
+   {
+    "kind": "latePrice",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 13,
+    "dailyReturnEvaluated": true
+   },
+   {
+    "kind": "identity",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 13,
+    "dailyReturnEvaluated": true
+   },
+   {
+    "kind": "withdrawn",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 13,
+    "dailyReturnEvaluated": true
+   }
+  ],
+  "after": [
+   {
+    "kind": "mixed",
+    "http": 400,
+    "noStore": true,
+    "ok": false,
+    "locked": false,
+    "diagnostic": false
+   },
+   {
+    "kind": "symbol",
+    "http": 400,
+    "noStore": true,
+    "ok": false,
+    "locked": false,
+    "diagnostic": false
+   },
+   {
+    "kind": "invalid",
+    "http": 422,
+    "noStore": true,
+    "ok": false,
+    "locked": false,
+    "diagnostic": false
+   },
+   {
+    "kind": "valid",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 13,
+    "dailyReturnEvaluated": true
+   },
+   {
+    "kind": "firstKnown",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 10,
+    "dailyReturnEvaluated": false
+   },
+   {
+    "kind": "latePrice",
+    "http": 200,
+    "noStore": true,
+    "ok": true,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 10,
+    "dailyReturnEvaluated": false
+   },
+   {
+    "kind": "identity",
+    "http": 422,
+    "noStore": true,
+    "ok": false,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 0,
+    "dailyReturnEvaluated": false
+   },
+   {
+    "kind": "withdrawn",
+    "http": 422,
+    "noStore": true,
+    "ok": false,
+    "locked": false,
+    "diagnostic": false,
+    "decided": 0,
+    "dailyReturnEvaluated": false
+   }
+  ],
+  "initialFailure": "改前混合身份请求进入采集并生成不可用诊断。改后 400。无外发。"
+ },
+ "pending": "FN090 与 RT088 待有效源恢复后成功采集、同股入档与回读。C29 和 EV03 其余条件与独立判据、真机和盘中另验。",
+ "artifacts": {
+  "tests.tap": "30a12557e013a564335b0f200a0cd3b115f8171bfdd1e97101ffbf319fc59226",
+  "turn.tap": "2cbde487b2eb165189d90e5ac66c8e7c79013fc90f85499b9bb48d4caf97eaf1",
+  "bridge.tap": "a4461c98e4f6abb307b2c4fc04f2337d03a723e41b10ae84c9e105b2d1fc3f4f",
+  "finalcompat.tap": "66cd1f4b6e2ec80bfbaf4215143c5772ad68d2139af32add707a0f38ced40e31",
+  "app/flow.cjs": "6695f1f007504f27d4a9d0635f9b77ac2fb2b3137e052411b65b63e3d7b5377b",
+  "app/bridge.cjs": "bc435e7d43ec6a8ef4b2c6d4eb5d1636b8c38bf01219ae2f8de33dff3fabef5a",
+  "app/sz.cjs": "45c872ae8b596752b48b9146234aaef594a90c9cdbab439ca37dbdbf03393171",
+  "app/contract.cjs": "c812416fc4019dfe962ce89973520c99be9548a8bdda9fe0f7e4bc837d554a79"
+ }
+}

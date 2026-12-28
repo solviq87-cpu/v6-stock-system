@@ -1,0 +1,77 @@
+{
+  "serverSha256": "2cdc84f00695b5485b7d4bfc748ad0331d25e354436138491011161f50ab6854",
+  "source": "stocks-1798181452693.json",
+  "sourceSha256": "edeeca539fa2215aa37eefb9f233edeb65789a0d68866a5c5f83cc2cf8af6e02",
+  "rosterSha256": "ec313b842de58a1d9c6e4312615f428dad365201a66c200945239b20bbd777f5",
+  "replayAt": 1798181610000,
+  "live": false,
+  "physicalDevice": false,
+  "scope": "Offline archived input, no live signal, no positive result",
+  "rows": [
+    {
+      "role": "edit",
+      "width": 1440,
+      "elapsed": 45.48879886600116,
+      "http": 200,
+      "reply": {
+        "ok": false,
+        "status": "unavailable",
+        "board": "all",
+        "completeForScope": false,
+        "count": null,
+        "total": null,
+        "items": [],
+        "canTrade": false,
+        "canNotify": false,
+        "error": "洗盘趋势重算超时，命中数量未判定，请稍后读取后台发布结果。"
+      },
+      "before": "not-ready",
+      "after": "not-ready",
+      "calls": [
+        "GET",
+        "GET",
+        "POST",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "notificationCount": 0
+    },
+    {
+      "role": "edit",
+      "width": 390,
+      "elapsed": 45.353206682000746,
+      "http": 200,
+      "reply": {
+        "ok": false,
+        "status": "unavailable",
+        "board": "all",
+        "completeForScope": false,
+        "count": null,
+        "total": null,
+        "items": [],
+        "canTrade": false,
+        "canNotify": false,
+        "error": "洗盘趋势重算超时，命中数量未判定，请稍后读取后台发布结果。"
+      },
+      "before": "not-ready",
+      "after": "not-ready",
+      "calls": [
+        "GET",
+        "GET",
+        "POST",
+        "GET",
+        "GET"
+      ],
+      "notificationCount": 0
+    }
+  ],
+  "entry": "/nova/index.html#/opportunities/wash",
+  "readbackDelaySeconds": 6,
+  "ids": [
+    "FD243",
+    "FD244",
+    "FD251",
+    "FD252"
+  ]
+}

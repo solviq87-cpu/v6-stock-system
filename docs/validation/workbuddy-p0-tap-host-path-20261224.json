@@ -1,0 +1,94 @@
+{
+  "id": "WB-20261224-21",
+  "phase": "①基线与P0修复",
+  "scope": "修复TAP失败证据保留测试把MSYS POSIX路径直接交给Windows Node读取的问题；不改完整回归运行器、TAP校验或业务生产代码",
+  "baseline": {
+    "head": "11d021c4758495cd58cb0e217a68b8530d2550b7",
+    "headId": "WB-20261224-20",
+    "parent": "f348cc7bc8a2ce24fd80956735afc3672009079e",
+    "branch": "workbuddy/fayo-wb04-local-20261223",
+    "runtime": "v22.23.4",
+    "platform": "win32"
+  },
+  "rootCause": {
+    "priorReference": "docs/validation/workbuddy-p0-full-regression-glob-20261224.json failureClassification.retainedRunnerFixtureFailure",
+    "testFixture": "测试以Windows原生root设置bash子进程TMPDIR；MSYS的Retained failed TAP回执按自身命名空间输出/tmp/...路径",
+    "failure": "原测试未转换该回执，Windows Node把/tmp/...解释为当前盘符下的C:\\tmp\\...，在读取full.tap.failure.json时ENOENT；失败发生在诊断断言之前，不是首次TAP证据未生成",
+    "classification": "跨bash与Windows Node的测试路径边界缺陷；运行器在bash内使用的POSIX路径保持有效"
+  },
+  "before": {
+    "command": "node --test --test-reporter=tap V6_BO/tests/tap-completeness.test.js",
+    "tests": 15,
+    "pass": 14,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "durationMs": 3599.105,
+    "error": "ENOENT: no such file or directory, open 'c:\\tmp\\v6-tap-timeout-XbZKqE\\tmp.pY6BgdFhJt\\full.tap.failure.json'",
+    "sameFailureInWb18FullTap": true
+  },
+  "implementation": {
+    "file": "V6_BO/tests/tap-completeness.test.js",
+    "change": "仅在win32测试宿主用已有MSYS cygpath -w把运行器回报的保留路径转换为Windows原生路径，并断言转换成功和TAP实际可读；非Windows继续读取原POSIX回执",
+    "productionFilesChanged": [],
+    "runnerBlobBeforeAndAfter": "6c91ea3a4c04eca3e6262ddf6fd1daefafe09f0d",
+    "verifierBlobBeforeAndAfter": "0732a1eae0bc85f9ec466f69960c2681eaee8925",
+    "assertionsRemoved": 0,
+    "pathConversionProbe": "cygpath可用；cygpath -w /tmp返回当前Windows用户实际临时目录，反向转换返回/tmp"
+  },
+  "verification": {
+    "after": {
+      "command": "node --test --test-reporter=tap V6_BO/tests/tap-completeness.test.js",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "durationMs": 5345.6654,
+      "retainedEvidenceCaseDurationMs": 2966.182
+    },
+    "coveredOriginalAssertions": [
+      "首次含超时的完整运行保持非零退出",
+      "failure.json的complete=false、runner与实际退出一致、writer=0、concurrency=1",
+      "只保留首个clock.test.js超时失败且timeout=true",
+      "失败清理不保留python3 shim",
+      "修复时钟后的第二次运行成功",
+      "第二次运行不得覆盖首次TAP，回读SHA256仍等于首次failure.json记录"
+    ],
+    "syntax": {
+      "nodeCheck": "pass",
+      "gitDiffCheck": "pass"
+    },
+    "fullSuite": "未在本测试夹具修复后重跑完整npm test；15项定向结果不改写WB-18完整Windows失败汇总"
+  },
+  "unchanged": {
+    "productionCode": true,
+    "fullRegressionRunner": true,
+    "tapCompletenessVerifier": true,
+    "testSelectionAndTimeoutPolicy": true,
+    "authenticationPermissionsLocksAndSchema": true,
+    "strategyAndMarketRules": true,
+    "ledger": {
+      "signed": 949,
+      "candidate": 43,
+      "pendingIntegration": 123,
+      "development": 64,
+      "marketPending": 8,
+      "externalBlocked": 42,
+      "total": 1229
+    }
+  },
+  "boundaries": {
+    "pushed": false,
+    "remoteChecks": false,
+    "merged": false,
+    "deployed": false,
+    "signedOff": false,
+    "realNotifications": false,
+    "realTrading": false,
+    "newCost": false,
+    "linuxOrReleaseAcceptance": false
+  },
+  "rollback": "回退WB-21独立提交恢复WB-20测试路径读取方式；先逆序回退后续依赖，保留修前失败和修后证据"
+}

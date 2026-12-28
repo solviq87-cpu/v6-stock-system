@@ -56,7 +56,9 @@ async function setup(request){
 
 test('native XLSX preview requires an explicit click and submits the exact sheet payload',async()=>{
  const {parseStockList}=await api;let count=0;
- const s=await setup(async()=>++count===1?{result:{sheets:[{name:'甲',available:true},{name:'隐藏',available:false}],selected:null,preview:null}}:{result:{sheets:[{name:'甲',available:true}],selected:'甲',preview:parseStockList('600519')}});
+ const sheets=[{name:'甲',available:true},{name:'乙',available:true},{name:'隐藏',available:false}];
+ const s=await setup(async()=>({ok:true,result:{canTrade:false,persisted:false,sheets,...(++count===1?
+  {selected:null,preview:null}:{selected:'甲',preview:parseStockList('代码,名称\n600519,贵州茅台')})}}));
  s.file.files=[{name:'stocks.xlsx',size:4,arrayBuffer:async()=>new Uint8Array([80,75,3,4]).buffer}];
  await s.file.fire('change');assert.equal(s.calls.length,0);
  await s.preview.fire('click');assert.deepEqual(s.calls[0].o.body,{base64:'UEsDBA=='});assert.equal(s.calls[0].p,'/api/research/import-workbook');
@@ -79,4 +81,25 @@ test('native imports fence stale file reads and network previews after input, cl
   s.controller.abort();
  }
  let read;const s=await setup(()=>{throw Error('stale file must not upload');});s.file.files=[{name:'stocks.xlsx',size:4,arrayBuffer:()=>new Promise(resolve=>read=resolve)}];await s.file.fire('change');const pending=s.preview.fire('click');await s.clear.fire('click');read(new Uint8Array([80,75,3,4]).buffer);await pending;assert.equal(s.calls.length,0);s.controller.abort();
+});
+
+test('workbook cannot auto-select multiple visible sheets or trust incomplete authority markers',async()=>{
+ const {parseStockList}=await api;
+ const preview=parseStockList('代码,名称\n600519,贵州茅台');
+ const sheets=[{name:'甲',available:true}];
+ const valid={sheets,selected:'甲',preview,persisted:false,canTrade:false};
+ for(const change of [
+   {sheets:[...sheets,{name:'乙',available:true}]},
+   {canTrade:undefined},{persisted:undefined},
+   {preview:{...preview,identityVerified:true}},
+   {preview:{...preview,items:[{...preview.items[0],identityVerified:true}]}}
+ ]){
+   const s=await setup(async()=>({ok:true,result:{...valid,...change}}));
+   s.file.files=[{name:'stocks.xlsx',size:4,arrayBuffer:async()=>new Uint8Array([80,75,3,4]).buffer}];
+   await s.preview.fire('click');
+   assert.equal(s.calls.length,1);
+   assert.equal(descendants(s.panel).some(n=>n.tagName==='button'&&n.textContent==='选择研究'),false);
+   assert.match(s.panel.textContent,/工作表|待核验标识/);
+   s.controller.abort();
+ }
 });

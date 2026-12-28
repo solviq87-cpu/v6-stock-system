@@ -89,6 +89,7 @@ function createRadarRunLog(){
     const at=receipt?.checkedAt;if(!instant(at))return false;
     const b=projectRadarScan({day:dayOf(at),now:at,receipt}).lastBatch;if(!b)return false;
     return append(at,{kind:'public-batch',received:b.received,qualified:b.qualified,
+      ...(b.ruleExecution?.baseOnly?{baseOnly:b.ruleExecution.baseOnly}:{}),
       evaluated:b.ruleExecution?.modes.evaluated??null,reused:b.ruleExecution?.modes.reused??null},false);
   }
   function read({day,now}={}){

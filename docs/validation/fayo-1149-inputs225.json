@@ -1,0 +1,688 @@
+{
+  "live": false,
+  "pushCalls": 0,
+  "overlappingPosts": 4,
+  "scans": 1,
+  "history": [
+    {
+      "code": "300674",
+      "src": "tx",
+      "at": 1797834001980,
+      "bars": 105,
+      "hash": "850aecbd0dc000a754915e12427817f880ebc313b14a48d5d45457c55e12b5f7"
+    },
+    {
+      "code": "600571",
+      "src": "tx",
+      "at": 1797833968160,
+      "bars": 106,
+      "hash": "22b420c62eb0772079ccaba42cb98472deb68dd64efe5ab6f917d1a235a4b923"
+    },
+    {
+      "code": "603232",
+      "src": "tx",
+      "at": 1797833963570,
+      "bars": 108,
+      "hash": "0492ecb7b3190c6651fd66d5683348e04833a45877a7803de3ba162cff73b5e1"
+    },
+    {
+      "code": "688225",
+      "src": "tx",
+      "at": 1797834022646,
+      "bars": 109,
+      "hash": "e989f67c72f96a2175d441a280457f87ea8eb7640d6e368c1f70bff222889282"
+    },
+    {
+      "code": "000888",
+      "src": "tx",
+      "at": 1797833940523,
+      "bars": 107,
+      "hash": "421ffcf2aae5f7f4c649c41fc6612b0cac6748bb5626d3800c237481d2e85225"
+    },
+    {
+      "code": "002139",
+      "src": "tx",
+      "at": 1797833923887,
+      "bars": 101,
+      "hash": "a890cf52437fb62ddd3978f8f5b6801c98337ea472b78710fbe98c96e6d62be8"
+    },
+    {
+      "code": "002439",
+      "src": "tx",
+      "at": 1797834034564,
+      "bars": 108,
+      "hash": "cc8b3651f16f720fb862e5213cb47580847737e8547f4a8be76f2314a11a3dc5"
+    },
+    {
+      "code": "002724",
+      "src": "tx",
+      "at": 1797834047932,
+      "bars": 104,
+      "hash": "308cb11a9413f9915f0dd7d884aeef4b5dc639cf4b52b2038fd655684fe55ff2"
+    },
+    {
+      "code": "300307",
+      "src": "tx",
+      "at": 1797833953424,
+      "bars": 107,
+      "hash": "f819a411525f3dc052eef06547d13d6e9d0cb29ff1f6eab3937653d8e9ec605f"
+    },
+    {
+      "code": "603080",
+      "src": "tx",
+      "at": 1797834010548,
+      "bars": 108,
+      "hash": "5efe49c9b31ddc847ba786d26cf47b1532ce8967c55bbc783f7f2fc0d43dac1d"
+    },
+    {
+      "code": "603360",
+      "src": "tx",
+      "at": 1797834082062,
+      "bars": 103,
+      "hash": "d2bff3bbe1ee50795653c608abbef8c7031eb8136a9ade91738853cc39474a1e"
+    },
+    {
+      "code": "603712",
+      "src": "tx",
+      "at": 1797834085703,
+      "bars": 104,
+      "hash": "8689f8f99414d0f961b1643e9b4cb04451c229a4bb38a362e528332a3c83aa91"
+    },
+    {
+      "code": "688023",
+      "src": "tx",
+      "at": 1797833944971,
+      "bars": 109,
+      "hash": "f0a1a64739e466e73d94a0ef11264e933a236fe2839d835fe79170ffd5f70c1a"
+    },
+    {
+      "code": "000555",
+      "src": "tx",
+      "at": 1797834078680,
+      "bars": 107,
+      "hash": "b03f54e117272eeea4e9d6b0bd0e8755bdbeb8c3d3544d108f7b9c3239fd2b8b"
+    },
+    {
+      "code": "002099",
+      "src": "tx",
+      "at": 1797834000086,
+      "bars": 108,
+      "hash": "14e9795b126c57f7f467f61fbc8b2686be45b522a77d4bf7ce330574ee0842ad"
+    },
+    {
+      "code": "002212",
+      "src": "tx",
+      "at": 1797834082783,
+      "bars": 103,
+      "hash": "f22bad7dc4f6f0c03d0e0b781ff4f28a1ca99aad049a467767219752912f5c3f"
+    },
+    {
+      "code": "002238",
+      "src": "tx",
+      "at": 1797834008528,
+      "bars": 108,
+      "hash": "606947ec05a201483c0783910223d6415702edf9b6d838d2a3f03804f2dda946"
+    },
+    {
+      "code": "300473",
+      "src": "tx",
+      "at": 1797834054350,
+      "bars": 103,
+      "hash": "5b479c0759ba1ec4a3dc603d59543753b168f5faa0680fe7a69189d123c87773"
+    },
+    {
+      "code": "301047",
+      "src": "tx",
+      "at": 1797834042436,
+      "bars": 102,
+      "hash": "9542c98357f4b56666b17f3b38c01929aa4f3ed99394cc1314cfbb45da49968f"
+    },
+    {
+      "code": "600536",
+      "src": "tx",
+      "at": 1797834014887,
+      "bars": 109,
+      "hash": "5bef5d6b94bc6c9b633c41e9a2a8dd9061aaee5e9cc89dd5b33a03199c7c770f"
+    },
+    {
+      "code": "601360",
+      "src": "tx",
+      "at": 1797833941043,
+      "bars": 109,
+      "hash": "329baed416880e4da9acf4633b375eb130fce3b1e39ce5ededb5d52178284263"
+    },
+    {
+      "code": "603051",
+      "src": "tx",
+      "at": 1797833943808,
+      "bars": 109,
+      "hash": "a4e8db805f5867e55b87a8b737a4b0577abe762cad77e7a292a8185118fbd788"
+    },
+    {
+      "code": "603955",
+      "src": "tx",
+      "at": 1797834005623,
+      "bars": 108,
+      "hash": "33fcc3dbee235d54e6e950bc2e39c9a01c40d277cfa0c57ee90c6b697653dfe4"
+    },
+    {
+      "code": "688489",
+      "src": "tx",
+      "at": 1797833938725,
+      "bars": 109,
+      "hash": "c0c0f1d23397b90bf4560fa7bc10eac88e9c8fd5857e4c05719f43925618e27a"
+    },
+    {
+      "code": "002491",
+      "src": "tx",
+      "at": 1797834048367,
+      "bars": 103,
+      "hash": "e4b64ce154c43c6d883483157e9ef4998a4805871d9e7e88098992d24326b132"
+    },
+    {
+      "code": "002506",
+      "src": "tx",
+      "at": 1797834088613,
+      "bars": 104,
+      "hash": "26877b6dbcfd0757b6230395149630dc4672bda94040e67980be4a54f7fcd430"
+    },
+    {
+      "code": "603108",
+      "src": "tx",
+      "at": 1797834033129,
+      "bars": 103,
+      "hash": "707f8b48d91dc46566fa51237de14449631a0ac7b2f926026e715d7617fd154b"
+    },
+    {
+      "code": "603119",
+      "src": "tx",
+      "at": 1797834049827,
+      "bars": 104,
+      "hash": "fbc1b152514aa2bfc6aed14db3ff0005f0d3b99466bcb71103db705f657039ba"
+    },
+    {
+      "code": "603171",
+      "src": "tx",
+      "at": 1797834007574,
+      "bars": 107,
+      "hash": "0c4737eba83065b134d2f25f0762ddb10346d7c2e9c176be650b92f2a26e8495"
+    },
+    {
+      "code": "605289",
+      "src": "tx",
+      "at": 1797834070125,
+      "bars": 103,
+      "hash": "1d84dd9b5997362cfa37794b64896bf213b323038aceea322514ad3bd6655550"
+    },
+    {
+      "code": "601595",
+      "src": "tx",
+      "at": 1797834059212,
+      "bars": 104,
+      "hash": "4f44e0274d96018f289aea2c7ac635fb26bac8820c13e7db8e5322c6d9e41715"
+    }
+  ],
+  "itemsPerPage": 434,
+  "roles": [
+    "edit",
+    "view"
+  ],
+  "reasons": {
+    "held": 26,
+    "absent": 1,
+    "session": 1
+  },
+  "publication": {
+    "source": "myrules",
+    "strategy": "rule14",
+    "evaluatorVersion": "v6-fourteen-native-2",
+    "day": "2026-12-21",
+    "evaluatedAt": 1797834216586,
+    "minHits": 6,
+    "candidates": 59,
+    "withoutInputs": 28,
+    "inputGaps": [
+      {
+        "code": "000796",
+        "reason": "held"
+      },
+      {
+        "code": "002583",
+        "reason": "held"
+      },
+      {
+        "code": "600611",
+        "reason": "held"
+      },
+      {
+        "code": "002045",
+        "reason": "held"
+      },
+      {
+        "code": "600234",
+        "reason": "held"
+      },
+      {
+        "code": "002368",
+        "reason": "held"
+      },
+      {
+        "code": "605118",
+        "reason": "held"
+      },
+      {
+        "code": "003029",
+        "reason": "held"
+      },
+      {
+        "code": "600797",
+        "reason": "held"
+      },
+      {
+        "code": "605577",
+        "reason": "absent"
+      },
+      {
+        "code": "688131",
+        "reason": "held"
+      },
+      {
+        "code": "605488",
+        "reason": "held"
+      },
+      {
+        "code": "603777",
+        "reason": "held"
+      },
+      {
+        "code": "688137",
+        "reason": "held"
+      },
+      {
+        "code": "300229",
+        "reason": "held"
+      },
+      {
+        "code": "603039",
+        "reason": "held"
+      },
+      {
+        "code": "002317",
+        "reason": "held"
+      },
+      {
+        "code": "002987",
+        "reason": "held"
+      },
+      {
+        "code": "603926",
+        "reason": "held"
+      },
+      {
+        "code": "002131",
+        "reason": "held"
+      },
+      {
+        "code": "002432",
+        "reason": "held"
+      },
+      {
+        "code": "603956",
+        "reason": "held"
+      },
+      {
+        "code": "600391",
+        "reason": "held"
+      },
+      {
+        "code": "301080",
+        "reason": "held"
+      },
+      {
+        "code": "600996",
+        "reason": "held"
+      },
+      {
+        "code": "002530",
+        "reason": "held"
+      },
+      {
+        "code": "000525",
+        "reason": "held"
+      },
+      {
+        "code": "000768",
+        "reason": "session"
+      }
+    ],
+    "evaluated": 31,
+    "undecided": 27,
+    "reported": 4,
+    "retained": 31,
+    "passed": [
+      {
+        "code": "300674",
+        "hits": 6,
+        "known": 8
+      },
+      {
+        "code": "600571",
+        "hits": 6,
+        "known": 8
+      },
+      {
+        "code": "603232",
+        "hits": 6,
+        "known": 8
+      },
+      {
+        "code": "688225",
+        "hits": 6,
+        "known": 8
+      }
+    ],
+    "unresolved": [
+      {
+        "code": "000888",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002139",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002439",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002724",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "300307",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603080",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603360",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603712",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "688023",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "000555",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002099",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002212",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002238",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "300473",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "301047",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "600536",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "601360",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603051",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603955",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "688489",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002491",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "002506",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603108",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603119",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "603171",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "605289",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      },
+      {
+        "code": "601595",
+        "missing": [
+          5,
+          6,
+          7,
+          8,
+          12,
+          14
+        ]
+      }
+    ],
+    "canTrade": false,
+    "canNotify": false,
+    "canTrain": false
+  },
+  "rawHash": "c557dd7d79afb9dee44b39c225a40f6e507c22bb074845cd7d4e3efac49c5df4"
+}

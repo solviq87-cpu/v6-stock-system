@@ -104,13 +104,13 @@
     const raw=Array.isArray(data.items)?data.items.length:0;
     const declared=finite(data.totalStocks??data.count),scanned=finite(data.totalScanned);
     state.rawCount=raw;state.scanned=scanned;state.at=data.snapshotDay||data.tradeDate||data.date||data.asOf||null;
-    state.isSnapshot=data.isSnapshot===true;state.completeScope=data.fullyRead===true;
+    state.isSnapshot=data.isSnapshot===true;state.completeScope=data.fullyRead===true&&data.completeForScope===true;
     state.scope=safe(data.scope||"");
     state.wasPartial=!state.completeScope;
     const intro="当前读取 "+raw+" 条源记录，合并同股后 "+state.items.length+" 只。";
     const note=state.completeScope
       ?"六项量化条件的整份扫描快照已按游标全部读取并核对数量；仅覆盖服务器可用股票，其他四套策略及额外战法仍待统一汇入。"
-      :"没有可核对的完整快照，不能称为全市场全部命中。";
+      :(data.fullyRead?"已读完本批命中列表。"+data.scopeText+"。":"")+"没有可核对的完整快照，不能称为全市场全部命中。";
     const missingRule=data.coverage?.rule5==='not-evaluated'?" 条件5本轮证据不足，未参与判定。":"";
     notify(intro+note+missingRule+" 未认证实时行情；页面翻页不重算、不下单。");
     set("count-matches",state.items.length);
@@ -275,14 +275,19 @@
   // Pin every page to one immutable server snapshot. Never mix a changed
   // snapshot into partial results; the server must identify total coverage.
   async function readAllSixRulePages(){
+    const {liveMatchPageIssue,matchScopeText}=await import('/nova/close-scan-panel.mjs');
+    let pinned;
     let cursor="",snapshotId="",total=null,asOf=null,totalScanned=null,totalSignals=null,coverage=null;
     const all=[],seenCursors=new Set();
     for(let n=0;n<81;n++){
       if(n===80)throw Error("分页超过安全上限，拒绝显示不完整结果");
       const endpoint="/api/v6/matches?limit=100"+(cursor?"&cursor="+encodeURIComponent(cursor):"");
       const d=await get(endpoint);
-      if(d.scope!=="quant-picks-six-rules"||d.completeForScope!==true)
-        throw Error("后端尚未确认量化六条件的完整快照");
+      const issue=liveMatchPageIssue(d);
+      if(issue)throw Error(issue.issue);
+      const signature=JSON.stringify([d.snapshotDay,d.completeForScope,d.scanCoverage,d.coverage,d.limit]);
+      if(pinned&&signature!==pinned)throw Error("分页扫描范围变化");
+      pinned=signature;
       if(!Array.isArray(d.items)||!Number.isSafeInteger(d.totalStocks)||d.totalStocks<0||
          d.totalStocks>8000||!Number.isSafeInteger(d.offset)||d.offset!==all.length||
          typeof d.snapshotId!=="string"||!/^[0-9a-f]{24}$/.test(d.snapshotId))
@@ -299,7 +304,7 @@
         const actualSignals=all.reduce((sum,x)=>sum+(Array.isArray(x.hit)?x.hit.length:0),0);
         if(actualSignals!==totalSignals)throw Error("服务端命中条件总数与逐页内容不一致");
         return {items:all,count:all.length,totalStocks:total,totalScanned,totalSignals,
-          asOf,scope:"quant-picks-six-rules",fullyRead:true,snapshotId,coverage};
+          asOf,scope:"quant-picks-six-rules",fullyRead:true,completeForScope:d.completeForScope,scopeText:matchScopeText(d),snapshotId,coverage};
       }
       if(!d.nextCursor||typeof d.nextCursor!=="string"||seenCursors.has(d.nextCursor)||all.length>=total)
         throw Error("分页游标损坏、重复或提前结束");

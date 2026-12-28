@@ -1,0 +1,89 @@
+{
+  "sourceCommit": "2f7ec6c5d00819ec28f6a895757c180823f3266a",
+  "replayBase": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "scope": "Archived natural-time owner recomputations on same-session local snapshots and independent current UI projection. No new upstream calls. Not a check of quote freshness, weights, actual trade or complete-market coverage.",
+  "items": {
+    "FD187": {
+      "contract": "C03 POST /api/quant-picks items[]",
+      "evidence": {
+        "docs/validation/fayo-1149-quant184.json": "9f9f0c629880761e1e95628f6db6be1682922310e92ff83845e66a7fa49bb00b",
+        "V6_BO/scripts/verify_quant184.py": "cd55f459e376cbffc3ca79a527f171ca83c0400508f17664d961ac53f82363c5"
+      },
+      "snapshotVersion": "b146a3fadf5d4c539ec239f0ada0ee87b71ed14c3c22fb92eca7ce4b427fdaa6",
+      "snapshotAt": "2026-12-21T10:00:58.013+08:00",
+      "testedCount": 2877,
+      "originalRecomputations": [
+        {
+          "width": 1440,
+          "method": "POST",
+          "serverAt": "2026-12-21T10:01:17.998+08:00",
+          "browserAt": "2026-12-21T10:01:22.888+08:00",
+          "itemCount": 50,
+          "reported": 373,
+          "instantQuotes": 0
+        },
+        {
+          "width": 390,
+          "method": "POST",
+          "serverAt": "2026-12-21T10:01:24.512+08:00",
+          "browserAt": "2026-12-21T10:01:29.551+08:00",
+          "itemCount": 50,
+          "reported": 373,
+          "instantQuotes": 0
+        }
+      ],
+      "currentReplay": "pool-projection.json",
+      "historicalSourceIdsOnly": true,
+      "oldReaderPostDenied": true,
+      "priorHistories": 28,
+      "currentHistories": 22,
+      "input": "663f1806a6a50efbe244b6df7f06aef2cbeda3abf936456b7a006ff2e891b236",
+      "matchingHitLists": 50,
+      "extraDec23MobileOnlyRows": 150,
+      "completeForScope": false
+    },
+    "FD205": {
+      "contract": "C03 POST /api/auction-resonance items[]",
+      "evidence": {
+        "docs/validation/fayo-1149-pool183.json": "b2b3786288e76d9b1ca882f62d97a90c6d58a2a2a5e86f51909544583d7191c5",
+        "V6_BO/scripts/verify_pool183.py": "d9168484d593daa84cdf7d14e1b470133e762e9ef87b298dbd14f3c348bf2332"
+      },
+      "snapshotVersion": "ba6ed52e7da8da4091975d825139b3f2a9c7e8652837271ccde04c22fbaff447",
+      "snapshotAt": "2026-12-21T09:40:18.110+08:00",
+      "testedCount": 4605,
+      "originalRecomputations": [
+        {
+          "width": 1440,
+          "method": "POST",
+          "serverAt": "2026-12-21T09:42:37.192+08:00",
+          "browserAt": "2026-12-21T09:42:38.252+08:00",
+          "itemCount": 16,
+          "reported": 16,
+          "instantQuotes": 0
+        },
+        {
+          "width": 390,
+          "method": "POST",
+          "serverAt": "2026-12-21T09:42:40.750+08:00",
+          "browserAt": "2026-12-21T09:42:41.321+08:00",
+          "itemCount": 16,
+          "reported": 16,
+          "instantQuotes": 0
+        }
+      ],
+      "currentReplay": "pool-projection.json",
+      "historicalSourceIdsOnly": true,
+      "oldReaderPostDenied": true,
+      "input": {
+        "stocks_snapshot.json": "5839abaaec4770531ff093ee60e3c9075df4c4d828420f2de7aff50df5a26ecf",
+        "ztPool_snapshot.json": "dabaf4af3a7412a5437efd6a44d38b2458f15c3d1bf6d0269efbd2f49cc982a7",
+        "auction_snapshot.json": "a1d95862ebda3eb6e1ebe16d61e95914ae1685ffa9229dc65f52853440d03310"
+      },
+      "capturedAt": "2026-12-21T09:28:54.830+08:00",
+      "publishedAt": "2026-12-21T09:30:48.005+08:00",
+      "openingVsLaterAligned": 16,
+      "executedAmountCertified": false,
+      "verifiedLive": false
+    }
+  }
+}

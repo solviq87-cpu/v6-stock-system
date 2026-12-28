@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {WAVE16_SOURCES,wave16Primary,wave16Usable,etfRealtimeSubRedGuard,activeEtfPcfGuard,wrapperLicenseGuard,dailyNotIntradayGuard} from '../public/nova/muse-source-wave16.mjs';
+test('pending/excluded/channel never primary',()=>{for(const s of WAVE16_SOURCES)assert.equal(wave16Usable(s.id),false,s.id);assert.equal(wave16Primary('multi-field'),null);});
+test('szse etf realtime subred discontinued',()=>{assert.equal(etfRealtimeSubRedGuard({exchange:'SZSE',tradeDay:'2026-12-18'}).usable,false);assert.match(etfRealtimeSubRedGuard({exchange:'SZSE',tradeDay:'2026-12-18'}).reason,/discontinued/);assert.equal(etfRealtimeSubRedGuard({exchange:'SSE',tradeDay:'2026-12-18'}).usable,false);});
+test('active etf pcf prior day only',()=>{assert.equal(activeEtfPcfGuard({asIntradayHoldings:true}).usable,false);assert.equal(activeEtfPcfGuard({kind:'preopen-pcf',portfolioDay:'2026-12-17',tradeDay:'2026-12-18'}).usable,true);});
+test('code license is not data license',()=>{assert.equal(wrapperLicenseGuard({claimsDataLicenseFromCode:true}).usable,false);assert.equal(wrapperLicenseGuard({upstreamTermsConfirmed:true}).usable,true);assert.equal(wrapperLicenseGuard({}).usable,false);});
+test('daily never intraday',()=>{assert.equal(dailyNotIntradayGuard({granularity:'daily',labelledIntraday:true}).usable,false);assert.equal(dailyNotIntradayGuard({granularity:'daily'}).caliber,'daily');assert.equal(dailyNotIntradayGuard({granularity:'intraday'}).usable,false);});

@@ -94,3 +94,12 @@ test('legacy backend may show existing aggregate but never reconstruct daily his
 
 test('new larger daily scopes render exact retained totals without dropping cells',()=>{const large=Array.from({length:148},(_,i)=>({day,code:String(600000+i)}));const r=backend.projectRadarStrategyCohort({...req,now,listCells:()=>large,review:(d,c)=>({scope:'editor-original-radar-next-session',day:d,code:c,asOf:now,status:'no-public-records',rootCount:0,observedCount:0,rows:[],canTrade:false})});const s=output(r);a.ok(s.includes('留存证券日单元 148/148'));a.ok(s.includes(day+' · 已读证券日单元 148/148'));a.equal(r.counts.samples,0);});
 test('old limits remain readable but new or fabricated capacity must match the complete contract',()=>{const legacy=make();legacy.limits={calendarDays:31,securityDayCells:32,roots:1024,ruleVersions:512};a.ok(output(legacy).includes('留存证券日单元 32/32'));for(const mutate of [r=>delete r.limits.journalBytes,r=>r.limits.journalRecords=9999,r=>r.limits.securityDayCells=513,r=>r.daily[0].retainedCells=513]){const r=make();mutate(r);a.equal(output(r),unknown);}});
+
+test('R18 R20 unknown reasons are visible and conserved across days and providers',()=>{
+ const r=make({missing:true});
+ const lines=cohortReadout(r,req).join('\n');
+ a.match(lines,/未判定原因 缺日线/);
+ const day=r.daily.find(x=>x.unknown);
+ day.unknownByReason={'corporate-action-unknown':day.unknown};
+ a.deepEqual(cohortReadout(r,req),['跨日战绩回执待核验']);
+});

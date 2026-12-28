@@ -51,7 +51,7 @@ function projectExperimentHistory(events,options={}){
   else if(lifecycle.error){status='conflicting-lifecycle-evidence';reason='原暂停、恢复与完成回执身份或顺序冲突，不恢复或展示结果';}
   else if(failed.length){status='failed-stop-and-review';reason='原失败记录保留，不重新运行';}
   else if(completed.length){
-   if(reportReadable(completed[0].data.report,reg.data)){status='archived-result-not-recomputed';reason='原完整报告只读展示，未按当前代码重算或认证收益';}
+   if(reportReadable(completed[0].data.report,reg.data,completed[0].data.matches)){status='archived-result-not-recomputed';reason='原完整报告只读展示，未按当前代码重算或认证收益';}
    else{status='stored-result-unavailable-or-contradictory';reason='原报告缺失、权限或冻结输入身份冲突，不用默认值补齐';}
   }
   else if(lifecycle.resume){status='resumed-no-terminal-evidence';reason='已见显式恢复回执，但未见完整结果；不推断运行中或自动重试';}

@@ -1,4 +1,5 @@
 'use strict';
+const {newsEditionTime}=require('./news-edition-time');
 
 // Server-side, read-only evidence projections. Inputs come from the existing
 // private archives/data centre; this module neither fetches nor writes a ledger.
@@ -258,6 +259,7 @@ function buildEventImpactStudy(input={}, options={}) {
   const events=ev.rows.map(e=>({...provenance(e,asOf),symbol:symbol(e.symbol)?e.symbol:null,
     eventType:EVENT_TYPES.has(e.eventType)?e.eventType:'other',title:text(e.title,1000)?e.title:null,
     titleClue:classifyTitle(String(e.title||'')),eventTypeStatus:e.eventTypeStatus||'source-declared',
+    ...(Object.hasOwn(e,'originalPublishedAt')?{originalPublishedAt:time(e.originalPublishedAt)&&e.originalPublishedAt<=e.publishedAt?e.originalPublishedAt:null}:{}),
     bodyScope:e.bodyScope||'unknown',retracted:e.retracted===true}));
   const rows=[], rejected=[...ev.rejected,...outcomes.rejected], missing=[];
   const eventIndex=new Map();
@@ -824,17 +826,17 @@ function extractNewsJournalEvents(journalRows, options={}) {
   const asOf=clock(options),knownSecurities=new Map(),events=[];
   for (const row of array(journalRows,'新闻档案').slice().sort((a,b)=>a.recordedAt-b.recordedAt||a.sequence-b.sequence)) {
     if (!time(row?.recordedAt)||row.recordedAt>asOf||!row.evidence||!isHash(row.eventHash)||!Number.isSafeInteger(row.sequence)||row.sequence<1)continue;
-    const e=row.evidence,key=e.source+'|'+e.eventId;
+    const e=row.evidence,key=e.source+'|'+e.eventId,edition=newsEditionTime(e,row.recordedAt);
     const securities=new Set((Array.isArray(e.securities)?e.securities:[]).filter(symbol)),prior=knownSecurities.get(key)||new Set();
     knownSecurities.set(key,securities);
     for (const code of new Set([...prior,...securities])) {
       const title=String(e.title||''),types=[['buyback',/回购/],['merger',/并购|重组|收购/],['contract',/中标|合同/],['reduction',/减持/],['earnings',/业绩|盈利|净利/],['policy',/政策|办法|监管/]];
       const hits=types.filter(([,r])=>r.test(title));
       events.push({id:e.eventId+'|'+code,revision:row.sequence,source:e.source,sourceUrl:e.url,evidenceId:row.eventHash,sourceRevisionId:e.sourceRevisionId||null,
-        publishedAt:e.kind==='original'?e.publishedAt:e.revisedAt,firstKnownAt:e.receivedAt,recordedAt:row.recordedAt,
-        originalPublishedAt:e.publishedAt,symbol:code,eventType:hits.length===1?hits[0][0]:'other',
+        publishedAt:edition?.editionAt??null,firstKnownAt:e.receivedAt,recordedAt:row.recordedAt,
+        originalPublishedAt:edition?.originalAt??null,symbol:code,eventType:hits.length===1?hits[0][0]:'other',
         eventTypeStatus:'headline-classification-only',title,bodyScope:e.bodyScope,retracted:e.kind==='retracted'||!securities.has(code),associationRemoved:!securities.has(code),
-        missing:e.kind!=='original'&&!time(e.revisedAt)?['修订源时点未知，不借首版发布时间替代']:[]});
+        missing:!edition?['本版时间与接收记录冲突']:e.kind!=='original'&&!time(e.revisedAt)?['修订源时点未知，不借首版发布时间替代']:[]});
     }
   }
   return events;

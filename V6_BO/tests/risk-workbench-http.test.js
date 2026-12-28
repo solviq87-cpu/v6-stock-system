@@ -65,10 +65,13 @@ async function fixture(t) {
       const pause=S.__riskHttpPause;if(pause){pause.entered=true;await pause.promise;}
       return require('./src/server/research-workspace-job').runWorkspaceJob({action:'shortline',root:shortlineResearchDir(),book:'main',replica:isReplica()});
     },`);
-  let f;try{f=await createFixture({count:0,serverSource:source,clockFile});}
+  const otherDevice=crypto.randomBytes(32).toString('hex');
+  const seedDevices={[crypto.createHash('sha256').update(otherDevice).digest('hex')]:
+    {role:'edit',fp:'risk-other-editor',name:'isolated owner phone',ts:start}};
+  let f;try{f=await createFixture({count:0,serverSource:source,clockFile,seedDevices});}
   catch(error){fs.rmSync(clockRoot,{recursive:true,force:true});throw error;}
   t.after(async()=>{await f.close();fs.rmSync(clockRoot,{recursive:true,force:true});});
-  return {...f,clockFile,clock:at=>fs.writeFileSync(clockFile,String(at)),
+  return {...f,otherDevice,clockFile,clock:at=>fs.writeFileSync(clockFile,String(at)),
     tick:()=>f.request('/__fixture/risk-tick','POST',{}),
     report:(account='pool',token=f.token)=>f.request('/api/risk-workbench?account='+account,'GET',null,token)};
 }
@@ -155,10 +158,10 @@ test('view and mute update notification state only while station risks, limits a
   assert.equal(changed.restrictionsStillApply,true);assert.equal(changed.notification.receiverConfirmed,false);
   assert.ok(after.risks.some(risk=>risk.rootCauseId===target&&risk.status==='active'));
   assert.deepEqual(after.rules,initial.rules);assert.deepEqual(authorityHashes(f.tmp),authority);
-  const secondLogin=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'risk-other-editor',name:'isolated second viewer'},'');
+  const secondLogin=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'risk-other-editor',name:'isolated owner phone'},f.otherDevice);
   assert.equal(secondLogin.body.ok,true);
   const other=await f.report('pool',secondLogin.body.token);
-  assert.equal(other.body.result.alerts.groups.find(row=>row.rootCauseId===target).viewed,false,'view acknowledgement belongs to the original authorized device');
+  assert.equal(other.body.result.alerts.groups.find(row=>row.rootCauseId===target).viewed,true,'authorized owner devices share the same read acknowledgement');
 });
 
 test('forged receipt, arbitrary mutations, invalid bodies, stale revisions and cross-account epochs are rejected without writes',{timeout:45000},async t=>{
@@ -211,8 +214,8 @@ test('replica serves explicit unknown authority evidence and cannot mutate remin
 
 for(const method of ['GET','POST'])test('in-flight device revocation blocks '+method+' risk evidence or notification changes after original async archive read',{timeout:45000},async t=>{
   const f=await fixture(t);await createPendingRisk(f);await f.tick();const initial=await read(f);
-  const devices=await f.request('/api/lock/devices'),originalDevice=devices.body.items.find(row=>row.role==='edit');assert.ok(originalDevice);
-  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'risk-revoke-controller',name:'risk revoke controller'},'');
+  const devices=await f.request('/api/lock/devices'),originalDevice=devices.body.items.find(row=>row.role==='edit'&&row.fp==='studio-fixture-admin');assert.ok(originalDevice);
+  const login=await f.request('/api/lock/unlock','POST',{role:'edit',password:f.password,fp:'risk-other-editor',name:'isolated owner phone'},f.otherDevice);
   assert.equal(login.body.ok,true);const controller=login.body.token;
   const before=hashes(f.tmp);
   const paused=await f.request('/__fixture/risk-pause','POST',{},controller);assert.equal(paused.body.ok,true);
@@ -226,7 +229,7 @@ for(const method of ['GET','POST'])test('in-flight device revocation blocks '+me
       await new Promise(resolve=>setTimeout(resolve,10));
     }
     assert.equal(entered,true,'real runtime must await the original archive before revocation');
-    const revoked=await f.request('/api/lock/revoke','POST',{id:originalDevice.id},controller);
+    const revoked=await f.request('/api/lock/revoke','POST',{confirm:true,id:originalDevice.id},controller);
     assert.equal(revoked.body.ok,true,JSON.stringify(revoked.body));
   }finally{await f.request('/__fixture/risk-release','POST',{},controller);}
   const response=await pending;
@@ -236,4 +239,28 @@ for(const method of ['GET','POST'])test('in-flight device revocation blocks '+me
   const fresh=await f.report('pool',controller);assert.equal(fresh.status,200);
   assert.equal(fresh.body.result.alerts.groups.find(row=>row.rootCauseId==='rule/maxPositionPct').viewed,false);
   assert.notEqual((await f.report()).body?.ok,true,'original device remains revoked');
+});
+
+test('模拟盘维护拒绝缺失或未知账户，重置保留暂停意图，另一账户不变',{timeout:60000},async t=>{
+  const f=await createFixture({count:0});t.after(()=>f.close());
+  const state=async()=> (await f.request('/api/paper')).body.paper;
+  const write=async body=>(await f.request('/api/paper','POST',body)).body;
+  const before=await state(),b=before.pre;
+  const brief=x=>[x.initial,x.cash,x.enabled,x.totalPnl];
+  assert.equal(before.pool.enabled,true);
+  const rejected=[];
+  for(const account of ['prE',undefined,null,[],{}]){
+    const r=await write({account,action:'setInitial',amount:125000});
+    rejected.push(r.ok===false);
+  }
+  for(const amount of [[12000],12000.1,null,{},'1e5']){
+    assert.equal((await write({action:'setInitialKeep',account:'pool',amount})).ok,false);
+  }
+  const unchanged=(await state()).pool.initial===before.pool.initial;
+  assert.equal((await write({account:'pool',action:'toggle'})).enabled,false);
+  assert.equal((await write({account:'pool',action:'toggle',expectedEnabled:true})).ok,false);
+  assert.equal((await write({account:'pool',action:'reset'})).ok,true);
+  const after=await state();
+  assert.deepEqual({rejected,unchanged,enabled:after.pool.enabled,other:brief(after.pre)},
+    {rejected:[true,true,true,true,true],unchanged:true,enabled:false,other:brief(b)});
 });

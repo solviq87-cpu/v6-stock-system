@@ -1,0 +1,557 @@
+{
+  "schemaVersion": 1,
+  "title": "WB-121 真实历史样本外回测与实际效果验证（非单元测试替代）",
+  "date": "2026-12-25",
+  "mode": "real-history-out-of-sample-effect-validation",
+  "rulingRef": "【FAYO｜主代理继承 G1～G3 与真实历史样本外回测指令】",
+  "dataSources": {
+    "legalFreePublic": true,
+    "zeroCost": true,
+    "noProductionDataWrite": true,
+    "primary": {
+      "id": "sina-kline-unadjusted",
+      "url": "https://quotes.sina.cn/cn/api/jsonp_v2.php/var%20_/CN_MarketDataService.getKLineData?symbol=<sym>&scale=240&datalen=400",
+      "adjust": "unadjusted-as-published",
+      "fields": "day/open/high/low/close/volume"
+    },
+    "crossCheck": {
+      "id": "tencent-fqkline-qfq",
+      "url": "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=<sym>,day,2025-01-01,2026-12-25,400,qfq",
+      "adjust": "qfq",
+      "note": "仅价格口径交叉核对"
+    },
+    "sourceFiles": [
+      {
+        "file": "sina-sh600519.json",
+        "sha256": "fa29f2300432d4de7ac6f6e11d17e4a8b8b0cafa8d74685b12b7f9d137565e8d",
+        "bytes": 96676
+      },
+      {
+        "file": "tx-sh600519.json",
+        "sha256": "530dd3ab58e1d3badf932bd3753116ad0a1c9c96815c122d2278abe69f2d8408",
+        "bytes": 30634
+      },
+      {
+        "file": "sina-sh601318.json",
+        "sha256": "52ba9897dd28fc5a90cf6028f6ef0c1cd3f3015625437760602261a7a53d6d99",
+        "bytes": 92854
+      },
+      {
+        "file": "tx-sh601318.json",
+        "sha256": "135c372bf607a7c57cc665ce4bb58db960a0670d8b35fd0f919c17f320764250",
+        "bytes": 27869
+      },
+      {
+        "file": "sina-sh600036.json",
+        "sha256": "03f1202eb7232d7ff4002f1c37378daf10a7aacc3733e2e379b2c465b8334de9",
+        "bytes": 92940
+      },
+      {
+        "file": "tx-sh600036.json",
+        "sha256": "814abd5525318a795fcb34487f77e2eaf8b3df8409a525928c82236ad8bfc9bd",
+        "bytes": 27779
+      },
+      {
+        "file": "sina-sz000001.json",
+        "sha256": "f7475dd8478cd0b6063354c0439f04b34adf2ffb07b4fbce02bfb8ee945d298e",
+        "bytes": 93570
+      },
+      {
+        "file": "tx-sz000001.json",
+        "sha256": "77a5a10b660ed50faf7cc4dce1783f1896cd45392649e7c383eaa9555fee7a1e",
+        "bytes": 27965
+      },
+      {
+        "file": "sina-sz000858.json",
+        "sha256": "84ca90a55dd8fe9d8c5edd5cf865806d6a52bf9873d6bbee2e155ea28c4c3646",
+        "bytes": 94354
+      },
+      {
+        "file": "tx-sz000858.json",
+        "sha256": "40e5bfb7a0ec08844c38b7e877a0a4833619baa85295ab0c344ac13ffc0ff709",
+        "bytes": 28507
+      },
+      {
+        "file": "sina-sh601899.json",
+        "sha256": "21cc721ca6e7816f43e51cf3c46b6260c7cc323d2b760efd33112b55ea5aaf47",
+        "bytes": 94241
+      },
+      {
+        "file": "tx-sh601899.json",
+        "sha256": "b43f1035c3982cd1959415527c8e07f669ea4677379725dd824b780fa7c0c0ed",
+        "bytes": 28185
+      }
+    ],
+    "txCross": [
+      {
+        "symbol": "600519",
+        "txBars": 400,
+        "txFirst": "2025-05-08",
+        "txLast": "2026-12-24",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      },
+      {
+        "symbol": "601318",
+        "txBars": 400,
+        "txFirst": "2025-05-09",
+        "txLast": "2026-12-25",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      },
+      {
+        "symbol": "600036",
+        "txBars": 400,
+        "txFirst": "2025-05-08",
+        "txLast": "2026-12-24",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      },
+      {
+        "symbol": "000001",
+        "txBars": 400,
+        "txFirst": "2025-05-09",
+        "txLast": "2026-12-25",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      },
+      {
+        "symbol": "000858",
+        "txBars": 400,
+        "txFirst": "2025-05-09",
+        "txLast": "2026-12-25",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      },
+      {
+        "symbol": "601899",
+        "txBars": 400,
+        "txFirst": "2025-05-09",
+        "txLast": "2026-12-25",
+        "sinaBars": 400,
+        "note": "腾讯 qfq 仅作价格口径交叉核对，不混入未复权成交/限价判定"
+      }
+    ],
+    "forbiddenSourceDeclaration": "无 mock/simulated/fixture/synthetic/dummy/stub/test-sample 来源标识"
+  },
+  "dataset": {
+    "symbols": [
+      "600519",
+      "601318",
+      "600036",
+      "000001",
+      "000858",
+      "601899"
+    ],
+    "tradeDates": 400,
+    "firstDate": "2025-05-09",
+    "lastDate": "2026-12-25",
+    "splitDay": 280,
+    "inSampleSessions": 280,
+    "outOfSampleSessions": 120,
+    "outOfSampleFirst": "2026-07-03",
+    "outOfSampleLast": "2026-12-25",
+    "nominalUnits": 720,
+    "evaluableUnitsWithNextSession": 714,
+    "lastDayUnitsWithoutNextSession": 6,
+    "completeReviewUniverse": 714,
+    "confusionDenominator": 714,
+    "unitNote": "样本外末日 6 个单元无次日证据，保留未知、不补零；完整复核范围取可评价单元数",
+    "inputFile": "docs/validation/fayo-wb121-holdout-real-input-20261225.json",
+    "inputSha256": "4f5a0f451290b17e6e3e178fd0ac956c851864d53765414dd4e47b656b4b9535"
+  },
+  "method": {
+    "reusedEngines": [
+      "src/strategy/early-opportunity-research.js:evaluateEarlyOpportunity（60 根真实未复权收盘 bar 滚动）",
+      "src/core/overnight-gap-risk-evaluation.js:evaluateOvernightGapRisk / riskOverridesOpportunity / gateOpportunity",
+      "src/strategy/launch-gap-holdout-validation.js:validateLaunchGapHoldout（research-runner CLI 真实执行）",
+      "src/strategy/cost-stress.js:costStress（四场景真实重放）",
+      "src/strategy/historical-indicators.js:barsToIndicators（经 evaluateEarlyOpportunity 复用）"
+    ],
+    "parameterTuning": "none",
+    "weightsChanged": false,
+    "thresholdsInvented": false,
+    "noNewBacktestEngine": true,
+    "realCliExecuted": true,
+    "cliCommand": "node V6_BO/tools/research-runner.js launch-gap-holdout docs/validation/fayo-wb121-holdout-real-input-20261225.json"
+  },
+  "actualEffect": {
+    "launchIdentification": {
+      "evaluatedUnits": 720,
+      "signalHitTotal": 129,
+      "riskSignalTotal": 12,
+      "bySignalId": {
+        "early_low_base": 23,
+        "early_ma_convergence": 16,
+        "early_pre_breakout": 41,
+        "early_second_leg_watch": 31,
+        "early_macd_near_zero": 16,
+        "early_repair_confirmation": 2
+      },
+      "g1g2": {
+        "ma_convergence": 16,
+        "macd_near_zero": 16
+      },
+      "note": "真实 60 根未复权收盘 bar 上滚动既有观察门；ma_convergence / macd_near_zero 为 WB-119 G1/G2 缺口的实现，命中数如实统计，无补零"
+    },
+    "nextDayLowOpenRisk": {
+      "evaluatedUnits": 714,
+      "levels": {
+        "low": 704,
+        "elevated": 10,
+        "high": 0,
+        "unknown": 0
+      },
+      "categories": {
+        "overnight-gap-down": 461,
+        "none": 253
+      },
+      "meanGapPct": -0.1997,
+      "beyond3PctObserved": 10,
+      "beyond5PctObserved": 0,
+      "vetoTriggered": 0,
+      "observedFrequencyBeyond3Pct": 0.014,
+      "observedFrequencyBeyond5Pct": 0,
+      "calibration": "描述性观测频率，不是校准概率、上涨概率或收益承诺",
+      "separation": "次日 9:25 真实竞价缺口证据与前一日收盘预测分离；前日缺证据返回 insufficient-data/unknown，不默认低风险"
+    },
+    "confusion": {
+      "truePositive": 17,
+      "falsePositive": 14,
+      "falseNegative": 351,
+      "trueNegative": 332,
+      "denominator": 714,
+      "falsePositiveRate": 0.0405,
+      "missedPositiveRate": 0.9538,
+      "caliber": "同股命中/未命中日期与次日收盘方向的既有口径，不是全市场漏选率或因果认证"
+    },
+    "breakoutFailure": {
+      "units": 714,
+      "failures": 8,
+      "observedFrequency": 0.0112,
+      "caliber": "复用 evaluateEarlyOpportunity 既有 early_failed_breakout 标注，不新增阈值"
+    },
+    "maxAdverseExcursion": {
+      "units": 714,
+      "worstObservedPct": -7.1509,
+      "caliber": "相对开盘价的既有 maxFadeFromOpenPct 度量，lookaheadRejected"
+    },
+    "tradingCostAndTradability": {
+      "feeBps": 8,
+      "slippageBps": 10,
+      "sellTaxBps": 5,
+      "roundTripCostBps": 41,
+      "blockedSessions": 0,
+      "tradableObservations": 714,
+      "costStress": {
+        "startDate": "2026-07-03",
+        "endDate": "2026-12-25",
+        "scenarios": [
+          {
+            "name": "baseline",
+            "feeBps": 8,
+            "slippageBps": 10,
+            "sellTaxBps": 5,
+            "returnPct": 0,
+            "realizedNetPnl": 0,
+            "winners": 0,
+            "losers": 0,
+            "flat": 0,
+            "blockedSells": 0,
+            "changeVsBasePctPoints": 0
+          },
+          {
+            "name": "doubleFee",
+            "feeBps": 16,
+            "slippageBps": 10,
+            "sellTaxBps": 5,
+            "returnPct": 0,
+            "realizedNetPnl": 0,
+            "winners": 0,
+            "losers": 0,
+            "flat": 0,
+            "blockedSells": 0,
+            "changeVsBasePctPoints": 0
+          },
+          {
+            "name": "doubleSlip",
+            "feeBps": 8,
+            "slippageBps": 20,
+            "sellTaxBps": 5,
+            "returnPct": 0,
+            "realizedNetPnl": 0,
+            "winners": 0,
+            "losers": 0,
+            "flat": 0,
+            "blockedSells": 0,
+            "changeVsBasePctPoints": 0
+          },
+          {
+            "name": "combined",
+            "feeBps": 16,
+            "slippageBps": 20,
+            "sellTaxBps": 5,
+            "returnPct": 0,
+            "realizedNetPnl": 0,
+            "winners": 0,
+            "losers": 0,
+            "flat": 0,
+            "blockedSells": 0,
+            "changeVsBasePctPoints": 0
+          }
+        ],
+        "note": "未启用正式选股/权重（selectCandidates=null），故零成交；四场景仅登记成本敏感性与口径，不宣称收益或可成交认证"
+      }
+    }
+  },
+  "orchestrationReport": {
+    "status": "descriptive-only",
+    "dataset": {
+      "stocks": 6,
+      "barsPerStock": 400,
+      "tradeDates": 400,
+      "firstDate": "2025-05-09",
+      "lastDate": "2026-12-25",
+      "splitDay": 280,
+      "inSampleEndDate": "2026-07-02",
+      "outOfSampleStartDate": "2026-07-03",
+      "priceBasis": "unadjusted"
+    },
+    "configuration": {
+      "horizons": [
+        1,
+        5,
+        20,
+        60
+      ],
+      "splitDay": 280,
+      "parameterTuning": "none",
+      "completeReviewUniverse": true
+    },
+    "datasetFingerprint": "56cf14956d4666f79cd231040c43f2ed66f62d59ac88673ac460e302d69e78f5",
+    "reused": [
+      {
+        "engine": "holdoutBacktest",
+        "status": "evaluated"
+      },
+      {
+        "engine": "walkForward",
+        "status": "evaluated"
+      },
+      {
+        "engine": "evaluatePublicRuleForwardAudit",
+        "status": "insufficient-evidence",
+        "reason": "需要来源、截至日期和非空股票历史"
+      },
+      {
+        "engine": "costStress",
+        "status": "insufficient-evidence",
+        "reason": "需要导入或模拟的历史股票池"
+      },
+      {
+        "engine": "studyPatternOutcomes",
+        "status": "evaluated"
+      }
+    ],
+    "metrics": {
+      "discoveryClock": {
+        "status": "descriptive-only",
+        "evidenceSource": [
+          "early-opportunity-v2/cdc408bc3a1800b9",
+          "early-opportunity-v2/e4d64f2d4d350a68",
+          "early-opportunity-v2/c3932593cf6248f9",
+          "early-opportunity-v2/46f09e9f25f10c46",
+          "early-opportunity-v2/6c01bd42c45e64ad",
+          "early-opportunity-v2/0f1584892c6baafc",
+          "early-opportunity-v2/f11a677f53620fcb",
+          "early-opportunity-v2/f68245e8a2aa68e9",
+          "early-opportunity-v2/3cc89d962fdfbbc6",
+          "early-opportunity-v2/ce36582452003316",
+          "early-opportunity-v2/47f23962beae524c",
+          "early-opportunity-v2/f797a13b949f80c2",
+          "early-opportunity-v2/26894075b39429fc",
+          "early-opportunity-v2/e033f265fefc1f72",
+          "early-opportunity-v2/fe97d0c632ab0e6e",
+          "early-opportunity-v2/4c52817593735f67",
+          "early-opportunity-v2/d179892cec767777",
+          "early-opportunity-v2/77c3ae5542f3f089",
+          "early-opportunity-v2/836a5c1feb745fcf",
+          "early-opportunity-v2/9ee147b29630848e",
+          "early-opportunity-v2/d4b2cf8a22dd880c",
+          "early-opportunity-v2/255e9f5f52361f70",
+          "early-opportunity-v2/8621424eb35dee39",
+          "early-opportunity-v2/6a8d1118ef1034a9",
+          "early-opportunity-v2/8a2c65293c294dd2",
+          "early-opportunity-v2/2948c5b084fe967a",
+          "early-opportunity-v2/a882da4ed9cca8b2",
+          "early-opportunity-v2/d2443acd87f8146e",
+          "early-opportunity-v2/89c5f992abbe880a",
+          "early-opportunity-v2/98a6d93d5a052bfc",
+          "early-opportunity-v2/13ec952d81bd462c",
+          "early-opportunity-v2/b0154f7aad9a7ac2",
+          "early-opportunity-v2/d4d490700386e9ab",
+          "early-opportunity-v2/2c04f0004464780a",
+          "early-opportunity-v2/a9ca7850b49d67c7",
+          "early-opportunity-v2/c9c49387f54beb88",
+          "early-opportunity-v2/cc092ecccb005e26",
+          "early-opportunity-v2/54df2fa5e6ac05a1",
+          "early-opportunity-v2/8d1bdf5febeab18e",
+          "early-opportunity-v2/e98dc465244be84f",
+          "early-opportunity-v2/aa19565a7ac9355c",
+          "early-opportunity-v2/ec2f18fdd27bd477",
+          "early-opportunity-v2/c0b828d42832d192",
+          "early-opportunity-v2/d8c4096cf9b3c250",
+          "early-opportunity-v2/22f6c03dfea7dc0c",
+          "early-opportunity-v2/fb86a387a2276ea3",
+          "early-opportunity-v2/75ff05cac73fe648",
+          "early-opportunity-v2/52dea2e94127608c",
+          "early-opportunity-v2/9954177169c6d2f1",
+          "early-opportunity-v2/c00e3692cf917eac",
+          "early-opportunity-v2/7cbdb0fdb200287d",
+          "early-opportunity-v2/3a2f629880d04095",
+          "early-opportunity-v2/1336913c248b0b75",
+          "early-opportunity-v2/199b0e949c8fd602",
+          "early-opportunity-v2/6155267db4f6d4f3",
+          "early-opportunity-v2/c358c4bcea7e1c60",
+          "early-opportunity-v2/af4b46da67380976",
+          "early-opportunity-v2/f17bed5b582fed7f",
+          "early-opportunity-v2/4a386a6c5ce30d65",
+          "early-opportunity-v2/f3282648bd2b03d5",
+          "early-opportunity-v2/91385548920073a3",
+          "early-opportunity-v2/5209ed6c81bdb512",
+          "early-opportunity-v2/4bdead76bddb9d84",
+          "early-opportunity-v2/e85cdabe1a2f5fdc",
+          "early-opportunity-v2/c9dffb64e5f131fd",
+          "early-opportunity-v2/659ac2eb7dd54682",
+          "early-opportunity-v2/83703b30cdc257d1",
+          "early-opportunity-v2/52fb810c024f62c5",
+          "early-opportunity-v2/bd861a9aa078458c",
+          "early-opportunity-v2/a8c0c218fe937dc0",
+          "early-opportunity-v2/2095718e51db40af",
+          "early-opportunity-v2/e3fcaccf3c554f07",
+          "early-opportunity-v2/bcf60b35d0d988dd",
+          "early-opportunity-v2/b62232cd4fef7974",
+          "early-opportunity-v2/7dbc380dfaeb61a7",
+          "early-opportunity-v2/a79846ab2c387c53",
+          "early-opportunity-v2/beafd2c1303f59e7",
+          "early-opportunity-v2/59b35f6b6052566e",
+          "early-opportunity-v2/1b6c0d86509caed8",
+          "early-opportunity-v2/b9bf8d9920136eb7",
+          "early-opportunity-v2/6cbd8ac0124902f4",
+          "early-opportunity-v2/a75753a7ce3a3c75",
+          "early-opportunity-v2/18e894fc6d743675",
+          "early-opportunity-v2/16d23130eecfe8c8",
+          "early-opportunity-v2/debf10bdbca49dc5",
+          "early-opportunity-v2/266c07aa9a591595",
+          "early-opportunity-v2/109bbb6e30e54614",
+          "early-opportunity-v2/195ff7039b62e0d3"
+        ],
+        "sampleSize": 88
+      },
+      "confusionMatrix": {
+        "status": "descriptive-only",
+        "evidenceSource": "src/strategy/pattern-outcome-study.js:49",
+        "sampleSize": 714,
+        "falsePositiveRate": 0.0405,
+        "missedPositiveRate": 0.9538
+      },
+      "breakoutFailureRate": {
+        "status": "descriptive-only",
+        "evidenceSource": "early-opportunity-v2/failed_breakout",
+        "sampleSize": 714,
+        "observedFrequency": 0.0112
+      },
+      "lowOpenBeyond3And5Pct": {
+        "status": "descriptive-only",
+        "evidenceSource": [
+          "src/core/shortline/recognize.mjs:89"
+        ],
+        "sampleSize": 10
+      },
+      "maxAdverseExcursion": {
+        "status": "descriptive-only",
+        "evidenceSource": "src/core/market-mechanism-risk.js:245",
+        "sampleSize": 714,
+        "worstObservedPct": -7.1509
+      },
+      "tradingCostAndTradability": {
+        "status": "descriptive-only",
+        "evidenceSource": [
+          "src/strategy/cost-stress.js:29",
+          "src/core/shortline/backtest-analytics.mjs:81"
+        ],
+        "sampleSize": 714
+      }
+    },
+    "cliMatchesInProcess": true,
+    "flags": {
+      "researchOnly": true,
+      "canTrade": false,
+      "canNotify": false,
+      "weightsChanged": false,
+      "prospective": false
+    }
+  },
+  "fiveFailureClassification": {
+    "scope": "关联测试 5 项失败统一核对与处理（冻结常量组合 196/193/3 + 相邻组合 161/159/2）",
+    "batchIntroduced": 0,
+    "existing": 5,
+    "details": [
+      {
+        "id": 1,
+        "combo": "frozenConstantCombo",
+        "test": "WB109-07 纯展示源码门：仅追加、无请求/定时器/控件/innerHTML，剥离后与 HEAD 逐字一致",
+        "origin": "readiness-dtl-data-receipt-rows-display.test.mjs 钉不可变 SHA be9953c8；#1149 侧独立修改 operations.js",
+        "classification": "既有合并基线漂移自指门",
+        "handling": "不放宽门禁、不改写原负责人基线，交阿音裁定"
+      },
+      {
+        "id": 2,
+        "combo": "frozenConstantCombo",
+        "test": "源码门：纯追加、既有调用与渲染顺序逐字未动、无请求/定时器/innerHTML/新参数",
+        "origin": "research-ledger-diff-readout.test.mjs 钉不可变 SHA cd775109；#1149 侧独立修改 research.js",
+        "classification": "既有合并基线漂移自指门",
+        "handling": "同上"
+      },
+      {
+        "id": 3,
+        "combo": "frozenConstantCombo",
+        "test": "C5-06 源码门：纯追加、既有串前缀逐字不变、两处调用点与函数签名不变",
+        "origin": "tianshu-readiness-mapping-readout.test.mjs 钉不可变 SHA 63fc9678；#1149 侧独立修改 tianshu.html",
+        "classification": "既有合并基线漂移自指门",
+        "handling": "同上"
+      },
+      {
+        "id": 4,
+        "combo": "adjacentChainCombo",
+        "test": "offline CLI never opens a remote network or writes over an existing file",
+        "origin": "auction-evidence-rules.test.js:167 symlinkSync EPERM（ENV-WIN-SYMLINK）",
+        "classification": "既有 Windows 环境门",
+        "handling": "Linux CI 复验确认差异，失败不计通过"
+      },
+      {
+        "id": 5,
+        "combo": "adjacentChainCombo",
+        "test": "real learning HTTP preserves raw outcomes, enforces auth and single flight",
+        "origin": "learning-status-http.test.js:35 隔离服务未启动（ENV-WIN-HTTP-FIXTURE）",
+        "classification": "既有 Windows 环境门",
+        "handling": "Linux CI 复验确认差异，失败不计通过"
+      }
+    ],
+    "localReproduction": {
+      "frozen": "196/193/3",
+      "adjacent": "161/159/2",
+      "associated45": "45/45/0",
+      "cleanWorkspace": true,
+      "head": "b014c93917161f71341c02d1873a199c5f431334"
+    },
+    "boundary": "本批未改任何源码或测试断言；3 项自指漂移与 2 项环境门均为既有，不降低门禁、不虚假签收"
+  },
+  "boundaries": [
+    "不以单元测试代替实际效果验证：本证据来自真实历史行情 + 既有引擎 + CLI 真实执行",
+    "零新增费用、不新增服务器或付费服务、不落生产行情数据",
+    "不合并 dev、不部署、不实发通知、不实盘交易、不擅自签收",
+    "不改正式策略权重/阈值、不新增任务或重复卡片、不覆盖历史证据",
+    "描述性观测不构成收益承诺、校准概率、因果或独立样本认证"
+  ]
+}

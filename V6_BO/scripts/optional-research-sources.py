@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Optional research collectors. Bounded subprocesses; never a trading feed."""
-import argparse, concurrent.futures, datetime, importlib.metadata, json, math, os, pathlib, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
+import argparse, concurrent.futures, datetime, errno, importlib.metadata, json, math, os, pathlib, re, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 PROVIDERS=('mootdx','efinance','cninfo','ashare','baostock')
 def catalog():
     return json.loads((pathlib.Path(__file__).resolve().parent.parent/'config/data-source-catalog.json').read_text(encoding='utf-8'))['sources']
@@ -106,15 +106,29 @@ def collect(provider,code,start,end,timeout=25):
     except subprocess.TimeoutExpired: return {'provider':provider,'status':'timeout','error':'SDK进程超时，已终止'}
     except Exception: return {'provider':provider,'status':'unavailable','error':'依赖缺失、网络不可达或返回校验失败'}
 
+def sync_directory(directory):
+    # Python cannot reliably open/fsync a directory on Windows. Keep the file
+    # fsync and atomic no-overwrite publication mandatory; only bounded
+    # unsupported directory-entry sync errors are unavailable on this platform.
+    try: d=os.open(directory,os.O_RDONLY)
+    except OSError as error:
+        if sys.platform=='win32' and error.errno in (errno.EACCES,errno.EPERM,errno.EINVAL,errno.EISDIR): return False
+        raise
+    try:
+        try: os.fsync(d)
+        except OSError as error:
+            if sys.platform=='win32' and error.errno in (errno.EACCES,errno.EPERM,errno.EINVAL,errno.EISDIR): return False
+            raise
+    finally: os.close(d)
+    return True
+
 def publish(file,data):
     dest=pathlib.Path(file).absolute();dest.parent.mkdir(parents=True,exist_ok=True)
     fd,temp=tempfile.mkstemp(prefix='.research-sources-',dir=dest.parent)
     try:
         with os.fdopen(fd,'w',encoding='utf-8') as f: json.dump(data,f,ensure_ascii=False,allow_nan=False);f.write('\n');f.flush();os.fsync(f.fileno())
         os.link(temp,dest) # never overwrite an earlier observation
-        d=os.open(dest.parent,os.O_RDONLY)
-        try: os.fsync(d)
-        finally: os.close(d)
+        sync_directory(dest.parent)
     finally: os.unlink(temp)
 
 def main():

@@ -1,0 +1,34 @@
+{
+  "source": {
+    "apply": false,
+    "files": 31,
+    "bytes": 755690,
+    "bars": 3131,
+    "first": "2026-07-24",
+    "last": "2026-12-21",
+    "missing": 31,
+    "copied": 0,
+    "identical": 0,
+    "conflicts": [],
+    "rejected": [],
+    "failed": [],
+    "manifestSha256": "264209170ef88ce2ed3d25c619389c054a0b28a207b878100121afb8255b9725"
+  },
+  "runs": [
+    {
+      "disk": 31,
+      "memory": 31,
+      "providerFetches": 0,
+      "datesAndOhlcMatched": true
+    },
+    {
+      "disk": 31,
+      "memory": 31,
+      "providerFetches": 0,
+      "datesAndOhlcMatched": true
+    }
+  ],
+  "repeatCopies": 0,
+  "live": false,
+  "scope": "closed daily qfq only, two clean application directories, same source build"
+}

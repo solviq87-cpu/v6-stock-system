@@ -289,6 +289,7 @@ function runHoldingPeriodStudy(history){
  }
  return {baseline,comparison:{schemaVersion:1,mode:'holding-period-research-comparison',status:'descriptive-only',
   datasetFingerprint,protocolFingerprint,source:history.source,asOf:history.asOf,dataset:baseline.dataset,protocol,attempts,periods,
+  sessionDates:baseline.dataset.firstDate?history.stocks[0].bars.map(b=>b.date):null,
   backtestEvaluations:executions,workUnits,trialBudgetVerified:false,independentHoldoutCertified:false,...FLAGS,
   limitations:['仅原研究扫描器的一组固定参数，不代表原四体系或全部策略的期限竞技',
    '持仓期限会改变现金、再入场与后续候选，不能当相同入场信号的条件收益对照',

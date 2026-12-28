@@ -6,6 +6,7 @@
  */
 const {probePublicQuotes,projectProbe}=require('./public-quote-probe');
 const {quoteClock}=require('./public-market');
+const {pricePairs}=require('./quote-origin');
 function session(now){
  if(!Number.isSafeInteger(now)||now<=0)throw Error('无效检查时间');
  const d=new Date(now+8*3600000),day=d.getUTCDay();
@@ -39,13 +40,18 @@ async function checkTwoPublicSources({code,now:fixedNow,clock=Date.now,probe=pro
  const sources=projected.sources||[];
  const entries=['tencent','eastmoney'].map(id=>sources.find(s=>s.id===id));
  const sourceStatuses=entries.map((s,i)=>({provider:['tencent','eastmoney'][i],
-  status:s?.status||'unavailable',quoteAt:s?.quote?.quoteAt||null}));
- const ready=entries.every(e=>e?.status==='fresh-unverified'&&e.quote&&
+  status:s?.originalEvidenceVeto?'contradictory-quote-evidence':s?.status||'unavailable',
+  quoteAt:s?.quote?.quoteAt||null,receivedAt:s?.receivedAt??null,observedPrice:s?.quote?.price??null,
+  observedPreviousClose:s?.quote?.previousClose??null,upstreamGroup:s?.upstreamGroup??s?.id}));
+ const ready=entries.every(e=>e?.status==='fresh-unverified'&&!e.originalEvidenceVeto&&e.quote&&
   finite(e.quote.price)&&e.quote.price>0&&Number.isSafeInteger(e.quote.quoteAt)&&
   e.quote.quoteAt<=now&&now-e.quote.quoteAt<=15000);
  if(!ready)return {...base,status:'insufficient-fresh-sources',
   discrepancyBps:null,quoteAt:null,sourceStatuses,
   note:'公开源不稳定、停牌或时间失效时不补虚构实时报价。'};
+ const pairs=pricePairs(entries.map(s=>({...s.quote,id:s.id,catalogGroup:s.id,upstreamGroup:s.upstreamGroup??s.id})));
+ if(pairs[0].sharedUpstream)return {...base,status:'duplicate-upstream-evidence',discrepancyBps:null,quoteAt:null,
+   sourceStatuses,pricePairs:pairs,note:'两条记录共用同一上游，无法独立复核。'};
  const [a,b]=entries.map(e=>e.quote);
  const difference=10000*Math.abs(a.price-b.price)/Math.max(a.price,b.price);
  const timeGap=Math.abs(a.quoteAt-b.quoteAt);
@@ -53,7 +59,7 @@ async function checkTwoPublicSources({code,now:fixedNow,clock=Date.now,probe=pro
  return {...base,status:conflicting?'source-conflict':'sources-agree-unverified',
   discrepancyBps:Number(difference.toFixed(2)),
   quoteAt:Math.min(a.quoteAt,b.quoteAt),
-  quoteTimeGapMs:timeGap,sourceStatuses,
+  quoteTimeGapMs:timeGap,sourceStatuses,pricePairs:pairs,
   note:'双源与原始时点对照仅证明当次观测一致，不证明交易所授权、节假日状态、商业展示许可或稳定实时采集。'};
 }
 module.exports={session,checkTwoPublicSources};

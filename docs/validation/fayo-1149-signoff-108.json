@@ -1,0 +1,32 @@
+{
+  "batch": "1149-108",
+  "reviewedCommit": "84600f1a587e5f41e7cb37fe373638a7bc1681c9",
+  "reviewedAt": "2026-12-22T19:43:01+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "SYS21 空目录恢复通知流水并核对幂等键",
+  "impactReview": "复核原台账范围及 d0726bdc 的实际恢复证据。旧候选清单仍提示补非空流水，但原流水实为四条，零的是另一数据集的助理消息索引。原归档实现按 recordHash:occurrence 去重，备份、核键与归档路径未变，展示模块仅追加通道摘要。",
+  "testedSHA256": {
+    "V6_BO/scripts/verify-notification-restore.py": "026732b9d6837ac27f77004bc6e297b28e1b07d44a32314ee534eb21084c2d93",
+    "V6_BO/scripts/secure-backup.js": "91a52de3b789311a19dec97d7235ee5d5b27bb316b59c07df4fd15dfb143e667",
+    "V6_BO/scripts/notification-backup.js": "dee0a81666baef34f0d0db84628ff2e70e9a2d9abb07d29a9a0f1758b37d4b87",
+    "V6_BO/src/server/pushlog-original-archive.js": "9bc6de664e8cb83bc0595dcc08bca6c7921cb9906cc8b573628032459b14a952"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-notification-restore.json": "c4195b4dd08d7d820aea74ccd4e8c9d8a961aa34ad6f6fe5c2a6f4397c8144ee"
+  },
+  "items": [
+    {
+      "id": "SYS21",
+      "subject": "空目录恢复通知流水并核对幂等键",
+      "group": "通知流水恢复",
+      "decision": "正式验收",
+      "finding": "隔离设备配对产生四条真实未外发流水。轮换加密备份，空目录恢复、重启后 390 和 1440 原页各读回四条。逐条校验原件摘要及发生序号，四键不重复，恢复前、恢复后、重复采集后三组键完全一致，链头未变且新增零。",
+      "evidence": [
+        "fayo-1149-notification-restore.json"
+      ],
+      "exception": "验收通知流水恢复及原件幂等键，不证明助理派发索引非空、外发或接收端送达。触控为浏览器模拟。"
+    }
+  ]
+}

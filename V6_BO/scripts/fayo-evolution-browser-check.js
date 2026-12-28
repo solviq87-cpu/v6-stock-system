@@ -145,9 +145,9 @@ async function main(){
    await cross.screenshot({path:path.join(output,id+'-stage4-crossasset.png')});
    await root.getByText('研究校验、缺失与共同样本对照',{exact:true}).click();
    const validation=root.getByText('研究校验、缺失与共同样本对照',{exact:true}).locator('..');
-   for(const taskId of ['E04','E05','E06','E08','F01','F02','F04','F05','F08'])assert.equal(await validation.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')}).count(),1);
+   for(const taskId of ['E03','E04','E05','E06','E07','E08','F01','F02','F04','F05','F08'])assert.equal(await validation.locator('summary').filter({hasText:new RegExp('^'+taskId+' · ')}).count(),1);
    const validationReadback=(await fixture.request('/api/research/evolution?symbol=600001')).body.result.statistics.diagnostics.stage4Validation;
-   assert.equal(validationReadback.items.length,9);assert.ok(validationReadback.items.every(x=>x.canTrade===false&&x.canNotify===false&&x.canTrain===false));
+   assert.equal(validationReadback.items.length,11);assert.ok(validationReadback.items.every(x=>x.canTrade===false&&x.canNotify===false&&x.canTrain===false));
    await validation.screenshot({path:path.join(output,id+'-stage4-validation.png')});
 
    report.checks.push(id+': seven cross-asset/model/coverage entries preserve missing evidence and original private readback');
@@ -163,7 +163,7 @@ async function main(){
   }
   await require('../tests/helpers/evolution-layout-draft-browser.cjs')({browser,fixture});
   const viewer=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});await viewer.addInitScript(token=>{localStorage.setItem('qd_device',token);localStorage.setItem('qd_role','view');},fixture.viewerToken);
-  const p=await viewer.newPage();await p.goto(origin+'/nova/index.html#/lab/evolution');await p.getByText('需要研究编辑权限',{exact:true}).waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
+  const p=await viewer.newPage();await p.goto(origin+'/nova/index.html#/lab/evolution');await p.locator('.fy-gate input[name=password]').waitFor();assert.equal(await p.locator('.fy-evolution').count(),0);await viewer.close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));report.checks.push('viewer cannot render or export private report','real desktop/mobile diagnostic and export','stale CAS preserves local draft','private report never put into URL credentials');
   fs.writeFileSync(path.join(output,'summary.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({ok:true,output,...report}));
  }catch(error){if(pageAtFailure&&!pageAtFailure.isClosed()){await pageAtFailure.screenshot({path:path.join(output,'failure.png'),fullPage:false});fs.writeFileSync(path.join(output,'failure.html'),await pageAtFailure.content());}fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({message:error.message,stack:error.stack,report,server:fixture?.logs().slice(-1800)},null,2));throw error;}

@@ -1,0 +1,50 @@
+{
+  "batch": "1149-92",
+  "reviewedCommit": "2512dbfe4ee2c558870389e222832df07b754aba",
+  "reviewedAt": "2026-12-22T17:02:30+08:00",
+  "reviewer": "Codex 主代理",
+  "authorization": "按原任务范围及用户实机豁免验收，非用户亲签。",
+  "physicalDevice": false,
+  "scope": "FD046 和 FD141 的原始字段展示。",
+  "impactReview": "收盘个股沿用同一份历史与原版本号。四卡共用一次 /api/state 回执，双端核对原档和缺档，零条显示另以边界测试核对。",
+  "testedSHA256": {
+    "V6_BO/public/nova/tianshu.html": "080280b09f7c86ec03d8cadd77a0e1cf0e4ee6bbb9ffbaee2fd6290f4463aad4",
+    "V6_BO/scripts/verify-1149-flow-reason.py": "d073a2d38bd85a4223c520a5107aa7b7fd35725f1222b2d377100644d76da8e7",
+    "V6_BO/scripts/verify-1149-state-observations.py": "eff5ab0e74f43e89aba1f72ae7d5508abce6475f4aa034d15ec5ef85503671e0",
+    "V6_BO/tests/1149-state-card-lines.test.js": "9833a3e562ca836890dce226e5afb4ee751af15ea007e77cfc41932ecacaa49e"
+  },
+  "evidenceSHA256": {
+    "fayo-1149-flow-reason.json": "7361e5545bb5785a57e2c69a3b2c75d348eb9cc665bf957094fe6c0c5a6ab3e8",
+    "fayo-1149-market-close.json": "2d53657750d20087613fa1066a92a62498adeefb17fe2676258e61722767d07e",
+    "fayo-1149-state-observations.json": "99d3b713fd44de5d67258a657c31cb308faa6013fad5271239131eb7fa811100",
+    "fayo-1149-state-no-journal.json": "b958f2aca62bea5f29d45542edd124f25d4e9bfa1bf566539f207b23fced5400",
+    "fayo-1149-radar192.json": "2e4a254f12f32f33de274d566c2bd1a26d5cb5556e2ee3ada7d0621127d45faa"
+  },
+  "items": [
+    {
+      "id": "FD046",
+      "subject": "C06 GET /api/analyze flowWhy",
+      "group": "冻结字段读屏",
+      "decision": "正式验收",
+      "finding": "600797 12/21 历史详情的资金流原因、日线来源 ths、数据截至日和收盘版本同源。编辑1440及查看390双端对照个股风险行与反证区，资金流缺失未记为零。",
+      "evidence": [
+        "fayo-1149-flow-reason.json",
+        "fayo-1149-market-close.json"
+      ],
+      "exception": "仅签原因字段，未将历史日线当今日资金。"
+    },
+    {
+      "id": "FD141",
+      "subject": "C01、C02、C17、C38 GET /api/state opportunityRadar.items[]",
+      "group": "冻结字段读屏",
+      "decision": "正式验收",
+      "finding": "12/22 留存批次 a08e4dae 双端逐条对照 17 只雷达归档证券、版本与信号编号。C01、C02、C17、C38 同批展示，空档无有效观测显示未提供。",
+      "evidence": [
+        "fayo-1149-state-observations.json",
+        "fayo-1149-state-no-journal.json",
+        "fayo-1149-radar192.json"
+      ],
+      "exception": "触控浏览器替代实机，历史归档数不代表实时候选。真零展示用受控边界验证。"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-22T07:39:28.646594+00:00",
+  "localOnly": true,
+  "anonymousProof": "external-conditions",
+  "identityRejected": 403,
+  "probeRejected": 422,
+  "failedPersistence": 503,
+  "unchangedOnFailure": true,
+  "formCleared": true,
+  "redacted": true,
+  "saveReadback": true,
+  "staleWrite": 409,
+  "noExtraProbes": true,
+  "concurrentDisable": [
+    200,
+    409
+  ],
+  "versions": [
+    0,
+    1,
+    2
+  ],
+  "restarts": 2,
+  "privateUnchanged": true
+}

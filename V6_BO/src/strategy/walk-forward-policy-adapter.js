@@ -112,4 +112,5 @@ function summarizeStrategyComparison(lanes){
   returnDifferencePp:comparable?number(dynamic.returnPct-fixed.returnPct):null,
   marketRelativeReturn:null,sectorRelativeReturn:null,independentOutOfSampleVerified:false,effectVerified:false,canTrain:false,canTrade:false};
 }
-module.exports={walkForwardWithPolicy,compareStrategyResearch,summarizeStrategyComparison};
+const {bind:bindRun}=require('./strategy-run');
+module.exports={walkForwardWithPolicy:bindRun(walkForwardWithPolicy),compareStrategyResearch:bindRun(compareStrategyResearch),summarizeStrategyComparison};

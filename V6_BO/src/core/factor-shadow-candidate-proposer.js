@@ -79,6 +79,52 @@ function reviewPriorEvidence(source,ids,acceptedWeights,suppressed){
  return {grade:structured?'structured-summary-unverified':'legacy-summary-unverified',
   independenceCertified:false,trainingEligible:false,autoPromotion:false,sourceAuthenticated:false};
 }
+// The sealed prior shadow version carries the ORIGINAL counterfactual
+// (revert-one-factor, paired rank IC) scorecard produced by
+// factor-marginal-contribution.js. Its harmful / incomparable factors are
+// purification states, not permission to relaunch the same increment from
+// the reliability multipliers alone. An absent declaration keeps the
+// existing explicitly unverified legacy path; a declared one is reconciled
+// against its own native evidence before any new candidate is committed.
+const MARGINAL_STATUSES=['no-weight-changes','incomparable-evidence',
+ 'harmful-factor-change-detected','paired-evaluated'];
+function reviewMarginalContribution(source,ids){
+ const fail=()=>{throw Error('自动预注册的残差IC独立门禁证据无效');};
+ if(!own(source,'factorMarginalContribution'))
+  return {status:'legacy-summary-unverified',declared:false,
+   independentGatePassed:false,independentEconomicValueVerified:false,
+   harmfulFactorIds:[],incomparableFactorIds:[],supportedFactorIds:[]};
+ const m=source.factorMarginalContribution;
+ const list=k=>Array.isArray(m[k])&&new Set(m[k]).size===m[k].length&&
+  m[k].every(id=>ids.includes(id));
+ if(!dataRecord(m)||m.canTrade!==false||m.productionWeightsChanged!==false||
+    typeof m.blocksPromotion!=='boolean'||
+    !['harmfulFactorIds','incomparableFactorIds'].every(list)||
+    own(m,'supportedFactorIds')&&!list('supportedFactorIds')||
+    own(m,'status')&&!MARGINAL_STATUSES.includes(m.status)||
+    own(m,'evidenceBasis')&&
+     m.evidenceBasis!=='frozen-factor-training-and-time-isolated-forward-observation'||
+    own(m,'automaticPromotionAuthorized')&&m.automaticPromotionAuthorized!==false||
+    own(m,'independentEconomicValueVerified')&&m.independentEconomicValueVerified!==false)
+  fail();
+ const harmful=[...m.harmfulFactorIds],incomparable=[...m.incomparableFactorIds];
+ if(m.blocksPromotion!==(harmful.length>0||incomparable.length>0))fail();
+ if(own(m,'factors')){
+  if(!Array.isArray(m.factors)||m.factors.some(f=>!dataRecord(f)||
+     !ids.includes(f.factorId)||typeof f.comparable!=='boolean'||
+     typeof f.confirmedHarm!=='boolean'))fail();
+  const derivedHarm=m.factors.filter(f=>f.confirmedHarm).map(f=>f.factorId).sort(),
+   derivedMissing=m.factors.filter(f=>!f.comparable).map(f=>f.factorId).sort();
+  if(hash(derivedHarm)!==hash([...harmful].sort())||
+     hash(derivedMissing)!==hash([...incomparable].sort()))fail();
+ }
+ if(m.blocksPromotion)
+  throw Error('自动预注册残差IC独立门禁未通过：有害调整或不可比证据不得发起新候选');
+ return {status:'native-gate-passed',declared:true,
+  independentGatePassed:true,independentEconomicValueVerified:false,
+  harmfulFactorIds:[],incomparableFactorIds:[],
+  supportedFactorIds:own(m,'supportedFactorIds')?[...m.supportedFactorIds]:[]};
+}
 function proposeFromSealedResearch({source,definitions,acceptedWeights,
  packFingerprint,latestFrozenDay,allowUnchanged=false}={}){
  if(!dataRecord(source)||!jsonData(source)||typeof allowUnchanged!=='boolean')
@@ -119,6 +165,7 @@ function proposeFromSealedResearch({source,definitions,acceptedWeights,
  if(!Array.isArray(suppressed)||new Set(suppressed).size!==suppressed.length||suppressed.some(id=>!ids.includes(id)))
   throw Error('自动预注册的冗余因子证据无效');
  const evidenceReview=reviewPriorEvidence(source,ids,acceptedWeights,suppressed);
+ const marginalContributionGate=reviewMarginalContribution(source,ids);
  const duplicates=new Set(suppressed);
  const proposal={},audit=[];
  for(const def of definitions){
@@ -149,7 +196,8 @@ function proposeFromSealedResearch({source,definitions,acceptedWeights,
   throw Error('历史训练未产生新的研究候选，禁止伪造一次试验');
  return {status:'proposed-from-sealed-prior-training',candidateWeights:proposal,
   sourceFingerprint:fingerprint,sourceLastObservationDay:source.lastObservationDay,
-  sourceStatus:source.status,sourceWeightBinding:bound?'sealed-shadow-weights':'legacy-not-provided',weightChanges:audit,evidenceReview,
+  sourceStatus:source.status,sourceWeightBinding:bound?'sealed-shadow-weights':'legacy-not-provided',weightChanges:audit,
+  evidenceReview:{...evidenceReview,marginalContributionGate},
   canTrade:false,productionWeightsChanged:false};
 }
 module.exports={proposeFromSealedResearch};

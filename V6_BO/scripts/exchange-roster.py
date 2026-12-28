@@ -38,7 +38,16 @@ def xml_member(archive, name):
     return ET.fromstring(xml)
 
 
-def shenzhen_rows(body):
+def _shares(text):
+    # This workbook declares actual shares, including irregular lots. Never
+    # guess the scale of a decimal, a suffix, or a malformed thousands group.
+    if not isinstance(text, str) or not re.fullmatch(r'[1-9](?:[0-9]{0,15}|[0-9]{0,2}(?:,[0-9]{3}){1,5})', text):
+        return None
+    n = int(text.replace(',', ''))
+    return n if n <= 9007199254740991 else None
+
+
+def shenzhen_rows(body, *, float_shares=None):
     with zipfile.ZipFile(io.BytesIO(body)) as archive:
         sheet = xml_member(archive, 'xl/workbook.xml').find(f'{NS}sheets/{NS}sheet')
         require(sheet is not None and sheet.get('name') == 'A股列表', 'unexpected workbook')
@@ -49,17 +58,30 @@ def shenzhen_rows(body):
         header = {}
         for row in data:
             cells = {}
+            ambiguous = set()
             for cell in row:
                 column = re.fullmatch(r'([A-Z]+)[0-9]+', cell.attrib['r'])[1]
+                if (column in cells or cell.find(f'{NS}f') is not None or
+                        cell.get('t') not in (None, 'n', 's', 'inlineStr', 'str')):
+                    ambiguous.add(column)
                 value = cell.findtext(f'{NS}v', '')
                 if cell.get('t') == 's':
+                    if not re.fullmatch(r'[0-9]+', value):
+                        ambiguous.add(column)
                     value = shared[int(value)]
                 elif cell.get('t') == 'inlineStr':
                     value = ''.join(part.text or '' for part in cell.iter(f'{NS}t'))
                 cells[column] = value
             if not header:
                 header = {value: key for key, value in cells.items()}
+                capital = ('A股代码', 'A股总股本', 'A股流通股本')
+                has_capital = float_shares is not None and all(
+                    list(cells.values()).count(k) == 1 and header[k] not in ambiguous for k in capital)
             else:
+                if has_capital and not any(header[k] in ambiguous for k in capital):
+                    total, issued = (_shares(cells.get(header[k])) for k in capital[1:])
+                    if total and issued and issued <= total:
+                        float_shares[cells[header[capital[0]]]] = issued
                 yield [cells[header[key]] for key in ('板块', 'A股代码', 'A股简称', 'A股上市日期')]
 
 
@@ -69,7 +91,7 @@ def parse_date(value):
     return dt.date.fromisoformat(value).isoformat()
 
 
-def collect(day, read):
+def collect(day, read, *, float_shares=None, bse_shares=None):
     securities, excluded, seen = {}, [], set()
 
     def add(board, code, name, listed, delisted=None):
@@ -104,7 +126,7 @@ def collect(day, read):
     refer = 'https://www.szse.cn/market/product/stock/list/index.html'
     meta = json.loads(read('szse-meta', SZSE + '/data', params, False, refer))[0]['metadata']
     require(meta['name'] == 'A股列表' and meta['subname'].strip() == day and meta['tabkey'] == 'tab1', 'stale SZSE report')
-    rows = list(shenzhen_rows(read('szse', SZSE, {'SHOWTYPE': 'xlsx', 'CATALOGID': '1110', 'TABKEY': 'tab1'}, False, refer)))
+    rows = list(shenzhen_rows(read('szse', SZSE, {'SHOWTYPE': 'xlsx', 'CATALOGID': '1110', 'TABKEY': 'tab1'}, False, refer), float_shares=float_shares))
     require(len(rows) == meta['recordcount'] > 0, 'incomplete SZSE workbook')
     for board, code, name, listed in rows:
         add({'主板': '深市主板', '创业板': '创业板'}[board], code, name, listed)
@@ -123,7 +145,17 @@ def collect(day, read):
                 len(page['content']) == page['numberOfElements'] > 0 and page['lastPage'] == (index == pages - 1), 'incomplete BSE page')
         for item in page['content']:
             require(item['xxjsrq'] == day.replace('-', '') and item['xxzqjb'] == 'T' and item['xxfcbj'] == '2', 'wrong BSE scope')
-            add('北交所', item['xxzqdm'], item['xxzqjc'], item['fxssrq'])
+            code = item['xxzqdm']
+            add('北交所', code, item['xxzqjc'], item['fxssrq'])
+            # BSE listed-company response. Field semantics cross-checked with
+            # AKShare 1.20.81, stock/issue/stock_info.py, stock_info_bj_name_code.
+            # Preserve page lineage. No rounding or inference from market value.
+            if bse_shares is not None and code in securities and re.fullmatch(r'92[0-9]{4}', code):
+                issued, total_shares = item.get('xxfxsgb'), item.get('xxzgb')
+                if (type(issued) is int and type(total_shares) is int
+                        and 0 < issued <= total_shares <= 9007199254740991):
+                    label = 'bse' if not index else f'bse-{index}'
+                    bse_shares.setdefault(label, {})[code] = issued
         received += len(page['content'])
         index += 1
     require(received == total, 'incomplete BSE listing')
@@ -135,7 +167,7 @@ def membership_digest(members):
     return hashlib.sha256(ordered.encode()).hexdigest()
 
 
-def verified_archive(directory, day):
+def verified_archive(directory, day, *, szse=None, bse=None):
     manifest = json.loads((directory / 'roster.json').read_text(encoding='utf-8'))
     require(manifest['schema'] == 1 and manifest['day'] == day, 'wrong archive date or schema')
     received = dt.datetime.fromtimestamp(manifest['receivedAt'] / 1000, CHINA)
@@ -156,10 +188,21 @@ def verified_archive(directory, day):
         require(hashlib.sha256(raw).hexdigest() == entry['sha256'], 'source checksum mismatch')
         return raw
 
-    members, excluded = collect(day, read)
+    workbook = sources.get('szse')
+    shares = {} if szse is not None else None
+    pages = {} if bse is not None else None
+    receipts = sources.copy()
+    members, excluded = collect(day, read, float_shares=shares, bse_shares=pages)
     require(not sources and members == manifest['securities'] and excluded == manifest['excluded'], 'archive membership mismatch')
     if 'securitiesSha256' in manifest:
         require(manifest['securitiesSha256'] == membership_digest(members), 'archive membership digest mismatch')
+    if bse is not None:
+        for label, stocks in pages.items():
+            bse[label] = dict(sourceHash=receipts[label]['sha256'], receivedAt=receipts[label]['receivedAt'],
+                              shares=stocks)
+    if szse is not None:
+        szse.update(sourceHash=workbook['sha256'], receivedAt=workbook['receivedAt'],
+                    shares={code: n for code, n in shares.items() if code in members})
     return members
 
 
@@ -243,9 +286,16 @@ if __name__ == '__main__':
     parser.add_argument('directory', type=Path)
     parser.add_argument('--recover', action='store_true')
     parser.add_argument('--verify-day', type=dt.date.fromisoformat, help='replay an existing dated archive offline')
+    parser.add_argument('--szse-capital', action='store_true', help='include verified SZSE and BSE float where available during offline verification')
     args = parser.parse_args()
+    if args.szse_capital and not args.verify_day:
+        parser.error('--szse-capital requires --verify-day')
     if args.verify_day:
         day = args.verify_day.isoformat()
-        print(membership_digest(verified_archive(args.directory / day, day)))
+        capital = {} if args.szse_capital else None
+        beijing = {} if args.szse_capital else None
+        digest = membership_digest(verified_archive(args.directory / day, day, szse=capital, bse=beijing))
+        print(json.dumps({'digest': digest, 'szse': capital, 'bse': beijing},
+                         separators=(',', ':')) if args.szse_capital else digest)
     else:
         archive(args.directory, dt.datetime.now(CHINA).date().isoformat(), recover=args.recover)

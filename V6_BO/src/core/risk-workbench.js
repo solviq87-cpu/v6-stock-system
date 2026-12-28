@@ -3,6 +3,7 @@
 // A common presentation contract over existing authority/evidence readers. No
 // caller of this module can submit an order, change a rule, or repair a ledger.
 const crypto = require('node:crypto');
+const {closingQuoteFacts,originalNewsFacts,originalEquityFacts}=require('./risk-workbench-original-coverage');
 const {validateEquityEvidence} = require('./account-equity-evidence');
 const {recoveryReview}=require('./fayo-risk-replay-review');
 const {riskState,copyStateEvidence,resolutionCheck,reductionCheck,recoveryBaseline}=require('./risk-state-contract');
@@ -121,18 +122,25 @@ function holdingNewsRows(research,equity,now){
   if(!held.size)return [];
   const identity=v=>typeof v==='string'&&v.length>0&&v.length<=120&&!/[\x00-\x1f\x7f]/.test(v);
   const groups=new Map();
-  for(const row of research.news.rows){
+  const rows=research.news.holdingWindow?.rows??research.news.rows;
+  if(!Array.isArray(rows)||rows.length>50)return [];
+  for(const row of rows){
     if(row?.current!==true)continue;
+    // A catalogue day is useful context, never a fabricated intraday clock.
+    const dateOnly=row.publishedAt===null&&row.source==='cninfo-operator-pdf'&&
+      /^\d{4}-\d{2}-\d{2}$/.test(row.publicationDate)&&Number.isFinite(Date.parse(row.publicationDate))&&
+      new Date(row.publicationDate).toISOString().slice(0,10)===row.publicationDate&&
+      time(row.receivedAt)&&row.receivedAt<8e15&&row.publicationDate<=new Date(row.receivedAt+28800000).toISOString().slice(0,10);
     if(!identity(row.source)||!identity(row.eventId)||!identity(row.sourceRevisionId)||
         !/^[a-f0-9]{64}$/.test(row.eventHash||'')||!['original','revised','retracted'].includes(row.kind)||
         !['source-declared-unverified','unknown','retracted'].includes(row.supportStatus)||
         (row.kind==='retracted')!==(row.supportStatus==='retracted')||
         !time(row.recordedAt)||row.recordedAt>now||!time(row.receivedAt)||row.receivedAt>row.recordedAt||
-        !time(row.publishedAt)||row.publishedAt>row.receivedAt||!Array.isArray(row.securities)||
+        !dateOnly&&(!time(row.publishedAt)||row.publishedAt>row.receivedAt)||!Array.isArray(row.securities)||
         row.securities.length>100||row.securities.some(code=>typeof code!=='string'||!/^\d{6}$/.test(code))||
         new Set(row.securities).size!==row.securities.length)continue;
     const key=hash([row.source,row.eventId]),content=hash([row.eventHash,row.sourceRevisionId,row.kind,
-      row.supportStatus,row.recordedAt,row.receivedAt,row.publishedAt,row.title,[...row.securities].sort()]);
+      row.supportStatus,row.recordedAt,row.receivedAt,row.publishedAt,row.publicationDate,row.title,[...row.securities].sort()]);
     const prior=groups.get(key);
     if(prior&&prior.content!==content)prior.conflict=true;
     else if(!prior)groups.set(key,{row,content,conflict:false});
@@ -144,18 +152,21 @@ function holdingNewsRows(research,equity,now){
       object:{type:'security',id:'all',label:'本账户持仓关联消息'},severity:'unknown',evidenceStatus:'partial',status:'unknown',
       facts:['同一原消息关联本账户 '+symbols.length+' 个持仓：'+symbols.join('、'),
         row.kind==='retracted'?'原消息已撤回；影响及原判断须重新核对':row.kind==='revised'?'原消息已修订；仅使用当前版本的证券关联':'原消息存在直接证券关联；影响方向尚未核验',
-        '来源声明标题（未经独立核验）：'+text(row.title)],
-      source:'原新闻证据档案与同一权威模拟账户',sourceAt:row.recordedAt,
+        '来源声明标题（未经独立核验）：'+text(row.title),
+        row.publishedAt===null?'公告披露日期 '+row.publicationDate+'，发布时间未核实，不参与盘中先后判定。':null],
+      source:'原新闻证据档案与同一权威模拟账户',sourceAt:row.recordedAt,firstKnowableAt:row.recordedAt,
       impact:'消息与持仓相关不等于已经确认利好、利空或实际经营影响',
       restrictions:['仅供站内证据核对，不授予消息外发或交易权限','撤回、忽略或静音消息均不解除原独立风险门禁'],
       checks:['核对原来源、原文、发布时间和修订链','分别核对关联持仓及原计划，不从手工申报或其他账户补造关联'],
       releaseConditions:['取得同一原事件的新证据后重新研究；缺失消息不能证明风险已解除'],
       references:{sourceEventId:row.eventId,sourceRevisionId:row.sourceRevisionId,eventHash:row.eventHash,
+        publisher:row.source,publishedAt:row.publishedAt,...(row.publishedAt===null?{publicationDate:row.publicationDate}:{}),
+        receivedAt:row.receivedAt,recordedAt:row.recordedAt,
         holdingSymbols:symbols,accountEpoch:equity.accountEpoch},priceDependent:false},now),canNotify:false}];
   });
 }
 function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityHistory=null,rules=null,actions=null,
-  stress=null,research=null,market={},system={},classifications=[],strategy=null,alerts=null,planAlerts=[],accountSafety=null}={}) {
+  stress=null,research=null,market={},system={},classifications=[],strategy=null,alerts=null,planAlerts=[],accountSafety=null,includeOriginalReadFacts=false,historicalQuoteCoverage=null}={}) {
   if(!['pool','pre'].includes(accountId)||!Number.isSafeInteger(now)||now<=0)throw Error('风险工作台账户或时钟无效');
   for(const item of [equity,equityHistory,rules,actions,stress,alerts,accountSafety])if(item?.accountId&&item.accountId!==accountId)
     throw Error('风险子报告与原账户不一致');
@@ -203,6 +214,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
       severity:good?'info':'unknown',evidenceStatus:good?'available':p.evidenceStatus||'missing',
       facts:good?['持仓原始报价 '+p.price+' 元']:list(p.reasons).length?p.reasons.map(missingText):['该持仓没有当前可用报价'],
       source:p.quote?.quoteSource||p.quote?.source||p.quote?.provider,sourceAt:p.quote?.quoteAt,
+      firstKnowableAt:good?p.quote?.receivedAt:null,
       impact:'该持仓估值与依赖实时价格的风险判断受影响',restrictions:good?[]:['不得借用接收时刻、旧价或其他周期价格触发退出'],
       checks:['核对原始报价、来源及冲突回执'],releaseConditions:['同标的原始报价通过原门禁且冲突已核对'],
       status:good?'resolved':'unknown',priceDependent:true,references:{kind:'position-valuation'}});
@@ -211,7 +223,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   add({rootCauseId:'market/evidence',category:'market',object:{type:'market',id:'A-share',label:'A股市场'},
     evidenceStatus:quoteCounts?.total?'partial':'missing',severity:'unknown',
     facts:[quoteCounts?'逐票近期 '+quoteCounts.recent+' / '+quoteCounts.total+'；近期不等于来源已认证':'尚无完整市场逐票证据',
-      ...list(research?.missing).filter(x=>x.domain==='market').map(x=>x.message)],
+      ...list(research?.missing).filter(x=>x.domain==='market').map(x=>x.message),...closingQuoteFacts(historicalQuoteCoverage,now)],
     source:'原市场风险证据',sourceAt:research?.market?.receivedAt,
     impact:'市场风险结论的覆盖和来源认证尚有限制',restrictions:['数据不足保持未知；不以缺数判定安全'],
     checks:['展开市场统计范围与逐票原始时点'],releaseConditions:['取得完整、同口径、可校验的市场证据'],status:'unknown'});
@@ -324,7 +336,7 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   }
   add({rootCauseId:'stock/news-evidence',category:'stock',object:{type:'security',id:'all',label:'个股新闻证据'},
     severity:'unknown',evidenceStatus:research?.news?.status==='observed-unverified'?'partial':'missing',
-    facts:[research?.news?.summary?'当前新闻档案 '+research.news.summary.currentEvents+' 项，来源声明仍需独立核验':'尚无可核验的个股新闻档案'],
+    facts:[research?.news?.summary?'当前新闻档案 '+research.news.summary.currentEvents+' 项，来源声明仍需独立核验':'尚无可核验的个股新闻档案',...(includeOriginalReadFacts?originalNewsFacts(research?.news,now):[])],
     source:'原新闻证据档案',sourceAt:null,impact:'缺少新闻不能判定个股不存在消息风险',restrictions:['不能用标题分类直接触发交易'],
     checks:['核对直接关联个股、原文与发布时间'],releaseConditions:['取得对应完整原始新闻证据'],status:'unknown'});
   for(const item of [...list(research?.supports),...list(research?.contra),...list(research?.missing).map(row=>({...row,missing:true}))].filter(item=>['news','manual-holdings'].includes(item.domain))){
@@ -370,7 +382,8 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   const gaps=list(equityHistory?.history?.gaps||equityHistory?.missing).map(missingText);
   add({rootCauseId:'account/equity-history',category:'portfolio',object:account,severity:'unknown',
     evidenceStatus:equityHistory?.history?.status==='observed'?'available':'partial',
-    facts:gaps.length?gaps:['权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示'],
+    facts:[...(gaps.length?gaps:['权益回撤仅代表有效连续观察区间；已结算盈亏曲线另行展示']),
+      ...(includeOriginalReadFacts?originalEquityFacts(equityHistory,now):[])],
     source:'原账户派生权益观察档',sourceAt:equityHistory?.history?.to,
     impact:'观察缺档或无法核对的资金变动会中断回撤统计',restrictions:['累计已结算盈亏回撤不能作为连续账户最大回撤'],
     checks:['核对观察起止时点、断档和资金变动'],releaseConditions:['所选窗口拥有完整、可核验的连续权益证据'],status:'unknown'});
@@ -392,11 +405,16 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
   for(const check of list(system.authorityChecks)){
     if(!['authority-unavailable','quote-reader-failed'].includes(check.kind)||!time(check.checkedAt)||check.checkedAt>now)continue;
     const failed=check.success===false,recovered=check.success===true&&check.recoveryConfirmed===true;
+    const quoteRead=check.kind==='quote-reader-failed';
+    const waiting=quoteRead&&check.success===true&&!recovered;
     add({rootCauseId:'system/'+check.kind,category:check.kind==='quote-reader-failed'?'data':'system',object:account,
       severity:failed?'critical':recovered?'info':'unknown',evidenceStatus:failed||recovered?'available':'missing',
-      source:check.source,sourceAt:check.checkedAt,dataAt:failed?null:check.dataAt??check.checkedAt,
-      facts:[failed?'原权威账户或关键报价读取失败，已记录本次后端错误事实':recovered?'原后端已完成对应恢复核验':'对应恢复证据仍不完整'],
-      impact:check.kind==='quote-reader-failed'?'报价读取链路不可可靠使用；不能据此推断任何个股正在下跌':'原账户状态当前不可可靠核验',
+      source:check.source,sourceAt:check.checkedAt,dataAt:failed?null:check.dataAt??(quoteRead?null:check.checkedAt),
+      facts:[failed?'原权威账户或关键报价读取失败，已记录本次后端错误事实':recovered?'原后端已完成对应恢复核验':
+        waiting?'原报价读取已完成，当前缺少有效逐票报价或完整账户估值，无法确认恢复':'对应恢复证据仍不完整'],
+      impact:recovered?'本次核验已通过，历史风险与账户约束仍按各自证据判断':
+        waiting?'不能用读取时间代替报价时间，也不能从缺价推断个股涨跌':
+        quoteRead?'报价读取链路不可可靠使用；不能据此推断任何个股正在下跌':'原账户状态当前不可可靠核验',
       restrictions:['沿原账户和报价门禁核验每次动作；本证据不生成新交易权限'],
       checks:['核对原账户、原数据链及同一实例角色；保全故障和恢复回执'],
       releaseConditions:[check.kind==='authority-unavailable'?'原账户读取并完成原账本完整性及对账校验':'取得原数据链恢复及有效逐票报价回执'],
@@ -451,7 +469,6 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
       facts:['本次原模块未返回该风险证据；原风险未解除',...list(saved.facts)],actionEvidence:null,
       resolutionBlockedReason:'等待同一原模块的新有效证据及相应恢复条件',canTrade:false});
   }
-  const retainedLevel=row=>row.status==='resolved'?0:Math.max(row.riskLevel||0,row.lastValidRisk?.riskLevel||0);
   const rows=[...grouped.values()].map(row=>{
     let next=typedRiskRow(row,now);
     const prior=list(alerts?.groups).find(group=>group.rootCauseId===row.rootCauseId);
@@ -470,16 +487,9 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
     return boundedSummary(next);
   }).sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||retainedLevel(b)-retainedLevel(a)||
     SEVERITY[a.severity]-SEVERITY[b.severity]||a.rootCauseId.localeCompare(b.rootCauseId));
-  const active=rows.filter(r=>r.status!=='resolved');
   return {schemaVersion:1,protocol:'fayo-risk-workbench-v1',version:VERSION,generatedAt:now,account,
     accountEpoch:equity?.accountEpoch||null,accountRevision:equity?.source?.accountRevision??null,
-    summary:{status:active.some(r=>r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess')?'incomplete-evidence':'observed',
-      actionable:active.filter(r=>['critical','warning'].includes(r.severity)).length,
-      unknown:active.filter(r=>r.severity==='unknown'||r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess').length,
-      highestRiskLevel:Math.max(0,...rows.map(retainedLevel))||null,
-      assessmentCounts:{detected:rows.filter(r=>r.assessmentState==='risk-detected').length,
-        notTriggered:rows.filter(r=>r.assessmentState==='not-triggered').length,unable:rows.filter(r=>r.assessmentState==='unable-to-assess').length},
-      categories:CATEGORIES.map(id=>({id,count:active.filter(r=>r.category===id).length}))},
+    summary:summarizeRiskRows(rows),
     risks:rows,equity,equityHistory,rules,actions,stress,alerts,
     recoveryReview:recoveryReview({equity,rules,actions,rows,now}),
     equityMissingMessages:list(equity?.missing).map(missingText),stressMissingMessages:list(stress?.missing).map(missingText),
@@ -489,11 +499,29 @@ function buildRiskWorkbench({accountId='pool',now=Date.now(),equity=null,equityH
     scope:'派生风险证据；权限、资金、持仓、成交及交易资格继续由原账户服务裁决'};
 }
 
+const retainedLevel=row=>row.status==='resolved'?0:Math.max(row.riskLevel||0,row.lastValidRisk?.riskLevel||0);
+function summarizeRiskRows(rows){
+  const active=rows.filter(r=>r.status!=='resolved');
+  return {status:active.some(r=>r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess')?'incomplete-evidence':'observed',
+      actionable:active.filter(r=>['critical','warning'].includes(r.severity)).length,
+      unknown:active.filter(r=>r.severity==='unknown'||r.evidenceStatus!=='available'||r.assessmentState==='unable-to-assess').length,
+      highestRiskLevel:Math.max(0,...rows.map(retainedLevel))||null,
+      assessmentCounts:{detected:rows.filter(r=>r.assessmentState==='risk-detected').length,
+        notTriggered:rows.filter(r=>r.assessmentState==='not-triggered').length,unable:rows.filter(r=>r.assessmentState==='unable-to-assess').length},
+      categories:CATEGORIES.map(id=>({id,count:active.filter(r=>r.category===id).length}))};
+}
+
 function filterRiskWorkbench(report,code) {
   if(!code)return report;
   if(!/^\d{6}$/.test(code))throw Error('风险标的代码无效');
-  return {...report,selectedCode:code,risks:report.risks.filter(r=>r.rootCauseId.startsWith('news/holding/')?
-      list(r.references?.holdingSymbols).includes(code):!['security','manual-security'].includes(r.object.type)||r.object.id===code||r.object.id==='all'),
+  // Keep the full account totals distinct from the selected and shared rows.
+  const matches=r=>r.rootCauseId.startsWith('news/holding/')?
+    list(r.references?.holdingSymbols).includes(code):['security','manual-security'].includes(r.object.type)&&r.object.id===code;
+  const risks=report.risks.filter(r=>matches(r)||(!r.rootCauseId.startsWith('news/holding/')&&
+    (!['security','manual-security'].includes(r.object.type)||r.object.id==='all')));
+  const direct=risks.filter(matches);
+  return {...report,selectedCode:code,risks,summary:summarizeRiskRows(risks),accountSummary:report.summary,
+    securitySummary:{code,roots:direct.map(r=>r.rootCauseId),counts:direct.length?summarizeRiskRows(direct):null},
     actions:report.actions?{...report.actions,items:report.actions.items.filter(r=>r.code===code)}:null};
 }
 module.exports={buildRiskWorkbench,filterRiskWorkbench,riskForPlanAlert,planRootCause,riskRow,missingText,VERSION};

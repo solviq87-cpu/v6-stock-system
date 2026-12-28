@@ -16,9 +16,11 @@ function capture(t){
  class Clock extends Date{static now(){return tick;}}
  // Exercise the actual normalizer and batching functions. No transport
  // implementation is loaded into this context.
- const context=vm.createContext({Date:Clock,EM:'https://eastmoney.invalid',delay:async()=>{},_srcWarn(){},
+ const context=vm.createContext({
+  require(name){assert.equal(name,'./src/core/fund-batch-coverage');return require('../src/core/fund-batch-coverage');},
+  Date:Clock,EM:'https://eastmoney.invalid',delay:async()=>{},_srcWarn(){},
   curlGet:async()=>assert.fail('unexpected fallback'),dedup:async(k,run)=>run()});
- for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','fetchBatchFlowEM']){
+ for(const name of ['pool','observedFlowNumber','uniqueFlowRows','flowProvenance','orderSizeFields','fetchBatchFlowEM']){
   const start=source.indexOf('function '+name+'('),end=source.indexOf('\n}\n',start);
   assert.ok(start>=0&&end>start);
   vm.runInContext(source.slice(source.slice(start-6,start)==='async '?start-6:start,end+2),context);

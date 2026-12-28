@@ -67,3 +67,16 @@ test('status card summary uses card ink instead of dark-theme lavender',()=>{
  assert.match(css,/\.fy-research-status summary\{color:var\(--product-ink/);
  assert.match(css,/\.fy-research-status \.fy-card-facts dt\{opacity:1;/);
 });
+
+test('one workspace shares byte-identical publication checks and refuses changed receipts and duplicate versions',async()=>{
+ const {createPublicationReader}=await import('../public/nova/published-research-contract.mjs');
+ const verify=createPublicationReader(),one=PUBLISHED_RESEARCH[0];
+ const [card,detail]=await Promise.all([verify([one]),verify(structuredClone([one]))]);
+ assert.equal(card.length,1);
+ assert.strictEqual(card,detail);
+ assert.equal(await verify([{...one,receipt:one.receipt+' '}]),null);
+ assert.equal(await verify([one,one]),null);
+ assert.equal((await verify([one])).length,1);
+ assert.deepEqual(await verify([]),[]);
+ assert.equal(await verify(null),null);
+});

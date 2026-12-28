@@ -1,0 +1,29 @@
+{
+  "registered": 126,
+  "scopes": {
+    "历史取样有返回": 14,
+    "原请求失败或无返回": 6,
+    "无匹配回执": 100,
+    "部分范围或关联原件": 5,
+    "仅文档": 1
+  },
+  "byAccess": {
+    "permission-review": 45,
+    "guarded-research": 2,
+    "registered-only": 50,
+    "credentials-required": 27,
+    "client-required": 2
+  },
+  "independenceVerified": false,
+  "live": false,
+  "production": false,
+  "coverageRows": 126,
+  "sourceSha256": "0665e7c218c27d174221850e116e087e2b252aed763dc1ce601e1e290c9891d9",
+  "reportSha256": "0b93b74430ac6fbc43e19c5f8ca0e77af6b5aa9559b1b8ba7a13052c466dfdf8",
+  "recoveryActions": 126,
+  "supplements": [
+    "eastmoney",
+    "tencent",
+    "sina"
+  ]
+}

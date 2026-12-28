@@ -1,0 +1,431 @@
+{
+  "pages": [
+    {
+      "width": 1440,
+      "code": "600519",
+      "rawArchiveSha256": "8a7bf4bc44aae4ef3815b21e874023acaeec705925e478318e157a88146860c9",
+      "input": {
+        "symbol": "600519",
+        "provider": "imported",
+        "observedAt": 1797721953652,
+        "priceBasis": "unadjusted",
+        "from": "2026-06-26",
+        "to": "2026-12-18",
+        "bars": 120
+      },
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600519",
+                "name": "XD贵州茅",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      },
+      "ledgerPostsWithoutHistory": 0,
+      "metrics": {
+        "end": "2026-12-18",
+        "close": 1516.44,
+        "prior20": "2026-11-20",
+        "close20": 1485.75,
+        "ma50": 1431.407,
+        "ma5": 1521.452,
+        "ma20": 1498.71,
+        "ma5Prev": 1526.5639999999999,
+        "ma20Prev": 1497.1755,
+        "vol20": 4048725,
+        "atr14": 29.598571428571454,
+        "rsi14": 64.7481181239143
+      },
+      "conditions": {
+        "red_three_soldiers": "not_matched",
+        "three_black_crows": "not_matched",
+        "bullish_engulfing": "not_matched",
+        "bearish_engulfing": "not_matched",
+        "hammer_rebound": "not_matched",
+        "shooting_star": "not_matched",
+        "morning_star": "not_matched",
+        "evening_star": "not_matched",
+        "ma5_ma20_volume": "not_matched",
+        "breakout20_liquid": "insufficient_data",
+        "high_tight_flag": "not_matched",
+        "momentum20_above_ma50": "not_matched",
+        "breakdown20_volume": "not_matched",
+        "heavy_distribution": "not_matched",
+        "ma5_ma20_death_cross": "not_matched",
+        "limit_up_shakeout_main": "insufficient_data",
+        "support_stabilization": "not_matched"
+      },
+      "score": 0,
+      "passed": false,
+      "verifiedLive": false,
+      "importMatches": true,
+      "strictRefusal": "600519 2026-06-26 逐日ST、停牌及可交易状态缺失或冲突",
+      "cleared": true
+    },
+    {
+      "width": 390,
+      "code": "600000",
+      "rawArchiveSha256": "b50daccbcd8618b8bae8defc286b522ba06d445654e03a5f828a3a2ec5881749",
+      "input": {
+        "symbol": "600000",
+        "provider": "imported",
+        "observedAt": 1797721950140,
+        "priceBasis": "unadjusted",
+        "from": "2026-06-26",
+        "to": "2026-12-18",
+        "bars": 120
+      },
+      "funnel": {
+        "total": 1,
+        "remaining": 0,
+        "steps": [
+          {
+            "id": "quality",
+            "label": "来源与数据质量",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "risk",
+            "label": "原有风险过滤",
+            "before": 1,
+            "after": 1,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          },
+          {
+            "id": "strategy",
+            "label": "原有策略条件",
+            "before": 1,
+            "after": 0,
+            "removed": 1,
+            "unknown": 0,
+            "samples": [
+              {
+                "symbol": "600000",
+                "name": "浦发银行",
+                "reason": "原有策略条件未通过或缺少评估"
+              }
+            ]
+          },
+          {
+            "id": "eligibility",
+            "label": "原有候选资格",
+            "before": 0,
+            "after": 0,
+            "removed": 0,
+            "unknown": 0,
+            "samples": []
+          }
+        ],
+        "rankingModified": false,
+        "stageAblation": {
+          "status": "descriptive-only",
+          "rows": [
+            {
+              "stage": "quality",
+              "label": "来源与数据质量",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "risk",
+              "label": "原有风险过滤",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 0
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "strategy",
+              "label": "原有策略条件",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "eligibility",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            },
+            {
+              "stage": "eligibility",
+              "label": "原有候选资格",
+              "exclusiveExplicitFailures": 0,
+              "exclusiveUnknown": 0,
+              "sharedFailures": [
+                {
+                  "stage": "quality",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "risk",
+                  "bothExplicitFailures": 0
+                },
+                {
+                  "stage": "strategy",
+                  "bothExplicitFailures": 1
+                }
+              ],
+              "completeInputPasses": 0,
+              "diagnosticPassesWithoutOneExplicitGate": 0,
+              "netReturnDelta": null,
+              "canTrade": false
+            }
+          ],
+          "knownAllStages": 1,
+          "baselinePasses": 0,
+          "approvalChanged": false,
+          "canTrade": false,
+          "basis": "同一输入池已有原判定；未知不放行，重叠失败不相加；仅门禁敏感性，非收益消融"
+        },
+        "meaning": "本次输入池按现有判定顺序对账；每只股票只在首次淘汰步骤计数，不扩张为全市场覆盖，不授予交易许可"
+      },
+      "ledgerPostsWithoutHistory": 0,
+      "metrics": {
+        "end": "2026-12-18",
+        "close": 10.41,
+        "prior20": "2026-11-20",
+        "close20": 10.87,
+        "ma50": 10.189000000000002,
+        "ma5": 10.363999999999999,
+        "ma20": 10.4185,
+        "ma5Prev": 10.358,
+        "ma20Prev": 10.441500000000001,
+        "vol20": 69644085,
+        "atr14": 0.23428571428571437,
+        "rsi14": 57.627118644067764
+      },
+      "conditions": {
+        "red_three_soldiers": "not_matched",
+        "three_black_crows": "not_matched",
+        "bullish_engulfing": "not_matched",
+        "bearish_engulfing": "not_matched",
+        "hammer_rebound": "not_matched",
+        "shooting_star": "not_matched",
+        "morning_star": "not_matched",
+        "evening_star": "not_matched",
+        "ma5_ma20_volume": "not_matched",
+        "breakout20_liquid": "insufficient_data",
+        "high_tight_flag": "not_matched",
+        "momentum20_above_ma50": "not_matched",
+        "breakdown20_volume": "not_matched",
+        "heavy_distribution": "not_matched",
+        "ma5_ma20_death_cross": "not_matched",
+        "limit_up_shakeout_main": "insufficient_data",
+        "support_stabilization": "not_matched"
+      },
+      "score": 0,
+      "passed": false,
+      "verifiedLive": false,
+      "importMatches": true,
+      "strictRefusal": "600000 2026-06-26 逐日ST、停牌及可交易状态缺失或冲突",
+      "cleared": true
+    }
+  ],
+  "denied": [
+    "/api/research/scan",
+    "/api/research/ledger",
+    "/api/research/cache-scan",
+    "/api/research/cache-ledger"
+  ],
+  "pushCalls": 0
+}

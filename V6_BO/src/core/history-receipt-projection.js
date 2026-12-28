@@ -36,7 +36,7 @@ async function verifyHistoryReceipt(bytes,{maxBytes=1024*1024}={}){
     !clock(retrievedAt)||!clock(r.startedAt)||r.startedAt>retrievedAt||stock.observedAt!==retrievedAt||
     p?.provider!==provider||p?.source!==provider||p?.retrievedAt!==retrievedAt||p?.firstObservedAt!==retrievedAt||
     p?.hashBasis!=='raw-response-bytes'||r.canTrade!==false||r.canNotify!==false||r.verifiedLive!==false||
-    r.researchOnly!==true||[r,stock].some(v=>marketEvidenceAdverse(v,{historical:true}))||
+    r.researchOnly!==true||[r,stock,p,e].some(v=>marketEvidenceAdverse(v,{historical:true}))||
     e?.encoding!=='base64'||typeof e.data!=='string'||!Array.isArray(stock.bars)||!stock.bars.length)
   throw Error('日线回执身份、状态或时间无效');
  const raw=Buffer.from(e.data,'base64');

@@ -9,7 +9,9 @@ const { stripNoise } = require('./_codescan.js');
 
 const SV = fs.readFileSync(path.join(__dirname, 'server.js'), 'utf8');
 const SVK = stripNoise(SV, { keepStrings: true });
-const HTML = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+const shell = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+if(!/<script[^>]*src="\/assets\/app\.js(?:\?[^"]*)?"/.test(shell))throw Error('入口未引用原业务资源');
+const HTML = shell + '\n' + fs.readFileSync(path.join(__dirname,'public','assets','app.js'),'utf8');
 const HTMLK = stripNoise(HTML, { keepStrings: true });
 
 let pass = 0, fail = 0;
@@ -35,7 +37,8 @@ console.log('\n[1] ⑤ 个股搜索 + 分析：后端接口契约');
 {
   const searchBlk = (() => {
     const i = SVK.indexOf("p === '/api/search' && req.method === 'GET'");
-    return i < 0 ? '' : SVK.slice(i, i + 700);
+    const end = SVK.indexOf('\n  }', i);
+    return i < 0 || end < 0 ? '' : SVK.slice(i, end);
   })();
   const anaBlk = (() => {
     const i = SVK.indexOf("p === '/api/analyze' && req.method === 'GET'");
@@ -46,11 +49,11 @@ console.log('\n[1] ⑤ 个股搜索 + 分析：后端接口契约');
   ok(!!anaBlk && /analyzeStock\(code,\s*isEditorReq\(req,\s*tok\)\)/.test(anaBlk), '/api/analyze 调用 analyzeStock 并按 isEditorReq 裁剪私密层');
   const af = bodyAt(SVK, 'analyzeStock');
   ok(!!af, 'analyzeStock 函数存在');
-  ok(!!af && /klineRows\(code\)/.test(af), 'analyzeStock 走 klineRows（与精选池同源三级缓存）');
+  ok(!!af && /detailBars\(code\)/.test(af) && /klineRows\(code,60,/.test(bodyAt(SVK,'detailBars')), 'analyzeStock 走 klineRows（与精选池同源三级缓存）');
   ok(!!af && /klineMaOf\(tail\)/.test(af), 'analyzeStock 下发均线 MA');
   ok(!!af && /klineMarksOf\(code,\s*tail\)/.test(af), 'analyzeStock 下发算法买卖点/锁仓标注');
   ok(!!af && /washVsDistribute\(tail,\s*flowRec\)/.test(af), 'analyzeStock 含洗盘/出货判定');
-  ok(!!af && /klineFlowOf\(code\)/.test(af), 'analyzeStock 含当日四级资金流');
+  ok(!!af && /detailFlow\(code\)/.test(af) && /klineFlowOf\(code\)/.test(bodyAt(SVK,'detailFlow')), 'analyzeStock 含当日四级资金流');
   ok(!!af && /briefOfDay\(tail,\s*tail\.length\s*-\s*1,\s*mk/.test(af), 'analyzeStock 含当日聚焦简析 briefOfDay');
   ok(!!af && /paperHidden/.test(af), 'analyzeStock 只读身份给 paperHidden 说明（私密层不漏）');
 }

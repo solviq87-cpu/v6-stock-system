@@ -1,0 +1,87 @@
+[
+  {
+    "kind": "initial",
+    "observed": {
+      "scope": "http://127.0.0.1:8787/",
+      "active": "activated",
+      "waiting": null,
+      "controlled": true,
+      "caches": [
+        {
+          "name": "quant-dashboard-m-20261217ao-h-51ef543719a0",
+          "total": 141,
+          "api": 0,
+          "digest": "9a08721caf384163c0891527472e2757c275cce8f8e83554c363b678a45fb177"
+        }
+      ]
+    },
+    "expected": "9a08721caf384163c0891527472e2757c275cce8f8e83554c363b678a45fb177",
+    "httpErrors": []
+  },
+  {
+    "kind": "after",
+    "status": "requested",
+    "observed": {
+      "scope": "http://127.0.0.1:8787/",
+      "active": "activated",
+      "waiting": null,
+      "controlled": true,
+      "caches": [
+        {
+          "name": "quant-dashboard-m-20261217ao-h-ea2f599059c0",
+          "total": 132,
+          "api": 0,
+          "digest": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c"
+        }
+      ]
+    },
+    "expected": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c",
+    "httpErrors": []
+  },
+  {
+    "kind": "reload",
+    "http": 200,
+    "worker": true,
+    "digest": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c",
+    "observed": {
+      "scope": "http://127.0.0.1:8787/",
+      "active": "activated",
+      "waiting": null,
+      "controlled": true,
+      "caches": [
+        {
+          "name": "quant-dashboard-m-20261217ao-h-ea2f599059c0",
+          "total": 140,
+          "api": 0,
+          "digest": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c"
+        }
+      ]
+    },
+    "expected": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  {
+    "kind": "offline",
+    "result": {
+      "status": 503,
+      "private": false
+    },
+    "observed": {
+      "scope": "http://127.0.0.1:8787/",
+      "active": "activated",
+      "waiting": null,
+      "controlled": true,
+      "caches": [
+        {
+          "name": "quant-dashboard-m-20261217ao-h-ea2f599059c0",
+          "total": 140,
+          "api": 0,
+          "digest": "1f62c9ed072554f20c3dbee7344ac5cda621d79d17fcf9b8072c0c9566a36e0c"
+        }
+      ]
+    }
+  }
+]

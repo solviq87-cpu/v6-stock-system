@@ -430,3 +430,16 @@ test('private storage rejects public paths and symlinks', (t) => {
   fs.symlinkSync(x.dir, path.join(x.dir, 'link'));
   assert.throws(() => M.view(path.join(x.dir, 'link', 'loop')));
 });
+
+test('reading a manual ledger does not initialize the strategy validation graph',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'manual-read-import-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const source=`
+    const loop=require('./src/core/manual-decision-loop');
+    loop.view(process.argv[1]);
+    process.stdout.write(require.cache[require.resolve('./src/core/learning-profile-registry')]?'loaded':'deferred');
+  `;
+  const result=require('node:child_process').execFileSync(process.execPath,['-e',source,dir],
+    {cwd:path.resolve(__dirname,'..'),encoding:'utf8'});
+  assert.equal(result,'deferred');
+});

@@ -14,8 +14,26 @@ const names={'radar/market-discovery':'市场异动','radar/prior-high':'突破�
 export function validCohortScope({fromDay,day,code=null}={},through=day){
  return date(fromDay)&&date(day)&&date(through)&&fromDay<=day&&day<=through&&(epoch(day)-epoch(fromDay))/DAY<31&&(code===null||codeOk(code));
 }
+const unknownLabels={
+ 'calendar-unknown':'交易日历待核','archive-incomplete':'档案不完整','original-anchor-unknown':'首次确认原价缺证',
+ 'awaiting-root-bound-outcome':'原信号待关联','outcome-archive-unavailable':'结果档案不可用','missing-bar':'缺日线',
+ 'awaiting-review':'待核对','invalid-bar':'日线无效','conflict':'证据冲突','suspended-or-no-volume':'停牌或无量',
+ 'basis-unknown':'复权口径待核','volume-unknown':'成交量缺证','corporate-action-present':'窗口发生公司行为',
+ 'corporate-action-unknown':'公司行为缺证','invalid-return':'价格变化无效','invalid-outcome':'结果回执无效'
+};
+function reasonCounts(s){
+ if(!Object.hasOwn(s,'unknownByReason'))return true;
+ const reasons=s.unknownByReason;
+ return !!reasons&&typeof reasons==='object'&&!Array.isArray(reasons)&&
+  Object.entries(reasons).every(([key,n])=>Object.hasOwn(unknownLabels,key)&&count(n)&&n>0)&&
+  Object.values(reasons).reduce((a,n)=>a+n,0)===s.unknown;
+}
+function reasonLine(s){
+ const parts=Object.entries(s.unknownByReason||{}).map(([k,n])=>unknownLabels[k]+' '+n);
+ return parts.length?' · 未判定原因 '+parts.join('、'):'';
+}
 function stats(s){
- return s&&fields.every(k=>count(s[k]))&&count(s.observedDays)&&s.observedDays<=s.observed&&
+ return s&&reasonCounts(s)&&fields.every(k=>count(s[k]))&&count(s.observedDays)&&s.observedDays<=s.observed&&
   s.observed+s.pending+s.unknown===s.samples&&s.positive+s.negative+s.flat===s.observed&&
   (s.samples?equal(s.coverage,s.observed/s.samples):s.coverage===null)&&
   (s.observed?finite(s.averagePriceChangePct)&&s.observedDays>0&&equal(s.positiveRatePct,100*s.positive/s.observed):
@@ -23,6 +41,9 @@ function stats(s){
 }
 function conserve(total,parts){
  if(!parts.every(stats)||!fields.every(k=>parts.reduce((n,p)=>n+p[k],0)===total[k]))return false;
+ if(parts.some(p=>Object.hasOwn(p,'unknownByReason')!==Object.hasOwn(total,'unknownByReason')))return false;
+ if(total.unknownByReason&&Object.keys(unknownLabels).some(k=>
+  parts.reduce((n,p)=>n+(p.unknownByReason[k]||0),0)!==(total.unknownByReason[k]||0)))return false;
  if(parts.some(p=>p.observedDays>total.observedDays)||parts.reduce((n,p)=>n+p.observedDays,0)<total.observedDays)return false;
  if(!total.observed)return true;
  return equal(total.averagePriceChangePct,parts.reduce((n,p)=>n+(p.observed?p.averagePriceChangePct*(p.observed/total.observed):0),0));
@@ -85,9 +106,20 @@ function historicalRanking(strategies,complete){
  if(groups.length>8)out.push('共有 '+groups.length+' 个原供应商，仅展示前8个来源的独立排序。');
  return [...out,'各规则观察样本可重叠或不同；这是指定留存范围内的历史描述排序，不是可比收益认证、买卖建议或实时选股权重。'];
 }
+// A weekend can rule out an A-share close. The actual session still comes
+// from the exchange calendar, which may move the observation later.
+export function radarWeekend(d){
+ return [0,6].includes(new Date(epoch(d)).getUTCDay());
+}
+function earliestCloseAfter(d){
+ let t=Date.parse(d+'T15:10:00+08:00')+DAY;
+ while(radarWeekend(new Date(t).toISOString().slice(0,10)))t+=DAY;
+ return t;
+}
 function dailyReadout(r){
  const header='每日信号战绩（按原发现日期归集）';
  // An old backend may omit the additive field; never reconstruct it from totals.
+ if(r.counts.observed&&r.asOf<earliestCloseAfter(r.fromDay))return null;
  if(r.daily===undefined)return [header,'当前服务未提供逐日回执；每日战绩未知。'];
  const rows=r.daily,c=r.counts,keys=new Set(),cellFields=['retainedCells','readCells','unavailableCells'];
  if(!Array.isArray(rows)||rows.length>31)return null;
@@ -97,6 +129,11 @@ function dailyReadout(r){
    !d.retainedCells||d.retainedCells>r.limits.securityDayCells||d.readCells+d.unavailableCells!==d.retainedCells||
    d.unattributedRoots>d.samples||d.observedDays!==(d.observed?1:0)||
    !d.readCells&&(d.samples!==0||d.discardedDuplicateOccurrences!==0))return null;
+  if(d.observed&&r.asOf<earliestCloseAfter(d.day))return null;
+  if(Object.hasOwn(d,'latestTargetDay')||Object.hasOwn(d,'latestReceivedAt')){
+   if(!d.observed||!date(d.latestTargetDay)||d.latestTargetDay<=d.day||radarWeekend(d.latestTargetDay)||!time(d.latestReceivedAt)||
+      d.latestReceivedAt<Date.parse(d.latestTargetDay+'T15:10:00+08:00')||d.latestReceivedAt>r.asOf)return null;
+  }
   keys.add(d.day);
  }
  if(!conserve(c,rows)||rows.reduce((n,d)=>n+d.observedDays,0)!==c.observedDays||
@@ -108,14 +145,14 @@ function dailyReadout(r){
   const detail=d.day+' · 已读证券日单元 '+d.readCells+'/'+d.retainedCells+' · 不可用 '+d.unavailableCells+
     ' · 排除重复出现 '+d.discardedDuplicateOccurrences+' · 未归属规则根 '+d.unattributedRoots;
   if(!d.readCells){lines.push(detail+' · 当日战绩未知（档案不可用）');continue;}
-  lines.push(detail+((d.unavailableCells||d.discardedDuplicateOccurrences)?' · 仅可核验子集：':' · 留存范围：')+summary(d));
+  lines.push(detail+((d.unavailableCells||d.discardedDuplicateOccurrences)?' · 仅可核验子集：':' · 留存范围：')+summary(d)+reasonLine(d));
  }
  return lines;
 }
 export function cohortReadout(r,request){
  const unknown=['跨日战绩回执待核验'];
  if(!validCohortScope(request)||r?.schemaVersion!==1||r.scope!=='editor-public-radar-strategy-cohort-v1'||
-  r.fromDay!==request.fromDay||r.day!==request.day||r.code!==request.code||!time(r.asOf)||new Date(r.asOf+28800000).toISOString().slice(0,10)<r.day||
+  r.fromDay!==request.fromDay||r.day!==request.day||r.code!==request.code||!time(r.asOf)||r.asOf>Date.now()||new Date(r.asOf+28800000).toISOString().slice(0,10)<r.day||
   r.basis!=='first-discovery-to-next-session-close-gross-price-change'||!['fullMarketCertified','historyCompletenessCertified','performanceCertified','rankingModified','canTrade'].every(k=>r[k]===false)||
   !['independentEvidenceCount','probability','winRate','realizedProfit'].every(k=>r[k]===null))return unknown;
  const header=(r.code||'所请求留存范围')+' · '+r.fromDay+' 至 '+r.day+' · 截至 '+dateTime(r.asOf);
@@ -135,13 +172,16 @@ export function cohortReadout(r,request){
  const complete=r.scopeComplete&&c.unattributedRoots===0,keys=new Set(),lines=[];
  for(const g of r.strategies){
   const key=JSON.stringify([g?.id,g?.version]),ps=g?.providers;
-  if(keys.has(key)||!label(g?.id)||!label(g.version)||!stats(g)||!g.samples||g.samples>c.samples-c.unattributedRoots||g.observed>c.observed||
+  // Strategies can overlap. Each one is still a subset of the same roots.
+  if(keys.has(key)||!label(g?.id)||!label(g.version)||!stats(g)||!g.samples||g.samples>c.samples-c.unattributedRoots||
+    fields.some(k=>g[k]>c[k])||g.observedDays>c.observedDays||
+    g.observed>0&&g.observed===c.observed&&!equal(g.averagePriceChangePct,c.averagePriceChangePct)||
     !Array.isArray(ps)||!ps.length||ps.length>g.samples||!conserve(g,ps)||g.providerScope!==(ps.length>1?'mixed-original-providers':'single-original-provider')||
     !comparison(g,complete,ps.length>1)||new Set(ps.map(x=>x.provider)).size!==ps.length||
     !ps.every(x=>label(x.provider)&&comparison(x,complete))||!conserve(g.early,ps.map(x=>x.early))||!conserve(g.late,ps.map(x=>x.late)))return unknown;
   keys.add(key);
   if(lines.length<24){
-   const group=[(names[g.id]||g.id)+' · '+g.version,summary(g),assessmentLine(g.assessment)];
+   const group=[(names[g.id]||g.id)+' · '+g.version,summary(g)+reasonLine(g),assessmentLine(g.assessment)];
    for(const x of ps.slice(0,8))group.push('原供应商 '+x.provider+'：'+summary(x),
     '前期 '+summary(x.early),'后期 '+summary(x.late),assessmentLine(x.assessment));
    if(ps.length>8)group.push('仅展示前8个供应商分层；请缩小范围查看其余。');
@@ -151,9 +191,10 @@ export function cohortReadout(r,request){
  if(r.status==='no-public-records'&&r.strategies.length)return unknown;
  const daily=dailyReadout(r);if(!daily)return unknown;
  return [header,'留存证券日单元 '+r.readCells+'/'+r.retainedCells+' · 不可用 '+r.unavailableCells+(r.scopeComplete?'':' · 范围内证据有缺口'),
-  '原根描述统计：'+summary(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
+  '原根描述统计：'+summary(c)+reasonLine(c),'歧义根 '+c.ambiguousRoots+' · 排除重复出现 '+c.discardedDuplicateOccurrences+' · 未归属规则根 '+c.unattributedRoots,
   ...(r.status==='no-public-records'?['所请求留存范围没有公开记录；不代表全市场或完整历史零信号。']:[]),
-  '前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
+  '观察起点只取首次公开确认时冻结的未复权原价，终点为下一交易日收盘。缺少原价不补算，不代表已送达或成交。',
+  r.fromDay===r.day?'单日只看当日信号，不作前后期比较。':'前期截止 '+r.splitDay+'，后期为之后至 '+r.day+'；每期至少8个观察、3个发现日、80%覆盖，仅供研究比较。',
   ...daily,...historicalRanking(r.strategies,complete),...lines.flat(),...(r.strategies.length>24?['规则版本共 '+r.strategies.length+' 个，仅展示前24个，请缩小范围。']:[]),
   '不同规则样本可能重叠；价格变化不是实际盈亏、交易胜率、正式衰减认证或上涨概率。'];
 }

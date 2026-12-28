@@ -42,13 +42,13 @@ function strip(s) {
 console.log('\n=== ig 轮盖戳归属日守门（#262）===\n');
 
 // ① dataTradeDay 探测语义（沙箱真跑，mock em.fetchKline）
-const mkDataDay = (rows, doThrow, machineDay) => new Function([
-  'let _dataDay = { v: null, t: 0 }, _dataDayOk = false;',
+const mkDataDay = (rows, doThrow, machineDay) => new Function('require',[
+  'let _dataDay = { v: null, t: 0 }, _dataDayOk = false, _dayProbe=null;',
   'const em = { fetchKline: async () => { ' + (doThrow ? 'throw new Error("net down");' : 'return { rows: ' + JSON.stringify(rows) + ' };') + ' } };',
-  'const lastTradeDay = () => "' + machineDay + '";',
+  'const marketDisplaySession=()=>({day:"'+machineDay+'",openDay:true,minute:600}),isTradeDay=()=>true;',
   grab(/async function dataTradeDay\(\) \{/),
   'return { dataTradeDay, okOf: () => _dataDayOk };'
-].join('\n'))();
+].join('\n'))(require);
 
 (async () => {
 // 盘前场景：机器日期 20261016（周四·今天），K线末行是 10-15（昨日）→ 必须返回昨日 + ok=true
@@ -77,7 +77,7 @@ const mkDataDay = (rows, doThrow, machineDay) => new Function([
   const body = strip(grab(/async function refreshSectorsZT\(\) \{/));
   ok('refreshSectorsZT 用 await dataTradeDay() 取日期参数', /const _dataDay = await dataTradeDay\(\);/.test(body));
   ok('refreshSectorsZT 不再直接用 lastTradeDay()（剥注释版无此调用）', !/lastTradeDay\(\)/.test(body));
-  ok('refreshSectorsZT 记录探测状态 S.ztDayProbed = _dataDayOk', /S\.ztDayProbed = _dataDayOk;/.test(body));
+  ok('refreshSectorsZT 记录探测状态 S.ztDayProbed = _dataDayOk', /const ztDayProbed = _dataDayOk;/.test(body) && /S\.ztDayProbed = ztDayProbed;/.test(body));
   ok('fetchZTPool 的日期参数来自探测日 _ztDay', /em\.fetchZTPool\(_ztDay\)/.test(body));
 }
 
@@ -104,8 +104,8 @@ const mkDataDay = (rows, doThrow, machineDay) => new Function([
 }
 
 // ⑤ 状态与出口：ztDayProbed 声明 + /api/state 下发 + 启动恢复标未探测
-ok('S 声明 ztDayProbed 字段（默认 true，探测失败才转假）', /ztDayProbed: true,/.test(src));
-ok('/api/state 下发 ztDayProbed（面板/诊断可见"戳不可信"）', /ztDayProbed: S\.ztDayProbed !== false,/.test(src));
+ok('S 声明 ztDayProbed 字段（未验证前默认 false）', /ztDayProbed: false,/.test(src));
+ok('/api/state 下发 ztDayProbed（面板/诊断可见"戳不可信"）', /ztDayProbed: D\.ztDayProbed === true && .*normalizeDay\(D\.ztDay\),/.test(src));
 {
   // 定位启动恢复段：用「快照恢复」独有的赋值串锚定，不按文件名猜位置
   // ⛔ 2026-10-28 改锚点：恢复时先过涨停家数口径（_bp = A.ztTallyOf(z.pool)），

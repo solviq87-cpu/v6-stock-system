@@ -1,0 +1,255 @@
+[
+  {
+    "mode": "duplicate-content",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "research-cycle-completed-not-certified",
+    "result": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  },
+  {
+    "mode": "duplicate-name",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "preview-ready",
+        "nextAction": "run-observe-research-cycle",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "research-cycle-completed-not-certified",
+    "result": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  },
+  {
+    "mode": "missing-second",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "preview-ready",
+        "nextAction": "run-observe-research-cycle",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "research-cycle-completed-not-certified",
+    "result": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  },
+  {
+    "mode": "missing-current",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "failed-stop-and-audit-before-retry",
+    "result": {
+      "overall": "blocked",
+      "current": {
+        "status": "blocked",
+        "nextAction": "audit-private-research-artifacts-before-retry",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      }
+    }
+  },
+  {
+    "mode": "missing-first",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "preview-ready",
+        "nextAction": "run-observe-research-cycle",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "research-cycle-completed-not-certified",
+    "result": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  },
+  {
+    "mode": "reordered",
+    "before": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2026-11-23",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    },
+    "next": "research-cycle-completed-not-certified",
+    "result": {
+      "overall": "ready-for-research",
+      "current": {
+        "status": "unchanged",
+        "nextAction": "await-next-source-or-research-lineage",
+        "sourceDay": "2027-02-17",
+        "captureDays": 1
+      },
+      "reported": {
+        "status": "unverified",
+        "researchOnly": true,
+        "canTrade": false,
+        "canNotify": false,
+        "autoPromotion": false,
+        "eligibleForPromotion": false,
+        "productionWeightsChanged": false,
+        "prospectiveCertified": false,
+        "verifiedLive": false
+      }
+    }
+  }
+]

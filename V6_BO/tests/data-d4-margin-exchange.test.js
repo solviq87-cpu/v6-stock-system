@@ -23,7 +23,7 @@ function marginPanel(external){
  vm.runInNewContext(appSource.slice(start,end)+'\nrenderExternal(external);',{document,external},{timeout:1000});
  return box.innerHTML;
 }
-async function novaMarginPanel(external){
+async function novaMarginPanel(external,role='edit'){
  const {renderMarket}=await import('../public/nova/market.js');
  class Element {
   constructor(){this.children=[];this.attrs={};}
@@ -37,7 +37,7 @@ async function novaMarginPanel(external){
  global.Node=Element;global.document={createElement:()=>new Element(),createTextNode:s=>s};
  try{
   const snapshot=Object.hasOwn(external.items.margin,'note')?external:EXT.displayExternalSnapshot(external,NOW);
-  return renderMarket({sub:'global'},{state:{external:snapshot},role:'view'}).textContent;
+  return renderMarket({sub:'global'},{state:{external:snapshot},role}).textContent;
  }
  finally{global.document=document;global.Node=Node;}
 }
@@ -137,6 +137,7 @@ test('D4 renders original legacy scope and date and labels only verified two-exc
  const stale=EXT.mergeExt(previous,{time:'2026-12-15',items:{},fail:{margin:'temporary'}});
  assert.equal(stale.items.margin.rzBuy,337);assert.equal(stale.items.margin.scope,legacy.scope);
  assert.equal(stale.items.margin.rzBuyAmount,undefined);
+ assert.equal(await novaMarginPanel(stale,'view'),'请先验证本人身份。');
  const staleHtml=await novaMarginPanel(stale);
  assert.match(staleHtml,/东财历史值 · 统计范围未核 · 2026-12-11/);
  assert.match(staleHtml,/10000\.00 亿元/);assert.doesNotMatch(staleHtml,/沪\+深，不含北交所/);
@@ -212,7 +213,8 @@ test('D4 state HTTP keeps the exchange receipt and guards the historical rendere
  const seed='\n S.external=JSON.parse(fs.readFileSync('+JSON.stringify(input)+',"utf8")); S.stocks='+JSON.stringify(stocks)+';';
  const fixture=await createFixture({count:0,clockFile:clock,serverSource:source.replace(entry,entry+seed)});
  t.after(()=>fixture.close());
- const response=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal((await fixture.request('/api/state','GET',null,fixture.viewerToken)).status,403);
+ const response=await fixture.request('/api/state');
  assert.equal(response.status,200);
  const external=response.body.external,margin=external.items.margin;
  assert.equal(margin.error,'沪深同日两融余额暂缺');
@@ -235,7 +237,8 @@ test('D4 state HTTP keeps the exchange receipt and guards the historical rendere
  const later=EXT.combineMarginSummaries(laterSse,null,closedAt-100);
  fs.writeFileSync(input,JSON.stringify({time:'later',items:{margin:later}}));
  fs.writeFileSync(clock,String(closedAt));
- const closed=await fixture.request('/api/state','GET',null,fixture.viewerToken);
+ assert.equal((await fixture.request('/api/state','GET',null,fixture.viewerToken)).status,403);
+ const closed=await fixture.request('/api/state','GET',null,fixture.deviceToken);
  assert.equal(closed.status,200);
  assert.equal(closed.body.snapshotRetained,true);
  assert.deepEqual(closed.body.external.items.margin,margin);
@@ -253,4 +256,28 @@ test('D4 margin fetch is throttled to hourly and eastmoney dead reports are gone
  const note=other=>EXT.displayExternalSnapshot({items:{margin:EXT.combineMarginSummaries(sse,other,NOW)}},NOW).items.margin.note;
  assert.ok(note(szse).includes('沪+深，不含北交所'),'panel shows ex-BSE scope note');
  assert.ok(note(null).includes('数据不完整（不含北交所）'),'panel shows partial note instead of a fake total');
+});
+
+test('dated receipts preserve a sole exchange, validate totals and never replace the active snapshot',async t=>{
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'daily-margin-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const state={marketClock:{trading:false},closeSession:{day:DAY,archiveOnlyRead:true}};
+ const file=path.join(dir,'margin-'+DAY+'.json');
+ const read=receipt=>{
+  fs.writeFileSync(file,JSON.stringify(receipt),{mode:0o600});
+  return EXT.archivedMargin(state,dir)?.items.margin;
+ };
+ const result=await EXT.fetchMarginDay(DAY,async url=>url.includes('query.sse')?sseJson([sseRow()]):szseJson());
+ assert.equal(result.partial,false);
+ assert.equal(read(result).totalBalance,result.exchanges.sse.totalBalance+result.exchanges.szse.totalBalance);
+ assert.equal(read({...result,totalBalance:1}).totalBalance,null);
+ const partial=await EXT.fetchMarginDay(DAY,async url=>url.includes('query.sse')?sseJson([sseRow()]):null);
+ assert.equal(read(partial).partial,true);
+ assert.equal(read(partial).rzBalance,null);
+ assert.match(read(partial).note,/深市暂缺/);
+ assert.equal(read({...partial,canTrade:true}),undefined);
+ assert.equal(read({...partial,date:'2026-12-01'}),undefined);
+ state.external={items:{margin:{}}};
+ assert.equal(read(result),undefined);
+ await assert.rejects(EXT.fetchMarginDay(DAY,async()=>{throw Object.assign(Error('restricted'),{status:403});}));
 });
