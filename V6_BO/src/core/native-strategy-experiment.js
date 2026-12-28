@@ -228,7 +228,7 @@ function runRegisteredExperiment({history,options},execute){
    return pausedResponse(reg,pause,Boolean(pause.reused));
   }
   try{
-   const executed=execute();if(executed?.then)throw Error('实验须使用原有界同步回放器');
+   const experimentPasses=new Map(),executed=execute(experimentPasses);if(executed?.then)throw Error('实验须使用原有界同步回放器');
    const {value,native}=executed||{},versions=singleVersionBindings(native);
    if(S.digest(sourceObservation())!==S.digest(clean.implementation))throw Error('实验执行期间源码观察发生变化');
    if(value?.mode!=='unified-offline-strategy-project'||value.canTrade!==false||value.verifiedLive!==false||value.gate?.eligible!==false||
@@ -238,19 +238,17 @@ function runRegisteredExperiment({history,options},execute){
     S.digest(value.independentPortfolios?.config)!==S.digest(clean.configuration))throw Error('原回放身份、参数或研究权限边界不一致');
    const comparison=describeStrategyComparison(history,native,value.independentPortfolios);
    if(S.digest(comparison)!==S.digest(value.strategyComparison))throw Error('原完整账户证据与比较报告不一致');
-   // Sub-strategy evidence is archived with the report, not dropped by the
-   // whitelist. The journal's single-event 2MiB cap (same reason native
-   // details/signals were never archived) precludes per-cell rows at the
-   // 20000-bar experiment ceiling, so the archive carries the registry,
-   // coverage summary and a fingerprint of the exact per-cell rows; the
-   // rows themselves remain in the unified report details. No truncation.
+   // Preserve the report's original whitelist and fingerprints. Compact
+   // pass evidence is a sibling in this same atomic, 2 MiB-bounded receipt.
+   // A failed append never leaves a partial index or changes an old report.
    const evidence=projectStrategyRegistryEvidence(native);
    if(STRATEGY_REGISTRY_EVIDENCE_KEYS.some(k=>!Object.hasOwn(value,k)||S.digest(value[k])!==S.digest(evidence[k])))
     throw Error('子策略注册清单或覆盖证据与原生逐日结果不一致，拒绝归档');
    const report=Object.fromEntries(['mode','datasetFingerprint','asOf','coverage','audit','independentPortfolios','strategyDiagnostics','strategyComparison','gate','warnings',...STRATEGY_REGISTRY_EVIDENCE_KEYS].map(k=>[k,value[k]]));
    report.nativeEvaluatorVersions=versions;
    if(!archiveReportReadable(report,reg.data))throw Error('原归档报告权限或冻结身份不一致');
-   const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,...(resume?{resumeId:resume.hash}:{}),report,...flags},{requestId:'arena_result_'+id});
+   const matches=require('./native-experiment-matches').archiveExperimentMatches(reg,report,native,history,experimentPasses);
+   const result=S.appendEvent(root,'diagnostic',{type:RESULT,registrationId:reg.hash,...(resume?{resumeId:resume.hash}:{}),report,matches,...flags},{requestId:'arena_result_'+id});
    return response(reg,result,false);
   }catch(error){
    // Fixed reason avoids copying stack paths, provider URLs or credentials.

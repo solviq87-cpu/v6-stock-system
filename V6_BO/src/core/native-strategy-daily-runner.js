@@ -176,7 +176,7 @@ function fourteenContext(context,date,symbol,allowSynthetic,gaps){
  return out;
 }
 
-function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generatedAt='1970-01-01T00:00:00Z'}={}){
+function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generatedAt='1970-01-01T00:00:00Z',experimentPasses}={}){
  const ds=validateDataset(history);
  const dates=history.stocks[0].bars.map(x=>x.date);
  // Reject unused, unknown and future evidence instead of silently hashing it into the run.
@@ -227,12 +227,16 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    if(own(fourContext,'fourteenEvidence')&&!four)inputGaps.fourteen.push('fourteenEvidence');
    const stockInfo={code:symbol,name:context.name||symbol,price:last.close,...(fourContext.floatCap===undefined?{}:{floatCap:fourContext.floatCap}),...(four?.stock||{})};
    const results={};
+   // Retain references to the actual evaluators for an opted-in experiment.
+   // Do not add fields to the original signals, details or audit fingerprints.
+   const captured=experimentPasses instanceof Map?{context}:null;
    if(!rows.length){
     results.fourteen={verdict:'unknown',reason:'当日收盘K线在决策时点不可用'};
     results.bazi={verdict:'unknown',reason:'当日收盘K线在决策时点不可用'};
    }else{
     try{
      const r=fourteen.evaluateOne({stock:stockInfo,rows,sector:fourContext.sector,auction:fourContext.auction,profitRatio:fourContext.profitRatio,...(four?.sections||{})},undefined);
+     if(captured&&r.verdict==='pass')captured.fourteen=r.items;
      const excludedKnown=r.items.some(x=>x.i===11&&!x.unknown);
      const sufficientlyObserved=excludedKnown&&r.known>=6;
      const verdict=r.excluded.length?'fail':sufficientlyObserved?r.verdict:'unknown';
@@ -242,6 +246,7 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
     }catch(err){results.fourteen={verdict:'unknown',reason:'原生评估异常: '+err.message};}
     try{
      const r=bazi.evaluate({...baziContext(context,date,symbol,allowSynthetic,inputGaps.bazi),code:symbol,rows,price:last.close});
+     if(captured&&r.verdict==='可介入')captured.bazi=r.dims;
      const insufficient=r.insufficient||[],criticalMissing=r.coverage?.criticalMissing||[];
      // '观察' is neither a completed entry condition nor a confirmed rejection.
      // Keep the native score for diagnosis, but do not admit partial evidence.
@@ -267,6 +272,8 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
       // DTL 31/51: retain per-sub-strategy evidence instead of discarding it
       // in the aggregate gpt verdict. Additive only; verdict unchanged.
       gptSubStrategies=(r.strategies||[]).map(x=>({name:x.name,family:x.family,strategyId:x.strategyId??null,identity:x.strategyIdentity,verdict:x.configurationValid===false?'unknown':x.pass?'pass':'fail',score:x.score,adjusted:x.adjusted,configurationValid:x.configurationValid!==false}));
+      if(captured)captured.gpt=(r.strategies||[]).filter(s=>s.pass).map(
+       ({pass,configurationValid,strategyIdentity,score,minScore,adjusted,hits})=>({pass,configurationValid,strategyIdentity,score,minScore,adjusted,hits}));
       results.gpt={verdict:r.pass?'pass':'fail',score:r.finalScore,regime:r.regime?.regime||null};
      }catch(err){
       // Evaluator exception is an unknown cell, not a missing one: emit the
@@ -279,6 +286,7 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
    }else{gptSubStrategies=unknownGptSubStrategies();results.gpt={verdict:'unknown',reason:'没有同日GPT因子快照'};}
    // Python has a separate runtime and three-round provenance requirement; do not fake it.
    const py=pythonEvidence[key];
+   if(captured)captured.python=py;
    const pythonVisible=visibleInput(py,{date,symbol,allowSynthetic})&&legacyReceiptTimesVisible(py,date)&&
     (!py||Array.isArray(py.rounds)&&py.rounds.every(r=>nestedSessionEvidence(r,symbol,date,py)));
    if(!pythonVisible)inputGaps.python.push('pythonEvidence');
@@ -306,6 +314,8 @@ function runNativeDaily(history,{snapshots={},pythonEvidence={},splitDay,generat
      evaluatorVersion:system==='fourteen'?'v6-fourteen-native-2':system==='python'&&r.evaluatorVersion?r.evaluatorVersion:
       ['bazi','gpt','python'].includes(system)?'v6-native-daily-2':'v6-native-daily-1'});
    }
+   if(captured&&(Object.values(results).some(r=>r.verdict==='pass')||gptSubStrategies.some(s=>s.verdict==='pass')))
+    experimentPasses.set(key,captured);
    details.push({symbol,date,results});
    // Per-cell sub-strategy evidence lives in a parallel array, never inside
    // details[].results: that shape is frozen historical acceptance evidence

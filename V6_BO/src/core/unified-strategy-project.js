@@ -14,8 +14,8 @@ const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex'
 function runUnifiedStrategyProject(history,options={}){
  const validation=validateDataset(history);
  if(options.experiment!==undefined)options=require('./native-strategy-experiment').experimentOptions(history,options,validation);
- const execute=()=>{
- const native=runNativeDaily(history,{snapshots:options.snapshots||{},pythonEvidence:options.pythonEvidence||{},splitDay:options.splitDay??history.splitDay,generatedAt:options.generatedAt||'1970-01-01T00:00:00Z'});
+ const execute=experimentPasses=>{
+ const native=runNativeDaily(history,{experimentPasses,snapshots:options.snapshots||{},pythonEvidence:options.pythonEvidence||{},splitDay:options.splitDay??history.splitDay,generatedAt:options.generatedAt||'1970-01-01T00:00:00Z'});
  const research=runOfflineResearchClosure(history,{now:options.now});
  // The ranking and paper ledger are research-only; never promote a pass into an order.
  const coverage=native.coverage;
