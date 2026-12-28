@@ -1,0 +1,121 @@
+{
+  "scope": "Original /api/analyze on a loopback server after test-owner sign in. Disposable stock rows and market clock, no supplier I/O, account, broker or notification.",
+  "digests": {
+    "server.js": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3",
+    "holdings.js": "fea30d84689c1a230c400ebb35b34f32823cf9a51768ac79c27a1a711754b89e",
+    "src/core/quote-observation-view.js": "c9644c7cb86840e723d7b55d9e5174bae40de9ca2c059436059feba5f4e1d89a",
+    "src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097"
+  },
+  "observations": {
+    "start": {
+      "ok": true,
+      "hasQuote": true,
+      "price": 10,
+      "status": "recent-unverified",
+      "ageMs": 0,
+      "notify": false,
+      "baseCloseMs": 600000,
+      "conflict": false
+    },
+    "boundary": {
+      "ok": true,
+      "hasQuote": true,
+      "price": 10,
+      "status": "recent-unverified",
+      "ageMs": 15000,
+      "notify": false,
+      "baseCloseMs": 585000,
+      "conflict": false
+    },
+    "expired": {
+      "ok": true,
+      "hasQuote": true,
+      "price": 10,
+      "status": "stale",
+      "ageMs": 15001,
+      "notify": false,
+      "baseCloseMs": 584999,
+      "conflict": false
+    },
+    "baseOnly": {
+      "ok": true,
+      "hasQuote": true,
+      "price": 10,
+      "status": "stale",
+      "ageMs": 599000,
+      "notify": false,
+      "baseCloseMs": 1000,
+      "conflict": false
+    },
+    "conflict": {
+      "ok": true,
+      "hasQuote": false,
+      "price": null,
+      "status": "conflict",
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": true
+    },
+    "withdrawn": {
+      "ok": false,
+      "hasQuote": false,
+      "price": null,
+      "status": null,
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": false
+    },
+    "revokedAt": {
+      "ok": false,
+      "hasQuote": false,
+      "price": null,
+      "status": null,
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": false
+    },
+    "feedWithdrawn": {
+      "ok": false,
+      "hasQuote": false,
+      "price": null,
+      "status": null,
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": false
+    },
+    "duplicate": {
+      "ok": true,
+      "hasQuote": false,
+      "price": null,
+      "status": "conflict",
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": true
+    },
+    "missing": {
+      "ok": false,
+      "hasQuote": false,
+      "price": null,
+      "status": null,
+      "ageMs": null,
+      "notify": null,
+      "baseCloseMs": null,
+      "conflict": false
+    },
+    "recover": {
+      "ok": true,
+      "hasQuote": true,
+      "price": 10,
+      "status": "recent-unverified",
+      "ageMs": 0,
+      "notify": false,
+      "baseCloseMs": 600000,
+      "conflict": false
+    }
+  }
+}

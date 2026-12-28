@@ -1,0 +1,35 @@
+{
+  "scope": "Original /api/holdings?view=declared on a loopback server after test-owner sign in. Disposable stock rows and market clock, no supplier I/O, account, broker or notification.",
+  "digests": {
+    "server.js": "37fcd8de0b5ed83da4f005824fa8e786a7980a8741f5f0f7cc62794c51ea8ea3",
+    "holdings.js": "2aa62c9ef5cf89ed5886b14e58d29320d3e9ae68cc0d66375be9a95937aa2119",
+    "src/core/quote-observation-view.js": "c9644c7cb86840e723d7b55d9e5174bae40de9ca2c059436059feba5f4e1d89a",
+    "src/core/stock-measurements.js": "64795aac2931d37417d29f14806865b37233d6d444a33521e885551701d9a097"
+  },
+  "observations": {
+    "start": {
+      "ok": true,
+      "status": "valued",
+      "price": 10,
+      "elapsedMs": 31,
+      "stop": false,
+      "positionPct": 10
+    },
+    "hang": {
+      "ok": true,
+      "status": "pending",
+      "price": null,
+      "elapsedMs": 761,
+      "stop": false,
+      "positionPct": null
+    },
+    "resume": {
+      "ok": true,
+      "status": "valued",
+      "price": 9,
+      "elapsedMs": 7,
+      "stop": true,
+      "positionPct": 9
+    }
+  }
+}

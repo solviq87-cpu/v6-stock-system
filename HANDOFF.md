@@ -1,5 +1,7 @@
 ## 2026-12-28 · #1151 原号交接
 
+重点回执到达后，持仓不再沿用上一轮估值；遇撤回或争议先显示待核对，恢复后看新报价。基础扫描仍为 10 分钟，重点实收按 10 秒上限，15 秒仅限实时确认。[逐号索引](docs/validation/fayo-1151-evidence/index.json) 含 C08、C09 与 CI 端口冲突修复。未改变固定安装端口、账户验证或生产状态。
+
 模拟盘自动成交改用原报价及按分取整的涨跌停价，撤回或矛盾回包不得回退旧价。期限异常的历史委托保留回读与撤单，已成交记录不重写。见 [C10、SYS29 复测](docs/validation/fayo-1151-evidence/paper/main-combined.tap.gz)，仅用于隔离账户。
 
 模拟盘修复 c79d26c5 在写入前拒绝停牌、撤回及矛盾的报价和股数，不修改历史账本。见 [逐号索引 C10](docs/validation/fayo-1151-evidence/index.json)。[三所名册](docs/validation/fayo-1151-evidence/market/reader1329.json) 13:29 核齐 5584 只，不代表已取到全量行情。线上未切换。

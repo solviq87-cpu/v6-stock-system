@@ -992,6 +992,88 @@
         "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
       ]
     },
+    "C08": {
+      "原验收标准": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L11",
+      "修复提交": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+      "验证对象": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+      "实测": "新回执到达时清理旧估值，跨刷新间隔的撤回不再被旧普通价覆盖，30 组时间边界中旧警告复活 18→0。原版新增反例 12 败 2 过，主线持仓与详情分别 175/175、132/132。本人登录后 1440 与 390 各 12 轮和延迟各 11 轮，10→9 元止损，撤回后无价，真实接口挂起 754 毫秒返回待核对，恢复后 3 毫秒读到止损。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/risk/final/browser-home.json",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-late.json",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-http.json",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-home.py",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-late.py",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-http.py",
+        "docs/validation/fayo-1151-evidence/risk/final/preload.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/preload-late.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-preload.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/run.sh",
+        "docs/validation/fayo-1151-evidence/risk/summary.json",
+        "docs/validation/fayo-1151-evidence/risk/original.tap.gz",
+        "docs/validation/fayo-1151-evidence/risk/integrated.tap.gz",
+        "docs/validation/fayo-1151-evidence/risk/browser-home-before.json",
+        "docs/validation/fayo-1151-evidence/risk/browser-late-predecessor.json",
+        "docs/validation/fayo-1151-evidence/risk/timeout-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/late-base-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/late-combined-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/detail-base.json",
+        "docs/validation/fayo-1151-evidence/risk/detail-combined-final.json",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.before.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.final.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.before.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.final.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/main.sh",
+        "V6_BO/tests/fayo-holding-focus-cache.test.js"
+      ],
+      "仍缺条件": "真实持仓与行情、本人设备和通知不能由隔离回执代替。",
+      "适用范围": "双宽度浏览器、临时持仓和受控时钟。另有旧辅助脚本原版和叠加版同型未过，audit 42 过 14 败，包括锁仓证据缺失与源码锚点，watch_gate 等待未生成的文件。未放宽风控、未发送。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/risk/main.sh",
+        "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
+      ]
+    },
+    "C09": {
+      "原验收标准": "风控巡检 · 静音按 muted 布尔值回读，风险证据缺失时不报安全，巡检与通知分别核对",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L12",
+      "修复提交": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+      "验证对象": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+      "实测": "新回执到达时清理旧估值，跨刷新间隔的撤回不再被旧普通价覆盖，30 组时间边界中旧警告复活 18→0。原版新增反例 12 败 2 过，主线持仓与详情分别 175/175、132/132。本人登录后 1440 与 390 各 12 轮和延迟各 11 轮，10→9 元止损，撤回后无价，真实接口挂起 754 毫秒返回待核对，恢复后 3 毫秒读到止损。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/risk/final/browser-home.json",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-late.json",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-http.json",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-home.py",
+        "docs/validation/fayo-1151-evidence/risk/final/browser-late.py",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-http.py",
+        "docs/validation/fayo-1151-evidence/risk/final/preload.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/preload-late.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/timeout-preload.cjs",
+        "docs/validation/fayo-1151-evidence/risk/final/run.sh",
+        "docs/validation/fayo-1151-evidence/risk/summary.json",
+        "docs/validation/fayo-1151-evidence/risk/original.tap.gz",
+        "docs/validation/fayo-1151-evidence/risk/integrated.tap.gz",
+        "docs/validation/fayo-1151-evidence/risk/browser-home-before.json",
+        "docs/validation/fayo-1151-evidence/risk/browser-late-predecessor.json",
+        "docs/validation/fayo-1151-evidence/risk/timeout-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/late-base-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/late-combined-complete.json",
+        "docs/validation/fayo-1151-evidence/risk/detail-base.json",
+        "docs/validation/fayo-1151-evidence/risk/detail-combined-final.json",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.before.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.final.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.before.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.final.log.gz",
+        "docs/validation/fayo-1151-evidence/risk/main.sh",
+        "V6_BO/tests/fayo-holding-focus-cache.test.js"
+      ],
+      "仍缺条件": "真实持仓与行情、本人设备和通知不能由隔离回执代替。",
+      "适用范围": "双宽度浏览器、临时持仓和受控时钟。另有旧辅助脚本原版和叠加版同型未过，audit 42 过 14 败，包括锁仓证据缺失与源码锚点，watch_gate 等待未生成的文件。未放宽风控、未发送。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/risk/main.sh",
+        "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
+      ]
+    },
     "C10": {
       "原验收标准": "模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果",
       "原条件定位": "FAYO.xlsx 卡片 + Muse L13",
@@ -2982,6 +3064,47 @@
           "复核": [
             "cd V6_BO && node --test tests/phoenix-focus-clock.test.mjs",
             "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+          "验证对象": "12b42c5e9fe94f49c4dd85123f5f25dd42e2b43d",
+          "实测": "新回执到达时清理旧估值，跨刷新间隔的撤回不再被旧普通价覆盖，30 组时间边界中旧警告复活 18→0。原版新增反例 12 败 2 过，主线持仓与详情分别 175/175、132/132。本人登录后 1440 与 390 各 12 轮和延迟各 11 轮，10→9 元止损，撤回后无价，真实接口挂起 754 毫秒返回待核对，恢复后 3 毫秒读到止损。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/risk/final/browser-home.json",
+            "docs/validation/fayo-1151-evidence/risk/final/browser-late.json",
+            "docs/validation/fayo-1151-evidence/risk/final/timeout-http.json",
+            "docs/validation/fayo-1151-evidence/risk/final/browser-home.py",
+            "docs/validation/fayo-1151-evidence/risk/final/browser-late.py",
+            "docs/validation/fayo-1151-evidence/risk/final/timeout-http.py",
+            "docs/validation/fayo-1151-evidence/risk/final/preload.cjs",
+            "docs/validation/fayo-1151-evidence/risk/final/preload-late.cjs",
+            "docs/validation/fayo-1151-evidence/risk/final/timeout-preload.cjs",
+            "docs/validation/fayo-1151-evidence/risk/final/run.sh",
+            "docs/validation/fayo-1151-evidence/risk/summary.json",
+            "docs/validation/fayo-1151-evidence/risk/original.tap.gz",
+            "docs/validation/fayo-1151-evidence/risk/integrated.tap.gz",
+            "docs/validation/fayo-1151-evidence/risk/browser-home-before.json",
+            "docs/validation/fayo-1151-evidence/risk/browser-late-predecessor.json",
+            "docs/validation/fayo-1151-evidence/risk/timeout-complete.json",
+            "docs/validation/fayo-1151-evidence/risk/late-base-complete.json",
+            "docs/validation/fayo-1151-evidence/risk/late-combined-complete.json",
+            "docs/validation/fayo-1151-evidence/risk/detail-base.json",
+            "docs/validation/fayo-1151-evidence/risk/detail-combined-final.json",
+            "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.before.log.gz",
+            "docs/validation/fayo-1151-evidence/risk/_test_holdings_audit.js.final.log.gz",
+            "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.before.log.gz",
+            "docs/validation/fayo-1151-evidence/risk/_test_holdings_watch_gate.js.final.log.gz",
+            "docs/validation/fayo-1151-evidence/risk/main.sh",
+            "V6_BO/tests/fayo-holding-focus-cache.test.js"
+          ],
+          "仍缺条件": "自然盘同源逐股重点实收仍缺。",
+          "适用范围": "双宽度浏览器、临时持仓和受控时钟。另有旧辅助脚本原版和叠加版同型未过，audit 42 过 14 败，包括锁仓证据缺失与源码锚点，watch_gate 等待未生成的文件。未放宽风控、未发送。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/risk/main.sh",
+            "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
           ]
         }
       ]
