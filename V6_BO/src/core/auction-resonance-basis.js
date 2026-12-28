@@ -2,7 +2,8 @@
 // The legacy auction snapshot is NOT an original provider quote; its day is
 // calculated at receipt/capture time. Never fabricate quoteAt or "live" status.
 // Keep this projection independent of data fetching, sending and learning.
-const {retainableQuote}=require('./quote-observation-view');
+const {retainableQuote,quoteMeasureFields,negativeQuoteDeclaration}=require('./quote-observation-view');
+const {validResearchContext,sameResearchBatch}=require('./market-research-context');
 const DAY=/^\d{8}$/;
 const validTime=t=>Number.isSafeInteger(t)&&t>0&&t<=8e15;
 const isoDay=s=>s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8);
@@ -71,13 +72,52 @@ function finalOpeningEvidence(row,day,now){
  const original=row.fourteenAuctionEvidence;
  // This is an opening observation only. Both the stored projection and
  // underlying receipt must still describe the same admissible market tick.
- if(!original||![row,original].every(tick=>retainableQuote(tick)&&
+ if(!original||!sameResearchBatch(row,original)||![row,original].every(tick=>retainableQuote(tick)&&
+    validResearchContext(tick,isoDay(day),now)&&!quoteMeasureFields(tick).amountStatus&&!tick.fieldIssues?.f6&&
     (tick.tradeDate==null||tick.tradeDate===isoDay(day))&&
     (tick.halt===undefined||tick.halt===false)&&(tick.suspended===undefined||tick.suspended===false)))return null;
  if(original.quoteAt!==row.quoteAt||original.receivedAt!==row.receivedAt||original.quoteSource!==row.quoteSource||
     original.price!==row.price||original.amount!==row.auctionAmount||original.pct!==row.auctionPct||
     /mock|synthetic|fixture|simulat|histor|import/i.test(original.quoteMode||''))return null;
  return {code:row.code,price:row.price,quoteAt:row.quoteAt,receivedAt:row.receivedAt,source:row.quoteSource,amount:row.auctionAmount};
+}
+// An old observation with no per-security receipt remains descriptive.
+// A declared opening that fails its own check cannot quietly fall back to
+// a legacy score. The separate sector screen may still admit that stock.
+function auctionScreenRows(auction,basis,now){
+ const rows=new Map(),disputed=new Set();
+ if(!basis.eligibleForAuctionEvidence||!Array.isArray(auction?.strong))return {rows,disputed};
+ const day=basis.auctionDay,at=auction.signalObservedAt??now;
+ const sourceOK=validTime(at)&&at<=now&&validResearchContext(auction,isoDay(day),now);
+ for(const row of auction.strong){
+  const code=row?.code;
+  if(typeof code!=='string'||!/^\d{6}$/.test(code)||disputed.has(code))continue;
+  const bound=basis.phase===3&&(row.fourteenAuctionEvidence!=null||
+    row.auctionEvidenceKind==='provider-opening-field-before-continuous'||
+    auction.coverageScope==='same-session-provider-opening-fields');
+  if(!sourceOK||rows.has(code)||!validResearchContext(row,isoDay(day),at)||
+     !sameResearchBatch(auction,row)||row.score!=null&&!Number.isFinite(row.score)||
+     row.auctionPct!=null&&!Number.isFinite(row.auctionPct)||
+     row.auctionAmount!=null&&(!Number.isFinite(row.auctionAmount)||row.auctionAmount<0)||
+     bound&&!finalOpeningEvidence(row,day,at)){
+   rows.delete(code);disputed.add(code);
+  }else rows.set(code,row);
+ }
+ return {rows,disputed};
+}
+// Recheck the originals at the two publication boundaries, never inside
+// the per-security score loop. In-place mutations do not change S.stocks.
+function bindAuctionInputs(auction,stocks){
+ const key=()=>require('node:crypto').createHash('sha256').update(JSON.stringify([
+  auction?.date,auction?.time,auction?.phase,auction?.signalObservedAt,auction?.publishedAt,
+  auction?.coverageScope,auction?.strong,auction?.ztProbMap,negativeQuoteDeclaration(auction),
+  auction?.quality,auction?.feed,auction?.batchId,auction?.status,
+  Array.isArray(stocks)?stocks.map(s=>s&&[s.code,s.name,s.price,s.pct,s.floatCap,s.floatCapStatus,s.floatCapConflict,
+    s.floatCapUnit,s.quoteAt,s.receivedAt,s.quoteSource,s.priceBasis,s.sector,s.tradeDate,s.suspended,s.halt,s.canTrade,
+    s.canNotify,s.symbol,s.quality,s.feed,s.fieldIssues,negativeQuoteDeclaration(s)]):[]
+ ])).digest('hex');
+ const initial=key();
+ return ()=>initial===key();
 }
 // Older writers labelled the pool when enrichment completed. Keep that
 // label for audit. Recover observation time only from the immutable original
@@ -94,4 +134,4 @@ function restoredAuctionClock(archive,now=Date.now()){
     !a.strong.every(row=>finalOpeningEvidence(row,a.date,observed)))return a;
  return {...a,time:new Date(observed+28800000).toISOString().slice(11,19),legacyTime:a.time,publishedAt:saved};
 }
-module.exports={auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};
+module.exports={auctionScreenRows,bindAuctionInputs,auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};

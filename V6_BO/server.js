@@ -16249,7 +16249,8 @@ async function auctionResonanceScan(opts = {}) {
   const cache = _auctionResonanceCache.get(board) || { ts: 0, data: null, busy: false, max: 0 };
   const cacheMatches=cache.limitPool===limitPool&&cache.roles===roles&&cache.roleDay===roleDay&&cache.auction===auction&&cache.sectors===sectors&&cache.auctionDay===auctionDay&&cache.phase===phase&&cache.baseResearch===baseResearch&&(!baseResearch||cache.window===marketWindow.window)&&
     cache.entries===entries&&now>=cache.ts&&now<=cache.validUntil&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
-  if ((!force || cache.busy) && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS) {
+  if (!force && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS&&
+      (!cache.inputsCurrent||cache.inputsCurrent())) {
     return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
   }
   if (cache.busy) return awaitingBatch();
@@ -16278,10 +16279,9 @@ async function auctionResonanceScan(opts = {}) {
       calendarDay:require('./src/core/news-china-clock').newsChinaClock(now).dayKey,
       expectedDay:quoteDayOf(now),stockSnapshotDay:sourceAt?quoteDayOf(sourceAt):''
     });
-    const aucMap = new Map();
-    // Do not join yesterday's recovered auction to today's stock/sector feed.
-    if (auctionEvidence.eligibleForAuctionEvidence)
-      for (const x of (S.auction && S.auction.strong) || []) aucMap.set(x.code, x);
+    const {auctionScreenRows,bindAuctionInputs}=require('./src/core/auction-resonance-basis');
+    const {rows:aucMap,disputed}=auctionScreenRows(auction,auctionEvidence,now);
+    const inputsCurrent=bindAuctionInputs(auction,sourceBatch);
     const roleOf = buildZTRoleMap();
 
     const candidates = [];
@@ -16292,6 +16292,9 @@ async function auctionResonanceScan(opts = {}) {
       const resolved=sectorOfStock({code:s.code,name:s.name});
       const sector=resolved&&resolved!=='未知'?resolved:s.sector||'';
       if(!auc){
+        if(disputed.has(s.code)&&(!Number.isFinite(s.pct)||Math.abs(s.pct)<2||!topSectorNames.has(sector))){
+          screening.unjudged++;continue;
+        }
         if(!Number.isFinite(s.pct)){screening.unjudged++;continue;}
         if(Math.abs(s.pct)<2){screening.outside++;continue;}
         if(!sector||sector==='未知'||!topSectorNames.size){screening.unjudged++;continue;}
@@ -16510,9 +16513,9 @@ async function auctionResonanceScan(opts = {}) {
       note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
         (baseResearch?'板块视图按原始行情筛选未封板样本，仅供观察。':'板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。')
     };
-    if(!batchCurrent())return awaitingBatch();
+    if(!inputsCurrent()||!batchCurrent())return awaitingBatch();
     if(staged?.size&&!commitScanScores(staged,batchCurrent))return awaitingBatch();
-    Object.assign(cache,{limitPool,roles,roleDay,auction,sectors,auctionDay,phase,entries,validUntil,baseResearch,window:marketWindow.window});
+    Object.assign(cache,{inputsCurrent,limitPool,roles,roleDay,auction,sectors,auctionDay,phase,entries,validUntil,baseResearch,window:marketWindow.window});
     cache.ts = now; cache.data = data; cache.max = max;
     cache.batch=sourceBatch;cache.batchAt=sourceAt;cache.batchVersion=sourceVersion;
     if(Date.now()<=archiveUntil)rememberMarketScan('auction',board,data);
