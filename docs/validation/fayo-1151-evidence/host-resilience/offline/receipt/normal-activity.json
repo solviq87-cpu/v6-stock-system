@@ -1,0 +1,1 @@
+{"changedPaths": ["app/access.json", "app/external_data.json", "app/news.json", "app/ztPool_snapshot.json", "run/server.log"], "credentialFields": ["devices"], "activeDeviceFields": ["at", "ts"]}

@@ -1,0 +1,16 @@
+{"code":"initialized","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"phoneConnected":false}
+{"event": "host", "at": 1798437452246, "action": "start", "preload": "setup", "code": "started", "health": true}
+{"event": "setup", "at": 1798437452246, "source": "2b9e069e71df9ab99d6e3fa38ac9049999db8186", "pid": 175660}
+{"event": "interrupted", "at": 1798437452456, "pid": 175660, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437452649, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "published", "at": 1798437452650, "note": {"pid": 175660, "cut": "first-access-after-rename", "at": 1798437452445, "hash": "3d0adc97479a833157e0053f16f185767f3780415f32ff821072e8a8769485bb"}, "devices": 1}
+{"event": "backup-precheck", "at": 1798437452906, "stage": "stopped-after-setup-crash", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "host", "at": 1798437455056, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "owner-recovered", "at": 1798437455810, "http": 200, "devices": 2}
+{"event": "host", "at": 1798437455928, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "backup-precheck", "at": 1798437456048, "stage": "after-recovery-and-write", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "host", "at": 1798437458105, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "host", "at": 1798437458364, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "backup-precheck", "at": 1798437458469, "stage": "after-second-restart", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "stopped", "at": 1798437458471, "reason": "AssertionError", "locations": [53, 50]}
+{"code":"already-stopped","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186"}

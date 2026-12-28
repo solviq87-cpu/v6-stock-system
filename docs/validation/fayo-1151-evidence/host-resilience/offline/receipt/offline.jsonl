@@ -1,0 +1,30 @@
+{"event": "isolated", "at": 1798438014615, "source": "a40aa4a523d4e65b3b2700405244e5777ef5069c", "onlyLoopback": true}
+{"event": "host", "at": 1798438014759, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "test-only-link-witness", "at": 1798438014760, "witness": {"pid": 181498, "at": 1798437998988, "generated": "access.json.init-42088f5f-a45f-434d-ba00-a3e64d81ba7a.guard", "target": "access.json.guard", "parent": {"dev": "27", "ino": "2055080", "ctimeNs": "1798437998983641453", "nlink": 10, "mode": "700", "size": 20480}, "before": {"dev": "27", "ino": "2057408", "ctimeNs": "1798437998975641840", "nlink": 1, "mode": "600", "size": 0}, "guard": {"dev": "27", "ino": "2057408", "ctimeNs": "1798437998983641453", "nlink": 2, "mode": "600", "size": 0}}}
+{"event": "cut", "at": 1798438014760, "witness": {"pid": 181498, "cut": "first-access-after-rename", "at": 1798437998993, "hash": "73885f3f9d14d67515d3e84f822401face8385b86f8f90c6c382907b31a68b19"}}
+{"event": "host", "at": 1798438016997, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "temporary-peer", "at": 1798438018393, "index": 3, "http": 200, "ok": true, "kept": 1}
+{"event": "access-check", "at": 1798438018491, "phase": "before-offline", "roleAndPrivateHttp": [["edit", 200], [null, 403]], "deviceCount": 1}
+{"event": "updater", "at": 1798438018631, "action": "status", "code": "update-status", "paused": false, "hasTx": false}
+{"event": "updater", "at": 1798438018753, "action": "pause", "code": "updates-paused", "paused": null, "hasTx": false}
+{"event": "updater", "at": 1798438018827, "action": "status", "code": "update-status", "paused": true, "hasTx": false}
+{"event": "host", "at": 1798438018972, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798438019218, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "offline-entry", "at": 1798438019221, "accountDigest": "08198c0bb8509c7c4644fc2b0199166d01b8ebe14f649ab5be88b2015fc97b24", "devices": 1, "revoked": 2}
+{"event":"exclusive","at":1798438019753,"updater":"updater-busy","host":"host-busy","account":"ACCOUNT_BUSY","stopped":true,"ready":true,"noTransaction":true,"paused":true,"source":"a40aa4a523d4e65b3b2700405244e5777ef5069c"}
+{"event":"counterexample","at":1798438019789,"real":{"syntax":true,"private":true,"empty":true,"links":2,"mode":"600","devInoSame":true},"lookalike":{"syntax":true,"private":true,"empty":true,"links":2,"mode":"600","devInoSame":true},"identicalName":true,"ordinaryOpenAndFlockBothAccepted":true,"foreignMatchesTestWitness":false,"foreignStillPresent":true,"originalBackupBlocked":"unsafe-backup-entry","unrelatedBackupBlocked":"unsafe-backup-entry","updaterSourceSha256":"d867fff3955e6176a4155af610c8c345840ba7908309c2e88e9532508632874a"}
+{"event":"preserved","at":1798438023194,"archiveSha256":"5024c248af3cef6ffcb35bc9500dd1a47dc0e08873a1a8fb5a483a7d77b83cc6","wholeManifestSha256":"515d48d255514a07cef039d1044f366d7def6cb78311ef748d60026c31912232","entries":2805,"ledgerAndPrivateIncluded":true,"restoredByteModeOwnersAndLinkPairMatch":true,"occupiedBytes":145166336}
+{"event":"manual-witness-review","at":1798438024008,"temporaryName":"access.json.init-42088f5f-a45f-434d-ba00-a3e64d81ba7a.guard","permanentName":"access.json.guard","proof":{"dev":"27","ino":"2057408","ctimeNs":"1798437998983641453","nlink":2,"mode":"600","size":0},"originCaptured":true,"notProductEvidence":true}
+{"event":"manual-offline","at":1798438043750,"onlyAuthorizedSyntheticAliasRemoved":true,"preservedOthers":2804,"accountSha256":"08198c0bb8509c7c4644fc2b0199166d01b8ebe14f649ab5be88b2015fc97b24","accountIdentityAndBytesUnchanged":true,"guardInodeUnchanged":true,"guardLinks":1,"archiveUnchanged":true,"unrelatedLinks":2}
+{"event":"unchanged-updater-routines","at":1798438047539,"copyTree":true,"sameTree":true,"privateManifestsEqual":true,"files":2774,"privateFiles":20,"treeSha256":"2f7011521ed2c3562ac9236c737391a9071fee9cb6c7763690e4920639cec527","accountPresent":true,"occupiedBytes":189153280,"installed":false,"networkUsed":false}
+{"event": "updater", "at": 1798438047668, "action": "status", "code": "update-status", "paused": true, "hasTx": false}
+{"event": "host", "at": 1798438049215, "action": "start", "preload": null, "code": "started", "health": true}
+{"event": "restart", "at": 1798438049217, "pid": 182342, "accountBytesUnchangedBeforeAuth": true}
+{"event": "access-check", "at": 1798438049291, "phase": "after-offline", "roleAndPrivateHttp": [["edit", 200], [null, 403]], "deviceCount": 1}
+{"event": "updater", "at": 1798438049403, "action": "status", "code": "update-status", "paused": true, "hasTx": false}
+{"event": "updater", "at": 1798438049482, "action": "resume", "code": "updates-resumed", "paused": null, "hasTx": false}
+{"event": "updater", "at": 1798438049561, "action": "status", "code": "update-status", "paused": false, "hasTx": false}
+{"event": "host", "at": 1798438049705, "action": "stop", "preload": null, "code": "stopped", "health": null}
+{"event": "host", "at": 1798438049840, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "completed", "at": 1798438049840, "preservedPrincipalSecretsAndRevocations": true, "realUserData": false, "physicalWindows": false, "installedUpgrade": false, "externalDelivery": false}
+{"code":"already-stopped","sourceSha":"a40aa4a523d4e65b3b2700405244e5777ef5069c"}

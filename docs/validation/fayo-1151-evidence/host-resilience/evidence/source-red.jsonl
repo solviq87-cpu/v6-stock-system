@@ -1,0 +1,20 @@
+{"code":"initialized","sourceSha":"2b9e069e71df9ab99d6e3fa38ac9049999db8186","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"phoneConnected":false}
+{"event": "source-run", "at": 1798437522392, "variant": "base", "changed": [], "accessSource": "9626e64dc778f766c81ce5ba6c31c38ed8973c2f29921354d3cc11f3807abb5d"}
+{"event": "source-server-started", "at": 1798437523053, "pid": 176167, "preload": "setup", "hasPassword": false}
+{"event": "invalid-setup", "at": 1798437523088, "missing": true, "http": 403, "code": "SETUP_AUTHORIZATION_REQUIRED"}
+{"event": "invalid-setup", "at": 1798437523096, "missing": false, "http": 403, "code": "SETUP_AUTHORIZATION_REQUIRED"}
+{"event": "setup", "at": 1798437523104, "source": "2b9e069e71df9ab99d6e3fa38ac9049999db8186", "pid": 176167}
+{"event": "interrupted", "at": 1798437523219, "pid": 176167, "observed": "RemoteDisconnected"}
+{"event": "observed-exit", "at": 1798437523222, "returncode": -9}
+{"event": "published", "at": 1798437523222, "note": {"pid": 176167, "cut": "first-access-after-rename", "at": 1798437523213, "hash": "80fdbe5d52d8017c2b1da3be2e3aa0b8061595cb7af58d1cac82b21453b81058"}, "devices": 1}
+{"event": "backup-precheck", "at": 1798437523299, "stage": "stopped-after-setup-crash", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "source-server-started", "at": 1798437523817, "pid": 176206, "preload": null, "hasPassword": true}
+{"event": "repeat-setup-rejected", "at": 1798437523848, "http": 200, "ok": false}
+{"event": "owner-recovered", "at": 1798437524117, "http": 200, "devices": 2}
+{"event": "source-server-stopped", "at": 1798437524124, "pid": 176206}
+{"event": "backup-precheck", "at": 1798437524185, "stage": "after-recovery-and-write", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "source-server-started", "at": 1798437524991, "pid": 176246, "preload": null, "hasPassword": true}
+{"event": "repeat-setup-rejected", "at": 1798437525050, "http": 200, "ok": false}
+{"event": "source-server-stopped", "at": 1798437525080, "pid": 176246}
+{"event": "backup-precheck", "at": 1798437525145, "stage": "after-second-restart", "manifest": {"ok": false, "code": "unsafe-backup-entry"}, "guardLinks": 2, "sameInodeAliases": 1}
+{"event": "source-stopped", "at": 1798437525146, "reason": "AssertionError", "locations": [["source.py", 71], ["source.py", 63], ["first.py", 50]]}

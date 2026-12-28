@@ -1,0 +1,7 @@
+{"code":"initialized","sourceSha":"a40aa4a523d4e65b3b2700405244e5777ef5069c","dependencies":{"node":{"ok":true,"version":"22.23.4"},"python3":{"ok":true,"version":"3.12.14"},"curl":{"ok":true,"version":"8.14.1"},"flock":{"ok":true,"version":"2.41.5"}},"phoneConnected":false}
+{"event": "isolated", "at": 1798437997932, "source": "a40aa4a523d4e65b3b2700405244e5777ef5069c", "onlyLoopback": true}
+{"event": "host", "at": 1798437998892, "action": "start", "preload": "setup", "code": "started", "health": true}
+{"event": "interrupted", "at": 1798437999003, "pid": 181498, "observed": "RemoteDisconnected"}
+{"event": "host", "at": 1798437999103, "action": "check", "preload": null, "code": "stopped", "health": false}
+{"event": "failed", "at": 1798437999106, "reason": "TypeError", "locations": [["flow.py", 66], ["flow.py", 26], ["faults.py", 11]]}
+{"code":"already-stopped","sourceSha":"a40aa4a523d4e65b3b2700405244e5777ef5069c"}

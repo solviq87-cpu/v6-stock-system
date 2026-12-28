@@ -2979,6 +2979,74 @@
         "cd V6_BO && node ../docs/validation/fayo-1151-evidence/direct/trials.cjs"
       ]
     },
+    "SYS11": {
+      "原验收标准": "关两端后后台仍执行扫描跟踪及复盘",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": null,
+      "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+      "实测": "双浏览器关闭 419.686 秒，后台仍运行。20 组回调，末次返回 18 组，14:00:00.001 的全市场调度和股票池回调均被拒绝，保留失败。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/baseline",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/detached.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/no-dispatch.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/faults.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-red.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/source-red.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/source-green.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/old-suite.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-guard-tests.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-guard-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/summary.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/verify-evidence.py"
+      ],
+      "仍缺条件": "仍须关两端后真实新批次采集、跟踪与复盘入库。",
+      "适用范围": "Linux 原主机包，隔离网络。调度触发不代表采集成功。",
+      "复核": [
+        "python3 -B docs/validation/fayo-1151-evidence/host-resilience/evidence/verify-evidence.py"
+      ]
+    },
+    "SYS22": {
+      "原验收标准": "断电、崩溃、重启恢复写入一致性",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "d7116c1b84b80c70c5c073db07084be48c61c7a7",
+      "验证对象": "d7116c1b84b80c70c5c073db07084be48c61c7a7",
+      "实测": "首次开户刚落盘即崩溃遗留两个硬链接，导致原升级备份持续拒绝。主线修复前 4 过 2 败，修复后 49/49。原包与单文件补丁的三次备份检查从全部拒绝到全部通过，陌生硬链接仍拒绝。另 4 个真实 SIGKILL 时点保留完整旧或新账户。存量中断对照中，只有创建现场证据充分的隔离副本才经人工处理，2804 个其他条目未变，冷备与还原 2774 文件一致，所有者 200、撤销设备 403。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/host-resilience/verify.sh",
+        "docs/validation/fayo-1151-evidence/host-resilience/main-green.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/main-red.tap.gz",
+        "V6_BO/tests/access-first-publish-recovery.test.js",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/baseline",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/detached.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/no-dispatch.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/faults.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-red.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/source-red.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/source-green.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/old-suite.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-guard-tests.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/first-guard-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/summary.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/evidence/verify-evidence.py",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/baseline",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/bundle.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/independent.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/initial-probe.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/installed-source.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/normal-activity.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/offline.jsonl",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/review-before.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/summary.json",
+        "docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/verify.py"
+      ],
+      "仍缺条件": "本人 Windows 断电与复电、重启和完整更新回退现场。",
+      "适用范围": "隔离 Linux 进程，不代替物理断电。仅新初始化在持锁时去掉自己本次的暂存名。未授权清理存量或上线。存量验证以 a40aa4a5、故障原包以 2b9e069e 为基线，未改变正式门禁。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/host-resilience/verify.sh",
+        "python3 -B docs/validation/fayo-1151-evidence/host-resilience/evidence/verify-evidence.py",
+        "python3 -B docs/validation/fayo-1151-evidence/host-resilience/offline/receipt/verify.py"
+      ]
+    },
     "SYS29": {
       "原验收标准": "模拟盘仓位、风控、成交限制及资金守恒",
       "原条件定位": "架构13项、恢复、复用审查及遗留",
