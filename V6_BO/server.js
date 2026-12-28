@@ -1465,6 +1465,10 @@ let signalRuleVersion;
 // Object identity also preserves the decision for sealed candidates without changing their shape.
 const governanceEvidenceByCandidate = new WeakMap();
 const governanceEvidenceRecords = new WeakSet();
+// Private result references only. They never change a model result, public
+// candidate or participation plan and cannot be supplied by a quote field.
+const poolObservationByResult = new WeakMap();
+const archivedPoolRefs = new WeakMap();
 function signalGovernanceEvidence(row,type,at,requireCandidate=false) {
   if (!row || typeof row !== 'object') return undefined;
   if (requireCandidate && !governanceEvidenceByCandidate.has(row)) return undefined;
@@ -1953,6 +1957,12 @@ function logSignal(type, code, name, price, prob, extra = {}) {
     extra.quoteEvidence||{price},_rows,{recordKind:'observation',supersedes:_old?.signalId||null,
       metrics:{originalRecord:extra.sourceRecord||null,cal:extra.cal??null,score:extra.score??null,legacyParent:_old&&!_old.signalId?{type:_old.type,code:_old.code,date:_old.date,ts:_old.ts??null}:null}});
   const result={..._fz,signalId:observation.signalId,evidenceFingerprint:observation.evidenceFingerprint,evidenceArchiveStatus:observation.evidenceArchiveStatus};
+  if ((type==='pool'||type==='trend')&&observation.evidenceArchiveStatus==='archived'&&
+      /^[a-f0-9]{64}$/.test(observation.signalId||'')&&Number.isSafeInteger(observation.ts)){
+    const ref=Object.freeze({code,type,ts:observation.ts,signalId:observation.signalId});
+    archivedPoolRefs.set(ref,null);
+    poolObservationByResult.set(result,{ref,strategyVersion:observation.strategyVersion});
+  }
   if (_old) return result;
   const sampleExtra={...extra};
   delete sampleExtra.quoteEvidence; delete sampleExtra.conditionEvidence; delete sampleExtra.conditionCoverage; delete sampleExtra.governanceEvidence; delete sampleExtra.sourceRecord;
@@ -6536,6 +6546,24 @@ async function rebuildPool({follow = false} = {}) {
   // 盘中新达标标的：与上次池对比，新进标的【强制实时推送】（用户要求：不限时段、不限评分阈值；含学习打点）
   // 防轰炸保留两条底线：①服务启动后首次建池只建立基准不推送 ②每轮最多列10只
   const prev = S.prevPoolCodes;
+  // govTake attaches its own review, reservation and fused score. Keep those
+  // on a notification copy so the original published row stays byte-identical
+  // in the learner and producer freeze, including rejected and trimmed rows.
+  const poolOrigins=new WeakMap(),poolSources=[],poolObservationRefs=[];
+  const forGovernance=original=>{
+    const row={...original};poolOrigins.set(row,original);return row;
+  };
+  function recordPoolObservation(type,row,value,inputs){
+    const extra=learningSignalExtra(row,inputs);
+    extra.sourceRecord=poolOrigins.get(row)??null;
+    const result=logSignal(type,row.code,row.name,row.price,value,extra);
+    const observation=poolObservationByResult.get(result),ref=observation?.ref;
+    if(ref)poolObservationRefs.push(ref);
+    // Repeated observations have their own trigger even when only the first
+    // sample of the day is retained. Never borrow its ID or the send clock.
+    poolSources.push({...row,type,signalId:ref?.signalId??null,ts:ref?.ts??null,
+      triggerAt:ref?.ts??null,strategyVersion:observation?.strategyVersion??null});
+  }
   let poolMsgPart = '';
   let _poolRows = [];
   let _poolUndo = [];   // 2026-10-06：本批占位句柄，交给 pushAll（发送失败才退）
@@ -6546,7 +6574,7 @@ async function rebuildPool({follow = false} = {}) {
     // ⛔ slice 后置：以前先 slice(0,10) 再进 govFilter，融合概率最高的票若在前10之外就永远进不来。
     //    现在让 govFilter 先按融合概率排序，再用 govTrim 截断，保证推出去的是融合概率最高的。
     const fresh = modDayTake('pool')
-      ? modDayKeepOrDrop('pool', govTrim(govFilter('pool', picked.filter(c => !prev.has(c.code))), 10))
+      ? modDayKeepOrDrop('pool', govTrim(govFilter('pool', picked.filter(c => !prev.has(c.code)).map(forGovernance)), 10))
       : [];
     _poolUndo = fresh.$undo || []; _poolRows = fresh;
     if (fresh.length) {
@@ -6569,7 +6597,7 @@ async function rebuildPool({follow = false} = {}) {
       // ⛔ 2026-10-07 修（本轮角度：数据血缘）：同上。精选池的分数叫 `score`，
       //    govFilter 的 probAt 认得出它（判定端有分），但留档端原先传 null → 样本没分。
       //    'pool' 在 empcalib 里属 EMP_EARLY（未启动类），标定拿不到档就无法进化。
-      for (const c of fresh) logSignal('pool', c.code, c.name, c.price, c.score, learningSignalExtra(c, { score: c.score, paths: c.paths || [] }));
+      for (const c of fresh) recordPoolObservation('pool',c,c.score,{score:c.score,paths:c.paths||[]});
       // 模拟盘A·跟单盘：新进池标的自动买入（paperBuy内部自动排除利空股）
       // Delivery quotas apply to notifications only.
     }
@@ -6738,7 +6766,7 @@ async function rebuildPool({follow = false} = {}) {
     // ⛔ 包一层（cx 轮）：与 pool 同一处毛病 —— 额度扣了却没票可推时，名额要还回去
     // ⛔ slice 后置：同上，让 govFilter 先按融合概率排序再截断。
     const fresh = modDayTake('trend')
-      ? modDayKeepOrDrop('trend', govTrim(govFilter('trend', trend.filter(c => !prevT.has(c.code))), 10))
+      ? modDayKeepOrDrop('trend', govTrim(govFilter('trend', trend.filter(c => !prevT.has(c.code)).map(forGovernance)), 10))
       : [];
     _trendUndo = fresh.$undo || []; _trendRows = fresh;
     if (fresh.length) {
@@ -6753,7 +6781,7 @@ async function rebuildPool({follow = false} = {}) {
       //         这条链路的**证据永远是空的**，学不出来也就永远不会更准。
       //    判定端（govFilter 的 probAt）已经能取到 trendScore，留档端却取不到 ——
       //    "判的时候有分、存的时候没分"，典型的血缘断裂。现在把同一个数传进去。
-      for (const c of fresh) logSignal('trend', c.code, c.name, c.price, c.trendScore, learningSignalExtra(c));
+      for (const c of fresh) recordPoolObservation('trend',c,c.trendScore);
     }
   }
   S.prevTrendCodes = new Set(trend.map(c => c.code));
@@ -6769,7 +6797,7 @@ async function rebuildPool({follow = false} = {}) {
     //    同一出口、同一节流、到点合并成一条（见该函数注释）。
     enqueueIntradayMsg(`═══ 📊 量化看盘·盘中推送 ═══\n${[poolMsgPart, trendMsgPart].filter(Boolean).join('\n')}${govFoot()}`,
       recommendationSendOptions([..._poolRows, ..._trendRows], { newsCoverageRequired:false, undo: _u, modDay: _md,
-        intradaySourceRows:[..._poolRows,..._trendRows] }));
+        intradaySourceRows:poolSources,poolObservationRefs }));
   }
   // 统计被拦下的票里有多少是"市值不够"和"上蹿下跳"，写进 S 供面板/接口解释
   S.trendRej = trendRej;
@@ -12638,7 +12666,14 @@ function pushAll(text, force, opts) {
     // Keep the original structured identity when evidence denies dispatch.
     // Never recover identity from message text or borrow a newer quote.
     const rejectedRows=Array.isArray(opts?.recommendationRows)?opts.recommendationRows:[];
-    const rejectedRefs=rejectedRows.filter(row=>/^\d{6}$/.test(row?.code||'')).map(row=>({code:row.code,
+    // The reviewed row was frozen before the final private receipt was
+    // attached. Never attribute a denial by code alone or by the current time.
+    const observed=new Map();
+    if(typeof archivedPoolRefs!=='undefined'&&Array.isArray(opts?.signalRefs))for(const ref of opts.signalRefs){
+      const row=archivedPoolRefs.get(ref);
+      if(row)observed.set(row,ref);
+    }
+    const rejectedRefs=rejectedRows.filter(row=>/^\d{6}$/.test(row?.code||'')).map(row=>observed.get(row)||({code:row.code,
       ...(typeof row.type==='string'?{type:row.type}:{}),
       ...(Number.isSafeInteger(row.triggerAt)&&row.triggerAt>0?{ts:row.triggerAt}:{}),
       ...(/^[a-f0-9]{64}$/.test(row.signalId||'')?{signalId:row.signalId}:{})}));
@@ -13224,7 +13259,24 @@ function logIntradaySubscriptionBlock(reason, count) {
 }
 function intradaySendOptions(text, options, entries, configured) {
   const producer=assistantIntradayProducer();
-  return {...options,private:true,public:false,
+  // Final private audit only. A learning observation is not a public
+  // discovery link. Use only references sealed with this accepted part.
+  const {poolObservationRefs,...delivery}=options;
+  const archived=entries.flatMap(entry=>{
+    if(entry.kind!=='part'||!Array.isArray(entry.options?.poolObservationRefs))return [];
+    return entry.options.poolObservationRefs.filter(ref=>{
+      if(!archivedPoolRefs.has(ref))return false;
+      const matches=entry.sources.filter(source=>source.code===ref.code&&source.type===ref.type&&
+        source.signalId===ref.signalId&&source.triggerAt===ref.ts);
+      if(matches.length!==1)return false;
+      const source=matches[0],row=entry.options.recommendationRows?.[entry.sources.indexOf(source)];
+      if(row?.code!==source.code||row.quoteAt!==source.quoteAt||!delivery.recommendationRows?.includes(row))return false;
+      archivedPoolRefs.set(ref,row);
+      return true;
+    });
+  });
+  return {...delivery,private:true,public:false,
+    ...(archived.length?{signalRefs:[...(delivery.signalRefs||[]),...archived]}:{}),
     intradayProducer:producer.metadata(entries,text),
     beforeSend:producer.beforeSend(entries,{requireConfigured:configured})};
 }
