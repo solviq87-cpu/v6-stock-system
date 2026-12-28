@@ -104,6 +104,10 @@ async function checkResearchCutoff(browser){
     const news=result('news-evidence',firstAt);
     await activate(readNews);
     assert.equal((await news).mode,'news-evidence-readonly');
+    const originalCard=page.locator('section').filter({has:page.getByRole('heading',{name:'隔离原件版本核对',exact:true})}).last();
+    const text=(await originalCard.innerText()).replace(/\s+/g,' ');
+    for(const expected of [/首次收录即为修订版/,/发布 .*14:00/,/修订\/撤稿 .*15:20/,/接收 .*15:22/,/归档可知时间 .*15:25/])
+     assert.match(text,expected);
     const response=await replay(firstAt);
     const marker=response.markers.find(m=>m.ref===source.newsHash);
     assert.equal(marker.at,at(70,'15:20'));assert.equal(marker.knownAt,at(70,'15:25'));

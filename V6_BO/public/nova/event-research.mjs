@@ -2,7 +2,7 @@
 export function projectSecurityIdentity(e,{active=true,inactiveReasons=[]}={}){
   const flags={sourceVerified:false,canQualify:false,canTrade:false,canTrain:false,canNotify:false};
   const labels={'ordinary-a-share':'普通股A股','preferred-share':'优先股',etf:'ETF基金','convertible-bond':'可转换债券'};
-  const reasonLabels={superseded:'该截点已被后续版本替代','association-removed':'本次查询的证券关联已移除',retracted:'来源已撤稿','incomplete-chain':'本页修订链不完整，待核对',unconfirmed:'使用条件未确认，待核对'};
+  const reasonLabels={superseded:'该截点已被后续版本替代','association-removed':'本次查询的证券关联已移除',retracted:'来源已撤稿','incomplete-chain':'本页修订链不完整，待核对','unknown-revision-time':'原件修订时间未知',unconfirmed:'使用条件未确认，待核对'};
   const codes=active?[]:[...new Set((Array.isArray(inactiveReasons)?inactiveReasons.slice(0,8):[]).filter(c=>typeof c==='string'&&Object.hasOwn(reasonLabels,c)))];
   if(!active&&!codes.length)codes.push('unconfirmed');
   const reasons=codes.map(code=>({code,label:reasonLabels[code]}));
@@ -174,23 +174,58 @@ function projectCapitalActivity(e,asOf,inactiveReasons){
     note:'仅本页材料声明；计划、累计、本期及已披露执行分开。金额保留原单位与币种，不加总、不自动差分；不是当日市场净流量或账户成交。',...flags};
 }
 
+// The first record in a local chain can already be a corrected edition.
+const correctionAt=e=>e?.firstObservedEditionRevisedAt??e?.revisedAt??null;
+// Validate the server page before interpreting an empty or historical result.
+// A filtered page can skip unrelated journal entries: its first hash need not
+// be the global journal head.
+export function projectNewsPage(r,{asOf,now=Date.now(),symbol=null,offset=0,limit=50,expectedHead}={}){
+  if(r?.schemaVersion!==1||r.mode!=='news-evidence-readonly'||r.readonly!==true||
+     r.canTrade!==false||r.canTrain!==false||r.canNotify!==false||
+     !Number.isSafeInteger(asOf)||asOf<=0||asOf>now||r.asOf!==asOf||
+     r.attention?.asOf!==asOf||r.attention.symbol!==symbol||
+     symbol!==null&&(typeof symbol!=='string'||!/^\d{6}$/.test(symbol))||
+     !Number.isSafeInteger(r.total)||r.total<0||!Number.isSafeInteger(offset)||offset<0||offset>r.total||
+     !Number.isSafeInteger(limit)||limit<1||limit>200||r.offset!==offset||r.limit!==limit||
+     !Array.isArray(r.rows)||r.rows.length!==Math.min(limit,r.total-offset)||
+     r.nextOffset!==(offset+limit<r.total?offset+limit:null)||
+     expectedHead!==undefined&&expectedHead!==r.headHash||
+     (r.total>0||r.headHash!==null)&&!/^[a-f0-9]{64}$/.test(r.headHash)||
+     !offset&&!symbol&&r.headHash!==(r.rows[0]?.eventHash??null)||
+     r.rows.some((row,i)=>row?.canTrade!==false||row.canTrain!==false||row.canNotify!==false||
+       typeof row.current!=='boolean'||!Array.isArray(row.evidence?.securities)||
+       row.associated!==(symbol===null||row.evidence.securities.includes(symbol))||
+       row.eligibleForResearchSupport!==row.usableAsResearchSupport||
+       row.eligibleForResearchSupport===true&&(!row.current||!row.associated||row.evidence.kind==='retracted')||
+       i>0&&(row.sequence>=r.rows[i-1].sequence||row.recordedAt>r.rows[i-1].recordedAt)))
+    throw Error('新闻回执的证券、模式、分页或截点未通过核验。');
+  const result=projectNewsEvents(r.rows,asOf,now,{symbol});
+  return r.rows.length&&!result.rows.length?{...result,status:'unknown',missing:[...result.missing,'本页原件未通过核验，证据未知']}:result;
+}
 // Read-only, point-in-time view of existing news journal receipts. No trade or notification API.
-export function projectNewsEvents(rows,asOf,now=Date.now(),{currentView=false}={}){
+export function projectNewsEvents(rows,asOf,now=Date.now(),{symbol=null}={}){
   const validTime=(v)=>Number.isSafeInteger(v)&&v>0&&v<=now;
   const hash=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
   if(!validTime(asOf)||!Array.isArray(rows)||rows.length>200)return {status:'unknown',rows:[],missing:['截点或新闻证据范围无效'],canTrade:false};
   const seen=new Map(),conflicted=new Set();let excluded=0;
   for(const row of rows){
     const e=row?.evidence;
+    const key=e&&JSON.stringify([e.source,e.eventId]),corrected=correctionAt(e);
     if(!e||!hash(row.eventHash)||!Number.isSafeInteger(row.sequence)||row.sequence<1||
       typeof e.source!=='string'||!e.source||typeof e.eventId!=='string'||!e.eventId||
       !['original','revised','retracted'].includes(e.kind)||!validTime(e.receivedAt)||!validTime(row.recordedAt)||
       row.recordedAt<e.receivedAt||row.recordedAt>asOf||
-      [e.publishedAt,e.revisedAt].some(v=>v!=null&&(!validTime(v)||v>e.receivedAt))||
-      !Array.isArray(e.securities)||e.securities.some(s=>typeof s!=='string'||!/^\d{6}$/.test(s))){
+      Object.hasOwn(e,'firstObservedEditionRevisedAt')&&(e.kind!=='original'||!validTime(e.firstObservedEditionRevisedAt))||
+      e.kind==='original'&&e.revisedAt!=null||
+      [e.publishedAt,corrected].some(v=>v!=null&&(!validTime(v)||v>e.receivedAt))||
+      e.publishedAt!=null&&corrected!=null&&corrected<e.publishedAt||
+      !Array.isArray(e.securities)||e.securities.some(s=>typeof s!=='string'||!/^\d{6}$/.test(s))||
+      symbol!==null&&row.associated!==e.securities.includes(symbol)){
+      // Never let an invalid newer record reactivate its earlier edition.
+      // Records archived after the requested cutoff have no such effect.
+      if(key&&validTime(row?.recordedAt)&&row.recordedAt<=asOf)conflicted.add(key);
       excluded++;continue;
     }
-    const key=JSON.stringify([e.source,e.eventId]);
     if(!seen.has(key))seen.set(key,new Map());
     const versions=seen.get(key);
     if(versions.has(row.sequence)){conflicted.add(key);continue;}
@@ -200,11 +235,22 @@ export function projectNewsEvents(rows,asOf,now=Date.now(),{currentView=false}={
   for(const [key,versions] of seen){
     if(conflicted.has(key)){excluded+=versions.size;continue;}
     const chain=[...versions.values()].sort((a,b)=>a.sequence-b.sequence);
-    const row=chain.at(-1),e=row.evidence;
+    const row=chain.at(-1),e=row.evidence,revisionAt=correctionAt(e);
+    let priorRevision=0;
+    const ordered=chain.every(item=>{
+      const at=correctionAt(item.evidence);
+      if(at==null)return true;
+      if(at<priorRevision)return false;
+      priorRevision=at;return true;
+    });
     // A returned page is a bounded archive slice, not a complete event history.
-    const chainComplete=chain[0].evidence.kind==='original'&&chain[0].evidence.supersedes===null&&
+    const chainComplete=ordered&&chain[0].evidence.kind==='original'&&chain[0].evidence.supersedes===null&&
       chain.slice(1).every((v,i)=>v.evidence.kind!=='original'&&chain[i].evidence.kind!=='retracted'&&
-        v.evidence.supersedes===chain[i].eventHash&&v.recordedAt>=chain[i].recordedAt&&v.evidence.publishedAt===chain[i].evidence.publishedAt);
+        v.evidence.supersedes===chain[i].eventHash&&v.recordedAt>=chain[i].recordedAt&&
+        v.evidence.receivedAt>=chain[i].evidence.receivedAt&&v.evidence.publishedAt===chain[i].evidence.publishedAt);
+    if(symbol!==null&&chainComplete&&row.current===true&&!chain.some(v=>v.evidence.securities.includes(symbol))){
+      excluded+=chain.length;continue;
+    }
     const body=typeof e.body==='string'?e.body:'',title=typeof e.title==='string'?e.title:'';
     const clueText=title+'\n'+body;
     const clues=[
@@ -225,19 +271,22 @@ export function projectNewsEvents(rows,asOf,now=Date.now(),{currentView=false}={
     if(row.current===false)missing.push('此版本在服务器所选截点已被后续版本替代；不能作为该截点的新催化');
     if(row.associated===false)missing.push('该截点的最新修订已移除此证券关联');
     if(!e.publishedAt)missing.push('原始发布时间未知');
+    if(e.kind!=='original'&&revisionAt===null)missing.push('该版本的修订或撤稿时间未知');
     if(!body||e.bodyScope==='provider-summary')missing.push('完整原文待核对');
     const inactiveReasons=[row.current===false?'superseded':null,row.associated===false?'association-removed':null,
-      e.kind==='retracted'?'retracted':null,!chainComplete?'incomplete-chain':null].filter(Boolean);
-    projected.push({row,versions:chain,knownAt:row.recordedAt,subjects:[...e.securities],clues,amounts,
+      e.kind==='retracted'?'retracted':null,!chainComplete?'incomplete-chain':null,
+      e.kind==='revised'&&revisionAt===null?'unknown-revision-time':null].filter(Boolean);
+    projected.push({row,versions:chain,knownAt:row.recordedAt,revisionAt,
+      editionAt:e.kind==='original'&&revisionAt===null?e.publishedAt??null:revisionAt,subjects:[...e.securities],clues,amounts,
       securityIdentity:projectSecurityIdentity(e,{active:inactiveReasons.length===0,inactiveReasons}),
       indexAdjustment:projectIndexAdjustment(e,asOf,inactiveReasons),
       capitalActivity:projectCapitalActivity(e,asOf,inactiveReasons),
       effectiveAt:null,effectiveDate:effective?.date??null,effectiveQuote:effective?.quote??null,formalDisclosure:disclosure,chainComplete,missing,
-      revisionStatus:row.current===false?'已被后续版本替代':row.associated===false?'证券关联已移除':e.kind==='retracted'?'已撤稿':e.kind==='revised'?'已修订':'原始记录',
+      revisionStatus:row.current===false?'已被后续版本替代':row.associated===false?'证券关联已移除':e.kind==='retracted'?'已撤稿':e.kind==='revised'?'已修订':revisionAt!==null?'首次收录即为修订版':'原始记录',
       researchOnly:true,canTrade:false,canNotify:false});
   }
   return {status:'bounded-evidence',rows:projected.sort((a,b)=>b.row.sequence-a.row.sequence),excluded,
-    missing:['仅使用本次返回的档案版本；不代表全部新闻或完整历史'],canTrade:false};
+    missing:['仅使用本次返回的档案版本；不代表全部新闻或完整历史',...(excluded?['部分档案无法核对来源、证券或时点，已排除']:[])],canTrade:false};
 }
 
  // A47: link the existing editor-only historical news receipt to the exact
@@ -273,7 +322,7 @@ export function projectHotspotCatalysts(result,frame,sector,now=Date.now()){
   if(!titleMatch&&!codes.length&&!prior)continue;
   const removedAssociation=!!prior&&!titleMatch&&!codes.length;
   const clocks=[e.publishedAt,e.receivedAt,row.recordedAt];
-  const edition=e.kind==='original'?e.firstObservedEditionRevisedAt:e.revisedAt;
+  const edition=p.revisionAt;
   let status='timely-clue';
   if(row.current!==true||row.associated===false||e.kind==='retracted'||removedAssociation)status='inactive';
   else if(!p.chainComplete||!clocks.every(time)||e.publishedAt>e.receivedAt||e.receivedAt>row.recordedAt||
