@@ -13,6 +13,29 @@ const reads=new Map();
 let tail=null,waitingEdit=false,epoch=0,queuedReads=0;
 const busyResult=()=>({ok:false,httpStatus:503,code:'WORKSPACE_BUSY',error:'研究档案任务正在运行，请稍后重试'});
 const busy=()=>Promise.resolve(busyResult());
+// Distinct, ordinary workspace views often arrive together on phone and PC.
+// Wait outside the two admitted reads. No worker, grant or result is retained
+// here. A completion wakes just one caller, which must pass admission again.
+const viewWaiters=new Set();
+function wakeView(){
+ if(waitingEdit||reads.size>=2)return;
+ for(const notify of viewWaiters)if(notify())break;
+}
+function waitForView(current,until){
+ if(viewWaiters.size>=8||performance.now()>=until)return Promise.resolve(false);
+ return new Promise(resolve=>{
+  const finish=()=>{
+   if(!viewWaiters.delete(finish))return false;
+   clearTimeout(timer);
+   let allowed=false;
+   try{allowed=performance.now()<until&&current();}catch{}
+   resolve(allowed);
+   return allowed;
+  };
+  const timer=setTimeout(finish,Math.max(1,Math.ceil(until-performance.now())));
+  viewWaiters.add(finish);
+ });
+}
 // Diagnostics read private files and may receive native filesystem/JSON errors.
 // Only fixed application messages may cross the worker's private HTTP boundary.
 const diagnosticMessages=new Set([
@@ -96,6 +119,7 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
   if(key)reads.delete(key);
   if(edit)waitingEdit=false;
   if(tail===task)tail=null;
+  wakeView();
  });
  if(key){entry.task=task;reads.set(key,entry);}
  tail=task;
@@ -424,9 +448,12 @@ async function readWorkspaceReceipt(payload,{active,read=runWorkspaceJob}){
  let expired=false;
  const connected=()=>!expired&&performance.now()<until&&current();
  const run=async()=>{
+  const viewDeadline=view?performance.now()+6000:0;
   let reply;
   for(const delay of [0,150,350,700,1200]){
-   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   if(delay&&view&&tail&&(reads.size>=2||waitingEdit)){
+    if(!await waitForView(current,viewDeadline))return current()?reply:revoked;
+   }else if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
    if(!current())return revoked;
    if(expired||performance.now()>=until)return timeout;
    reply=home?await read(payload,{connected}):await read(payload);

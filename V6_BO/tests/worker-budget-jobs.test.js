@@ -242,3 +242,35 @@ test('home time budget expires only its own waiter, not a shared tab or a later 
  await tick();assert.equal(x.workers.length,3);
  x.workers[2].emit('message',{ok:true});assert.equal((await write).ok,true);
 });
+
+test('SYS31 waiting views take turns only after a worker exits and revoked readers never start',async t=>{
+ const x=harness(),jobs=x.load('research-workspace-job');
+ t.after(()=>{for(const worker of x.workers)worker.emit('message',{ok:true});});
+ const gone=new Set(),fixed=Date.now();
+ const get=limit=>{
+  const active=()=>!gone.has(limit);
+  return jobs.readWorkspaceReceipt({action:'view',root:'/unused-views',query:{limit},now:fixed,export:false},
+   {active,read:value=>jobs.runWorkspaceJob(value,{connected:active})});
+ };
+ const requests=[1,2,3,4,5,6,7,8,9,10].map(get);
+ await tick();
+ assert.equal(x.workers.length,1);assert.equal(jobs.waitingReads(),1);
+ assert.equal((await get(11)).code,'WORKSPACE_BUSY','waiting beyond eight remains bounded');
+ const edit=jobs.runWorkspaceJob({action:'fund-batch-archive',root:'/unused'},{authorize:()=>true});
+ assert.equal((await jobs.runWorkspaceJob({action:'fund-batch-archive',root:'/unused'},{authorize:()=>true})).code,'WORKSPACE_BUSY');
+ gone.add(3);gone.add(6);
+ const order=[1,2,'edit',4,5,7,8,9,10];
+ for(const [i,key] of order.entries()){
+  await tick();assert.equal(x.workers.length,i+1);
+  assert.equal(budget.stats().background.active,1);
+  const worker=x.workers.at(-1),data=worker.options.workerData;
+  assert.ok(jobs.waitingReads()<=1);
+  if(key==='edit')assert.equal(data.action,'fund-batch-archive');
+  else{assert.equal(data.query.limit,key);assert.equal(data.now,fixed);}
+  worker.emit('message',{ok:true,key});
+ }
+ assert.equal((await edit).key,'edit');
+ const values=await Promise.all(requests);
+ assert.deepEqual(values.map(r=>r.key??r.httpStatus),[1,2,403,4,5,403,7,8,9,10]);
+ assert.equal(jobs.waitingReads(),0);assert.equal(budget.stats().background.active,0);
+});
