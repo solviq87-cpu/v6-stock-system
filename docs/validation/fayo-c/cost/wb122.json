@@ -1,0 +1,109 @@
+{
+  "ids": [
+    "STR06",
+    "STR08",
+    "STR10"
+  ],
+  "archive": {
+    "file": "docs/validation/fayo-wb122-real-market-input-20261225.json",
+    "exists": true,
+    "bytes": 1966187,
+    "sha256": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6"
+  },
+  "scope": "既有历史留出段，固定原 H1 训练方向与权重，次日开盘模拟，持有三日。每次最多三股。费用为研究假设。未核实当时实收、完整权益、证券状态、盘口、逐板手数或成交，原价损益不作有效性结论。",
+  "verifiedLive": false,
+  "autoPromotion": false,
+  "first": "2026-07-20",
+  "last": "2026-12-25",
+  "sessions": 109,
+  "stocks": 24,
+  "fit": "ac35f72bd75aa10f525d69b86b97e97412fd151843a605a99700677fff3478ee",
+  "signalsSha256": "4cd9a8ef643600da4ae6b1661a8091693802ebff4f495f78327cc8339dd7db1f",
+  "schedule": [
+    {
+      "version": "research-only",
+      "effectiveFrom": "2026-07-20",
+      "feeBps": 8,
+      "minFee": 5,
+      "sellTaxBps": 5
+    }
+  ],
+  "scenarios": [
+    {
+      "multiplier": 1,
+      "slippageBps": 10,
+      "metrics": {
+        "initialCash": 1000000,
+        "finalEquity": 930632.87,
+        "returnPct": -6.9367,
+        "maxDrawdownPct": 10.0289,
+        "riskPauseDays": 0,
+        "closedTrades": 81,
+        "winRatePct": 46.91
+      },
+      "orders": 162,
+      "filled": 162,
+      "blocked": 0,
+      "fees": 54424.09,
+      "open": 0,
+      "detailSha256": "ed9c4897e2eb4989264498345afe1210bd22bc0bc132ef55af8d9f57175d730d"
+    },
+    {
+      "multiplier": 1,
+      "slippageBps": 20,
+      "metrics": {
+        "initialCash": 1000000,
+        "finalEquity": 879852.7,
+        "returnPct": -12.0147,
+        "maxDrawdownPct": 12.3952,
+        "riskPauseDays": 0,
+        "closedTrades": 81,
+        "winRatePct": 43.21
+      },
+      "orders": 162,
+      "filled": 162,
+      "blocked": 0,
+      "fees": 52437.33,
+      "open": 0,
+      "detailSha256": "0d1f542acbee78aebdbeb871e047add67e39a7784fd9e40cd24a46134f0c0d89"
+    },
+    {
+      "multiplier": 2,
+      "slippageBps": 10,
+      "metrics": {
+        "initialCash": 1000000,
+        "finalEquity": 889609.49,
+        "returnPct": -11.0391,
+        "maxDrawdownPct": 11.6532,
+        "riskPauseDays": 0,
+        "closedTrades": 81,
+        "winRatePct": 43.21
+      },
+      "orders": 162,
+      "filled": 162,
+      "blocked": 0,
+      "fees": 92881.11,
+      "open": 0,
+      "detailSha256": "b6c69b2f64ec7829929a62343548aca36ce81fc1d9115fb295843d30583cbb93"
+    },
+    {
+      "multiplier": 2,
+      "slippageBps": 20,
+      "metrics": {
+        "initialCash": 1000000,
+        "finalEquity": 843963.2,
+        "returnPct": -15.6037,
+        "maxDrawdownPct": 15.6342,
+        "riskPauseDays": 0,
+        "closedTrades": 81,
+        "winRatePct": 40.74
+      },
+      "orders": 162,
+      "filled": 162,
+      "blocked": 0,
+      "fees": 90584.66,
+      "open": 0,
+      "detailSha256": "0c5f2f503aa4d28b03054e1352c72e7d59b92cb82e3a11f99000e502ae82909a"
+    }
+  ]
+}

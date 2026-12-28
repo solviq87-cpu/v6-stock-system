@@ -1,0 +1,38 @@
+{
+  "base": "01e80dbc4c996d6e77f99a85ec82638882604dc8",
+  "businessFiles": [
+    "src/core/adaptive-market-lab.js",
+    "src/core/data-kind-paired-evidence.js",
+    "src/core/factor-shadow-evolution.js",
+    "src/core/research-commission-stress.js",
+    "src/core/research-validation-suite.js",
+    "src/core/strategy-family-menu.cjs",
+    "src/core/taskbook-real-verification-runtime.cjs",
+    "src/core/total-taskbook-closure-runtime.cjs",
+    "src/core/wb122-receipt.js",
+    "src/core/wb129-learning-ledger.cjs",
+    "src/core/wb129-research-evidence.cjs",
+    "src/strategy/cost-stress.js",
+    "src/strategy/research36-observation.js",
+    "src/strategy/research36.js"
+  ],
+  "manifestSize": 460,
+  "original": "1cb18c171732506045b3f0fb113ca8480cbb8e40908ebafdb636b20d28027f46",
+  "patched": "de0df3f475ad7e8759b2056a936d0b9659cbdc75d4aeec5431d865b8d56f67a9",
+  "changed": [
+    "src/core/adaptive-market-lab.js",
+    "src/core/data-kind-paired-evidence.js",
+    "src/core/factor-shadow-evolution.js",
+    "src/strategy/research36-observation.js",
+    "src/strategy/research36.js"
+  ],
+  "signalFiles": 25,
+  "signalDigest": "9f96a81b76dc04f229a6e04db7bb9d5bfe1e984037e682ed275f9d94db4be7cd",
+  "listCounts": [
+    16,
+    26,
+    24,
+    25
+  ],
+  "historicalAssertionsPassed": false
+}

@@ -1,0 +1,121 @@
+TAP version 13
+# Subtest: 11.b/28.a/40.a/45.b whole ledger regenerates from archived prefixes, original gates and receipts
+ok 1 - 11.b/28.a/40.a/45.b whole ledger regenerates from archived prefixes, original gates and receipts
+  ---
+  duration_ms: 2332.121107
+  type: 'test'
+  ...
+# Subtest: 11.b/28.a distinguish missing dates, non-hits, single veto and unpriced hits
+ok 2 - 11.b/28.a distinguish missing dates, non-hits, single veto and unpriced hits
+  ---
+  duration_ms: 4.684972
+  type: 'test'
+  ...
+# Subtest: 45.b single-veto controls do not repeat failures and require the same day with known outcomes
+ok 3 - 45.b single-veto controls do not repeat failures and require the same day with known outcomes
+  ---
+  duration_ms: 0.618124
+  type: 'test'
+  ...
+# Subtest: 40.a lot, prior-volume only, partial capacity and strict metadata rejection
+ok 4 - 40.a lot, prior-volume only, partial capacity and strict metadata rejection
+  ---
+  duration_ms: 0.331781
+  type: 'test'
+  ...
+# Subtest: 42.b membership ignores future bars and the existence of a priced outcome
+ok 5 - 42.b membership ignores future bars and the existence of a priced outcome
+  ---
+  duration_ms: 51.34171
+  type: 'test'
+  ...
+# Subtest: 42.b control has to be same board and a known non-hit, never the hit itself
+ok 6 - 42.b control has to be same board and a known non-hit, never the hit itself
+  ---
+  duration_ms: 0.708919
+  type: 'test'
+  ...
+# Subtest: 42.b all equal-distance controls receive equal weight, unpriced ties have no fallback
+ok 7 - 42.b all equal-distance controls receive equal weight, unpriced ties have no fallback
+  ---
+  duration_ms: 12.602783
+  type: 'test'
+  ...
+# Subtest: 42.b date weighting and fixed offsets retain calendar gaps, results below or equal to the control remain distinct from losses
+ok 8 - 42.b date weighting and fixed offsets retain calendar gaps, results below or equal to the control remain distinct from losses
+  ---
+  duration_ms: 0.728829
+  type: 'test'
+  ...
+# Subtest: 42.b all registered computable rows reconcile to the archived daily ledger
+ok 9 - 42.b all registered computable rows reconcile to the archived daily ledger
+  ---
+  duration_ms: 316.264776
+  type: 'test'
+  ...
+# {
+#   before: '217ba3b31407a7f538afa48703910afbc74ba069dc6fd7d9a5913e7a2c6ca4ce',
+#   after: '96817a7b611e445378fca19dfee83e3dc3ae8b38caadb8f75766c903f348e84d',
+#   count: 460,
+#   changed: [
+#     'src/strategy/research36-observation.js',
+#     'src/strategy/research36.js'
+#   ]
+# }
+# Subtest: 31.b isolated patch changes exactly two source digests and no diagnostic dependency paths
+ok 10 - 31.b isolated patch changes exactly two source digests and no diagnostic dependency paths
+  ---
+  duration_ms: 417.2198
+  type: 'test'
+  ...
+# Subtest: 31.b bollinger daily path reuses observation formula without loosening the receipt gate
+ok 11 - 31.b bollinger daily path reuses observation formula without loosening the receipt gate
+  ---
+  duration_ms: 43.34697
+  type: 'test'
+  ...
+# Subtest: 31.b restart daily path reuses observation formula without loosening the receipt gate
+ok 12 - 31.b restart daily path reuses observation formula without loosening the receipt gate
+  ---
+  duration_ms: 48.501948
+  type: 'test'
+  ...
+# Subtest: 31.b zero prior width and short retest history are unknown, a valid false remains false
+ok 13 - 31.b zero prior width and short retest history are unknown, a valid false remains false
+  ---
+  duration_ms: 0.462525
+  type: 'test'
+  ...
+# Subtest: 31.a/31.b no archive clocks inferred, candidate signal prefixes cannot see future prices or scores
+ok 14 - 31.a/31.b no archive clocks inferred, candidate signal prefixes cannot see future prices or scores
+  ---
+  duration_ms: 122.164907
+  type: 'test'
+  ...
+# Subtest: 51.a/b archive refuses duplicate securities, date shifts and mixed basis
+ok 15 - 51.a/b archive refuses duplicate securities, date shifts and mixed basis
+  ---
+  duration_ms: 70.595741
+  type: 'test'
+  ...
+# Subtest: 51.d raw path checks T+1 open, T+5 close, actual fee math, locked prices and missing exits
+ok 16 - 51.d raw path checks T+1 open, T+5 close, actual fee math, locked prices and missing exits
+  ---
+  duration_ms: 2.724501
+  type: 'test'
+  ...
+# Subtest: 27.a/21.b/51.a-d/STR05 regenerate every archived decision, label and comparison
+ok 17 - 27.a/21.b/51.a-d/STR05 regenerate every archived decision, label and comparison
+  ---
+  duration_ms: 1421.771298
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3323.686738

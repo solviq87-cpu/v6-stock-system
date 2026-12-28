@@ -1,0 +1,879 @@
+{
+  "ids": [
+    "42.b"
+  ],
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "history": "8ba8e197a87d2443986b41a8d3420fa2cceff585463cc96f3349d6f70a47eab5",
+  "formation": "ddbc2ba9e4b5c8868afa1a06ee0734a7554504c103c83145a0aa0550c12d6f89",
+  "membershipSha": "ee6e61b1d2cc8713d304d7e04fdb95c719b52910b8ee9009069569a73d1dbeaa",
+  "ledgerSha": "4929292e78aee40cea0a9bf751a2234bc662364f8435e84bb98894b64dc2b676",
+  "scope": "same-session formula match only",
+  "canTrade": false,
+  "canTrain": false,
+  "pitVerified": false,
+  "sectorMatched": false,
+  "verifiedAmount": false,
+  "independentHoldout": false,
+  "signalDays": 109,
+  "hold": 5,
+  "summary": [
+    {
+      "key": "research36:ma_trend",
+      "hits": 419,
+      "paired": 288,
+      "excluded": {
+        "no-peer": 46,
+        "hit-unpriced": 76,
+        "peer-unpriced": 9
+      },
+      "days": 99,
+      "positiveHits": 130,
+      "positiveWithoutBeatingPeer": 37,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": 22.452065440115458,
+          "controlBp": 63.164022687189394,
+          "deltaBp": -40.71195724707394
+        },
+        {
+          "bps": 5,
+          "hitBp": 12.53467739417992,
+          "controlBp": 53.19199380311048,
+          "deltaBp": -40.65731640893058
+        },
+        {
+          "bps": 25,
+          "hitBp": -27.134874789562307,
+          "controlBp": 13.303878266794944,
+          "deltaBp": -40.438753056357235
+        },
+        {
+          "bps": 50,
+          "hitBp": -76.72181501924001,
+          "controlBp": -36.55626615359947,
+          "deltaBp": -40.16554886564052
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 20,
+          "deltaBp": 37.4605815674603
+        },
+        {
+          "offset": 1,
+          "days": 19,
+          "deltaBp": -90.13362368421053
+        },
+        {
+          "offset": 2,
+          "days": 21,
+          "deltaBp": -144.78888214285718
+        },
+        {
+          "offset": 3,
+          "days": 19,
+          "deltaBp": 47.51335050125314
+        },
+        {
+          "offset": 4,
+          "days": 20,
+          "deltaBp": -46.46718416666666
+        }
+      ]
+    },
+    {
+      "key": "research36:platform",
+      "hits": 30,
+      "paired": 20,
+      "excluded": {
+        "no-peer": 2,
+        "hit-unpriced": 5,
+        "peer-unpriced": 3
+      },
+      "days": 18,
+      "positiveHits": 11,
+      "positiveWithoutBeatingPeer": 2,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -53.19675,
+          "controlBp": -332.4881666666667,
+          "deltaBp": 279.2914166666667
+        },
+        {
+          "bps": 5,
+          "hitBp": -63.01561944444441,
+          "controlBp": -342.27162638888893,
+          "deltaBp": 279.2560069444443
+        },
+        {
+          "bps": 25,
+          "hitBp": -102.29109722222225,
+          "controlBp": -381.4054652777778,
+          "deltaBp": 279.11436805555553
+        },
+        {
+          "bps": 50,
+          "hitBp": -151.38544444444443,
+          "controlBp": -430.32276388888886,
+          "deltaBp": 278.9373194444444
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 1,
+          "deltaBp": 2571.834
+        },
+        {
+          "offset": 1,
+          "days": 4,
+          "deltaBp": 364.08199999999994
+        },
+        {
+          "offset": 2,
+          "days": 4,
+          "deltaBp": 795.9865
+        },
+        {
+          "offset": 3,
+          "days": 4,
+          "deltaBp": -90.27412500000003
+        },
+        {
+          "offset": 4,
+          "days": 5,
+          "deltaBp": -364.7532
+        }
+      ]
+    },
+    {
+      "key": "research36:pullback",
+      "hits": 146,
+      "paired": 101,
+      "excluded": {
+        "no-peer": 7,
+        "hit-unpriced": 32,
+        "peer-unpriced": 6
+      },
+      "days": 60,
+      "positiveHits": 48,
+      "positiveWithoutBeatingPeer": 13,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": 10.913714166666661,
+          "controlBp": 7.934919861111121,
+          "deltaBp": 2.9787943055555575
+        },
+        {
+          "bps": 5,
+          "hitBp": 1.0028779722222123,
+          "controlBp": -1.9950575555555494,
+          "deltaBp": 2.9979355277777793
+        },
+        {
+          "bps": 25,
+          "hitBp": -38.64046680555555,
+          "controlBp": -41.71496722222223,
+          "deltaBp": 3.074500416666673
+        },
+        {
+          "bps": 50,
+          "hitBp": -88.19464777777779,
+          "controlBp": -91.36485430555555,
+          "deltaBp": 3.170206527777781
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 10,
+          "deltaBp": -17.532917500000003
+        },
+        {
+          "offset": 1,
+          "days": 12,
+          "deltaBp": 21.54272222222221
+        },
+        {
+          "offset": 2,
+          "days": 15,
+          "deltaBp": -199.4738333333333
+        },
+        {
+          "offset": 3,
+          "days": 13,
+          "deltaBp": 177.16101794871798
+        },
+        {
+          "offset": 4,
+          "days": 10,
+          "deltaBp": 78.45584333333332
+        }
+      ]
+    },
+    {
+      "key": "research36:new_high",
+      "hits": 31,
+      "paired": 19,
+      "excluded": {
+        "no-peer": 2,
+        "hit-unpriced": 7,
+        "peer-unpriced": 3
+      },
+      "days": 16,
+      "positiveHits": 11,
+      "positiveWithoutBeatingPeer": 6,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": 107.9939374999999,
+          "controlBp": -131.29174999999995,
+          "deltaBp": 239.2856875
+        },
+        {
+          "bps": 5,
+          "hitBp": 98.06234999999998,
+          "controlBp": -141.17115312499993,
+          "deltaBp": 239.233503125
+        },
+        {
+          "bps": 25,
+          "hitBp": 58.335999999999984,
+          "controlBp": -180.68876562499997,
+          "deltaBp": 239.024765625
+        },
+        {
+          "bps": 50,
+          "hitBp": 8.678062500000031,
+          "controlBp": -230.08578124999997,
+          "deltaBp": 238.76384375000004
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 3,
+          "deltaBp": 711.4920000000001
+        },
+        {
+          "offset": 1,
+          "days": 3,
+          "deltaBp": 708.5073333333333
+        },
+        {
+          "offset": 2,
+          "days": 3,
+          "deltaBp": 668.6243333333333
+        },
+        {
+          "offset": 3,
+          "days": 2,
+          "deltaBp": -158.41200000000003
+        },
+        {
+          "offset": 4,
+          "days": 5,
+          "deltaBp": -424.09520000000003
+        }
+      ]
+    },
+    {
+      "key": "research36:macd",
+      "hits": 36,
+      "paired": 26,
+      "excluded": {
+        "no-peer": 1,
+        "hit-unpriced": 5,
+        "peer-unpriced": 4
+      },
+      "days": 21,
+      "positiveHits": 11,
+      "positiveWithoutBeatingPeer": 5,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -34.758071428571434,
+          "controlBp": 45.94831746031747,
+          "deltaBp": -80.70638888888891
+        },
+        {
+          "bps": 5,
+          "hitBp": -44.64449166666667,
+          "controlBp": 35.974138492063474,
+          "deltaBp": -80.61863015873016
+        },
+        {
+          "bps": 25,
+          "hitBp": -84.19017261904763,
+          "controlBp": -3.922577380952382,
+          "deltaBp": -80.26759523809524
+        },
+        {
+          "bps": 50,
+          "hitBp": -133.62227380952385,
+          "controlBp": -53.79347222222222,
+          "deltaBp": -79.82880158730157
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 4,
+          "deltaBp": -145.0305
+        },
+        {
+          "offset": 1,
+          "days": 2,
+          "deltaBp": -66.721
+        },
+        {
+          "offset": 2,
+          "days": 4,
+          "deltaBp": -10.462125
+        },
+        {
+          "offset": 3,
+          "days": 5,
+          "deltaBp": 40.82829999999999
+        },
+        {
+          "offset": 4,
+          "days": 6,
+          "deltaBp": -190.59386111111112
+        }
+      ]
+    },
+    {
+      "key": "research36:bollinger",
+      "hits": 68,
+      "paired": 45,
+      "excluded": {
+        "no-peer": 2,
+        "hit-unpriced": 15,
+        "peer-unpriced": 6
+      },
+      "days": 38,
+      "positiveHits": 19,
+      "positiveWithoutBeatingPeer": 3,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -101.40987280701756,
+          "controlBp": -206.30003728070176,
+          "deltaBp": 104.8901644736842
+        },
+        {
+          "bps": 5,
+          "hitBp": -111.2063710526316,
+          "controlBp": -216.14481074561397,
+          "deltaBp": 104.9384396929825
+        },
+        {
+          "bps": 25,
+          "hitBp": -150.39236403508772,
+          "controlBp": -255.52390460526317,
+          "deltaBp": 105.13154057017536
+        },
+        {
+          "bps": 50,
+          "hitBp": -199.37485526315785,
+          "controlBp": -304.7477719298245,
+          "deltaBp": 105.37291666666673
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 8,
+          "deltaBp": 545.79753125
+        },
+        {
+          "offset": 1,
+          "days": 7,
+          "deltaBp": 123.94707142857145
+        },
+        {
+          "offset": 2,
+          "days": 7,
+          "deltaBp": 111.72242857142864
+        },
+        {
+          "offset": 3,
+          "days": 8,
+          "deltaBp": 58.01937499999997
+        },
+        {
+          "offset": 4,
+          "days": 8,
+          "deltaBp": -311.7994375
+        }
+      ]
+    },
+    {
+      "key": "research36:restart",
+      "hits": 2,
+      "paired": 2,
+      "excluded": {
+        "no-peer": 0,
+        "hit-unpriced": 0,
+        "peer-unpriced": 0
+      },
+      "days": 2,
+      "positiveHits": 1,
+      "positiveWithoutBeatingPeer": 0,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -130.9275,
+          "controlBp": -157.6925,
+          "deltaBp": 26.765000000000015
+        },
+        {
+          "bps": 5,
+          "hitBp": -140.81175,
+          "controlBp": -167.587225,
+          "deltaBp": 26.775475
+        },
+        {
+          "bps": 25,
+          "hitBp": -180.34875,
+          "controlBp": -207.16612500000002,
+          "deltaBp": 26.817375000000027
+        },
+        {
+          "bps": 50,
+          "hitBp": -229.76999999999998,
+          "controlBp": -256.63975,
+          "deltaBp": 26.869749999999982
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 0,
+          "deltaBp": null
+        },
+        {
+          "offset": 1,
+          "days": 1,
+          "deltaBp": -278.174
+        },
+        {
+          "offset": 2,
+          "days": 1,
+          "deltaBp": 331.704
+        },
+        {
+          "offset": 3,
+          "days": 0,
+          "deltaBp": null
+        },
+        {
+          "offset": 4,
+          "days": 0,
+          "deltaBp": null
+        }
+      ]
+    },
+    {
+      "key": "research36:price_volume",
+      "hits": 79,
+      "paired": 57,
+      "excluded": {
+        "no-peer": 8,
+        "hit-unpriced": 8,
+        "peer-unpriced": 6
+      },
+      "days": 40,
+      "positiveHits": 27,
+      "positiveWithoutBeatingPeer": 7,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -87.51806416666668,
+          "controlBp": -139.90141750000004,
+          "deltaBp": 52.38335333333331
+        },
+        {
+          "bps": 5,
+          "hitBp": -97.39300812499998,
+          "controlBp": -149.78305939583333,
+          "deltaBp": 52.390051270833354
+        },
+        {
+          "bps": 25,
+          "hitBp": -136.8927839583333,
+          "controlBp": -189.3096269791667,
+          "deltaBp": 52.41684302083331
+        },
+        {
+          "bps": 50,
+          "hitBp": -186.26750375,
+          "controlBp": -238.7178364583333,
+          "deltaBp": 52.450332708333335
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 5,
+          "deltaBp": 535.7931666666666
+        },
+        {
+          "offset": 1,
+          "days": 7,
+          "deltaBp": 368.9618571428571
+        },
+        {
+          "offset": 2,
+          "days": 9,
+          "deltaBp": 169.82100000000003
+        },
+        {
+          "offset": 3,
+          "days": 8,
+          "deltaBp": -252.97014583333333
+        },
+        {
+          "offset": 4,
+          "days": 11,
+          "deltaBp": -242.81750303030304
+        }
+      ]
+    },
+    {
+      "key": "research36:engulfing",
+      "hits": 49,
+      "paired": 33,
+      "excluded": {
+        "no-peer": 6,
+        "hit-unpriced": 4,
+        "peer-unpriced": 6
+      },
+      "days": 27,
+      "positiveHits": 11,
+      "positiveWithoutBeatingPeer": 6,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -213.11874074074078,
+          "controlBp": 23.154259259259263,
+          "deltaBp": -236.273
+        },
+        {
+          "bps": 5,
+          "hitBp": -222.92927222222224,
+          "controlBp": 13.221785185185187,
+          "deltaBp": -236.1510574074074
+        },
+        {
+          "bps": 25,
+          "hitBp": -262.1713981481482,
+          "controlBp": -26.508111111111116,
+          "deltaBp": -235.66328703703707
+        },
+        {
+          "bps": 50,
+          "hitBp": -311.2240555555556,
+          "controlBp": -76.17048148148149,
+          "deltaBp": -235.05357407407408
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 3,
+          "deltaBp": -194.96
+        },
+        {
+          "offset": 1,
+          "days": 4,
+          "deltaBp": -157.48775
+        },
+        {
+          "offset": 2,
+          "days": 7,
+          "deltaBp": -406.9575714285715
+        },
+        {
+          "offset": 3,
+          "days": 7,
+          "deltaBp": -17.418
+        },
+        {
+          "offset": 4,
+          "days": 6,
+          "deltaBp": -365.65183333333334
+        }
+      ]
+    },
+    {
+      "key": "research36:oversold",
+      "hits": 39,
+      "paired": 26,
+      "excluded": {
+        "no-peer": 13,
+        "hit-unpriced": 0,
+        "peer-unpriced": 0
+      },
+      "days": 18,
+      "positiveHits": 10,
+      "positiveWithoutBeatingPeer": 3,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -147.3865833333333,
+          "controlBp": 29.298342592592608,
+          "deltaBp": -176.68492592592585
+        },
+        {
+          "bps": 5,
+          "hitBp": -157.2611032407407,
+          "controlBp": 19.564182870370384,
+          "deltaBp": -176.8252861111111
+        },
+        {
+          "bps": 25,
+          "hitBp": -196.75918287037038,
+          "controlBp": -19.372456018518513,
+          "deltaBp": -177.3867268518519
+        },
+        {
+          "bps": 50,
+          "hitBp": -246.13178240740748,
+          "controlBp": -68.04325462962963,
+          "deltaBp": -178.0885277777778
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 4,
+          "deltaBp": -401.363875
+        },
+        {
+          "offset": 1,
+          "days": 3,
+          "deltaBp": -254.01633333333336
+        },
+        {
+          "offset": 2,
+          "days": 2,
+          "deltaBp": 848.5037500000001
+        },
+        {
+          "offset": 3,
+          "days": 4,
+          "deltaBp": -513.1883333333333
+        },
+        {
+          "offset": 4,
+          "days": 5,
+          "deltaBp": -91.41566666666665
+        }
+      ]
+    },
+    {
+      "key": "playbook:platform_breakout",
+      "hits": 41,
+      "paired": 27,
+      "excluded": {
+        "no-peer": 3,
+        "hit-unpriced": 6,
+        "peer-unpriced": 5
+      },
+      "days": 24,
+      "positiveHits": 12,
+      "positiveWithoutBeatingPeer": 2,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -123.07570833333334,
+          "controlBp": -244.96081250000006,
+          "deltaBp": 121.88510416666668
+        },
+        {
+          "bps": 5,
+          "hitBp": -132.88273437499998,
+          "controlBp": -254.7844317708333,
+          "deltaBp": 121.9016973958333
+        },
+        {
+          "bps": 25,
+          "hitBp": -172.11083854166668,
+          "controlBp": -294.0789088541667,
+          "deltaBp": 121.96807031250002
+        },
+        {
+          "bps": 50,
+          "hitBp": -221.14596874999998,
+          "controlBp": -343.19700520833334,
+          "deltaBp": 122.0510364583334
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 2,
+          "deltaBp": 1011.3525
+        },
+        {
+          "offset": 1,
+          "days": 4,
+          "deltaBp": 364.08199999999994
+        },
+        {
+          "offset": 2,
+          "days": 5,
+          "deltaBp": 706.3525999999999
+        },
+        {
+          "offset": 3,
+          "days": 7,
+          "deltaBp": -321.0078571428572
+        },
+        {
+          "offset": 4,
+          "days": 6,
+          "deltaBp": -306.41641666666663
+        }
+      ]
+    },
+    {
+      "key": "playbook:trend_pullback",
+      "hits": 189,
+      "paired": 134,
+      "excluded": {
+        "no-peer": 13,
+        "hit-unpriced": 37,
+        "peer-unpriced": 5
+      },
+      "days": 74,
+      "positiveHits": 63,
+      "positiveWithoutBeatingPeer": 15,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -1.4234064350064415,
+          "controlBp": 26.607768034105522,
+          "deltaBp": -28.031174469111953
+        },
+        {
+          "bps": 5,
+          "hitBp": -11.324028452380963,
+          "controlBp": 16.65898021315957,
+          "deltaBp": -27.983008665540563
+        },
+        {
+          "bps": 25,
+          "hitBp": -50.92651652187902,
+          "controlBp": -23.13617107062418,
+          "deltaBp": -27.790345451254822
+        },
+        {
+          "bps": 50,
+          "hitBp": -100.4296266087516,
+          "controlBp": -72.88011017535392,
+          "deltaBp": -27.549516433397667
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 16,
+          "deltaBp": 3.1172712053571434
+        },
+        {
+          "offset": 1,
+          "days": 17,
+          "deltaBp": -85.50584313725489
+        },
+        {
+          "offset": 2,
+          "days": 16,
+          "deltaBp": -168.02155208333332
+        },
+        {
+          "offset": 3,
+          "days": 14,
+          "deltaBp": 124.41027261904762
+        },
+        {
+          "offset": 4,
+          "days": 11,
+          "deltaBp": 25.09246363636365
+        }
+      ]
+    },
+    {
+      "key": "playbook:momentum_acceleration",
+      "hits": 365,
+      "paired": 242,
+      "excluded": {
+        "no-peer": 60,
+        "hit-unpriced": 52,
+        "peer-unpriced": 11
+      },
+      "days": 91,
+      "positiveHits": 105,
+      "positiveWithoutBeatingPeer": 32,
+      "cost": [
+        {
+          "bps": 0,
+          "hitBp": -8.189862899005758,
+          "controlBp": 41.66273044217687,
+          "deltaBp": -49.85259334118264
+        },
+        {
+          "bps": 5,
+          "hitBp": -18.071933817373093,
+          "controlBp": 31.70167883307168,
+          "deltaBp": -49.77361265044479
+        },
+        {
+          "bps": 25,
+          "hitBp": -57.60021749084248,
+          "controlBp": -8.14252760334903,
+          "deltaBp": -49.45768988749347
+        },
+        {
+          "bps": 50,
+          "hitBp": -107.01057208267923,
+          "controlBp": -57.94778564887494,
+          "deltaBp": -49.06278643380427
+        }
+      ],
+      "offsets": [
+        {
+          "offset": 0,
+          "days": 19,
+          "deltaBp": 0.5070301378446059
+        },
+        {
+          "offset": 1,
+          "days": 18,
+          "deltaBp": -66.18217546296295
+        },
+        {
+          "offset": 2,
+          "days": 17,
+          "deltaBp": 16.01795931372546
+        },
+        {
+          "offset": 3,
+          "days": 19,
+          "deltaBp": -61.52983289473686
+        },
+        {
+          "offset": 4,
+          "days": 18,
+          "deltaBp": -136.5654939814815
+        }
+      ]
+    }
+  ]
+}

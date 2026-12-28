@@ -1,0 +1,947 @@
+TAP version 13
+# Subtest: C23 STR08 target and intermediate receipts stay inside the declared vintage
+ok 1 - C23 STR08 target and intermediate receipts stay inside the declared vintage
+  ---
+  duration_ms: 1453.010824
+  type: 'test'
+  ...
+# Subtest: STR08 FN093 archive may not contradict its final observation or security status
+ok 2 - STR08 FN093 archive may not contradict its final observation or security status
+  ---
+  duration_ms: 194.054912
+  type: 'test'
+  ...
+# Subtest: C23 FN099 stock/batch withdrawal and displaced dates cannot be hidden by valid child bars
+ok 3 - C23 FN099 stock/batch withdrawal and displaced dates cannot be hidden by valid child bars
+  ---
+  duration_ms: 537.592455
+  type: 'test'
+  ...
+# Subtest: 49.b paired receipt and point-in-time source
+ok 4 - 49.b paired receipt and point-in-time source
+  ---
+  duration_ms: 32.880664
+  type: 'test'
+  ...
+# Subtest: 49.c paired receipt and point-in-time source
+ok 5 - 49.c paired receipt and point-in-time source
+  ---
+  duration_ms: 23.492839
+  type: 'test'
+  ...
+# Subtest: 49.d paired receipt and point-in-time source
+ok 6 - 49.d paired receipt and point-in-time source
+  ---
+  duration_ms: 18.103218
+  type: 'test'
+  ...
+# Subtest: 49.e paired receipt and point-in-time source
+ok 7 - 49.e paired receipt and point-in-time source
+  ---
+  duration_ms: 6.542851
+  type: 'test'
+  ...
+# Subtest: 49.g paired receipt and point-in-time source
+ok 8 - 49.g paired receipt and point-in-time source
+  ---
+  duration_ms: 7.074086
+  type: 'test'
+  ...
+# Subtest: kind-specific aliases, stale membership, disclosure time and knowledge snapshots
+ok 9 - kind-specific aliases, stale membership, disclosure time and knowledge snapshots
+  ---
+  duration_ms: 4.146038
+  type: 'test'
+  ...
+# Subtest: inherited properties cannot identify a source kind
+ok 10 - inherited properties cannot identify a source kind
+  ---
+  duration_ms: 0.477636
+  type: 'test'
+  ...
+# Subtest: contradictory original clocks, units or withdrawal cannot be hidden by the packet hash
+ok 11 - contradictory original clocks, units or withdrawal cannot be hidden by the packet hash
+  ---
+  duration_ms: 1.616199
+  type: 'test'
+  ...
+# Subtest: a revised filing needs its preceding version and actual revision timestamp
+ok 12 - a revised filing needs its preceding version and actual revision timestamp
+  ---
+  duration_ms: 2.025704
+  type: 'test'
+  ...
+# Subtest: one declared day cannot hide a different model, horizon, membership or cutoff
+ok 13 - one declared day cannot hide a different model, horizon, membership or cutoff
+  ---
+  duration_ms: 11.38643
+  type: 'test'
+  ...
+# Subtest: 49.a/f original binary quality packets cannot bypass time and score checks
+ok 14 - 49.a/f original binary quality packets cannot bypass time and score checks
+  ---
+  duration_ms: 4.048274
+  type: 'test'
+  ...
+# Subtest: 49 legitimate receipts cannot relabel the same outcome as another trading horizon
+ok 15 - 49 legitimate receipts cannot relabel the same outcome as another trading horizon
+  ---
+  duration_ms: 34.452653
+  type: 'test'
+  ...
+# Subtest: persistent directional information is eligible for bounded, confidence-adjusted shadow learning
+ok 16 - persistent directional information is eligible for bounded, confidence-adjusted shadow learning
+  ---
+  duration_ms: 5.697492
+  type: 'test'
+  ...
+# Subtest: a short positive spike followed by decay cannot increase a factor
+ok 17 - a short positive spike followed by decay cannot increase a factor
+  ---
+  duration_ms: 1.052766
+  type: 'test'
+  ...
+# Subtest: few days and random daily sign patterns cannot be mistaken for persistent information
+ok 18 - few days and random daily sign patterns cannot be mistaken for persistent information
+  ---
+  duration_ms: 3.283864
+  type: 'test'
+  ...
+# Subtest: opposing bull/weak-market regimes block a misleading overall positive IC
+ok 19 - opposing bull/weak-market regimes block a misleading overall positive IC
+  ---
+  duration_ms: 0.532217
+  type: 'test'
+  ...
+# Subtest: regime comparison never treats unknown market labels as proven context
+ok 20 - regime comparison never treats unknown market labels as proven context
+  ---
+  duration_ms: 0.50109
+  type: 'test'
+  ...
+# Subtest: unstable improvement across validation halves blocks promotion
+ok 21 - unstable improvement across validation halves blocks promotion
+  ---
+  duration_ms: 1.169679
+  type: 'test'
+  ...
+# Subtest: single extreme point and invalid IC values are rejected or conservatively gated
+ok 22 - single extreme point and invalid IC values are rejected or conservatively gated
+  ---
+  duration_ms: 1.411426
+  type: 'test'
+  ...
+# Subtest: late five-session block reversal pauses automatic research reweighting despite positive overall and recent-half IC
+ok 23 - late five-session block reversal pauses automatic research reweighting despite positive overall and recent-half IC
+  ---
+  duration_ms: 0.494271
+  type: 'test'
+  ...
+# Subtest: one extraordinary day cannot create a reliable learned factor when remaining days are weak
+ok 24 - one extraordinary day cannot create a reliable learned factor when remaining days are weak
+  ---
+  duration_ms: 0.766363
+  type: 'test'
+  ...
+# Subtest: steady positive and negative learning have full horizon-block evidence and nonzero bounded shadow-only adjustment
+ok 25 - steady positive and negative learning have full horizon-block evidence and nonzero bounded shadow-only adjustment
+  ---
+  duration_ms: 1.103611
+  type: 'test'
+  ...
+# Subtest: incomplete last block cannot inflate the complete five-session confirmation count
+ok 26 - incomplete last block cannot inflate the complete five-session confirmation count
+  ---
+  duration_ms: 0.468373
+  type: 'test'
+  ...
+# Subtest: accepted shadow underperforms immutable base on fresh days: pause and request research rollback review only
+ok 27 - accepted shadow underperforms immutable base on fresh days: pause and request research rollback review only
+  ---
+  duration_ms: 0.713815
+  type: 'test'
+  ...
+# Subtest: two losing variants alone cannot manufacture relative shadow decay, and four days cannot certify it
+ok 28 - two losing variants alone cannot manufacture relative shadow decay, and four days cannot certify it
+  ---
+  duration_ms: 0.856826
+  type: 'test'
+  ...
+# Subtest: decay uses newest ten matured samples rather than dilution from older historical success
+ok 29 - decay uses newest ten matured samples rather than dilution from older historical success
+  ---
+  duration_ms: 1.009042
+  type: 'test'
+  ...
+# Subtest: mismatched per-day IC coverage cannot be compared as equal evidence
+ok 30 - mismatched per-day IC coverage cannot be compared as equal evidence
+  ---
+  duration_ms: 0.48664
+  type: 'test'
+  ...
+# Subtest: cooldown recovery requires ten new mature days in two complete five-day blocks
+ok 31 - cooldown recovery requires ten new mature days in two complete five-day blocks
+  ---
+  duration_ms: 1.405678
+  type: 'test'
+  ...
+# Subtest: a single improving week with a second weak week cannot clear cooldown
+ok 32 - a single improving week with a second weak week cannot clear cooldown
+  ---
+  duration_ms: 0.75752
+  type: 'test'
+  ...
+# Subtest: positive but persistently weaker shadow than fixed base cannot fake recovery
+ok 33 - positive but persistently weaker shadow than fixed base cannot fake recovery
+  ---
+  duration_ms: 0.653125
+  type: 'test'
+  ...
+# Subtest: recovery rejects mismatched coverage and non-finite IC instead of assuming recovered
+ok 34 - recovery rejects mismatched coverage and non-finite IC instead of assuming recovered
+  ---
+  duration_ms: 0.75786
+  type: 'test'
+  ...
+# Subtest: rounded market-regime IC just below 0.08 must not falsely block a reliable factor
+ok 35 - rounded market-regime IC just below 0.08 must not falsely block a reliable factor
+  ---
+  duration_ms: 0.824589
+  type: 'test'
+  ...
+# Subtest: a real regime IC beyond 0.08 still blocks opposite-market factor reweighting
+ok 36 - a real regime IC beyond 0.08 still blocks opposite-market factor reweighting
+  ---
+  duration_ms: 0.774505
+  type: 'test'
+  ...
+# Subtest: duplicate, missing, impossible or reversed IC dates cannot create reliable learning
+ok 37 - duplicate, missing, impossible or reversed IC dates cannot create reliable learning
+  ---
+  duration_ms: 1.33972
+  type: 'test'
+  ...
+# Subtest: all paired diagnostics reject duplicate and out-of-order days before scoring
+ok 38 - all paired diagnostics reject duplicate and out-of-order days before scoring
+  ---
+  duration_ms: 2.803354
+  type: 'test'
+  ...
+# Subtest: one-day comparison rejects impossible count and IC ranges
+ok 39 - one-day comparison rejects impossible count and IC ranges
+  ---
+  duration_ms: 2.354791
+  type: 'test'
+  ...
+# Subtest: legitimate absent pairs remain insufficient rather than fabricated zero IC
+ok 40 - legitimate absent pairs remain insufficient rather than fabricated zero IC
+  ---
+  duration_ms: 0.697531
+  type: 'test'
+  ...
+# Subtest: well-formed input keeps the existing recovery gate and immutable observations
+ok 41 - well-formed input keeps the existing recovery gate and immutable observations
+  ---
+  duration_ms: 0.706535
+  type: 'test'
+  ...
+# Subtest: newest incomplete tail cannot hide a full trailing reversal behind old complete blocks
+ok 42 - newest incomplete tail cannot hide a full trailing reversal behind old complete blocks
+  ---
+  duration_ms: 0.822456
+  type: 'test'
+  ...
+# Subtest: latest rolling five is not an extra independent block, and known zero remains zero
+ok 43 - latest rolling five is not an extra independent block, and known zero remains zero
+  ---
+  duration_ms: 0.467501
+  type: 'test'
+  ...
+# Subtest: within-regime reversal cannot hide in an otherwise positive market average
+ok 44 - within-regime reversal cannot hide in an otherwise positive market average
+  ---
+  duration_ms: 2.452625
+  type: 'test'
+  ...
+# Subtest: insufficient regime halves remain descriptive and unknown labels are not a regime
+ok 45 - insufficient regime halves remain descriptive and unknown labels are not a regime
+  ---
+  duration_ms: 0.674817
+  type: 'test'
+  ...
+# Subtest: paired sample omissions cannot turn a partially observed window into an upgrade gate
+ok 46 - paired sample omissions cannot turn a partially observed window into an upgrade gate
+  ---
+  duration_ms: 0.648168
+  type: 'test'
+  ...
+# Subtest: partial monitoring cannot claim no decay, but genuine negative alert stays visible
+ok 47 - partial monitoring cannot claim no decay, but genuine negative alert stays visible
+  ---
+  duration_ms: 0.964446
+  type: 'test'
+  ...
+# Subtest: cooldown recovery discloses missing pairs and never certifies recovery early
+ok 48 - cooldown recovery discloses missing pairs and never certifies recovery early
+  ---
+  duration_ms: 0.650251
+  type: 'test'
+  ...
+# Subtest: full paired coverage preserves the existing valid research gate
+ok 49 - full paired coverage preserves the existing valid research gate
+  ---
+  duration_ms: 1.112424
+  type: 'test'
+  ...
+# Subtest: at signal time, feature snapshot stays frozen and its returns are not included
+ok 50 - at signal time, feature snapshot stays frozen and its returns are not included
+  ---
+  duration_ms: 6.632414
+  type: 'test'
+  ...
+# Subtest: all four windows must obey target-date maturity, pending and sequence rules
+ok 51 - all four windows must obey target-date maturity, pending and sequence rules
+  ---
+  duration_ms: 7.896982
+  type: 'test'
+  ...
+# Subtest: calendar-incomplete cannot be followed by a fabricated pending later horizon
+ok 52 - calendar-incomplete cannot be followed by a fabricated pending later horizon
+  ---
+  duration_ms: 2.021478
+  type: 'test'
+  ...
+# Subtest: no retrospective feature capture, simulated feed, future features or mismatched signals
+ok 53 - no retrospective feature capture, simulated feed, future features or mismatched signals
+  ---
+  duration_ms: 3.857151
+  type: 'test'
+  ...
+# Subtest: autonomous shadow update uses training + purged validation + untouched holdout
+ok 54 - autonomous shadow update uses training + purged validation + untouched holdout
+  ---
+  duration_ms: 154.849814
+  type: 'test'
+  ...
+# Subtest: modified market outcome, broken feature fingerprint and missing evidence are rejected
+ok 55 - modified market outcome, broken feature fingerprint and missing evidence are rejected
+  ---
+  duration_ms: 69.246912
+  type: 'test'
+  ...
+# Subtest: a crash or bad-market regime can retain the previous shadow model without formal promotion
+ok 56 - a crash or bad-market regime can retain the previous shadow model without formal promotion
+  ---
+  duration_ms: 126.704238
+  type: 'test'
+  ...
+# Subtest: explicit CLI writes immutable private 0600 factor evidence and refuses path aliases
+ok 57 - explicit CLI writes immutable private 0600 factor evidence and refuses path aliases
+  ---
+  duration_ms: 14.523678
+  type: 'test'
+  ...
+# Subtest: unattended research worker appends immutable model versions only when new evidence can change training
+ok 58 - unattended research worker appends immutable model versions only when new evidence can change training
+  ---
+  duration_ms: 380.371086
+  type: 'test'
+  ...
+# Subtest: corrupt research model archive stops unattended learning instead of silently resetting version
+ok 59 - corrupt research model archive stops unattended learning instead of silently resetting version
+  ---
+  duration_ms: 3.12545
+  type: 'test'
+  ...
+# Subtest: market regime is frozen using contemporaneous multi-index evidence, never a future label
+ok 60 - market regime is frozen using contemporaneous multi-index evidence, never a future label
+  ---
+  duration_ms: 1.088138
+  type: 'test'
+  ...
+# Subtest: future shadow upgrades require at least five genuinely unseen holdout days
+ok 61 - future shadow upgrades require at least five genuinely unseen holdout days
+  ---
+  duration_ms: 112.838874
+  type: 'test'
+  ...
+# Subtest: already reviewed historic episode fingerprints cannot be changed during self-learning
+ok 62 - already reviewed historic episode fingerprints cannot be changed during self-learning
+  ---
+  duration_ms: 68.08212
+  type: 'test'
+  ...
+# Subtest: shadow learning excludes a symbol until its previously used 5-day outcome matures, without deleting observations
+ok 63 - shadow learning excludes a symbol until its previously used 5-day outcome matures, without deleting observations
+  ---
+  duration_ms: 0.731882
+  type: 'test'
+  ...
+# Subtest: same-day duplicate symbols still do not count as two independent stocks
+ok 64 - same-day duplicate symbols still do not count as two independent stocks
+  ---
+  duration_ms: 0.187027
+  type: 'test'
+  ...
+# Subtest: replaying the same six stocks every day cannot fabricate 15 independent training days
+ok 65 - replaying the same six stocks every day cannot fabricate 15 independent training days
+  ---
+  duration_ms: 31.262899
+  type: 'test'
+  ...
+# Subtest: rotating symbol cohorts preserve original immutable signals and sufficient nonoverlapping shadow training
+ok 66 - rotating symbol cohorts preserve original immutable signals and sufficient nonoverlapping shadow training
+  ---
+  duration_ms: 43.459266
+  type: 'test'
+  ...
+# Subtest: fresh forward reversals mark previously accepted shadow decay without changing formal or accepted research weights
+ok 67 - fresh forward reversals mark previously accepted shadow decay without changing formal or accepted research weights
+  ---
+  duration_ms: 60.041536
+  type: 'test'
+  ...
+# Subtest: new mature holdouts without decay cannot trigger false rollback alerts
+ok 68 - new mature holdouts without decay cannot trigger false rollback alerts
+  ---
+  duration_ms: 48.158702
+  type: 'test'
+  ...
+# Subtest: decay cooldown persists, needs ten subsequent recovered days, then five unseen days before another promotion attempt
+ok 69 - decay cooldown persists, needs ten subsequent recovered days, then five unseen days before another promotion attempt
+  ---
+  duration_ms: 183.898814
+  type: 'test'
+  ...
+# Subtest: old archived cooldown cannot be replayed with rewritten frozen evidence or another accepted model
+ok 70 - old archived cooldown cannot be replayed with rewritten frozen evidence or another accepted model
+  ---
+  duration_ms: 91.086913
+  type: 'test'
+  ...
+# Subtest: worker rereads private cooldown after restart rather than forgetting the last decay warning
+ok 71 - worker rereads private cooldown after restart rather than forgetting the last decay warning
+  ---
+  duration_ms: 380.437975
+  type: 'test'
+  ...
+# Subtest: sealed historical decay alerts without a cooldown field still force an active cooldown after restart
+ok 72 - sealed historical decay alerts without a cooldown field still force an active cooldown after restart
+  ---
+  duration_ms: 144.117526
+  type: 'test'
+  ...
+# Subtest: truly duplicate positively predictive frozen factor scores shrink the weaker shadow-only proposal, but cannot invent a promotion
+ok 73 - truly duplicate positively predictive frozen factor scores shrink the weaker shadow-only proposal, but cannot invent a promotion
+  ---
+  duration_ms: 33.378055
+  type: 'test'
+  ...
+# Subtest: rejected candidate consumes its holdout; a further trial needs five new mature independent days
+ok 74 - rejected candidate consumes its holdout; a further trial needs five new mature independent days
+  ---
+  duration_ms: 164.628974
+  type: 'test'
+  ...
+# Subtest: tampered or unrelated rejected model evidence cannot reset a spent-holdout ledger
+ok 75 - tampered or unrelated rejected model evidence cannot reset a spent-holdout ledger
+  ---
+  duration_ms: 131.070912
+  type: 'test'
+  ...
+# Subtest: worker persists rejected-trial audit across restart and refuses overlapping holdout replay
+ok 76 - worker persists rejected-trial audit across restart and refuses overlapping holdout replay
+  ---
+  duration_ms: 254.4801
+  type: 'test'
+  ...
+# Subtest: market-shock pause still spends an inspected holdout and a later context toggle cannot replay it
+ok 77 - market-shock pause still spends an inspected holdout and a later context toggle cannot replay it
+  ---
+  duration_ms: 91.232388
+  type: 'test'
+  ...
+# Subtest: shadow worker single-writer lock refuses competing writers and cleans up after errors
+ok 78 - shadow worker single-writer lock refuses competing writers and cleans up after errors
+  ---
+  duration_ms: 5.906521
+  type: 'test'
+  ...
+# Subtest: strict candidate preregistration seals exact bounded weights before NEXT signal and preserves them in restarted shadow evaluations
+ok 79 - strict candidate preregistration seals exact bounded weights before NEXT signal and preserves them in restarted shadow evaluations
+  ---
+  duration_ms: 262.043879
+  type: 'test'
+  ...
+# Subtest: strict worker refuses unregistered candidate before reading its forward reports
+ok 80 - strict worker refuses unregistered candidate before reading its forward reports
+  ---
+  duration_ms: 60.911502
+  type: 'test'
+  ...
+# Subtest: worker global trial scanner checks hash integrity and sums across different shadow parents
+ok 81 - worker global trial scanner checks hash integrity and sums across different shadow parents
+  ---
+  duration_ms: 4.58691
+  type: 'test'
+  ...
+# Subtest: invalid sealed accepted parent fails closed and cannot become normal no-new-training skip
+ok 82 - invalid sealed accepted parent fails closed and cannot become normal no-new-training skip
+  ---
+  duration_ms: 201.680263
+  type: 'test'
+  ...
+# Subtest: exhausted global budget denies the next challenger before opening absent holdout price reports
+ok 83 - exhausted global budget denies the next challenger before opening absent holdout price reports
+  ---
+  duration_ms: 72.475243
+  type: 'test'
+  ...
+# Subtest: unchanged calendar must audit historical accepted evidence before returning a no-op skip
+ok 84 - unchanged calendar must audit historical accepted evidence before returning a no-op skip
+  ---
+  duration_ms: 198.580953
+  type: 'test'
+  ...
+# Subtest: a reverted input calendar cannot hide spent trials or active cooldown as a no-op
+ok 85 - a reverted input calendar cannot hide spent trials or active cooldown as a no-op
+  ---
+  duration_ms: 160.432871
+  type: 'test'
+  ...
+# Subtest: invalid sealed preregistration is rejected before any future holdout report is opened
+ok 86 - invalid sealed preregistration is rejected before any future holdout report is opened
+  ---
+  duration_ms: 181.413847
+  type: 'test'
+  ...
+# Subtest: strict worker treats recovered cooldown as requiring a new prereg before report access
+ok 87 - strict worker treats recovered cooldown as requiring a new prereg before report access
+  ---
+  duration_ms: 115.884656
+  type: 'test'
+  ...
+# Subtest: automatic registration uses only the last sealed research model and truly precedes future H5 holdouts
+ok 88 - automatic registration uses only the last sealed research model and truly precedes future H5 holdouts
+  ---
+  duration_ms: 282.506816
+  type: 'test'
+  ...
+# Subtest: auto registration fails before opening any forward label when prior sealed model is missing
+ok 89 - auto registration fails before opening any forward label when prior sealed model is missing
+  ---
+  duration_ms: 37.377146
+  type: 'test'
+  ...
+# Subtest: strict watch auto-handoff registers one unseen future candidate without reading any H5 report
+ok 90 - strict watch auto-handoff registers one unseen future candidate without reading any H5 report
+  ---
+  duration_ms: 478.666706
+  type: 'test'
+  ...
+# Subtest: watch auto-registration requires explicit strict mode, never auto-bootstrap from unknown H5 outcomes
+ok 91 - watch auto-registration requires explicit strict mode, never auto-bootstrap from unknown H5 outcomes
+  ---
+  duration_ms: 57.112987
+  type: 'test'
+  ...
+# Subtest: strict operator watch revalidates canonical manifest after startup on EVERY tick
+ok 92 - strict operator watch revalidates canonical manifest after startup on EVERY tick
+  ---
+  duration_ms: 38.688994
+  type: 'test'
+  ...
+# Subtest: read-only health inspects frozen metadata and missing H5 paths without creating research state
+ok 93 - read-only health inspects frozen metadata and missing H5 paths without creating research state
+  ---
+  duration_ms: 53.542889
+  type: 'test'
+  ...
+# Subtest: watch pulse records success and errors under research lock and rejects heartbeat tampering
+ok 94 - watch pulse records success and errors under research lock and rejects heartbeat tampering
+  ---
+  duration_ms: 329.483974
+  type: 'test'
+  ...
+# Subtest: recovered-but-waiting cooldown cannot bypass strict prereg or read unsealed forward prices
+ok 95 - recovered-but-waiting cooldown cannot bypass strict prereg or read unsealed forward prices
+  ---
+  duration_ms: 331.732979
+  type: 'test'
+  ...
+# Subtest: local model auto-registration writes audited candidate once while holding research lock
+ok 96 - local model auto-registration writes audited candidate once while holding research lock
+  ---
+  duration_ms: 657.008232
+  type: 'test'
+  ...
+# Subtest: unchanged local review is sealed once and reused without inference or a trial
+ok 97 - unchanged local review is sealed once and reused without inference or a trial
+  ---
+  duration_ms: 350.35683
+  type: 'test'
+  ...
+# Subtest: accepted model must seal every declared historical observation, not an empty or shortened prefix
+ok 98 - accepted model must seal every declared historical observation, not an empty or shortened prefix
+  ---
+  duration_ms: 107.685966
+  type: 'test'
+  ...
+# Subtest: spent trial cannot discard part of its historical observation prefix while keeping a valid-looking seal
+ok 99 - spent trial cannot discard part of its historical observation prefix while keeping a valid-looking seal
+  ---
+  duration_ms: 131.843
+  type: 'test'
+  ...
+# Subtest: cooldown archive must retain the full alert prefix, even before a no-op or recovery
+ok 100 - cooldown archive must retain the full alert prefix, even before a no-op or recovery
+  ---
+  duration_ms: 108.03391
+  type: 'test'
+  ...
+# Subtest: a re-sealed contradictory alert or active recovery date cannot clear the original cooldown
+ok 101 - a re-sealed contradictory alert or active recovery date cannot clear the original cooldown
+  ---
+  duration_ms: 121.704115
+  type: 'test'
+  ...
+# Subtest: recovery needs ten genuinely passing new observations, not a forged recovered boolean
+ok 102 - recovery needs ten genuinely passing new observations, not a forged recovered boolean
+  ---
+  duration_ms: 275.110388
+  type: 'test'
+  ...
+# Subtest: original legacy sealed decay alert without the newer gate remains a restrictive active state
+ok 103 - original legacy sealed decay alert without the newer gate remains a restrictive active state
+  ---
+  duration_ms: 81.815738
+  type: 'test'
+  ...
+# Subtest: sparse shadow sections keep both five-session gaps on the original calendar
+ok 104 - sparse shadow sections keep both five-session gaps on the original calendar
+  ---
+  duration_ms: 60.707509
+  type: 'test'
+  ...
+# Subtest: C22 原档五日标签有重复证券日和重叠持有期，不能报告组合收益/回撤
+ok 105 - C22 原档五日标签有重复证券日和重叠持有期，不能报告组合收益/回撤
+  ---
+  duration_ms: 14.501043
+  type: 'test'
+  ...
+# Subtest: C22 空窗、未到期、单个非重叠窗口、重复投递及冲突行均不能产生虚构净值
+ok 106 - C22 空窗、未到期、单个非重叠窗口、重复投递及冲突行均不能产生虚构净值
+  ---
+  duration_ms: 1.110832
+  type: 'test'
+  ...
+# Subtest: C22 区分到期日和事后样本来源，连续信号不算独立事件
+ok 107 - C22 区分到期日和事后样本来源，连续信号不算独立事件
+  ---
+  duration_ms: 4.394746
+  type: 'test'
+  ...
+# Subtest: C22 归档窗口、证券与费用须同源，单独更换已在名册的代码仍须拒绝
+ok 108 - C22 归档窗口、证券与费用须同源，单独更换已在名册的代码仍须拒绝
+  ---
+  duration_ms: 0.979427
+  type: 'test'
+  ...
+# Subtest: C22 五日到期必须绑定该归档使用的 60 个开市日
+ok 109 - C22 五日到期必须绑定该归档使用的 60 个开市日
+  ---
+  duration_ms: 1.346611
+  type: 'test'
+  ...
+# Subtest: 预注册按原登记和封存时钟进入日报，孤立审阅片段不能作为晋级回执
+ok 110 - 预注册按原登记和封存时钟进入日报，孤立审阅片段不能作为晋级回执
+  ---
+  duration_ms: 9130.322204
+  type: 'test'
+  ...
+# Subtest: 日报及按日查询仅显示目标日成熟的 RankIC，逐日独立复算
+ok 111 - 日报及按日查询仅显示目标日成熟的 RankIC，逐日独立复算
+  ---
+  duration_ms: 8782.681573
+  type: 'test'
+  ...
+# Subtest: 迟报、无时区、未收盘、复权口径不符、源时钟倒置与缺失不得充入 IC 分母
+ok 112 - 迟报、无时区、未收盘、复权口径不符、源时钟倒置与缺失不得充入 IC 分母
+  ---
+  duration_ms: 1067.918808
+  type: 'test'
+  ...
+# Subtest: 健康诊断沿用源收盘时点，晚到行情不进入当日报表或前向标签
+ok 113 - 健康诊断沿用源收盘时点，晚到行情不进入当日报表或前向标签
+  ---
+  duration_ms: 707.197317
+  type: 'test'
+  ...
+# Subtest: WB122 prefix replay never imports later receipts, an ambiguous quote or an unavailable review return
+ok 114 - WB122 prefix replay never imports later receipts, an ambiguous quote or an unavailable review return
+  ---
+  duration_ms: 377.476119
+  type: 'test'
+  ...
+# Subtest: C22 maturity uses the same security window and hides future signals and counts
+ok 115 - C22 maturity uses the same security window and hides future signals and counts
+  ---
+  duration_ms: 38.724247
+  type: 'test'
+  ...
+# Subtest: C23 研究、复盘和历史查询不能跨过未解决的公司行动或窗口缺口
+ok 116 - C23 研究、复盘和历史查询不能跨过未解决的公司行动或窗口缺口
+  ---
+  duration_ms: 1256.41827
+  type: 'test'
+  ...
+# {"source":"sina-kline-unadjusted","day":"2026-07-27","observed":{"tradingDays":5,"engine":"V6_BO/src/core/forward-signal-observer.js","statuses":24,"observed":18,"pending":0,"unavailable":6,"unavailableKinds":{"corporate-action-unresolved":3,"unavailable-archive-window":3},"newToday":18,"meanPriceReturnPct":0.985346,"targetDay":"2026-07-27"},"h1":24,"sample":[{"signalId":"WB129-2026-07-20-600000","symbol":"600000","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"},{"signalId":"WB129-2026-07-20-600004","symbol":"600004","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"},{"signalId":"WB129-2026-07-20-600006","symbol":"600006","signalDate":"2026-07-20","target":"2026-07-27","grossPriceChangePct":null,"barValid":false,"legal":false,"independent":false,"exclusionReason":"复盘窗口缺少截止前可核实的同证券收盘原件，或存在未解决的公司行动"}],"engine":{"engine":"V6_BO/src/core/daily-pick-review.js","target":"2026-07-27","status":"invalid-bar","changePct":null,"rawChangePct":null,"reason":"目标窗口缺少同证券同日截止前可知的已收盘原始行情"},"training":42,"IC":18,"historical":{"today":18,"cumulativeThroughDay":42,"legalIndependentOnly":true,"historicalReplayOnly":true,"excludedDuplicate":0,"excludedUnavailableOrFuture":54,"engine":"V6_BO/src/core/forward-signal-observer.js"}}
+# Subtest: fixed horizon is visible on the existing business section, without rewriting the archived ledger
+ok 117 - fixed horizon is visible on the existing business section, without rewriting the archived ledger
+  ---
+  duration_ms: 10.167828
+  type: 'test'
+  ...
+# Subtest: a late or incomplete bar never enters the factor prefix; dated declarations remain distinguishable
+ok 118 - a late or incomplete bar never enters the factor prefix; dated declarations remain distinguishable
+  ---
+  duration_ms: 52.501961
+  type: 'test'
+  ...
+# Subtest: Top K is selected from frozen features, not the rows that retained future labels
+ok 119 - Top K is selected from frozen features, not the rows that retained future labels
+  ---
+  duration_ms: 2204.073425
+  type: 'test'
+  ...
+# Subtest: both default taskbook readers and the original-ID result advertise the same full-term paper ledger
+ok 120 - both default taskbook readers and the original-ID result advertise the same full-term paper ledger
+  ---
+  duration_ms: 10718.471226
+  type: 'test'
+  ...
+# Subtest: overfitting intervals follow the candidate column and never substitute zero for missing evidence
+ok 121 - overfitting intervals follow the candidate column and never substitute zero for missing evidence
+  ---
+  duration_ms: 1248.656721
+  type: 'test'
+  ...
+# Subtest: an untradeable daily bar cannot fill a paper order or erase an open position
+ok 122 - an untradeable daily bar cannot fill a paper order or erase an open position
+  ---
+  duration_ms: 5063.703402
+  type: 'test'
+  ...
+# Subtest: paper stress keeps unpriced positions unknown without erasing later valid marks
+ok 123 - paper stress keeps unpriced positions unknown without erasing later valid marks
+  ---
+  duration_ms: 2.296368
+  type: 'test'
+  ...
+# Subtest: paper stress reprices both closed legs and keeps open buy fees out of realized P&L
+ok 124 - paper stress reprices both closed legs and keeps open buy fees out of realized P&L
+  ---
+  duration_ms: 1.352852
+  type: 'test'
+  ...
+# Subtest: fixed horizon uses the ledger bar identity for every later window, including duplicate dates
+ok 125 - fixed horizon uses the ledger bar identity for every later window, including duplicate dates
+  ---
+  duration_ms: 2511.198915
+  type: 'test'
+  ...
+# Subtest: paper summary refuses incomplete, duplicated or mismatched details on the existing read routes
+ok 126 - paper summary refuses incomplete, duplicated or mismatched details on the existing read routes
+  ---
+  duration_ms: 253.273518
+  type: 'test'
+  ...
+# Subtest: FN093 requires reported CNY for every return, without erasing other factors
+ok 127 - FN093 requires reported CNY for every return, without erasing other factors
+  ---
+  duration_ms: 89.993952
+  type: 'test'
+  ...
+# Subtest: WB129 label stops at the first unavailable close and does not change the frozen signal
+ok 128 - WB129 label stops at the first unavailable close and does not change the frozen signal
+  ---
+  duration_ms: 1885.431064
+  type: 'test'
+  ...
+# Subtest: WB129 labels admit the receipt boundary in UTC and date a cross section by its last receipt
+ok 129 - WB129 labels admit the receipt boundary in UTC and date a cross section by its last receipt
+  ---
+  duration_ms: 279.892436
+  type: 'test'
+  ...
+# Subtest: STR08 keeps a fixed proxy denominator across a delayed close and its successor
+ok 130 - STR08 keeps a fixed proxy denominator across a delayed close and its successor
+  ---
+  duration_ms: 263.254976
+  type: 'test'
+  ...
+# Subtest: the strict review gate mirrors the original factorPromotionReview receipt verbatim
+ok 131 - the strict review gate mirrors the original factorPromotionReview receipt verbatim
+  ---
+  duration_ms: 1.683808
+  type: 'test'
+  ...
+# Subtest: shadow environment applies the original atomic rollback and writes an append-only receipt
+ok 132 - shadow environment applies the original atomic rollback and writes an append-only receipt
+  ---
+  duration_ms: 3168.752596
+  type: 'test'
+  ...
+# Subtest: an existing receipt is never overwritten or removed
+ok 133 - an existing receipt is never overwritten or removed
+  ---
+  duration_ms: 585.070542
+  type: 'test'
+  ...
+# Subtest: production or missing environment declaration is rejected without mutation
+ok 134 - production or missing environment declaration is rejected without mutation
+  ---
+  duration_ms: 3286.338323
+  type: 'test'
+  ...
+# Subtest: a missing rollback review suggestion is rejected
+ok 135 - a missing rollback review suggestion is rejected
+  ---
+  duration_ms: 2563.651328
+  type: 'test'
+  ...
+# Subtest: any production-approval or weight change in the receipt is rejected
+ok 136 - any production-approval or weight change in the receipt is rejected
+  ---
+  duration_ms: 6797.977592
+  type: 'test'
+  ...
+# Subtest: relative or non-absolute private paths are rejected
+ok 137 - relative or non-absolute private paths are rejected
+  ---
+  duration_ms: 926.706506
+  type: 'test'
+  ...
+# Subtest: stale or invalid expected revision cannot produce a receipt
+ok 138 - stale or invalid expected revision cannot produce a receipt
+  ---
+  duration_ms: 3030.114127
+  type: 'test'
+  ...
+# Subtest: a registry that never promoted cannot yield a vacuous rollback receipt
+ok 139 - a registry that never promoted cannot yield a vacuous rollback receipt
+  ---
+  duration_ms: 19.304666
+  type: 'test'
+  ...
+# Subtest: rollback must follow the original input and review and cannot reuse an unclocked review
+ok 140 - rollback must follow the original input and review and cannot reuse an unclocked review
+  ---
+  duration_ms: 436.80761
+  type: 'test'
+  ...
+# Subtest: 一、原因子注册与消费者真实接线：保留研究 ID/语义名，公开公式不冒充原业务因子
+ok 141 - 一、原因子注册与消费者真实接线：保留研究 ID/语义名，公开公式不冒充原业务因子
+  ---
+  duration_ms: 1.685366
+  type: 'test'
+  ...
+# Subtest: 二、独立公式与 public-factor-features.js 原消费者真实复算逐值一致，缺真实成交额如实 unavailable
+ok 142 - 二、独立公式与 public-factor-features.js 原消费者真实复算逐值一致，缺真实成交额如实 unavailable
+  ---
+  duration_ms: 9.67172
+  type: 'test'
+  ...
+# Subtest: 三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策
+ok 143 - 三、冻结档案回看身份与合法源实时调用严格区分，缺真实数据样本不进入正式决策
+  ---
+  duration_ms: 0.764472
+  type: 'test'
+  ...
+# Subtest: 四、原自动盘后队列真实闭环：预注册、两套原期限成熟标签、漂移分离、持久试验留账与真实预算
+ok 144 - 四、原自动盘后队列真实闭环：预注册、两套原期限成熟标签、漂移分离、持久试验留账与真实预算
+  ---
+  duration_ms: 4.117237
+  type: 'test'
+  ...
+# Subtest: 五、原风险配置边界与真实负例：阈值非 null 时保护真实生效、交易受限、成交限制与 PIT 复核
+ok 145 - 五、原风险配置边界与真实负例：阈值非 null 时保护真实生效、交易受限、成交限制与 PIT 复核
+  ---
+  duration_ms: 3.034323
+  type: 'test'
+  ...
+# Subtest: 六、WB-128 已通过成果完整继承，不回退不降级
+ok 146 - 六、WB-128 已通过成果完整继承，不回退不降级
+  ---
+  duration_ms: 0.167648
+  type: 'test'
+  ...
+# Subtest: 109 份日报逐日真实核对：复用 WB128 的 109 个版本 ID、逐日健康诊断由原模块重算
+ok 147 - 109 份日报逐日真实核对：复用 WB128 的 109 个版本 ID、逐日健康诊断由原模块重算
+  ---
+  duration_ms: 702.087879
+  type: 'test'
+  ...
+# Subtest: 空试验记录不计 shadowTrialDays：assessGlobalTrialBudget 原模块真实 empty-input
+ok 148 - 空试验记录不计 shadowTrialDays：assessGlobalTrialBudget 原模块真实 empty-input
+  ---
+  duration_ms: 1.27079
+  type: 'test'
+  ...
+# Subtest: 研究 1/5/20/60 与复盘 1/3/5/10/20 按各自原期限逐日成熟：evaluateForward 真实回包一致
+ok 149 - 研究 1/5/20/60 与复盘 1/3/5/10/20 按各自原期限逐日成熟：evaluateForward 真实回包一致
+  ---
+  duration_ms: 85.773251
+  type: 'test'
+  ...
+# Subtest: 只有已成熟、合法、独立记录进入训练；T+ 期限原复盘引擎无独立源档时如实拒绝
+ok 150 - 只有已成熟、合法、独立记录进入训练；T+ 期限原复盘引擎无独立源档时如实拒绝
+  ---
+  duration_ms: 0.409105
+  type: 'test'
+  ...
+# Subtest: C22 历史错误复利按原算法重演，今日仅可描述标签，四体系竞争如实未评
+ok 151 - C22 历史错误复利按原算法重演，今日仅可描述标签，四体系竞争如实未评
+  ---
+  duration_ms: 5.752162
+  type: 'test'
+  ...
+# Subtest: 真实因子衰减/可靠性：assessShadowDecay 与 assessFactorReliability 原模块结果
+ok 152 - 真实因子衰减/可靠性：assessShadowDecay 与 assessFactorReliability 原模块结果
+  ---
+  duration_ms: 326.322992
+  type: 'test'
+  ...
+# Subtest: 日报历史查询与不可恢复项的真实原因、最后有效时点、自动补采和下一条件
+ok 153 - 日报历史查询与不可恢复项的真实原因、最后有效时点、自动补采和下一条件
+  ---
+  duration_ms: 0.591956
+  type: 'test'
+  ...
+# Subtest: a matching filename and a reserialized unsafe rollback cannot verify any daily report
+ok 154 - a matching filename and a reserialized unsafe rollback cannot verify any daily report
+  ---
+  duration_ms: 6.651452
+  type: 'test'
+  ...
+# Subtest: budget only sees its date prefix and counts the inspection day once, not every later day
+ok 155 - budget only sees its date prefix and counts the inspection day once, not every later day
+  ---
+  duration_ms: 14.08337
+  type: 'test'
+  ...
+# Subtest: STR08 STR13 a shadow review joins the ledger only when both evidence clocks are known
+ok 156 - STR08 STR13 a shadow review joins the ledger only when both evidence clocks are known
+  ---
+  duration_ms: 5.981521
+  type: 'test'
+  ...
+1..156
+# tests 156
+# suites 0
+# pass 156
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33643.765835

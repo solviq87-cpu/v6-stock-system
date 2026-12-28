@@ -1,0 +1,568 @@
+TAP version 13
+# Subtest: funds cannot incorporate intervening sessions into a T+5 forecast
+ok 1 - funds cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 52.484442
+  type: 'test'
+  ...
+# Subtest: funds late receipt or expired evidence invalidates a rehashed forecast
+ok 2 - funds late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 4.112015
+  type: 'test'
+  ...
+# Subtest: news cannot incorporate intervening sessions into a T+5 forecast
+ok 3 - news cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 10.065155
+  type: 'test'
+  ...
+# Subtest: news late receipt or expired evidence invalidates a rehashed forecast
+ok 4 - news late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 2.950887
+  type: 'test'
+  ...
+# Subtest: fundamental cannot incorporate intervening sessions into a T+5 forecast
+ok 5 - fundamental cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 10.06815
+  type: 'test'
+  ...
+# Subtest: fundamental late receipt or expired evidence invalidates a rehashed forecast
+ok 6 - fundamental late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 5.013841
+  type: 'test'
+  ...
+# Subtest: knowledge cannot incorporate intervening sessions into a T+5 forecast
+ok 7 - knowledge cannot incorporate intervening sessions into a T+5 forecast
+  ---
+  duration_ms: 10.543143
+  type: 'test'
+  ...
+# Subtest: knowledge late receipt or expired evidence invalidates a rehashed forecast
+ok 8 - knowledge late receipt or expired evidence invalidates a rehashed forecast
+  ---
+  duration_ms: 3.651284
+  type: 'test'
+  ...
+# Subtest: 49.b source aliases cannot override matching net or calendar
+ok 9 - 49.b source aliases cannot override matching net or calendar
+  ---
+  duration_ms: 3.728678
+  type: 'test'
+  ...
+# Subtest: 09 recent coverage: receipt/close-scope gated, missing unknown, future excluded
+ok 10 - 09 recent coverage: receipt/close-scope gated, missing unknown, future excluded
+  ---
+  duration_ms: 4.194998
+  type: 'test'
+  ...
+# Subtest: 41/42/44/45 case evidence: re-verified, denominator retained, design-defect unverified downgraded
+ok 11 - 41/42/44/45 case evidence: re-verified, denominator retained, design-defect unverified downgraded
+  ---
+  duration_ms: 8.726394
+  type: 'test'
+  ...
+# Subtest: 09.p/53.e degradation: ordered non-overlapping same-basis mature periods only
+ok 12 - 09.p/53.e degradation: ordered non-overlapping same-basis mature periods only
+  ---
+  duration_ms: 1.998698
+  type: 'test'
+  ...
+# Subtest: 23.a event windows: calendar maturity, price recompute, pending immature
+ok 13 - 23.a event windows: calendar maturity, price recompute, pending immature
+  ---
+  duration_ms: 1.737972
+  type: 'test'
+  ...
+# Subtest: 49.a/f data-kind contribution: paired originals recomputed, self-report rejected
+ok 14 - 49.a/f data-kind contribution: paired originals recomputed, self-report rejected
+  ---
+  duration_ms: 2.268427
+  type: 'test'
+  ...
+# Subtest: 49.b paired receipt and point-in-time source
+ok 15 - 49.b paired receipt and point-in-time source
+  ---
+  duration_ms: 17.655688
+  type: 'test'
+  ...
+# Subtest: 49.c paired receipt and point-in-time source
+ok 16 - 49.c paired receipt and point-in-time source
+  ---
+  duration_ms: 7.501352
+  type: 'test'
+  ...
+# Subtest: 49.d paired receipt and point-in-time source
+ok 17 - 49.d paired receipt and point-in-time source
+  ---
+  duration_ms: 5.475943
+  type: 'test'
+  ...
+# Subtest: 49.e paired receipt and point-in-time source
+ok 18 - 49.e paired receipt and point-in-time source
+  ---
+  duration_ms: 4.437417
+  type: 'test'
+  ...
+# Subtest: 49.g paired receipt and point-in-time source
+ok 19 - 49.g paired receipt and point-in-time source
+  ---
+  duration_ms: 4.445169
+  type: 'test'
+  ...
+# Subtest: kind-specific aliases, stale membership, disclosure time and knowledge snapshots
+ok 20 - kind-specific aliases, stale membership, disclosure time and knowledge snapshots
+  ---
+  duration_ms: 15.99414
+  type: 'test'
+  ...
+# Subtest: inherited properties cannot identify a source kind
+ok 21 - inherited properties cannot identify a source kind
+  ---
+  duration_ms: 0.358601
+  type: 'test'
+  ...
+# Subtest: contradictory original clocks, units or withdrawal cannot be hidden by the packet hash
+ok 22 - contradictory original clocks, units or withdrawal cannot be hidden by the packet hash
+  ---
+  duration_ms: 3.444227
+  type: 'test'
+  ...
+# Subtest: a revised filing needs its preceding version and actual revision timestamp
+ok 23 - a revised filing needs its preceding version and actual revision timestamp
+  ---
+  duration_ms: 1.769088
+  type: 'test'
+  ...
+# Subtest: one declared day cannot hide a different model, horizon, membership or cutoff
+ok 24 - one declared day cannot hide a different model, horizon, membership or cutoff
+  ---
+  duration_ms: 10.067289
+  type: 'test'
+  ...
+# Subtest: 49.a/f original binary quality packets cannot bypass time and score checks
+ok 25 - 49.a/f original binary quality packets cannot bypass time and score checks
+  ---
+  duration_ms: 3.144363
+  type: 'test'
+  ...
+# Subtest: 49 legitimate receipts cannot relabel the same outcome as another trading horizon
+ok 26 - 49 legitimate receipts cannot relabel the same outcome as another trading horizon
+  ---
+  duration_ms: 37.581708
+  type: 'test'
+  ...
+# Subtest: at signal time, feature snapshot stays frozen and its returns are not included
+ok 27 - at signal time, feature snapshot stays frozen and its returns are not included
+  ---
+  duration_ms: 5.482013
+  type: 'test'
+  ...
+# Subtest: all four windows must obey target-date maturity, pending and sequence rules
+ok 28 - all four windows must obey target-date maturity, pending and sequence rules
+  ---
+  duration_ms: 6.699845
+  type: 'test'
+  ...
+# Subtest: calendar-incomplete cannot be followed by a fabricated pending later horizon
+ok 29 - calendar-incomplete cannot be followed by a fabricated pending later horizon
+  ---
+  duration_ms: 1.361906
+  type: 'test'
+  ...
+# Subtest: no retrospective feature capture, simulated feed, future features or mismatched signals
+ok 30 - no retrospective feature capture, simulated feed, future features or mismatched signals
+  ---
+  duration_ms: 2.22285
+  type: 'test'
+  ...
+# Subtest: autonomous shadow update uses training + purged validation + untouched holdout
+ok 31 - autonomous shadow update uses training + purged validation + untouched holdout
+  ---
+  duration_ms: 81.325544
+  type: 'test'
+  ...
+# Subtest: modified market outcome, broken feature fingerprint and missing evidence are rejected
+ok 32 - modified market outcome, broken feature fingerprint and missing evidence are rejected
+  ---
+  duration_ms: 38.743517
+  type: 'test'
+  ...
+# Subtest: a crash or bad-market regime can retain the previous shadow model without formal promotion
+ok 33 - a crash or bad-market regime can retain the previous shadow model without formal promotion
+  ---
+  duration_ms: 44.447118
+  type: 'test'
+  ...
+# Subtest: explicit CLI writes immutable private 0600 factor evidence and refuses path aliases
+ok 34 - explicit CLI writes immutable private 0600 factor evidence and refuses path aliases
+  ---
+  duration_ms: 11.836737
+  type: 'test'
+  ...
+# Subtest: unattended research worker appends immutable model versions only when new evidence can change training
+ok 35 - unattended research worker appends immutable model versions only when new evidence can change training
+  ---
+  duration_ms: 227.105857
+  type: 'test'
+  ...
+# Subtest: corrupt research model archive stops unattended learning instead of silently resetting version
+ok 36 - corrupt research model archive stops unattended learning instead of silently resetting version
+  ---
+  duration_ms: 0.902666
+  type: 'test'
+  ...
+# Subtest: market regime is frozen using contemporaneous multi-index evidence, never a future label
+ok 37 - market regime is frozen using contemporaneous multi-index evidence, never a future label
+  ---
+  duration_ms: 0.693977
+  type: 'test'
+  ...
+# Subtest: future shadow upgrades require at least five genuinely unseen holdout days
+ok 38 - future shadow upgrades require at least five genuinely unseen holdout days
+  ---
+  duration_ms: 79.183374
+  type: 'test'
+  ...
+# Subtest: already reviewed historic episode fingerprints cannot be changed during self-learning
+ok 39 - already reviewed historic episode fingerprints cannot be changed during self-learning
+  ---
+  duration_ms: 55.151155
+  type: 'test'
+  ...
+# Subtest: shadow learning excludes a symbol until its previously used 5-day outcome matures, without deleting observations
+ok 40 - shadow learning excludes a symbol until its previously used 5-day outcome matures, without deleting observations
+  ---
+  duration_ms: 0.857018
+  type: 'test'
+  ...
+# Subtest: same-day duplicate symbols still do not count as two independent stocks
+ok 41 - same-day duplicate symbols still do not count as two independent stocks
+  ---
+  duration_ms: 0.199124
+  type: 'test'
+  ...
+# Subtest: replaying the same six stocks every day cannot fabricate 15 independent training days
+ok 42 - replaying the same six stocks every day cannot fabricate 15 independent training days
+  ---
+  duration_ms: 23.797102
+  type: 'test'
+  ...
+# Subtest: rotating symbol cohorts preserve original immutable signals and sufficient nonoverlapping shadow training
+ok 43 - rotating symbol cohorts preserve original immutable signals and sufficient nonoverlapping shadow training
+  ---
+  duration_ms: 28.087011
+  type: 'test'
+  ...
+# Subtest: fresh forward reversals mark previously accepted shadow decay without changing formal or accepted research weights
+ok 44 - fresh forward reversals mark previously accepted shadow decay without changing formal or accepted research weights
+  ---
+  duration_ms: 43.463402
+  type: 'test'
+  ...
+# Subtest: new mature holdouts without decay cannot trigger false rollback alerts
+ok 45 - new mature holdouts without decay cannot trigger false rollback alerts
+  ---
+  duration_ms: 70.17618
+  type: 'test'
+  ...
+# Subtest: decay cooldown persists, needs ten subsequent recovered days, then five unseen days before another promotion attempt
+ok 46 - decay cooldown persists, needs ten subsequent recovered days, then five unseen days before another promotion attempt
+  ---
+  duration_ms: 242.6568
+  type: 'test'
+  ...
+# Subtest: old archived cooldown cannot be replayed with rewritten frozen evidence or another accepted model
+ok 47 - old archived cooldown cannot be replayed with rewritten frozen evidence or another accepted model
+  ---
+  duration_ms: 104.87819
+  type: 'test'
+  ...
+# Subtest: worker rereads private cooldown after restart rather than forgetting the last decay warning
+ok 48 - worker rereads private cooldown after restart rather than forgetting the last decay warning
+  ---
+  duration_ms: 240.694942
+  type: 'test'
+  ...
+# Subtest: sealed historical decay alerts without a cooldown field still force an active cooldown after restart
+ok 49 - sealed historical decay alerts without a cooldown field still force an active cooldown after restart
+  ---
+  duration_ms: 110.72956
+  type: 'test'
+  ...
+# Subtest: truly duplicate positively predictive frozen factor scores shrink the weaker shadow-only proposal, but cannot invent a promotion
+ok 50 - truly duplicate positively predictive frozen factor scores shrink the weaker shadow-only proposal, but cannot invent a promotion
+  ---
+  duration_ms: 43.053675
+  type: 'test'
+  ...
+# Subtest: rejected candidate consumes its holdout; a further trial needs five new mature independent days
+ok 51 - rejected candidate consumes its holdout; a further trial needs five new mature independent days
+  ---
+  duration_ms: 129.096491
+  type: 'test'
+  ...
+# Subtest: tampered or unrelated rejected model evidence cannot reset a spent-holdout ledger
+ok 52 - tampered or unrelated rejected model evidence cannot reset a spent-holdout ledger
+  ---
+  duration_ms: 84.929743
+  type: 'test'
+  ...
+# Subtest: worker persists rejected-trial audit across restart and refuses overlapping holdout replay
+ok 53 - worker persists rejected-trial audit across restart and refuses overlapping holdout replay
+  ---
+  duration_ms: 215.225035
+  type: 'test'
+  ...
+# Subtest: market-shock pause still spends an inspected holdout and a later context toggle cannot replay it
+ok 54 - market-shock pause still spends an inspected holdout and a later context toggle cannot replay it
+  ---
+  duration_ms: 89.504679
+  type: 'test'
+  ...
+# Subtest: shadow worker single-writer lock refuses competing writers and cleans up after errors
+ok 55 - shadow worker single-writer lock refuses competing writers and cleans up after errors
+  ---
+  duration_ms: 3.821095
+  type: 'test'
+  ...
+# Subtest: strict candidate preregistration seals exact bounded weights before NEXT signal and preserves them in restarted shadow evaluations
+ok 56 - strict candidate preregistration seals exact bounded weights before NEXT signal and preserves them in restarted shadow evaluations
+  ---
+  duration_ms: 153.645331
+  type: 'test'
+  ...
+# Subtest: strict worker refuses unregistered candidate before reading its forward reports
+ok 57 - strict worker refuses unregistered candidate before reading its forward reports
+  ---
+  duration_ms: 19.74409
+  type: 'test'
+  ...
+# Subtest: worker global trial scanner checks hash integrity and sums across different shadow parents
+ok 58 - worker global trial scanner checks hash integrity and sums across different shadow parents
+  ---
+  duration_ms: 2.24341
+  type: 'test'
+  ...
+# Subtest: invalid sealed accepted parent fails closed and cannot become normal no-new-training skip
+ok 59 - invalid sealed accepted parent fails closed and cannot become normal no-new-training skip
+  ---
+  duration_ms: 125.593447
+  type: 'test'
+  ...
+# Subtest: exhausted global budget denies the next challenger before opening absent holdout price reports
+ok 60 - exhausted global budget denies the next challenger before opening absent holdout price reports
+  ---
+  duration_ms: 51.732229
+  type: 'test'
+  ...
+# Subtest: unchanged calendar must audit historical accepted evidence before returning a no-op skip
+ok 61 - unchanged calendar must audit historical accepted evidence before returning a no-op skip
+  ---
+  duration_ms: 200.018706
+  type: 'test'
+  ...
+# Subtest: a reverted input calendar cannot hide spent trials or active cooldown as a no-op
+ok 62 - a reverted input calendar cannot hide spent trials or active cooldown as a no-op
+  ---
+  duration_ms: 143.755627
+  type: 'test'
+  ...
+# Subtest: invalid sealed preregistration is rejected before any future holdout report is opened
+ok 63 - invalid sealed preregistration is rejected before any future holdout report is opened
+  ---
+  duration_ms: 103.077987
+  type: 'test'
+  ...
+# Subtest: strict worker treats recovered cooldown as requiring a new prereg before report access
+ok 64 - strict worker treats recovered cooldown as requiring a new prereg before report access
+  ---
+  duration_ms: 41.685956
+  type: 'test'
+  ...
+# Subtest: automatic registration uses only the last sealed research model and truly precedes future H5 holdouts
+ok 65 - automatic registration uses only the last sealed research model and truly precedes future H5 holdouts
+  ---
+  duration_ms: 156.430188
+  type: 'test'
+  ...
+# Subtest: auto registration fails before opening any forward label when prior sealed model is missing
+ok 66 - auto registration fails before opening any forward label when prior sealed model is missing
+  ---
+  duration_ms: 19.550216
+  type: 'test'
+  ...
+# Subtest: strict watch auto-handoff registers one unseen future candidate without reading any H5 report
+ok 67 - strict watch auto-handoff registers one unseen future candidate without reading any H5 report
+  ---
+  duration_ms: 245.825377
+  type: 'test'
+  ...
+# Subtest: watch auto-registration requires explicit strict mode, never auto-bootstrap from unknown H5 outcomes
+ok 68 - watch auto-registration requires explicit strict mode, never auto-bootstrap from unknown H5 outcomes
+  ---
+  duration_ms: 28.94807
+  type: 'test'
+  ...
+# Subtest: strict operator watch revalidates canonical manifest after startup on EVERY tick
+ok 69 - strict operator watch revalidates canonical manifest after startup on EVERY tick
+  ---
+  duration_ms: 19.37064
+  type: 'test'
+  ...
+# Subtest: read-only health inspects frozen metadata and missing H5 paths without creating research state
+ok 70 - read-only health inspects frozen metadata and missing H5 paths without creating research state
+  ---
+  duration_ms: 27.218908
+  type: 'test'
+  ...
+# Subtest: watch pulse records success and errors under research lock and rejects heartbeat tampering
+ok 71 - watch pulse records success and errors under research lock and rejects heartbeat tampering
+  ---
+  duration_ms: 125.131865
+  type: 'test'
+  ...
+# Subtest: recovered-but-waiting cooldown cannot bypass strict prereg or read unsealed forward prices
+ok 72 - recovered-but-waiting cooldown cannot bypass strict prereg or read unsealed forward prices
+  ---
+  duration_ms: 212.867872
+  type: 'test'
+  ...
+# Subtest: local model auto-registration writes audited candidate once while holding research lock
+ok 73 - local model auto-registration writes audited candidate once while holding research lock
+  ---
+  duration_ms: 328.368328
+  type: 'test'
+  ...
+# Subtest: unchanged local review is sealed once and reused without inference or a trial
+ok 74 - unchanged local review is sealed once and reused without inference or a trial
+  ---
+  duration_ms: 178.111957
+  type: 'test'
+  ...
+# Subtest: accepted model must seal every declared historical observation, not an empty or shortened prefix
+ok 75 - accepted model must seal every declared historical observation, not an empty or shortened prefix
+  ---
+  duration_ms: 128.025837
+  type: 'test'
+  ...
+# Subtest: spent trial cannot discard part of its historical observation prefix while keeping a valid-looking seal
+ok 76 - spent trial cannot discard part of its historical observation prefix while keeping a valid-looking seal
+  ---
+  duration_ms: 133.932402
+  type: 'test'
+  ...
+# Subtest: cooldown archive must retain the full alert prefix, even before a no-op or recovery
+ok 77 - cooldown archive must retain the full alert prefix, even before a no-op or recovery
+  ---
+  duration_ms: 68.25315
+  type: 'test'
+  ...
+# Subtest: a re-sealed contradictory alert or active recovery date cannot clear the original cooldown
+ok 78 - a re-sealed contradictory alert or active recovery date cannot clear the original cooldown
+  ---
+  duration_ms: 97.218961
+  type: 'test'
+  ...
+# Subtest: recovery needs ten genuinely passing new observations, not a forged recovered boolean
+ok 79 - recovery needs ten genuinely passing new observations, not a forged recovered boolean
+  ---
+  duration_ms: 170.37983
+  type: 'test'
+  ...
+# Subtest: original legacy sealed decay alert without the newer gate remains a restrictive active state
+ok 80 - original legacy sealed decay alert without the newer gate remains a restrictive active state
+  ---
+  duration_ms: 90.85575
+  type: 'test'
+  ...
+# Subtest: sparse shadow sections keep both five-session gaps on the original calendar
+ok 81 - sparse shadow sections keep both five-session gaps on the original calendar
+  ---
+  duration_ms: 60.847487
+  type: 'test'
+  ...
+# Subtest: T1 rejects impossible or noncanonical training calendar dates
+ok 82 - T1 rejects impossible or noncanonical training calendar dates
+  ---
+  duration_ms: 3.122732
+  type: 'test'
+  ...
+# Subtest: T1 rejects reordered dates without silently selecting a different recent half
+ok 83 - T1 rejects reordered dates without silently selecting a different recent half
+  ---
+  duration_ms: 0.35099
+  type: 'test'
+  ...
+# Subtest: T2 rejects repeated securities in a declared cross-section
+ok 84 - T2 rejects repeated securities in a declared cross-section
+  ---
+  duration_ms: 0.268518
+  type: 'test'
+  ...
+# Subtest: T2 rejects mixed or malformed explicitly declared security identities
+ok 85 - T2 rejects mixed or malformed explicitly declared security identities
+  ---
+  duration_ms: 0.66201
+  type: 'test'
+  ...
+# Subtest: T2 keeps explicitly anonymous legacy diagnostics and valid named cross-sections equivalent
+ok 86 - T2 keeps explicitly anonymous legacy diagnostics and valid named cross-sections equivalent
+  ---
+  duration_ms: 4.310389
+  type: 'test'
+  ...
+# Subtest: T3 malformed and out-of-range IC cannot certify a factor for suppression
+ok 87 - T3 malformed and out-of-range IC cannot certify a factor for suppression
+  ---
+  duration_ms: 2.515723
+  type: 'test'
+  ...
+# Subtest: T3 inherited reliability evidence cannot approve shadow suppression
+ok 88 - T3 inherited reliability evidence cannot approve shadow suppression
+  ---
+  duration_ms: 1.593348
+  type: 'test'
+  ...
+# Subtest: T4 direct rank correlation refuses nonfinite, string, sparse and non-array inputs
+ok 89 - T4 direct rank correlation refuses nonfinite, string, sparse and non-array inputs
+  ---
+  duration_ms: 0.220426
+  type: 'test'
+  ...
+# Subtest: T4 inherited factor scores cannot fill a missing frozen score
+ok 90 - T4 inherited factor scores cannot fill a missing frozen score
+  ---
+  duration_ms: 0.924489
+  type: 'test'
+  ...
+# Subtest: T4 finite tied and inverse ranks keep original behavior
+ok 91 - T4 finite tied and inverse ranks keep original behavior
+  ---
+  duration_ms: 0.489624
+  type: 'test'
+  ...
+# Subtest: T5 absent correlations in the early half do not get replaced by late evidence
+ok 92 - T5 absent correlations in the early half do not get replaced by late evidence
+  ---
+  duration_ms: 0.602983
+  type: 'test'
+  ...
+# Subtest: T5 missing days are partitioned by actual training dates in both directions
+ok 93 - T5 missing days are partitioned by actual training dates in both directions
+  ---
+  duration_ms: 1.25658
+  type: 'test'
+  ...
+1..93
+# tests 93
+# suites 0
+# pass 93
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5230.814362

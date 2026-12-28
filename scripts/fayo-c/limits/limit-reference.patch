@@ -1,0 +1,78 @@
+diff --git a/V6_BO/src/core/total-taskbook-closure-runtime.cjs b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+index 683abeb2..2584817c 100644
+--- a/V6_BO/src/core/total-taskbook-closure-runtime.cjs
++++ b/V6_BO/src/core/total-taskbook-closure-runtime.cjs
+@@ -121,8 +121,34 @@ function replayBars(stocks) {
+     return [s.symbol, rows];
+   }));
+ }
+-function businessLoop(root) {
+-  const input = readJson(root, REAL_INPUT);
++// Opt-in historical comparison only. The independent review archived two
++// counterexamples, not the private workbook rows. Never extrapolate them.
++function archivedSZSELimits(proofBytes, archiveBytes, cutoff) {
++  const digest = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
++  // c1a8e6f3, recheck/business/raw/3e29ad44/execution.json.
++  const sourceDigest = 'a469f83d92d7150c96cfa11b7d7d0f581719473f08bb7534827e4b86c32135fe';
++  if (!Buffer.isBuffer(proofBytes) || digest(proofBytes) !== sourceDigest)
++    throw Error('深交所事后前收凭据不匹配');
++  const proof = JSON.parse(proofBytes);
++  if (digest(archiveBytes) !== proof.sourceSHA256) throw Error('历史行情档案不匹配');
++  if (!Number.isSafeInteger(cutoff) || cutoff > Date.now()) throw Error('历史比较截止时间无效');
++  const rows = new Map();
++  for (const r of proof.counterexamples) {
++    const receipts = proof.workbooks.filter(w => {
++      const q = new URL(w.url).searchParams;
++      return q.get('txtBeginDate') <= r.day && q.get('txtEndDate') >= r.day;
++    });
++    if (receipts.length !== 1 || !(Date.parse(receipts[0].knownAt) <= cutoff))
++      throw Error('参考价原回执未到或不唯一');
++    rows.set(r.code + '/' + r.day, { pre: r.exchangeReferenceFen, receivedAt: receipts[0].knownAt });
++  }
++  return { rows, sourceDigest };
++}
++function businessLoop(root, { postCloseSZSEProof, evidenceCutoff = Date.now() } = {}) {
++  const bytes = fs.readFileSync(path.join(root, VALIDATION, REAL_INPUT));
++  const refs = postCloseSZSEProof === undefined ? null :
++    archivedSZSELimits(postCloseSZSEProof, bytes, evidenceCutoff);
++  const input = JSON.parse(bytes);
+   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
+   const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
+   const syms = stocks.map(s => s.symbol);
+@@ -144,13 +170,24 @@ function businessLoop(root) {
+     const m = (legacy ? bySym : usable).get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
+     return a > 0 && b > 0 ? b / a - 1 : null;
+   }
+-  function limitFor(code, i) {
+-    const pre = bySym.get(code).get(dates[i - 1]);
+-    return pre ? exactLimitPrices({ code, preClose: pre.close, st: false, asOf: dates[i] }) : null;
+-  }
+   // WB127/128 are immutable replay contracts. Re-run both on the same
+   // bars and ledger. Never use a terminal liquidation as a fixed-horizon exit.
+   function run(useSignal, liquidateAtEnd) {
++    const limitEvidence = refs && { postCloseOnly: true, verifiedAtOpen: false, eligibilityConfirmed: false,
++      sourceDigest: refs.sourceDigest, previousCloseProxyChecks: 0, corrected: [] };
++    function limitFor(code, i) {
++      const day = dates[i], prior = bySym.get(code).get(dates[i - 1]);
++      const ref = refs?.rows.get(code + '/' + day);
++      if (!ref) {
++        if (limitEvidence) limitEvidence.previousCloseProxyChecks++;
++        return prior ? exactLimitPrices({ code, preClose: prior.close, st: false, asOf: day }) : null;
++      }
++      const limits = exactLimitPrices({ code, preClose: ref.pre / 100, st: false, asOf: day });
++      if (limits.status !== 'ok') throw Error('事后参考价缺少适用限价规则');
++      limitEvidence.corrected.push({ code, day, prior: priceToTickCents(prior.close), ...ref,
++        upper: limits.limitUpCents, lower: limits.limitDownCents });
++      return limits;
++    }
+     const ledger = createPaperOrderLedger({ initialCash, feeBps, sellTaxBps, lotSize });
+     const pending = new Map(), constraints = [], constraintChecks = [], reviews = [], equity = [], signals = [];
+     const check = (code, day, side, name, passed, reason) => {
+@@ -254,6 +291,7 @@ function businessLoop(root) {
+     const feeTotal = fills.reduce((n, f) => n + f.fee, 0);
+     return {
+       useSignal, initialCash, feeBps, sellTaxBps, lotSize, holdDays,
++      ...(limitEvidence ? { limitEvidence } : {}),
+       exitPolicy: liquidateAtEnd ? 'legacy-end-of-archive' : 'full-sessions-only',
+       earlyExitCount: reviews.filter(t => t.holdDays < holdDays).length,
+       openAtEnd: [...pending].map(([code, p]) => ({ code, buyDay: p.buyDay, shares: p.shares,

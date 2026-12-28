@@ -1,0 +1,3101 @@
+{
+  "mode": "retrospective-research-only",
+  "archive": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "detail": "915e5a0a9cadcbaaff229a1e4df1a2536b62d01478409fb6c6f50363b3651dae",
+  "definition": {
+    "id": "qlib_sumd20",
+    "formula": "(close[t]-close[t-20])/sum(abs(diff(close)),20)",
+    "unit": "ratio [-1,1]",
+    "source": "https://github.com/microsoft/qlib/blob/54355232463878d2eebb91fe0ee5fa7fa1f5976c/qlib/contrib/data/loader.py",
+    "sourceLicense": "MIT",
+    "requiredFields": [
+      "close"
+    ],
+    "minBars": 21,
+    "adaptation": "独立实现 SUMD 分子等价的首尾价差。总路径为零时未知。沿用原逐日复权版本和完整 OHLCV 的可用时点。",
+    "definitionSha256": "1a8d04a2f8bf39152fe353e4359f08fa3583566aa1e5b99490eaea62f0c95ea6",
+    "formulaImplementationSha256": "c5726bee529fff1fba750507a17feafa3411022e459bb78e1f2f82f82f4d4074"
+  },
+  "terms": {
+    "initialCash": 1000000,
+    "feeBps": 8,
+    "sellTaxBps": 5,
+    "lotSize": 100,
+    "slotCny": 100000,
+    "topK": 3,
+    "costMultiples": [
+      1,
+      2,
+      4
+    ]
+  },
+  "fit": {
+    "archivedPolicy": "17378eb8fc5b715563081f52753313f8dbb63ad874201dbac8369b22fc53140f",
+    "archivedFingerprint": "ac35f72bd75aa10f525d69b86b97e97412fd151843a605a99700677fff3478ee",
+    "currentPolicy": "91938b988c3cbce999e5617b0fbe4faada9a852dcdada88ae1dc57b464984627",
+    "currentFingerprint": "1fc052ac98ead64bc17e5ae6cc174b060c1cd1b801611b9f222a17b8456644f6",
+    "samePolicy": false,
+    "training": 259,
+    "last": "2026-07-16",
+    "firstOutOfSample": "2026-07-20",
+    "weight": 0.7837627717187885,
+    "orientation": 1
+  },
+  "purification": {
+    "reliability": {
+      "reliable": true,
+      "meanIC": 0.012175
+    },
+    "suppressed": false,
+    "pairs": [
+      {
+        "factorA": "qlib_cord20",
+        "factorB": "qlib_sumd20",
+        "trainingDays": 260,
+        "comparableDays": 260,
+        "requiredDays": 195,
+        "medianRankCorrelation": 0.592174,
+        "earlyMeanRankCorrelation": 0.602376,
+        "recentMeanRankCorrelation": 0.528214,
+        "positiveStrongDayPct": 0,
+        "negativeStrongDayPct": 0,
+        "exactValueEvidence": {
+          "basis": "original-frozen-training-values",
+          "comparedRows": 6240,
+          "exactEqualRows": 466,
+          "exactEqualDays": 0,
+          "expectedDays": 260,
+          "status": "not-identical-across-window",
+          "definitionEquivalent": null,
+          "changesOriginalSuppression": false
+        },
+        "relationship": "not-established",
+        "eligibleForSuppression": false
+      },
+      {
+        "factorA": "qlib_vsumd20",
+        "factorB": "qlib_sumd20",
+        "trainingDays": 260,
+        "comparableDays": 260,
+        "requiredDays": 195,
+        "medianRankCorrelation": 0.287391,
+        "earlyMeanRankCorrelation": 0.313904,
+        "recentMeanRankCorrelation": 0.249064,
+        "positiveStrongDayPct": 0,
+        "negativeStrongDayPct": 0,
+        "exactValueEvidence": {
+          "basis": "original-frozen-training-values",
+          "comparedRows": 6240,
+          "exactEqualRows": 367,
+          "exactEqualDays": 0,
+          "expectedDays": 260,
+          "status": "not-identical-across-window",
+          "definitionEquivalent": null,
+          "changesOriginalSuppression": false
+        },
+        "relationship": "not-established",
+        "eligibleForSuppression": false
+      },
+      {
+        "factorA": "qlib_wvma20",
+        "factorB": "qlib_sumd20",
+        "trainingDays": 260,
+        "comparableDays": 260,
+        "requiredDays": 195,
+        "medianRankCorrelation": 0.046087,
+        "earlyMeanRankCorrelation": 0.058789,
+        "recentMeanRankCorrelation": 0.083833,
+        "positiveStrongDayPct": 0,
+        "negativeStrongDayPct": 0,
+        "exactValueEvidence": {
+          "basis": "original-frozen-training-values",
+          "comparedRows": 6240,
+          "exactEqualRows": 311,
+          "exactEqualDays": 0,
+          "expectedDays": 260,
+          "status": "not-identical-across-window",
+          "definitionEquivalent": null,
+          "changesOriginalSuppression": false
+        },
+        "relationship": "not-established",
+        "eligibleForSuppression": false
+      }
+    ],
+    "residualSummary": {
+      "baseFactor": "qlib_vsumd20",
+      "candidateFactor": "qlib_sumd20",
+      "horizonSessions": 1,
+      "beta": 0.635712,
+      "alpha": -0.047255,
+      "trainRows": 6216,
+      "trainDays": 259,
+      "residualScaleRatio": 0.965096,
+      "evaluatedDays": 108,
+      "meanResidualIC": 0.001117,
+      "positiveDayPct": 47.22,
+      "numericalNoiseSuspect": false,
+      "declaration": "截面回归系数仅在训练折拟合；数值噪音极小的共线残差不作预测证据；残差 IC 不等于净收益或独立增益认证",
+      "belowEmpiricalNoiseFloor": true
+    }
+  },
+  "disclosedDays": 109,
+  "assessment": {
+    "validation": {
+      "n": 54,
+      "blocked": {
+        "cross-phase": 2
+      },
+      "raw": {
+        "n": 52,
+        "fullBp": -21.31697435897436,
+        "withoutBp": -0.5577051282051294,
+        "deltaBp": [
+          -20.759269230769235,
+          -20.781916666666667,
+          -20.82723717948718
+        ],
+        "disjoint": {
+          "n": 18,
+          "deltaBp": -19.98274074074074,
+          "ci95": [
+            -47.244291498259656,
+            7.278810016778177
+          ],
+          "reason": null
+        }
+      },
+      "pathScreen": {
+        "n": 48,
+        "fullBp": -21.110541666666666,
+        "withoutBp": -3.246895833333339,
+        "deltaBp": [
+          -17.86364583333334,
+          -17.877916666666668,
+          -17.90646527777778
+        ],
+        "disjoint": {
+          "n": 18,
+          "deltaBp": -19.98274074074074,
+          "ci95": [
+            -47.244291498259656,
+            7.278810016778177
+          ],
+          "reason": null
+        }
+      },
+      "featureAndPathScreen": {
+        "n": 0,
+        "fullBp": null,
+        "withoutBp": null,
+        "deltaBp": [
+          null,
+          null,
+          null
+        ],
+        "disjoint": {
+          "n": 0,
+          "deltaBp": null,
+          "ci95": null,
+          "reason": "invalid-rows"
+        }
+      }
+    },
+    "holdout": {
+      "n": 55,
+      "blocked": {
+        "below-lot": 11,
+        "immature": 2
+      },
+      "raw": {
+        "n": 42,
+        "fullBp": -14.264706349206344,
+        "withoutBp": -22.813150793650795,
+        "deltaBp": [
+          8.54844444444445,
+          8.565126984126984,
+          8.598563492063489
+        ],
+        "disjoint": {
+          "n": 13,
+          "deltaBp": -18.058794871794873,
+          "ci95": [
+            -88.63228601970573,
+            52.514696276115984
+          ],
+          "reason": null
+        }
+      },
+      "pathScreen": {
+        "n": 42,
+        "fullBp": -14.264706349206344,
+        "withoutBp": -22.813150793650795,
+        "deltaBp": [
+          8.54844444444445,
+          8.565126984126984,
+          8.598563492063489
+        ],
+        "disjoint": {
+          "n": 13,
+          "deltaBp": -18.058794871794873,
+          "ci95": [
+            -88.63228601970573,
+            52.514696276115984
+          ],
+          "reason": null
+        }
+      },
+      "featureAndPathScreen": {
+        "n": 20,
+        "fullBp": 2.692949999999999,
+        "withoutBp": 3.156183333333332,
+        "deltaBp": [
+          -0.46323333333333566,
+          -0.3997999999999987,
+          -0.2729666666666667
+        ],
+        "disjoint": {
+          "n": 6,
+          "deltaBp": -65.262,
+          "ci95": [
+            -181.81770325700444,
+            51.293703257004424
+          ],
+          "reason": null
+        }
+      }
+    },
+    "verdict": "unknown",
+    "reasons": [
+      "qs-minSample-not-supplied",
+      "independent-periods-below-2-or-undeclared",
+      "independent-securities-below-2-or-undeclared"
+    ]
+  },
+  "changedMembership": 12,
+  "pairs": [
+    {
+      "day": "2026-11-05",
+      "entry": "2026-11-06",
+      "exit": "2026-11-09",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "015034777cbd95a35eb9115620a61d5e0f6d354578357d1133856e30d388eb1c",
+        "frozenAt": 1793865600000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "8e2e9aa806b4475367a0ed487da5929b366b126f55ed283dc828723a541ccf45",
+      "full": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600006",
+          "w": 1
+        },
+        {
+          "symbol": "000001",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600006",
+          "w": 1
+        },
+        {
+          "symbol": "000001",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 10000,
+            "buy": 9.91,
+            "sell": 9.94
+          },
+          {
+            "symbol": "600006",
+            "shares": 19600,
+            "buy": 5.08,
+            "sell": 5.13
+          },
+          {
+            "symbol": "000001",
+            "shares": 8600,
+            "buy": 11.62,
+            "sell": 11.78
+          }
+        ],
+        "netCents": {
+          "1": 202549,
+          "2": 139497,
+          "4": 13394
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 10000,
+            "buy": 9.91,
+            "sell": 9.94
+          },
+          {
+            "symbol": "600006",
+            "shares": 19600,
+            "buy": 5.08,
+            "sell": 5.13
+          },
+          {
+            "symbol": "000001",
+            "shares": 8600,
+            "buy": 11.62,
+            "sell": 11.78
+          }
+        ],
+        "netCents": {
+          "1": 202549,
+          "2": 139497,
+          "4": 13394
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-05",
+        "day": "2026-11-06",
+        "regime": "up",
+        "action": false,
+        "baseline": 0.4114197916851082,
+        "shadow": 0.2,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-11-06",
+      "entry": "2026-11-09",
+      "exit": "2026-11-10",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "9be94b42b47f056beca2f9fd0de1384a339262d8e1ff66d6ef8824aa376d67bb",
+        "frozenAt": 1793952000000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "a8cccf9df0b4b45ea5040157e6650e6071bfef89e4f410281aa5ef538f547e9f",
+      "full": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600006",
+          "w": 1
+        },
+        {
+          "symbol": "600884",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600006",
+          "w": 1
+        },
+        {
+          "symbol": "600884",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 10000,
+            "buy": 9.94,
+            "sell": 10.06
+          },
+          {
+            "symbol": "600006",
+            "shares": 19400,
+            "buy": 5.13,
+            "sell": 5.13
+          },
+          {
+            "symbol": "600884",
+            "shares": 8900,
+            "buy": 11.14,
+            "sell": 10.84
+          }
+        ],
+        "netCents": {
+          "1": -209404,
+          "2": -271807,
+          "4": -396612
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 10000,
+            "buy": 9.94,
+            "sell": 10.06
+          },
+          {
+            "symbol": "600006",
+            "shares": 19400,
+            "buy": 5.13,
+            "sell": 5.13
+          },
+          {
+            "symbol": "600884",
+            "shares": 8900,
+            "buy": 11.14,
+            "sell": 10.84
+          }
+        ],
+        "netCents": {
+          "1": -209404,
+          "2": -271807,
+          "4": -396612
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-06",
+        "day": "2026-11-09",
+        "regime": "up",
+        "action": false,
+        "baseline": 0.5166630486319145,
+        "shadow": 0.23411671181765356,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-11-09",
+      "entry": "2026-11-10",
+      "exit": "2026-11-11",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "d378c29ff8d49cc9be82327846adce38fac8242775bdd9bb295b5a7ea5a10612",
+        "frozenAt": 1794211200000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "09d92bfcebc0672e87a10089c9fe8aa168cba33f05d33347eea712c247a79572",
+      "full": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600036",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600006",
+          "w": 1
+        },
+        {
+          "symbol": "600036",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "600000"
+      ],
+      "removed": [
+        "600006"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 9900,
+            "buy": 10.06,
+            "sell": 10.22
+          },
+          {
+            "symbol": "600036",
+            "shares": 2300,
+            "buy": 42.77,
+            "sell": 43.15
+          },
+          {
+            "symbol": "000002",
+            "shares": 31100,
+            "buy": 3.21,
+            "sell": 3.19
+          }
+        ],
+        "netCents": {
+          "1": 120824,
+          "2": 58049,
+          "4": -67504
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600006",
+            "shares": 19400,
+            "buy": 5.13,
+            "sell": 5.1
+          },
+          {
+            "symbol": "600036",
+            "shares": 2300,
+            "buy": 42.77,
+            "sell": 43.15
+          },
+          {
+            "symbol": "000002",
+            "shares": 31100,
+            "buy": 3.21,
+            "sell": 3.19
+          }
+        ],
+        "netCents": {
+          "1": -95479,
+          "2": -157958,
+          "4": -282917
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-09",
+        "day": "2026-11-10",
+        "regime": "up",
+        "action": false,
+        "baseline": 0.1310976728843261,
+        "shadow": 0.2513589970270866,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "600000",
+            "day": "2026-11-09",
+            "knownAt": "2026-11-09T15:00:00+08:00",
+            "first": "2026-10-12",
+            "sessions": 21,
+            "value": 0.2774193548387094,
+            "unverifiedFixtureValue": 0.2774193548387094,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-09-600000",
+            "symbol": "600000",
+            "tradingDays": 1,
+            "targetDate": "2026-11-10",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-09-600000",
+            "symbol": "600000",
+            "tradingDays": 1,
+            "targetDate": "2026-11-10",
+            "status": "observed",
+            "priceReturnPct": 0.990099009900991
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-10",
+      "entry": "2026-11-11",
+      "exit": "2026-11-12",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "c3f12bd74880deceb5b8d06e73803376da53bef5dccde3e0eb4756d8d60ca355",
+        "frozenAt": 1794297600000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "0bfc09153961ebfd529610473d632e511dfa584755579d71609d6119022f54e2",
+      "full": [
+        {
+          "symbol": "600004",
+          "w": 1
+        },
+        {
+          "symbol": "601318",
+          "w": 1
+        },
+        {
+          "symbol": "002594",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600004",
+          "w": 1
+        },
+        {
+          "symbol": "600884",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601318",
+        "002594"
+      ],
+      "removed": [
+        "600884",
+        "000002"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600004",
+            "shares": 12400,
+            "buy": 8.03,
+            "sell": 8
+          },
+          {
+            "symbol": "601318",
+            "shares": 1800,
+            "buy": 54.1,
+            "sell": 53.37
+          },
+          {
+            "symbol": "002594",
+            "shares": 1100,
+            "buy": 84.1,
+            "sell": 82
+          }
+        ],
+        "netCents": {
+          "1": -459867,
+          "2": -520137,
+          "4": -640670
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600004",
+            "shares": 12400,
+            "buy": 8.03,
+            "sell": 8
+          },
+          {
+            "symbol": "600884",
+            "shares": 9300,
+            "buy": 10.67,
+            "sell": 10.68
+          },
+          {
+            "symbol": "000002",
+            "shares": 31300,
+            "buy": 3.19,
+            "sell": 3.19
+          }
+        ],
+        "netCents": {
+          "1": -90580,
+          "2": -153262,
+          "4": -278621
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-10",
+        "day": "2026-11-11",
+        "regime": "flat",
+        "action": false,
+        "baseline": -0.0008705119408261798,
+        "shadow": -0.03826086956521739,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601318",
+            "day": "2026-11-10",
+            "knownAt": "2026-11-10T15:00:00+08:00",
+            "first": "2026-10-13",
+            "sessions": 21,
+            "value": 0.2741751990898744,
+            "unverifiedFixtureValue": 0.2741751990898744,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-10-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-11",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-10-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-11",
+            "status": "observed",
+            "priceReturnPct": -1.275415896487997
+          }
+        },
+        {
+          "input": {
+            "symbol": "002594",
+            "day": "2026-11-10",
+            "knownAt": "2026-11-10T15:00:00+08:00",
+            "first": "2026-10-13",
+            "sessions": 21,
+            "value": 0.1307870370370365,
+            "unverifiedFixtureValue": 0.1307870370370365,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-10-002594",
+            "symbol": "002594",
+            "tradingDays": 1,
+            "targetDate": "2026-11-11",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-10-002594",
+            "symbol": "002594",
+            "tradingDays": 1,
+            "targetDate": "2026-11-11",
+            "status": "observed",
+            "priceReturnPct": -2.8422548555187
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-11",
+      "entry": "2026-11-12",
+      "exit": "2026-11-13",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "b841afe6bb94370a337541102268e103f5c74993ec961cfe51dbfa9aa68662f1",
+        "frozenAt": 1794384000000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "99b4059ba3d6ce42c0c7c59d479d7bf68068aecb3e74635bd8fdad83ddfcd145",
+      "full": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "600000"
+      ],
+      "removed": [
+        "000002"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 9800,
+            "buy": 10.14,
+            "sell": 10.19
+          },
+          {
+            "symbol": "600008",
+            "shares": 35900,
+            "buy": 2.78,
+            "sell": 2.75
+          },
+          {
+            "symbol": "600011",
+            "shares": 13200,
+            "buy": 7.54,
+            "sell": 7.63
+          }
+        ],
+        "netCents": {
+          "1": -2705,
+          "2": -65512,
+          "4": -191122
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600008",
+            "shares": 35900,
+            "buy": 2.78,
+            "sell": 2.75
+          },
+          {
+            "symbol": "600011",
+            "shares": 13200,
+            "buy": 7.54,
+            "sell": 7.63
+          },
+          {
+            "symbol": "000002",
+            "shares": 31300,
+            "buy": 3.19,
+            "sell": 3.15
+          }
+        ],
+        "netCents": {
+          "1": -176779,
+          "2": -239459,
+          "4": -364815
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-11",
+        "day": "2026-11-12",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.3753282236438752,
+        "shadow": 0.3026086956521739,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "600000",
+            "day": "2026-11-11",
+            "knownAt": "2026-11-11T15:00:00+08:00",
+            "first": "2026-10-14",
+            "sessions": 21,
+            "value": 0.33766233766233755,
+            "unverifiedFixtureValue": 0.33766233766233755,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-11-600000",
+            "symbol": "600000",
+            "tradingDays": 1,
+            "targetDate": "2026-11-12",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-11-600000",
+            "symbol": "600000",
+            "tradingDays": 1,
+            "targetDate": "2026-11-12",
+            "status": "observed",
+            "priceReturnPct": 0.3933136676499638
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-13",
+      "entry": "2026-11-16",
+      "exit": "2026-11-17",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "7ee1635468fbf3cbcd5518ef58abab60524d97bbcf2b27030fb58d08b98062df",
+        "frozenAt": 1794556800000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "6f299e9a7695dd9d710882c92cecf8c8f8beb04f251dbd068a5bf88ad1ee3097",
+      "full": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600000",
+          "w": 1
+        },
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 9500,
+            "buy": 10.45,
+            "sell": 10.78
+          },
+          {
+            "symbol": "600008",
+            "shares": 36100,
+            "buy": 2.77,
+            "sell": 2.79
+          },
+          {
+            "symbol": "601988",
+            "shares": 13900,
+            "buy": 7.16,
+            "sell": 7.33
+          }
+        ],
+        "netCents": {
+          "1": 558443,
+          "2": 494887,
+          "4": 367777
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600000",
+            "shares": 9500,
+            "buy": 10.45,
+            "sell": 10.78
+          },
+          {
+            "symbol": "600008",
+            "shares": 36100,
+            "buy": 2.77,
+            "sell": 2.79
+          },
+          {
+            "symbol": "601988",
+            "shares": 13900,
+            "buy": 7.16,
+            "sell": 7.33
+          }
+        ],
+        "netCents": {
+          "1": 558443,
+          "2": 494887,
+          "4": 367777
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-13",
+        "day": "2026-11-16",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.3572673241678319,
+        "shadow": 0.3634782608695652,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-11-16",
+      "entry": "2026-11-17",
+      "exit": "2026-11-18",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "56a8d7dd3c09c3ddb6f982152ececc865ae83bba83d7576b9e0b5322018ca001",
+        "frozenAt": 1794816000000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "7dfdbc901af898649afce0f983fc6a987a94007bb79dcc3e7b4de05892c6b4e5",
+      "full": [
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600008",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601988"
+      ],
+      "removed": [
+        "000002"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600008",
+            "shares": 35800,
+            "buy": 2.79,
+            "sell": 2.8
+          },
+          {
+            "symbol": "600011",
+            "shares": 12700,
+            "buy": 7.84,
+            "sell": 7.91
+          },
+          {
+            "symbol": "601988",
+            "shares": 13600,
+            "buy": 7.33,
+            "sell": 7.34
+          }
+        ],
+        "netCents": {
+          "1": 75301,
+          "2": 12303,
+          "4": -113695
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600008",
+            "shares": 35800,
+            "buy": 2.79,
+            "sell": 2.8
+          },
+          {
+            "symbol": "600011",
+            "shares": 12700,
+            "buy": 7.84,
+            "sell": 7.91
+          },
+          {
+            "symbol": "000002",
+            "shares": 33400,
+            "buy": 2.99,
+            "sell": 2.96
+          }
+        ],
+        "netCents": {
+          "1": -38388,
+          "2": -101276,
+          "4": -227052
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-16",
+        "day": "2026-11-17",
+        "regime": "down",
+        "action": false,
+        "baseline": -0.08918455081738758,
+        "shadow": -0.11895453067593147,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601988",
+            "day": "2026-11-16",
+            "knownAt": "2026-11-16T15:00:00+08:00",
+            "first": "2026-10-19",
+            "sessions": 21,
+            "value": 0.1213872832369941,
+            "unverifiedFixtureValue": 0.1213872832369941,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-16-601988",
+            "symbol": "601988",
+            "tradingDays": 1,
+            "targetDate": "2026-11-17",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-16-601988",
+            "symbol": "601988",
+            "tradingDays": 1,
+            "targetDate": "2026-11-17",
+            "status": "observed",
+            "priceReturnPct": 0.6830601092896238
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-17",
+      "entry": "2026-11-18",
+      "exit": "2026-11-19",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "f18eac9fc1c3802113f166ecac97b1a63bc6ca2c94804279be81c253aadccd84",
+        "frozenAt": 1794902400000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "af6048059ad4c04c7e394de9b35649e68e750aa9e2a4d8307fb45dda06192803",
+      "full": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "601318",
+          "w": 1
+        },
+        {
+          "symbol": "600036",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601318",
+        "600036"
+      ],
+      "removed": [
+        "000586",
+        "000002"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12600,
+            "buy": 7.91,
+            "sell": 7.99
+          },
+          {
+            "symbol": "601318",
+            "shares": 1800,
+            "buy": 54.68,
+            "sell": 54.59
+          },
+          {
+            "symbol": "600036",
+            "shares": 2300,
+            "buy": 43.42,
+            "sell": 43.36
+          }
+        ],
+        "netCents": {
+          "1": 8138,
+          "2": -54526,
+          "4": -179852
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12600,
+            "buy": 7.91,
+            "sell": 7.99
+          },
+          {
+            "symbol": "000586",
+            "shares": 10300,
+            "buy": 9.66,
+            "sell": 9.53
+          },
+          {
+            "symbol": "000002",
+            "shares": 33700,
+            "buy": 2.96,
+            "sell": 2.95
+          }
+        ],
+        "netCents": {
+          "1": -129486,
+          "2": -192171,
+          "4": -317543
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-17",
+        "day": "2026-11-18",
+        "regime": "down",
+        "action": false,
+        "baseline": -0.2862114233349028,
+        "shadow": -0.31217391304347825,
+        "decay": "insufficient-fresh-evidence",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601318",
+            "day": "2026-11-17",
+            "knownAt": "2026-11-17T15:00:00+08:00",
+            "first": "2026-10-20",
+            "sessions": 21,
+            "value": 0.379537953795378,
+            "unverifiedFixtureValue": 0.379537953795378,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-17-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-18",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-17-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-18",
+            "status": "observed",
+            "priceReturnPct": -0.45745654162854255
+          }
+        },
+        {
+          "input": {
+            "symbol": "600036",
+            "day": "2026-11-17",
+            "knownAt": "2026-11-17T15:00:00+08:00",
+            "first": "2026-10-20",
+            "sessions": 21,
+            "value": 0.13154172560113175,
+            "unverifiedFixtureValue": 0.13154172560113175,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-17-600036",
+            "symbol": "600036",
+            "tradingDays": 1,
+            "targetDate": "2026-11-18",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-17-600036",
+            "symbol": "600036",
+            "tradingDays": 1,
+            "targetDate": "2026-11-18",
+            "status": "observed",
+            "priceReturnPct": -0.7594936708860911
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-19",
+      "entry": "2026-11-20",
+      "exit": "2026-11-23",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "3fb0c8d5a2bf74c2a38af8d0e6f8364b469f4c0c758792b3763fc598204a2ce6",
+        "frozenAt": 1795075200000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "82f7af3bf9c3e4d95052b8d6ca205445a7bf29515a9fd23b70a8f8e475510c82",
+      "full": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601318",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "000002",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601318"
+      ],
+      "removed": [
+        "000002"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.76,
+            "sell": 7.86
+          },
+          {
+            "symbol": "000586",
+            "shares": 11300,
+            "buy": 8.82,
+            "sell": 8.3
+          },
+          {
+            "symbol": "601318",
+            "shares": 1800,
+            "buy": 54.17,
+            "sell": 54.99
+          }
+        ],
+        "netCents": {
+          "1": -373859,
+          "2": -435718,
+          "4": -559438
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.76,
+            "sell": 7.86
+          },
+          {
+            "symbol": "000586",
+            "shares": 11300,
+            "buy": 8.82,
+            "sell": 8.3
+          },
+          {
+            "symbol": "000002",
+            "shares": 34700,
+            "buy": 2.88,
+            "sell": 2.78
+          }
+        ],
+        "netCents": {
+          "1": -868326,
+          "2": -930054,
+          "4": -1053508
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-19",
+        "day": "2026-11-20",
+        "regime": "flat",
+        "action": false,
+        "baseline": 0.1740848300659417,
+        "shadow": 0.0782608695652174,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601318",
+            "day": "2026-11-19",
+            "knownAt": "2026-11-19T15:00:00+08:00",
+            "first": "2026-10-22",
+            "sessions": 21,
+            "value": 0.39828693790149805,
+            "unverifiedFixtureValue": 0.39828693790149805,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-19-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-20",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-19-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-11-20",
+            "status": "observed",
+            "priceReturnPct": 1.4635931211123276
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-20",
+      "entry": "2026-11-23",
+      "exit": "2026-11-24",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "c0690f664a44959d51239cbb9dabacd2798e85241524ee23176d5893cd5ea8d5",
+        "frozenAt": 1795161600000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "a5a970f0de2ceba1ac6a60da80573c53ed8d04328ffb4f306b41273c637b2ef9",
+      "full": [
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "300750",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "300750",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000586",
+            "shares": 12000,
+            "buy": 8.3,
+            "sell": 9
+          },
+          {
+            "symbol": "601988",
+            "shares": 13400,
+            "buy": 7.46,
+            "sell": 7.28
+          },
+          {
+            "symbol": "300750",
+            "shares": 400,
+            "buy": 227,
+            "sell": 230.01
+          }
+        ],
+        "netCents": {
+          "1": 657289,
+          "2": 595378,
+          "4": 471555
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000586",
+            "shares": 12000,
+            "buy": 8.3,
+            "sell": 9
+          },
+          {
+            "symbol": "601988",
+            "shares": 13400,
+            "buy": 7.46,
+            "sell": 7.28
+          },
+          {
+            "symbol": "300750",
+            "shares": 400,
+            "buy": 227,
+            "sell": 230.01
+          }
+        ],
+        "netCents": {
+          "1": 657289,
+          "2": 595378,
+          "4": 471555
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-20",
+        "day": "2026-11-23",
+        "regime": "flat",
+        "action": false,
+        "baseline": -0.014811605106205872,
+        "shadow": 0.07175473098524097,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-11-23",
+      "entry": "2026-11-24",
+      "exit": "2026-11-25",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "ef2e50156ac710ccd43b956c795a3f1a431485d1a39bb8db5d65312b4a79f140",
+        "frozenAt": 1795420800000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "febe58ed50a0436527ac597ea3e2eba20d9bc930207dd220a3ba409e239670e9",
+      "full": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.6,
+            "sell": 24.7
+          },
+          {
+            "symbol": "000586",
+            "shares": 11100,
+            "buy": 9,
+            "sell": 8.65
+          },
+          {
+            "symbol": "601988",
+            "shares": 13700,
+            "buy": 7.28,
+            "sell": 7.51
+          }
+        ],
+        "netCents": {
+          "1": -95944,
+          "2": -158489,
+          "4": -283577
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.6,
+            "sell": 24.7
+          },
+          {
+            "symbol": "000586",
+            "shares": 11100,
+            "buy": 9,
+            "sell": 8.65
+          },
+          {
+            "symbol": "601988",
+            "shares": 13700,
+            "buy": 7.28,
+            "sell": 7.51
+          }
+        ],
+        "netCents": {
+          "1": -95944,
+          "2": -158489,
+          "4": -283577
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-23",
+        "day": "2026-11-24",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.1915961293301711,
+        "shadow": 0.11304347826086956,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-11-24",
+      "entry": "2026-11-25",
+      "exit": "2026-11-26",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "fd1226745aac9722ca00fdfa6d215b0cdcf0dbf53f0dc3c6e853b02ce8b330fc",
+        "frozenAt": 1795507200000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "a71a5b7d1b984aad3693fbcfa9e14754fb16c9ee7e5c46fe72b48d58094a7694",
+      "full": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601988"
+      ],
+      "removed": [
+        "000586"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.7,
+            "sell": 24.5
+          },
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.77,
+            "sell": 7.77
+          },
+          {
+            "symbol": "601988",
+            "shares": 13300,
+            "buy": 7.51,
+            "sell": 7.42
+          }
+        ],
+        "netCents": {
+          "1": -262049,
+          "2": -324400,
+          "4": -449099
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.7,
+            "sell": 24.5
+          },
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.77,
+            "sell": 7.77
+          },
+          {
+            "symbol": "000586",
+            "shares": 11500,
+            "buy": 8.65,
+            "sell": 8.5
+          }
+        ],
+        "netCents": {
+          "1": -314695,
+          "2": -376891,
+          "4": -501281
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-24",
+        "day": "2026-11-25",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.043071577585978,
+        "shadow": 0.08608695652173913,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601988",
+            "day": "2026-11-24",
+            "knownAt": "2026-11-24T15:00:00+08:00",
+            "first": "2026-10-27",
+            "sessions": 21,
+            "value": 0.2768361581920903,
+            "unverifiedFixtureValue": 0.2768361581920903,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-24-601988",
+            "symbol": "601988",
+            "tradingDays": 1,
+            "targetDate": "2026-11-25",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-24-601988",
+            "symbol": "601988",
+            "tradingDays": 1,
+            "targetDate": "2026-11-25",
+            "status": "observed",
+            "priceReturnPct": -0.13315579227696217
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-25",
+      "entry": "2026-11-26",
+      "exit": "2026-11-27",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "8458b3f09cd3c4da97766f2f261c5f494dec75fa18145e1d10bc538bf71f9afd",
+        "frozenAt": 1795593600000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "6e1d5af2d83de1f108aaa559d465fdda4f0c0ab34c275c7fd4c72b94bc516af3",
+      "full": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000001",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600009",
+          "w": 1
+        },
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        }
+      ],
+      "added": [
+        "000001"
+      ],
+      "removed": [
+        "000586"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.5,
+            "sell": 23.8
+          },
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.77,
+            "sell": 7.81
+          },
+          {
+            "symbol": "000001",
+            "shares": 8000,
+            "buy": 12.38,
+            "sell": 12.45
+          }
+        ],
+        "netCents": {
+          "1": -234838,
+          "2": -296879,
+          "4": -420959
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600009",
+            "shares": 4000,
+            "buy": 24.5,
+            "sell": 23.8
+          },
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.77,
+            "sell": 7.81
+          },
+          {
+            "symbol": "000586",
+            "shares": 11700,
+            "buy": 8.5,
+            "sell": 8.27
+          }
+        ],
+        "netCents": {
+          "1": -559602,
+          "2": -621306,
+          "4": -744713
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-25",
+        "day": "2026-11-26",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.20470414340391827,
+        "shadow": 0.04695652173913043,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "000001",
+            "day": "2026-11-25",
+            "knownAt": "2026-11-25T15:00:00+08:00",
+            "first": "2026-10-28",
+            "sessions": 21,
+            "value": 0.434262948207171,
+            "unverifiedFixtureValue": 0.434262948207171,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-25-000001",
+            "symbol": "000001",
+            "tradingDays": 1,
+            "targetDate": "2026-11-26",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-25-000001",
+            "symbol": "000001",
+            "tradingDays": 1,
+            "targetDate": "2026-11-26",
+            "status": "observed",
+            "priceReturnPct": 0.40322580645160144
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-26",
+      "entry": "2026-11-27",
+      "exit": "2026-11-30",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "7a0ed690cfdc3708e9e363ce2b1d9177b4a31f450ca4403c14a49cf5f56571ac",
+        "frozenAt": 1795680000000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "ecefc3cc6daa3dbb9626df0f104f7d8095363fc734698c75d79358a2f9df252d",
+      "full": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "000001",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600011",
+          "w": 1
+        },
+        {
+          "symbol": "600884",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "added": [
+        "000001"
+      ],
+      "removed": [
+        "600884"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.81,
+            "sell": 7.73
+          },
+          {
+            "symbol": "000001",
+            "shares": 8000,
+            "buy": 12.45,
+            "sell": 12.17
+          },
+          {
+            "symbol": "601988",
+            "shares": 13300,
+            "buy": 7.48,
+            "sell": 7.25
+          }
+        ],
+        "netCents": {
+          "1": -694279,
+          "2": -756258,
+          "4": -880216
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600011",
+            "shares": 12800,
+            "buy": 7.81,
+            "sell": 7.73
+          },
+          {
+            "symbol": "600884",
+            "shares": 11200,
+            "buy": 8.86,
+            "sell": 9.38
+          },
+          {
+            "symbol": "601988",
+            "shares": 13300,
+            "buy": 7.48,
+            "sell": 7.25
+          }
+        ],
+        "netCents": {
+          "1": 111150,
+          "2": 48200,
+          "4": -77700
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-26",
+        "day": "2026-11-27",
+        "regime": "down",
+        "action": false,
+        "baseline": -0.4750713115891288,
+        "shadow": -0.41043478260869565,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "000001",
+            "day": "2026-11-26",
+            "knownAt": "2026-11-26T15:00:00+08:00",
+            "first": "2026-10-29",
+            "sessions": 21,
+            "value": 0.3905579399141628,
+            "unverifiedFixtureValue": 0.3905579399141628,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-11-26-000001",
+            "symbol": "000001",
+            "tradingDays": 1,
+            "targetDate": "2026-11-27",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-11-26-000001",
+            "symbol": "000001",
+            "tradingDays": 1,
+            "targetDate": "2026-11-27",
+            "status": "observed",
+            "priceReturnPct": -1.7670682730923648
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-11-27",
+      "entry": "2026-11-30",
+      "exit": "2026-12-01",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "22e10383713b99ed2a78988d1a6a13721745f69640c36270fb82e97f7da1278d",
+        "frozenAt": 1795766400000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "c40def9c7d3b08478590525c35dff565778c196d798c967c5ff160f303d95654",
+      "full": [
+        {
+          "symbol": "000858",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "000858",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000858",
+            "shares": 1300,
+            "buy": 72.43,
+            "sell": 72.13
+          },
+          {
+            "symbol": "601988",
+            "shares": 13700,
+            "buy": 7.25,
+            "sell": 7.17
+          },
+          {
+            "symbol": "600028",
+            "shares": 17600,
+            "buy": 5.66,
+            "sell": 5.58
+          }
+        ],
+        "netCents": {
+          "1": -350574,
+          "2": -411750,
+          "4": -534100
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000858",
+            "shares": 1300,
+            "buy": 72.43,
+            "sell": 72.13
+          },
+          {
+            "symbol": "601988",
+            "shares": 13700,
+            "buy": 7.25,
+            "sell": 7.17
+          },
+          {
+            "symbol": "600028",
+            "shares": 17600,
+            "buy": 5.66,
+            "sell": 5.58
+          }
+        ],
+        "netCents": {
+          "1": -350574,
+          "2": -411750,
+          "4": -534100
+        }
+      },
+      "shadow": {
+        "signal": "2026-11-27",
+        "day": "2026-11-30",
+        "regime": "down",
+        "action": false,
+        "baseline": -0.2269167206668966,
+        "shadow": -0.27217391304347827,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-12-02",
+      "entry": "2026-12-03",
+      "exit": "2026-12-04",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "b16f3d6ba337b43f0d0df7f6d051578f769f08478837177202bd5e8cd69693bd",
+        "frozenAt": 1796198400000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "7c8172870d2c15496653ea0e9fdcdc24262284ba9ca3246234e09cb71da8852b",
+      "full": [
+        {
+          "symbol": "600004",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "600036",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600004",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "600036",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600004",
+            "shares": 12700,
+            "buy": 7.82,
+            "sell": 7.9
+          },
+          {
+            "symbol": "000586",
+            "shares": 10600,
+            "buy": 9.43,
+            "sell": 9.71
+          },
+          {
+            "symbol": "600036",
+            "shares": 2300,
+            "buy": 41.91,
+            "sell": 42.1
+          }
+        ],
+        "netCents": {
+          "1": 379436,
+          "2": 316771,
+          "4": 191442
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600004",
+            "shares": 12700,
+            "buy": 7.82,
+            "sell": 7.9
+          },
+          {
+            "symbol": "000586",
+            "shares": 10600,
+            "buy": 9.43,
+            "sell": 9.71
+          },
+          {
+            "symbol": "600036",
+            "shares": 2300,
+            "buy": 41.91,
+            "sell": 42.1
+          }
+        ],
+        "netCents": {
+          "1": 379436,
+          "2": 316771,
+          "4": 191442
+        }
+      },
+      "shadow": {
+        "signal": "2026-12-02",
+        "day": "2026-12-03",
+        "regime": "up",
+        "action": false,
+        "baseline": 0.43776064187468117,
+        "shadow": 0.4834782608695652,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-12-03",
+      "entry": "2026-12-04",
+      "exit": "2026-12-07",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "0e39c3d2c7348d87c94c60f8dbf1eba8872fed5a187d8d0ca54c23b14c2028a1",
+        "frozenAt": 1796284800000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "2692a2b198e1dd0973aa03cec03cccbbe8d61ed3f1de5b508bf50718fee2473b",
+      "full": [
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        },
+        {
+          "symbol": "601857",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600004",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601857"
+      ],
+      "removed": [
+        "600004"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "601988",
+            "shares": 13800,
+            "buy": 7.2,
+            "sell": 7.31
+          },
+          {
+            "symbol": "600028",
+            "shares": 17200,
+            "buy": 5.8,
+            "sell": 5.77
+          },
+          {
+            "symbol": "601857",
+            "shares": 7900,
+            "buy": 12.51,
+            "sell": 12.48
+          }
+        ],
+        "netCents": {
+          "1": 13831,
+          "2": -48838,
+          "4": -174174
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600004",
+            "shares": 12600,
+            "buy": 7.9,
+            "sell": 8.01
+          },
+          {
+            "symbol": "601988",
+            "shares": 13800,
+            "buy": 7.2,
+            "sell": 7.31
+          },
+          {
+            "symbol": "600028",
+            "shares": 17200,
+            "buy": 5.8,
+            "sell": 5.77
+          }
+        ],
+        "netCents": {
+          "1": 175771,
+          "2": 112742,
+          "4": -13316
+        }
+      },
+      "shadow": {
+        "signal": "2026-12-03",
+        "day": "2026-12-04",
+        "regime": "up",
+        "action": false,
+        "baseline": 0.22275401741435089,
+        "shadow": 0.23130434782608697,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601857",
+            "day": "2026-12-03",
+            "knownAt": "2026-12-03T15:00:00+08:00",
+            "first": "2026-11-05",
+            "sessions": 21,
+            "value": 0.008733624454148672,
+            "unverifiedFixtureValue": 0.008733624454148672,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-12-03-601857",
+            "symbol": "601857",
+            "tradingDays": 1,
+            "targetDate": "2026-12-04",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-12-03-601857",
+            "symbol": "601857",
+            "tradingDays": 1,
+            "targetDate": "2026-12-04",
+            "status": "observed",
+            "priceReturnPct": -0.9538950715421213
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-12-04",
+      "entry": "2026-12-07",
+      "exit": "2026-12-08",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "d3a1f31fcc7b2650eb2660a22dec745340e90c86cfcdc980be3e7c122fc4e72e",
+        "frozenAt": 1796371200000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "29b257202cc4cb31bf044da08df54ef76699c6354e8d0d834470dddce4288753",
+      "full": [
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "added": [],
+      "removed": [],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000586",
+            "shares": 11400,
+            "buy": 8.77,
+            "sell": 8.63
+          },
+          {
+            "symbol": "601988",
+            "shares": 13600,
+            "buy": 7.31,
+            "sell": 7.24
+          },
+          {
+            "symbol": "600028",
+            "shares": 17300,
+            "buy": 5.77,
+            "sell": 5.86
+          }
+        ],
+        "netCents": {
+          "1": -161806,
+          "2": -224511,
+          "4": -349925
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000586",
+            "shares": 11400,
+            "buy": 8.77,
+            "sell": 8.63
+          },
+          {
+            "symbol": "601988",
+            "shares": 13600,
+            "buy": 7.31,
+            "sell": 7.24
+          },
+          {
+            "symbol": "600028",
+            "shares": 17300,
+            "buy": 5.77,
+            "sell": 5.86
+          }
+        ],
+        "netCents": {
+          "1": -161806,
+          "2": -224511,
+          "4": -349925
+        }
+      },
+      "shadow": {
+        "signal": "2026-12-04",
+        "day": "2026-12-07",
+        "regime": "down",
+        "action": false,
+        "baseline": -0.26985859940792084,
+        "shadow": -0.35225049756391025,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": []
+    },
+    {
+      "day": "2026-12-07",
+      "entry": "2026-12-08",
+      "exit": "2026-12-09",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "9a03826636884bfeebf534a4055d51ce75c91331d2649baf9780841b41905859",
+        "frozenAt": 1796630400000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "a157ae5f735a45e3789966a939d5bf825a18366f7cdde287399e3aa228e0a1f0",
+      "full": [
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600884",
+          "w": 1
+        },
+        {
+          "symbol": "000586",
+          "w": 1
+        },
+        {
+          "symbol": "601988",
+          "w": 1
+        }
+      ],
+      "added": [
+        "600028"
+      ],
+      "removed": [
+        "600884"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "000586",
+            "shares": 11500,
+            "buy": 8.63,
+            "sell": 9.66
+          },
+          {
+            "symbol": "601988",
+            "shares": 13800,
+            "buy": 7.24,
+            "sell": 7.15
+          },
+          {
+            "symbol": "600028",
+            "shares": 17000,
+            "buy": 5.86,
+            "sell": 5.89
+          }
+        ],
+        "netCents": {
+          "1": 1047110,
+          "2": 982925,
+          "4": 854549
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600884",
+            "shares": 10800,
+            "buy": 9.24,
+            "sell": 9.35
+          },
+          {
+            "symbol": "000586",
+            "shares": 11500,
+            "buy": 8.63,
+            "sell": 9.66
+          },
+          {
+            "symbol": "601988",
+            "shares": 13800,
+            "buy": 7.24,
+            "sell": 7.15
+          }
+        ],
+        "netCents": {
+          "1": 1114787,
+          "2": 1050476,
+          "4": 921852
+        }
+      },
+      "shadow": {
+        "signal": "2026-12-07",
+        "day": "2026-12-08",
+        "regime": "flat",
+        "action": false,
+        "baseline": -0.20187082828175548,
+        "shadow": 0.0008695652173913044,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "600028",
+            "day": "2026-12-07",
+            "knownAt": "2026-12-07T15:00:00+08:00",
+            "first": "2026-11-09",
+            "sessions": 21,
+            "value": 0.032967032967033266,
+            "unverifiedFixtureValue": 0.032967032967033266,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-12-07-600028",
+            "symbol": "600028",
+            "tradingDays": 1,
+            "targetDate": "2026-12-08",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-12-07-600028",
+            "symbol": "600028",
+            "tradingDays": 1,
+            "targetDate": "2026-12-08",
+            "status": "observed",
+            "priceReturnPct": 0
+          }
+        }
+      ]
+    },
+    {
+      "day": "2026-12-08",
+      "entry": "2026-12-09",
+      "exit": "2026-12-10",
+      "signalCount": 24,
+      "cohort": {
+        "fingerprint": "5b4fb6ff75af32e72f807aeb59dd5ba7bacf45c1afaef23574776e15c37204ce",
+        "frozenAt": 1796716800000,
+        "verified": true,
+        "consumer": "forward-signal-observer.freezeCohort"
+      },
+      "selectionDigest": "8b315dfaf7ef7b94db61dd4ea1ecc8ceaff444d7b9cf760db9f4046ec83bf006",
+      "full": [
+        {
+          "symbol": "601318",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        },
+        {
+          "symbol": "601857",
+          "w": 1
+        }
+      ],
+      "without": [
+        {
+          "symbol": "600884",
+          "w": 1
+        },
+        {
+          "symbol": "600028",
+          "w": 1
+        },
+        {
+          "symbol": "601857",
+          "w": 1
+        }
+      ],
+      "added": [
+        "601318"
+      ],
+      "removed": [
+        "600884"
+      ],
+      "paperFull": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "601318",
+            "shares": 1700,
+            "buy": 55.8,
+            "sell": 55.05
+          },
+          {
+            "symbol": "600028",
+            "shares": 16900,
+            "buy": 5.89,
+            "sell": 5.88
+          },
+          {
+            "symbol": "601857",
+            "shares": 7900,
+            "buy": 12.59,
+            "sell": 12.78
+          }
+        ],
+        "netCents": {
+          "1": -56019,
+          "2": -117739,
+          "4": -241173
+        }
+      },
+      "paperWithout": {
+        "action": false,
+        "legs": [
+          {
+            "symbol": "600884",
+            "shares": 10600,
+            "buy": 9.35,
+            "sell": 9.36
+          },
+          {
+            "symbol": "600028",
+            "shares": 16900,
+            "buy": 5.89,
+            "sell": 5.88
+          },
+          {
+            "symbol": "601857",
+            "shares": 7900,
+            "buy": 12.59,
+            "sell": 12.78
+          }
+        ],
+        "netCents": {
+          "1": 81009,
+          "2": 18217,
+          "4": -107361
+        }
+      },
+      "shadow": {
+        "signal": "2026-12-08",
+        "day": "2026-12-09",
+        "regime": "down",
+        "action": false,
+        "baseline": 0.23770155231861392,
+        "shadow": 0.2817391304347826,
+        "decay": "no-decay-detected",
+        "recovery": null,
+        "cooldown": null
+      },
+      "examples": [
+        {
+          "input": {
+            "symbol": "601318",
+            "day": "2026-12-08",
+            "knownAt": "2026-12-08T15:00:00+08:00",
+            "first": "2026-11-10",
+            "sessions": 21,
+            "value": 0.1782178217821778,
+            "unverifiedFixtureValue": 0.1782178217821778,
+            "unverifiedFixtureOnly": true,
+            "insufficientPrefix": "INSUFFICIENT_REAL_BAR_PREFIX",
+            "rawConsumer": {
+              "status": "unavailable",
+              "reasons": [
+                "SOURCE_METADATA_REQUIRED"
+              ],
+              "canTrade": false
+            }
+          },
+          "asOfSignal": {
+            "signalId": "WB129-2026-12-08-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-12-09",
+            "status": "pending",
+            "priceReturnPct": null
+          },
+          "asOfTarget": {
+            "signalId": "WB129-2026-12-08-601318",
+            "symbol": "601318",
+            "tradingDays": 1,
+            "targetDate": "2026-12-09",
+            "status": "observed",
+            "priceReturnPct": -1.610017889087656
+          }
+        }
+      ]
+    }
+  ],
+  "exclusions": {
+    "priorAction": {
+      "day": "2026-07-20",
+      "featureWarning": true
+    },
+    "execution": {
+      "day": "2026-12-01",
+      "full": "below-lot",
+      "without": "below-lot"
+    }
+  },
+  "shadow": {
+    "mature": 108,
+    "comparable": 25,
+    "warnings": 0,
+    "daysPaused": 0
+  },
+  "disposition": {
+    "asOf": "2026-12-25",
+    "officialMember": false,
+    "learningLedgerHealthMember": false,
+    "trialArchives": 0,
+    "registrations": 0,
+    "promotionReviews": 0,
+    "archiveEvidence": "empty-input",
+    "independenceCertified": false,
+    "monitorAsSealedSourceNegativeControl": "自动预注册缺少有效的历史封存训练报告或因子定义",
+    "formalApproval": null,
+    "formalRejection": null
+  },
+  "forwardDaysAdded": 0,
+  "canTrade": false,
+  "canTrain": false,
+  "productionWeightsChanged": false,
+  "autoPromotion": false,
+  "independentBlindTest": false
+}

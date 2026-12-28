@@ -1,0 +1,941 @@
+{
+  "mode": "catalog-and-module-links-only",
+  "counts": {
+    "entries": 64,
+    "formula": 13,
+    "component": 51,
+    "distinctSourceMethods": 34,
+    "formallyAcceptedNew": 0
+  },
+  "records": [
+    {
+      "group": "A",
+      "position": 1,
+      "name": "指数均线标准化斜率",
+      "source": "V6_BO/src/strategy/historical-indicators.js#barsToIndicators",
+      "scope": "均线输入，须固定指数口径、窗口及斜率分母",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 2,
+      "name": "指数区间净收益与ATR之比",
+      "source": "V6_BO/src/strategy/open-source-research-signals.js#evaluateOpenSourceRules",
+      "scope": "复用真实波幅，指数区间收益须另行同单位对齐",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 3,
+      "name": "市场MA20与MA50上方占比",
+      "source": "V6_BO/src/strategy/a-share-patterns.js#detectPatterns",
+      "scope": "个股均线条件，不代替全市场逐日名册和分母",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "market_breadth"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 4,
+      "name": "涨跌平家数与变化率",
+      "source": "V6_BO/src/core/market-breadth-daily.js#projectBreadthDay",
+      "scope": "逐日实测家数，变化率另需可比名册",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "market_breadth"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 5,
+      "name": "涨停、跌停与炸板压力",
+      "source": "V6_BO/src/core/limit-review-pool.js#buildLimitReviewPool",
+      "scope": "板池证据，各类覆盖及分母分列",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "seal_quality",
+        "reopen_reseal"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 6,
+      "name": "沪深实报金额相对历史中位数",
+      "source": "V6_BO/src/core/market-breadth.js#turnoverSample",
+      "scope": "只取实报样本，全量覆盖、历史分母与阈值授权另核",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 7,
+      "name": "等权与市值加权收益差",
+      "source": "V6_BO/src/core/research-sector-structure.js#indexContribution",
+      "scope": "等权及权重贡献，须另证当日市值权重",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "A",
+      "position": 8,
+      "name": "尾部亏损占比与波动阶段",
+      "source": "V6_BO/src/core/observed-market-regime.js#classifyObservedMarket",
+      "scope": "环境分类不提供完整尾损分布",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "sentiment_cycle"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 1,
+      "name": "板块超额收益",
+      "source": "V6_BO/src/strategy/daily-sector-strength.js#evaluateDailySectorStrength",
+      "scope": "同日板块收益减市场收益 relativeToMarketPct",
+      "coverage": "formula",
+      "relatedPackFactors": [
+        "sector_heat"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 2,
+      "name": "板块上涨宽度",
+      "source": "V6_BO/src/strategy/daily-sector-strength.js#evaluateDailySectorStrength",
+      "scope": "同口径成分上涨比例 upPct",
+      "coverage": "formula",
+      "relatedPackFactors": [
+        "sector_heat"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 3,
+      "name": "板块均线扩散率",
+      "source": "V6_BO/src/strategy/daily-sector-strength.js#evaluateDailySectorStrength",
+      "scope": "复用成员覆盖门槛，另需当时成员的完整均线序列",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 4,
+      "name": "板块成交额历史对比",
+      "source": "V6_BO/src/strategy/sector-relations.js#analyzeSectorRelations",
+      "scope": "仅实报同币种 amountCny，历史比较另需口径连续",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 5,
+      "name": "领涨集中度与参与广度",
+      "source": "V6_BO/src/strategy/daily-sector-strength.js#evaluateDailySectorStrength",
+      "scope": "前二正涨幅占比及上涨宽度，非资金贡献",
+      "coverage": "formula",
+      "relatedPackFactors": [
+        "leader_strength"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 6,
+      "name": "板块轮动排名变化",
+      "source": "V6_BO/src/strategy/sector-rotation-history.js#evaluateSectorRotation",
+      "scope": "轮动历史，必须使用同期分类及可比截面",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 7,
+      "name": "去重成分后的板块领先滞后",
+      "source": "V6_BO/src/strategy/sector-relations.js#analyzeSectorRelations",
+      "scope": "同期相关不证明先后，另需历史同月、去重成分与样本外验证",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "B",
+      "position": 8,
+      "name": "个股相对板块强度残差",
+      "source": "V6_BO/src/strategy/sector-relations.js#analyzeSectorRelations",
+      "scope": "可借鉴市场残差法，板块间残差相关不能充当个股残差",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 1,
+      "name": "20日剔除末5日动量",
+      "source": "V6_BO/src/core/total-taskbook-closure-runtime.cjs#businessLoop",
+      "scope": "开盘决策使用上一完整交易日为基准，取 i-6 与 i-21",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 2,
+      "name": "60日剔除末5日动量",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "momentum60Skip5，与 momentumSplit(60,5) 同源",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 3,
+      "name": "短中动量差",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "return5 与 return20 是输入，期限差不能再算独立收益",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 4,
+      "name": "动量加速度",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "同口径动量的时间变化，须与期限差区分",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 5,
+      "name": "多均线斜率与收敛",
+      "source": "V6_BO/src/strategy/historical-indicators.js#barsToIndicators",
+      "scope": "分列多窗口均线，离散度需价格或ATR归一",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 6,
+      "name": "前高与突破位距离",
+      "source": "V6_BO/src/strategy/a-share-patterns.js#detectPatterns",
+      "scope": "此前20日最高价，突破布尔值不是连续距离",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 7,
+      "name": "完整连阳天数及累计涨幅",
+      "source": "V6_BO/src/strategy/a-share-patterns.js#detectPatterns",
+      "scope": "三阳形态不是任意连阳计数，阳线与收涨分开",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "C",
+      "position": 8,
+      "name": "同日RPS与板块内排名",
+      "source": "V6_BO/src/strategy/sector-cohort-rps.js#evaluateSectorCohortRps",
+      "scope": "队列内排名，不能外推全市场",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 1,
+      "name": "实报日量相对前期均量",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "relativeVolume20 前20完整日均量，不含当日",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 2,
+      "name": "同刻成交额相对历史",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "sameTime.cumulativeAmountRatio，须实报人民币及相同完成分钟",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 3,
+      "name": "换手率历史对比",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "turnover20 依赖逐日有效流通股本",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 4,
+      "name": "量能与收益相关",
+      "source": "V6_BO/src/strategy/public-factor-features.js#featureObservation",
+      "scope": "qlib_cord20 是相关构件，异常时点与秩相关另核",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 5,
+      "name": "日内收盘位置",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "非零波幅时 (closeLocation+1)/2，零波幅须未知",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 6,
+      "name": "缩量回踩及量价恢复",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "pullback_contraction 与 breakout_retest_hold 仍需后续确认",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 7,
+      "name": "隔夜与盘内收益分解",
+      "source": "V6_BO/src/core/ohlc-volatility-research.js#ohlcVolatilityResearch",
+      "scope": "分段波动分解，完整日收盘后可用，非盘前已知收益",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "D",
+      "position": 8,
+      "name": "主动方向及盘口承接",
+      "source": "V6_BO/src/core/deep-research-evidence.js#buildDepthResearch",
+      "scope": "仅有权真实逐笔和盘口原件，缺方向不推断",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 1,
+      "name": "5日负收益反转",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "return5 需反号，和近端动量同源，不触发逆势买入",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 2,
+      "name": "20日负收益反转",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "return20 需反号，和中期收益同源",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 3,
+      "name": "收盘距区间高低与平台",
+      "source": "V6_BO/src/strategy/quality-volume-reversal-research.js#evaluateQualityMomentumResearch",
+      "scope": "区间位置构件，平台边界须事前固定",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 4,
+      "name": "回撤恢复速度",
+      "source": "V6_BO/src/core/ohlc-volatility-research.js#ohlcVolatilityResearch",
+      "scope": "水下时长不等同恢复速度，未修复不可视为已恢复",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 5,
+      "name": "前高突破失败率",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "false_breakout 是事件，频率另需成熟突破分母",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 6,
+      "name": "高成交额弱收盘背离",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "金额窗口须与弱收盘对齐，放量滞涨不能代替实报金额",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 7,
+      "name": "涨跌日收益与量能不对称",
+      "source": "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess",
+      "scope": "upDownVolume20 分组量，另需同组收益",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "E",
+      "position": 8,
+      "name": "RSI、ADX与MACD联合状态",
+      "source": "V6_BO/src/strategy/historical-indicators.js#barsToIndicators",
+      "scope": "RSI和MACD同族，未据此补造ADX或叠加得分",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 1,
+      "name": "ATR相对价格",
+      "source": "V6_BO/src/strategy/open-source-research-signals.js#evaluateOpenSourceRules",
+      "scope": "atrPct14 与 atrPct22 均按收盘价归一",
+      "coverage": "formula",
+      "relatedPackFactors": [
+        "low_volatility"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 2,
+      "name": "20日与60日实现波动",
+      "source": "V6_BO/src/strategy/model-features.js#featuresAt",
+      "scope": "volatility20 仅覆盖20日，60日须同收益与年化口径",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "low_volatility"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 3,
+      "name": "下行波动",
+      "source": "V6_BO/src/core/research-risk-adjusted-strength.js#riskAdjustedStrength",
+      "scope": "downsideDeviation 以全窗为分母，对负部取均方根",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 4,
+      "name": "滚动峰值回撤",
+      "source": "V6_BO/src/core/ohlc-volatility-research.js#ohlcVolatilityResearch",
+      "scope": "窗口内 pathRisk.maxDrawdownPct",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 5,
+      "name": "Amihud非流动性",
+      "source": "V6_BO/src/strategy/public-factor-features.js#featureObservation",
+      "scope": "amihud_illiq20_rmb 要求真实金额，不能充当成交冲击成本",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 6,
+      "name": "最大跳空损失与跌停频率",
+      "source": "V6_BO/src/core/overnight-gap-risk-evaluation.js#evaluateOvernightGapRisk",
+      "scope": "跳空诊断另需除息核验、历史跌停状态和完整样本",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 7,
+      "name": "退市、ST、停牌、新股及限价适用性",
+      "source": "V6_BO/src/core/wb129-pit-security-identity.cjs#verifyDailyLifecycle",
+      "scope": "逐日状态证据，另核证券身份及适用交易规则",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "F",
+      "position": 8,
+      "name": "成交容量与预计滑点",
+      "source": "V6_BO/src/core/advanced-portfolio-evidence.js#capacityScenarios",
+      "scope": "仅作容量情景，缺真实成交及执行回执不确认滑点",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 1,
+      "name": "业绩变动与披露修正",
+      "source": "V6_BO/src/core/public-stock-financials.js#financialFeatures",
+      "scope": "利润增长变化，修正另需原文、版本和首次公开时钟",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 2,
+      "name": "盈利质量与现金利润匹配",
+      "source": "V6_BO/src/core/public-stock-financials.js#financialFeatures",
+      "scope": "operatingCashToProfit 同报告期核对，非正利润不机械排序",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "cashflow_quality"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 3,
+      "name": "盈利及估值变化",
+      "source": "V6_BO/src/core/public-stock-financials.js#financialFeatures",
+      "scope": "basicEps 等财务输入，PE、ROE变化另需同期可知数据",
+      "coverage": "component",
+      "relatedPackFactors": [
+        "roe_quality",
+        "valuation_safety"
+      ],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 4,
+      "name": "回购及增减持进度",
+      "source": "V6_BO/src/strategy/issuer-event-linkage.js#linkIssuerEvents",
+      "scope": "事件线索须核公告正文及实际数量，计划不等于实施",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 5,
+      "name": "订单、重组及控制权公告阶段",
+      "source": "V6_BO/src/strategy/issuer-event-linkage.js#linkIssuerEvents",
+      "scope": "主体及公告关联不能代替正式阶段确认",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 6,
+      "name": "机构与龙虎榜披露",
+      "source": "V6_BO/src/core/lhb-evidence.js#groupLhbSeats",
+      "scope": "按真实席位聚合，另核首次可知时间及机构身份",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 7,
+      "name": "风险公告、监管、诉讼、质押与解禁",
+      "source": "V6_BO/src/core/security-lifecycle-evidence.js#readSecurityLifecycleEvidence",
+      "scope": "质押与解禁等标题线索，不能确认全类风险或生效状态",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "G",
+      "position": 8,
+      "name": "重复消息与修订衰减",
+      "source": "V6_BO/src/core/research-announcement-chain.js#createAnnouncementChain",
+      "scope": "版本链用于去重，另需首次可知时钟与衰减口径",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 1,
+      "name": "单票、行业与主题集中度",
+      "source": "V6_BO/src/core/advanced-portfolio-evidence.js#tailRisk",
+      "scope": "按有效账户权重及分类核贡献，不用重叠主题重复计仓",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 2,
+      "name": "目标波动与现金风险预算",
+      "source": "V6_BO/src/core/advanced-portfolio-evidence.js#previewPlanBatch",
+      "scope": "现金和联合预算预览，不自动设定目标波动",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 3,
+      "name": "持仓相关与同质暴露",
+      "source": "V6_BO/src/core/advanced-portfolio-evidence.js#tailRisk",
+      "scope": "同窗相关及聚类，仅作暴露诊断",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 4,
+      "name": "组合尾部风险与压力",
+      "source": "V6_BO/src/core/advanced-portfolio-evidence.js#tailRisk",
+      "scope": "historicalVaR 与 historicalES 要求足量尾部样本，仅诊断",
+      "coverage": "formula",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 5,
+      "name": "扣费滑点后的可成交增量",
+      "source": "V6_BO/src/core/wb129-research-evidence.cjs#ablationNetGain",
+      "scope": "历史纸面差值不是实际成交，另需核价、滑点及回执",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 6,
+      "name": "成熟期RankIC、ICIR及有效率",
+      "source": "V6_BO/src/core/wb129-research-evidence.cjs#dailyCrossSectionRankIC",
+      "scope": "按同日成熟截面统计，需并列原始分母与缺失",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 7,
+      "name": "因子相关、残差IC及消融",
+      "source": "V6_BO/src/core/wb129-research-evidence.cjs#residualICStudy",
+      "scope": "残差诊断与同窗消融、相关性并列，不能单独晋级",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    },
+    {
+      "group": "H",
+      "position": 8,
+      "name": "分布漂移、连亏与冷却",
+      "source": "V6_BO/src/core/factor-health.js#evaluateFactorHealth",
+      "scope": "漂移诊断，另核损失序列及冷却日志",
+      "coverage": "component",
+      "relatedPackFactors": [],
+      "evaluated": false,
+      "formallyPromoted": false
+    }
+  ],
+  "sources": {
+    "V6_BO/src/strategy/historical-indicators.js#barsToIndicators": {
+      "test": "V6_BO/tests/indicators-ladder.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/open-source-research-signals.js#evaluateOpenSourceRules": {
+      "test": "V6_BO/tests/open-source-research-signals.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/a-share-patterns.js#detectPatterns": {
+      "test": "V6_BO/tests/a-share-patterns.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/market-breadth-daily.js#projectBreadthDay": {
+      "test": "V6_BO/tests/market-breadth-daily.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/limit-review-pool.js#buildLimitReviewPool": {
+      "test": "V6_BO/tests/limit-review-pool.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/market-breadth.js#turnoverSample": {
+      "test": "V6_BO/tests/market-breadth-observed.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/research-sector-structure.js#indexContribution": {
+      "test": "V6_BO/tests/research-stage4-sector-d.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/observed-market-regime.js#classifyObservedMarket": {
+      "test": "V6_BO/tests/observed-market-regime.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/daily-sector-strength.js#evaluateDailySectorStrength": {
+      "test": "V6_BO/tests/daily-sector-strength.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/sector-relations.js#analyzeSectorRelations": {
+      "test": "V6_BO/tests/sector-relations.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/sector-rotation-history.js#evaluateSectorRotation": {
+      "test": "V6_BO/tests/sector-rotation-history.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs#businessLoop": {
+      "test": "V6_BO/tests/wb127-total-taskbook-closure.test.mjs",
+      "methodNamedInTest": false
+    },
+    "V6_BO/src/strategy/model-features.js#featuresAt": {
+      "test": "V6_BO/tests/model-research.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/sector-cohort-rps.js#evaluateSectorCohortRps": {
+      "test": "V6_BO/tests/sector-cohort-rps.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/volume-process-research.js#evaluateVolumeProcess": {
+      "test": "V6_BO/tests/volume-process-research.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/public-factor-features.js#featureObservation": {
+      "test": "V6_BO/tests/public-factor-features.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/ohlc-volatility-research.js#ohlcVolatilityResearch": {
+      "test": "V6_BO/tests/ohlc-volatility-research.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/deep-research-evidence.js#buildDepthResearch": {
+      "test": "V6_BO/tests/deep-research-evidence.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/quality-volume-reversal-research.js#evaluateQualityMomentumResearch": {
+      "test": "V6_BO/tests/quality-volume-reversal-research.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/research-risk-adjusted-strength.js#riskAdjustedStrength": {
+      "test": "V6_BO/tests/research-stage4-indicators-a.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/overnight-gap-risk-evaluation.js#evaluateOvernightGapRisk": {
+      "test": "V6_BO/tests/overnight-gap-risk-evaluation.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/wb129-pit-security-identity.cjs#verifyDailyLifecycle": {
+      "test": "V6_BO/tests/wb129-pit-security-identity.test.mjs",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/advanced-portfolio-evidence.js#capacityScenarios": {
+      "test": "V6_BO/tests/advanced-portfolio-evidence.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/public-stock-financials.js#financialFeatures": {
+      "test": "V6_BO/tests/public-stock-financials.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/strategy/issuer-event-linkage.js#linkIssuerEvents": {
+      "test": "V6_BO/tests/issuer-event-linkage.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/lhb-evidence.js#groupLhbSeats": {
+      "test": "V6_BO/tests/fayo-d-lhb-evidence-integrity.test.js",
+      "methodNamedInTest": false
+    },
+    "V6_BO/src/core/security-lifecycle-evidence.js#readSecurityLifecycleEvidence": {
+      "test": "V6_BO/tests/fayo-d-security-lifecycle-evidence.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/research-announcement-chain.js#createAnnouncementChain": {
+      "test": "V6_BO/tests/research-stage4-announce-h.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/advanced-portfolio-evidence.js#tailRisk": {
+      "test": "V6_BO/tests/advanced-portfolio-evidence.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/advanced-portfolio-evidence.js#previewPlanBatch": {
+      "test": "V6_BO/tests/c-batch-budget-exit.test.js",
+      "methodNamedInTest": true
+    },
+    "V6_BO/src/core/wb129-research-evidence.cjs#ablationNetGain": {
+      "test": "V6_BO/tests/wb129-research-evidence.test.mjs",
+      "methodNamedInTest": false
+    },
+    "V6_BO/src/core/wb129-research-evidence.cjs#dailyCrossSectionRankIC": {
+      "test": "V6_BO/tests/wb129-research-evidence.test.mjs",
+      "methodNamedInTest": false
+    },
+    "V6_BO/src/core/wb129-research-evidence.cjs#residualICStudy": {
+      "test": "V6_BO/tests/wb129-research-evidence.test.mjs",
+      "methodNamedInTest": false
+    },
+    "V6_BO/src/core/factor-health.js#evaluateFactorHealth": {
+      "test": "V6_BO/tests/factor-health.test.js",
+      "methodNamedInTest": true
+    }
+  },
+  "files": {
+    "V6_BO/src/strategy/historical-indicators.js": "165f72ae8fcef54c8c24662a5ddf8047018f35b76f07f61db60a8d2bed08fa11",
+    "V6_BO/tests/indicators-ladder.test.js": "8dcc7dadde1a2f7dc88ff7871f004f83aad66c156ea60b44df75df0d222658a3",
+    "V6_BO/src/strategy/open-source-research-signals.js": "644b772f25a00ed4454a515ba7e43a6e32ce395f621e04431b41232c5919c076",
+    "V6_BO/tests/open-source-research-signals.test.js": "84a84a73d441f3fe8e0d0e2725699423a18640dc1122da48731b73b3bcff5186",
+    "V6_BO/src/strategy/a-share-patterns.js": "6334c76b5f0d228fd5f1cb106d4c6c769e866220fc122f833d995806e387f2ba",
+    "V6_BO/tests/a-share-patterns.test.js": "a56a56190790d07e205f6da650026cdbd7546942f2064c5c0b3061d60b713769",
+    "V6_BO/src/core/market-breadth-daily.js": "4f59475c7d44ebfb49e1c264a0164ee9a2fde56ff212e4007ab5dfc90b7c6140",
+    "V6_BO/tests/market-breadth-daily.test.js": "209d114af84ef3909827bde7b81dab7f209b9c91842d1b4d70f5a3040483a553",
+    "V6_BO/src/core/limit-review-pool.js": "7bfc36fcee7ef4525090860b053f41d976440b4f605a9cdd48fbcf88473ad30e",
+    "V6_BO/tests/limit-review-pool.test.js": "fe85ff22b4562f44588b3993b353f2b6913cae2771e010135009745d0d38a648",
+    "V6_BO/src/core/market-breadth.js": "54aa06b9b2e340c5482f81e866cdb91217eb090d4def6147e9cecda88c02f352",
+    "V6_BO/tests/market-breadth-observed.test.js": "a9b7f0ef4ec8b392fc56d1cd0aa3f200ff51f410ed5c0317fec002d89c98ebf9",
+    "V6_BO/src/core/research-sector-structure.js": "f6c0e9c1a8ad5ec3fc53916752dba73524a39a204078dd246a5f31ad487c2746",
+    "V6_BO/tests/research-stage4-sector-d.test.js": "420a5a5e51a43f6acbecd4455c2fdc9028d978b0dd811bffb8ffb82889243ef1",
+    "V6_BO/src/core/observed-market-regime.js": "c30bb861ae8cb29afee52624a7e0f7beea142a506a71514522cc0b8e206c67e0",
+    "V6_BO/tests/observed-market-regime.test.js": "61f8afddd31cbee5ce062c097639627cac83f14fa27c32d60c13298c97317024",
+    "V6_BO/src/strategy/daily-sector-strength.js": "dc97f572e46e1c40e472c06f3feb9e19f5d79c59f5dcf001f180dc19f267c9ff",
+    "V6_BO/tests/daily-sector-strength.test.js": "dd03d41ab79f9cef61df31bba64b69e183227b172468d5f32fa7c13a1e7fa784",
+    "V6_BO/src/strategy/sector-relations.js": "757c91bcd6b1893f6bed510a381043c47bf7b86fd1fddd96c2017c514ba0a1a6",
+    "V6_BO/tests/sector-relations.test.js": "ff951c2fc7559d1dc8d91009b2b32499de71a090a5c22edb83f77873ad5f2554",
+    "V6_BO/src/strategy/sector-rotation-history.js": "ca92a18d2ceeeec58d5682e802bf7228bf27741ae54574a1c044031a09861542",
+    "V6_BO/tests/sector-rotation-history.test.js": "8f7e91c53a551f71e66c8cec82b4d24816ef936fa28ca2bdc9ff6cb51f802196",
+    "V6_BO/src/core/total-taskbook-closure-runtime.cjs": "db3cf07d33aad2b7cb87909416b69061552516d3b131848fa9fad164d6fcaca4",
+    "V6_BO/tests/wb127-total-taskbook-closure.test.mjs": "4e91886c72f6f97ef27d39f549df382f44b7753d62339ef4ceab0301d8714370",
+    "V6_BO/src/strategy/model-features.js": "0ae39307b545963521176aac79ba6f4d676d14ab022793ed2159406af4aa372c",
+    "V6_BO/tests/model-research.test.js": "3d5eff9f34bebb76970180278143a6c467007d37b518620b981691c384059706",
+    "V6_BO/src/strategy/sector-cohort-rps.js": "815a86003b3797de09620e79355ba65afdbaa042db8346e9a32b568ebc74e502",
+    "V6_BO/tests/sector-cohort-rps.test.js": "bcda58b7c4a124c0b93437ad975741a2e3cc0e982fbb9c3a1da004dd16f04c38",
+    "V6_BO/src/strategy/volume-process-research.js": "d730dd34e21bd5c09ef4b036d81d822a3140b962f6c8a9d5ae6df805f6e4acdd",
+    "V6_BO/tests/volume-process-research.test.js": "52659a2e21317013a116a4a27beea2979ab0306c069791c9c4b57a64ee6288fc",
+    "V6_BO/src/strategy/public-factor-features.js": "c5726bee529fff1fba750507a17feafa3411022e459bb78e1f2f82f82f4d4074",
+    "V6_BO/tests/public-factor-features.test.js": "4beab08a3073756d02ca0757801237d2e83965f3281e79fa93444772623533f6",
+    "V6_BO/src/core/ohlc-volatility-research.js": "596b83a8f8e1cb58e201a069f74f7c72b7d3e10110add32739573564786d5434",
+    "V6_BO/tests/ohlc-volatility-research.test.js": "648a406b681a5f52b8a83bd72991c30297dd060e0db997c2e14b37f8d39e3122",
+    "V6_BO/src/core/deep-research-evidence.js": "2582606b3111f855a315d77a48eab108fcece2a0ea73ac29ea0be3a6af2f0911",
+    "V6_BO/tests/deep-research-evidence.test.js": "41255f0adf66227f9fb3ab1a04dcaca68c327e95cf470e9b08acc14175bf9a3c",
+    "V6_BO/src/strategy/quality-volume-reversal-research.js": "76d187b9662190ac1f2dda2c754f6f1e8366e4639288bd00ccf8d5609da57297",
+    "V6_BO/tests/quality-volume-reversal-research.test.js": "bff71021fd7318d69b387227bde4b99a05b50f6e7c8aad1415a08469dc6e5260",
+    "V6_BO/src/core/research-risk-adjusted-strength.js": "901c364c49c5f8c5c3cd497f2a5d897140264b69788bf5b86e91ff220d2956e8",
+    "V6_BO/tests/research-stage4-indicators-a.test.js": "a8a8839bf5313ad812c1385d18c41b217fb3fd8622cf7424a20f58f82958d830",
+    "V6_BO/src/core/overnight-gap-risk-evaluation.js": "c5900a4ac7651f6154c3acd4c5fc59e25791edc58fecda43c60468970f6e6ab2",
+    "V6_BO/tests/overnight-gap-risk-evaluation.test.js": "a788b1f1bd6775630235ba75e5061f297e1029e06a13397a4c0bc127eff49349",
+    "V6_BO/src/core/wb129-pit-security-identity.cjs": "ca909a2a9fce4eed2d103e74bcc10440e086496cc1d75604607530a62a496a5e",
+    "V6_BO/tests/wb129-pit-security-identity.test.mjs": "4e05785ce68aad1406045a11041f5dbf3e3720c6e3231187b0cb1951eecb3705",
+    "V6_BO/src/core/advanced-portfolio-evidence.js": "bafb4e92b538e13b124ebc5afe3286b8d2beadacc595e9ebba7a61f8cdebb5a6",
+    "V6_BO/tests/advanced-portfolio-evidence.test.js": "657123e42ce039a60a9ade24cba30ab7eb78e1706d2e13eea37c540c321bafc5",
+    "V6_BO/src/core/public-stock-financials.js": "cd8280094c4c2e7bc32924525cb9fec208c8973cefd84c27cae2d873cb5b7d2a",
+    "V6_BO/tests/public-stock-financials.test.js": "95e3d6e4b517b23cb6ad530b1e3691432de9eac71c42e05b739176b1de3b5977",
+    "V6_BO/src/strategy/issuer-event-linkage.js": "49b8cad0f3018f3b444a0206294e10078f4bddf5d398023697fe419c9a7d312e",
+    "V6_BO/tests/issuer-event-linkage.test.js": "4bec66c9cbe7b939dbb6ef4f5b0dd36bce14d9a3ac26b5a91fa93f973850a675",
+    "V6_BO/src/core/lhb-evidence.js": "94f6181791c781182877ac1722228be43e81d5e1b9858e0bd27c2febb0da6209",
+    "V6_BO/tests/fayo-d-lhb-evidence-integrity.test.js": "50bd5adfaf44913c725f17818bbfd217cc805608c407072d04578a4a93ecfd43",
+    "V6_BO/src/core/security-lifecycle-evidence.js": "8e489bce58f7d4c9dba8667426a0d610ea3a8eb31ec3682bf97e755772b6ae70",
+    "V6_BO/tests/fayo-d-security-lifecycle-evidence.test.js": "fd6b30c9c20410dd4736bc6d29f97a8e8316efd55d9eb845dd5675221f610e73",
+    "V6_BO/src/core/research-announcement-chain.js": "a00d2a974b59821ab4794439b7f397d06d8ff4a405c775edaf5a80844907ed5f",
+    "V6_BO/tests/research-stage4-announce-h.test.js": "0b56735649491953ba421dd8e46facb5dd2ef2bbebcdec0d0d5e85c39225145a",
+    "V6_BO/tests/c-batch-budget-exit.test.js": "d1bdae8ed8431a7f7619de033b5f4a9ee76874db810d780275f3dc1581a302c5",
+    "V6_BO/src/core/wb129-research-evidence.cjs": "8436763771ee205c0a63b49e9586458df0b6cfbaeedfba4cb8e72c35fba99118",
+    "V6_BO/tests/wb129-research-evidence.test.mjs": "181d9b70c379bf90af53adb9b848b52fef1b63b798e168391021f244166e606d",
+    "V6_BO/src/core/factor-health.js": "b4e0ed19158d1ad0b5574d7d29a1ad59068fb1e08e0346c7c54acc88bcee48f8",
+    "V6_BO/tests/factor-health.test.js": "54955d90cf6e9ac1e60f17ac828217ced70a9d67286cb9810b0cf146c86ee4b3"
+  }
+}

@@ -1,0 +1,113 @@
+TAP version 13
+# 按分核对名单及费用情景 5886
+# Subtest: 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+ok 1 - 48.c/e · 原档、日级名单、独审 H1 两臂及离线逐日明细可回放
+  ---
+  duration_ms: 21.18759
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+ok 2 - 48.c/e · 逐因子五期限原始分母闭合，跨阶段、未成熟与零变化分列
+  ---
+  duration_ms: 0.485159
+  type: 'test'
+  ...
+# Subtest: STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+ok 3 - STR08 · 未见后效仍保留所有消融名单，缺因子、重复证券与迟到记录不得换股
+  ---
+  duration_ms: 2.24353
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+ok 4 - 48.c/e · 落到涨停买点或跌停卖点按原价位拦截，成交量及一手金额不得放宽
+  ---
+  duration_ms: 0.457286
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+ok 5 - 48.c/e · 全部可计模拟按分独立核算双边费用，未估值日不进入净差
+  ---
+  duration_ms: 7.084159
+  type: 'test'
+  ...
+# Subtest: 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+ok 6 - 48.c/e · 权益提示只在冻结后隔离，完整模型任一入选证券不足一手须保留整组缺口
+  ---
+  duration_ms: 0.257978
+  type: 'test'
+  ...
+# Subtest: STR13 controlled loss and two independent recovery blocks
+ok 7 - STR13 controlled loss and two independent recovery blocks
+  ---
+  duration_ms: 15.761994
+  type: 'test'
+  ...
+# Subtest: 53.e missing or duplicate days cannot clear quarantine
+ok 8 - 53.e missing or duplicate days cannot clear quarantine
+  ---
+  duration_ms: 6.665142
+  type: 'test'
+  ...
+# Subtest: 09.p dated inputs and frozen paired denominator, no completed forward trial
+ok 9 - 09.p dated inputs and frozen paired denominator, no completed forward trial
+  ---
+  duration_ms: 51.334862
+  type: 'test'
+  ...
+# Subtest: 原登记、21 根数值与可用性分开，未认证元数据和仅 20 根前缀拒绝
+ok 10 - 原登记、21 根数值与可用性分开，未认证元数据和仅 20 根前缀拒绝
+  ---
+  duration_ms: 1.372261
+  type: 'test'
+  ...
+# Subtest: 共同 24 股同批候选与未入选，去因子后 12 日名单有差异
+ok 11 - 共同 24 股同批候选与未入选，去因子后 12 日名单有差异
+  ---
+  duration_ms: 0.245929
+  type: 'test'
+  ...
+# Subtest: 先冻结再观察，目标日收盘的原价观察与后日开盘的模拟结算分开
+ok 12 - 先冻结再观察，目标日收盘的原价观察与后日开盘的模拟结算分开
+  ---
+  duration_ms: 0.270596
+  type: 'test'
+  ...
+# Subtest: 冻结正文被改、过早查询、分数与后效错日及名单变造均拒绝
+ok 13 - 冻结正文被改、过早查询、分数与后效错日及名单变造均拒绝
+  ---
+  duration_ms: 8.740958
+  type: 'test'
+  ...
+# Subtest: 剔除含权益断点、不可成交及未成熟记录，不用零回报代替未知
+ok 14 - 剔除含权益断点、不可成交及未成熟记录，不用零回报代替未知
+  ---
+  duration_ms: 0.412199
+  type: 'test'
+  ...
+# Subtest: 净化和增益分开，保留无可估验证日及净差跨零
+ok 15 - 净化和增益分开，保留无可估验证日及净差跨零
+  ---
+  duration_ms: 0.184647
+  type: 'test'
+  ...
+# Subtest: 影子监测不等于持久试验，原自动提案拒绝未封存来源，保留审批未知
+ok 16 - 影子监测不等于持久试验，原自动提案拒绝未封存来源，保留审批未知
+  ---
+  duration_ms: 0.245468
+  type: 'test'
+  ...
+# Subtest: 原指纹与现行指纹分别核对，错移训练日或替换任一指纹会失败
+ok 17 - 原指纹与现行指纹分别核对，错移训练日或替换任一指纹会失败
+  ---
+  duration_ms: 0.955485
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5843.615504

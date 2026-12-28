@@ -1,0 +1,5733 @@
+{
+  "archiveSha": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+  "formationSha": "ddbc2ba9e4b5c8868afa1a06ee0734a7554504c103c83145a0aa0550c12d6f89",
+  "registrySha": "b8130be0655d01f75352f25326542ee43c475da7a5dfe6ce55ca97f77acb42f1",
+  "patchSha": "bba68327fb5c7ecf77f1a1111088bf8d9f160855c7efd8cf1e97bb72fbca5720",
+  "styleSource": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/market/style-daily.csv",
+  "styleSourceSha": "505bd8036a50a3c9efc926599ecb7795397ab10e0b7f80b7dc4cb18348de7ab7",
+  "actionSource": "c1a8e6f30d5e2db1e97f2d66f22c84accaa29c52:docs/validation/fayo-independent-20261226/recheck/strategy/action-source.json",
+  "actionSourceSha": "28438e1fa4010a04a09121efb74bb06a24f719c9a645c47d70214ea03cb0374b",
+  "declared": 54,
+  "completeness": "pending-owner-ruling",
+  "retrospectiveOnly": true,
+  "pitVerified": false,
+  "canTrade": false,
+  "canTrain": false,
+  "autoPromotion": false,
+  "ranking": null,
+  "from": "2026-07-20",
+  "to": "2026-12-25",
+  "lookback": 61,
+  "hold": 5,
+  "fees": {
+    "version": "panel-plan",
+    "feeBps": 8,
+    "minFee": 5,
+    "transferBps": 0.1,
+    "sellTaxBps": 5
+  },
+  "budget": 100000,
+  "slips": [
+    0,
+    5,
+    25,
+    50
+  ],
+  "opportunities": 2616,
+  "env": {
+    "unknown": 82,
+    "up": 7,
+    "down": 20
+  },
+  "style": {
+    "unknown": 25,
+    "small": 50,
+    "large": 32,
+    "tie": 2
+  },
+  "excluded": {
+    "action-in-prefix": 1204
+  },
+  "eligible": 1412,
+  "priceFailures": {
+    "action-in-label": 39,
+    "below-one-lot": 54,
+    "exit-lower-limit": 1,
+    "entry-upper-limit": 1,
+    "immature": 101
+  },
+  "priced": 1216,
+  "comparable": [
+    "research36:ma_trend",
+    "research36:platform",
+    "research36:pullback",
+    "research36:new_high",
+    "research36:macd",
+    "research36:bollinger",
+    "research36:restart",
+    "research36:price_volume",
+    "research36:engulfing",
+    "research36:oversold",
+    "playbook:platform_breakout",
+    "playbook:trend_pullback",
+    "playbook:momentum_acceleration",
+    "adaptive:ma_cross",
+    "adaptive:donchian_breakout",
+    "adaptive:bollinger_reentry",
+    "opensource:vnpy_boll_cci_atr",
+    "opensource:vnpy_atr_rsi",
+    "linked:donchian20_liquidity",
+    "linked:narrow_range_expansion",
+    "quality:linear_trend_quality20",
+    "quality:obv_volume_accumulation20",
+    "quality:rsv14_reversal_confirmation",
+    "sma15_30_aroon25",
+    "macd12_26_9_sma30"
+  ],
+  "commonDays": 104,
+  "allRulesHitDays": 0,
+  "benchmark": [
+    -17.51853319,
+    -27.29719049,
+    -66.4118197,
+    -115.30510621
+  ],
+  "familyComparison": {
+    "scope": "research36 formula subset",
+    "knownFamilyKeys": [
+      "research36:ma_trend",
+      "research36:platform",
+      "research36:pullback",
+      "research36:new_high",
+      "research36:macd",
+      "research36:bollinger",
+      "research36:restart",
+      "research36:price_volume",
+      "research36:engulfing",
+      "research36:oversold"
+    ],
+    "pairedDays": 43,
+    "pairs": [
+      {
+        "date": "2026-07-21",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          149.982,
+          149.5666,
+          147.905,
+          145.828
+        ]
+      },
+      {
+        "date": "2026-07-27",
+        "single": 3,
+        "multi": 1,
+        "deltaBp": [
+          -675.66866667,
+          -673.31315,
+          -663.89108333,
+          -652.1135
+        ]
+      },
+      {
+        "date": "2026-07-29",
+        "single": 4,
+        "multi": 1,
+        "deltaBp": [
+          -239.01525,
+          -239.4635875,
+          -241.2569375,
+          -243.498625
+        ]
+      },
+      {
+        "date": "2026-07-30",
+        "single": 3,
+        "multi": 1,
+        "deltaBp": [
+          171.97,
+          171.15883333,
+          167.91416667,
+          163.85833333
+        ]
+      },
+      {
+        "date": "2026-08-05",
+        "single": 4,
+        "multi": 1,
+        "deltaBp": [
+          -81.555,
+          -81.590675,
+          -81.733375,
+          -81.91175
+        ]
+      },
+      {
+        "date": "2026-08-07",
+        "single": 3,
+        "multi": 1,
+        "deltaBp": [
+          -273.99766667,
+          -274.65803333,
+          -277.2995,
+          -280.60133333
+        ]
+      },
+      {
+        "date": "2026-08-12",
+        "single": 3,
+        "multi": 1,
+        "deltaBp": [
+          -497.344,
+          -497.84766667,
+          -499.86233333,
+          -502.38066667
+        ]
+      },
+      {
+        "date": "2026-08-14",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          -482.5,
+          -480.29345,
+          -471.46725,
+          -460.4345
+        ]
+      },
+      {
+        "date": "2026-08-27",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          -448.238,
+          -450.2894,
+          -458.495,
+          -468.752
+        ]
+      },
+      {
+        "date": "2026-08-28",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          -335.694,
+          -335.5892,
+          -335.17,
+          -334.646
+        ]
+      },
+      {
+        "date": "2026-09-09",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          331.704,
+          331.6036,
+          331.202,
+          330.7
+        ]
+      },
+      {
+        "date": "2026-09-11",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          277.703,
+          277.596,
+          277.168,
+          276.633
+        ]
+      },
+      {
+        "date": "2026-09-18",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          1470.1865,
+          1469.36335,
+          1466.07075,
+          1461.955
+        ]
+      },
+      {
+        "date": "2026-09-21",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          1231.337,
+          1230.74525,
+          1228.37825,
+          1225.4195
+        ]
+      },
+      {
+        "date": "2026-09-22",
+        "single": 1,
+        "multi": 1,
+        "deltaBp": [
+          782.704,
+          782.1848,
+          780.108,
+          777.512
+        ]
+      },
+      {
+        "date": "2026-09-23",
+        "single": 2,
+        "multi": 2,
+        "deltaBp": [
+          -72.984,
+          -72.93775,
+          -72.75275,
+          -72.5215
+        ]
+      },
+      {
+        "date": "2026-09-24",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          -528.973,
+          -528.7396,
+          -527.806,
+          -526.639
+        ]
+      },
+      {
+        "date": "2026-09-28",
+        "single": 2,
+        "multi": 2,
+        "deltaBp": [
+          -208.5815,
+          -208.55025,
+          -208.42525,
+          -208.269
+        ]
+      },
+      {
+        "date": "2026-09-30",
+        "single": 1,
+        "multi": 2,
+        "deltaBp": [
+          -1172.674,
+          -1172.28165,
+          -1170.71225,
+          -1168.7505
+        ]
+      },
+      {
+        "date": "2026-10-08",
+        "single": 2,
+        "multi": 3,
+        "deltaBp": [
+          732.79083333,
+          732.41718333,
+          730.92258333,
+          729.05433333
+        ]
+      },
+      {
+        "date": "2026-10-09",
+        "single": 5,
+        "multi": 1,
+        "deltaBp": [
+          -834.5122,
+          -834.05984,
+          -832.2504,
+          -829.9886
+        ]
+      },
+      {
+        "date": "2026-10-12",
+        "single": 4,
+        "multi": 3,
+        "deltaBp": [
+          490.00966667,
+          489.82455417,
+          489.08410417,
+          488.15854167
+        ]
+      },
+      {
+        "date": "2026-10-14",
+        "single": 3,
+        "multi": 1,
+        "deltaBp": [
+          -136.01966667,
+          -136.01363333,
+          -135.9895,
+          -135.95933333
+        ]
+      },
+      {
+        "date": "2026-10-15",
+        "single": 4,
+        "multi": 1,
+        "deltaBp": [
+          -373.11425,
+          -372.999825,
+          -372.542125,
+          -371.97
+        ]
+      },
+      {
+        "date": "2026-10-16",
+        "single": 6,
+        "multi": 2,
+        "deltaBp": [
+          139.06116667,
+          139.27915,
+          140.15108333,
+          141.241
+        ]
+      },
+      {
+        "date": "2026-10-23",
+        "single": 5,
+        "multi": 3,
+        "deltaBp": [
+          51.05413333,
+          51.78346667,
+          54.7008,
+          58.34746667
+        ]
+      },
+      {
+        "date": "2026-10-26",
+        "single": 4,
+        "multi": 2,
+        "deltaBp": [
+          -732.735,
+          -732.319175,
+          -730.655875,
+          -728.57675
+        ]
+      },
+      {
+        "date": "2026-10-30",
+        "single": 4,
+        "multi": 2,
+        "deltaBp": [
+          77.1895,
+          77.217175,
+          77.327875,
+          77.46625
+        ]
+      },
+      {
+        "date": "2026-11-02",
+        "single": 6,
+        "multi": 4,
+        "deltaBp": [
+          -120.635,
+          -120.48493333,
+          -119.88466667,
+          -119.13433333
+        ]
+      },
+      {
+        "date": "2026-11-04",
+        "single": 8,
+        "multi": 1,
+        "deltaBp": [
+          -188.3005,
+          -188.5468625,
+          -189.5323125,
+          -190.764125
+        ]
+      },
+      {
+        "date": "2026-11-05",
+        "single": 6,
+        "multi": 1,
+        "deltaBp": [
+          -339.01983333,
+          -338.9905,
+          -338.87316667,
+          -338.7265
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "single": 5,
+        "multi": 1,
+        "deltaBp": [
+          -169.0944,
+          -169.32876,
+          -170.2662,
+          -171.438
+        ]
+      },
+      {
+        "date": "2026-11-17",
+        "single": 7,
+        "multi": 1,
+        "deltaBp": [
+          934.53028571,
+          934.7421,
+          935.58935714,
+          936.64842857
+        ]
+      },
+      {
+        "date": "2026-11-19",
+        "single": 6,
+        "multi": 1,
+        "deltaBp": [
+          -259.515,
+          -259.01823333,
+          -257.03116667,
+          -254.54733333
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "single": 5,
+        "multi": 2,
+        "deltaBp": [
+          -388.641,
+          -388.30039,
+          -386.93795,
+          -385.2349
+        ]
+      },
+      {
+        "date": "2026-11-27",
+        "single": 3,
+        "multi": 6,
+        "deltaBp": [
+          56.68933333,
+          57.20209167,
+          59.253125,
+          61.81691667
+        ]
+      },
+      {
+        "date": "2026-12-01",
+        "single": 3,
+        "multi": 2,
+        "deltaBp": [
+          -32.91316667,
+          -34.05515,
+          -38.62308333,
+          -44.333
+        ]
+      },
+      {
+        "date": "2026-12-02",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          469.82,
+          468.89445,
+          465.19225,
+          460.5645
+        ]
+      },
+      {
+        "date": "2026-12-07",
+        "single": 4,
+        "multi": 2,
+        "deltaBp": [
+          223.98575,
+          223.203625,
+          220.075125,
+          216.1645
+        ]
+      },
+      {
+        "date": "2026-12-08",
+        "single": 2,
+        "multi": 1,
+        "deltaBp": [
+          -251.089,
+          -252.10385,
+          -256.16325,
+          -261.2375
+        ]
+      },
+      {
+        "date": "2026-12-10",
+        "single": 4,
+        "multi": 1,
+        "deltaBp": [
+          -504.817,
+          -504.743325,
+          -504.448625,
+          -504.08025
+        ]
+      },
+      {
+        "date": "2026-12-14",
+        "single": 7,
+        "multi": 2,
+        "deltaBp": [
+          -463.07707143,
+          -462.97277857,
+          -462.55560714,
+          -462.03414286
+        ]
+      },
+      {
+        "date": "2026-12-18",
+        "single": 5,
+        "multi": 1,
+        "deltaBp": [
+          -2642.514,
+          -2641.18188,
+          -2635.8534,
+          -2629.1928
+        ]
+      }
+    ],
+    "multiMinusSingleBp": [
+      -113.08151168,
+      -113.11375161,
+      -113.24271134,
+      -113.40391099
+    ]
+  },
+  "matrix": [
+    {
+      "key": "native:fourteen",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "native:bazi",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "gpt:trend",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "gpt:momentum",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "gpt:breakout",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "gpt:quality",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "gpt:reversal",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "native:python",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:ma_trend",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 419,
+      "fail": 993,
+      "unknown": 1204,
+      "priced": 339,
+      "loss": 188,
+      "unpriced": {
+        "action-in-label": 20,
+        "below-one-lot": 37,
+        "exit-lower-limit": 1,
+        "entry-upper-limit": 1,
+        "immature": 21
+      },
+      "signalDays": 102,
+      "conditionalNetBp": 20.39274286,
+      "conditionalMinusBenchmarkBp": 44.32789107,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -1.32137173,
+        -4.10086313,
+        -15.2188287,
+        -29.11628568
+      ],
+      "fixedMinusBenchmarkBp": 16.19716145,
+      "hacSEBp": 27.3653778,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 283,
+          "fail": 633,
+          "unknown": 1052,
+          "priced": 226,
+          "loss": 118,
+          "unpriced": {
+            "action-in-label": 20,
+            "below-one-lot": 14,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 21
+          },
+          "signalDays": 75,
+          "conditionalNetBp": 54.29293079,
+          "conditionalMinusBenchmarkBp": 72.97184536,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.35412838,
+            -2.56912542,
+            -14.26214066,
+            -28.87840969
+          ],
+          "fixedMinusBenchmarkBp": 10.50297158,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 47,
+          "fail": 76,
+          "unknown": 45,
+          "priced": 41,
+          "loss": 27,
+          "unpriced": {
+            "below-one-lot": 6
+          },
+          "signalDays": 7,
+          "conditionalNetBp": -67.33596735,
+          "conditionalMinusBenchmarkBp": 99.15110881,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -24.91494013,
+            -28.37369049,
+            -42.20869196,
+            -59.5024438
+          ],
+          "fixedMinusBenchmarkBp": 141.57213603,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 89,
+          "fail": 284,
+          "unknown": 107,
+          "priced": 72,
+          "loss": 43,
+          "unpriced": {
+            "below-one-lot": 17
+          },
+          "signalDays": 20,
+          "conditionalNetBp": -76.02791333,
+          "conditionalMinusBenchmarkBp": -82.27506372,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            0.48570176,
+            -1.50256371,
+            -9.45562555,
+            -19.39695286
+          ],
+          "fixedMinusBenchmarkBp": -5.76144863,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 67,
+          "fail": 110,
+          "unknown": 423,
+          "priced": 57,
+          "loss": 31,
+          "unpriced": {
+            "action-in-label": 10
+          },
+          "signalDays": 25,
+          "conditionalNetBp": 162.958456,
+          "conditionalMinusBenchmarkBp": 106.27347981,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            14.75172786,
+            11.32294117,
+            -2.3922056,
+            -19.53613905
+          ],
+          "fixedMinusBenchmarkBp": -41.93324833,
+          "hacSEBp": 51.25910357
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 191,
+          "fail": 514,
+          "unknown": 495,
+          "priced": 152,
+          "loss": 84,
+          "unpriced": {
+            "action-in-label": 5,
+            "below-one-lot": 21,
+            "immature": 13
+          },
+          "signalDays": 45,
+          "conditionalNetBp": 15.32104392,
+          "conditionalMinusBenchmarkBp": 55.46814201,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            2.00201249,
+            -0.43704679,
+            -10.19328389,
+            -22.38858026
+          ],
+          "fixedMinusBenchmarkBp": 27.26077308,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 156,
+          "fail": 353,
+          "unknown": 259,
+          "priced": 125,
+          "loss": 68,
+          "unpriced": {
+            "action-in-label": 5,
+            "below-one-lot": 16,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 8
+          },
+          "signalDays": 30,
+          "conditionalNetBp": -48.86949516,
+          "conditionalMinusBenchmarkBp": 17.57221401,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -8.76160108,
+            -11.55463427,
+            -22.72676703,
+            -36.69193298
+          ],
+          "fixedMinusBenchmarkBp": 57.68010809,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 5,
+          "fail": 16,
+          "unknown": 27,
+          "priced": 5,
+          "loss": 5,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -608.631875,
+          "conditionalMinusBenchmarkBp": -579.31245833,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -168.73120556,
+            -171.19153361,
+            -181.03284583,
+            -193.33448611
+          ],
+          "fixedMinusBenchmarkBp": -139.41178889,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:platform",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 30,
+      "fail": 1382,
+      "unknown": 1204,
+      "priced": 25,
+      "loss": 13,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 3,
+        "immature": 1
+      },
+      "signalDays": 23,
+      "conditionalNetBp": -69.5855,
+      "conditionalMinusBenchmarkBp": 28.20364455,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        0.10480268,
+        -0.11404515,
+        -0.98943645,
+        -2.08367557
+      ],
+      "fixedMinusBenchmarkBp": 17.62333587,
+      "hacSEBp": 28.12583772,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 24,
+          "fail": 892,
+          "unknown": 1052,
+          "priced": 20,
+          "loss": 9,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 2,
+            "immature": 1
+          },
+          "signalDays": 18,
+          "conditionalNetBp": -58.45830556,
+          "conditionalMinusBenchmarkBp": 35.30183047,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.55766148,
+            0.29771925,
+            -0.74204964,
+            -2.04176076
+          ],
+          "fixedMinusBenchmarkBp": 10.70650467,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 2,
+          "loss": 2,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 2,
+          "conditionalNetBp": -219.272,
+          "conditionalMinusBenchmarkBp": -43.25149816,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -3.7706313,
+            -3.93852626,
+            -4.61010609,
+            -5.44958088
+          ],
+          "fixedMinusBenchmarkBp": 162.71644485,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 3,
+          "fail": 370,
+          "unknown": 107,
+          "priced": 3,
+          "loss": 2,
+          "unpriced": {},
+          "signalDays": 3,
+          "conditionalNetBp": -36.55766667,
+          "conditionalMinusBenchmarkBp": 33.25129085,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -0.2823018,
+            -0.36076969,
+            -0.67464126,
+            -1.06698072
+          ],
+          "fixedMinusBenchmarkBp": -6.52945219,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 2,
+          "fail": 175,
+          "unknown": 423,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -35.9715,
+          "conditionalMinusBenchmarkBp": -122.76392857,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -0.41110286,
+            -0.52498543,
+            -0.98051571,
+            -1.54992857
+          ],
+          "fixedMinusBenchmarkBp": -57.09607905,
+          "hacSEBp": 50.91559125
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 15,
+          "fail": 690,
+          "unknown": 495,
+          "priced": 12,
+          "loss": 6,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 11,
+          "conditionalNetBp": 150.41372727,
+          "conditionalMinusBenchmarkBp": 227.3915656,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            3.21461195,
+            2.98988787,
+            2.09099154,
+            0.96737113
+          ],
+          "fixedMinusBenchmarkBp": 28.47337254,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 11,
+          "fail": 498,
+          "unknown": 259,
+          "priced": 9,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 2
+          },
+          "signalDays": 9,
+          "conditionalNetBp": -368.73888889,
+          "conditionalMinusBenchmarkBp": -231.35283776,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -5.23416038,
+            -5.47892997,
+            -6.45800833,
+            -7.68185627
+          ],
+          "fixedMinusBenchmarkBp": 61.20754879,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:pullback",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 146,
+      "fail": 1266,
+      "unknown": 1204,
+      "priced": 111,
+      "loss": 59,
+      "unpriced": {
+        "action-in-label": 6,
+        "below-one-lot": 17,
+        "exit-lower-limit": 1,
+        "immature": 11
+      },
+      "signalDays": 62,
+      "conditionalNetBp": -6.06045484,
+      "conditionalMinusBenchmarkBp": 4.18511917,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        3.61788454,
+        2.74224197,
+        -0.76032829,
+        -5.13854113
+      ],
+      "fixedMinusBenchmarkBp": 21.13641773,
+      "hacSEBp": 27.37116686,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 92,
+          "fail": 824,
+          "unknown": 1052,
+          "priced": 70,
+          "loss": 32,
+          "unpriced": {
+            "action-in-label": 6,
+            "below-one-lot": 4,
+            "exit-lower-limit": 1,
+            "immature": 11
+          },
+          "signalDays": 43,
+          "conditionalNetBp": 68.58418217,
+          "conditionalMinusBenchmarkBp": 75.8414884,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            7.92767572,
+            7.04929227,
+            3.53575847,
+            -0.85615878
+          ],
+          "fixedMinusBenchmarkBp": 18.07651891,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 14,
+          "fail": 109,
+          "unknown": 45,
+          "priced": 13,
+          "loss": 8,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 5,
+          "conditionalNetBp": -164.53152,
+          "conditionalMinusBenchmarkBp": -62.26942515,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -14.48178887,
+            -15.60006234,
+            -20.07315625,
+            -25.66452363
+          ],
+          "fixedMinusBenchmarkBp": 152.00528729,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 40,
+          "fail": 333,
+          "unknown": 107,
+          "priced": 28,
+          "loss": 19,
+          "unpriced": {
+            "below-one-lot": 12
+          },
+          "signalDays": 14,
+          "conditionalNetBp": -178.72931667,
+          "conditionalMinusBenchmarkBp": -192.16853477,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -6.6399258,
+            -7.42009515,
+            -10.54077255,
+            -14.4416193
+          ],
+          "fixedMinusBenchmarkBp": -12.88707618,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 23,
+          "fail": 154,
+          "unknown": 423,
+          "priced": 18,
+          "loss": 8,
+          "unpriced": {
+            "action-in-label": 5
+          },
+          "signalDays": 12,
+          "conditionalNetBp": 250.06179167,
+          "conditionalMinusBenchmarkBp": 126.22807738,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            19.55861452,
+            18.47753262,
+            14.153205,
+            8.74779548
+          ],
+          "fixedMinusBenchmarkBp": -37.12636167,
+          "hacSEBp": 43.88157538
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 81,
+          "fail": 624,
+          "unknown": 495,
+          "priced": 60,
+          "loss": 32,
+          "unpriced": {
+            "below-one-lot": 11,
+            "action-in-label": 1,
+            "immature": 9
+          },
+          "signalDays": 30,
+          "conditionalNetBp": -12.51427333,
+          "conditionalMinusBenchmarkBp": 23.67800387,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            3.44448744,
+            2.53691356,
+            -1.09338195,
+            -5.63125133
+          ],
+          "fixedMinusBenchmarkBp": 28.70324803,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 41,
+          "fail": 468,
+          "unknown": 259,
+          "priced": 32,
+          "loss": 18,
+          "unpriced": {
+            "below-one-lot": 6,
+            "exit-lower-limit": 1,
+            "immature": 2
+          },
+          "signalDays": 19,
+          "conditionalNetBp": -128.94276316,
+          "conditionalMinusBenchmarkBp": -92.31342927,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -7.31604602,
+            -7.99647909,
+            -10.71821137,
+            -14.12037672
+          ],
+          "fixedMinusBenchmarkBp": 59.12566315,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 1,
+          "fail": 20,
+          "unknown": 27,
+          "priced": 1,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -551.149,
+          "conditionalMinusBenchmarkBp": -211.6445,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -27.55745,
+            -28.0428575,
+            -29.9844875,
+            -32.411525
+          ],
+          "fixedMinusBenchmarkBp": 1.76196667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:new_high",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 31,
+      "fail": 1381,
+      "unknown": 1204,
+      "priced": 24,
+      "loss": 12,
+      "unpriced": {
+        "action-in-label": 2,
+        "below-one-lot": 5
+      },
+      "signalDays": 20,
+      "conditionalNetBp": 47.387025,
+      "conditionalMinusBenchmarkBp": 132.79972095,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        1.35985375,
+        1.18834343,
+        0.50230216,
+        -0.35524944
+      ],
+      "fixedMinusBenchmarkBp": 18.87838693,
+      "hacSEBp": 28.35918532,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 20,
+          "fail": 896,
+          "unknown": 1052,
+          "priced": 15,
+          "loss": 6,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 3
+          },
+          "signalDays": 12,
+          "conditionalNetBp": 163.87404167,
+          "conditionalMinusBenchmarkBp": 236.69741019,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            2.38963597,
+            2.22154494,
+            1.54918081,
+            0.70872566
+          ],
+          "fixedMinusBenchmarkBp": 12.53847916,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 2,
+          "loss": 2,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 2,
+          "conditionalNetBp": -215.525,
+          "conditionalMinusBenchmarkBp": 111.52452941,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -3.62226891,
+            -3.7877479,
+            -4.44966387,
+            -5.27705882
+          ],
+          "fixedMinusBenchmarkBp": 162.86480725,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 8,
+          "fail": 365,
+          "unknown": 107,
+          "priced": 7,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -97.94966667,
+          "conditionalMinusBenchmarkBp": -67.90392702,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -0.86106487,
+            -1.04785041,
+            -1.79499257,
+            -2.72892026
+          ],
+          "fixedMinusBenchmarkBp": -7.10821526,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 0,
+          "fail": 177,
+          "unknown": 423,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": -56.68497619,
+          "hacSEBp": 50.85646338
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 15,
+          "fail": 690,
+          "unknown": 495,
+          "priced": 12,
+          "loss": 5,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 1
+          },
+          "signalDays": 10,
+          "conditionalNetBp": 169.81695,
+          "conditionalMinusBenchmarkBp": 221.10631538,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            4.96566602,
+            4.76357925,
+            3.95523218,
+            2.94479835
+          ],
+          "fixedMinusBenchmarkBp": 30.22442661,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 15,
+          "fail": 494,
+          "unknown": 259,
+          "priced": 11,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 4
+          },
+          "signalDays": 9,
+          "conditionalNetBp": -71.45077778,
+          "conditionalMinusBenchmarkBp": 23.64430724,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -2.70747711,
+            -2.95243561,
+            -3.93226961,
+            -5.15706212
+          ],
+          "fixedMinusBenchmarkBp": 63.73423206,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 1,
+          "fail": 20,
+          "unknown": 27,
+          "priced": 1,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -107.372,
+          "conditionalMinusBenchmarkBp": 232.1325,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -5.3686,
+            -5.86372,
+            -7.8442,
+            -10.3198
+          ],
+          "fixedMinusBenchmarkBp": 23.95081667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:macd",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 36,
+      "fail": 1376,
+      "unknown": 1204,
+      "priced": 31,
+      "loss": 17,
+      "unpriced": {
+        "below-one-lot": 2,
+        "immature": 3
+      },
+      "signalDays": 25,
+      "conditionalNetBp": 17.07942,
+      "conditionalMinusBenchmarkBp": 88.14011771,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        0.01750956,
+        -0.21202442,
+        -1.13016036,
+        -2.27783029
+      ],
+      "fixedMinusBenchmarkBp": 17.53604275,
+      "hacSEBp": 28.19506229,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 22,
+          "fail": 894,
+          "unknown": 1052,
+          "priced": 19,
+          "loss": 10,
+          "unpriced": {
+            "immature": 3
+          },
+          "signalDays": 15,
+          "conditionalNetBp": 17.60876667,
+          "conditionalMinusBenchmarkBp": 78.55539802,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.33388937,
+            0.11333535,
+            -0.76888074,
+            -1.87165085
+          ],
+          "fixedMinusBenchmarkBp": 10.48273257,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 4,
+          "fail": 119,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 3,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 2,
+          "conditionalNetBp": -283.72125,
+          "conditionalMinusBenchmarkBp": -159.28819118,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -7.24218487,
+            -7.48723109,
+            -8.46741597,
+            -9.69264706
+          ],
+          "fixedMinusBenchmarkBp": 159.24489128,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 10,
+          "fail": 363,
+          "unknown": 107,
+          "priced": 9,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 8,
+          "conditionalNetBp": 91.2870625,
+          "conditionalMinusBenchmarkBp": 167.96854437,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            1.34034034,
+            1.08166278,
+            0.04695253,
+            -1.24643527
+          ],
+          "fixedMinusBenchmarkBp": -4.90681005,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 0,
+          "fail": 177,
+          "unknown": 423,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": -56.68497619,
+          "hacSEBp": 50.85646338
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 20,
+          "fail": 685,
+          "unknown": 495,
+          "priced": 17,
+          "loss": 8,
+          "unpriced": {
+            "immature": 3
+          },
+          "signalDays": 13,
+          "conditionalNetBp": 151.00665385,
+          "conditionalMinusBenchmarkBp": 210.54958693,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            3.51394633,
+            3.2138844,
+            2.01363664,
+            0.51332695
+          ],
+          "fixedMinusBenchmarkBp": 28.77270692,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 16,
+          "fail": 493,
+          "unknown": 259,
+          "priced": 14,
+          "loss": 9,
+          "unpriced": {
+            "below-one-lot": 2
+          },
+          "signalDays": 12,
+          "conditionalNetBp": -128.00841667,
+          "conditionalMinusBenchmarkBp": -44.47014061,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -5.44448278,
+            -5.77010355,
+            -7.07258666,
+            -8.70069055
+          ],
+          "fixedMinusBenchmarkBp": 60.9972264,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:bollinger",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 68,
+      "fail": 1344,
+      "unknown": 1204,
+      "priced": 53,
+      "loss": 30,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 8,
+        "entry-upper-limit": 1,
+        "immature": 5
+      },
+      "signalDays": 40,
+      "conditionalNetBp": -57.23389167,
+      "conditionalMinusBenchmarkBp": 17.81225725,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -1.33336437,
+        -1.76453118,
+        -3.48919841,
+        -5.64503245
+      ],
+      "fixedMinusBenchmarkBp": 16.18516882,
+      "hacSEBp": 28.43478057,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 51,
+          "fail": 865,
+          "unknown": 1052,
+          "priced": 38,
+          "loss": 20,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 6,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "signalDays": 28,
+          "conditionalNetBp": -40.60572024,
+          "conditionalMinusBenchmarkBp": 33.97439205,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -1.09685014,
+            -1.56620413,
+            -3.44362011,
+            -5.79039008
+          ],
+          "fixedMinusBenchmarkBp": 9.05199306,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 8,
+          "fail": 115,
+          "unknown": 45,
+          "priced": 8,
+          "loss": 6,
+          "unpriced": {},
+          "signalDays": 6,
+          "conditionalNetBp": -187.93333333,
+          "conditionalMinusBenchmarkBp": -17.82011949,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -6.71050735,
+            -7.37814338,
+            -10.0486875,
+            -13.38686765
+          ],
+          "fixedMinusBenchmarkBp": 159.7765688,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 9,
+          "fail": 364,
+          "unknown": 107,
+          "priced": 7,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 2
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -4.13258333,
+          "conditionalMinusBenchmarkBp": -21.97866176,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -0.36194412,
+            -0.56332603,
+            -1.36885368,
+            -2.37576324
+          ],
+          "fixedMinusBenchmarkBp": -6.60909451,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 8,
+          "fail": 169,
+          "unknown": 423,
+          "priced": 7,
+          "loss": 5,
+          "unpriced": {
+            "action-in-label": 1
+          },
+          "signalDays": 4,
+          "conditionalNetBp": -131.920125,
+          "conditionalMinusBenchmarkBp": -219.03119643,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -7.26004,
+            -7.65542029,
+            -9.23694143,
+            -11.21384286
+          ],
+          "fixedMinusBenchmarkBp": -63.94501619,
+          "hacSEBp": 52.2522779
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 28,
+          "fail": 677,
+          "unknown": 495,
+          "priced": 23,
+          "loss": 11,
+          "unpriced": {
+            "below-one-lot": 4,
+            "immature": 1
+          },
+          "signalDays": 21,
+          "conditionalNetBp": 66.7887381,
+          "conditionalMinusBenchmarkBp": 122.24750884,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            6.16090093,
+            5.76338116,
+            4.17330207,
+            2.18570321
+          ],
+          "fixedMinusBenchmarkBp": 31.41966152,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 30,
+          "fail": 479,
+          "unknown": 259,
+          "priced": 21,
+          "loss": 13,
+          "unpriced": {
+            "below-one-lot": 4,
+            "entry-upper-limit": 1,
+            "immature": 4
+          },
+          "signalDays": 14,
+          "conditionalNetBp": -235.7010119,
+          "conditionalMinusBenchmarkBp": -103.83304357,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -9.12821128,
+            -9.60372533,
+            -11.50578153,
+            -13.88335179
+          ],
+          "fixedMinusBenchmarkBp": 57.31349789,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:restart",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 2,
+      "fail": 1410,
+      "unknown": 1204,
+      "priced": 2,
+      "loss": 1,
+      "unpriced": {},
+      "signalDays": 2,
+      "conditionalNetBp": -130.9275,
+      "conditionalMinusBenchmarkBp": 168.62301838,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.09472589,
+        -0.11223434,
+        -0.18226813,
+        -0.26981038
+      ],
+      "fixedMinusBenchmarkBp": 17.4238073,
+      "hacSEBp": 28.56412938,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 1,
+          "fail": 915,
+          "unknown": 1052,
+          "priced": 1,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 83.893,
+          "conditionalMinusBenchmarkBp": 281.504625,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.13618994,
+            0.12004789,
+            0.05547971,
+            -0.02523052
+          ],
+          "fixedMinusBenchmarkBp": 10.28503313,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 1,
+          "fail": 122,
+          "unknown": 45,
+          "priced": 1,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -345.748,
+          "conditionalMinusBenchmarkBp": 55.74141176,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -2.90544538,
+            -2.9880084,
+            -3.3182605,
+            -3.73107563
+          ],
+          "fixedMinusBenchmarkBp": 163.58163078,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 0,
+          "fail": 373,
+          "unknown": 107,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": -6.24715039,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 0,
+          "fail": 177,
+          "unknown": 423,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": -56.68497619,
+          "hacSEBp": 50.85646338
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 0,
+          "fail": 705,
+          "unknown": 495,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 25.25876059,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 2,
+          "fail": 507,
+          "unknown": 259,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -130.9275,
+          "conditionalMinusBenchmarkBp": 168.62301838,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -0.32838309,
+            -0.38907904,
+            -0.63186287,
+            -0.93534265
+          ],
+          "fixedMinusBenchmarkBp": 66.11332608,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:price_volume",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 79,
+      "fail": 1333,
+      "unknown": 1204,
+      "priced": 71,
+      "loss": 37,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 4,
+        "immature": 3
+      },
+      "signalDays": 49,
+      "conditionalNetBp": -28.0240898,
+      "conditionalMinusBenchmarkBp": 27.29768209,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.63110794,
+        -1.22256372,
+        -3.58838683,
+        -6.54566573
+      ],
+      "fixedMinusBenchmarkBp": 16.88742525,
+      "hacSEBp": 27.10579858,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 56,
+          "fail": 860,
+          "unknown": 1052,
+          "priced": 49,
+          "loss": 24,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 3,
+            "immature": 3
+          },
+          "signalDays": 36,
+          "conditionalNetBp": -34.73014537,
+          "conditionalMinusBenchmarkBp": 13.07793234,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -0.1759349,
+            -0.81490874,
+            -3.37080413,
+            -6.56567337
+          ],
+          "fixedMinusBenchmarkBp": 9.9729083,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 8,
+          "fail": 115,
+          "unknown": 45,
+          "priced": 7,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 5,
+          "conditionalNetBp": 36.064,
+          "conditionalMinusBenchmarkBp": 159.90197426,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            1.19176891,
+            0.61304231,
+            -1.7018641,
+            -4.59549711
+          ],
+          "fixedMinusBenchmarkBp": 167.67884506,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 15,
+          "fail": 358,
+          "unknown": 107,
+          "priced": 15,
+          "loss": 9,
+          "unpriced": {},
+          "signalDays": 8,
+          "conditionalNetBp": -37.90189583,
+          "conditionalMinusBenchmarkBp": 8.40887337,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -3.02153105,
+            -3.43449748,
+            -5.08636319,
+            -7.15119534
+          ],
+          "fixedMinusBenchmarkBp": -9.26868143,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 8,
+          "fail": 169,
+          "unknown": 423,
+          "priced": 8,
+          "loss": 5,
+          "unpriced": {},
+          "signalDays": 8,
+          "conditionalNetBp": -112.865,
+          "conditionalMinusBenchmarkBp": -99.99854985,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -7.08405952,
+            -7.54729151,
+            -9.40021946,
+            -11.7163794
+          ],
+          "fixedMinusBenchmarkBp": -63.76903571,
+          "hacSEBp": 44.37594455
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 43,
+          "fail": 662,
+          "unknown": 495,
+          "priced": 40,
+          "loss": 21,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 25,
+          "conditionalNetBp": 88.97851733,
+          "conditionalMinusBenchmarkBp": 109.11173544,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            4.39991448,
+            3.7027157,
+            0.91392058,
+            -2.57207332
+          ],
+          "fixedMinusBenchmarkBp": 29.65867507,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 26,
+          "fail": 483,
+          "unknown": 259,
+          "priced": 21,
+          "loss": 10,
+          "unpriced": {
+            "below-one-lot": 3,
+            "immature": 2
+          },
+          "signalDays": 15,
+          "conditionalNetBp": -188.68658889,
+          "conditionalMinusBenchmarkBp": -71.01990432,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -4.08149393,
+            -4.58663622,
+            -6.60720538,
+            -9.13291683
+          ],
+          "fixedMinusBenchmarkBp": 62.36021524,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:sector_resonance",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:relative_strength",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:turnover",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:fund_persistence",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:chip_breakout",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:first_board",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:first_pullback",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:one_to_two",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:weak_to_strong",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:engulfing",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 49,
+      "fail": 1363,
+      "unknown": 1204,
+      "priced": 45,
+      "loss": 30,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 1,
+        "entry-upper-limit": 1,
+        "immature": 1
+      },
+      "signalDays": 32,
+      "conditionalNetBp": -146.11949926,
+      "conditionalMinusBenchmarkBp": -127.53018689,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -4.88762513,
+        -5.22238529,
+        -6.56142592,
+        -8.23522671
+      ],
+      "fixedMinusBenchmarkBp": 12.63090805,
+      "hacSEBp": 28.16273545,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 31,
+          "fail": 885,
+          "unknown": 1052,
+          "priced": 27,
+          "loss": 17,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "signalDays": 21,
+          "conditionalNetBp": -212.63975397,
+          "conditionalMinusBenchmarkBp": -193.63544021,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -5.05937395,
+            -5.38207446,
+            -6.67287649,
+            -8.28637903
+          ],
+          "fixedMinusBenchmarkBp": 5.08946925,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 2,
+          "unpriced": {},
+          "signalDays": 3,
+          "conditionalNetBp": 72.953,
+          "conditionalMinusBenchmarkBp": 162.00262255,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            1.65091071,
+            1.39932172,
+            0.39296573,
+            -0.86497925
+          ],
+          "fixedMinusBenchmarkBp": 168.13798687,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 15,
+          "fail": 358,
+          "unknown": 107,
+          "priced": 15,
+          "loss": 11,
+          "unpriced": {},
+          "signalDays": 8,
+          "conditionalNetBp": -53.65601786,
+          "conditionalMinusBenchmarkBp": -62.57870046,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -6.51487974,
+            -6.92517945,
+            -8.56637831,
+            -10.61787688
+          ],
+          "fixedMinusBenchmarkBp": -12.76203013,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 5,
+          "fail": 172,
+          "unknown": 423,
+          "priced": 5,
+          "loss": 4,
+          "unpriced": {},
+          "signalDays": 5,
+          "conditionalNetBp": -145.6422,
+          "conditionalMinusBenchmarkBp": -130.10380833,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -5.07217143,
+            -5.33831875,
+            -6.40290804,
+            -7.73364464
+          ],
+          "fixedMinusBenchmarkBp": -61.75714762,
+          "hacSEBp": 47.02919177
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 28,
+          "fail": 677,
+          "unknown": 495,
+          "priced": 27,
+          "loss": 20,
+          "unpriced": {
+            "action-in-label": 1
+          },
+          "signalDays": 16,
+          "conditionalNetBp": -103.35393601,
+          "conditionalMinusBenchmarkBp": -121.39275358,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -3.28723702,
+            -3.69839881,
+            -5.34304597,
+            -7.39885492
+          ],
+          "fixedMinusBenchmarkBp": 21.97152357,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 15,
+          "fail": 494,
+          "unknown": 259,
+          "priced": 12,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 1,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "signalDays": 10,
+          "conditionalNetBp": -144.9356,
+          "conditionalMinusBenchmarkBp": -98.30733815,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -4.75163961,
+            -5.01428109,
+            -6.06484698,
+            -7.37805434
+          ],
+          "fixedMinusBenchmarkBp": 61.69006956,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 1,
+          "fail": 20,
+          "unknown": 27,
+          "priced": 1,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -844.594,
+          "conditionalMinusBenchmarkBp": -505.0895,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -42.2297,
+            -42.7084625,
+            -44.6235125,
+            -47.017325
+          ],
+          "fixedMinusBenchmarkBp": -12.91028333,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:leader_divergence",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:auction",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:late_confirm",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:roe",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:cashflow",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:value_growth",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:dividend_lowvol",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:earnings_accel",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:industry_leader",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:earnings_event",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:repurchase",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:news",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:dragon_tiger",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:rotation",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:etf",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:oversold",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 39,
+      "fail": 1373,
+      "unknown": 1204,
+      "priced": 38,
+      "loss": 22,
+      "unpriced": {
+        "immature": 1
+      },
+      "signalDays": 28,
+      "conditionalNetBp": -95.89321429,
+      "conditionalMinusBenchmarkBp": -64.03288941,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -2.05497639,
+        -2.35278491,
+        -3.54401899,
+        -5.0330616
+      ],
+      "fixedMinusBenchmarkBp": 15.4635568,
+      "hacSEBp": 27.74770059,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 23,
+          "fail": 893,
+          "unknown": 1052,
+          "priced": 22,
+          "loss": 13,
+          "unpriced": {
+            "immature": 1
+          },
+          "signalDays": 19,
+          "conditionalNetBp": -153.09431579,
+          "conditionalMinusBenchmarkBp": -115.24440432,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -2.67141715,
+            -2.95850629,
+            -4.10686281,
+            -5.54230847
+          ],
+          "fixedMinusBenchmarkBp": 7.47742604,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": 559.64125,
+          "conditionalMinusBenchmarkBp": 572.11365625,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            11.61879464,
+            11.34607589,
+            10.25520089,
+            8.89160714
+          ],
+          "fixedMinusBenchmarkBp": 178.1058708,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 13,
+          "fail": 360,
+          "unknown": 107,
+          "priced": 13,
+          "loss": 8,
+          "unpriced": {},
+          "signalDays": 7,
+          "conditionalNetBp": -127.92864286,
+          "conditionalMinusBenchmarkBp": -106.78636199,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -4.46749931,
+            -4.81535889,
+            -6.20679725,
+            -7.94609519
+          ],
+          "fixedMinusBenchmarkBp": -10.71464969,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 10,
+          "fail": 167,
+          "unknown": 423,
+          "priced": 10,
+          "loss": 4,
+          "unpriced": {},
+          "signalDays": 10,
+          "conditionalNetBp": 152.7038,
+          "conditionalMinusBenchmarkBp": 172.04209702,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            8.91318786,
+            8.3500741,
+            6.09761905,
+            3.28205024
+          ],
+          "fixedMinusBenchmarkBp": -47.77178833,
+          "hacSEBp": 45.29752332
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 24,
+          "fail": 681,
+          "unknown": 495,
+          "priced": 23,
+          "loss": 15,
+          "unpriced": {
+            "immature": 1
+          },
+          "signalDays": 14,
+          "conditionalNetBp": -204.35064286,
+          "conditionalMinusBenchmarkBp": -154.18744052,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -5.86046276,
+            -6.15462892,
+            -7.33129353,
+            -8.80212429
+          ],
+          "fixedMinusBenchmarkBp": 19.39829783,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 5,
+          "fail": 504,
+          "unknown": 259,
+          "priced": 5,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 4,
+          "conditionalNetBp": -337.78475,
+          "conditionalMinusBenchmarkBp": -338.67942663,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -5.37018303,
+            -5.47246413,
+            -5.88158852,
+            -6.392994
+          ],
+          "fixedMinusBenchmarkBp": 61.07152614,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "research36:multifactor",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "research36:adaptive",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:platform_breakout",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 41,
+      "fail": 1371,
+      "unknown": 1204,
+      "priced": 35,
+      "loss": 20,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 4,
+        "immature": 1
+      },
+      "signalDays": 31,
+      "conditionalNetBp": -50.99777419,
+      "conditionalMinusBenchmarkBp": 36.35867592,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.12698305,
+        -0.43689743,
+        -1.67655495,
+        -3.22612686
+      ],
+      "fixedMinusBenchmarkBp": 17.39155014,
+      "hacSEBp": 27.89016188,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 31,
+          "fail": 885,
+          "unknown": 1052,
+          "priced": 26,
+          "loss": 13,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 3,
+            "immature": 1
+          },
+          "signalDays": 23,
+          "conditionalNetBp": -47.28795652,
+          "conditionalMinusBenchmarkBp": 31.96701273,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.37919178,
+            0.0249799,
+            -1.39186761,
+            -3.162927
+          ],
+          "fixedMinusBenchmarkBp": 10.52803498,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 5,
+          "fail": 118,
+          "unknown": 45,
+          "priced": 4,
+          "loss": 3,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 4,
+          "conditionalNetBp": 29.10575,
+          "conditionalMinusBenchmarkBp": 179.33253033,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            0.89295693,
+            0.56379727,
+            -0.75284139,
+            -2.39863971
+          ],
+          "fixedMinusBenchmarkBp": 167.38003309,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 5,
+          "fail": 368,
+          "unknown": 107,
+          "priced": 5,
+          "loss": 4,
+          "unpriced": {},
+          "signalDays": 4,
+          "conditionalNetBp": -152.43275,
+          "conditionalMinusBenchmarkBp": -81.3631152,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -2.43273513,
+            -2.5653683,
+            -3.09590098,
+            -3.75906683
+          ],
+          "fixedMinusBenchmarkBp": -8.67988552,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 4,
+          "fail": 173,
+          "unknown": 423,
+          "priced": 4,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 4,
+          "conditionalNetBp": -83.60125,
+          "conditionalMinusBenchmarkBp": -158.48567262,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -2.16084952,
+            -2.40717876,
+            -3.39249571,
+            -4.6241419
+          ],
+          "fixedMinusBenchmarkBp": -58.84582571,
+          "hacSEBp": 50.82519632
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 21,
+          "fail": 684,
+          "unknown": 495,
+          "priced": 18,
+          "loss": 10,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 15,
+          "conditionalNetBp": 92.10543333,
+          "conditionalMinusBenchmarkBp": 170.95493774,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            2.93786372,
+            2.60609917,
+            1.27904095,
+            -0.37978183
+          ],
+          "fixedMinusBenchmarkBp": 28.19662431,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 14,
+          "fail": 495,
+          "unknown": 259,
+          "priced": 11,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 3
+          },
+          "signalDays": 11,
+          "conditionalNetBp": -251.24390909,
+          "conditionalMinusBenchmarkBp": -116.21294747,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -4.14598979,
+            -4.42838781,
+            -5.55797989,
+            -6.96997
+          ],
+          "fixedMinusBenchmarkBp": 62.29571938,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "playbook:trend_pullback",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 189,
+      "fail": 1223,
+      "unknown": 1204,
+      "priced": 149,
+      "loss": 80,
+      "unpriced": {
+        "action-in-label": 6,
+        "below-one-lot": 20,
+        "exit-lower-limit": 1,
+        "immature": 13
+      },
+      "signalDays": 77,
+      "conditionalNetBp": 0.42865464,
+      "conditionalMinusBenchmarkBp": 19.94296537,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        2.62814084,
+        1.39522836,
+        -3.53642153,
+        -9.70098389
+      ],
+      "fixedMinusBenchmarkBp": 20.14667402,
+      "hacSEBp": 27.0533753,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 123,
+          "fail": 793,
+          "unknown": 1052,
+          "priced": 98,
+          "loss": 48,
+          "unpriced": {
+            "action-in-label": 6,
+            "below-one-lot": 5,
+            "exit-lower-limit": 1,
+            "immature": 13
+          },
+          "signalDays": 56,
+          "conditionalNetBp": 35.30601084,
+          "conditionalMinusBenchmarkBp": 47.86135776,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            5.06594372,
+            3.7755332,
+            -1.3861089,
+            -7.83816152
+          ],
+          "fixedMinusBenchmarkBp": 15.21478692,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 19,
+          "fail": 104,
+          "unknown": 45,
+          "priced": 16,
+          "loss": 9,
+          "unpriced": {
+            "below-one-lot": 3
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -115.39051667,
+          "conditionalMinusBenchmarkBp": 36.74279767,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -11.53573004,
+            -12.90656234,
+            -18.38989154,
+            -25.24405305
+          ],
+          "fixedMinusBenchmarkBp": 154.95134611,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 47,
+          "fail": 326,
+          "unknown": 107,
+          "priced": 35,
+          "loss": 23,
+          "unpriced": {
+            "below-one-lot": 12
+          },
+          "signalDays": 15,
+          "conditionalNetBp": -83.45247333,
+          "conditionalMinusBenchmarkBp": -91.00563246,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -1.80004547,
+            -2.7633185,
+            -6.61641064,
+            -11.43277582
+          ],
+          "fixedMinusBenchmarkBp": -8.04719585,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 32,
+          "fail": 145,
+          "unknown": 423,
+          "priced": 27,
+          "loss": 13,
+          "unpriced": {
+            "action-in-label": 5
+          },
+          "signalDays": 18,
+          "conditionalNetBp": 194.2980463,
+          "conditionalMinusBenchmarkBp": 106.78039286,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            20.05373167,
+            18.40635114,
+            11.81682905,
+            3.57992643
+          ],
+          "fixedMinusBenchmarkBp": -36.63124452,
+          "hacSEBp": 47.50535238
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 105,
+          "fail": 600,
+          "unknown": 495,
+          "priced": 80,
+          "loss": 46,
+          "unpriced": {
+            "below-one-lot": 14,
+            "action-in-label": 1,
+            "immature": 10
+          },
+          "signalDays": 37,
+          "conditionalNetBp": -25.7050881,
+          "conditionalMinusBenchmarkBp": 19.00403712,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            1.17037377,
+            -0.10403019,
+            -5.20164602,
+            -11.57366582
+          ],
+          "fixedMinusBenchmarkBp": 26.42913436,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 50,
+          "fail": 459,
+          "unknown": 259,
+          "priced": 40,
+          "loss": 19,
+          "unpriced": {
+            "below-one-lot": 6,
+            "exit-lower-limit": 1,
+            "immature": 3
+          },
+          "signalDays": 21,
+          "conditionalNetBp": -75.68246032,
+          "conditionalMinusBenchmarkBp": -24.05495767,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -3.2745504,
+            -4.11585433,
+            -7.48107006,
+            -11.68758973
+          ],
+          "fixedMinusBenchmarkBp": 63.16715877,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 2,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -923.9385,
+          "conditionalMinusBenchmarkBp": -584.434,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -92.39385,
+            -93.34499,
+            -97.14955,
+            -101.90525
+          ],
+          "fixedMinusBenchmarkBp": -63.07443333,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "playbook:momentum_acceleration",
+      "scope": "declared",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 365,
+      "fail": 1047,
+      "unknown": 1204,
+      "priced": 308,
+      "loss": 174,
+      "unpriced": {
+        "action-in-label": 16,
+        "below-one-lot": 24,
+        "exit-lower-limit": 1,
+        "entry-upper-limit": 1,
+        "immature": 15
+      },
+      "signalDays": 96,
+      "conditionalNetBp": 3.82749451,
+      "conditionalMinusBenchmarkBp": 33.01263938,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -3.47186034,
+        -6.02721187,
+        -16.24861798,
+        -29.02537563
+      ],
+      "fixedMinusBenchmarkBp": 14.04667285,
+      "hacSEBp": 27.13548953,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 250,
+          "fail": 666,
+          "unknown": 1052,
+          "priced": 204,
+          "loss": 107,
+          "unpriced": {
+            "action-in-label": 16,
+            "below-one-lot": 13,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 15
+          },
+          "signalDays": 69,
+          "conditionalNetBp": 25.19571494,
+          "conditionalMinusBenchmarkBp": 50.72190888,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -1.20012468,
+            -3.88995705,
+            -14.64928657,
+            -28.09844846
+          ],
+          "fixedMinusBenchmarkBp": 8.94871852,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 41,
+          "fail": 82,
+          "unknown": 45,
+          "priced": 37,
+          "loss": 23,
+          "unpriced": {
+            "below-one-lot": 4
+          },
+          "signalDays": 7,
+          "conditionalNetBp": -41.9994551,
+          "conditionalMinusBenchmarkBp": 124.48762105,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -23.67040966,
+            -26.78283254,
+            -39.23252403,
+            -54.79463839
+          ],
+          "fixedMinusBenchmarkBp": 142.81666649,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 74,
+          "fail": 299,
+          "unknown": 107,
+          "priced": 67,
+          "loss": 44,
+          "unpriced": {
+            "below-one-lot": 7
+          },
+          "signalDays": 20,
+          "conditionalNetBp": -53.85343361,
+          "conditionalMinusBenchmarkBp": -60.100584,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -5.14855037,
+            -6.99117566,
+            -14.36167682,
+            -23.57480327
+          ],
+          "fixedMinusBenchmarkBp": -11.39570076,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 64,
+          "fail": 113,
+          "unknown": 423,
+          "priced": 54,
+          "loss": 31,
+          "unpriced": {
+            "action-in-label": 10
+          },
+          "signalDays": 22,
+          "conditionalNetBp": 94.01138939,
+          "conditionalMinusBenchmarkBp": 25.56607771,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            6.29420238,
+            3.05363829,
+            -9.9086181,
+            -26.11143857
+          ],
+          "fixedMinusBenchmarkBp": -50.39077381,
+          "hacSEBp": 51.05746982
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 179,
+          "fail": 526,
+          "unknown": 495,
+          "priced": 151,
+          "loss": 86,
+          "unpriced": {
+            "action-in-label": 3,
+            "below-one-lot": 15,
+            "immature": 10
+          },
+          "signalDays": 44,
+          "conditionalNetBp": -3.99063752,
+          "conditionalMinusBenchmarkBp": 45.38269463,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            0.35474991,
+            -2.05322743,
+            -11.68513678,
+            -23.72502346
+          ],
+          "fixedMinusBenchmarkBp": 25.6135105,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 118,
+          "fail": 391,
+          "unknown": 259,
+          "priced": 99,
+          "loss": 54,
+          "unpriced": {
+            "action-in-label": 3,
+            "below-one-lot": 9,
+            "exit-lower-limit": 1,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "signalDays": 29,
+          "conditionalNetBp": -32.64607044,
+          "conditionalMinusBenchmarkBp": 29.27253818,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -10.123566,
+            -12.37989823,
+            -21.40522715,
+            -32.6868883
+          ],
+          "fixedMinusBenchmarkBp": 56.31814317,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 4,
+          "fail": 17,
+          "unknown": 27,
+          "priced": 4,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -578.487,
+          "conditionalMinusBenchmarkBp": -238.9825,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -115.6974,
+            -117.6361775,
+            -125.3912875,
+            -135.085175
+          ],
+          "fixedMinusBenchmarkBp": -86.37798333,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "playbook:low_vol_quality",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:first_board_quality",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:first_to_second",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:second_to_third",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:reseal_strength",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:leader_sector",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "playbook:money_flow_continuation",
+      "scope": "declared",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "adaptive:ma_cross",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 37,
+      "fail": 1375,
+      "unknown": 1204,
+      "priced": 32,
+      "loss": 15,
+      "unpriced": {
+        "below-one-lot": 1,
+        "immature": 4
+      },
+      "signalDays": 27,
+      "conditionalNetBp": 160.11662963,
+      "conditionalMinusBenchmarkBp": 184.62014956,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        2.03995794,
+        1.76247026,
+        0.65251952,
+        -0.7349189
+      ],
+      "fixedMinusBenchmarkBp": 19.55849113,
+      "hacSEBp": 27.91623469,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 27,
+          "fail": 889,
+          "unknown": 1052,
+          "priced": 22,
+          "loss": 10,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 4
+          },
+          "signalDays": 20,
+          "conditionalNetBp": 211.418075,
+          "conditionalMinusBenchmarkBp": 233.92044488,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            2.66740531,
+            2.36758224,
+            1.16828997,
+            -0.33082536
+          ],
+          "fixedMinusBenchmarkBp": 12.8162485,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 2,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -73.50475,
+          "conditionalMinusBenchmarkBp": 8.00175,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -6.54501786,
+            -6.79354375,
+            -7.78764732,
+            -9.03027679
+          ],
+          "fixedMinusBenchmarkBp": 159.9420583,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 7,
+          "fail": 366,
+          "unknown": 107,
+          "priced": 7,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 5,
+          "conditionalNetBp": 48.3594,
+          "conditionalMinusBenchmarkBp": 58.0663281,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            2.62902712,
+            2.42739404,
+            1.62086168,
+            0.61269624
+          ],
+          "fixedMinusBenchmarkBp": -3.61812326,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 6,
+          "fail": 171,
+          "unknown": 423,
+          "priced": 6,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 6,
+          "conditionalNetBp": 84.9395,
+          "conditionalMinusBenchmarkBp": 18.98587996,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            2.31657405,
+            1.987594,
+            0.67167381,
+            -0.97322643
+          ],
+          "fixedMinusBenchmarkBp": -54.36840214,
+          "hacSEBp": 49.52055702
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 22,
+          "fail": 683,
+          "unknown": 495,
+          "priced": 18,
+          "loss": 12,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 3
+          },
+          "signalDays": 15,
+          "conditionalNetBp": 184.73966667,
+          "conditionalMinusBenchmarkBp": 230.64441126,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            1.53989333,
+            1.22956279,
+            -0.01175941,
+            -1.56341215
+          ],
+          "fixedMinusBenchmarkBp": 26.79865392,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 9,
+          "fail": 500,
+          "unknown": 259,
+          "priced": 8,
+          "loss": 2,
+          "unpriced": {
+            "immature": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": 173.73616667,
+          "conditionalMinusBenchmarkBp": 235.19376489,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            2.72887627,
+            2.52725354,
+            1.72076258,
+            0.71264888
+          ],
+          "fixedMinusBenchmarkBp": 69.17058545,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "adaptive:donchian_breakout",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 83,
+      "fail": 1329,
+      "unknown": 1204,
+      "priced": 63,
+      "loss": 34,
+      "unpriced": {
+        "action-in-label": 4,
+        "below-one-lot": 10,
+        "entry-upper-limit": 1,
+        "immature": 5
+      },
+      "signalDays": 46,
+      "conditionalNetBp": -80.11884783,
+      "conditionalMinusBenchmarkBp": -1.04496135,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -1.13554256,
+        -1.64876584,
+        -3.70165897,
+        -6.26777538
+      ],
+      "fixedMinusBenchmarkBp": 16.38299062,
+      "hacSEBp": 28.44068033,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 62,
+          "fail": 854,
+          "unknown": 1052,
+          "priced": 45,
+          "loss": 23,
+          "unpriced": {
+            "action-in-label": 4,
+            "below-one-lot": 7,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "signalDays": 33,
+          "conditionalNetBp": -84.38348485,
+          "conditionalMinusBenchmarkBp": -4.50964474,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -1.06784988,
+            -1.62965388,
+            -3.87686989,
+            -6.68588991
+          ],
+          "fixedMinusBenchmarkBp": 9.08099332,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 9,
+          "fail": 114,
+          "unknown": 45,
+          "priced": 8,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -155.588,
+          "conditionalMinusBenchmarkBp": 14.52521385,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -4.97772164,
+            -5.64653624,
+            -8.32179464,
+            -11.66586765
+          ],
+          "fixedMinusBenchmarkBp": 161.50935452,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 12,
+          "fail": 361,
+          "unknown": 107,
+          "priced": 10,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 2
+          },
+          "signalDays": 7,
+          "conditionalNetBp": 4.67371429,
+          "conditionalMinusBenchmarkBp": 1.94268161,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -0.05139673,
+            -0.32312727,
+            -1.41004943,
+            -2.76870212
+          ],
+          "fixedMinusBenchmarkBp": -6.29854712,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 10,
+          "fail": 167,
+          "unknown": 423,
+          "priced": 8,
+          "loss": 4,
+          "unpriced": {
+            "action-in-label": 2
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -1.31558333,
+          "conditionalMinusBenchmarkBp": 27.22738095,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -1.77415524,
+            -2.25773838,
+            -4.19207095,
+            -6.60998667
+          ],
+          "fixedMinusBenchmarkBp": -58.45913143,
+          "hacSEBp": 50.40735534
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 33,
+          "fail": 672,
+          "unknown": 495,
+          "priced": 27,
+          "loss": 16,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 2,
+            "immature": 2
+          },
+          "signalDays": 21,
+          "conditionalNetBp": -73.5092619,
+          "conditionalMinusBenchmarkBp": 13.74980962,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -0.38472548,
+            -0.83406332,
+            -2.63141468,
+            -4.87810389
+          ],
+          "fixedMinusBenchmarkBp": 24.87403511,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 38,
+          "fail": 471,
+          "unknown": 259,
+          "priced": 26,
+          "loss": 13,
+          "unpriced": {
+            "below-one-lot": 8,
+            "entry-upper-limit": 1,
+            "immature": 3
+          },
+          "signalDays": 18,
+          "conditionalNetBp": -126.08080556,
+          "conditionalMinusBenchmarkBp": -54.18102833,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -2.75918494,
+            -3.36447741,
+            -5.7856473,
+            -8.81210965
+          ],
+          "fixedMinusBenchmarkBp": 63.68252423,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "adaptive:bollinger_reentry",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 42,
+      "fail": 1370,
+      "unknown": 1204,
+      "priced": 40,
+      "loss": 20,
+      "unpriced": {
+        "immature": 2
+      },
+      "signalDays": 25,
+      "conditionalNetBp": -7.24101667,
+      "conditionalMinusBenchmarkBp": -1.37014582,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.02076721,
+        -0.31283493,
+        -1.48110584,
+        -2.94144447
+      ],
+      "fixedMinusBenchmarkBp": 17.49776598,
+      "hacSEBp": 27.05226815,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 23,
+          "fail": 893,
+          "unknown": 1052,
+          "priced": 21,
+          "loss": 11,
+          "unpriced": {
+            "immature": 2
+          },
+          "signalDays": 16,
+          "conditionalNetBp": -10.02504167,
+          "conditionalMinusBenchmarkBp": -30.10238236,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            0.26584719,
+            0.00829595,
+            -1.02190897,
+            -2.30966513
+          ],
+          "fixedMinusBenchmarkBp": 10.41469038,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 3,
+          "fail": 120,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -781.76475,
+          "conditionalMinusBenchmarkBp": -408.33057353,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -17.03698319,
+            -17.27993866,
+            -18.2517605,
+            -19.46653782
+          ],
+          "fixedMinusBenchmarkBp": 149.45009296,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 16,
+          "fail": 357,
+          "unknown": 107,
+          "priced": 16,
+          "loss": 6,
+          "unpriced": {},
+          "signalDays": 7,
+          "conditionalNetBp": 220.41496429,
+          "conditionalMinusBenchmarkBp": 180.57794561,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            4.83144297,
+            4.38929745,
+            2.62071536,
+            0.40998775
+          ],
+          "fixedMinusBenchmarkBp": -1.41570741,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 3,
+          "fail": 174,
+          "unknown": 423,
+          "priced": 3,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 3,
+          "conditionalNetBp": 420.61966667,
+          "conditionalMinusBenchmarkBp": 225.50303175,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            8.0137619,
+            7.82268419,
+            7.05837333,
+            6.10298476
+          ],
+          "fixedMinusBenchmarkBp": -48.67121429,
+          "hacSEBp": 49.01844331
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 30,
+          "fail": 675,
+          "unknown": 495,
+          "priced": 28,
+          "loss": 15,
+          "unpriced": {
+            "immature": 2
+          },
+          "signalDays": 15,
+          "conditionalNetBp": -30.82032778,
+          "conditionalMinusBenchmarkBp": -24.06070679,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -2.71735243,
+            -3.13611069,
+            -4.81114372,
+            -6.904935
+          ],
+          "fixedMinusBenchmarkBp": 22.54140816,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 9,
+          "fail": 500,
+          "unknown": 259,
+          "priced": 9,
+          "loss": 5,
+          "unpriced": {},
+          "signalDays": 7,
+          "conditionalNetBp": -140.08278571,
+          "conditionalMinusBenchmarkBp": -49.97887698,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -2.49294243,
+            -2.69015785,
+            -3.47901953,
+            -4.46509662
+          ],
+          "fixedMinusBenchmarkBp": 63.94876674,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "opensource:vnpy_boll_cci_atr",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 80,
+      "fail": 1332,
+      "unknown": 1204,
+      "priced": 65,
+      "loss": 36,
+      "unpriced": {
+        "action-in-label": 3,
+        "below-one-lot": 9,
+        "entry-upper-limit": 1,
+        "immature": 2
+      },
+      "signalDays": 43,
+      "conditionalNetBp": -49.88879845,
+      "conditionalMinusBenchmarkBp": 19.29367273,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.91823284,
+        -1.43140317,
+        -3.48408449,
+        -6.04993614
+      ],
+      "fixedMinusBenchmarkBp": 16.60030034,
+      "hacSEBp": 28.55436412,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 60,
+          "fail": 856,
+          "unknown": 1052,
+          "priced": 47,
+          "loss": 24,
+          "unpriced": {
+            "action-in-label": 3,
+            "below-one-lot": 7,
+            "entry-upper-limit": 1,
+            "immature": 2
+          },
+          "signalDays": 30,
+          "conditionalNetBp": -71.31873889,
+          "conditionalMinusBenchmarkBp": 7.49577338,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -0.80702676,
+            -1.37072207,
+            -3.62550328,
+            -6.4439798
+          ],
+          "fixedMinusBenchmarkBp": 9.34181643,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 10,
+          "fail": 113,
+          "unknown": 45,
+          "priced": 9,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": 25.36130556,
+          "conditionalMinusBenchmarkBp": 152.68132578,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            1.39041439,
+            0.65134653,
+            -2.30492489,
+            -6.00026418
+          ],
+          "fixedMinusBenchmarkBp": 167.87749055,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 10,
+          "fail": 363,
+          "unknown": 107,
+          "priced": 9,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 7,
+          "conditionalNetBp": -22.54628571,
+          "conditionalMinusBenchmarkBp": -44.47617554,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -2.15440278,
+            -2.39398783,
+            -3.35232802,
+            -4.55025327
+          ],
+          "fixedMinusBenchmarkBp": -8.40155317,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 8,
+          "fail": 169,
+          "unknown": 423,
+          "priced": 6,
+          "loss": 5,
+          "unpriced": {
+            "action-in-label": 2
+          },
+          "signalDays": 4,
+          "conditionalNetBp": -84.486375,
+          "conditionalMinusBenchmarkBp": -184.33769048,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -3.03269429,
+            -3.35962343,
+            -4.66734,
+            -6.30198571
+          ],
+          "fixedMinusBenchmarkBp": -59.71767048,
+          "hacSEBp": 51.35932153
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 41,
+          "fail": 664,
+          "unknown": 495,
+          "priced": 35,
+          "loss": 18,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 4,
+            "immature": 1
+          },
+          "signalDays": 23,
+          "conditionalNetBp": 5.13572464,
+          "conditionalMinusBenchmarkBp": 85.57123781,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            2.34080389,
+            1.75096317,
+            -0.60839971,
+            -3.55760332
+          ],
+          "fixedMinusBenchmarkBp": 27.59956448,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 29,
+          "fail": 480,
+          "unknown": 259,
+          "priced": 22,
+          "loss": 12,
+          "unpriced": {
+            "below-one-lot": 5,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "signalDays": 15,
+          "conditionalNetBp": -137.398,
+          "conditionalMinusBenchmarkBp": -58.41598537,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -5.22705805,
+            -5.74259078,
+            -7.80472169,
+            -10.38238534
+          ],
+          "fixedMinusBenchmarkBp": 61.21465112,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "opensource:vnpy_atr_rsi",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 110,
+      "fail": 1302,
+      "unknown": 1204,
+      "priced": 92,
+      "loss": 46,
+      "unpriced": {
+        "action-in-label": 2,
+        "below-one-lot": 4,
+        "entry-upper-limit": 1,
+        "immature": 11
+      },
+      "signalDays": 58,
+      "conditionalNetBp": -19.17601839,
+      "conditionalMinusBenchmarkBp": -2.17312514,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -0.15759299,
+        -0.91421148,
+        -3.94068547,
+        -7.72377794
+      ],
+      "fixedMinusBenchmarkBp": 17.3609402,
+      "hacSEBp": 27.11203101,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 78,
+          "fail": 838,
+          "unknown": 1052,
+          "priced": 63,
+          "loss": 32,
+          "unpriced": {
+            "action-in-label": 2,
+            "below-one-lot": 1,
+            "entry-upper-limit": 1,
+            "immature": 11
+          },
+          "signalDays": 39,
+          "conditionalNetBp": -48.45257009,
+          "conditionalMinusBenchmarkBp": -53.0121743,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -1.68867479,
+            -2.49570448,
+            -5.7238232,
+            -9.75897162
+          ],
+          "fixedMinusBenchmarkBp": 8.4601684,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 8,
+          "fail": 115,
+          "unknown": 45,
+          "priced": 8,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 6,
+          "conditionalNetBp": 181.23277778,
+          "conditionalMinusBenchmarkBp": 372.42057496,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            12.87491439,
+            12.19836457,
+            9.49216531,
+            6.10941623
+          ],
+          "fixedMinusBenchmarkBp": 179.36199055,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 24,
+          "fail": 349,
+          "unknown": 107,
+          "priced": 21,
+          "loss": 13,
+          "unpriced": {
+            "below-one-lot": 3
+          },
+          "signalDays": 13,
+          "conditionalNetBp": -23.84273077,
+          "conditionalMinusBenchmarkBp": -22.54537767,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            1.17569438,
+            0.58513492,
+            -1.77710294,
+            -4.72990027
+          ],
+          "fixedMinusBenchmarkBp": -5.071456,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 16,
+          "fail": 161,
+          "unknown": 423,
+          "priced": 15,
+          "loss": 4,
+          "unpriced": {
+            "action-in-label": 1
+          },
+          "signalDays": 9,
+          "conditionalNetBp": 118.03066667,
+          "conditionalMinusBenchmarkBp": 20.91590741,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            9.81156786,
+            8.98249131,
+            5.66618512,
+            1.52080238
+          ],
+          "fixedMinusBenchmarkBp": -46.87340833,
+          "hacSEBp": 41.76990011
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 51,
+          "fail": 654,
+          "unknown": 495,
+          "priced": 43,
+          "loss": 28,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 6
+          },
+          "signalDays": 27,
+          "conditionalNetBp": -88.30753951,
+          "conditionalMinusBenchmarkBp": -72.45214765,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -4.868865,
+            -5.60521982,
+            -8.55063913,
+            -12.23241326
+          ],
+          "fixedMinusBenchmarkBp": 20.38989559,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 41,
+          "fail": 468,
+          "unknown": 259,
+          "priced": 32,
+          "loss": 13,
+          "unpriced": {
+            "below-one-lot": 3,
+            "entry-upper-limit": 1,
+            "immature": 5
+          },
+          "signalDays": 20,
+          "conditionalNetBp": 38.836725,
+          "conditionalMinusBenchmarkBp": 107.51003643,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            0.69213589,
+            -0.01690179,
+            -2.85305249,
+            -6.39824087
+          ],
+          "fixedMinusBenchmarkBp": 67.13384506,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -283.458,
+          "conditionalMinusBenchmarkBp": -254.13858333,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -26.80314444,
+            -27.84394583,
+            -32.00715139,
+            -37.21115833
+          ],
+          "fixedMinusBenchmarkBp": 2.51627222,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "linked:donchian20_liquidity",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 46,
+      "fail": 1366,
+      "unknown": 1204,
+      "priced": 37,
+      "loss": 18,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 6,
+        "entry-upper-limit": 1,
+        "immature": 1
+      },
+      "signalDays": 32,
+      "conditionalNetBp": -7.91032813,
+      "conditionalMinusBenchmarkBp": 61.51824563,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        0.87889803,
+        0.58316344,
+        -0.5997749,
+        -2.07844783
+      ],
+      "fixedMinusBenchmarkBp": 18.39743122,
+      "hacSEBp": 28.40763136,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 34,
+          "fail": 882,
+          "unknown": 1052,
+          "priced": 27,
+          "loss": 11,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 4,
+            "entry-upper-limit": 1,
+            "immature": 1
+          },
+          "signalDays": 23,
+          "conditionalNetBp": -16.09845652,
+          "conditionalMinusBenchmarkBp": 70.12707276,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            1.34779124,
+            1.01904176,
+            -0.29595615,
+            -1.93970353
+          ],
+          "fixedMinusBenchmarkBp": 11.49663444,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 4,
+          "fail": 119,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 2,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 3,
+          "conditionalNetBp": 133.38533333,
+          "conditionalMinusBenchmarkBp": 249.48449142,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            3.27726786,
+            3.02262332,
+            2.00404517,
+            0.73082248
+          ],
+          "fixedMinusBenchmarkBp": 169.76434401,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 8,
+          "fail": 365,
+          "unknown": 107,
+          "priced": 7,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -47.17033333,
+          "conditionalMinusBenchmarkBp": -65.46538126,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -1.76577026,
+            -1.94877904,
+            -2.68081413,
+            -3.59585801
+          ],
+          "fixedMinusBenchmarkBp": -8.01292065,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 2,
+          "fail": 175,
+          "unknown": 423,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 2,
+          "conditionalNetBp": -35.9715,
+          "conditionalMinusBenchmarkBp": -122.76392857,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -0.41110286,
+            -0.52498543,
+            -0.98051571,
+            -1.54992857
+          ],
+          "fixedMinusBenchmarkBp": -57.09607905,
+          "hacSEBp": 50.91559125
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 22,
+          "fail": 683,
+          "unknown": 495,
+          "priced": 19,
+          "loss": 9,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 16,
+          "conditionalNetBp": 108.87809375,
+          "conditionalMinusBenchmarkBp": 189.45697572,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            3.55685125,
+            3.22805522,
+            1.9128711,
+            0.26889094
+          ],
+          "fixedMinusBenchmarkBp": 28.81561184,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 20,
+          "fail": 489,
+          "unknown": 259,
+          "priced": 14,
+          "loss": 7,
+          "unpriced": {
+            "below-one-lot": 5,
+            "entry-upper-limit": 1
+          },
+          "signalDays": 13,
+          "conditionalNetBp": -158.37019231,
+          "conditionalMinusBenchmarkBp": -99.40614571,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -3.08680474,
+            -3.43506905,
+            -4.82812628,
+            -6.56944782
+          ],
+          "fixedMinusBenchmarkBp": 63.35490443,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "linked:narrow_range_expansion",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 37,
+      "fail": 1375,
+      "unknown": 1204,
+      "priced": 29,
+      "loss": 15,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 5,
+        "immature": 2
+      },
+      "signalDays": 23,
+      "conditionalNetBp": -13.20628261,
+      "conditionalMinusBenchmarkBp": 38.99543278,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        0.36857076,
+        0.16891309,
+        -0.62971762,
+        -1.628006
+      ],
+      "fixedMinusBenchmarkBp": 17.88710395,
+      "hacSEBp": 29.05368187,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 27,
+          "fail": 889,
+          "unknown": 1052,
+          "priced": 21,
+          "loss": 8,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 3,
+            "immature": 2
+          },
+          "signalDays": 15,
+          "conditionalNetBp": 95.26883333,
+          "conditionalMinusBenchmarkBp": 154.87064951,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            1.7993613,
+            1.58876582,
+            0.74638393,
+            -0.30659344
+          ],
+          "fixedMinusBenchmarkBp": 11.94820449,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 4,
+          "fail": 119,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 3,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 3,
+          "conditionalNetBp": -259.435,
+          "conditionalMinusBenchmarkBp": -252.36790564,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -6.80573529,
+            -7.06137658,
+            -8.0839417,
+            -9.36214811
+          ],
+          "fixedMinusBenchmarkBp": 159.68134086,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 6,
+          "fail": 367,
+          "unknown": 107,
+          "priced": 5,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 5,
+          "conditionalNetBp": -190.8944,
+          "conditionalMinusBenchmarkBp": -133.81221438,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -2.62896569,
+            -2.76691858,
+            -3.31873015,
+            -4.00849461
+          ],
+          "fixedMinusBenchmarkBp": -8.87611607,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 2,
+          "fail": 175,
+          "unknown": 423,
+          "priced": 1,
+          "loss": 0,
+          "unpriced": {
+            "action-in-label": 1
+          },
+          "signalDays": 1,
+          "conditionalNetBp": 39.972,
+          "conditionalMinusBenchmarkBp": -144.19342857,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            0.22841143,
+            0.17123314,
+            -0.05748,
+            -0.34337143
+          ],
+          "fixedMinusBenchmarkBp": -56.45656476,
+          "hacSEBp": 50.81058975
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 16,
+          "fail": 689,
+          "unknown": 495,
+          "priced": 15,
+          "loss": 8,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 12,
+          "conditionalNetBp": -80.277,
+          "conditionalMinusBenchmarkBp": -15.39668246,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -0.93949367,
+            -1.15572779,
+            -2.02066429,
+            -3.10183492
+          ],
+          "fixedMinusBenchmarkBp": 24.31926692,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 17,
+          "fail": 492,
+          "unknown": 259,
+          "priced": 11,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 4,
+            "immature": 2
+          },
+          "signalDays": 9,
+          "conditionalNetBp": 53.78133333,
+          "conditionalMinusBenchmarkBp": 83.41873021,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            1.65540586,
+            1.41660762,
+            0.46141465,
+            -0.73257656
+          ],
+          "fixedMinusBenchmarkBp": 68.09711503,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "linked:sector_market_relative20",
+      "scope": "outside-registry",
+      "status": "unknown-or-incomplete",
+      "coverage": {
+        "?": 2616
+      }
+    },
+    {
+      "key": "quality:linear_trend_quality20",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 106,
+      "fail": 1306,
+      "unknown": 1204,
+      "priced": 73,
+      "loss": 31,
+      "unpriced": {
+        "action-in-label": 16,
+        "below-one-lot": 17
+      },
+      "signalDays": 60,
+      "conditionalNetBp": 91.13691667,
+      "conditionalMinusBenchmarkBp": 124.3739454,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        8.28011863,
+        7.59226316,
+        4.84084128,
+        1.40156392
+      ],
+      "fixedMinusBenchmarkBp": 25.79865182,
+      "hacSEBp": 27.83713493,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 79,
+          "fail": 837,
+          "unknown": 1052,
+          "priced": 56,
+          "loss": 19,
+          "unpriced": {
+            "action-in-label": 16,
+            "below-one-lot": 7
+          },
+          "signalDays": 44,
+          "conditionalNetBp": 158.665375,
+          "conditionalMinusBenchmarkBp": 181.41677517,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            12.27622518,
+            11.47081522,
+            8.24917535,
+            4.22212551
+          ],
+          "fixedMinusBenchmarkBp": 22.42506838,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 9,
+          "fail": 114,
+          "unknown": 45,
+          "priced": 6,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 3
+          },
+          "signalDays": 6,
+          "conditionalNetBp": -193.9845,
+          "conditionalMinusBenchmarkBp": -23.87128615,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -10.18848477,
+            -10.69274638,
+            -12.7097928,
+            -15.23110084
+          ],
+          "fixedMinusBenchmarkBp": 156.29859139,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 18,
+          "fail": 355,
+          "unknown": 107,
+          "priced": 11,
+          "loss": 7,
+          "unpriced": {
+            "below-one-lot": 7
+          },
+          "signalDays": 10,
+          "conditionalNetBp": -34.91545,
+          "conditionalMinusBenchmarkBp": -37.66736667,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -0.64088039,
+            -0.94040891,
+            -2.13852296,
+            -3.63616552
+          ],
+          "fixedMinusBenchmarkBp": -6.88803078,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 20,
+          "fail": 157,
+          "unknown": 423,
+          "priced": 13,
+          "loss": 5,
+          "unpriced": {
+            "action-in-label": 7
+          },
+          "signalDays": 12,
+          "conditionalNetBp": 242.21695833,
+          "conditionalMinusBenchmarkBp": 152.04784722,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            15.23260667,
+            14.419639,
+            11.16776833,
+            7.10293
+          ],
+          "fixedMinusBenchmarkBp": -41.45236952,
+          "hacSEBp": 47.00308184
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 46,
+          "fail": 659,
+          "unknown": 495,
+          "priced": 32,
+          "loss": 13,
+          "unpriced": {
+            "action-in-label": 4,
+            "below-one-lot": 10
+          },
+          "signalDays": 25,
+          "conditionalNetBp": 61.3411,
+          "conditionalMinusBenchmarkBp": 112.00199172,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            8.73112853,
+            8.08271061,
+            5.48903891,
+            2.24694929
+          ],
+          "fixedMinusBenchmarkBp": 33.98988912,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 39,
+          "fail": 470,
+          "unknown": 259,
+          "priced": 27,
+          "loss": 12,
+          "unpriced": {
+            "action-in-label": 5,
+            "below-one-lot": 7
+          },
+          "signalDays": 22,
+          "conditionalNetBp": 51.61163636,
+          "conditionalMinusBenchmarkBp": 118.44001201,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            2.689711,
+            2.03148117,
+            -0.60143814,
+            -3.89258729
+          ],
+          "fixedMinusBenchmarkBp": 69.13142018,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 1,
+          "fail": 20,
+          "unknown": 27,
+          "priced": 1,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -107.372,
+          "conditionalMinusBenchmarkBp": 232.1325,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            -5.3686,
+            -5.86372,
+            -7.8442,
+            -10.3198
+          ],
+          "fixedMinusBenchmarkBp": 23.95081667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "quality:obv_volume_accumulation20",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 156,
+      "fail": 1256,
+      "unknown": 1204,
+      "priced": 114,
+      "loss": 59,
+      "unpriced": {
+        "action-in-label": 9,
+        "below-one-lot": 25,
+        "immature": 8
+      },
+      "signalDays": 58,
+      "conditionalNetBp": -16.69894713,
+      "conditionalMinusBenchmarkBp": 22.59005995,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -3.97784429,
+        -4.94401009,
+        -8.80867326,
+        -13.63950223
+      ],
+      "fixedMinusBenchmarkBp": 13.54068889,
+      "hacSEBp": 29.33692933,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 110,
+          "fail": 806,
+          "unknown": 1052,
+          "priced": 88,
+          "loss": 45,
+          "unpriced": {
+            "action-in-label": 9,
+            "below-one-lot": 5,
+            "immature": 8
+          },
+          "signalDays": 43,
+          "conditionalNetBp": -38.10222326,
+          "conditionalMinusBenchmarkBp": -22.35355143,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -6.33107307,
+            -7.433667,
+            -11.84404273,
+            -17.3570124
+          ],
+          "fixedMinusBenchmarkBp": 3.81777013,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 17,
+          "fail": 106,
+          "unknown": 45,
+          "priced": 13,
+          "loss": 9,
+          "unpriced": {
+            "below-one-lot": 4
+          },
+          "signalDays": 7,
+          "conditionalNetBp": -53.95219048,
+          "conditionalMinusBenchmarkBp": 112.53488568,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -7.07640179,
+            -8.1953239,
+            -12.67101234,
+            -18.2656229
+          ],
+          "fixedMinusBenchmarkBp": 159.41067437,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 29,
+          "fail": 344,
+          "unknown": 107,
+          "priced": 13,
+          "loss": 5,
+          "unpriced": {
+            "below-one-lot": 16
+          },
+          "signalDays": 8,
+          "conditionalNetBp": 130.94025,
+          "conditionalMinusBenchmarkBp": 185.46024862,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            6.16658162,
+            5.77912887,
+            4.22931788,
+            2.29205414
+          ],
+          "fixedMinusBenchmarkBp": -0.08056877,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 18,
+          "fail": 159,
+          "unknown": 423,
+          "priced": 16,
+          "loss": 12,
+          "unpriced": {
+            "action-in-label": 2
+          },
+          "signalDays": 12,
+          "conditionalNetBp": -97.43620833,
+          "conditionalMinusBenchmarkBp": -162.35129117,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -16.1380581,
+            -17.10115193,
+            -20.95352726,
+            -25.76899643
+          ],
+          "fixedMinusBenchmarkBp": -72.82303429,
+          "hacSEBp": 51.9647718
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 74,
+          "fail": 631,
+          "unknown": 495,
+          "priced": 58,
+          "loss": 26,
+          "unpriced": {
+            "action-in-label": 3,
+            "below-one-lot": 10,
+            "immature": 3
+          },
+          "signalDays": 27,
+          "conditionalNetBp": 1.97764691,
+          "conditionalMinusBenchmarkBp": 31.72788308,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            1.16453006,
+            0.16148429,
+            -3.85069879,
+            -8.86592765
+          ],
+          "fixedMinusBenchmarkBp": 26.42329065,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 62,
+          "fail": 447,
+          "unknown": 259,
+          "priced": 38,
+          "loss": 20,
+          "unpriced": {
+            "action-in-label": 4,
+            "below-one-lot": 15,
+            "immature": 5
+          },
+          "signalDays": 18,
+          "conditionalNetBp": 0.65131111,
+          "conditionalMinusBenchmarkBp": 107.03922934,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -3.06974557,
+            -3.97817075,
+            -7.61187149,
+            -12.1539974
+          ],
+          "fixedMinusBenchmarkBp": 63.3719636,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 2,
+          "fail": 19,
+          "unknown": 27,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 135.5755,
+          "conditionalMinusBenchmarkBp": 475.08,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            13.55755,
+            12.553555,
+            8.537575,
+            3.5176
+          ],
+          "fixedMinusBenchmarkBp": 42.87696667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "quality:rsv14_reversal_confirmation",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 21,
+      "fail": 1391,
+      "unknown": 1204,
+      "priced": 19,
+      "loss": 13,
+      "unpriced": {
+        "below-one-lot": 1,
+        "immature": 1
+      },
+      "signalDays": 16,
+      "conditionalNetBp": -101.70640625,
+      "conditionalMinusBenchmarkBp": -176.59052506,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -2.13743395,
+        -2.29513057,
+        -2.92591704,
+        -3.71440013
+      ],
+      "fixedMinusBenchmarkBp": 15.38109924,
+      "hacSEBp": 28.89526256,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 17,
+          "fail": 899,
+          "unknown": 1052,
+          "priced": 15,
+          "loss": 10,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 13,
+          "conditionalNetBp": -99.86080769,
+          "conditionalMinusBenchmarkBp": -199.13037549,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -2.4006729,
+            -2.58482662,
+            -3.32144149,
+            -4.24221008
+          ],
+          "fixedMinusBenchmarkBp": 7.74817029,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 0,
+          "fail": 123,
+          "unknown": 45,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 166.48707616,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 4,
+          "fail": 369,
+          "unknown": 107,
+          "priced": 4,
+          "loss": 3,
+          "unpriced": {},
+          "signalDays": 3,
+          "conditionalNetBp": -109.704,
+          "conditionalMinusBenchmarkBp": -78.91783987,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            -1.87206585,
+            -1.98309645,
+            -2.42721887,
+            -2.9823719
+          ],
+          "fixedMinusBenchmarkBp": -8.11921624,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 2,
+          "fail": 175,
+          "unknown": 423,
+          "priced": 2,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": -473.3385,
+          "conditionalMinusBenchmarkBp": -477.02575,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -4.733385,
+            -4.82773275,
+            -5.20512375,
+            -5.6768625
+          ],
+          "fixedMinusBenchmarkBp": -61.41836119,
+          "hacSEBp": 52.09887115
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 14,
+          "fail": 691,
+          "unknown": 495,
+          "priced": 14,
+          "loss": 10,
+          "unpriced": {},
+          "signalDays": 12,
+          "conditionalNetBp": -78.17583333,
+          "conditionalMinusBenchmarkBp": -149.29768356,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            -2.13010904,
+            -2.37776881,
+            -3.36840789,
+            -4.60670674
+          ],
+          "fixedMinusBenchmarkBp": 23.12865155,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 4,
+          "fail": 505,
+          "unknown": 259,
+          "priced": 2,
+          "loss": 2,
+          "unpriced": {
+            "below-one-lot": 1,
+            "immature": 1
+          },
+          "signalDays": 2,
+          "conditionalNetBp": -246.766,
+          "conditionalMinusBenchmarkBp": -276.83139076,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -1.15654972,
+            -1.19913864,
+            -1.36949433,
+            -1.58243894
+          ],
+          "fixedMinusBenchmarkBp": 65.28515945,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 1,
+          "fail": 20,
+          "unknown": 27,
+          "priced": 1,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 1,
+          "conditionalNetBp": 277.678,
+          "conditionalMinusBenchmarkBp": -3.18766667,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            15.42655556,
+            14.86451667,
+            12.61636111,
+            9.80616667
+          ],
+          "fixedMinusBenchmarkBp": 44.74597222,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "sma15_30_aroon25",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 21,
+      "fail": 1391,
+      "unknown": 1204,
+      "priced": 17,
+      "loss": 10,
+      "unpriced": {
+        "action-in-label": 1,
+        "below-one-lot": 1,
+        "immature": 2
+      },
+      "signalDays": 16,
+      "conditionalNetBp": -59.88525,
+      "conditionalMinusBenchmarkBp": -31.83658737,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        -1.2015678,
+        -1.34441629,
+        -1.91581024,
+        -2.63005268
+      ],
+      "fixedMinusBenchmarkBp": 16.31696539,
+      "hacSEBp": 28.6022852,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 18,
+          "fail": 898,
+          "unknown": 1052,
+          "priced": 14,
+          "loss": 9,
+          "unpriced": {
+            "action-in-label": 1,
+            "below-one-lot": 1,
+            "immature": 2
+          },
+          "signalDays": 13,
+          "conditionalNetBp": -137.57338462,
+          "conditionalMinusBenchmarkBp": -112.30624327,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            -2.25719012,
+            -2.42815183,
+            -3.11199866,
+            -3.96680721
+          ],
+          "fixedMinusBenchmarkBp": 7.89165307,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 0,
+          "fail": 123,
+          "unknown": 45,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 166.48707616,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 3,
+          "fail": 370,
+          "unknown": 107,
+          "priced": 3,
+          "loss": 1,
+          "unpriced": {},
+          "signalDays": 3,
+          "conditionalNetBp": 276.76333333,
+          "conditionalMinusBenchmarkBp": 316.8652549,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            2.44202941,
+            2.35741985,
+            2.01898162,
+            1.59593382
+          ],
+          "fixedMinusBenchmarkBp": -3.80512098,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 6,
+          "fail": 171,
+          "unknown": 423,
+          "priced": 5,
+          "loss": 3,
+          "unpriced": {
+            "action-in-label": 1
+          },
+          "signalDays": 5,
+          "conditionalNetBp": -128.3332,
+          "conditionalMinusBenchmarkBp": -133.01080238,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            -3.85792857,
+            -4.14916007,
+            -5.31408607,
+            -6.77024357
+          ],
+          "fixedMinusBenchmarkBp": -60.54290476,
+          "hacSEBp": 51.52957112
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 7,
+          "fail": 698,
+          "unknown": 495,
+          "priced": 6,
+          "loss": 4,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 6,
+          "conditionalNetBp": 14.76866667,
+          "conditionalMinusBenchmarkBp": 46.68453322,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            1.12190727,
+            1.03062175,
+            0.66547971,
+            0.20905215
+          ],
+          "fixedMinusBenchmarkBp": 26.38066786,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 8,
+          "fail": 501,
+          "unknown": 259,
+          "priced": 6,
+          "loss": 3,
+          "unpriced": {
+            "immature": 2
+          },
+          "signalDays": 5,
+          "conditionalNetBp": -81.022,
+          "conditionalMinusBenchmarkBp": -24.88771706,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -2.70814928,
+            -2.81765049,
+            -3.25565531,
+            -3.80316134
+          ],
+          "fixedMinusBenchmarkBp": 63.73355989,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    },
+    {
+      "key": "macd12_26_9_sma30",
+      "scope": "outside-registry",
+      "status": "formula-only",
+      "opportunities": 2616,
+      "pass": 23,
+      "fail": 1389,
+      "unknown": 1204,
+      "priced": 19,
+      "loss": 8,
+      "unpriced": {
+        "below-one-lot": 2,
+        "immature": 2
+      },
+      "signalDays": 17,
+      "conditionalNetBp": 122.79041176,
+      "conditionalMinusBenchmarkBp": 165.5176138,
+      "commonDays": 104,
+      "fixedSleeveNetBp": [
+        1.53441652,
+        1.39600612,
+        0.84236454,
+        0.15031255
+      ],
+      "fixedMinusBenchmarkBp": 19.05294971,
+      "hacSEBp": 28.21308499,
+      "byEnvironment": {
+        "unknown": {
+          "opportunities": 1968,
+          "pass": 11,
+          "fail": 905,
+          "unknown": 1052,
+          "priced": 9,
+          "loss": 3,
+          "unpriced": {
+            "immature": 2
+          },
+          "signalDays": 8,
+          "conditionalNetBp": 201.7363125,
+          "conditionalMinusBenchmarkBp": 194.09832857,
+          "commonDays": 77,
+          "fixedSleeveNetBp": [
+            1.93436905,
+            1.82268909,
+            1.37596927,
+            0.8175695
+          ],
+          "fixedMinusBenchmarkBp": 12.08321224,
+          "hacSEBp": null
+        },
+        "up": {
+          "opportunities": 168,
+          "pass": 4,
+          "fail": 119,
+          "unknown": 45,
+          "priced": 3,
+          "loss": 3,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 2,
+          "conditionalNetBp": -283.72125,
+          "conditionalMinusBenchmarkBp": -159.28819118,
+          "commonDays": 7,
+          "fixedSleeveNetBp": [
+            -7.24218487,
+            -7.48723109,
+            -8.46741597,
+            -9.69264706
+          ],
+          "fixedMinusBenchmarkBp": 159.24489128,
+          "hacSEBp": null
+        },
+        "down": {
+          "opportunities": 480,
+          "pass": 8,
+          "fail": 365,
+          "unknown": 107,
+          "priced": 7,
+          "loss": 2,
+          "unpriced": {
+            "below-one-lot": 1
+          },
+          "signalDays": 7,
+          "conditionalNetBp": 148.71271429,
+          "conditionalMinusBenchmarkBp": 225.65559833,
+          "commonDays": 20,
+          "fixedSleeveNetBp": [
+            3.06640978,
+            2.86240972,
+            2.04640948,
+            1.02640917
+          ],
+          "fixedMinusBenchmarkBp": -3.1807406,
+          "hacSEBp": null
+        }
+      },
+      "byStyle": {
+        "unknown": {
+          "opportunities": 600,
+          "pass": 0,
+          "fail": 177,
+          "unknown": 423,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 25,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": -56.68497619,
+          "hacSEBp": 50.85646338
+        },
+        "small": {
+          "opportunities": 1200,
+          "pass": 10,
+          "fail": 695,
+          "unknown": 495,
+          "priced": 8,
+          "loss": 2,
+          "unpriced": {
+            "immature": 2
+          },
+          "signalDays": 8,
+          "conditionalNetBp": 309.47775,
+          "conditionalMinusBenchmarkBp": 312.12009682,
+          "commonDays": 47,
+          "fixedSleeveNetBp": [
+            4.88186075,
+            4.7353393,
+            4.14925349,
+            3.41664622
+          ],
+          "fixedMinusBenchmarkBp": 30.14062134,
+          "hacSEBp": null
+        },
+        "large": {
+          "opportunities": 768,
+          "pass": 13,
+          "fail": 496,
+          "unknown": 259,
+          "priced": 11,
+          "loss": 6,
+          "unpriced": {
+            "below-one-lot": 2
+          },
+          "signalDays": 9,
+          "conditionalNetBp": -43.15388889,
+          "conditionalMinusBenchmarkBp": 35.20429555,
+          "commonDays": 30,
+          "fixedSleeveNetBp": [
+            -2.32893791,
+            -2.57921034,
+            -3.58030007,
+            -4.83166223
+          ],
+          "fixedMinusBenchmarkBp": 64.11277126,
+          "hacSEBp": null
+        },
+        "tie": {
+          "opportunities": 48,
+          "pass": 0,
+          "fail": 21,
+          "unknown": 27,
+          "priced": 0,
+          "loss": 0,
+          "unpriced": {},
+          "signalDays": 0,
+          "conditionalNetBp": null,
+          "conditionalMinusBenchmarkBp": null,
+          "commonDays": 2,
+          "fixedSleeveNetBp": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "fixedMinusBenchmarkBp": 29.31941667,
+          "hacSEBp": null
+        }
+      }
+    }
+  ],
+  "dailySha": "8ba8e197a87d2443986b41a8d3420fa2cceff585463cc96f3349d6f70a47eab5"
+}
