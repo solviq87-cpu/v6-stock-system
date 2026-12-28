@@ -1,0 +1,12 @@
+[
+  ["server.js", "8a1c7ec47fec47cf6b685c6939df627ea13dc3e93a09c32b8a5290dd131e7431", "8034041e73b6c943adf48ab2a4edebdb7b7d4a55c91211706f52fb116a9c2347", "洗盘读取与重算共用原股票批次、原交易日及发布时间校验。保留原权限、未判定、超时和分页语义，阻断旧批次与无回执行。"],
+  ["src/core/daily-pick-review.js", "449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b", "8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce", "原去重键与历史文件不变。另封首次入选时间和接收原件，导入检查原键、身份、报价和来源。DTL 加验上一代原始字节。"],
+  ["src/core/market-data-quality.js", null, "e911493199494b6ed91f1c0f82e1960ed51361c6c695784f8adb666c6d814f11", "原质量审计成为实验写入核验的直接依赖。源码与前版相同，用于复核冻结数据的健康报告，不调用外部来源。"],
+  ["src/core/native-strategy-experiment-view.js", "00389ac404f8cf5f2035d03280c4c68cffac46545a9d053b58a502a8dc729d4a", "d2b0a2692564f9590a2d64395af9cc87ac21f7fe49618b29e7c1d45fe27ef470", "只读历史传入同一原件的命中摘要，冲突报告不可读。未执行当前策略。"],
+  ["src/core/native-strategy-experiment.js", "c70adaef05a94a03f5ab5846fb4d57f3928ff277676d0ff2f36d8aab6450d783", "2a3e25ffca53ef2fb32ead995d74913f06c5d3a37dd135dde6a3d09943c2e634", "登记时固定原始数据范围与同条件参数。写入、重读与重试查资金、日期、覆盖、可比性、原账户和健康证据。保留旧版只读与不可比较状态。"],
+  ["src/core/strategy-analysis-receipt.js", null, "af6527be418c7d6d871e849b3aca1633651e2398090f05a6c6be9dd653524ce7", "从原个股分析的价格、版本、引文、条件及输入核实各体系实际通过状态，不回算当前模型，不变更原学习权限。"],
+  ["src/core/strategy-health-monitor.js", "c03488bbe8c203e3802defac1ff95afe9fc0e8d70da7a26b05776279f9b29768", "d922c602f40ee74117d4de41ec6d4ada8522a31ad0b939e67382fd34cea491d3", "按原顺序核审阅摘要及四体系的风险、样本外、回撤、版本和汇总，拒绝擅称正式资格或改写结论。"],
+  ["src/core/strategy-match-history.js", "39bfeba56c91ac4372d173b7eae57b251689321ca479f8d1636f85a7a8542463", "57db773b8b0f6f16dbbe1a14f88b2f63fdfb513e29a44487fbdcce9afea9b9f2", "六条件、原决策、历史筛选与个股分析交叉检查原身份、回执、时点和来源，保持旧分页锁、缺数和撤权语义。"],
+  ["src/core/strategy-match-receipts.js", "92ca64d99ca2aeec602f79a10c12b07a98ac1ae9d08013582ecedcf52320056f", "60fc6057f3817b6fe9593d74f6cb3f659e7c21298f4efb60eb49390eb8820669", "筛选同批封存原参数和逐项输入，保留历史回执和原压缩、容量边界。"],
+  ["src/core/strategy-portfolio-lab.js", "88af3f6f0a4969fd53eeb9b3c1d53265f812beb9e58bfc902318ae91e3e526f7", "a2831f427edfec22e6d78838d4450ce6fd67d99a54f132ac9b3347845cb41859", "将原有同条件比较协议投影提为共用函数，原退出政策、成本和时窗保持不变。"]
+]
