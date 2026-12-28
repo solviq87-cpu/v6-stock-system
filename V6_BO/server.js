@@ -1519,8 +1519,8 @@ function annotateSignalConditions(row,producer,rules,missing=[],inputs={}) {
   return row;
 }
 function learningSignalExtra(row,extra={}) {
-  // Detach the original declarations at intake. Nested quality/feed
-  // receipts may constrain this tick, never supply a different price.
+  // Detach each envelope consumed by quoteConstraints and baseQuoteEligibility.
+  // The source may be updated in place before logSignal freezes the receipt.
   const fields=['code','symbol','price','pct','quoteAt','receivedAt','quoteSource','quoteFreshness','canTrade','canNotify','mode',
     'quoteMode','quoteStatus','freshness','evidenceStatus','quoteProvider','source','fundsSource','tradeDate',
     'simulated','synthetic','mock','fixture','testSample','readOnlyBackup','imported','tradable','suspended',
@@ -1528,13 +1528,21 @@ function learningSignalExtra(row,extra={}) {
     'retractedAt','revokedAt','supersededAt','invalidatedAt','negativeEvidence','withdrawnAt','expiredAt',
     'quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteSupersededAt','quoteInvalidatedAt','quoteExpiredAt',
     'quoteTimestamp','vendorQuoteAt','firstKnownAt','recordedAt','capturedAt','revisedAt','knownAt','availableAt','retrievedAt',
-    'quoteAvailableAt','observedAt','asOf','expiresAt','validUntil','partial','state','status','feedStatus','quoteMissingReason',
+    'quoteAvailableAt','observedAt','asOf','publishedAt','expiresAt','validUntil','partial','state','status','feedStatus','quoteMissingReason',
+    'complete','valid','currentSourceConfirmed','quoteScreeningVeto',
     'halt','isStale','delayed','isDelayed','isSimulated','isReplay','isMock','replay','demo','env','real','quoteConflict',
     'priceBasis','adjust','adjustment','priceAdjustment','baseAnalysisAllowed','volumeUnitConflict','sharesPerLot','volumeShares','volumeUnit','volume','volumeLots'];
-  const pick=value=>Object.fromEntries(fields.filter(k=>value?.[k]!==undefined).map(k=>[k,value[k]]));
+  const pick=value=>Object.fromEntries(fields.filter(k=>value?.[k]!==undefined)
+    .map(k=>[k,k==='negativeEvidence'&&Array.isArray(value[k])?value[k].slice():value[k]]));
+  const receipt=value=>Array.isArray(value)?[]:pick(value);
   const quote=pick(row);
-  for(const k of ['quality','feed'])if(row?.[k]&&typeof row[k]==='object')
-    quote[k]=Array.isArray(row[k])?[]:pick(row[k]);
+  for(const k of ['quality','feed','sourceReceipt']){
+    const part=row?.[k];
+    if(!part||typeof part!=='object')continue;
+    quote[k]=receipt(part);
+    if(k!=='quality'&&!Array.isArray(part)&&part.quality&&typeof part.quality==='object')
+      quote[k].quality=receipt(part.quality);
+  }
   const governanceEvidence=typeof signalGovernanceEvidence==='function'?signalGovernanceEvidence(row,undefined,undefined,true):undefined;
   const original=governanceEvidence&&originalByGovernanceEvidence.get(governanceEvidence);
   return {...extra,sourceRecord:original||row||null,quoteEvidence:quote,conditionEvidence:Array.isArray(row?.conditionEvidence)?row.conditionEvidence:[],conditionCoverage:row?.conditionCoverage||null,
