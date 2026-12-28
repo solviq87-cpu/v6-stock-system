@@ -7,6 +7,9 @@
 // this executor performs the shadow research rollback, not a production approval.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {createRegistry}=require('./learning-profile-registry');
+const {historicalReceiptOK}=require('./historical-market-receipt');
+const {researchInstant}=require('./observed-market-timing');
+const {isAShareCalendarDate,aShareCalendarDate}=require('./a-share-calendar');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const FROZEN_REVIEW_FIELDS={
  requiresOriginalHumanApproval:true,canTrade:false,canNotify:false,
@@ -22,9 +25,20 @@ function assertPrivateAbsolute(p,label){
  }
  return path.resolve(p);
 }
-// The only accepted review is the original factorPromotionReview receipt from
-// evolveShadowFactors: no approvals, no production writes, no independent value.
-function validateShadowReview(review){
+// Do not discard a source veto when projecting the report to its review.
+// A receipt may expire after review but before the CAS operation.
+function assertSource(row,knownBy,at){
+ if(!historicalReceiptOK(row,knownBy))throw Error('影子审阅来源已撤回、失效或晚于审阅');
+ function check(layer){
+  for(const key of ['validUntil','expiresAt']){
+   if(Object.hasOwn(layer,key)&&!(researchInstant(layer[key])>at))
+    throw Error('影子审阅有效期已过或无效');
+  }
+  for(const key of ['quality','feed','sourceReceipt','provenance'])if(layer[key]!=null)check(layer[key]);
+ }
+ check(row);
+}
+function checkReviewFields(review){
  if(!review||typeof review!=='object'||Array.isArray(review))throw Error('缺少原影子晋级回执');
  for(const [key,value] of Object.entries(FROZEN_REVIEW_FIELDS))
   if(review[key]!==value)throw Error('影子回执字段不符：'+key);
@@ -43,7 +57,50 @@ function validateShadowReview(review){
  if((!updated&&review.originalShadowOutcome!=='shadow-unchanged')||
     review.shadowResearchUse!==(updated?'original-shadow-research-only':'not-approved-for-new-shadow-weights')||
     (updated&&review.rollbackReviewSuggested))throw Error('影子回执用途或回退建议冲突');
+ assertSource(review,review.reviewedAt,review.reviewedAt);
+}
+// Mirror the producer, including a newly triggered cooldown after registration.
+// An unregistered research trial is never evidence of prospective approval.
+function validateShadowReview(review){
+ checkReviewFields(review);
+ const {preregistrationStatus:registration,trialStatus:trial,holdoutFirstDay:first,holdoutLastDay:last}=review;
+ const monitoring=registration==='cooldown-monitoring-no-candidate-promoted';
+ if(!monitoring&&registration!=='candidate-committed-before-new-signal'&&registration!=='not-preregistered-legacy-research')
+  throw Error('影子审阅的预注册状态无效');
+ if(trial==='consumed'){
+  if(monitoring||review.rollbackReviewSuggested||!isAShareCalendarDate(first)||!isAShareCalendarDate(last)||
+     first>=last||last>aShareCalendarDate(review.inputsObservedAt))
+   throw Error('影子审阅与已用试验的保留日期或冷却状态冲突');
+ }else if(trial!=='not-evaluated'||first!==null||last!==null||review.originalShadowOutcome!=='shadow-unchanged'){
+  throw Error('影子审阅缺少有效试验或观察期声明');
+ }
  return hash(review);
+}
+function validateArchivedShadowReview(report){
+ const r=report.factorPromotionReview,a=report.trialAudit,p=report.preregistration;
+ checkReviewFields(r);
+ for(const layer of [report,a,...(p==null?[]:[p])])assertSource(layer,r.reviewedAt,r.reviewedAt);
+ if(a.candidateFingerprint!==r.candidateFingerprint||report.packFingerprint!==r.packFingerprint||
+    report.rollbackReviewSuggested!==r.rollbackReviewSuggested)throw Error('影子审阅与试验原件不符');
+ // The old clock-only ledger is readable as a historical observation. It cannot
+ // authorize the executor or prove a rollback. Never downgrade a partial trial.
+ if(!['trialStatus','preregistrationStatus','holdoutFirstDay','holdoutLastDay'].some(k=>Object.hasOwn(r,k))&&
+    p===undefined&&Object.keys(a).length===1&&report.holdout===undefined&&report.shadowWeightsChanged===undefined)
+  return;
+ validateShadowReview(r);
+ const consumed=a.status==='consumed';
+ const expectedStatuses=consumed?['shadow-updated','shadow-retained','paused-market-shock']:
+  ['shadow-recovered','paused-shadow-decay','paused-shadow-cooldown'];
+ if(!expectedStatuses.includes(report.status)||!isAShareCalendarDate(report.lastObservationDay)||
+    p?.status!==r.preregistrationStatus||a.status!==r.trialStatus||a.firstHoldoutDay!==r.holdoutFirstDay||
+    a.lastHoldoutDay!==r.holdoutLastDay||report.shadowWeightsChanged!==(r.originalShadowOutcome==='shadow-updated')||
+    report.holdout?.candidateEvaluated!==consumed||a.canTrade!==false||a.productionWeightsChanged!==false||
+    p.canTrade!==false||p.productionWeightsChanged!==false||report.productionStrategyChanged!==false||
+    report.autoPromotion!==false||(report.status==='shadow-updated')!==report.shadowWeightsChanged||
+    report.rollbackReviewSuggested!==(report.status==='paused-shadow-decay'||report.status==='paused-shadow-cooldown')||
+    !Number.isSafeInteger(a.holdoutDays)||(consumed?
+     a.holdoutDays<5||a.lastHoldoutDay>report.lastObservationDay||a.firstHoldoutDay!==report.holdout.firstFreshDay:
+     a.holdoutDays!==0||report.holdout.firstFreshDay!==null))throw Error('影子试验、预注册或更新声明冲突');
 }
 function rollbackReceiptFile(root,at,candidateFingerprint){
  return path.join(root,'shadow-rollback-'+new Date(at).toISOString().slice(0,10)+'-'+candidateFingerprint.slice(0,12)+'.json');
@@ -69,6 +126,8 @@ function executeShadowRollback({environment,registryRoot,receiptRoot,review,
  const at=clock();
  if(!Number.isSafeInteger(at)||at<review.reviewedAt||at>8640000000000000)
   throw Error('影子回滚时钟无效或早于原审阅');
+ if(validateShadowReview(review)!==reviewFingerprint)throw Error('影子审阅在执行前已改变');
+ assertSource(review,review.reviewedAt,at);
  if(!review.rollbackReviewSuggested)throw Error('原影子审阅没有回退建议');
  const registry=createRegistry(root);
  const before=registry.status();
@@ -119,6 +178,8 @@ function readShadowRollbackReceipt(file){
     typeof receipt.reviewFingerprint!=='string'||!/^[a-f0-9]{64}$/.test(receipt.reviewFingerprint)||
     !Array.isArray(receipt.approvedUses)||receipt.approvedUses.length!==0||
     Object.entries(FROZEN_REVIEW_FIELDS).some(([k,v])=>receipt[k]!==v))throw Error('影子回滚回执完整性无效');
+ assertSource(receipt,receipt.observedAt,receipt.observedAt);
+ assertSource(event,receipt.observedAt,receipt.observedAt);
  return receipt;
 }
-module.exports={executeShadowRollback,readShadowRollbackReceipt,validateShadowReview};
+module.exports={executeShadowRollback,readShadowRollbackReceipt,validateShadowReview,validateArchivedShadowReview};

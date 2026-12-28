@@ -164,3 +164,28 @@ test('rollback must follow the original input and review and cannot reuse an unc
  assert.equal(record.observedAt,r.reviewedAt);
  assert.equal(record.reviewFingerprint,fingerprint);
 });
+test('a clock-only observation, stale receipt or contradictory trial cannot authorize a rollback',t=>{
+ const x=setup(t),r=x.args.review,at=r.reviewedAt;
+ const legacy={...r};
+ const partial=['preregistrationStatus','trialStatus','holdoutFirstDay','holdoutLastDay'];
+ for(const key of partial){
+  const one={...r};delete one[key];delete legacy[key];
+  assert.throws(()=>validateShadowReview(one));
+ }
+ assert.throws(()=>validateShadowReview(legacy));
+ for(const delta of [{preregistrationStatus:'revoked'},{trialStatus:'cancelled'},
+   {trialStatus:'consumed',holdoutFirstDay:'2026-01-02',holdoutLastDay:'2026-01-04'},
+   {firstKnownAt:at+1},{publishedAt:at+1},{quality:{sourceReceipt:{revoked:true}}},
+   {sourceReceipt:{expiresAt:at+1}},{expiresAt:at},{validUntil:null},
+   ...['withdrawn','retracted','revoked','invalidated','superseded'].map(k=>({[k]:true}))]){
+  assert.throws(()=>executeShadowRollback({...x.args,review:{...r,...delta},clock:()=>at+1}));
+  assert.equal(x.r.status().revision,x.expectedRevision);
+  assert.equal(fs.existsSync(x.receiptRoot),false);
+ }
+ const moved={...r};
+ assert.throws(()=>executeShadowRollback({...x.args,review:moved,clock:()=>{moved.revoked=true;return at;}}));
+ assert.equal(x.r.status().revision,x.expectedRevision);
+ assert.equal(fs.existsSync(x.receiptRoot),false);
+ const good=executeShadowRollback({...x.args,review:{...r,firstKnownAt:at,expiresAt:at+2},clock:()=>at+1});
+ assert.equal(good.registryRevisionAfter,x.expectedRevision+1);
+});

@@ -18,7 +18,7 @@ const { spearman } = require('./factor-redundancy.js');
 const { discoverCaptureGaps, createManifest, verifyCanonicalManifestLineage } = require('./factor-maturity-manifest.js');
 const { captureRecoveryPlan } = require('./factor-daily-research-cycle.js');
 const { verifySeedRegistrationMetadata, SEED_MODE } = require('./factor-candidate-prereg.js');
-const { validateShadowReview, readShadowRollbackReceipt } = require('./shadow-rollback-executor.js');
+const { validateShadowReview, validateArchivedShadowReview, readShadowRollbackReceipt } = require('./shadow-rollback-executor.js');
 const { consistentReceipt } = require('./wb122-receipt');
 const { marketEvidenceAdverse } = require('./market-evidence-quality');
 const { barValid } = require('./learning-outcome-integrity.js');
@@ -449,7 +449,7 @@ function persistentRecords(ctx) {
           d.packFingerprint !== ctx.packHash || review.packFingerprint !== d.packFingerprint ||
           review.candidateFingerprint !== d.trialAudit?.candidateFingerprint) continue;
       try {
-        validateShadowReview(review);
+        validateArchivedShadowReview(d);
         if (!(cutoff(d.lastObservationDay) <= review.inputsObservedAt) ||
             d.rollbackReviewSuggested !== review.rollbackReviewSuggested) continue;
         promotionReviews.push({ file: rel, review, day: d.lastObservationDay });

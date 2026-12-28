@@ -419,6 +419,18 @@ test('decay cooldown persists, needs ten subsequent recovered days, then five un
  assert.equal(recovered.shadowWeightsChanged,false);
  assert.deepEqual(recovered.shadowWeights,previous.shadowWeights);
  assert.equal(recovered.rollbackReviewSuggested,false);
+ // Exercise archived reviews from the producer, including legacy research,
+ // the first decline, monitoring and recovery. No reconstructed weights.
+ const {validateArchivedShadowReview,validateShadowReview}=require('../src/core/shadow-rollback-executor');
+ for(const report of [previous,alert,cooling,recovered]){
+  assert.equal(typeof validateShadowReview(report.factorPromotionReview),'string');
+  assert.doesNotThrow(()=>validateArchivedShadowReview(report));
+  for(const patch of [{withdrawn:true},{trialAudit:{...report.trialAudit,status:'cancelled'}},
+    {preregistration:{...report.preregistration,revoked:true}},
+    {shadowWeightsChanged:!report.shadowWeightsChanged},
+    {holdout:{...report.holdout,candidateEvaluated:!report.holdout.candidateEvaluated}}])
+   assert.throws(()=>validateArchivedShadowReview({...report,...patch}));
+ }
  // Exactly the same evidence is not a new evolution iteration.
  assert.equal(evolveShadowFactors(ten,
   {now:finalClock,previous,previousCooldown:recovered}).fingerprint,recovered.fingerprint);
