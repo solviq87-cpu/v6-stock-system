@@ -12,6 +12,24 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const canonical=x=>Array.isArray(x)?x.map(canonical):x&&typeof x==='object'?
  Object.fromEntries(Object.keys(x).sort().map(key=>[key,canonical(x[key])])):x;
 const contextHash=x=>sha(canonical(x));
+const {frozenReplayInputs}=require('./execution-risk');
+// Legacy files can be internally consistent and still have ignored their
+// recorded risk or fee policy. Verify the actual ledger, including when
+// history and config agree. Never classify this as repairable byte damage.
+// Cache only successful exact inputs, never a mutable session or file path.
+const replayChecks=new Set();
+function verifyExecutionHistory(session){
+ if(![...frozenReplayInputs,'feeSchedules'].some(key=>session.history[key]!=null||
+   session.config[key]!=null||session.report.config[key]!=null&&['feeSchedules','riskPolicy'].includes(key)))return;
+ const identity=sha([session.historyHash,sha(session.config),session.reportHash,session.lastDate,session.revision]);
+ if(replayChecks.has(identity))return;
+ if(require('./paper-audit').auditSnapshot(session).length){
+  throw Object.assign(Error('历史报告与独立重新撮合结果不一致，已保留原文件。请核对原风险、费用和成交规则。'),
+   {code:'PAPER_SESSION_REPLAY_CONFLICT'});
+ }
+ if(replayChecks.size>=32)replayChecks.delete(replayChecks.values().next().value);
+ replayChecks.add(identity);
+}
 /** Candles alone do not freeze a historical decision. Membership/security
  * state, dated fees and settlements can change old results without touching
  * OHLCV. Compare only already captured dates: extending an interval or adding
@@ -19,7 +37,7 @@ const contextHash=x=>sha(canonical(x));
  * revisions in its original quarantine; a review cannot replace frozen facts.
  */
 function assertHistoricalContextAppend(previous,next){
- for(const key of require('./execution-risk').frozenReplayInputs){
+ for(const key of frozenReplayInputs){
   if(contextHash(previous[key]??null)!==contextHash(next[key]??null))
    throw Error('历史风控、资金或成交参数被改写，拒绝更新: '+key);
  }
@@ -130,6 +148,7 @@ function validateSession(s){
  if(last.date!==s.lastDate||!Number.isFinite(last.equity)||last.equity<0||!Number.isFinite(last.cash)||last.cash< -0.011||
    Math.abs(last.equity-r.metrics?.finalEquity)>0.011||!Number.isFinite(r.metrics?.finalEquity))fail();
  if(r.cashFlows)reconcileAccount(r);
+ verifyExecutionHistory(s);
  return s;
 }
 const MAX_SESSION_BYTES=60*1024*1024;

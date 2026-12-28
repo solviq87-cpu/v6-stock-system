@@ -29562,6 +29562,7 @@ function handle(req, res, u, body) {
         return reply(409,{ok:false,error:'账户版本已变化，请重新读取核对'});
       return reply(200,{...receipt(saved),updated});
     }catch(e){
+      if(e.code==='PAPER_SESSION_REPLAY_CONFLICT')return reply(409,{ok:false,status:'replay-conflict',error:e.message});
       if(e.path||e.syscall)return reply(503,{ok:false,error:'账本存储异常，请先回读核对'});
       return reply(400,{ok:false,error:String(e.message).slice(0,240)});
     }

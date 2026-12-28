@@ -94,3 +94,31 @@ test('STR08 historical entry settings stay frozen across append without rewritin
   assert.throws(()=>assertAppend(previous,{...next,...changed}),/历史/);
  assert.deepEqual(prior,copy);
 });
+
+test('FN096 self-consistent legacy risk conflicts cannot be read, appended, auto-restored or copied to a backup',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {saveSession,loadSession,recoverSession}=require('../src/core/paper-session');
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'fayo-replay-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const file=path.join(dir,'paper.json'),history={...factorHistory(),riskPolicy:policy};
+ const {session}=buildSession(history,{riskPolicy:policy});
+ saveSession(file,session);
+ const good=fs.readFileSync(file);
+ fs.writeFileSync(file+'.bak',good);
+ const altered=structuredClone(session);
+ altered.report.orders[0].reason='unverified earlier policy';
+ altered.reportHash=require('node:crypto').createHash('sha256').update(JSON.stringify(altered.report)).digest('hex');
+ fs.writeFileSync(file,JSON.stringify(altered));
+ const prior=fs.readFileSync(file),conflict=e=>e.code==='PAPER_SESSION_REPLAY_CONFLICT';
+ for(const op of [()=>loadSession(file),()=>buildSession(history,session.config,altered),
+  ()=>saveSession(file,session),()=>recoverSession(file),()=>recoverSession(file,{dryRun:false})]){
+  assert.throws(op,conflict);
+  assert.deepEqual(fs.readFileSync(file),prior);
+  assert.deepEqual(fs.readFileSync(file+'.bak'),good);
+ }
+ fs.writeFileSync(file+'.bak',prior);
+ fs.writeFileSync(file,'invalid');
+ assert.throws(()=>recoverSession(file,{dryRun:false}),conflict);
+ assert.equal(fs.readFileSync(file,'utf8'),'invalid');
+ assert.deepEqual(fs.readdirSync(dir).filter(f=>f.includes('.corrupt.')),[]);
+});
