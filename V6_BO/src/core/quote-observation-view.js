@@ -237,8 +237,14 @@ function quoteMeasureFields(row){
    (row.volumeShares!=null&&row.volumeShares!==shares);
  const amountUnit=row.amountUnit==='CNY'?'CNY':null;
  const amountMethod=['reported','market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?row.amountMethod:null;
- return {volume,volumeUnit,volumeShares:!conflict&&Number.isSafeInteger(shares)?shares:null,
+ // An explicit estimate or invalidation survives repeated projections. Keep
+ // the raw quantity and its own unit without certifying it as reported shares.
+ const reported=(row.volumeStatus==null||row.volumeStatus==='reported')&&
+   (row.volumeConflict===undefined||row.volumeConflict===false);
+ return {volume,volumeUnit,volumeShares:reported&&!conflict&&Number.isSafeInteger(shares)?shares:null,
    ...(conflict?{volumeUnitConflict:true}:{}),
+   ...(!reported?{volumeStatus:row.volumeConflict===true||row.volumeStatus==='conflict'?'conflict':
+      row.volumeStatus==='estimate'||row.volumeStatus==='estimated'?'estimated':'invalid'}:{}),
    amount:Number.isFinite(row.amount)?row.amount:null,amountUnit,amountMethod};
 }
 // A per-bar declaration can fill a missing receipt field but cannot change
@@ -275,14 +281,30 @@ function dailyMeasureFields(bar,history){
 // A zero turnover value needs a matching zero share count on the same row.
 // Keep missing volume distinct from zero on both ticks and daily receipts.
 function amountReadout(row,volumeShares,amountUnit,amountMethod,receiptConflict=false){
- const amountConflict=receiptConflict||row.amountStatus==='conflict'||
+ const amountConflict=receiptConflict||row.amountStatus==='conflict'||row.amountConflict!==undefined&&row.amountConflict!==false||
    row.amountYuan!=null&&(row.amountYuan!==row.amount||amountUnit!=='CNY'||amountMethod!=='reported')||
    amountMethod==='reported'&&(volumeShares>0&&row.amount===0||volumeShares===0&&row.amount>0);
  const amountStatus=amountConflict?'conflict':row.amount==null?'missing':
    !Number.isFinite(row.amount)||row.amount<0?'invalid':amountUnit!=='CNY'?'unknown-unit':
    amountMethod==='close-times-volume-estimate'||amountMethod==='market-cap-times-turnover-estimate'?'estimate':
-   amountMethod!=='reported'?'unknown-method':row.amount===0&&volumeShares!==0?'unverified-zero':'reported';
+   amountMethod!=='reported'?'unknown-method':
+   row.amountStatus==='estimated'||row.amountStatus==='estimate'?'estimate':
+   row.amountStatus!=null&&row.amountStatus!=='reported'?'invalid':
+   row.amount===0&&volumeShares!==0?'unverified-zero':'reported';
  return {amountStatus,amountYuan:amountStatus==='reported'?row.amount:null};
+}
+// Spot adapters expose turnover in percentage points and float value in
+// yuan. Never substitute total capitalization, nor silently rescale a
+// contradictory unit. These checks do not alter the raw provider record.
+function quoteTurnoverPercent(row){
+ return Number.isFinite(row.turnover)&&row.turnover>=0&&
+   (row.turnoverConflict===undefined||row.turnoverConflict===false)&&
+   (row.turnoverUnit==null||['percent','%'].includes(row.turnoverUnit))?row.turnover:null;
+}
+function quoteFloatCapCny(row){
+ return Number.isFinite(row.floatCap)&&row.floatCap>=0&&
+   (row.floatCapConflict===undefined||row.floatCapConflict===false)&&
+   (row.floatCapUnit==null||row.floatCapUnit==='CNY')?row.floatCap:null;
 }
 // Call while copying this row's price, before it becomes a scored pool row.
 // Never look up a different snapshot by code or grant execution permission.
@@ -622,4 +644,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

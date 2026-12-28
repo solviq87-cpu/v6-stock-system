@@ -10,7 +10,8 @@ const {aShareCalendarDate}=require('./a-share-calendar');
 const {REFRESH_LAYERS}=require('./refresh-cadence');
 
 const identity=['code','quoteAt','receivedAt','quoteSource','priceBasis','price','pct','volume','volumeUnit',
- 'sharesPerLot','volumeShares','amount','amountUnit','amountMethod','turnover','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
+ 'sharesPerLot','volumeShares','volumeUnitConflict','volumeStatus','volumeConflict','amount','amountUnit','amountMethod','amountStatus',
+ 'amountConflict','amountYuan','turnover','turnoverConflict','turnoverUnit','floatCapUnit','floatCapConflict','name','preClose','open','high','low','speed','floatCap','mktcap','tradable','suspended','halt'];
 const {isDeepStrictEqual}=require('node:util');
 const linked=['fieldIssues','speedEvidence','fieldEvidence'];
 const providerKeys=['speed','volumeRatio','fiveMinuteChangePct'];
@@ -128,7 +129,14 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
    preClose:0,mainInflow:0,mainPct:0,volumeRatio:0,fiveMinuteChangePct:0};
  const result={expected:roster.codes.size,received:0,sourceReported:0,sourceUsable:0,expired:0,
   computed:0,backup:0,usable:0,missing:null,providers:[],missingFields};
- if(base)result.baseMaxAgeMs=BASE_QUOTE_MAX_AGE_MS;
+ // Count an intersection on the same code and original receipt. Separate
+ // zero volume from actual activity. Per-field totals may concern disjoint
+ // stocks, and independent capital verification remains a separate check.
+ const paired=()=>({priceVolume:0,zeroVolume:0,withAmount:0,withTurnover:0});
+ if(base){
+  result.baseMaxAgeMs=BASE_QUOTE_MAX_AGE_MS;
+  result.sameStock=paired();
+ }
  const fieldNames=Object.keys(missingFields);
  result.amountRange={within:0,review:0,unknown:0};
  result.byField=Object.fromEntries(fieldNames.map(k=>[k,{valid:0,zero:0,invalid:0,missing:0,usable:0,supplemented:0}]));
@@ -147,6 +155,19 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
   const check=disputed.has(code)||!Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||row.quoteAt>8e15||
     row.tradeDate!=null&&row.tradeDate!==roster.day||aShareCalendarDate(row.quoteAt)!==roster.day?'unknown':m.amountRangeStatus;
   result.amountRange[check]++;
+  if(base){
+   p.sameStock??=paired();
+   if(fresh&&Number.isSafeInteger(m.volumeShares)){
+    for(const target of [result.sameStock,p.sameStock]){
+     target.priceVolume++;
+     if(m.volumeShares===0)target.zeroVolume++;
+     else if(m.amountYuan>0&&check!=='review'){
+      target.withAmount++;
+      if(m.turnover!==null)target.withTurnover++;
+     }
+    }
+   }
+  }
   const validFunds=fresh&&(base?baseMainFlowAtTick:mainFlowAtTick)(row,at);
   for(const key of fieldNames){
    const f=result.byField[key];
@@ -407,7 +428,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
   if(base&&primary)for(const t of result.batchTimings)if(t.repairRound)t.recoveredAtPublication=0;
   const disputedSpeeds=new Set();
   const inputs=result.baseInputs=result.listings?{sameRound:0,complete:0,missingSpeed:0}:null;
-  const {completeDiscoveryFields}=require('./monitor-capacity');
+  const {discoveryMeasures,completeDiscoveryFields}=require('./monitor-capacity');
   const conflict=q=>q&&(q.sourceConflict===true||q.quoteSourceConflict===true||q.conflict===true||
     q.quoteStatus==='conflict'||q.evidenceStatus==='conflict'||q.quoteMissingReason==='conflicting-quote-evidence');
   function duplicateConflict(packets,row,newerThan){
@@ -557,7 +578,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    if(!summary){result.errors++;continue;}
    result.assessedInBatches++;
    if(saved.reused)result.reusedInBatches++;
-   const missingInput=![row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite);
+   const missingInput=!Number.isFinite(row.pct)||!discoveryMeasures(row);
    result[summary.excluded&&!missingInput?'excluded':summary.complete?'completed':'insufficient']++;
    if(summary.hits.length)result.matchedStocks++;
    result.matchedChecks+=summary.hits.length;

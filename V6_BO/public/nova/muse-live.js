@@ -2330,13 +2330,31 @@ function speedCoverageReadout(s,detail=false){
  const providerRows=Array.isArray(r.providers)?r.providers.filter(p=>typeof p?.source==='string'&&p.source.trim()&&
   ['received','reported','usable','noField','invalid'].every(k=>count(p[k]))&&
   p.reported<=p.received&&p.usable<=p.reported&&p.noField<=p.received&&p.invalid<=p.received):[];
+ const paired=(m,total)=>m&&[m.priceVolume,m.zeroVolume,m.withAmount,m.withTurnover].every(count)&&
+  m.priceVolume<=total&&m.zeroVolume<=m.priceVolume&&m.withAmount<=m.priceVolume-m.zeroVolume&&m.withTurnover<=m.withAmount;
+ const pair=r.sameStock,base=a.base10m;
+ const joint=r.baseMaxAgeMs===600000&&a.captureSession?.status==='continuous'&&a.listings.day===s.marketClock.day&&
+  [a.snapshotVersion,a.rosterSha256].every(id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id))&&
+  base?.expected===r.expected&&base.checkedAt===a.publishedAt&&base.maxAgeMs===r.baseMaxAgeMs&&
+  count(base.eligible)&&base.eligible<=r.received&&paired(pair,base.eligible)&&
+  [['price',pair.priceVolume],['volume',pair.priceVolume],['amount',pair.withAmount],['turnover',pair.withTurnover]].every(([k,n])=>{
+   const f=r.byField?.[k];
+   return count(f?.usable)&&f.usable>=n&&f.usable<=base.eligible;
+  })&&providerRows.length===r.providers?.length&&new Set(providerRows.map(p=>p.source)).size===providerRows.length&&
+  providerRows.every(p=>paired(p.sameStock,p.received))&&providerRows.reduce((n,p)=>n+p.received,0)===r.received&&
+  ['priceVolume','zeroVolume','withAmount','withTurnover'].every(k=>providerRows.reduce((n,p)=>n+p.sameStock[k],0)===pair[k]);
+ const sameStock=joint?'<h4>同股量价核对</h4>'+kv([
+  ['同股价格与成交量 / 名册',num(pair.priceVolume)+' / '+num(r.expected)],['其中成交量为零',num(pair.zeroVolume)],
+  ['有成交且有报送金额',num(pair.withAmount)],['其中有报送换手率',num(pair.withTurnover)]])+
+  '<p class="hint">逐股核对本轮 10 分钟内的原始报价。金额剔除与同笔高低价矛盾的记录。换手率按来源报送统计，流通股本独立复算另列。</p>':
+  r.baseMaxAgeMs===600000?'<p>同股量价覆盖待核。</p>':'';
  return '<h3>'+title+'</h3>'+kv([['本轮名册',num(r.expected)],['收到报价',num(r.received)],['供应商原速有值',num(r.sourceReported)],
   ['供应商原速可用',num(r.sourceUsable)],['原速因时效过期',num(r.expired)],['备用来源原速可用（子集）',num(r.backup)],
   [r.baseMaxAgeMs===600000?'基础初筛可用 / 名册':'原策略可用 / 名册',num(r.usable)+' / '+num(r.expected)],[r.baseMaxAgeMs===600000?'未取得基础涨速':'未取得原策略可用涨速',num(r.missing)],['原策略同窗补算可用',num(r.computed)]])+
   '<p class="hint">系统精确 60 秒涨幅在重点股观察中另列。供应商原速保留原字段口径，备用来源计入可用原速。</p>'+
   '<details><summary>各来源与字段缺项</summary><p>按基础报价来源分组。跨来源补入的原速单列，归属东财 f22，不作为基础报价源自产。</p>'+(providerRows.length?providerRows.map(p=>'<h4>'+text(p.source)+'</h4>'+kv([
-   ['收到报价',num(p.received)],['原速有值',num(p.reported)],['原速可用',num(p.usable)],['其中同刻补入',num(p.supplemented)],['缺原速字段',num(p.noField)],['原速无效',num(p.invalid)]])).join(''):
-   '<p>来源明细未知。</p>')+'<h4>已返回名册股的字段缺项</h4>'+
+   ['收到报价',num(p.received)],...(joint?[['同股价格与成交量',num(p.sameStock.priceVolume)],['量价、金额及换手率齐备',num(p.sameStock.withTurnover)]]:[]),['原速有值',num(p.reported)],['原速可用',num(p.usable)],['其中同刻补入',num(p.supplemented)],['缺原速字段',num(p.noField)],['原速无效',num(p.invalid)]])).join(''):
+   '<p>来源明细未知。</p>')+sameStock+'<h4>已返回名册股的字段缺项</h4>'+
   '<p class="hint">每项以本轮收到报价的 '+num(r.received)+' 只名册股为分母。同一只股票可能有多个字段缺项。</p>'+
   kv(fieldRows.map(([label,n])=>[label,num(n)]))+
   extra+

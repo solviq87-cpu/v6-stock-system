@@ -5,7 +5,7 @@ const A=require('../../analysis');
 const {createHash}=require('node:crypto');
 const {createSettledDailyResearchFilter,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid}=require('../core/kline-source-continuity');
 const {trendFundWindow}=require('../core/fund-history-cache');
-const {batchDiscoveryCodes,discoverySpeedReceipt}=require('../core/monitor-capacity');
+const {batchDiscoveryCodes,discoveryMeasures,discoverySpeedReceipt}=require('../core/monitor-capacity');
 const {markRule,originalRuleFamily,signalFamily}=require('../core/radar-rule-execution');
 const {quoteSourceIsLiveObservation}=require('../core/quote-observation-view');
 const {patternConfig,capturePatternChecks}=require('../core/radar-pattern-execution');
@@ -89,7 +89,7 @@ function createOpportunityEvaluator({quotes,now,getHistory=()=>null,getFundDays=
     conditionIdentity:s.conditionEvidence.map(c=>[c?.id,c?.operator,c?.threshold,c?.value,c?.source,c?.updatedAt]),signalId:s.signalId}));
   const earlyWindow=Number.isFinite(q.pct)&&q.pct>=-1&&q.pct<2;
   const eligible=!blocked&&(admittedHere||sealed||native.length>0||earlyWindow)&&
-   (native.length>0||[q.amount,q.turnover,q.floatCap].every(Number.isFinite)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
+   (native.length>0||discoveryMeasures(input)&&q.amount>=2e8&&q.turnover>=2&&q.turnover<=15&&q.floatCap>=35e8);
   return {q,speed,admittedHere,blocked,sealed,native,earlyWindow,eligible};
  }
  function prepare(input){

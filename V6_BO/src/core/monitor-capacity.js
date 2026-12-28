@@ -1,6 +1,6 @@
 'use strict';
 const {isPublicDiscovery}=require('./intraday-discoveries');
-const { baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence,quoteRecordId,QUOTE_NOTIFY_MAX_AGE_MS } = require('./quote-observation-view');
+const { quoteMeasureFields,amountReadout,quoteTurnoverPercent,quoteFloatCapCny,baseQuoteEligibility,baseProviderQuoteEvidence,quoteUseEligibility,nativeSpeedEvidence,quoteRecordId,QUOTE_NOTIFY_MAX_AGE_MS } = require('./quote-observation-view');
 const { aShareCalendarDate, MAX_MARKET_INSTANT } = require('./a-share-calendar');
 const { intradayDiscoveries } = require('./intraday-discoveries');
 const { isWatchCode } = require('./fast-stock-watch');
@@ -23,15 +23,29 @@ function heldCodes(accounts) {
     Object.keys(account?.positions || {}).filter(code => /^\d{6}$/.test(code))))];
 }
 const batchCache=new WeakMap();
+// Keep the original five inputs. Older in-process nominations omitted
+// amount metadata. Do not infer an amount from volume or a market value.
+function discoveryMeasures(row){
+  if(!Number.isFinite(row?.amount)||row.amount<0||quoteTurnoverPercent(row)===null||quoteFloatCapCny(row)===null)return false;
+  const {volumeShares,amountUnit,amountMethod}=quoteMeasureFields(row);
+  if(row.amountUnit==null||row.amountMethod==null){
+    // A legacy internal nomination may omit one or both declarations.
+    // Preserve compatibility for that path only, never in reported coverage.
+    return (row.amountUnit==null||amountUnit==='CNY')&&(row.amountMethod==null||amountMethod==='reported')&&
+      (row.amountStatus==null||row.amountStatus==='reported')&&(row.amountConflict===undefined||row.amountConflict===false)&&
+      (row.amountYuan==null||row.amountYuan===row.amount)&&(volumeShares==null||(volumeShares===0)===(row.amount===0));
+  }
+  return amountReadout(row,volumeShares,amountUnit,amountMethod).amountStatus==='reported';
+}
 function discoveryInputs(row){
   return typeof row?.code==='string'&&/^(?:00|30|60)\d{4}$/.test(row.code)&&
     typeof row.name==='string'&&row.name.trim()&&!isJunkName(row.name)&&
-    [row.pct,row.turnover,row.amount,row.floatCap].every(Number.isFinite)&&
+    Number.isFinite(row.pct)&&discoveryMeasures(row)&&
     row.pct>=2&&row.pct<8&&row.turnover>=2&&row.turnover<=15&&row.amount>=2e8&&row.floatCap>=35e8;
 }
 const missingSpeed=row=>row.speed==null&&!row.fieldIssues?.f22&&row.priceBasis==='unadjusted';
 function discoverySpeedReceipt(row,now){
-  if(![row?.pct,row?.speed,row?.turnover,row?.amount,row?.floatCap].every(Number.isFinite))return null;
+  if(!Number.isFinite(row?.pct)||!Number.isFinite(row.speed)||!discoveryMeasures(row))return null;
   return baseProviderQuoteEvidence(row,'speed',now);
 }
 function completeDiscoveryFields(row,now=row?.receivedAt){
@@ -419,4 +433,4 @@ function monitorEvidenceForRuntime(receipt,accounts,now){
   return {scope:HELD_SCOPE,status:data.status,checkedAt:data.checkedAt,observedAt:now,populationHash:data.populationHash,
     expectedSymbols:data.expectedSymbols,requestedSymbols:data.requestedSymbols,freshSymbols,conflictingSymbols:data.conflictingSymbols,verifiedExternal:false};
 }
-module.exports = { discoverySpeedReceipt, recoveredSpeedCodes, createSpeedObservationContinuation, completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, reviewDiscoveryNominations, HELD_SCOPE, heldPopulationHash };
+module.exports = { discoveryMeasures, discoverySpeedReceipt, recoveredSpeedCodes, createSpeedObservationContinuation, completeDiscoveryFields, batchDiscoveryCodes, MONITOR_CAPACITY, heldCodes, monitorPlan, monitorCoverage, monitorEvidenceForRuntime, reviewDiscoveryNominations, HELD_SCOPE, heldPopulationHash };

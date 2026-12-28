@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {quoteTurnoverPercent,quoteFloatCapCny,providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent,sameQuotedPrice}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -72,7 +72,7 @@ function quoteNumbers(row){
    row.low<=price&&row.high>=price&&(!positive(row.open)||row.open>=row.low&&row.open<=row.high)
    ?quoteAmplitude(row.high,row.low,preClose):null,
   open:positive(row.open)?row.open:null,high:positive(row.high)?row.high:null,low:positive(row.low)?row.low:null,
-  turnover:quantity(row.turnover),floatCap:quantity(row.floatCap),mktcap:quantity(row.mktcap)};
+  turnover:quoteTurnoverPercent(row),floatCap:quoteFloatCapCny(row),mktcap:quantity(row.mktcap)};
 }
 // Source identity and time are atomic. An equal-time contradiction must not
 // be decided by arrival order. A newer partial observation never borrows data.
@@ -118,7 +118,7 @@ function pairedVolume(a,b){
   trusted:true});
  if(!day||[a,b].some(row=>row.tradeDate!=null&&row.tradeDate!==day||
     !rawDay(row.receivedAt)||row.receivedAt<row.quoteAt||!retainableQuote(row)||!positive(row.price)||
-    !knownSources.has(row.quoteSource)||quoteMeasureFields(row).volumeUnitConflict))return null;
+    !knownSources.has(row.quoteSource)||!Number.isSafeInteger(quoteMeasureFields(row).volumeShares)))return null;
  const result=require('./volume-consistency').compareVolumes(input(a),input(b));
  return result.accepted?result:null;
 }

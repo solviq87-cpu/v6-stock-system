@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
-const {closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
+const {amountReadout,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
@@ -149,9 +149,7 @@ function quoteTurnover(roster,row,batchAt){
 }
 function compareQuoteShares(cap,row,m,batchAt){
  if(!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
-    row.halt||row.suspended||row.tradable===false||row.turnoverConflict||
-    row.turnoverUnit!=null&&!['percent','%'].includes(row.turnoverUnit)||
-    !Number.isFinite(row.turnover)||row.turnover<0)return null;
+    row.halt||row.suspended||row.tradable===false||quoteTurnoverPercent(row)===null)return null;
  return compareShares(cap,m.volumeShares,row.turnover,batchAt);
 }
 
@@ -225,9 +223,10 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
  else if(batchAt-q.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)summary.expiredWhileWaiting++;
  else summary.inWindowAtBatch++;
  const m=quoteMeasureFields(row);
+ const {amountStatus}=amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod);
  if(m.volumeShares!=null)summary.volumeUnits[m.volumeUnit]=(summary.volumeUnits[m.volumeUnit]||0)+1;
  if(m.volumeShares===0)summary.zeroVolume.push({code:row.code,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
-  zeroAmount:m.amountMethod==='reported'&&m.amountUnit==='CNY'&&m.amount===0,
+  zeroAmount:amountStatus==='reported'&&m.amount===0,
   invalidPrices:['open','high','low'].filter(k=>Number.isFinite(row[k])&&row[k]<=0)});
  function field(name,value,issue){
   const counts=summary.fields[name]??={present:0,zero:0,missing:0,invalid:0,estimated:0,conflict:0};
@@ -238,12 +237,12 @@ function observeMeasurements(sources,row,q,batchAt,roster,base){
   const v=row[k];
   field(k,v,Number.isFinite(v)&&v<=0?'invalid':null);
  }
- field('volumeShares',m.volumeShares,m.volumeUnitConflict?'conflict':row.volume!=null&&m.volumeShares==null?'invalid':null);
- field('amountYuan',row.amount,row.amount==null?null:
-   !Number.isFinite(row.amount)||row.amount<0||m.amountUnit!=='CNY'?'invalid':
-   m.amountMethod!=='reported'?m.amountMethod?'estimated':'invalid':
-   row.amount===0&&m.volumeShares>0||row.amount>0&&m.volumeShares===0?'conflict':null);
- field('turnover',row.turnover,Number.isFinite(row.turnover)&&row.turnover<0?'invalid':null);
+ field('volumeShares',m.volumeShares,m.volumeUnitConflict||row.volumeConflict===true||row.volumeStatus==='conflict'?'conflict':
+   row.volumeStatus==='estimated'||row.volumeStatus==='estimate'?'estimated':row.volume!=null&&m.volumeShares==null?'invalid':null);
+ field('amountYuan',row.amount,amountStatus==='estimate'?'estimated':amountStatus==='conflict'?'conflict':
+   amountStatus==='reported'||amountStatus==='missing'?null:'invalid');
+ field('turnover',row.turnover,row.turnoverConflict===true?'conflict':
+   row.turnover!=null&&quoteTurnoverPercent(row)===null?'invalid':null);
  field('pct',row.pct);
  // A field's presence, original clock and permission to use it for
  // screening are different facts. Never promote these counts to signals.

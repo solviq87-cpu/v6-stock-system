@@ -1558,3 +1558,32 @@ test('WB04 Muse consumes the committed governance projection without granting li
  assert.match(orphan,/未取得本交易日对应版本的发布回执/);assert.match(orphan,/id="quoteGovernance"/);
  matchReceipt(orphan,'发布时有效观察','1');
 });
+
+test('MD13 same-stock detail uses a real batch intersection and refuses inconsistent nested counts',()=>{
+ const {createMarketBatchEvidence}=require('../src/core/market-batch-evidence');
+ const day='2026-12-17',at=Date.parse(day+'T10:10:00+08:00');
+ const stage=createMarketBatchEvidence({clock:()=>at,active:()=>true,candidates:()=>[],prior:()=>null,
+  readFunds:()=>null,readHistory:()=>new Map(),sessionAt:()=>({day:'20261217',openDay:true})});
+ const rows=[{},{volume:0,amount:0},{turnover:null},{volume:null},{amount:null}].map((extra,i)=>({
+  code:String(600000+i),quoteSource:'eastmoney',quoteAt:at,receivedAt:at,priceBasis:'unadjusted',price:10,
+  pct:1,speed:0,volume:100,volumeUnit:'lots',amount:100000,amountUnit:'CNY',amountMethod:'reported',turnover:3,...extra}));
+ const roster={day,receivedAt:at-1,codes:new Set([...rows.map(q=>q.code),'600005']),sha256:'b'.repeat(64)};
+ const a=stage.commit(rows,'a'.repeat(64),at,roster).result;
+ const html=batchReceiptReadout(a)();
+ matchReceipt(html,'同股价格与成交量 / 名册','4 / 6');
+ matchReceipt(html,'其中成交量为零','1');
+ matchReceipt(html,'有成交且有报送金额','2');
+ matchReceipt(html,'其中有报送换手率','1');
+ matchReceipt(html,'量价、金额及换手率齐备','1');
+ assert.match(html,/流通股本独立复算另列/);
+ for(const change of [x=>x.speedCoverage.sameStock.withTurnover=4,x=>x.speedCoverage.sameStock.zeroVolume=-1,
+   x=>x.speedCoverage.providers[0].sameStock.withAmount=0,x=>x.speedCoverage.byField.volume.usable=1,
+   x=>x.rosterSha256='missing',x=>x.captureSession.status='crossed',x=>delete x.speedCoverage.sameStock]){
+  const b=structuredClone(a);
+  change(b);
+  const detail=batchReceiptReadout(b)();
+  assert.match(detail,/同股量价覆盖待核/);
+  assert.doesNotMatch(detail,/同股价格与成交量/);
+ }
+ assert.doesNotMatch(batchReceiptReadout(a,'2026-12-18')(),/同股价格与成交量/);
+});
