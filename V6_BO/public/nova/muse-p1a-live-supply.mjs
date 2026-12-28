@@ -18,6 +18,7 @@
 // acceptance 恒 not-formally-accepted，partial≠转完整/签收。
 import { payloadRejection } from './muse-wiring-state.mjs';
 import { P1A_SPEC63_SUPPLY } from './muse-p1a-closeout.mjs';
+import { p1aScanPublication } from './muse-p1a43-extract.mjs';
 import { produceEV14, produceEV08, fetchEvidenceOf }
   from './muse-01-closeout4.mjs'; // 01闭环:EV14/EV08页面生产者
 
@@ -38,11 +39,12 @@ const nonNegInt = (v) => Number.isSafeInteger(v) && v >= 0
   ? v : null;
 
 // 单来源对象分母候选：{values:Set, sources:[], illegal:[]}
-function denomFrom(obj, sourceLabel) {
+function denomFrom(obj, sourceLabel, scan) {
   const values = new Set(), sources = [], illegal = [];
   if (!isObj(obj) || payloadRejection(obj))
     return { values, sources, illegal, day: null };
   for (const k of DENOM_KEYS) {
+    if (scan && k === 'totalStocks') continue;
     if (obj[k] === undefined || obj[k] === null) continue;
     const v = nonNegInt(obj[k]);
     if (v === null) { illegal.push(`${sourceLabel}.${k}`); continue; }
@@ -86,8 +88,13 @@ export function deriveP1aLiveSupply(fetchedByRoute, opts = {}) {
     if (spec.supply !== 'poolBoard+denominator') continue;
     const src = poolSourceObject(spec, routeTable);
     if (!src) continue;
+    const scan = p1aScanPublication(spec.poolRoute, src.obj, opts ?? {});
+    if (scan === null) {
+      conflicts.push(spec.id + ' 原扫描范围、分页或时点未通过核验');
+      continue;
+    }
     const { values, sources, illegal, day } =
-      denomFrom(src.obj, src.label);
+      denomFrom(src.obj, src.label, scan);
     for (const f of illegal)
       conflicts.push(`${spec.id} 分母字段非法不供:${f}`);
     if (!values.size) continue;
@@ -107,11 +114,17 @@ export function deriveP1aLiveSupply(fetchedByRoute, opts = {}) {
       continue;
     }
     const value = [...values][0];
+    const legacy = !scan && (spec.id === 'POOL02' || spec.id === 'POOL11');
+    // Older route dumps can corroborate an explicit scanned number, never
+    // supply one from hit count alone and never authenticate the publication.
+    if (legacy && src.obj.totalScanned !== value) continue;
     poolDenominators[spec.id] = Object.freeze({
       denominator: value, day: supplyDay,
+      ...(legacy ? { publicationUnconfirmed: true } : {}),
       source: sources.join('+') });
     denominatorSources.push(Object.freeze({
       id: spec.id, poolName: spec.poolName, value,
+      ...(legacy ? { publicationUnconfirmed: true } : {}),
       day: supplyDay, source: sources.join('+') }));
   }
   const directViewIds = Object.values(P1A_SPEC63_SUPPLY)

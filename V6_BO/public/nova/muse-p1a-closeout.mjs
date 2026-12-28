@@ -12,7 +12,7 @@ import { redactText } from './muse-wiring-sensitive.mjs';
 // 统一派发，不复制实现）；m09x 子集8条同源。编号清单亦由该文件
 // 定义并在此 re-export，避免循环导入。
 import { P1A_MEDIUM21_IDS, P1A43_IDS, P1A43_COMPLEX22_IDS,
-  P1A43_EXTRACTORS } from './muse-p1a43-extract.mjs';
+  P1A43_EXTRACTORS, p1aScanKind as scanKind, p1aScanPublication } from './muse-p1a43-extract.mjs';
 export { P1A_MEDIUM21_IDS, P1A43_IDS, P1A43_COMPLEX22_IDS };
 // 中央集成路1（2026-12-19）：181 中 P1-A17 的两孤儿模块接回
 // dispatchP1a 唯一派发真源（hub dispatchIntegrated / 候选
@@ -878,7 +878,8 @@ export const P1A_SPEC63_SUPPLY = Object.freeze(Object.fromEntries(
         : spec.route ? 'route-table' : 'direct-view',
       ...(def ? { poolName: spec.poolName, poolSource: def.source,
         poolRoute: def.route ?? null,
-        denominatorFrom: 'denominator|totalScanned|totalStocks'
+        denominatorFrom: scanKind(def.route) ? 'totalScanned（原扫描回执已评估行数）'
+          : 'denominator|totalScanned|totalStocks'
           + '|universeCount|scannedCount（源对象/meta/'
           + 'opts.poolDenominators，须同日多源一致）' } : {}),
     })];
@@ -889,11 +890,12 @@ export const P1A_SPEC63_SUPPLY = Object.freeze(Object.fromEntries(
 // 恒真，明确排除。
 const DENOM_KEYS = ['denominator', 'totalScanned', 'totalStocks',
   'universeCount', 'scannedCount'];
-function denomCandidatesFrom(obj, source, poolDay, out, conflicts) {
-  if (!isObj(obj)) return;
+function denomCandidatesFrom(obj, source, poolDay, out, conflicts, scan = false) {
+  if (!isObj(obj) || obj.publicationUnconfirmed === true) return;
   const srcDay = day10(obj.day ?? obj.tradeDate ?? obj.snapshotDay
     ?? obj.auctionDay);
   for (const k of DENOM_KEYS) {
+    if (scan && k === 'totalStocks') continue;
     if (obj[k] === undefined || obj[k] === null) continue;
     const v = nonNegInt(obj[k]);
     if (v === null) {
@@ -913,17 +915,18 @@ function denomCandidatesFrom(obj, source, poolDay, out, conflicts) {
 // 其一：冲突 + 不供数，missing 如实。
 function poolDenominator(spec, payload, row, opts, poolDay, conflicts) {
   const cands = [];
-  denomCandidatesFrom(row, 'poolBoardRow', poolDay, cands, conflicts);
-  denomCandidatesFrom(row?.meta, 'poolBoardRow.meta', poolDay,
-    cands, conflicts);
   const def = poolDefFor(spec);
   const state = isObj(payload?.['/api/state'])
     ? payload['/api/state'] : null;
-  if (def?.route) denomCandidatesFrom(payload?.[def.route],
-    def.route, poolDay, cands, conflicts);
+  const scan = scanKind(def?.route);
+  const close = state?.closeSession?.cards?.[def?.id];
+  denomCandidatesFrom(row, 'poolBoardRow', poolDay, cands, conflicts, scan);
+  denomCandidatesFrom(row?.meta, 'poolBoardRow.meta', poolDay, cands, conflicts, scan);
+  if (def?.route && !(scan && close)) denomCandidatesFrom(payload?.[def.route],
+    def.route, poolDay, cands, conflicts, scan);
   if (state && def) {
-    denomCandidatesFrom(state.closeSession?.cards?.[def.id],
-      `closeSession.cards.${def.id}`, poolDay, cands, conflicts);
+    denomCandidatesFrom(close,
+      `closeSession.cards.${def.id}`, poolDay, cands, conflicts, scan);
     if (def.kind === 'state') denomCandidatesFrom(state[def.key],
       `/api/state.${def.key}`, poolDay, cands, conflicts);
     if (def.kind === 'ranked' || def.kind === 'focused') {
@@ -958,6 +961,8 @@ function poolDenominator(spec, payload, row, opts, poolDay, conflicts) {
   // Retain the diagnostics above, without making a denominator from them.
   if (row?.meta?.publicationUnconfirmed || (row && def?.route &&
       ['quant','matches','intraday','wash'].includes(def.id) && !Array.isArray(row.rows)))
+    return null;
+  if (scan && row && !p1aScanPublication(def.route, close ?? payload[def.route], opts))
     return null;
   return cands[0] ?? null;
 }
@@ -1238,6 +1243,7 @@ function extractBySpec423(key, payload, opts) {
   let base = null; let sourceRoute = spec.route ?? null;
   let payloadSource = 'none';
   let denominatorSupply = null;
+  let scanPublication;
   // 宿主逐条直供（opts.supplyById[id]）：只在路由表/直供无本条
   // 载荷时兜底，不覆盖已取回包；形状仍过同一翻译+规格判定。
   const hostSupply = isObj(nopts.supplyById?.[key])
@@ -1248,7 +1254,7 @@ function extractBySpec423(key, payload, opts) {
       payloadSource = 'route-table-poolBoard';
       try {
         row = poolBoard(payload, nopts.role ?? null,
-          { expectDay: nopts.day ?? null })
+          { expectDay: nopts.day ?? null, now: nopts.nowAt })
           .find(r => r.pool === spec.poolName) ?? null;
       } catch { row = null; }
     } else if (Array.isArray(payload?.poolBoardRows)) {
@@ -1328,6 +1334,24 @@ function extractBySpec423(key, payload, opts) {
   } else if (hostSupply) {
     base = { ...hostSupply }; payloadSource = 'opts.supplyById';
   }
+  if (payloadSource === 'route-table' && scanKind(spec.route)) {
+    scanPublication = p1aScanPublication(spec.route, payload[spec.route], nopts);
+    if (scanPublication === null) conflicts.push('原扫描范围、分页或时点未通过核验');
+    if (scanPublication) {
+      // The legacy countRows contract checks page length. Preserve both
+      // counts, plus the original clock and cursor coordinates for review.
+      base.asOf = new Date(scanPublication.asOf).toISOString();
+      base.count = scanPublication.returned;
+      derived.push('asOf<=epoch-ms','count<=verified-page.items.length');
+      if (scanPublication.limit != null) {
+        base.page = 1 + scanPublication.offset / scanPublication.limit;
+        base.pageSize = scanPublication.limit;
+        base.matchCoverage = base.coverage;
+        delete base.coverage;
+        derived.push('page<=offset/limit+1','pageSize<=limit','matchCoverage<=coverage');
+      }
+    }
+  }
   base = translateSpecSupply(spec, isObj(base) ? base : {}, nopts,
     derived, conflicts);
   // 字段派生（仅缺失且有真源字段时，逐项标注不冒充直供）
@@ -1363,6 +1387,7 @@ function extractBySpec423(key, payload, opts) {
     state, ok: deriveP1aOk({ state, payloadSource }), level: r.level,
     route: 'p1a-dispatch', sourceRoute, payloadSource,
     derivedFields: derived, missing, conflicts,
+    ...(scanPublication && state === 'partial' ? { scanPublication } : {}),
     ...(denominatorSupply
       ? { denominatorSupply } : {}),
     supply: P1A_SPEC63_SUPPLY[key],
@@ -1677,11 +1702,22 @@ export function auditP1aRealPayloads(input = {}, opts = {}) {
       ? { poolDenominators: inp.poolDenominators } : {}),
     supplyById: { ...(isObj(o.supplyById) ? o.supplyById : {}),
       ...payloadById } };
+  const owner = o.role === 'edit' && (!('sessionRole' in o) || o.sessionRole === 'edit')
+    && (!('authenticated' in o) || o.authenticated === true) && !o.fetchedCrossDay;
   const items = P1A_ALL_EXTRACTOR_IDS.map((id) => {
     const payload = id in payloadById ? payloadById[id]
       : routeTable ?? {};
     const r = dispatchP1a(id, payload, dispatchOpts);
+    const spec = P1A_SPEC63_SUPPLY[id];
+    // Historical fixtures without original receipts can still describe
+    // the shape of a response. They cannot establish an observed scan.
+    const originalScan = scanKind(spec?.route)
+      ? !(id in payloadById) && r.payloadSource === 'route-table' && !!r.scanPublication
+      : scanKind(spec?.poolRoute) || id === 'POOL10'
+        ? !(id in payloadById) && r.payloadSource === 'route-table-poolBoard' && !!r.denominatorSupply
+        : true;
     const verified = sourceKind === 'fetched'
+      && owner && originalScan
       && ['partial', 'ready'].includes(r.state)
       && !['none', 'p1a-ledger7-isolated']
         .includes(r.payloadSource);
@@ -1697,6 +1733,7 @@ export function auditP1aRealPayloads(input = {}, opts = {}) {
         ? { externalRemaining: r.externalRemaining } : {}),
       ...(r.closure ? { closure: r.closure } : {}),
       supplyNeed: p1aSupplyNeed(id),
+      ...(r.scanPublication ? { scanPublication: r.scanPublication } : {}),
       ...(r.denominatorSupply
         ? { denominatorSupply: r.denominatorSupply } : {}),
       realPayloadVerified: verified,

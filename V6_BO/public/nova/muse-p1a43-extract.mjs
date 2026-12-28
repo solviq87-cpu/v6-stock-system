@@ -11,7 +11,11 @@
 // p1a43CoreChain 在 muse-p1a-closeout（避免循环导入），集成 hub
 // dispatchIntegrated 经 dispatchP1a 消费；真实回包/数据源/真机
 // 仍归主工程集成，externalRemaining 不因提取接线消失。
-import { payloadRejection } from './muse-wiring-state.mjs';
+import { payloadRejection, readableSection, hasAccessorProperty, simulatedMarker,
+  isStrictDateString } from './muse-wiring-state.mjs';
+import { closedPoolArchiveState, poolArchiveDate, poolReportedCount, receiptLayers }
+  from './pool-receipt.mjs';
+import { quantResearchClock } from './close-scan-panel.mjs';
 import { redactText } from './muse-wiring-sensitive.mjs';
 import { poolBoard } from './muse-wiring-shell.mjs';
 import { SPECS_423 } from './muse-semantics-423.mjs';
@@ -131,6 +135,65 @@ function rateCheck(out, claimed, num, den, label) {
   if (claimed !== null && out.recalculatedRate !== null
       && Math.abs(claimed - out.recalculatedRate) > 0.11)
     out.conflicts.push(`${label}与复算${num}/${den}不符`);
+}
+
+export const p1aScanKind = route => route === '/api/quant-picks' ? 'quant'
+  : route === '/api/v6/matches' ? 'matches' : null;
+// C03 / FN003 / FN009. For the published six-rule list totalStocks is
+// the hit count. Only totalScanned describes the evaluated universe.
+// Undefined keeps pre-receipt evidence available for shape checks. Null
+// means a declared native publication failed validation.
+export function p1aScanPublication(route, data, opts = {}) {
+  const kind = p1aScanKind(route);
+  if (!kind || !isObj(data)) return undefined;
+  if (hasAccessorProperty(data)) return null;
+  if (!['scanCoverage','snapshotId','stockSnapshotVersion','stockSnapshotAt',
+      'matchListComplete','asOf','offset'].some(k => k in data)) return undefined;
+  const scope = data.scanCoverage;
+  const now = timeMs(opts.nowAt ?? opts.now ?? Date.now());
+  const archive = closedPoolArchiveState(data, opts.day ?? opts.tradeDay);
+  if (!isObj(scope) || !readableSection(data) || payloadRejection(data)
+      || simulatedMarker(data) || !archive.day || !['same-session','live'].includes(archive.state)
+      || 'sessionRole' in data && data.sessionRole !== 'edit'
+      || 'authenticated' in data && data.authenticated !== true
+      || data.snapshotId != null && (typeof data.snapshotId !== 'string' || !/^[a-f0-9]{24}$/.test(data.snapshotId))
+      || !Number.isSafeInteger(now) || !Number.isSafeInteger(data.asOf) || data.asOf > now
+      || [data.day,data.tradeDate,opts.day,opts.tradeDay].some(
+        d => d != null && poolArchiveDate(d) !== archive.day)) return null;
+  const clock = quantResearchClock(data, now);
+  if (clock && clock.state !== 'research') return null;
+  const reported = poolReportedCount(data, kind, archive);
+  if (reported == null || scope.evaluated !== data.totalScanned
+      || [data.reportedCount,scope.reportedHits].some(n => n != null && n !== reported)
+      || [data.denominator,data.universeCount,data.scannedCount].some(n => n != null && n !== data.totalScanned))
+    return null;
+  for (const source of [data,scope,data.coverage,...data.items]) {
+    for (const layer of receiptLayers(source)) {
+      if (layer == null) continue;
+      if (!readableSection(layer)) return null;
+      for (const k of ['firstKnownAt','knownAt','availableAt','capturedAt','revisedAt',
+          'recordedAt','receivedAt','expiresAt','validUntil']) {
+        const v = layer[k];
+        if (v == null) continue;
+        const at = typeof v === 'string' && isStrictDateString(v)
+          && /T.*(?:Z|[+-]\d\d:\d\d)$/.test(v) ? Date.parse(v) : v;
+        const expiry = k === 'expiresAt' || k === 'validUntil';
+        if (!Number.isSafeInteger(at) || at <= 0 || (expiry ? at < now : at > now)) return null;
+      }
+    }
+  }
+  const receipt = { snapshotId: data.snapshotId ?? null, snapshotDay: archive.day,
+    asOf: data.asOf, totalScanned: data.totalScanned, reported, returned: data.items.length };
+  if (kind === 'matches') {
+    const { coverage, offset, limit } = data;
+    if (coverage?.candidateUniverse !== 'server-available-stocks'
+        || coverage.fullMarketCertified !== false || coverage.allStrategyEngines !== false
+        || data.matchCoverage != null || offset % limit !== 0
+        || data.page != null && data.page !== 1 + offset / limit
+        || data.pageSize != null && data.pageSize !== limit) return null;
+    Object.assign(receipt,{ offset,limit });
+  }
+  return receipt;
 }
 
 // C03 机会池七池：复用 poolBoard（候选/核心链同一真源）逐池核
