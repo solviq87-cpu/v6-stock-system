@@ -12716,7 +12716,7 @@ function pushAll(text, force, opts) {
   }
   // 只有确认未发送时才撤销消息额度、个股占位和模块配额。回执未知时保留占位，避免重复投递。
   const _undo = opts && opts.undo;
-  let _released=false;
+  let _released=false, missingChannelLogged=false;
   const _release = (why,deliveryAudit) => {
     if (_released) return;
     _released = true;
@@ -12730,8 +12730,15 @@ function pushAll(text, force, opts) {
       for (const mm of ms) { try { if (modDayRelease(mm) === false && typeof _modDay !== 'undefined' && _modDay.n[mm] > 0) otherReleased = false; } catch { otherReleased = false; } }
     }
     try {
-      if (messageReleased && otherReleased)
-        return pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' },deliveryAudit))===true;
+      if (messageReleased && otherReleased) {
+        const archived=pushLog('↩️ 占位已退回', text, _extra({ note: '未发送（' + why + '），消息额度和相关占位已退回' },deliveryAudit))===true;
+        // A failed channel is terminal here. Suppress repeated health
+        // diagnostics only once the denial AND the rollback are durable.
+        if(archived&&missingChannelLogged&&why==='私密通道未配置'&&typeof opts.onMissingChannelArchived==='function'){
+          try{opts.onMissingChannelArchived();}catch{}
+        }
+        return archived;
+      }
       else pushLog('↩️ 占位退回待核验', text, _extra({ note: '未发送（' + why + '），' +
         (!messageReleased ? '消息额度退回未确认；' : '') + (!otherReleased ? '部分相关占位退回未确认' : '其他占位已执行退回') },deliveryAudit));
     } catch (e) { console.error('[gov] 占位回滚记录失败:', e && e.message); }
@@ -12787,11 +12794,8 @@ function pushAll(text, force, opts) {
   } catch {}
   if (!privReady()) {
     _pushLast = { ret: true, sent: false, why: '私密通道未配置', t: Date.now() };
-    const logged=pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }));
-    const returned=_release('私密通道未配置');
-    if(logged===true&&returned===true&&typeof opts.onMissingChannelArchived==='function'){
-      try{opts.onMissingChannelArchived();}catch{}
-    }
+    missingChannelLogged=pushLog('🔒 私密未送达·不外发', '[私密消息已隐藏]', _extra({ channel: '飞书·私密' }))===true;
+    _release('私密通道未配置');
     return false;
   }
   if (_newsBeforeSend) { const checked=_newsBeforeSend();if(!checked.ok){_release(checked.why);return false;} }

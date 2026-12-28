@@ -183,8 +183,9 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
      path.endsWith('/evidence-workbench')?{result:{symbol:'600001',evidenceContext:{symbol:'600001',runId:null}}}:
      path.endsWith('/stock-memory')?{result:{...readOnly,mode:'stock-intelligence-memory',schemaVersion:1,asOf:quoteAt,
       symbol:'600001',totalRevisions:0,revisions:[]}}:
-     path.endsWith('/stock-observations')?{result:{...readOnly,status:'empty',stock:null,observation:{revision:0},
-      history:{archiveReadOnly:true,status:'empty',provider:'eastmoney',priceBasis:'unadjusted',symbol:'600001',tradeDate:null}}}:
+     path.endsWith('/stock-observations')?{result:require('../src/core/stock-observation-research')
+       .readStockObservationResearch({symbol:'600001',provider:'eastmoney'},
+        {observationRoot:require('node:path').join(fixture.tmp,'empty-observations'),now:()=>quoteAt})}:
      path.endsWith('/close-review-evidence')?{result:{day:'2026-11-17'}}:
      path.endsWith('/automatic-evidence')?{result:{symbol:'600001',tradeDate:day}}:
      path==='/api/signals/evidence'?{records:[{evidence:{code:'600000',triggerAt:quoteAt}}]}:{};
