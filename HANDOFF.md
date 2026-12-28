@@ -4,9 +4,9 @@
 
 在 `88851b2f` 上逐份校验、试应用和反向还原 [C 线 12 份补丁](https://github.com/solviq87-cpu/v6-stock-system/blob/89a0599174bc075fac0abb747192845d141dce11/docs/validation/fayo-c/delivery/patches.sha256)，`a067bf95` 只接入 14 个运行文件。冷却观察、留出消耗、试验归档、影子候选、成本复算与时间边界沿用原入口。隔离对照为 [627/634 与 704/711](docs/validation/fayo-1151-evidence/ci/6b2adaff/c-line-comparison.json)，新增 77 项通过，原 7 项失败仍在，另有回环 HTTP 6/6。未更改正式权重或晋级策略。
 
-`ad04adfc`、`6b2adaff` 保留原流通市值门槛和绝对风险控制。沪深主板总市值 50–300 亿元仅作偏好，废止按总市值划主池和备选的旧约束。WorkBuddy 原先因市值排名漏掉 3 个合格样本中的 1 个，现四种策略在 29、200、500 亿元互换、超大市值及排名不足时均保持入选、评分和排序。选股有效期、焦点和新闻池测试 20+52+66 通过。测试样本仅用于验证规则。
+`6b2adaff` 保留原流通市值门槛和绝对风险控制。沪深主板总市值 50–300 亿元仅作偏好，废止按总市值划主池和备选的旧约束。WorkBuddy 原先因市值排名漏掉 3 个合格样本中的 1 个，现四种策略在 29、200、500 亿元互换、超大市值及排名不足时均保持入选、评分和排序。选股有效期、焦点和新闻池测试 20+52+66 通过。测试样本仅用于验证规则。
 
-`6b2adaff` 的 Node 22.23.4 空目录加密恢复已用临时身份和仅回环网络验证。[两台模拟所有者设备](docs/validation/fayo-1151-evidence/ci/6b2adaff/devices.json)只恢复本人角色，退役凭据读取三项私有数据均拒绝。[未送达日志](docs/validation/fayo-1151-evidence/ci/6b2adaff/notifications.json)重复导入新增 0，390 与 1440 两个视口均匹配。没有实发、本人真机或生产变更。回退按后进先出反向撤销上述三个候选提交，不回写运行数据。
+`6b2adaff` 的 Node 22.23.4 空目录加密恢复已用临时身份和仅回环网络验证。[两台模拟所有者设备](docs/validation/fayo-1151-evidence/ci/6b2adaff/devices.json)只恢复本人角色，退役凭据读取三项私有数据均拒绝。[未送达日志](docs/validation/fayo-1151-evidence/ci/6b2adaff/notifications.json)重复导入新增 0，390 与 1440 两个视口均匹配。没有实发、本人真机或生产变更。旧恢复脚本由服务端禁止访问（404），保留其原字节。回退时按后进先出反向撤销候选变动，不回写运行数据。
 
 已修复升级入口的 Ubuntu 选择、私有 Node 下 npm 调用和首页误判。新版本校验首页及登录页的原始字节。同花顺的收盘日 K 备用入口独立核对 history 授权，快照和竞价仍只供观察。见[私有配置与恢复](docs/validation/hithink-candidate-1228.md)及[按号实测](docs/validation/fayo-1151-evidence/index.json)。本批未开启采集或更新本人主机。
 
