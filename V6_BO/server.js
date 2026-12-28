@@ -1263,6 +1263,7 @@ async function sectorSurgeScan() {
         }));
         if(!current())return;
         const nameOf = new Map(stocks.map(x => [x.code, x.name]));
+        const roster=typeof exchangeRoster==='undefined'?null:exchangeRoster.forDay(aShareCalendarDate());
         const cands = [];
         const _secKey = (typeof themeOfSec === 'function') ? themeOfSec(sg.name) : sg.name;
         for (const sn of snaps) {
@@ -1275,12 +1276,17 @@ async function sectorSurgeScan() {
           if(latest&&['hold','conflict'].includes(require('./src/core/quote-publication-order').cacheAction(latest,sn)))continue;
           if (!reviewRecommendation(sn).canRecommend) continue;
           if ((sn.pct || 0) < 3) continue; // 只看强势股
+          // Check the original candidate name against the verified roster at
+          // this quote's receipt, before reserving cooldown or a learning sample.
+          const name=nameOf.get(sn.code)||sn.code;
+          const policyName=require('./src/server/exchange-roster').policyNames(roster,sn.receivedAt);
+          if(require('./analysis').isJunkName(policyName({code:sn.code,name})))continue;
           // ⛔ 2026-10-09 修（口径普查）：sg 取自东财板块涨幅榜（"固态电池BK0968"这类 BK 名），
           //    而 S.ztBySector 的键是【主线归并口径】（电池·储能）—— 两套命名对不上，
           //    sectorZT 恒为 0，nextDayLimitProb 的板块效应维度一直是空转的。
           //    修法：查表前用 themeOfSec 归并到主线（与 S.ztBySector 建键同一入口）。
           const p = A.nextDayLimitProb({ limitUpCount: 1, sealRatio: 0, breakCount: 0, firstSeal: null, sectorZT: ((S.ztBySector || {})[_secKey] || []).length, turnover: sn.turnover, aboveMa5: true });
-          cands.push({ ...reviewSnapshotFields(sn), code: sn.code, name: nameOf.get(sn.code) || sn.code, price: sn.price, pct: sn.pct, prob: Math.round(calibratedProb(p)), mainPct: sn.mainPct });
+          cands.push({ ...reviewSnapshotFields(sn), code: sn.code, name, price: sn.price, pct: sn.pct, prob: Math.round(calibratedProb(p)), mainPct: sn.mainPct });
           // CONDITION_EVIDENCE_BEGIN
           annotateSignalConditions(cands[cands.length-1],'sectorSurgeScan',[
             ['price','原行价格',sn.price,0,'>'],['stock-strength','个股涨幅',sn.pct||0,3,'>='],
