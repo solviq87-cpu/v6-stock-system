@@ -118,14 +118,16 @@ test('board quality does not turn empty strings, booleans or negative counts int
  const q=c.boardQualityOf([{}, {breakCount:''},{breakCount:false},{breakCount:-1},{breakCount:0},{breakCount:1}]);
  assert.deepEqual([q.hard,q.weak,q.missing,q.hardRate],[1,1,4,50]);
 });
-test('the existing view expiry queue tracks the independent current quote beside an old selection record',()=>{
+test('the existing view expiry queue tracks the independent current quote beside an old selection record',async()=>{
+ // Load the real clock shared by the card and shortline pool in the VM too.
+ const {baseWindowClose}=await import('../public/nova/pool-receipt.mjs');
  const ui=fs.readFileSync(require.resolve('../public/nova/market.js'),'utf8');
  const s=ui.indexOf('export function independentCardQuote('),e=ui.indexOf('export function stockPriceReadout(',s);
  const expiry=ui.slice(ui.indexOf('function quoteExpiries('),ui.indexOf('const symbolName'));
  const body=ui.match(/^const quoteAt=.*$/m)[0]+'\n'+ui.slice(s,e).replace(/^export /gm,'')+'\n'+
   expiry+'\n globalThis.read=quoteExpiries;';
  const q={quoteAt:now-1000},ctx=vm.createContext({Date:class extends Date{static now(){return now;}},
-  independentQuote:state=>state.quote??null,reviewDate:value=>value});
+  baseWindowClose,independentQuote:state=>state.quote??null,reviewDate:value=>value});
  vm.runInContext(body,ctx);
  const old={code:'002197',quoteAt:now-86400000};
  assert.ok(Array.from(ctx.read([old],{quote:q})).includes(now+14001));

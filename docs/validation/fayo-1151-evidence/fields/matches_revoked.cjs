@@ -19,7 +19,7 @@ async function exercise(width,route){
   x.publish(day,103);
   server=await createFixture({count:3});
   const origin='http://127.0.0.1:'+server.port;
-  fs.cpSync(x.roots.historyRoot,path.join(server.tmp,'data','strategy-matches'),{recursive:true});
+  req('./tests/helpers/copy-private-fixture.cjs').copyPrivateFixture(x.roots.historyRoot,path.join(server.tmp,'data','strategy-matches'));
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});
   {
    step=route+'-'+width;

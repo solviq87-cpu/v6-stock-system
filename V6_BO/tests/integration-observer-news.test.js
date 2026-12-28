@@ -21,8 +21,12 @@ class NewsFixtureDate extends Date { static now(){return newsQuoteAt+1000;} }
 function newsViews(stocks,secStocks=new Map()){
  const stateStart=source.indexOf('function buildDashboardState'),clockStart=source.indexOf('const asOf=Date.now();',stateStart);
  const clockEnd=source.indexOf('// 精选池附',clockStart),start=source.indexOf('const relCodeMap =',clockEnd),end=source.indexOf('\n    return {',start);
- assert.ok(clockStart>=0&&clockEnd>clockStart&&start>clockEnd&&end>start);
- return new Function('D','A','fundsNumber','display','Date',source.slice(clockStart,clockEnd)+source.slice(start,end)+'\nreturn {statOf,relatedOf};')(
+ // These two declarations supply the exact timestamp and day comparison.
+ // Pool publication work between them now needs the complete server state.
+ const nowEnd=source.indexOf('\n',clockStart);
+ const quoteStart=source.indexOf('const isSnapshotQuote=',clockStart);
+ assert.ok(clockStart>=0&&nowEnd>clockStart&&quoteStart>nowEnd&&clockEnd>quoteStart&&start>clockEnd&&end>start);
+ return new Function('D','A','fundsNumber','display','Date',source.slice(clockStart,nowEnd)+'\n'+source.slice(quoteStart,clockEnd)+source.slice(start,end)+'\nreturn {statOf,relatedOf};')(
   {stocks:stocks.map(row=>({quoteAt:newsQuoteAt,...row})),secStocks},
   {isLimitUp:(_code,_name,pct)=>pct>=10,isJunkName:()=>false},v=>typeof v==='number'&&Number.isFinite(v)?v:null,
   {meta:{snapshotDay:'20261116'}},NewsFixtureDate);

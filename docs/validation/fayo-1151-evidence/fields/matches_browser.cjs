@@ -21,7 +21,7 @@ async function main(){
   const origin='http://127.0.0.1:'+server.port;
   function install(){
    for(const [from,to] of [[x.roots.historyRoot,'strategy-matches'],[x.roots.workspaceRoot,'research-workspace']])
-    fs.cpSync(from,path.join(server.tmp,'data',to),{recursive:true});
+    req('./tests/helpers/copy-private-fixture.cjs').copyPrivateFixture(from,path.join(server.tmp,'data',to));
   }
   install();
   browser=await chromium.launch({executablePath:process.env.V6_UI_BROWSER||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage']});

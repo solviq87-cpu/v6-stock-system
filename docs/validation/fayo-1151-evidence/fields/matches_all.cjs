@@ -140,7 +140,7 @@ async function main(){
   server=await createFixture({count:0});
   for(const [from,to] of [[x.roots.historyRoot,'strategy-matches'],[x.roots.workspaceRoot,'research-workspace'],
      [x.roots.dailyRoot,'daily-pick-research'],[x.roots.signalRoot,'signal-evidence']])
-   fs.cpSync(from,path.join(server.tmp,'data',to),{recursive:true});
+   req('./tests/helpers/copy-private-fixture.cjs').copyPrivateFixture(from,path.join(server.tmp,'data',to));
   const url=(date,cursor='')=>'/api/v6/matches?scope=strategies&limit=50&day='+date+(cursor?'&cursor='+encodeURIComponent(cursor):'');
   let requests=0;
   async function get(date,cursor,status=200,token=server.token){

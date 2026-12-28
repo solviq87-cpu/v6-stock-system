@@ -207,9 +207,20 @@ test('private GET reads from the original worker, refuses mixed parameters and r
  const f=await require('./helpers/v6-studio-fixture').createFixture({count:0});
  t.after(()=>f.close());
  const target=path.join(f.tmp,'data','strategy-matches');
- fs.cpSync(roots.historyRoot,target,{recursive:true});
+ require('./helpers/copy-private-fixture.cjs').copyPrivateFixture(roots.historyRoot,target);
  const archive=path.join(target,day),where=fs.readdirSync(archive);
  const url='/api/v6/matches?scope=strategies&day='+day+'&limit=25';
+ assert.equal(fs.statSync(target).mode&0o777,0o700);
+ assert.equal(fs.statSync(archive).mode&0o777,0o700);
+ // The fixture parent is private. Temporarily make only this synthetic
+ // subdirectory over-permissive and require the real worker to reject it.
+ fs.chmodSync(archive,0o755);
+ try{
+  const blocked=await f.request(url);
+  assert.equal(blocked.body.sources.find(x=>x.source==='quant').status,'unavailable');
+  assert.equal(blocked.body.totalStocks,null);
+  assert.deepEqual(blocked.body.items,[]);
+ }finally{fs.chmodSync(archive,0o700);}
  const first=await f.request(url);
  assert.equal(first.status,200,JSON.stringify(first.body?.error));
  assert.equal(first.body.totalStocks,250,JSON.stringify(first.body?.sources));
