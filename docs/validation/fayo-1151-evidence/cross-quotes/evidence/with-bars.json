@@ -1,0 +1,821 @@
+{
+  "scope": "Synthetic offline owner via original login. HTTP state, mobile digest, declared holdings, search, analysis and individual chart. Paper is the original in-memory valuation projection with zero orders.",
+  "results": {
+    "fresh": {
+      "authorization": [
+        {
+          "status": 403,
+          "focus": false
+        },
+        {
+          "status": 403,
+          "focus": false
+        },
+        {
+          "status": 403,
+          "focus": false
+        },
+        {
+          "status": 403,
+          "focus": false
+        }
+      ],
+      "cache": {
+        "n": 1,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastPrice": 9,
+        "lastAt": 1798423379000,
+        "blocked": false,
+        "paperMark": 9,
+        "paperAt": 1798423379000,
+        "calls": 0
+      },
+      "desktop": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": 9,
+        "at": -1000,
+        "eligible": true,
+        "stop": true
+      },
+      "search": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "publishedVeto": {
+      "authorization": null,
+      "cache": {
+        "n": 2,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastAt": 1798423379000,
+        "blocked": true,
+        "paperMark": null,
+        "paperAt": null,
+        "calls": 0
+      },
+      "desktop": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "mobile": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "analysis": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "chart": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      }
+    },
+    "freshAgain": {
+      "authorization": null,
+      "cache": {
+        "n": 3,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastPrice": 9,
+        "lastAt": 1798423379000,
+        "blocked": false,
+        "paperMark": 9,
+        "paperAt": 1798423379000,
+        "calls": 0
+      },
+      "desktop": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": 9,
+        "at": -1000,
+        "eligible": true,
+        "stop": true
+      },
+      "search": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "rollback": {
+      "authorization": null,
+      "cache": {
+        "n": 4,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 0,
+        "rejected": "invalid",
+        "lastPrice": 9,
+        "lastAt": 1798423379000,
+        "blocked": false,
+        "paperMark": 9,
+        "paperAt": 1798423379000,
+        "calls": 0
+      },
+      "desktop": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 9,
+        "at": -1000,
+        "pct": -10,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "sameConflict": {
+      "authorization": null,
+      "cache": {
+        "n": 5,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 0,
+        "rejected": "conflict",
+        "lastAt": 1798423379000,
+        "blocked": true,
+        "paperMark": null,
+        "paperAt": null,
+        "calls": 0
+      },
+      "desktop": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "mobile": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "analysis": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "chart": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      }
+    },
+    "recover": {
+      "authorization": null,
+      "cache": {
+        "n": 6,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastPrice": 10.2,
+        "lastAt": 1798423382500,
+        "blocked": false,
+        "paperMark": 10.2,
+        "paperAt": 1798423382500,
+        "calls": 0
+      },
+      "desktop": {
+        "price": 10.2,
+        "at": 2500,
+        "pct": 2,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": 10.2,
+        "at": 2500,
+        "pct": 2,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": 10.2,
+        "at": 2500,
+        "eligible": true,
+        "stop": false
+      },
+      "search": {
+        "price": 10.2,
+        "at": 2500,
+        "pct": 2,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 10.2,
+        "at": 2500,
+        "pct": 2,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 10.2,
+        "at": 2500,
+        "pct": 2,
+        "status": "recent-unverified",
+        "volume": 15000,
+        "amount": 135000,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "withdrawn": {
+      "authorization": null,
+      "cache": {
+        "n": 7,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastAt": 1798423382500,
+        "blocked": true,
+        "paperMark": null,
+        "paperAt": null,
+        "calls": 0
+      },
+      "desktop": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "mobile": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": "conflict",
+        "base": null
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "analysis": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      },
+      "chart": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null
+      }
+    },
+    "sparse": {
+      "authorization": null,
+      "cache": {
+        "n": 8,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 1,
+        "lastPrice": 10.3,
+        "lastAt": 1798423383800,
+        "blocked": false,
+        "paperMark": 10.3,
+        "paperAt": 1798423383800,
+        "calls": 0
+      },
+      "desktop": {
+        "price": 10.3,
+        "at": 3800,
+        "pct": null,
+        "status": "recent-unverified",
+        "volume": null,
+        "amount": null,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": 10.3,
+        "at": 3800,
+        "pct": null,
+        "status": "recent-unverified",
+        "volume": null,
+        "amount": null,
+        "focus": true,
+        "notify": false,
+        "trade": false,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": 10.3,
+        "at": 3800,
+        "eligible": true,
+        "stop": false
+      },
+      "search": {
+        "price": 10.3,
+        "at": 3800,
+        "pct": null,
+        "status": "recent-unverified",
+        "volume": null,
+        "amount": null,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 10.3,
+        "at": 3800,
+        "pct": null,
+        "status": "recent-unverified",
+        "volume": null,
+        "amount": null,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 10.3,
+        "at": 3800,
+        "pct": null,
+        "status": "recent-unverified",
+        "volume": null,
+        "amount": null,
+        "focus": true,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "stale": {
+      "authorization": null,
+      "cache": {
+        "n": 9,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 0,
+        "lastPrice": 10.3,
+        "lastAt": 1798423383800,
+        "blocked": false,
+        "paperMark": 10.1,
+        "paperAt": 1798423369000,
+        "calls": 0
+      },
+      "desktop": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": null,
+        "base": 10.1
+      },
+      "mobile": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": null,
+        "base": 10.1
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      }
+    },
+    "nextDay": {
+      "authorization": null,
+      "cache": {
+        "n": 10,
+        "role": "owner",
+        "continuous": true,
+        "accepted": 0,
+        "lastPrice": 10.3,
+        "lastAt": 1798423383800,
+        "blocked": false,
+        "paperMark": 10.1,
+        "paperAt": 1798423369000,
+        "calls": 1
+      },
+      "desktop": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": null,
+        "base": null
+      },
+      "mobile": {
+        "price": null,
+        "at": null,
+        "pct": null,
+        "status": null,
+        "volume": null,
+        "amount": null,
+        "focus": false,
+        "notify": null,
+        "trade": null,
+        "review": null,
+        "base": null
+      },
+      "hold": {
+        "price": null,
+        "at": null,
+        "eligible": false,
+        "stop": false
+      },
+      "search": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      },
+      "analysis": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      },
+      "chart": {
+        "price": 10.1,
+        "at": -11000,
+        "pct": 1,
+        "status": "stale",
+        "volume": 10000,
+        "amount": 101000,
+        "focus": false,
+        "notify": false,
+        "trade": false
+      }
+    }
+  }
+}

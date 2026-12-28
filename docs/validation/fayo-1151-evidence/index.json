@@ -1002,6 +1002,38 @@
             "bash docs/validation/fayo-1151-evidence/focus-trace/run.sh V6_BO",
             "bash docs/validation/fayo-1151-evidence/focus-trace/check-view.sh V6_BO"
           ]
+        },
+        {
+          "原验收标准": "机会池（七池） · 七池分别核日期、状态、分母、分页与去重。锁页、未发布、快照和零命中可区分",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L6",
+          "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+            "V6_BO/tests/phoenix-focus-consumers.test.js",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "尚缺同批短线池真实入选、有效空集及真机逐项核读，盘后结果不作盘中依据。",
+          "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
+          ]
         }
       ]
     },
@@ -1028,6 +1060,72 @@
       "适用范围": "临时所有者，主机包在 Linux 隔离启动，复用 12 月 28 日交易所原档，不含新报价。量化读取与重算均不可判定，详情明确缺行情和日线。6 组浏览器查询在第二轮点选复核时没有重复计数。",
       "复核": [
         "bash docs/validation/fayo-1151-evidence/search/run.sh tests/{local-readonly-roster,kline-history-pagination}.test.js tests/{search-owner-read,phoenix-stock-identity,fayo-read-failure}.test.mjs"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "全局搜索 · 保留六位代码前导零，快速连搜只显示最后一次的结果",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L8",
+          "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+            "V6_BO/tests/phoenix-focus-consumers.test.js",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "搜索不证明报价或日线完整。",
+          "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
+          ]
+        }
+      ]
+    },
+    "C06": {
+      "原验收标准": "个股详情 · 日线与标注按所选日期对齐。无成交量或资金流保持未知，只读不展示私有成交",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L9",
+      "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+      "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+      "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+        "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+        "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+        "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+        "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+        "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+        "V6_BO/tests/phoenix-focus-consumers.test.js",
+        "V6_BO/tests/phoenix-focus-dashboard.test.js"
+      ],
+      "仍缺条件": "还需本人设备与同期真实报价、日线及标注对照。",
+      "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+        "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
       ]
     },
     "C07": {
@@ -1085,6 +1183,40 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/risk/main.sh",
         "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "持仓资产簿 · 持仓申报与其他账户分开。资本、仓位与缺价状态一致，修改受权限与回读保护",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L11",
+          "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+            "V6_BO/tests/phoenix-focus-consumers.test.js",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "真实持仓与行情、本人设备和通知不能由隔离回执代替。",
+          "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
+          ]
+        }
       ]
     },
     "C09": {
@@ -1126,6 +1258,40 @@
       "复核": [
         "bash docs/validation/fayo-1151-evidence/risk/main.sh",
         "在该 SHA 的干净临时目录执行 bash docs/validation/fayo-1151-evidence/risk/final/run.sh"
+      ],
+      "增量复核": [
+        {
+          "原验收标准": "风控巡检 · 静音按 muted 布尔值回读，风险证据缺失时不报安全，巡检与通知分别核对",
+          "原条件定位": "FAYO.xlsx 卡片 + Muse L12",
+          "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+            "V6_BO/tests/phoenix-focus-consumers.test.js",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "真实持仓与行情、本人设备和通知不能由隔离回执代替。",
+          "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
+          ]
+        }
       ]
     },
     "C10": {
@@ -3288,6 +3454,29 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/ci/port-check.sh"
           ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": "19e6a857347cdd72ca9772f0276ccfcede2351d5",
+          "验证对象": "2b9e069e71df9ab99d6e3fa38ac9049999db8186",
+          "实测": "本轮后台 19410/19454，无跳过或取消。端口争用已消失，分批成交与加权价原题 17733 通过。44 例失败逐题对齐基线，WB129 的 17 例均在其内，原冻结 48/64。浏览器 81/81、Windows 构建和备份预检通过。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/2b9e069e/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/2b9e069e/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/2b9e069e/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/2b9e069e/manifest.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/exact.py",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52234719335",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52234719206",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52234719222",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52234716366"
+          ],
+          "仍缺条件": "30 项 456→460，诊断摘要 3、信号 5、服务 3、原证据状态 1、恢复合同 1、日线字节 1。仍未通过。",
+          "适用范围": "源树相同的临时检验合并。原清单与新清单相较有 61 个诊断路径差异（含新增 5、移除 1），25 个信号源中 5 个变化。未刷新历史指纹或还原旧权限。",
+          "复核": [
+            "按 181e14e3 与 2b9e069e 的干净检出目录 original、candidate 在同级执行 node docs/validation/fayo-1151-evidence/ci/2b9e069e/manifest.cjs"
+          ]
         }
       ]
     },
@@ -3792,6 +3981,38 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/focus-trace/run.sh V6_BO",
             "bash docs/validation/fayo-1151-evidence/focus-trace/check-view.sh V6_BO"
+          ]
+        },
+        {
+          "原验收标准": "重点股票5–10秒实收、延迟和同股同源更新时间实测",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "验证对象": "476f450a40e2a0de61b056d65c0b2dbfe31593cb",
+          "实测": "原重点报价 9 元时，搜索与分析仍标 10.1 元，迟到与冲突包可改变持仓判断。首次 7 个子例失败 6 个，量额反例另证。修复后关联 322/322，含 7 子例。原登录 HTTP 和客户端函数 10 种状态，三个入口价、时点、量、额一致。撤回或同刻冲突均撤价和量额，新价缺量时无旧量。基础价 120 秒但重点有效时，分析额外取价 1→0。4 个未授权请求均 403。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/cross-quotes/main.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.cjs",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface.sh",
+            "docs/validation/fayo-1151-evidence/cross-quotes/surface-combined.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/main-green.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/quantity-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/merged.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-initial.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/surface-final.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/with-bars.json",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/refetch-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-red.tap.gz",
+            "docs/validation/fayo-1151-evidence/cross-quotes/evidence/search-green.tap.gz",
+            "V6_BO/tests/phoenix-focus-consumers.test.js",
+            "V6_BO/tests/phoenix-focus-dashboard.test.js"
+          ],
+          "仍缺条件": "实收重点股同源逐股刷新、原时点推进和延迟。",
+          "适用范围": "合成行情与隔离登录，未计作实盘或现场验收。盘面与选择依据保持分离，模拟盘只核估值。未变更费率、正式通知与策略。",
+          "复核": [
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/integration.sh",
+            "bash docs/validation/fayo-1151-evidence/cross-quotes/surface.sh"
           ]
         }
       ]
