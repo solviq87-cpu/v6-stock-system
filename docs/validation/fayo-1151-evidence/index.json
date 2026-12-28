@@ -2062,6 +2062,27 @@
         "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
       ]
     },
+    "MD08": {
+      "原验收标准": "独立校验源确认价格，隔离同上游",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "验证对象": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "实测": "原供应商入口、基础筛选、即时使用与快照 13 组不利声明修复前误放行，修正后均阻断。正常报价 15000 毫秒可即时使用，15001 至 600000 毫秒仅基础筛选，600001 毫秒基础也过期。同花顺撤回包和条目均不作有效观察。关联 297 过、1 败，失败的密钥配置器在同一网络隔离、属主正确的临时目录单文件复测 3/3。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/revocations/raw-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/raw-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/quote.sh",
+        "docs/validation/fayo-1151-evidence/revocations/quote.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/owner-temp.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/manifest.json",
+        "V6_BO/tests/fayo-feed-revocation.test.js"
+      ],
+      "仍缺条件": "仍须真实获准来源；同花顺观测不可充当独立逐股实时来源。",
+      "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
+      "复核": [
+        "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
+      ]
+    },
     "MD10": {
       "原验收标准": "依照额度限频及退避，禁止重复撞源",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -2090,6 +2111,27 @@
         "bash docs/validation/fayo-1151-evidence/ths/native.sh",
         "TMPDIR=<不在程序树内且属于运行账户的私有绝对路径> bash docs/validation/fayo-1151-evidence/ths/run.sh",
         "bash docs/validation/fayo-1151-evidence/direct/governor.sh"
+      ]
+    },
+    "MD12": {
+      "原验收标准": "同批重复、冲突隔离，不平均",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "验证对象": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "实测": "原供应商入口、基础筛选、即时使用与快照 13 组不利声明修复前误放行，修正后均阻断。正常报价 15000 毫秒可即时使用，15001 至 600000 毫秒仅基础筛选，600001 毫秒基础也过期。同花顺撤回包和条目均不作有效观察。关联 297 过、1 败，失败的密钥配置器在同一网络隔离、属主正确的临时目录单文件复测 3/3。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/revocations/raw-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/raw-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/quote.sh",
+        "docs/validation/fayo-1151-evidence/revocations/quote.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/owner-temp.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/manifest.json",
+        "V6_BO/tests/fayo-feed-revocation.test.js"
+      ],
+      "仍缺条件": "仍须真实获准来源；同花顺观测不可充当独立逐股实时来源。",
+      "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
+      "复核": [
+        "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
       ]
     },
     "MD13": {
@@ -2247,6 +2289,27 @@
       "复核": [
         "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
         "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ]
+    },
+    "MD30": {
+      "原验收标准": "排名及基础初筛缓存从原报价起10分钟且同交易段。即时信号定向复取，发布前重核15秒及时段",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "验证对象": "47c21b560563b0861d23918e81e4d10c07148fd2",
+      "实测": "原供应商入口、基础筛选、即时使用与快照 13 组不利声明修复前误放行，修正后均阻断。正常报价 15000 毫秒可即时使用，15001 至 600000 毫秒仅基础筛选，600001 毫秒基础也过期。同花顺撤回包和条目均不作有效观察。关联 297 过、1 败，失败的密钥配置器在同一网络隔离、属主正确的临时目录单文件复测 3/3。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/revocations/raw-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/raw-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/quote.sh",
+        "docs/validation/fayo-1151-evidence/revocations/quote.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/owner-temp.tap.gz",
+        "docs/validation/fayo-1151-evidence/revocations/manifest.json",
+        "V6_BO/tests/fayo-feed-revocation.test.js"
+      ],
+      "仍缺条件": "仍须真实获准来源；同花顺观测不可充当独立逐股实时来源。",
+      "适用范围": "原接口隔离控制，未调用行情商。受保护临时目录实测保留拒绝回执。摘要变化按实列出，未改历史基准。",
+      "复核": [
+        "TMPDIR=<仓库外本人私有目录> bash docs/validation/fayo-1151-evidence/revocations/quote.sh"
       ]
     },
     "SYS29": {
