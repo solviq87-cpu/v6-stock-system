@@ -2,7 +2,8 @@
 /** Provenance-aware market-regime adapter. No synthetic breadth or hidden neutral fallback. */
 const {analyzeMarketBreadth}=require('./market-breadth');
 const {classifyMarket}=require('./market-regime');
-const {researchInstant,assessObservedTiming}=require('./observed-market-timing');
+const {researchInstant}=require('./observed-market-timing');
+const {assessResearchTiming}=require('./market-research-context');
 const SCORE_KEYS=['indexTrendScore','marketVolumeScore','riskScore','volatilityScore','sentimentScore'];
 function classifyObservedMarket(snapshot, options={}){
  const cutoff=researchInstant(options.asOf===undefined?Date.now():options.asOf);
@@ -26,7 +27,7 @@ function classifyObservedMarket(snapshot, options={}){
   return {usable:false,reason:'市场环境评分内部来源与声明来源不一致',breadth,regime:null,weights:null};
  if(options.scoreDate!==breadth.date)
   return {usable:false,reason:'市场环境评分日期与股票快照不一致',breadth,regime:null,weights:null};
- const timingEvidence=assessObservedTiming(snapshot,scores,cutoff);
+ const timingEvidence=assessResearchTiming(snapshot,scores,cutoff);
  if(timingEvidence.status==='blocked')
   return {usable:false,reason:timingEvidence.reason,breadth,timingEvidence,regime:null,weights:null};
  const classified=classifyMarket({...scores,breadthScore:breadth.decisionBreadthScore});

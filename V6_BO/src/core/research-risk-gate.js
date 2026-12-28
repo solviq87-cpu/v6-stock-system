@@ -3,7 +3,7 @@
 const {isDeepStrictEqual}=require('node:util');
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {QUOTE_NOTIFY_MAX_AGE_MS,negativeQuoteDeclaration,declaredDelayedQuote}=require('./quote-observation-view');
-const {researchCandidateAligned,sameResearchDay,sameResearchBatch}=require('./observed-market-timing');
+const {researchCandidateAligned,sameResearchDay,sameResearchBatch}=require('./market-research-context');
 const {hasQuoteConflict}=require('../strategy/feed-quality');
 const declared=x=>typeof x==='string'&&x.trim().length>0?x:null;
 const rank=x=>Number.isSafeInteger(x)&&x>0?x:null;

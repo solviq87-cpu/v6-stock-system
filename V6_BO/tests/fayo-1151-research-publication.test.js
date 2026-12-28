@@ -171,7 +171,9 @@ test('FN113/114 nested vetoes, original identity and first-known times survive c
   s=>s.candidatePool[0].feed={sourceConflict:true},s=>s.candidatePool[0].quality={batchId:'B'},
   s=>s.stocks[0].feed={tradeDate:previous},s=>s.stocks[0].feed={knownAt:now+1},
   s=>s.candidateScanReceipt.firstKnownAt=now-100,s=>s.candidateScanReceipt.scanEvidence.recordedAt=now+1,
-  s=>s.candidateScanReceipt.feed={supersededAt:now-2000},s=>s.candidateScanReceipt.scanEvidence.quality={delayed:true}
+  s=>s.candidateScanReceipt.feed={supersededAt:now-2000},s=>s.candidateScanReceipt.scanEvidence.quality={delayed:true},
+  ...['stocks','candidatePool'].flatMap(key=>[{partial:true},{status:'unavailable'},{capturedAt:now+1},
+    {revisedAt:now+1},{feed:{partial:true}},{quality:{status:'partial'}}].map(patch=>s=>Object.assign(s[key][0],patch)))
  ]){
   const state=publicationState();alter(state);
   const {body}=await route(name,state);

@@ -1,7 +1,7 @@
 'use strict';
 const {classifyQuoteTime,snapshotCaptureWindow}=require('./market-snapshot-quote-time');
 const {QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration}=require('./quote-observation-view');
-const {researchCandidateAligned,sameResearchDay,sameResearchBatch,invalidResearchDeclaration,validResearchContext}=require('./observed-market-timing');
+const {researchCandidateAligned,sameResearchDay,sameResearchBatch,invalidResearchDeclaration,validResearchContext}=require('./market-research-context');
 const dayOk=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(Date.parse(d)).toISOString().slice(0,10)===d;
 const codeOf=row=>String(row?.code??row?.symbol??'');
 const artificial=/simulat|synthetic|fixture|mock|demo/i;

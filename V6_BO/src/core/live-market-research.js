@@ -3,7 +3,8 @@
 const {fetchEastmoneySnapshot}=require('./eastmoney-market-snapshot');
 const {analyzeMarketBreadth,summarizeRecentStructure}=require('./market-breadth');
 const {classifyObservedMarket}=require('./observed-market-regime');
-const {researchInstant,assessObservedTiming}=require('./observed-market-timing');
+const {researchInstant}=require('./observed-market-timing');
+const {assessResearchTiming}=require('./market-research-context');
 const {joinObservedCandidates}=require('./live-candidate-bridge');
 const {assessCandidateEvidence}=require('./research-risk-gate');
 const {auditSnapshotQuoteTimes}=require('./market-snapshot-quote-time');
@@ -53,7 +54,7 @@ async function researchLiveMarket({fetchSnapshot=fetchEastmoneySnapshot,now,scor
   throw Error('市场研究决策时钟无效或倒退');
  }
  const options={asOf:decisionAt,minCoverage};
- const snapshotTiming=assessObservedTiming(snapshot,{},decisionAt);
+ const snapshotTiming=assessResearchTiming(snapshot,{},decisionAt);
  const blockedCapture=snapshotTiming.status==='blocked';
  if(blockedCapture)expansion.markCounterGap?.(now);
  const unavailable=mode=>({mode,status:'unknown',reason:snapshotTiming.reason,canTrade:false,canNotify:false});
