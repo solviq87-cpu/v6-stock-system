@@ -107,7 +107,7 @@ function frozenScanDay(coverage,asOf,rows){
     aShareCalendarDate(row.quoteAt)===day&&Number.isSafeInteger(row.receivedAt)&&
     row.receivedAt>=row.quoteAt&&row.receivedAt<=at&&row.quoteSource)?day:null;
 }
-function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
+function createV6MatchesSnapshotStore({file,historyRoot,onError=()=>{}}={}){
   let active=null,restoring=false,archiveStatus='memory-only',readFailed=false;
   // Cursor IDs rotate on restart. Only a successfully persisted or verified
   // v2 body can link a pool publication across process lifetimes.
@@ -191,6 +191,10 @@ function createV6MatchesSnapshotStore({file,onError=()=>{}}={}){
         priorDigest=digest(text);
         archiveChecksum=checksum;
         archiveStatus='saved';
+        if(historyRoot&&snapshotDay){
+          try{require('./strategy-match-receipts').recordQuant(historyRoot,snapshot,checksum);}
+          catch{onError('v6-matches-history-write');}
+        }
       }catch{
         archiveStatus='save-failed';
         onError('v6-matches-display-snapshot-write');

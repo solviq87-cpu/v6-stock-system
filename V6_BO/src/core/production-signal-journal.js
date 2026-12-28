@@ -34,6 +34,7 @@ function readFile(file,budget,scopeBudget) {
   const fd = fs.openSync(safePath(file),fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0));
   let raw;try {
     const st=fs.fstatSync(fd);if(!st.isFile()||st.size>MAX_FILE)throw Error('信号证据文件类型或大小无效');
+    if(scopeBudget?.privateFiles&&((st.mode&0o077)!==0||st.nlink!==1))throw Error('信号文件权限或链接状态无效');
     if(budget&&st.size>budget.remaining)throw Error('信号证据读取达到容量上限');
     // Bound the actual descriptor read too: a growing file must not allocate
     // beyond its inspected size, even before the payload hash is checked.
@@ -114,4 +115,42 @@ function appendEvidence(root,evidence,{clock=Date.now}={}) {
   const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
   return {signalId:evidence.signalId,reused:false,status:'archived'};
 }
-module.exports={appendEvidence,readEvidence,readRadarHistory};
+// Editor-only historical projection. Walk one explicit trading date, verify
+// the same original journals and reject a changed generation before returning.
+// Invoke the callback one instrument at a time, never gather raw account inputs.
+function readSignalDay(root,date,asOf,project){
+  checkQuery(date,'000001');
+  if(!Number.isSafeInteger(asOf)||asOf<=0||day(asOf)<date||asOf>Date.now()||typeof project!=='function')
+    throw Error('信号历史截点无效');
+  const dir=safePath(path.join(safePath(root),date));
+  const scope={remainingRecords:30000,remainingBytes:96*1024*1024,privateFiles:true};
+  function identity(name){
+    const st=fs.lstatSync(safePath(name),{bigint:true});
+    if(!st.isDirectory()||st.mode&0o077n)throw Error('信号分区权限无效');
+    return [st.dev,st.ino,st.ctimeNs,st.mtimeNs].join('/');
+  }
+  if(!fs.existsSync(root))return {available:false,count:0};
+  identity(root);
+  if(!fs.existsSync(dir))return {available:false,count:0};
+  const before=identity(dir),guard=new Map();
+  let count=0;
+  const codes=fs.readdirSync(dir).sort();
+  if(codes.length>10000||codes.some(code=>!/^\d{6}$/.test(code)))throw Error('信号分区不完整或超过上限');
+  for(const code of codes){
+    const part=path.join(dir,code);
+    guard.set(part,identity(part));
+    const files=fs.readdirSync(part);
+    if(files.length>MAX_RECORDS||files.some(n=>!/^[a-f0-9]{64}\.json$/.test(n)))throw Error('信号目录尚未稳定');
+    const batch=readRecords(root,{date,code,limit:MAX_RECORDS},MAX_RECORDS,scope);
+    if(batch.total!==files.length)throw Error('信号读取期间数据已更新');
+    for(const record of batch.records){
+      if(record.schemaVersion!==1||!Number.isSafeInteger(record.recordedAt)||record.recordedAt<record.evidence.triggerAt||
+        record.recordedAt>Date.now())throw Error('信号归档时间不可核对');
+      if(record.recordedAt<=asOf){project(record);count++;}
+    }
+  }
+  for(const [part,stamp] of guard)if(identity(part)!==stamp)throw Error('信号读取期间数据已更新');
+  if(identity(dir)!==before)throw Error('信号分区已更新');
+  return {available:true,count};
+}
+module.exports={appendEvidence,readEvidence,readRadarHistory,readSignalDay};

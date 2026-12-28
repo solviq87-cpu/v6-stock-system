@@ -15689,7 +15689,11 @@ function loadMarketSnapshot() {
 // 按用户给出的 5 组条件选股，命中任意一条即入选，并注明命中条件编号与理由。
 // ⛔ 条件文本存在部分歧义，按最合理交易语义实现，并在理由中显式列出实际判据。
 const { createV6MatchesSnapshotStore } = require('./src/core/v6-matches-snapshot');
-const v6MatchesSnapshotStore = createV6MatchesSnapshotStore({file:path.join(__dirname,'data','v6-matches-display-snapshot.json'),onError:code=>console.error('[matches-display-snapshot] '+code)});
+const matchDisplayFile=path.join(__dirname,'data','v6-matches-display-snapshot.json');
+const matchHistoryRoot=process.env.V6_MATCH_HISTORY_DIR||path.join(__dirname,'data','strategy-matches');
+const readStrategyHistory=require('./src/server/strategy-matches-read').createHistoryReader({
+  run:(...args)=>require('./src/server/research-workspace-job').runWorkspaceJob(...args)});
+const v6MatchesSnapshotStore = createV6MatchesSnapshotStore({file:matchDisplayFile,historyRoot:matchHistoryRoot,onError:code=>console.error('[matches-display-snapshot] '+code)});
 let referenceCloseRows=null;
 // Bounded to the four fixed Tencent symbols. Keep source clocks even when
 // a partial or contradictory packet cannot be published as a closing set.
@@ -26804,7 +26808,7 @@ function handle(req, res, u, body) {
     const why = tokenRejectReason(tok);
     if (!checkToken(tok) && !authorizedReplica(req,tok)) {
       if (res.authorityDenied?.()) return;
-      if (tok) {
+      if (tok || (p==='/api/v6/matches'&&u.searchParams.get('scope')==='strategies')) {
         res.writeHead(403, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'});
         return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,reason:why || 'invalid',error:tokenRejectMsg(why)}));
       }
@@ -30656,6 +30660,27 @@ function handle(req, res, u, body) {
   }
 
   // 多策略可视化数据：把原候选池接入新策略引擎，供前端展示评分、市场状态与命中原因。
+  if(p==='/api/v6/matches'&&u.searchParams.get('scope')==='strategies'){
+    res.setHeader('Cache-Control','private, no-store');
+    const fail=(status,body)=>{
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8',...(status===405?{Allow:'GET'}:{})});
+      return res.end(JSON.stringify(body));
+    };
+    if(req.method!=='GET')return fail(405,{ok:false,error:'仅允许只读查询'});
+    if(!requireEditor(res,req.__tok,req,fail))return;
+    const credential=req.__tok,opts=dailyPickOptions();
+    bindReadRole(credential);
+    return readStrategyHistory(u.searchParams,{credential,
+      connected:()=>!res.destroyed&&!res.writableEnded&&isEditorReq(req,credential),
+      roots:{workspaceRoot:opts.workspaceRoot,dailyRoot:opts.root,historyRoot:matchHistoryRoot,displayFile:matchDisplayFile,
+        signalRoot:process.env.V6_SIGNAL_EVIDENCE_DIR||path.join(__dirname,'data','signal-evidence')}}).then(result=>{
+      if(res.stockReadDenied?.())return;
+      if(!result.ok)return fail(result.httpStatus||503,result);
+      return json(res,result,req);
+    }).catch(()=>{
+      if(!res.headersSent&&!res.stockReadDenied?.())return fail(503,{ok:false,error:'策略原档暂不可用'});
+    });
+  }
   if(p==='/api/v6/matches'||p==='/api/strategy/dashboard'){
     // The live dashboard has no paging scope. Never fall back to it when
     // a caller asked for a different day, snapshot or malformed scope.

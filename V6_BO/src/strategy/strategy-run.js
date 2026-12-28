@@ -5,6 +5,21 @@ const {AsyncLocalStorage}=require('node:async_hooks');
 const {createHash}=require('node:crypto');
 const runs=new AsyncLocalStorage();
 const issued=new WeakSet();
+const originalScans=new WeakMap();
+// Bind only locally evaluated rows. A caller cannot transplant a pack
+// receipt or edit an observed hit after the scanner has returned.
+function scanIdentity(report){
+ const witness=createHash('sha256').update(JSON.stringify([report.asOf,report.items.length]));
+ for(const row of report.items){
+  const {symbol,name,quality,score,tradable,blockedBySafety,strategy:s,patterns,ladder,earlyResearch,patternDate}=row;
+  witness.update(JSON.stringify([symbol,name,quality,score,tradable,blockedBySafety,patternDate,
+   s&&[s.pass,s.version,s.configHash,s.topDrivers,s.strategies,s.riskFilter,s.playbookAnalysis],
+   patterns&&[patterns.usable,patterns.matched,patterns.checks?.map(x=>x.status)],
+   ladder&&[ladder.eligible,ladder.streak,ladder.stage],
+   earlyResearch&&[earlyResearch.status,earlyResearch.ruleVersion,earlyResearch.stage,earlyResearch.signals,earlyResearch.riskSignals]]));
+ }
+ return witness.digest('hex');
+}
 function freeze(value){
  if(value&&typeof value==='object'){
   for(const child of Object.values(value))freeze(child);
@@ -22,7 +37,7 @@ function snapshot(pack){
  const strategies=Array.isArray(pack)?pack:pack.strategies;
  const parameters=Array.isArray(strategies)?strategies.map(s=>({
   ...pick(s,['id','name','family','strategyWeight','minScore']),
-  rules:Array.isArray(s.rules)?s.rules.map(r=>pick(r,['id','field','op','value','weight','label'])):[]
+  rules:Array.isArray(s.rules)?s.rules.map(r=>pick(r,['id','field','op','value','min','max','weight','label'])):[]
  })):[];
  const receipt=freeze({version,configHash,parameters});
  issued.add(receipt);
@@ -52,6 +67,7 @@ function scan(operation){
    if(report.items.some(({strategy:s})=>s&&(s.version!==receipt.version||s.configHash!==receipt.configHash)))
     throw Error('本次筛选使用了不一致的策略参数，结果未封存');
    report.strategyBinding=receipt;
+   originalScans.set(report.items.find(item=>item.strategy).strategy,{receipt,witness:scanIdentity(report)});
   }
   return report;
  });
@@ -63,6 +79,10 @@ function screeningBinding(report){
  const evaluated=report.items.filter(row=>row.strategy);
  if(!evaluated.length||evaluated.some(({strategy:s})=>s.version!==receipt.version||s.configHash!==receipt.configHash))
   throw Error('策略版本与筛选行不匹配');
+ // The rationale decorator copies the outer report and rows. It keeps the
+ // same underlying strategy evaluation, which is the receipt owner.
+ const source=originalScans.get(evaluated[0].strategy);
+ if(source?.receipt!==receipt||source.witness!==scanIdentity(report))throw Error('筛选原始命中或时点已变化');
  return {strategyBinding:receipt};
 }
 module.exports={defaultPack,bind,scan,screeningBinding};

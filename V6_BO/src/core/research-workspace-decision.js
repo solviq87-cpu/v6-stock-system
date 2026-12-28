@@ -460,7 +460,8 @@ function screeningRecord(result,{provenance='provided-unverified',asOf=Date.now(
    firstReason:rejected[0]?.[0]||null,reasons:rejected.map(([stage,p,reason])=>({stage,status:p===false?'failed':'unknown',reason:reason||({quality:'来源或数据证据不足',risk:'风险过滤未通过或未知',strategy:'原策略条件未满足或未知',eligibility:'候选资格或时效未满足'}[stage])})),
    stages:checks.map(([stage,p])=>({stage,status:p===true?'pass':p===false?'fail':'unknown'})),conditions:r.strategy?.topDrivers||[],provenance};
  });
- return require('./screening-research-context').attachScreenResearchContexts(
+ const record=require('./screening-research-context').attachScreenResearchContexts(
   {asOf,provenance,...require('../strategy/strategy-run').screeningBinding(result),inputListRecorded:true,total:rows.length,rows,funnel:result.screeningFunnel||require('./research-decision-review').buildScreeningFunnel(items),...FLAGS},items);
+ return require('./strategy-match-receipts').attachMatchReceipt(record,result);
 }
 module.exports={declaredObservationProblem,workspacePriceReceipt,verifiedRuleObservation,buildWorkspaceDecision,conditionChanges,screeningRecord,sourceLink,strategyVersions,assessResearchAlignment};

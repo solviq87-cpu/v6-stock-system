@@ -50,7 +50,7 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const sameAuthority=()=>authority===noticeAuthorityVersion();
  const boundAuthorize=()=>{try{return sameAuthority()&&typeof authorize==='function'&&authorize()===true&&sameAuthority();}catch{return false;}};
  const revoked=()=>({ok:false,httpStatus:403,error:'原实例角色已撤销，本次研究结果不再用于当前请求，已存档案保留'});
- const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background','policy-source-read'].includes(payload.action);
+ const readOnly=!requiresCommitPermit(payload)&&!payload.input&&['strategy-matches-read','home-account-read','daily-pick-read','scan-stage-read','radar-next-session-read','radar-strategy-cohort-read','shortline','manual-loop','intelligence-research','intelligence-history-pending','evidence-workbench','view','evolution','deep-research','capital-background','policy-source-read'].includes(payload.action);
  // Queue admission and commit authorization must classify the same writes.
  // In particular, review/preset requests carry guardWorkspaceWrite at HTTP entry.
  const edit=requiresCommitPermit(payload);
@@ -76,7 +76,7 @@ function runWorkspaceJob(payload,{authorize,connected}={}){
  const canQueueEdit=edit&&!waitingEdit&&reads.size>0;
  if(tail&&(readOnly?reads.size>=2&&!trio:!canQueueEdit))return busy();
  if(edit){waitingEdit=true;epoch++;}
- const abandonable=archiveRead||readOnly&&!payload.export&&!payload.query?.export&&['home-account-read','evolution'].includes(payload.action);
+ const abandonable=archiveRead||readOnly&&!payload.export&&!payload.query?.export&&['strategy-matches-read','home-account-read','evolution'].includes(payload.action);
  const entry={archiveRead,waiters:abandonable&&typeof connected==='function'?new Set([connected]):null};
  // Count distinct accepted reads behind a predecessor. A second reader
  // sharing an existing promise consumes no additional queue position.
@@ -147,6 +147,10 @@ if(!isMainThread&&workerData?.__v6ResearchWorkspaceJob===true){const p=workerDat
   if(p.action==='research-input')return require('./research-disk-operations').runInputOperation(p,{
     beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
   if(p.action==='research-disk')return require('./research-disk-operations').runDiskOperation(p,{beforeCommit:authorizedCheckpoint,saveScreen:require('../core/research-workspace').saveScreen});
+  if(p.action==='strategy-matches-read'){
+    try{return {ok:true,result:require('../core/strategy-match-history').readStrategyMatches(p.options)};}
+    catch{return {ok:false,httpStatus:503,error:'策略原档不可完整读取'};}
+  }
   if(p.action==='home-account-read'){
     let manual=null,pickReview=null;
     try{const ledger=require('../core/manual-decision-loop').view(p.manualRoot);
