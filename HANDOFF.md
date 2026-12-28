@@ -1,5 +1,7 @@
 ## 2026-12-28 · #1151 原号交接
 
+模拟盘修复 c79d26c5 在写入前拒绝停牌、撤回及矛盾的报价和股数，不修改历史账本。见 [逐号索引 C10](docs/validation/fayo-1151-evidence/index.json)。[三所名册](docs/validation/fayo-1151-evidence/market/reader1329.json) 13:29 核齐 5584 只，不代表已取到全量行情。线上未切换。
+
 复盘恢复时，撤回、不完整或身份不符的指数不再给出相对收益，保留个股变化和原始历史。见 [REVIEW09 读端对照](docs/validation/fayo-1151-evidence/benchmark/consumer-controls.json)，修复 bae248e6 未部署。
 
 在 262e694c 基线上核得干净候选缺少本地 TypeScript，更新预检会中断。新版外层 safe-updater.js 在独立候选目录按锁文件安装校验依赖，不执行安装脚本。切换前重读原安装身份、健康与运行状态，依赖失败或版本改变时保留当前服务。只更新应用目录不会替换旧外层控制程序。需要撤回时停用检查器，按原审批流程恢复上一版完整控制程序及匹配的程序包，保留账户与数据。未切换用户机器。

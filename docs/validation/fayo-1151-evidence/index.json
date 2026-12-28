@@ -992,6 +992,28 @@
         "bash docs/validation/fayo-1151-evidence/fields/run.sh prefs"
       ]
     },
+    "C10": {
+      "原验收标准": "模拟盘 · 按独立模拟账户及原始交易日核委托、成交和拒绝。杜绝切换后显示上一账户结果",
+      "原条件定位": "FAYO.xlsx 卡片 + Muse L13",
+      "修复提交": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "验证对象": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "实测": "临时模拟账户原鉴权 POST /api/research/order-account。20 组不利声明，原版错误入账 19 组，修复后全部 HTTP 400，现金 2005、事件 0、账本字节不变。合规手工报价原 180 秒边界通过，再次打开同请求仍仅 1 笔，现金 1000。关联 149/149。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/paper/base-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/main-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/route.sh",
+        "docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "docs/validation/fayo-1151-evidence/paper/check-manual.sh",
+        "docs/validation/fayo-1151-evidence/paper/c79d26c5-manifest.json",
+        "V6_BO/tests/paper-order-quote-conflicts.test.js"
+      ],
+      "仍缺条件": "自动撮合与连续盘另核，无新增签收。",
+      "适用范围": "受控报价反例，原始本地 HTTP 回包和实际临时账本。未实盘。仅本次受影响路径，不重开已签编号。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "bash docs/validation/fayo-1151-evidence/paper/check-manual.sh"
+      ]
+    },
     "C11": {
       "原验收标准": "推送记录与回执 · 以 log 和单条真实回执为准。受理、拒绝、超时、未知与终端确认分列",
       "原条件定位": "FAYO.xlsx 卡片 + Muse L14",
@@ -1609,6 +1631,28 @@
         "ARCHIVE_REPLAY=1 bash docs/validation/fayo-1151-evidence/fields/run.sh market_read <私有复盘原档目录>"
       ]
     },
+    "RT078": {
+      "原验收标准": "/api/research/order-account 路由权限及异常边界 POST E",
+      "原条件定位": "105原路由 + FAYO.xlsx 接口 L81 C27、C28",
+      "修复提交": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "验证对象": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "实测": "临时模拟账户原鉴权 POST /api/research/order-account。20 组不利声明，原版错误入账 19 组，修复后全部 HTTP 400，现金 2005、事件 0、账本字节不变。合规手工报价原 180 秒边界通过，再次打开同请求仍仅 1 笔，现金 1000。关联 149/149。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/paper/base-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/main-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/route.sh",
+        "docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "docs/validation/fayo-1151-evidence/paper/check-manual.sh",
+        "docs/validation/fayo-1151-evidence/paper/c79d26c5-manifest.json",
+        "V6_BO/tests/paper-order-quote-conflicts.test.js"
+      ],
+      "仍缺条件": "自动撮合与连续盘另核，无新增签收。",
+      "适用范围": "受控报价反例，原始本地 HTTP 回包和实际临时账本。未实盘。仅本次受影响路径，不重开已签编号。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "bash docs/validation/fayo-1151-evidence/paper/check-manual.sh"
+      ]
+    },
     "POOL10": {
       "原验收标准": "10 重点跟踪 · 智能选股→22池目录→重点跟踪详情（七大聚合亦可达）",
       "原条件定位": "Muse冻结对应表·22池",
@@ -1997,6 +2041,27 @@
       "适用范围": "原独审及修复前后的独立对照，按各次试验的元信息区分真实档案与受控反例，当前修复另见 46fe428e。",
       "复核": null
     },
+    "MD02": {
+      "原验收标准": "逐源市场、品种、字段、交易所及证券覆盖",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": null,
+      "验证对象": "344e280228f3a652aa43ad3a40625e3c84f629e4",
+      "实测": "12 月 28 日 13:29 补齐名册。沪深复用 4 份当日原件，北交所补 18 页。同日三所 5584，主板 3193。与 25 日同代码，9 个名称变化。原名册读端按时点拒绝提前读取，替换末页的负对照被拒，恢复后 5584。无报价时未生成覆盖。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/roster1329.json",
+        "docs/validation/fayo-1151-evidence/market/reader1329.json",
+        "docs/validation/fayo-1151-evidence/market/current.cjs",
+        "docs/validation/fayo-1151-evidence/market/133227.json",
+        "V6_BO/scripts/exchange-roster.py",
+        "V6_BO/src/server/exchange-roster.js"
+      ],
+      "仍缺条件": "逐源实报的品种、字段和证券覆盖尚待比对。",
+      "适用范围": "时间为北京时间。先前只有部分名册，取齐后才可使用。仅交易所公开名册与上市区间，私有原档不入库。无报价、可交易或授权推断。",
+      "复核": [
+        "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
+        "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ]
+    },
     "MD10": {
       "原验收标准": "依照额度限频及退避，禁止重复撞源",
       "原条件定位": "行情及12/17分批、异动、时效整改",
@@ -2096,7 +2161,114 @@
             "bash docs/validation/fayo-1151-evidence/pulse/component.sh",
             "CHROMIUM_PATH=/usr/bin/chromium node V6_BO/scripts/tianshu-live-browser-check.cjs"
           ]
+        },
+        {
+          "原验收标准": "全市场每10分钟完成一轮采集及扫描，同轮名册逐股核验原报价10分钟覆盖、字段完整性与时效",
+          "原条件定位": "行情及12/17分批、异动、时效整改",
+          "修复提交": null,
+          "验证对象": "344e280228f3a652aa43ad3a40625e3c84f629e4",
+          "实测": "12 月 28 日 13:29 补齐名册。沪深复用 4 份当日原件，北交所补 18 页。同日三所 5584，主板 3193。与 25 日同代码，9 个名称变化。原名册读端按时点拒绝提前读取，替换末页的负对照被拒，恢复后 5584。无报价时未生成覆盖。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/market/roster1329.json",
+            "docs/validation/fayo-1151-evidence/market/reader1329.json",
+            "docs/validation/fayo-1151-evidence/market/current.cjs",
+            "docs/validation/fayo-1151-evidence/market/133227.json",
+            "V6_BO/scripts/exchange-roster.py",
+            "V6_BO/src/server/exchange-roster.js"
+          ],
+          "仍缺条件": "今日盘中缺获准的逐股基础报价，同一十分钟槽的全量采集及扫描未证。",
+          "适用范围": "时间为北京时间。先前只有部分名册，取齐后才可使用。仅交易所公开名册与上市区间，私有原档不入库。无报价、可交易或授权推断。",
+          "复核": [
+            "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
+            "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+          ]
         }
+      ]
+    },
+    "MD15": {
+      "原验收标准": "自然盘中同名册核主源缺口及备用净救回",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": null,
+      "验证对象": "344e280228f3a652aa43ad3a40625e3c84f629e4",
+      "实测": "12 月 28 日 13:29 补齐名册。沪深复用 4 份当日原件，北交所补 18 页。同日三所 5584，主板 3193。与 25 日同代码，9 个名称变化。原名册读端按时点拒绝提前读取，替换末页的负对照被拒，恢复后 5584。无报价时未生成覆盖。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/roster1329.json",
+        "docs/validation/fayo-1151-evidence/market/reader1329.json",
+        "docs/validation/fayo-1151-evidence/market/current.cjs",
+        "docs/validation/fayo-1151-evidence/market/133227.json",
+        "V6_BO/scripts/exchange-roster.py",
+        "V6_BO/src/server/exchange-roster.js"
+      ],
+      "仍缺条件": "无今日同名册实际主报价分母及独立备用净救回。",
+      "适用范围": "时间为北京时间。先前只有部分名册，取齐后才可使用。仅交易所公开名册与上市区间，私有原档不入库。无报价、可交易或授权推断。",
+      "复核": [
+        "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
+        "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ]
+    },
+    "MD21": {
+      "原验收标准": "股手单位及科创板原始成交量精度",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "验证对象": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "实测": "临时模拟账户原鉴权 POST /api/research/order-account。20 组不利声明，原版错误入账 19 组，修复后全部 HTTP 400，现金 2005、事件 0、账本字节不变。合规手工报价原 180 秒边界通过，再次打开同请求仍仅 1 笔，现金 1000。关联 149/149。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/paper/base-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/main-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/route.sh",
+        "docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "docs/validation/fayo-1151-evidence/paper/check-manual.sh",
+        "docs/validation/fayo-1151-evidence/paper/c79d26c5-manifest.json",
+        "V6_BO/tests/paper-order-quote-conflicts.test.js"
+      ],
+      "仍缺条件": "自动撮合与连续盘另核，无新增签收。",
+      "适用范围": "受控报价反例，原始本地 HTTP 回包和实际临时账本。未实盘。仅本次受影响路径，不重开已签编号。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "bash docs/validation/fayo-1151-evidence/paper/check-manual.sh"
+      ]
+    },
+    "MD23": {
+      "原验收标准": "流通盘时点与换手率独立复算",
+      "原条件定位": "行情及12/17分批、异动、时效整改",
+      "修复提交": null,
+      "验证对象": "344e280228f3a652aa43ad3a40625e3c84f629e4",
+      "实测": "同日流通股本原页与时点绑定。深市 2906、北交所 360 股本分母可独立读取。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/market/roster1329.json",
+        "docs/validation/fayo-1151-evidence/market/reader1329.json",
+        "docs/validation/fayo-1151-evidence/market/current.cjs",
+        "docs/validation/fayo-1151-evidence/market/133227.json",
+        "V6_BO/scripts/exchange-roster.py",
+        "V6_BO/src/server/exchange-roster.js"
+      ],
+      "仍缺条件": "沪市分母与同期成交量未取得，不能把股本存在当作换手率复核通过。",
+      "适用范围": "时间为北京时间。先前只有部分名册，取齐后才可使用。仅交易所公开名册与上市区间，私有原档不入库。无报价、可交易或授权推断。",
+      "复核": [
+        "python3 -I -B V6_BO/scripts/exchange-roster.py <名册根目录> --verify-day 2026-12-28 --szse-capital",
+        "node docs/validation/fayo-1151-evidence/market/current.cjs <名册根目录> 2026-12-28 <原12月25日独立名册>"
+      ]
+    },
+    "SYS29": {
+      "原验收标准": "模拟盘仓位、风控、成交限制及资金守恒",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "验证对象": "c79d26c5542cae0a10e7ff9bc3e2368073a71fe6",
+      "实测": "临时模拟账户原鉴权 POST /api/research/order-account。20 组不利声明，原版错误入账 19 组，修复后全部 HTTP 400，现金 2005、事件 0、账本字节不变。合规手工报价原 180 秒边界通过，再次打开同请求仍仅 1 笔，现金 1000。关联 149/149。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/paper/base-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/main-manual.tap.gz",
+        "docs/validation/fayo-1151-evidence/paper/route.sh",
+        "docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "docs/validation/fayo-1151-evidence/paper/check-manual.sh",
+        "docs/validation/fayo-1151-evidence/paper/c79d26c5-manifest.json",
+        "V6_BO/tests/paper-order-quote-conflicts.test.js"
+      ],
+      "仍缺条件": "自动撮合与连续盘另核，无新增签收。",
+      "适用范围": "受控报价反例，原始本地 HTTP 回包和实际临时账本。未实盘。仅本次受影响路径，不重开已签编号。",
+      "复核": [
+        "bash docs/validation/fayo-1151-evidence/paper/compare-before.sh",
+        "bash docs/validation/fayo-1151-evidence/paper/check-manual.sh"
       ]
     },
     "SYS32": {

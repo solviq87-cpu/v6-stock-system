@@ -1,0 +1,32 @@
+{
+  "diagCount": 460,
+  "diagHash": "376cbe57b8d70695c73626e4ceb8d02ef0992df9fdf3e303eef97541d929c06f",
+  "diagFiles": [
+    {
+      "path": "src/core/paper-fill-evidence.js",
+      "bytes": 9131,
+      "sha256": "01462f6b2aebf8a6b0323f9c0e720c38b3d8d376d5f9d4d7be61a2dc36f9488b",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/a-share-price-limit.js",
+        "src/core/paper-input-provenance.js",
+        "src/core/quote-observation-view.js"
+      ]
+    },
+    {
+      "path": "src/core/quote-observation-view.js",
+      "bytes": 49008,
+      "sha256": "80b3125267d1faf9586c2e57692ec6123eaa00cc2058fc4a7e42b7c1d765e9d0",
+      "dependencies": [
+        "src/core/a-share-calendar.js",
+        "src/core/fund-history-cache.js",
+        "src/core/kline-source-continuity.js",
+        "src/core/market-snapshot-quote-time.js",
+        "src/core/refresh-cadence.js",
+        "src/core/stock-measurements.js"
+      ]
+    }
+  ],
+  "signalCount": 25,
+  "signalHash": "dc978382c20067c82a82a001cd3d76ed2e61ed13c443ac8d2b768f3e7e927f6f"
+}
