@@ -29,7 +29,16 @@ test('SYS43 native EXE keeps first path and AppId but never overlays another ver
   assert.ok(entry.includes('{code:BundlePath|runtime}\\TianShu-FirstRun.ps1"" -Mode Setup'));
   assert.ok(entry.includes('WorkingDir: "{code:BundlePath|runtime}"'));
  }
- assert.ok(setup.includes('Name: "{code:MenuPath}"'));
+ // ISCC checks the parent path before it invokes Pascal code. Compare the
+ // [Icons] parent with the exact parent probed for collisions and reparse points.
+ const icon=setup.split('[Icons]')[1].split('\n')[1];
+ const parent='{autoprograms}\\天枢智策 V6';
+ assert.ok(icon.startsWith('Name: "'+parent+'\\{code:MenuLeaf}";'));
+ assert.ok(icon.endsWith('BeforeInstall: CheckMenu'));
+ assert.ok(!setup.includes('Name: "{code:MenuPath}"'));
+ assert.ok(setup.includes("Result := AddBackslash(ExpandConstant('"+parent+"')) + MenuLeaf(Param);"));
+ ordered(setup,'function MenuLeaf(Param: String): String;', "Result := '继续安装或打开' + Suffix;",
+  'function MenuPath(Param: String): String;', 'procedure CheckRoots;', "CheckDirectory(ExtractFileDir(MenuPath('')))");
  ordered(setup,'function PrepareToInstall',"Suffix := ''","BundlePath('runtime')","BundlePath('licenses')","MenuPath('') + '.lnk'","Suffix := '-' + IntToStr");
  assert.doesNotMatch(setup,/UninstallDelete|DelTree|DeleteFile|RemoveDir|ignoreversion/i);
 });

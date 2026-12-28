@@ -42,7 +42,7 @@ Source: "{#SourceRoot}\*"; DestDir: "{code:BundlePath|runtime}"; Flags: onlyifdo
 Source: "ChineseSimplified.LICENSE"; DestDir: "{code:BundlePath|licenses}"; DestName: "ChineseSimplified-translation-LICENSE.txt"; Flags: onlyifdoesntexist; BeforeInstall: CheckDestination
 
 [Icons]
-Name: "{code:MenuPath}"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File ""{code:BundlePath|runtime}\TianShu-FirstRun.ps1"" -Mode Setup"; WorkingDir: "{code:BundlePath|runtime}"; Comment: "继续检查本机环境或打开现有服务"; BeforeInstall: CheckMenu
+Name: "{autoprograms}\天枢智策 V6\{code:MenuLeaf}"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File ""{code:BundlePath|runtime}\TianShu-FirstRun.ps1"" -Mode Setup"; WorkingDir: "{code:BundlePath|runtime}"; Comment: "继续检查本机环境或打开现有服务"; BeforeInstall: CheckMenu
 
 [Run]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File ""{code:BundlePath|runtime}\TianShu-FirstRun.ps1"" -Mode Setup"; Description: "检测运行环境、保留原账户并启动天枢智策"; WorkingDir: "{code:BundlePath|runtime}"; Flags: postinstall skipifsilent nowait runasoriginaluser
@@ -94,9 +94,16 @@ begin
   Result := AddBackslash(ExpandConstant('{app}')) + Part + Suffix;
 end;
 
+{ Inno Setup validates the parent directory before code constants run.
+  Only the leaf is dynamic and both checks use that same leaf. }
+function MenuLeaf(Param: String): String;
+begin
+  Result := '继续安装或打开' + Suffix;
+end;
+
 function MenuPath(Param: String): String;
 begin
-  Result := ExpandConstant('{autoprograms}\天枢智策 V6\继续安装或打开') + Suffix;
+  Result := AddBackslash(ExpandConstant('{autoprograms}\天枢智策 V6')) + MenuLeaf(Param);
 end;
 
 procedure CheckRoots;
