@@ -31337,7 +31337,9 @@ function handle(req, res, u, body) {
         const fills=book.account.events.filter(x=>x.tradeDate===day);
         return [key,{accountId:key,day,revision:book.revision,fingerprint:book.fingerprint,
           orders:orders.length,fills:fills.length,legacyOpening:book.legacyOpeningTrades?.length||0,
-          orderRows:orders.slice(0,100).map(({order:o,state})=>({tradeDate:o.tradeDate,orderId:o.orderId,
+          // Retain the ledger price for old consumers. Automatic fills mirror their execution price there.
+          orderRows:orders.slice(0,100).map(({order:o,state,events})=>({tradeDate:o.tradeDate,orderId:o.orderId,
+            executionKind:events?.[0]?.fillEvidence?.executionKind,
             symbol:o.symbol,limitPrice:o.limitPrice,status:state.status||state.phase})),
           fillRows:fills.slice(0,100).map(e=>({tradeDate:e.tradeDate,orderId:e.orderId,eventId:e.eventId,
             symbol:e.symbol,price:e.price,quantity:e.quantity})),rejected,rejectionError}];
