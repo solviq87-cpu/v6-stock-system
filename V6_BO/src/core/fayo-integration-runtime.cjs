@@ -665,6 +665,37 @@ function substantive(d) {
     checkpoints:v.checkpoints24.map(x=>({id:x.id,status:x.status})), formallyAcceptedNew:0};
 }
 
+// The original daily reports and their version hashes are also the cold
+// restore evidence. Project the adjacent-day change without rewriting them.
+function taskbookSection(d, key) {
+  const section = d[key];
+  if (!['learning', 'verification'].includes(key) || !section?.dailyLearning?.dailyReport) return section;
+  const shifts = new Map();
+  let previous = new Map(), priorDay = null;
+  const project = (health, day) => health.map(f => ({...f, meanShift:shifts.get(day)?.get(f.factorId) ?? null}));
+  const reports = section.dailyLearning.dailyReport.map(row => {
+    const current = new Map(row.factorEffect.filter(f => Number.isFinite(f.ic)).map(f => [f.id, f.meanIC]));
+    const changes = new Map();
+    if (row.patternChanges?.previousDay === priorDay && priorDay < row.day) {
+      for (const [id, now] of current) {
+        const prior = previous.get(id);
+        if (Number.isFinite(now) && Number.isFinite(prior)) changes.set(id, +(now - prior).toFixed(6));
+      }
+    }
+    shifts.set(row.day, changes);
+    previous = current;
+    priorDay = row.day;
+    return {...row, health:project(row.health, row.day)};
+  });
+  const out = {...section, dailyLearning:{...section.dailyLearning, dailyReport:reports}};
+  if (key === 'learning') {
+    out.dailyReport = section.dailyReport.map(row => ({...row, inputQuality:project(row.inputQuality, row.day)}));
+    const h = section.factorHealth;
+    out.factorHealth = {...h, factors:project(h.factors, h.lastDay)};
+  }
+  return out;
+}
+
 // ---- HTTP 只读适配：纯函数，server.js 直接复用，测试可直接断言 ---------------
 function replyFor(root, p, u, role, options) {
   const q = k => u.searchParams.get(k);
@@ -732,11 +763,11 @@ function replyFor(root, p, u, role, options) {
       return { status: 400, body: Object.assign({}, base, { ok: false, error: { code: 'SECTION_UNKNOWN' } }) };
     }
     const view = q('view') || 'summary';
-    if (section) return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'section', section, data: d[section] }) };
+    if (section) return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'section', section, data: taskbookSection(d,section) }) };
     if (view === 'detail') return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view, date: d.date, summary: d.summary,
       foundation: d.foundation, business: d.business, distillation: d.distillation,
-      learning: d.learning, architecture: d.architecture, acceptance: d.acceptance,
-      verification: d.verification, boundaries: d.boundaries }) };
+      learning: taskbookSection(d,'learning'), architecture: d.architecture, acceptance: d.acceptance,
+      verification: taskbookSection(d,'verification'), boundaries: d.boundaries }) };
     return { status: 200, body: Object.assign({}, base, CLOSURE.paperReviewSummary(d.business), { ok: true, view: 'summary', date: d.date,
       summary: d.summary, substantive: substantive(d), minimalNecessaryActions: d.acceptance.minimalActions,
       phases8: d.acceptance.phases8.map(x => x.name),

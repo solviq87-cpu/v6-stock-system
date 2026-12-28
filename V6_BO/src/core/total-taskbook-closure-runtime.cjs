@@ -105,6 +105,22 @@ function marketFoundation(root) {
 // 真实历史行情样本外；研究候选（descriptive-only），不改正式策略；不以零成交/门禁拒绝冒充有效。
 // ---------------------------------------------------------------------------
 const PAPER_TERMS = Object.freeze({ feeBps: 8, sellTaxBps: 5, lotSize: 100, holdDays: 3 });
+// Keep duplicate sessions and foreign bars out of both the fixed-term
+// review and the daily learning queue. The WB127 archive remains separate.
+function replayBars(stocks) {
+  return new Map(stocks.map(s => {
+    const rows = new Map();
+    for (const bar of s.bars) {
+      if (!bar?.date) continue;
+      const day = bar.date;
+      const ok = !rows.has(day) && barOwnersMatch(s, [bar]) &&
+        (bar.provider == null || bar.provider === s.provider) && (bar.source == null || bar.source === s.source) &&
+        VERIFY.replayBarUsable(bar, day, s.symbol);
+      rows.set(day, ok ? bar : null);
+    }
+    return [s.symbol, rows];
+  }));
+}
 function businessLoop(root) {
   const input = readJson(root, REAL_INPUT);
   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
@@ -115,16 +131,7 @@ function businessLoop(root) {
 
   // A daily archive can rule out impossible fills, but cannot prove an
   // executable order at the open. Never use the outcome to rerank the picks.
-  const { barOwnersMatch } = require('../strategy/kline-bar-validation');
-  const usable = new Map(stocks.map(s => {
-    const rows = new Map();
-    for (const bar of s.bars) {
-      const day = bar.date;
-      const ok = !rows.has(day) && barOwnersMatch(s, [bar]) && VERIFY.replayBarUsable(bar, day);
-      rows.set(day, ok ? bar : null);
-    }
-    return [s.symbol, rows];
-  }));
+  const usable = replayBars(stocks);
   function fillPossible(code, i, shares, limit) {
     const current = usable.get(code).get(dates[i]);
     if (!current || !usable.get(code).get(dates[i-1]) || limit?.status !== 'ok') return false;
@@ -378,7 +385,7 @@ function distillationLoop(root, business) {
 function learningLoop(root, foundation, business) {
   const input = readJson(root, REAL_INPUT);
   const dates = input.tradeDates, stocks = input.stocks, split = input.splitDay;
-  const bySym = new Map(stocks.map(s => [s.symbol, new Map(s.bars.map(b => [b.date, b]))]));
+  const bySym = replayBars(stocks);
   const syms = stocks.map(s => s.symbol);
   const cutoff = d => Date.parse(d + 'T16:00:00+08:00');
   const feed = { source: 'imported', provider: PROVIDER, datasetId: REAL_INPUT, priceBasis: 'unadjusted' };
@@ -391,7 +398,7 @@ function learningLoop(root, foundation, business) {
       const m = bySym.get(sym), a = m.get(dates[i - 21])?.close, b = m.get(dates[i - 6])?.close;
       return { sym, mom: a > 0 && b > 0 ? b / a - 1 : null };
     }).filter(x => x.mom !== null && x.mom > 0).sort((a, b) => b.mom - a.mom).slice(0, 2);
-    for (const r of ranked) signals.push({
+    for (const r of ranked) if (bySym.get(r.sym).get(day)) signals.push({
       signalId: 'WB127-' + day + '-' + r.sym, symbol: r.sym, system: 'research', cohort: 'wb127-holdout',
       provenance: REAL_INPUT, signalDate: day, signalAt: cutoff(day), baselineClose: bySym.get(r.sym).get(day).close,
     });
@@ -401,7 +408,9 @@ function learningLoop(root, foundation, business) {
   const market = {
     schemaVersion: 1, feed, asOf: dates[dates.length - 1], observedAt: cutoff(dates[dates.length - 1]),
     calendar: dates,
-    stocks: stocks.map(s => ({ symbol: s.symbol, bars: s.bars.map(b => ({ date: b.date, close: b.close, volume: b.volume, suspended: false })), corporateActions: [] })),
+    stocks: stocks.map(s => ({ symbol: s.symbol, bars: dates.map(d => bySym.get(s.symbol).get(d)).filter(Boolean)
+      .map(b => ({ date: b.date, close: b.close, volume: b.volume, suspended: false })),
+      corporateActions: s.bars.filter(b => b?.corporateAction === true).map(b => b.date) })),
   };
   const forward = evaluateForward(cohort, market, { now });
 

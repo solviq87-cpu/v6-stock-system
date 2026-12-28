@@ -16,6 +16,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
+const { barOwnersMatch } = require('../strategy/kline-bar-validation');
 const { reviewOriginalPriceWindow } = require('./daily-pick-review.js');
 const { spearman } = require('./factor-redundancy.js');
 const { freezeHealthBaseline } = require('./factor-health.js');
@@ -233,7 +234,7 @@ function factorPanel(bySym, dates, syms, endIndex, minBars = 21) {
     const prefix = [];
     for (let k = Math.max(0, endIndex - minBars + 1); k <= endIndex; k++) {
       const b = m.get(dates[k]);
-      if (!replayBarUsable(b, dates[k]) || b.code != null && b.code !== sym || b.symbol != null && b.symbol !== sym) {
+      if (!replayBarUsable(b, dates[k], sym)) {
         prefix.length = 0;
         break;
       }
@@ -308,7 +309,7 @@ function recomputationFixture(dates, syms, bySym, idx, count = 3) {
     const m = bySym.get(sym), bars = [];
     for (let k = 0; k <= idx; k++) {
       const b = m.get(dates[k]);
-      if (!b) continue;
+      if (!replayBarUsable(b, dates[k], sym)) continue;
       bars.push({ date: b.date, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
         ...(reportedAmount(b) ? {amount:b.amount} : {}),
         complete: true, availableAt: b.knownAt, observedAt: b.observedAt });
@@ -378,6 +379,7 @@ function consumerFormalGate(root, dates, syms, bySym, split) {
   const sym = syms[0], bars = [];
   for (let k = 0; k <= idx; k++) {
     const b = bySym.get(sym).get(dates[k]);
+    if (!replayBarUsable(b, dates[k], sym)) continue;
     bars.push({ date: b.date, open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume,
       complete: true, availableAt: b.knownAt, observedAt: b.observedAt,
       source: 'sina-cn-marketdata', priceBasis: 'unadjusted' });
@@ -410,8 +412,8 @@ function verifyFactors(root, dates, syms, bySym, split) {
     panelsComputed++;
     const next = dates[i + 1];
     const fwd = syms.map(sym => {
-      const a = bySym.get(sym).get(panel.day)?.close, b = bySym.get(sym).get(next)?.close;
-      return a > 0 && b > 0 ? b / a - 1 : null;
+      const a = bySym.get(sym).get(panel.day), b = bySym.get(sym).get(next);
+      return replayBarUsable(a, panel.day, sym) && replayBarUsable(b, next, sym) ? b.close / a.close - 1 : null;
     });
     const ics = {};
     for (const id of ids) {
@@ -499,7 +501,11 @@ const REVIEW_HORIZONS = Object.freeze([1, 3, 5, 10, 20]); // 原任务书第九�
 // source or override a suspension, adjustment or corporate action.
 const {barValid: replayBarValid} = require('./learning-outcome-integrity');
 const {validPublication: replayClockValid} = require('./corporate-actions');
-function replayBarUsable(bar, day) {
+function replayBarUsable(bar, day, symbol) {
+  // A map key cannot overrule a different security declared on a target bar.
+  if (symbol != null && bar && (bar.code != null && bar.code !== symbol ||
+      bar.symbol != null && bar.symbol !== symbol ||
+      (bar.exchange != null || bar.market != null) && !barOwnersMatch({symbol}, [bar]))) return false;
   if (!bar || bar.date !== day || bar.closed !== true || bar.priceBasis !== 'unadjusted' ||
       bar.corporateAction || bar.halt || !replayBarValid(bar) ||
       !replayClockValid(bar.knownAt) || !replayClockValid(bar.observedAt)) return false;
@@ -525,7 +531,7 @@ function nextSessionReview(root, business, dates, bySym, syms, { requireActionEv
   for (const f of buys) {
     const i = dates.indexOf(f.tradingDay);
     const stock = bySym.get(f.code);
-    if (i < 0 || !syms.includes(f.code) || !replayBarUsable(stock?.get(f.tradingDay), f.tradingDay)) {
+    if (i < 0 || !syms.includes(f.code) || !replayBarUsable(stock?.get(f.tradingDay), f.tradingDay, f.code)) {
       unavailable++;
       for (const h of horizonStats) h.unavailable++;
       const rejected = { fillId: f.id, simulatedFill: true, code: f.code, buyDay: f.tradingDay,
@@ -547,7 +553,7 @@ function nextSessionReview(root, business, dates, bySym, syms, { requireActionEv
             recomputedChangePct: null, arithmeticConsistent: true }])) });
       continue;
     }
-    const gap = sessions.findIndex(d => !replayBarUsable(stock.get(d), d));
+    const gap = sessions.findIndex(d => !replayBarUsable(stock.get(d), d, f.code));
     const bars = (gap < 0 ? sessions : sessions.slice(0, gap)).map(d => {
       const b = stock.get(d);
       // 档案真实声明的原始报价首次可知时点单独保留；knownAt 是本地回看回执，不是首次可知时点。
@@ -678,7 +684,7 @@ function freezeDailyCohorts(dates, syms, bySym, split) {
   const first = Math.max(21, split - 60);
   for (let i = first; i <= dates.length - 1; i++) {
     const day = dates[i], now = cutOffOf(day);
-    const signals = syms.filter(sym => replayBarUsable(bySym.get(sym)?.get(day), day)).map(sym => ({
+    const signals = syms.filter(sym => replayBarUsable(bySym.get(sym)?.get(day), day, sym)).map(sym => ({
       signalId: 'WB129-' + day + '-' + sym, symbol: sym, system: 'research',
       cohort: 'wb129-original-after-close-queue', provenance: REAL_INPUT,
       signalDate: day, signalAt: now, baselineClose: bySym.get(sym).get(day).close,
@@ -707,7 +713,7 @@ function marketPayload(feed, dates, syms, bySym, asOfIdx, fromIdx) {
       if (b?.corporateAction) corporateActions.push(dates[k]);
       // Retain a continuous prefix. Never jump a missing session or fill
       // an explicitly unresolved action with a later gross price.
-      if (!replayBarUsable(b, dates[k])) break;
+      if (!replayBarUsable(b, dates[k], sym)) break;
       bars.push({ date: b.date, close: b.close, volume: b.volume, suspended: false });
     }
     return { symbol: sym, bars, corporateActions };
