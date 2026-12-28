@@ -225,14 +225,21 @@ function readModel(persisted){
 function db() {
   return _db??=readModel(false);
 }
-function save() {
+function save(sourceCurrent) {
   const d=db(),updatedAt=Date.now();
   try {
     if(d.rules==null)d.rules=mineRules(d);
     d.cursorReceipt=cursorReceipt(d);
     validateModel({...d,updatedAt},VER,['zt','hit']);
     const bytes=JSON.stringify({...d,updatedAt});
-    source.commit(d,bytes,beforeRename=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{beforeRename}));
+    source.commit(d,bytes,checkModel=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{
+      beforeRename(){
+        checkModel();
+        // A cooperative pass can outlive or lose a K-line receipt after it
+        // has already advanced the writer's private sample count and cursor.
+        if(sourceCurrent!=null&&sourceCurrent()!==true)throw Error('形态入库期间原日线已变化或到期');
+      }
+    }));
     d.updatedAt=updatedAt;
   } catch(error) {
     _db=null;
@@ -337,7 +344,7 @@ function* ingestSteps(rowsByCode, opt = {}) {
     yield;
   }
   d.rules = mineRules(d);
-  if(added)save();
+  if(added)save(opt.sourceCurrent);
   return { ok: !Object.keys(pending).length, pending, added, codes, n: d.n, baseZt: d.baseZt, baseHit: d.baseHit, rules: d.rules.length };
 }
 

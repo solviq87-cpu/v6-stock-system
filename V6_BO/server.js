@@ -3330,14 +3330,15 @@ function dailyScanReceipt(scanned) {
   }
   return {skip,coverage,publish};
 }
-function scanDayReader() {
+function scanDayReader({training=false}={}) {
   const { createSettledDailyResearchFilter, dailyProviderRowsValid, dailySecurityIdentity } =
     require('./src/core/kline-source-continuity');
   const { normalizeDay } = require('./src/core/limit-reason-evidence');
   const now = Date.now(), settled = createSettledDailyResearchFilter(now);
   const {stocks,stocksAt,stocksVersion}=S;
   const {levelWindow}=require('./src/core/decision-market-input');
-  const marketCurrent=Array.isArray(stocks)?require('./src/core/quote-batch-watch').watchQuoteBatch(stocks):null;
+  // Offline training consumes settled K lines only, never the live stock list.
+  const marketCurrent=!training&&Array.isArray(stocks)?require('./src/core/quote-batch-watch').watchQuoteBatch(stocks):null;
   // Disk reads are local, detached copies. Pin only the shared in-memory
   // series during this scan, never another copy of the full market history.
   const pinned=new Map();
@@ -3396,7 +3397,7 @@ function scanDayReader() {
     }
   };
   read.current=(checkInputs=true)=>{
-    if(stocks!==S.stocks||stocksAt!==S.stocksAt||stocksVersion!==S.stocksVersion)return false;
+    if(!training&&(stocks!==S.stocks||stocksAt!==S.stocksAt||stocksVersion!==S.stocksVersion))return false;
     if(checkInputs){
       if(marketCurrent&&!marketCurrent())return false;
       for(const [code,{snapshot,digest}] of pinned)
@@ -3532,7 +3533,7 @@ function runZtpreIngest(){
   return ztInFlight;
 }
 async function ingestSettledShapes() {
-  const readDay=scanDayReader();
+  const readDay=scanDayReader({training:true});
   const rowsByCode = {}, names = {},receipts={};
   let inspected=0;
   for(const [code,k] of Array.from(S.klines.entries())){
@@ -3563,7 +3564,7 @@ async function ingestSettledShapes() {
   try {
     // Readers keep the last committed model while the private copy advances.
     ZTPRE.load();
-    const r=await ZTPRE.ingestCooperatively(rowsByCode,{names,receipts});
+    const r=await ZTPRE.ingestCooperatively(rowsByCode,{names,receipts,sourceCurrent:readDay.current});
     const groups={};
     for(const reason of Object.values(r.pending))groups[reason]=(groups[reason]||0)+1;
     if(!zpRefresh())throw Error('形态库落盘复读失败');
