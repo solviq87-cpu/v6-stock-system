@@ -3316,6 +3316,29 @@
         }
       ]
     },
+    "SYS04": {
+      "原验收标准": "上市、ST、停复牌、退市及历史名册有效期",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "82a51dc395555177685761e9bacb8b53c1d816c1",
+      "验证对象": "82a51dc395555177685761e9bacb8b53c1d816c1",
+      "实测": "12 月 25 与 28 两份名册共有 5584 只，9 处简称变更，原风险规则的判断无变化。今日日名册有 197 个原规则排除名称，逐一用无警示对照名检查，收件前不倒灌，收件后均保留警示。隔离 GET 复现行情旧名绕过 *ST。修复后 16 秒基础行情保留正常样本，迟到及未核名册不改当批排序。原规则不撤下行情自身警示。专项 3/3，联测 162/163，唯一红例为 wb129-intraday-consumers 固定诊断摘要，与主 CI 既有失败重合。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/identity/check.cjs",
+        "docs/validation/fayo-1151-evidence/identity/observed.json",
+        "docs/validation/fayo-1151-evidence/identity/linked.sh",
+        "docs/validation/fayo-1151-evidence/identity/before.tap.gz",
+        "docs/validation/fayo-1151-evidence/identity/linked.tap.gz",
+        "docs/validation/fayo-1151-evidence/identity/final.tap.gz",
+        "V6_BO/tests/fayo-listed-policy.test.js",
+        "docs/validation/fayo-1151-evidence/market/reader1329.json"
+      ],
+      "仍缺条件": "实际停复牌、退市与历史名册切换，不能从静态名称或合成行情推定。",
+      "适用范围": "仅按既有上市身份及风险规则处理，不新增策略条件、不改原始报价、未将 197 个对照当作实际行情误报。联测后仅复用原日历的有效时钟上界，专项与名册读取在最终字节复验。",
+      "复核": [
+        "unshare -rn bash docs/validation/fayo-1151-evidence/identity/linked.sh",
+        "node docs/validation/fayo-1151-evidence/identity/check.cjs <名册根> 2026-12-28 <25日已归档清单>"
+      ]
+    },
     "SYS06": {
       "原验收标准": "逐次冻结信号命中、排除、风险及通知原始判据",
       "原条件定位": "架构13项、恢复、复用审查及遗留",
@@ -3524,6 +3547,54 @@
       "复核": [
         "FAYO_TEST_PWSH=$(command -v pwsh) bash docs/validation/fayo-1151-evidence/host/component.sh",
         "node docs/validation/fayo-1151-evidence/host/watcher.cjs ."
+      ]
+    },
+    "SYS34": {
+      "原验收标准": "连续更新、版本记录、异常回退与数据连续性",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "1beaf4d12cca0287cbf767425f844f60c2c83a0e",
+      "验证对象": "1beaf4d12cca0287cbf767425f844f60c2c83a0e",
+      "实测": "01e80dbc 的工作台内容变更未生成新缓存名，主 CI 新增两处失败并本地复现。原生成器 51ef543719a0 → ea2f599059c0，升级及原值校验 17/17。旧 2b9e069e 服务临时副本替换两份静态文件，原 Chromium 注销旧代缓存，新代页面与文件 SHA-256 相同，390 宽重载经 Service Worker 返回 200。离线 state 返回 503，各阶段缓存私有 API 为 0。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/cache-ui/before.log.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/after.log.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/browser.py",
+        "docs/validation/fayo-1151-evidence/cache-ui/upgrade.json",
+        "V6_BO/tests/sw-cache-version.test.js",
+        "V6_BO/tests/service-worker-upgrade.test.js",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238063386"
+      ],
+      "仍缺条件": "继续独立核 Windows 主机现场。既有正式台账保持不变。",
+      "适用范围": "V6 真实公共外壳与隔离账户，未接触生产或替换后端。只生成应用缓存名，无改动冻结合同。",
+      "复核": [
+        "cd V6_BO && node scripts/sw-cache-version.js --check && node --test tests/service-worker-upgrade.test.js tests/sw-cache-version.test.js",
+        "仅限 2b9e069e 隔离主机包全新临时 HOME 和无外发网络，SHELL_SOURCE 为 1beaf4d1 的 V6_BO/public 绝对路径，python3 docs/validation/fayo-1151-evidence/cache-ui/browser.py <回执目录>"
+      ]
+    },
+    "SYS38": {
+      "原验收标准": "来源异常、缓存重用及后台版本变化复查",
+      "原条件定位": "架构13项、恢复、复用审查及遗留",
+      "修复提交": "1beaf4d12cca0287cbf767425f844f60c2c83a0e",
+      "验证对象": "1beaf4d12cca0287cbf767425f844f60c2c83a0e",
+      "实测": "01e80dbc 的工作台内容变更未生成新缓存名，主 CI 新增两处失败并本地复现。原生成器 51ef543719a0 → ea2f599059c0，升级及原值校验 17/17。旧 2b9e069e 服务临时副本替换两份静态文件，原 Chromium 注销旧代缓存，新代页面与文件 SHA-256 相同，390 宽重载经 Service Worker 返回 200。离线 state 返回 503，各阶段缓存私有 API 为 0。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/cache-ui/before.log.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/after.log.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/red.tap.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/after.tap.gz",
+        "docs/validation/fayo-1151-evidence/cache-ui/browser.py",
+        "docs/validation/fayo-1151-evidence/cache-ui/upgrade.json",
+        "V6_BO/tests/sw-cache-version.test.js",
+        "V6_BO/tests/service-worker-upgrade.test.js",
+        "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52238063386"
+      ],
+      "仍缺条件": "继续独立核 Windows 主机现场。既有正式台账保持不变。",
+      "适用范围": "V6 真实公共外壳与隔离账户，未接触生产或替换后端。只生成应用缓存名，无改动冻结合同。",
+      "复核": [
+        "cd V6_BO && node scripts/sw-cache-version.js --check && node --test tests/service-worker-upgrade.test.js tests/sw-cache-version.test.js",
+        "仅限 2b9e069e 隔离主机包全新临时 HOME 和无外发网络，SHELL_SOURCE 为 1beaf4d1 的 V6_BO/public 绝对路径，python3 docs/validation/fayo-1151-evidence/cache-ui/browser.py <回执目录>"
       ]
     },
     "SYS40": {

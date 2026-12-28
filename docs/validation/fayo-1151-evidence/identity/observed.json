@@ -1,0 +1,31 @@
+{
+  "scope": "Official roster replay, no new requests or real prices. Conflicting vendor labels are synthetic controls only.",
+  "day": "2026-12-28",
+  "previousDay": "2026-12-25",
+  "receivedAt": 1798435780913,
+  "checkedAt": 1798439683497,
+  "previousDigest": "376c952806ff931aacc97590d967edb3fcc340b6a20f816a2af410f76eac78e8",
+  "membership": "b909b0cada3beb144aa48943407e5b50a0db15e6cdcdae80d2c3ead57d37461f",
+  "total": 5584,
+  "identity": {
+    "st": 111,
+    "starSt": 85,
+    "newListings": 0,
+    "excludedDepositary": 1,
+    "archiveCount": 22,
+    "verifiedMembership": true
+  },
+  "counts": {
+    "common": 5584,
+    "nameChanges": 9,
+    "policyStatusChanges": 0,
+    "fromCleanToWarning": 0,
+    "marked": 197,
+    "controls": 197
+  },
+  "files": {
+    "V6_BO/src/server/exchange-roster.js": "5eac094b75c99a1eaf3d3335b684d2c3c5b5592983dbf31b0f7333ff66839441",
+    "V6_BO/server.js": "e8b08ce82bed4540a55f427dd4dd76312488e8b42b319da2e0fdc4eeb04cb225",
+    "V6_BO/analysis.js": "5deb01a36f5d31b0bdd8ac3fb741bc3b1d15672cf30ece1a013ca70a196ef4e8"
+  }
+}
