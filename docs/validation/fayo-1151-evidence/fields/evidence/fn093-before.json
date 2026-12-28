@@ -1,0 +1,299 @@
+{
+  "sha": "dab9e451aecc5b188e641e77b46e921db27db37b",
+  "scope": "FN093, C21 authenticated original import. Isolated arithmetic fixtures, not evidence for a real positive case. Retained historical input is refusal-only. No outbound requests.",
+  "profile": "baseline",
+  "archiveSHA256": "c05cec3ca365f2a3e517826a9faaae0c6bcd478c3baefe6ddf2899b396b01ba7",
+  "files": {
+    "src/server/public-factor-job.js": "ed51ef4a3cb632c8c0bdfcb8795392eb7e12543e2b90a4f6d704341621a8a18c",
+    "src/strategy/public-factor-features.js": "b936448e49e475fb4e1fa6a7ca4cc915136c536d309ce9b3475bf3381b02971b",
+    "public/nova/research.js": "8dd1985d80de0398d6394c81a6da0ff0c0fb21b3b64eb3c049aae4368f193ee2"
+  },
+  "views": [
+    {
+      "width": 1440,
+      "scenarios": [
+        {
+          "name": "valid",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "withdrawn",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "futureReceipt",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "futureKnowledge",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "wrongVolume",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "wrongAmount",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "estimatedAmount",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "acceptedExtraClock",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "historicalNoAdjustment",
+          "http": 200,
+          "status": "unavailable",
+          "reasons": [
+            "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+          ],
+          "values": {
+            "qlib_cord20": null,
+            "qlib_vsumd20": null,
+            "qlib_wvma20": null,
+            "amihud_illiq20_rmb": null
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "be6ed64a84e925a1a9975e9b734945c3ad279e036257080f0b397872a27a64ea",
+          "trigger": "POST"
+        }
+      ],
+      "retiredStatus": 403
+    },
+    {
+      "width": 390,
+      "scenarios": [
+        {
+          "name": "valid",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "withdrawn",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "futureReceipt",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "futureKnowledge",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "wrongVolume",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "wrongAmount",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "estimatedAmount",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "acceptedExtraClock",
+          "http": 200,
+          "status": "available",
+          "reasons": [],
+          "values": {
+            "qlib_cord20": -0.11124294203902248,
+            "qlib_vsumd20": 0.18181818181818182,
+            "qlib_wvma20": 0.10148549832577278,
+            "amihud_illiq20_rmb": 2.1602621441858916e-07
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "11a0e6630253a60bbbe3352d17576eb8bfc5ecf483176cbc337edba8ca51bc1a",
+          "trigger": "POST"
+        },
+        {
+          "name": "historicalNoAdjustment",
+          "http": 200,
+          "status": "unavailable",
+          "reasons": [
+            "ADJUSTMENT_OR_VOLUME_UNIT_UNVERIFIED"
+          ],
+          "values": {
+            "qlib_cord20": null,
+            "qlib_vsumd20": null,
+            "qlib_wvma20": null,
+            "amihud_illiq20_rmb": null
+          },
+          "evidenceMatchesDisplay": true,
+          "batchSha256": "be6ed64a84e925a1a9975e9b734945c3ad279e036257080f0b397872a27a64ea",
+          "trigger": "POST"
+        }
+      ],
+      "retiredStatus": 403
+    }
+  ]
+}

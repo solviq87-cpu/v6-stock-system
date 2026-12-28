@@ -284,6 +284,28 @@
         "ARTIFACT=\"$TMPDIR/owner.zip\" bash docs/validation/fayo-1151-evidence/desktop/run check"
       ]
     },
+    "FN093": {
+      "原验收标准": "publicFactors · 因子计算 POST /api/research/public-factors",
+      "原条件定位": "FAYO.xlsx 原117 L96 #/lab/strategies",
+      "修复提交": "88675b2c3fcd7af4492dabb319cb993ab6de07e9",
+      "验证对象": "88675b2c3fcd7af4492dabb319cb993ab6de07e9",
+      "实测": "C21 原入口双宽。批次顶层晚到、首次可知时间越界、金额单位冲突、估算金额、成交量单位冲突、已撤回六类曾被忽略。现绑定批次输入摘要，金额问题仅拒流动性因子，越界、撤回和量单位问题不出误值。正常算例与 12/25 原档估算额负例前后一致。原角色拒绝 403。新增两例先失败后通过，关联 95/95，集成 95/95。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/fields/factor_contract.py",
+        "docs/validation/fayo-1151-evidence/fields/factor-node.sh",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fn093-before.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fn093-after.json",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fn093-before.tap.gz",
+        "docs/validation/fayo-1151-evidence/fields/evidence/fn093-after.tap.gz",
+        "docs/validation/fayo-1151-evidence/factor-merged.tap.gz"
+      ],
+      "仍缺条件": "保留原号待验。真实正例需要已获准同股同源、复权与成交量调整一致、含真实成交额的批次，尚不能用估算替代。",
+      "适用范围": "所有者浏览器计算回归使用隔离算例。12/25 原始私有档只核拒绝，不上传。两份页面回执 SHA 是隔离树起点，files 三项已逐字节比对修复前后。",
+      "复核": [
+        "cd V6_BO && bash ../docs/validation/fayo-1151-evidence/fields/factor-node.sh",
+        "bash docs/validation/fayo-1151-evidence/fields/run.sh factor_contract \"$APPROVED_ARCHIVE\""
+      ]
+    },
     "FD187": {
       "原验收标准": "C03 POST /api/quant-picks items[]",
       "原条件定位": "FAYO.xlsx 页面字段 L190 candidate E",
