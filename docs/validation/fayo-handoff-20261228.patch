@@ -1,0 +1,757 @@
+diff --git a/DEPLOYMENT.md b/DEPLOYMENT.md
+index cc8862ad1..c52a0b940 100644
+--- a/DEPLOYMENT.md
++++ b/DEPLOYMENT.md
+@@ -91,6 +91,7 @@ C05 在无行情时可以从经核验的当日交易所名册查找证券，价
+ - 续接 9267d425b 的修复沿用原依赖。直接启动服务也须具备 flock，首个写者在同卷临时标记上取得排他锁后独占链接正式标记。锁工具缺失时先修复环境再重试。旧认证标记缺少对应配置须从受控备份核对，严禁删除标记重新注册。
+ - 旧模拟账本续成交依据原笔委托数量复核。如缺原事务或原单数量冲突则拒绝追加，保留原件供对账。重放已经入账的相同事件不重复扣款。竞价拒收有矛盾的源端、接收和可知时点，缺证不得用外层抓取时间补足。
+ - 在隔离副本中用 Node 22 运行 `cd V6_BO && node --test tests/access-settings-authority.test.js tests/owner-recovery.test.js tests/paper-publication-integrity.test.js tests/capture-opening-1228.test.js`。核对拒绝旧授权、缺锁无标记、历史部分成交续写和竞价时间倒置。另核当前完整 CI、WB129、桌面可见首启及盘中原件。
++- 开盘采集器 `V6_BO/scripts/capture-opening-1228.py` 保留 `2026-12-28` 默认目标，可用 `--day YYYY-MM-DD` 明确指定档案日。日期格式有效不代表该日是交易日；任何 `--live` 运行前先核对交易所正式日历及 `V6_BO/config/data-source-catalog.json` 中的免费来源授权。实采只能是当前上海日期且限既有早盘时段；即使不带 `--live`，脚本也可能执行有界名册/报价预检网络请求，不可当作纯离线 dry-run。目标日期测试不构成下一交易日实盘采集证据。
+ - 本人登录、设备及找回共用持久化写入器。Linux/WSL 仍需可用的 util-linux flock、受保护私有卷和同卷硬链接。保存前及替换前比对原卷、原 guard 与已加载的本人记录，拒绝用旧授权覆盖后续撤销。收到冲突先停旧写者，核对现存记录，以当前有效身份重新加载，禁止清锁、重建账户或恢复旧访客。
+ - 停机并确认无并行写者后，原样备份应用目录、配置、认证及配套 .guard、凭据、账户与订单、事件和恢复日志，保留权限、原始校验清单及两个版本的安装工件。验证副本可在隔离目录恢复，再进行升级。核清异常 .lock、临时文件和未完成事务。账户累计成交必须与原单、持仓批次、冻结资金及事件号一致，旧账不补造缺失数量。
+ - 失败先走原升级事务回退。人工恢复仅在隔离副本核对 b661848bd 的工件及匹配备份，停止新写者并保留升级后的全部记录。不得覆盖新增交易或撤销记录。若有差量，先逐笔对账、保护最新授权，不能安全复用时维持停写。验证本人登录、旧设备拒绝、恢复凭据防重放、资产和历史连续性后才可继续。代码回退不会自动使旧版符合发布要求。
+diff --git a/V6_BO/scripts/capture-opening-1228.cjs b/V6_BO/scripts/capture-opening-1228.cjs
+index 063bfde22..900118d89 100644
+--- a/V6_BO/scripts/capture-opening-1228.cjs
++++ b/V6_BO/scripts/capture-opening-1228.cjs
+@@ -8,7 +8,13 @@ const {QUOTE_NOTIFY_MAX_AGE_MS} = require('../src/core/quote-observation-view');
+ const {auctionSourceRows} = require('../src/core/auction-source-rows');
+ const {openingPrint} = require('../src/research/auction-display');
+ const {requestResearchBytes} = require('../src/core/research-curl-bytes');
+-const day = '2026-12-28', codes = ['600000','000001'];
++const dayArg = process.argv.indexOf('--day');
++const day = dayArg < 0 ? '2026-12-28' : process.argv[dayArg+1];
++if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) ||
++    !require('../src/core/a-share-calendar').isAShareCalendarDate(day)) {
++  throw Error('opening target must be an explicit valid YYYY-MM-DD market date');
++}
++const codes = ['600000','000001'];
+ const cutoff = Date.parse(day+'T09:25:00+08:00'), start = cutoff-600000, end = cutoff+300000;
+ 
+ function receipt(source, bytes, receivedAt) {
+diff --git a/V6_BO/scripts/capture-opening-1228.py b/V6_BO/scripts/capture-opening-1228.py
+index 1b8c7695f..0c83373f9 100644
+--- a/V6_BO/scripts/capture-opening-1228.py
++++ b/V6_BO/scripts/capture-opening-1228.py
+@@ -18,19 +18,19 @@ DAY = '2026-12-28'
+ ZONE = ZoneInfo('Asia/Shanghai')
+ 
+ 
+-def at(hour, minute):
+-    return dt.datetime(2026, 12, 28, hour, minute, tzinfo=ZONE)
++def at(hour, minute, day=DAY):
++    return dt.datetime.combine(dt.date.fromisoformat(day), dt.time(hour, minute), ZONE)
+ 
+ 
+ def git(*args):
+     return subprocess.check_output(['git', *args], cwd=HERE, text=True).strip()
+ 
+ 
+-def preflight_seconds(live, cap):
++def preflight_seconds(live, cap, day=DAY):
+     # Even a cold or broken roster must never occupy the 09:15 slot.
+     if not live:
+         return cap
+-    return max(0, min(cap, int(at(9, 14).timestamp() - time.time())))
++    return max(0, min(cap, int(at(9, 14, day).timestamp() - time.time())))
+ 
+ 
+ def roster_check(work, live, log):
+@@ -95,11 +95,11 @@ def permitted_sources():
+         return ()
+ 
+ 
+-def capture_auction(dest, branch, sha, call, log):
++def capture_auction(dest, branch, sha, call, log, day=DAY):
+     # A failed child has been reaped by subprocess.run. Never reuse a
+     # partially written segment, re-date a gap or retry a supplier denial.
+     for attempt, delay in enumerate((0, 3, 10), 1):
+-        if time.time()+delay >= at(9,30).timestamp():
++        if time.time()+delay >= at(9,30,day).timestamp():
+             return
+         if delay:
+             time.sleep(delay)
+@@ -107,12 +107,12 @@ def capture_auction(dest, branch, sha, call, log):
+         if not set(QUOTES[:2]).intersection(permitted_sources()):
+             log(step='opening', failure='permission-pending')
+             return
+-        if time.time() >= at(9,30).timestamp():
++        if time.time() >= at(9,30,day).timestamp():
+             return
+         fresh = attempt==1 and not (dest/'opening.jsonl').exists()
+         segment='opening.jsonl' if fresh else f'opening-{time.time_ns()}.jsonl'
+         log(step='opening-start',segment=segment,attempt=attempt)
+-        ok=call('opening',['node',HERE/'capture-opening-1228.cjs',segment],960)
++        ok=call('opening',['node',HERE/'capture-opening-1228.cjs',segment,'--day',day],960)
+         if (dest/segment).is_file():
+             with (dest/segment).open('rb') as f:
+                 log(step='opening-end',segment=segment,sha256=hashlib.file_digest(f,'sha256').hexdigest())
+@@ -120,7 +120,7 @@ def capture_auction(dest, branch, sha, call, log):
+             return
+ 
+ 
+-def capture_continuous(session, work, dest, branch, sha, log):
++def capture_continuous(session, work, dest, branch, sha, log, day=DAY):
+     for attempt, delay in enumerate((0, 3, 10), 1):
+         if delay:
+             time.sleep(delay)
+@@ -131,16 +131,16 @@ def capture_continuous(session, work, dest, branch, sha, log):
+             log(step='continuous', failure='permission-pending',
+                 missing=[p for p in QUOTES if p not in permitted_sources()])
+             return False
+-        if time.time() >= at(9,44).timestamp():
++        if time.time() >= at(9,44,day).timestamp():
+             break
+         log(step='continuous-start',attempt=attempt)
+         try:
+-            session['run']('am',DAY,work,work,at(9,30),at(9,45),sha)
++            session['run']('am',day,work,work,at(9,30,day),at(9,45,day),sha)
+         except Exception as error:
+             # run reserves am only after binding the loopback socket. Once
+             # reserved, a process may have started; never start a second one.
+             retry=(isinstance(error,OSError) and not (dest/'am').exists()
+-                   and attempt<3 and time.time()+10<at(9,44).timestamp())
++                   and attempt<3 and time.time()+10<at(9,44,day).timestamp())
+             log(step='continuous',failure=type(error).__name__,retry=retry)
+             if not retry:
+                 raise
+@@ -156,7 +156,15 @@ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('work', type=Path)
+     parser.add_argument('--live', action='store_true')
++    parser.add_argument('--day', default=DAY, help='明确的上海市场日期，默认仅用于回放 2026-12-28')
+     args = parser.parse_args()
++    try:
++        if dt.date.fromisoformat(args.day).isoformat() != args.day:
++            raise ValueError('invalid date label')
++    except ValueError:
++        parser.error('--day 必须是 YYYY-MM-DD 的真实日期')
++    if args.live and args.day != dt.datetime.now(ZONE).date().isoformat():
++        parser.error('实采目标日必须是当前上海日期；不得把旧日或未来日当作当前行情')
+     os.umask(0o077)
+     work = args.work.resolve()
+     if HERE.parent.parent in (work, *work.parents) or args.work != work:
+@@ -164,10 +172,10 @@ def main():
+     work.mkdir(mode=0o700, parents=True, exist_ok=True)
+     if work.stat().st_mode & 0o077 or work.stat().st_uid != os.getuid():
+         parser.error('工作目录须本人独占')
+-    if args.live and not at(8, 0).timestamp() <= time.time() < at(9, 44).timestamp():
+-        parser.error('仅限指定交易日早盘')
++    if args.live and not at(8, 0, args.day).timestamp() <= time.time() < at(9, 44, args.day).timestamp():
++        parser.error('仅限目标日早盘')
+     session = runpy.run_path(str(HERE/'verify-1149-next-session.py'))
+-    dest = work/DAY
++    dest = work/args.day
+     dest.mkdir(exist_ok=True)
+     if dest.is_symlink() or dest.stat().st_mode & 0o077:
+         parser.error('行情档案须为独立私有目录')
+@@ -210,13 +218,13 @@ def main():
+             log(step='continuous-preflight', playwrightImport=True)
+         if args.live and set(QUOTES[:2]).intersection(allowed):
+             identity = dest/'candidate.json'
+-            expected = dict(commit=sha, branch=branch, day=DAY)
++            expected = dict(commit=sha, branch=branch, day=args.day)
+             if not identity.exists():
+                 with identity.open('x') as f:
+                     json.dump(expected,f)
+             elif json.loads(identity.read_bytes()) != expected:
+                 parser.error('禁止跨版本追加现场证据')
+-        budget=preflight_seconds(args.live,30)
++        budget=preflight_seconds(args.live,30,args.day)
+         if budget:
+             probe=dest/f'probe-{time.time_ns()}.json'
+             if allowed and call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,','.join(allowed)],budget):
+@@ -234,10 +242,10 @@ def main():
+             log(step='opening',failure='permission-pending')
+             log(step='continuous',failure='permission-pending')
+             raise SystemExit(3)
+-        session['wait_until'](at(9,15))
+-        capture_auction(dest,branch,sha,call,log)
+-        session['wait_until'](at(9,30))
+-        if not capture_continuous(session,work,dest,branch,sha,log):
++        session['wait_until'](at(9,15,args.day))
++        capture_auction(dest,branch,sha,call,log,args.day)
++        session['wait_until'](at(9,30,args.day))
++        if not capture_continuous(session,work,dest,branch,sha,log,args.day):
+             raise SystemExit(3)
+ 
+ 
+diff --git a/V6_BO/tests/capture-opening-1228.test.js b/V6_BO/tests/capture-opening-1228.test.js
+index 530e117ff..39db7da56 100644
+--- a/V6_BO/tests/capture-opening-1228.test.js
++++ b/V6_BO/tests/capture-opening-1228.test.js
+@@ -15,6 +15,13 @@ test('primary indication, already attempted fallback and missing tape never trig
+     assert.equal(result?.price,p?11:undefined);
+   }
+ });
++test('opening evidence accepts an explicitly supplied next-session calendar date',async()=>{
++  const {spawnSync}=require('node:child_process');
++  const result=spawnSync(process.execPath,['-e',
++    "const m=require('./scripts/capture-opening-1228.cjs');const row=m.indicator({code:'600000',tradeDate:'2026-12-29',quoteSource:'eastmoney-auction',preClose:10,receivedAt:Date.parse('2026-12-29T09:24:30+08:00'),bars:[{quoteAt:Date.parse('2026-12-29T09:24:00+08:00'),price:10.1}]},Date.parse('2026-12-29T09:24:31+08:00'));if(!row||row.day!=='2026-12-29')process.exit(1);",
++    '--','--day','2026-12-29'],{cwd:require('node:path').resolve(__dirname,'..'),encoding:'utf8'});
++  assert.equal(result.status,0,result.stderr||result.stdout);
++});
+ test('expired primary requests only missing symbol and rejects a fallback learned after cutoff',async()=>{
+   for(const late of [false,true]){
+     const event={code,raw:[]};
+diff --git a/V6_BO/tests/test_capture_opening_1228.py b/V6_BO/tests/test_capture_opening_1228.py
+index a91f03525..db29f860d 100644
+--- a/V6_BO/tests/test_capture_opening_1228.py
++++ b/V6_BO/tests/test_capture_opening_1228.py
+@@ -18,6 +18,42 @@ at, day = capture['at'], capture['DAY']
+ 
+ 
+ class Opening(unittest.TestCase):
++    def test_explicit_session_date_drives_market_clock(self):
++        next_day='2026-12-29'
++        self.assertEqual(at(9,25,next_day).isoformat(),'2026-12-29T09:25:00+08:00')
++        with patch.object(capture['time'],'time',return_value=at(9,13,next_day).timestamp()):
++            self.assertEqual(capture['preflight_seconds'](True,300,next_day),60)
++
++    def test_explicit_session_date_reaches_continuous_runner(self):
++        next_day='2026-12-29'
++        calls=[]
++        def run(block,date,work,*args):
++            calls.append((block,date,*args))
++            report=Path(work)/date/block/'report.json'
++            report.parent.mkdir()
++            report.write_text(json.dumps({'unverified':[]}))
++        with tempfile.TemporaryDirectory() as w, \
++                patch.object(capture['time'],'time',return_value=at(9,31,next_day).timestamp()), \
++                patch.dict(capture['main'].__globals__,
++                           permitted_sources=lambda:capture['QUOTES'],
++                           ensure_version=Mock()):
++            dest=Path(w)/next_day
++            dest.mkdir()
++            self.assertTrue(capture['capture_continuous'](
++                {'run':run},Path(w),dest,'branch','sha',Mock(),next_day))
++        self.assertEqual(calls[0][:2],('am',next_day))
++        self.assertEqual(calls[0][3:5],(at(9,30,next_day),at(9,45,next_day)))
++
++    def test_live_run_rejects_a_different_calendar_day_before_touching_state(self):
++        with tempfile.TemporaryDirectory() as w, patch.object(sys,'argv',
++                ['capture',str(Path(w)/'archive'),'--live','--day','2026-12-29']), \
++                patch.object(subprocess,'check_output') as command:
++            with self.assertRaises(SystemExit) as error:
++                capture['main']()
++            self.assertEqual(error.exception.code,2)
++            command.assert_not_called()
++            self.assertFalse((Path(w)/'archive').exists())
++
+     def test_preflight_never_overruns_auction(self):
+         with patch.object(capture['time'], 'time', return_value=at(9,13).timestamp()):
+             self.assertEqual(capture['preflight_seconds'](True,300),60)
+@@ -110,8 +146,10 @@ class Opening(unittest.TestCase):
+             capture['capture_auction'](Path(w),'branch','sha',call,Mock())
+             sleep.assert_called_once_with(3)
+             self.assertEqual(call.call_count,2)
+-            self.assertEqual(call.call_args_list[0].args[1][-1],'opening.jsonl')
+-            self.assertRegex(call.call_args_list[1].args[1][-1],r'^opening-\d{19}\.jsonl$')
++            self.assertEqual(call.call_args_list[0].args[1][2],'opening.jsonl')
++            self.assertEqual(call.call_args_list[0].args[1][-1],day)
++            self.assertRegex(call.call_args_list[1].args[1][2],r'^opening-\d{19}\.jsonl$')
++            self.assertEqual(call.call_args_list[1].args[1][-1],day)
+ 
+     def test_socket_failure_does_not_claim_or_duplicate_continuous_session(self):
+         import socket
+@@ -163,7 +201,8 @@ class Opening(unittest.TestCase):
+                 capture['main']()
+             self.assertEqual(original.read_bytes(),b'partial')
+             run.assert_called_once()
+-            self.assertRegex(run.call_args.args[0][-1],r'^opening-\d{19}\.jsonl$')
++            self.assertRegex(run.call_args.args[0][2],r'^opening-\d{19}\.jsonl$')
++            self.assertEqual(run.call_args.args[0][-1],day)
+             self.assertTrue(run.call_args.kwargs['pass_fds'])
+ 
+ 
+diff --git a/docs/validation/fayo-data-source-and-handoff-20261228.txt b/docs/validation/fayo-data-source-and-handoff-20261228.txt
+new file mode 100644
+index 000000000..d5697f3df
+--- /dev/null
++++ b/docs/validation/fayo-data-source-and-handoff-20261228.txt
+@@ -0,0 +1,485 @@
++绯曜 FAYO：阶段交接与全仓库行情接口清单
++日期：2026-12-28（北京时间）
++仓库：solviq87-cpu/v6-stock-system
++集成 PR：#1151
++正式台账：#168（唯一）
++
++============================================================
++0. 结论与边界
++============================================================
++
++这份清单来自当前 worktree 代码、配置、已有原始响应/探针报告和选定的历史 source 分支。没有在本轮请求任何行情源、没有登录供应商、没有消耗免费额度，也没有把历史行情或测试夹具说成当前实时行情。
++
++关键结论：
++1. 行情字段和接口代码很多，但“注册/解析/HTTP 200”不等于已获准、已接线、真实实时或可供决策。
++2. 生产服务器有全市场行情采集链及 10 分钟基础轮；5 秒信号循环与 15 秒原始报价有效性门禁均存在。它们不证明每只股票在 5 秒内重新取得了真实报价。当前缺少获准且最新的供应商回包证据，不能宣称 5 秒重点报价或 15 秒决策数据已达标。
++3. 腾讯、新浪、东方财富的公开接口在 data-source-catalog.json 中仍为 permission-pending；目前仅 BaoStock 标记 enabled-private-research。权限、商业展示权、限额及跨境/网络出口限制不因接口公开或开源 SDK 而自动解除。
++4. 可能最早发出个股/板块异动线索的是东方财富 push2ex vendor event 路径；它不是交易所原生逐笔事件，部分数据仅有时分、没有日期；12/19 探针不能证明 12/28 或下个交易日仍可用。
++5. 不建议合并/发布 PR #1151：最新观察状态为 OPEN / UNSTABLE，wb129-real-regression 失败；verify 与 visual-geometry 当时仍在运行。严格断言不得放宽。Windows CI 仅证明编译及安装/卸载作业，不等于用户完成安装、启动、登录、看盘和回退验收。
++
++本报告不授权调用接口、启用供应商、合并、部署、交易或发送通知。
++
++============================================================
++1. 继承交接：按此前任务项编号
++============================================================
++
++1.1 原始 PR 可合并性询问
++状态：未通过合并条件。
++依据：PR #1151 head=21a09a42048187022ceecf6ea351abae03c043da，状态 OPEN / UNSTABLE。Actions 52298396451 的 wb129-real-regression 中，所选测试只有 V6_BO/tests/wb129-c03-c37-closure.test.mjs 失败，其余列出的 WB129 测试通过。失败集中在原始历史闭合/版本证据链；不得删除或降低断言。run 中 verify-web、Windows verify、离线 EXE 安装/卸载、云记录等多项通过，但不能抵消该失败。
++下一步：读取失败 TAP 的精确断言与既有 WB128 证据，确认失败属于当前代码版本变化还是历史证据不匹配；只有在正确版本上重跑并保持严格校验通过后，才能重新评估 PR。此报告未修改该测试/证据。
++
++1.2 FAYO 可用版本收口（原 62 项发布前检查及整体安装包验收）
++状态：部分完成，不能称为可用版本交付。
++正式台账 #168 最新正文仍为 1033/1229 已签收、剩余 196；按原分级 A62、B79、C53、D2。技术待裁定 96 项，实际遗留 100 项（真实缺口 21、依赖 30、盘中待验 8、外部条件 41）。这些数字来自 #168 最新台账正文，不把本轮工作计作新增签收。
++已继承证据：PR #1151 的失败回归/已通过门禁状态、Windows EXE 构建及 CI 安装/卸载作业；行情源既有研究和当前实测接口清单。
++未完成：62 项发布前检查逐项验收、交易日真实行情/全市场覆盖、重点股 5–10 秒、15 秒决策报价、22 股池、个股详情/风险/复盘/恢复、完整同版本回归、用户级 Windows 安装启动登录与页面验收、回退验收。不得以 CI 安装作业替代这些项目。
++下一步：先解决 1.1 的严格回归失败；再按 #168 原编号继续逐项验收，来源权限明确后在自然交易日验证；固定同一 SHA 做完整回归与 Windows 用户验收。
++
++1.3 12/28 固定日期采集脚本修正
++状态：代码与离线测试完成；没有进行实采。
++分支：copilot/fayo-next-session-capture
++基线/当前 HEAD：21a09a42048187022ceecf6ea351abae03c043da
++无新 commit、无 push、无 PR。原工作区有效改动保留。
++改动：
++- V6_BO/scripts/capture-opening-1228.py：增加显式 --day；目标日驱动上海时钟、开盘前检查、工作目录与连续盘执行；live 模式只接受当前上海日期；保留旧默认 2026-12-28。
++- V6_BO/scripts/capture-opening-1228.cjs：接受并校验 --day，将日期绑定到采集过程。
++- V6_BO/tests/capture-opening-1228.test.js：增加指定下一交易日期的合成证据覆盖。
++- V6_BO/tests/test_capture_opening_1228.py：覆盖指定日期传播、live 日期拒绝及采集边界。本轮补充的模拟 runner 会写出最小 report fixture，且 stub 版本校验函数，避免单测依赖当前脏 worktree。
++- DEPLOYMENT.md：说明日期语法检查不等于交易日历核验；实采需先核实交易所日历与数据源权限；非 live 运行也可能做有界 roster/quote 预检请求。
++测试：Node 25/25；Python 13/13（用仅用于导入的 Playwright stub，未启动浏览器）；npm run check 通过；git diff --check 通过。均不代表行情源实测或开盘验收。
++约束：显式日期只验证日期格式/用于时间边界，不自证该日为交易日。不要在未核实官方日历、权限和配额之前使用 --live。无 --live 也可能发出 roster/quote 预检请求，不能称为离线 dry-run。
++
++1.4 暂停指令
++状态：按指令停止过执行；之后仅在用户新指令下恢复。
++
++1.5 本次“阶段交接与全仓库行情接口专项排查”
++状态：仓库代码/配置/已有证据离线清点完成；受自然交易日、权限、凭据和最新原始行情限制的部分仍待验证，已明确列于第 6 节。
++交付：本 TXT 文件；可应用的未提交补丁另存于 session-state/files，含 SHA-256（见第 7 节）。
++
++============================================================
++2. 仓库范围、运行链与调度
++============================================================
++
++2.1 配置与登记分母
++- V6_BO/config/data-source-catalog.json：14 个正式权限条目；仅 baostock=enabled-private-research。tencent/eastmoney/sina=permission-pending；ashare、mootdx、efinance、cninfo=permission-pending；ifind/choice=credentials-required；itick=credentials-and-plan-required；joinquant/tushare=credentials-and-plan-required 且当前未实现；openbb=provider-dependent/framework-not-feed。
++- V6_BO/config/data-source-registry-2026.json：126 条发现/研究登记。productionEntitlementGranted=false，autoEnableNewProviders=false；登记行不代表接入或授权。
++- V6_BO/config/six-photo-sources.json：30 个接口声明（第 5.9 节列全）。
++- V6_BO/public/nova/muse-source-supply.mjs：六源供数矩阵；接口调用可由宿主 fetch 注入。
++- V6_BO/public/nova/muse-source-field-router.mjs：路由登记与授权/独立性判定，不取数。文件头明确指出登记/转出口不等于实际接通。
++
++2.2 主服务器已存在的采集链
++V6_BO/server.js:2144-2145 将 refresh-cadence.js 中 focus=5000ms、allMarket=600000ms 用于服务端信号 tick 和全市场轮。server.js:23963 每 5 秒运行 market-tick；:23985-23990 配置 allStocks 全市场基础刷新。全市场入口 refreshAllStocks() 最终调 marketSnapshotRuntime.refresh()（server.js:4885 后）。
++V6_BO/em.js:262 起 fetchAllStocksOnce；Sina 全市场目录分页、Eastmoney clist 分页、Tencent 补价均存在。当前采集不是单接口、不是统一可信“实时源”；缺页、回包时点、同股冲突及原始时点门禁决定行是否可用。Sina hs_a 目录行在当前代码中明确不提供原始 quoteAt（em.js:3090 后）；其完整名册不能补造报价时点。
++Eastmoney 分页每页约 100 行、并发上限 5、轮次预算 120 秒（em.js:422 起）；风险限制错误会停发/保留部分证据。Tencent 默认老消费批量 60 只，原始报价字段带源时点；较大的批量通过显式增量/监控路径。
++结论：服务端确有 10 分钟全市场生产者和 5 秒信号循环；5 秒 tick 不等于每只股票都在该周期内重新发起并收到一笔新报价。没有当前获权盘中逐股回包证明全市场覆盖和实际 5/10 秒时延。
++
++2.3 独立研究浏览器扫描路径
++V6_BO/public/nova/muse-live.html 与 muse-candidate.html 导入 createMarketSupply、MarketScheduler、createScanCoreBridge；重置扫描时注入 fetch，并可显式启动重点股/全市场轮（muse-live.html:303、1621-1625、1666、1739-1742；muse-candidate.html 对应位置）。
++这说明模块在该研究/候选页面有调用路径，但它不是服务端主采集代码的授权证明或盘中实测；本轮没有打开页面或触发任何供应商网络请求。
++field-router/core bridge 的注册、测试和转出口不得被写作正式主系统已启用全部六源。
++
++2.4 时效门禁
++- 重点扫描目标：refresh-cadence.js focus producer 5s、最大间隔 10s；全市场基础轮 600s；市场数据供数候选层在 muse-source-supply.mjs:115-130 将 focus freshness 设为 10s、full-market 为 10min。
++- 即时决策报价：quote-observation-view.js 的 QUOTE_NOTIFY_MAX_AGE_MS=15000，使用原始 quoteAt、receivedAt、交易日及数据来源；仅取数/抓取时间不能更新 source quoteAt。
++- Eastmoney f22 涨速窗口未经盘中校准，不可解释成固定 1/5 分钟值。没有供应商原时点时不能满足 15 秒信号条件。
++
++============================================================
++3. 上游与 API 详表（同源封装合并计数）
++============================================================
++
++统一说明：下列“独立上游”表示与另一供应商不同的公开端/供应商家族，不表示交易所授权、市场实时性或商业转发权。所有应答须以原始时间戳、身份、交易日、字段单位、完整覆盖和来源许可逐项复核。
++
++3.1 腾讯公开链（腾讯上游）
++端点/调用：
++- 生产代码单股：qt.gtimg.cn/q=...（V6_BO/src/core/public-market.js:25；em.js:2988 后）。
++- 批量扩展 adapter：web.sqt.gtimg.cn/utf8/q=...（V6_BO/public/nova/muse-source-tencent-extra.mjs 文件头与 fetchQuotesBatch；另有 web.ifzq.gtimg.cn 分时/K线）。
++- 日线：web.ifzq.gtimg.cn/appstock/app/fqkline/get；分时：web.ifzq.gtimg.cn/appstock/app/minute/query；分钟 K：mkline（同文件 parseMkline/parseMinuteQuery）。
++字段/单位：
++- 报价、昨收、开高低、涨幅、源 quoteTime；量为手（科创板特定代码可能为股，生产 parser 做板别转换），成交额字段在旧 parser 的 f37 按万元转 CNY。
++- 扩展 parser 提取买卖五档价格/量、外盘/内盘(手)、量比、委差、均价、流通/总市值；五档量单位需跟原始协议/板别处理。
++- f49 量比属于源字段；腾讯没有已证实原生涨速/异动榜，也没有已证实主力净流入。外盘、委差、s_pk 只能作为 proxy，不能标“主力”。
++范围/节流：
++- 12/19 探针实测单请求 800 个 code 成功返回文本（713/800 有效证券行、约 347KB）；自律推荐 200/请求、并发≤2、分片间隔≥300ms，约 5582 只需 28 请求。供应商正式限频未知，空响应应熔断而非轰炸。
++- 重点股 5 秒目标只能在允许来源、逐股 quoteTime 新鲜且调度实测达标后使用；全市场 200 码分片成本和各轮总耗时尚需交易时段验证。
++历史回包/故障证据：
++- 2026-12-19 为周六，示例 600519 为 12/18 收盘后报价 1516.44、quoteTime 16:14:53；此为旧收盘更新戳，不是当时逐笔实时。
++- web.sqt 在当时出口可达；裸 qt.gtimg.cn、proxy.finance.qq.com 本机连接超时（只说明当时出口，不推断源站停服）。旧北交所码存在僵尸行；北交所 mkline 返回空，分钟线转 minute/query 时成交额可能缺失。
++权限/额度：公开端无 Key，但无交易所授权声明、无公开保证配额；正式权限目录仍 permission-pending。不能自行将测试入口改成实采。
++
++3.2 新浪公开链（新浪上游）
++端点/调用：
++- 报价/五档 hq.sinajs.cn/list=...（V6_BO/public/nova/muse-source-sina-extra.mjs:97-110；V6_BO/src/core/session-index-feed.js:33-35）。
++- 全市场目录 vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData（em.js:3090 后；候选 Sina adapter 同路径）。
++- K 线 money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData（V6_BO/public/nova/muse-multitimeframe-kline.mjs:22-25）。
++- 行业聚合 newSinaHy；板块/成分行缺来源日期/时间。
++字段/单位：基础价量/成交额/昨收/高低开/源日期时分；报价 5 档价量，量=股；Market_Center 成交量=股、成交额=CNY、市值字段万元转 CNY，turnover/changepercent 为百分点。仅新浪扩展解析器才取五档；main server 的 Sina hs_a 目录结果 intentionally quoteAt=null，不可作 15 秒决策报价。
++实测/覆盖：12/19 样本单请求 600 code 正常返回文本；222 行非空，其余空串，空串不得补零；自律报价分片 500，非供应商承诺。Market_Center num=500 只回 100 行，约 56 页；hs_a 包含北交所代码。报价盘后时间会漂移为更新戳（如 16:30）；不可直接解释为末笔成交。
++限制/故障：须带 Referer=https://finance.sina.com.cn/；榜单分页 100。sort=speed / volumeratio 会静默回退 symbol 升序，已有 guard 禁止使用。新浪无原生涨速榜、量比字段、个股异动字段或分钟主力；49 行业无时刻。MoneyFlow 仅日级/无时点聚合，不能当实时分钟流。
++权限/额度：无 Key，但无公开配额或交易所授权证明；permission-pending。全市场批量自然盘、时效及使用许可未核实。
++
++3.3 东方财富公开链（东方财富上游）
++公开域：push2.eastmoney.com、push2his.eastmoney.com、push2ex.eastmoney.com（V6_BO/public/nova/muse-source-eastmoney.mjs:20-22）。
++实时列表/全市场 snapshot：
++- push2 /api/qt/clist/get；server em.js 的 Eastmoney full-market pages；eastmoney-market-snapshot.js:7-9 使用 clist，字段包括 f2 价、f3 涨幅%、f5 量(手)、f6 成交额(CNY)、f8 换手%、f10 量比、f11 五分钟涨跌%、f20 总市值、f21 流通市值、f22 vendor 涨速%、f62 vendor 主力净额(CNY)、f184 主力净占比、f124 报价更新时点及高低开昨收。
++- f10/f11/f22/f62 等属厂商计算值。f22 时间窗口未经标定；volume 是手，不能当股。eastmoney-market-snapshot 输出 verifiedLive=false、vendorTimeCertified=false、provider-lots-not-shares、monetaryUnit 未验证；clist 分页回包时点不能代替逐股源时点。
++资金流：
++- push2 /api/qt/stock/fflow/kline/get（klt=1 分钟）；push2his /api/qt/stock/fflow/daykline/get（日级）。列值为 CNY，四档是厂商按订单大小估计的统计，不是交易所“真实机构资金”。同一源的“主力=超大+大”按厂商定义，阈值不宜跨供应商混并。
++异动/板块：
++- push2ex /getAllStockChanges（类型码、页码/页大小、dpt=wzchanges、公开 ut 参数；V6_BO/public/nova/muse-source-eastmoney.mjs 的 stockChanges）。类型码事件名属于厂商分类；event 时间字段不一定含交易日。
++- push2ex /getAllBKChanges（板块异动）；解析器将 zjl 原始万元按 10000 转 CNY并保留 raw；必须注明 vendor-calculated。板块排行使用 clist fs=m:90+t:1/2/3。
++- 涨停/炸板复盘池 push2ex /getTopicZTPool、/getTopicZBPool（V6_BO/src/core/public-market-context.js:73-80），字段含 qdate、首次/末次封板、炸板数、封单/市值等；pool 来源无 sourceTimestamp，qdate 为交易日不是实时行情时钟。不能以收盘池冒充盘中即时炸板。
++历史 K 线：push2his /api/qt/stock/kline/get；当前 public-stock-history.js/eastmoney-historical-feed.js 只接日线 klt=101，明确 researchOnly、verifiedLive=false、canTrade=false；支持 qfq/unadjusted 的模式声明，历史窗口/停牌日期对齐仍需 source evidence。
++实测及故障：
++- 12/19 既有探针：push2 clist 与分钟主力均 HTTP 502，push2ex 可达；个股异动列表计数 1589，板块异动数据时点 2026-12-18 15:00。只能标为当日既有小样本证据。
++- 同日 push2ex limit-up pool 在历史矩阵另记 12/18 涨停 50、炸板 17；不是 12/28 实时证据。
++- 统一 governor 自律串行≥1200ms；403/404/429/502/503 熔断冷却约 10 分钟，不换镜像、不绕 IP 风控；空 data/null 判不可用，不当空结果。
++权限/配额：公开页面接口，ut 不是访问凭据；无公开额度与交易所授权声明，配置仍 permission-pending。建议只作获权后补充源，不能作唯一 15 秒基准。
++
++3.4 同花顺（THS / 扶摇）
++- 存在 `muse-source-fuyao.mjs` / shortline-market-backfill 的 THS adapter 和 `data.10jqka.com.cn/dataapi/limit_up/limit_up_pool` 盘后涨停池；`workbuddy-phoenix-handoff-field-mapping-20261224.json` 映射原消费点。
++- 官方 Financial API 要本人 Key；12/19 历史核查记录快照延迟/批量上限需 Key 后盘中验证，快照无五档；主力/分钟/tick 部分接口曾返回 code 2004 锁定，不绕锁。THS 异动/涨停池是厂商计算/盘后资料，不等同交易所逐笔。
++- 盘后 backfill 不用于盘中 5 秒报价。当前主权限目录未把 THS 设为启用；真实新回包、免费额度、调用上限及商业展示授权未验证。
++
++3.5 BaoStock
++- `optional-research-sources.py`、`data-source-catalog.json`：当前唯一 `enabled-private-research`；适用于私下研究/日线等，不是盘中行情、五档、逐笔或决策 15 秒来源。
++- 研究客户端公开免费说明不自动授予行情展示/转发权；无本轮实时调用/回包。
++
++3.6 iFinD、Choice、iTick 与其它授权网关
++- iFinD：`V6_BO/src/core/ifind-stock-quote.js:6,36-86`，POST quantapi.51ifind.com/api/v1/real_time_quotation；`tradeDate,tradeTime,latest,preClose`，每次 4 cells。必须明确免费计划、持久 cell budget、access token；全局 native fetch 直接拒绝，只有预算 wrapper 允许实际请求。无五档；registry 为 credentials-required，无当前 entitlement/调用证据。
++- Choice：登记 source family 为 eastmoney，属于同源供应链，不算独立备份；需 credential/计划，当前未配置。
++- iTick：`V6_BO/src/core/itick-stock-quote.js:8,65-80`，REST `api.itick.org/stock/quote`；需 token。原生 fetch 因 cost-unverified 直接不发；仅注入测试 transport 可验证 parser。source object 明确 verifiedLive=false / canTrade=false。当前凭据与零成本计划未确认。
++- Wind、RQData、Tushare、JoinQuant、AllTick、MiniQMT、TQSDK、CTP：registry/photo 声明（第 5.9 节），需凭据、客户端或计划；未启用。Tushare rt_k 以及部分分钟/实时接口不因免费注册而自动免费；禁止擅自接收费服务。
++
++3.7 ashareapi / EasyTick / 连板网
++- ashareapi cloud plugin：`muse-source-cloud.mjs` + `muse-source-wave9.mjs`，供数记录匿名免费端的文档口径为 5 次/分钟、2000 rows/天；历史 12/19 小探针 200，但 quote 只有日级序列、changedist 无日期，疑似缓存，不作实时。上游 multi 未披露，不计独立备份；付费五档/L2/主力不调用。许可声明限制原始数据转售及规模抓取再分发。
++- EasyTick：`muse-source-easytick-guard.mjs` 只有入库/归一守卫，没有在 supply 层抓取；历史额度守卫为整篮子 10 次/滚动 24h、每 code 60 次、单批≤10。未做网络验证，避免消耗额度；上游与许可未知。
++- 连板网：`muse-source-wave6.mjs` 只接调用方已获取行，不抓取；记录 CC BY 4.0 须署名；MCP/opendata 配额与字段覆盖未核。盘后复盘非实时行情，上游可能是开盘啦等二次聚合，不计独立来源。
++
++3.8 交易所/公告/新闻/公司资料
++- registry 登记 CNINFO、SSE、SZSE、BSE、CSRC disclosure/calendar 等 permission-review；`six-photo-sources.json` 的 `cninfo.announcements` 接口名为“公告查询/结构化 API 目录”。CNINFO 公告下载/静态报告与发行人公告可用于 research intake，不等于已取得实时行情 feed 或获准批量爬取。
++- `src/core/cninfo-document-import.js`、`fayo-e3-cninfo-intake.js`、`research-daily-notice.js` 等属于文件/研究证据链；没有发现可认证的统一实时公告流在行情采集路径中启用。逐项公告时间、修订、下载权与历史可得时点仍需 source-specific review。
++- 新闻/7x24、市场情绪、财经公告有自己的 server/em.js 与新闻归档消费链；不得把文章发布时间、抓取时间当成交时点或行情 source timestamp。此轮未执行通知、也未新取新闻。
++- `public-stock-financials.js` 读取 Eastmoney F10/datacenter 财报数据；属于发行人定期财务/市值股本辅助，不是盘中五档或实时股本。公开页面字段/财务期和实际可用日必须随原回包保留。
++
++============================================================
++4. 请求字段逐项对照（要求字段、来源、单位与缺口）
++============================================================
++
++4.1 全市场基础行情
++优先候选：获准且可实测的 Tencent/Sina，稳定后 Eastmoney clist 作补充。当前代码主服务器 `em.js` 已有 Sina 股票名册、Eastmoney 实时报价、Tencent 缺码补价；source gate/出口/完整覆盖必须在同次实际轮确认。报价最低需保留证券身份、原 quoteAt、receivedAt、交易日、价/昨收、涨幅、量单位、成交额、是否停牌及原始来源。
++Eastmoney clist 的 request/retrieval 时刻不能当逐股 quoteAt；Sina hs_a 名册 quoteAt=null；旧缓存不能更新原报价的有效时间。
++
++4.2 五档盘口
++候选原始源：Tencent `qt.gtimg.cn` 扩展字段（量按手/特定板别换算）、Sina `hq.sinajs.cn`（量=股）；Eastmoney push2 作为补充但有 502 风险。候选 parser 存在，不证明实际服务主链消费、许可证或盘中深度有效。字段价量需逐档保留，不把指数的全零档或空串解释为真实零挂单。
++
++4.3 真实盘口异动与提前发现
++Tencent/Sina 没有已证实原生异动榜；其快照差分由本地计算，只能标 `calculated` 并注明双观察窗口。
++Eastmoney push2ex `/getAllStockChanges` 是已存在的 vendor-calculated event feed 候选，12/19曾可达；可比全市场 10 分钟扫早发候选，但当前权限、频率、全市场覆盖、事件日期与实时性未证实。只把其异动类型/时刻作为待复验早发现线索，按官方/交易所原时点复核再形成决策。
++同花顺异动/涨停池在本人 Key/免费计划确认前 pending；THS limit-up table 和第三方题材不等于逐笔委托。
++
++4.4 涨速、量比、五分钟变化
++- Eastmoney clist: f22 vendor speed (%)，窗口未标定；f10 volume ratio（无量纲）；f11 five-minute change (%)。主 snapshot 代码能取数但逐股 quote time 不保证统一，f22 不进入固定时长信号。
++- Tencent: 扩展报价含 volumeRatio；不具原生 rise-speed/abnormal ranking。双快照价差为本地计算。
++- Sina: 不存在经验证的源涨速或 volume ratio；Market_Center `sort=speed/volumeratio` 会静默回退，严禁使用。成交量/成交额排名只是活跃度 proxy。
++
++4.5 集合竞价
++现有 em.js/auction adapter 有 Eastmoney/Tencent 分钟/竞价 tape 解析与原始 response receipt（capture-opening-1228.cjs、auction-source-rows 等）。已保存的历史开盘回执是特定样本，不能作为本日行情；12/28 证据 market/133227.json 显示 public feeds permission-pending，openingLockTaken=false。没有本轮实采。
++Tencent minute/query 竞价路径可作为备选，但要绑定来源、代码、交易日、时点和原始 bytes；不能在窗口到期后补发过期信号。
++
++4.6 涨停、炸板、封单
++- Eastmoney push2ex ZTPool/ZBPool 提供收盘池/封板次数/封单等；qdate 绑定交易日，但源无 sourceTimestamp。只能作同日复盘/封板候选；盘中炸板需明确有更新时间的连续事件。
++- THS dataapi limit_up_pool 可盘后回填，不取代实时池。
++- 当前全市场自身观察可对发布快照计算变化，但不能命名成供应商原生炸板。
++
++4.7 板块涨跌、异动与成分
++Eastmoney clist board fs 支持 region/industry/concept；push2ex board changes 提供 vendor event，12/19回包 zjl 单位按万元对账后才允许转换。其成分/代码范围和来源时点须分开。
++新浪只有约 49 行业汇总，无日期/时刻；成分 ticktime 只允许标 inferred，不可编造时间。
++Tencent pt code 可报价，但板块代码枚举、排行、成分未验证；不得用 PT 代码缺失推断没有行业。
++
++4.8 主力资金
++Eastmoney fflow 分钟/日级和 clist f62 是订单大小分类的供应商算法估算；MoneyFlow 不是交易所原生资金。分分钟、当日累计、日历史不得混为同一栏。
++Sina 聚合快照缺时点、历史日级序列可作日研究；Tencent 外盘/内盘、委差、s_pk、ETF flows、龙虎榜都不是“主力净流入”。
++AkShare/efinance/qstock/adata 读取 Eastmoney 同一上游，不构成多源互证。
++
++4.9 指数
++服务端 `em.fetchIdxRt()` 读取 Tencent 四指数 qt 报价并校验代码/指数名称；`src/core/session-index-feed.js` 每源最短请求间距 5 秒，Sina fallback 最低每分钟检查；具体 Tencent primary 由 server 注入。指数仍 observation-only / canTrade=false。
++新浪指数 quote parser用原始日期时刻，但盘后更新戳不保证为末笔成交。
++
++4.10 分时、分钟与日周月 K
++- Tencent：minute/query 分时（沪深含累计成交额；北交所金额缺失时不得填 0）；mkline 的 m1/m5 样本可解析，m1 包含 09:30、15:00 竞价 bar；没有金额字段，7列不是成交额；多股分钟 K 拼接已测报参数错误，北交所 mkline 空。
++- Sina：muse-multitimeframe-kline `scale` 5/15/30/60（日线 240，周 1200，月 7200）通过 CN_MarketData.getKLineData；历史矩阵中 5/30/60/日线有背景验证，部分尺度未复测。bars 有 forming/closed 语义，需过滤未闭合与无原时点。
++- Eastmoney：push2his 日 K klt=101，明确 historical；不能满足分钟实时目标。
++- BaoStock/AkShare/eFinance/Tushare/RQData/iFinD 等 photo entries 包含历史/分钟接口，但各自权限与费用有差异；无配置权限不得调用，不能因接口名出现而认为可用。
++
++4.11 公告、新闻、市值与股本
++新闻/公告：CNINFO/SSE/SZSE/BSE 有登记但 permission-review；现有公告归档/文件解析是研究层。逐项来源授权、公告披露时点、修订时点需要独立核查。
++市值：Eastmoney f20/f21 为 CNY；Tencent 字段为万元标尺；Sina Market_Center mktcap/nmc 为万元，扩展报价解析字段另标单位。跨来源先统一单位，缺失不能以总市值替流通市值。
++股本：财报/API 可包含 total/float shares 但与行情 clist 市值不同步；需保留报告期、已知时点、股本类型。不得简单由市值除价格推断当期股本而不标 derived。
++
++============================================================
++5. 重复源、全量登记与历史分支盘点
++============================================================
++
++5.1 同上游封装去重
++- Eastmoney family：push2/push2his/push2ex、MyQuant、Miaoxiang MCP、AkShare、efinance、qstock、adata 及部分 stock-data-hub 适配。多个 SDK 返回一致值仍是一票，不算独立验证。
++- Tencent/Sina wrappers（easyquotation/ashare/AkShare 等）复用底层公开端；不是额外供应商。
++- THS family：扶摇、iFinD/THS gateways 需区分上游产品，但受授权/计划约束；不能把不同客户端名字当独立源。
++- TDX family：mootdx/pytdx/TdxAiData 等可能复用通达信链；权限及字段口径未证。
++- upstream 未披露：ashareapi、EasyTick、AllTick/iTick、连板网。先记 unproven，不计独立备份。
++
++5.2 当前 registry 126 条按 access 分组（全项列出，防止只看已启用项）
++permission-review（45）：
++eastmoney-financials, eastmoney-stock-flow, eastmoney, tencent, sina, tencent-global, sina-global, mootdx, pytdx, ashare, efinance, akshare-em-daily, akshare-em-minute, akshare-sina-minute, easyquotation-sina, cninfo, sse-disclosure, szse-disclosure, bse-disclosure, csrc-disclosure, sse-calendar, szse-calendar, bse-calendar, sw-industry, shfe, ine, dce, czce, cffex, gfex, sge, yfinance, yahooquery, yfinance-hk, stooq, finance-datareader, nbs, pboc, safe, sse-fund, szse-fund, efinance-fund, pykrx, jpx-equities, us-cboe-vix.
++guarded-research（2）：
++baostock, eastmoney-public-history.
++registered-only（50）：
++akshare-sina-daily, akshare-tencent-daily, easyquotation-tencent, ashare-tencent-route, pytdx-quote-route, stock-data-hub-efinance, stock-data-hub-pytdx, cnequity-em, cnequity-official, sec-edgar, worldbank, imf, oecd, bis, ecb, eurostat, stock-data-hub-yfinance, openbb, qlib, vnpy, wbgapi, pandas-datareader-worldbank, boj-statistics, boj-timeseries-json, jpx-calendar, us-treasury-fiscal, us-treasury-average-rates, us-treasury-debt, us-census, us-bls, us-cftc-cot, us-treasury-yield-curve, ecb-fx-daily, ecb-sdmx-generic, eurostat-sdmx21, eurostat-jsonstat, imf-sdmx, oecd-sdmx, bis-sdmx, un-comtrade, fao-faostat, ilo-ilostat, hkma-opendata, mas-statistics, rba-statistics, boe-database, snb-data, boc-valet, tickflow, ashareapi.
++credentials-required（27）：
++china-index, tushare, rqdata, joinquant, ifind, choice, wind, tqsdk, hkex, alpha-vantage, twelve-data, tiingo, finnhub, massive-polygon, fmp, eodhd, nasdaq-datalink, databento, itick, alltick, fred, alfred, fredapi, pandas-datareader-fred, japan-estat, us-bea, us-eia.
++client-required（2）：miniqmt, ctp.
++
++该 registry 同时包含海外股票/宏观/期货数据候选；这些条目不是 A 股实时行情接口。超过 A 股范围的行仅作为仓库全量登记记录，不伪造其端点、配额或 A 股覆盖。
++
++5.3 六源 supply 字段矩阵（与 12/19 既有报告保持一致）
++Tencent：批量主源/五档主源；涨速和异动为 calculated；主力 proxy 拒绝。
++Sina：报价/五档补源、板块 49 行业降级；涨速/异动 calculated；主力只日级。
++Eastmoney：全市场 clist supplement；vendor main flow、个股/板块事件和板块列表；push2 风控风险，f22 窗口未标定。
++ashareapi：日级辅助与无日期上涨下跌数；额度/许可受限，不能实时。
++EasyTick：只允许有原始 quoteTs 的低频 crosscheck；本层不抓取，quota limited。
++连板网：只收盘后 licensed-attribution row；额度/字段未验，不作为实时 source。
++定义与完整 route entries：V6_BO/public/nova/muse-source-supply.mjs:34-113；实际调用注入见 :545-628。
++
++5.4 选定的历史 source 分支
++检查了这些已存在 remote refs 的路径清单/资料，不盲查全部 1,326 个远程分支：
++origin/docs/data-source-overview-20261204
++origin/archive/fayo-data-final-20261212
++origin/research/fayo-real-source-intake-20261212
++origin/research/fayo-data-archives-20261212
++origin/fix/fayo-source-truth-audit-20261126
++origin/fix/fayo-fullmarket-original-quotes-20261211
++共同可复用的核心档案包括 V6_BO/AI_DATA_SOURCE_HANDOFF.md、config/data-source-catalog.json、config/data-source-registry-2026.json、config/six-photo-sources.json、parallel-market.example.json、public-market.example.json、deploy/market-sources.example.json，以及 docs/validation 的 source matrix / waves 1–23。
++历史分支不是当前生产接通或当前授权凭据；没有把旧分支改动 cherry-pick 到集成分支。
++
++============================================================
++6. 已有证据、下一步实测和可复用接入建议
++============================================================
++
++6.1 证据等级
++A. 最新本地状态证据（仅 source readiness / roster，不是市场回包）：
++docs/validation/fayo-1151-evidence/market/133227.json，时间 2026-12-28 13:32 +08:00，内容为另一个独立证据分支/本地快照。public Tencent/Eastmoney/Sina 均 permission-pending；Baostock 仅 private-research；Hithink keyAvailable=false、budgetBound=false、targetsBound=false、reserved=0、dispatched=0。SH/SZ valid archive count 5224，whole roster listed 5584。该文件不证明同一 PR head 的实时供应商数据。
++B. 页面 fixture 回归：
++docs/validation/fayo-1151-evidence/focus/dual.json 明确 `fixtureOnly=true`、`actualProviderCalls=0`、`sentNotifications=0`；页面边界回归有效，但不是实时报价回包。
++C. 历史供应商实际探针：
++docs/validation/fayo-market-integration-supply-20261219.md：周六小样本，Tencent/Sina 600519 都显示 1516.44，但源时间分别 16:14:53 与 15:34:58，属于异时点，不能称同时点互证；Eastmoney push2 分钟资金 502，push2ex 可达；ashareapi quote 日级无时点。
++D. 历史字段对照：
++docs/validation/fayo-market-source-matrix-20261219.md 与 fayo-market-source-field-scenario-matrix-20261219.md；明确 pending、同源 wrapper、vendor-calculated、computed、未授权与待自然盘测试。
++这些历史证据可作接口设计/失败史引用，不能冒充今日实时 evidence。
++
++6.2 推荐实施顺序（不新增费用、不绕限制）
++1. 延续主服务器现有 em.js + quote-observation-view + market-request-governor，不新建重复行情引擎。先在具备权限时复用现有原始 bytes/receipt/timestamp/lineage，不以 provider JSON解析成功代替实时性。
++2. 权限满足后，小样本盘中先验证 Tencent 与 Sina 单股/多股原时点和身份，再按既有批量节流扩展；同一批保存目标集、有效数、缺码、原始时间范围、开始/结束和 response hash。
++3. Eastmoney 先用已有 governor 的一次受控小样本验证 push2 是否恢复；若 403/404/429/502/503 或 data:null，立即按现有规则熔断。禁止换 IP/镜像、改 ut、调高并发重试。
++4. 对 push2ex 早期异动，仅做获权小样本确认返回事件日期/时分、code、type、重复/撤回语义和采样延迟；以同一股票后续原始行情确认，标签保留“vendor event”，不替代逐笔市场数据。
++5. 报价新鲜度：focus 每只在真实交易时段连续记录实际 quoteAt 与收到时间，计算目标 5s、间隔上限 10s 的分布/最长停顿；decision 15s 用逐股原始时间严格门控，超时 fail-closed。不能将 producer 的 timer 间隔记作行情更新时效。
++6. 全市场轮：按合法最新 roster 逐股对账同轮 quotes，计算缺失/冲突/新旧时点；10 分钟采集周期不自动把旧时点提升为新鲜。
++7. 再分别补分时/K线、公告、市值/股本和板块源的口径/权利证据；不把同源包装重复计为 source consensus。
++
++6.3 缺口与自然交易日验证
++- 下一交易日合法日历：通过官方交易所日历确认该日期与交易时段，再检查目录权限/当日参数；--day 日期语法合法不代表开市。
++- 自然盘前/盘中：Tencent/Sina/EM 真实时点、全市场覆盖、5–10 秒重点股延迟、quote 15 秒准入及 push2ex 异动早发现。
++- 需要所有者提供/确认：公开报价用途许可；若拟用 iFinD、Choice、THS、Tushare、RQData、iTick 等则需本人凭据、零成本计划/可用额度书证、实际 quota 守卫；未经授权不请求。
++- 当前禁止：收费接口、密钥探测、越权爬取、绕风控/代理、真实通知、实盘交易、部署与 dev/main 合并。
++
++============================================================
++7. Git、补丁、验证与接续步骤
++============================================================
++
++当前分支：copilot/fayo-next-session-capture
++当前 HEAD / 集成 PR 基线：21a09a42048187022ceecf6ea351abae03c043da
++没有新 commit，没有 push，没有开 PR。报告与修复留在本地 worktree。
++变更文件：
++1) DEPLOYMENT.md
++2) V6_BO/scripts/capture-opening-1228.py
++3) V6_BO/scripts/capture-opening-1228.cjs
++4) V6_BO/tests/capture-opening-1228.test.js
++5) V6_BO/tests/test_capture_opening_1228.py
++6) docs/validation/fayo-data-source-and-handoff-20261228.txt（本交接）
++
++接续验证命令（工作目录 V6_BO）：
++node --test tests/capture-opening-1228.test.js
++npm run check
++Python 13 项在当前环境用下面的 import-only Playwright stub 验证；stub 只提供模块导入符号，不启动浏览器，不执行网络：
++python3 -B - <<'PY'
++import sys, types, runpy
++pkg=types.ModuleType('playwright'); api=types.ModuleType('playwright.sync_api')
++api.sync_playwright=lambda: None
++api.expect=lambda *args,**kwargs: None
++pkg.sync_api=api
++sys.modules['playwright']=pkg; sys.modules['playwright.sync_api']=api
++runpy.run_path('tests/test_capture_opening_1228.py',run_name='__main__')
++PY
++在缺少 Playwright 的环境里直接运行 Python 测试会在导入 verify-1149-intraday.py 时失败；不要把这种依赖导入失败写作测试逻辑失败，也不要为此扩大依赖/网络验证范围。
++
++提交前/交接检查：
++- `git diff --check` 已通过。
++- 依赖/网络检查未运行。
++- Secret scanning 与 parallel_validation / CodeQL coordinated tool 当前未向本次工具会话开放；没有声称其通过。
++- 本次不提交，故未调用提交前扫描服务。若后续要提交，需先对所有变更路径做 secrets scan，并对本次变更运行可用的代码审查/CodeQL。
++
++补丁：已另存到 `/root/.copilot/session-state/f941f7112f014c4ebbf5e2351a223f2d/files/fayo-handoff-20261228.patch`；SHA-256 记录在同目录 `fayo-handoff-20261228.patch.sha256`。补丁基于以上 HEAD `21a09a42048187022ceecf6ea351abae03c043da`，包含本 TXT 与完整未提交改动；应用前先确认目标分支仍以该 SHA 为基线，并检查 worktree，切勿覆盖主工程正在写入的同名文件。
++
++PR #1151 当前不宜合并。重测时需固定同一受测 SHA，保留严格历史文件/hash 断言；失败修正只可通过确认生产源文件/历史证据哪个应为准，再形成可审补丁。
++
++============================================================
++8. 文档索引（用于主工程直接复用）
++============================================================
++
++核心代码：
++V6_BO/em.js（全市场聚合、Tencent fill、Sina universe、Eastmoney分页、K线与指数）
++V6_BO/server.js（调度与正式主服务）
++V6_BO/src/core/refresh-cadence.js（全市场/重点/板块层时钟）
++V6_BO/src/core/quote-observation-view.js（15 秒原时点门）
++V6_BO/src/core/public-market.js（单股 Tencent/Sina/Eastmoney 公开报价诊断）
++V6_BO/src/core/eastmoney-market-snapshot.js（clist 行字段与来源时点审计）
++V6_BO/src/core/public-market-context.js（Eastmoney 资金、涨停/炸板复盘池）
++V6_BO/src/core/public-stock-history.js（Tencent/Eastmoney 日线 adapter）
++V6_BO/src/core/eastmoney-historical-feed.js（日级历史 feed）
++V6_BO/src/core/session-index-feed.js（Tencent 指数 primary、Sina fallback）
++V6_BO/src/core/fast-stock-moves.js（对原始 quote observations 计算 60s/300s 变化；非源原生异动）
++V6_BO/src/core/hithink-candidate.js、ifind-stock-quote.js、itick-stock-quote.js（授权/预算 gated 候选）
++V6_BO/public/nova/muse-source-{tencent-extra,sina-extra,eastmoney,supply,field-router}.mjs（候选供数与扩展字段）
++V6_BO/public/nova/muse-multitimeframe-kline.mjs（新浪尺度 K 线）
++V6_BO/config/data-source-catalog.json、data-source-registry-2026.json、six-photo-sources.json
++
++既有报告/实证：
++docs/validation/fayo-market-source-matrix-20261219.md
++docs/validation/fayo-market-source-field-scenario-matrix-20261219.md
++docs/validation/fayo-market-integration-supply-20261219.md
++V6_BO/docs/validation/workbuddy-phoenix-handoff-field-mapping-20261224.json
++docs/validation/fayo-1151-evidence/market/133227.json
++docs/validation/fayo-1151-evidence/focus/dual.json
++GitHub #168 与 PR #1151（以上 issue/PR 当前 HEAD/状态仍需接手时重新查询）
++
++本文件是交接资料，不是对任何行情源的许可或对产品可用性的验收签字。
++
++============================================================
++9. 外部免费行情接口筛选（2026-12-28）
++============================================================
++
++9.1 搜索范围、证据等级与总体结论
++
++补充搜索覆盖公开 GitHub 源码、SDK、协议文档及其指向的供应商 API 文档，重点检查 EasyTick、AllTick、TickDB、DataBull、Futu OpenAPI、MiniQMT/xtquant、pytdx/mootdx/tdxproto，以及若干调用现有腾讯/新浪/东方财富/通达信的开源封装。可读到的供应商官方 GitHub 文档用于确认“文档声称的接口和配额”，不等于已验证供应商现网、数据上游、实时性或使用许可。
++
++本轮未注册账号、未提交邮箱/凭据、未购买服务、未向 AllTick/TickDB/DataBull/Futu 发起行情请求。此前对 EasyTick 单股免Key报价地址的只读尝试在 DNS 阶段失败，没有 HTTP 状态码或行情回包。供应商官网/API 域名在本执行环境无法解析；没有可用于实时验证的 token/本地券商行情权限。故本节没有任何新增“实时接口已实测成功”的结论。
++
++结论：目前未找到同时具备明确长期免费授权、可核验数据使用权、真实来源时间戳、22只重点股≤10秒、全市场10分钟以及不新增费用的外部新接口。最接近小样本技术试验的是 AllTick Free：其官方文档列有 A 股逐笔/五档和 WebSocket，但免费档最多5个代码；EasyTick 是另一个未验证的候选，但配额、上游和商业使用权不清楚。二者均不得自动加入生产路由或计作已授权独立备源。
++
++9.2 候选源逐项记录
++
++A. AllTick（供应商官方 API 文档及官方 Python SDK）
++
++参考：
++https://github.com/AllTick-Official/alltick-realtime-forex-crypto-stock-tick-finance-websocket-api
++https://github.com/AllTick-Official/alltick-python
++官方文档所列 API 主机为 quote.alltick.co；官方站点/注册入口为 https://alltick.co/ 。实际访问及服务条款本轮无法验证。
++
++接口：
++- REST 最新成交/报价：GET/POST /quote-stock-b-api/trade-tick；文档请求字段含 token、产品代码及行情类型，单次请求最多5只代码。
++- REST 深度：/quote-stock-b-api/depth-tick；A股文档支持五档。
++- REST K线：/quote-stock-b-api/kline；另有批量 K 线接口。SDK/文档列分钟至日线周期，历史K线不代表实时逐笔。
++- WebSocket：wss://quote.alltick.co/quote-stock-b-ws-api；文档区分最新成交和盘口订阅（请求类型/协议号见仓库接口文档，如22004、22002）。
++- A股代码示例为 000627.SZ、600416.SH。产品是否支持需按其产品列表确认，不应假设全市场都覆盖。
++
++字段/限制/证据：
++- 逐笔响应字段含 code、seq、tick_time、price、volume、turnover、trade_direction；字段为字符串/数值混合。文档未明确 volume 是股还是手，也未证明 tick_time 是原始交易所成交时间。
++- 文档对 tick_time 的单位存在内部不一致：字段说明称毫秒，示例值呈10位 Unix 秒数。未实测前不可直接转换后进入15秒门禁。
++- 深度含买卖价量档位及时间字段，文档没有证明该时间是交易所原始盘口时间，也没有确认量的单位。服务端延迟、刷新节奏、断线恢复及快照/推送差异没有 SLA 证据。
++- 官方接口限制文档列 Free 档：每个 REST 接口每10秒1次、总计每分钟10次、每日1000次；trade-tick 与 depth-tick 单次最多5只。
++- Free WebSocket：每 token 一个连接；逐笔和盘口每种订阅最多5个产品；订阅请求间隔至少1秒，心跳每10秒。该限制最多覆盖5只重点股，不能覆盖22股池。文档中更高配额属于其他方案，价格/许可不能视作免费。
++- Token 需通过邮箱注册取得；本轮未代用户注册。官方 README/SDK 可证明接口形状，不能证明原始行情来源、数据分发权或真实盘中更新。MIT 只适用于 SDK 代码，不自动授权行情数据。
++- 缺少真实 API 回包、现场时间戳与时效分布、字段单位、免费档合同/展示权核验。故当前状态为“文档候选，未实测、未授权核准”，不进入主备路由。
++
++适配判断：若未来用户已有合法 token，且官方条款确认桌面个人展示许可，可在 V6_BO/public/nova/muse-source-supply.mjs 的候选供数层后新增独立 opt-in adapter；字段映射放入 muse-source-field-router.mjs，并接入 server.js 前先做授权/额度 gate。不得把5代码 Free 配额宣传为22股或全市场能力，也不得在日志中输出含 token 的完整请求 URL。
++
++B. EasyTick（easytick-tech/easytick，Beta SDK）
++
++参考：https://github.com/easytick-tech/easytick
++SDK 默认主机为 https://api.easytick.cn ；该域名本轮无法解析。
++
++接口：
++- GET/POST /v1/quotes：快照报价；GET 批量最多20只，较大篮子使用 POST；文档/SDK 提及 CN_Stock 篮子。
++- /v1/orderbook、/v1/orderbook/batch：盘口/批量盘口候选。
++- /v1/ws?api_key=...：WebSocket 行情/盘口推送；需要 API key。
++
++文档字段含代码、价格、成交量/额及 timestamp；SDK将报价时间戳按毫秒处理，盘口也有时间戳及档位价量。但量单位、时间戳究竟是上游事件时点还是供应商生成时点、盘口是否原始五档、服务端频率及全市场篮子的免费额度均未获得可核实证据。README称免Key体验额度由服务端控制，WebSocket需Key，生产使用需订阅；长期免费授权及商用/展示权未核实。
++
++实际验证：仅尝试过一个代码的免Key只读快照；DNS 解析失败，未到达 HTTP 层，无回包。GitHub 仓库/SDK存在不等于接口在线。当前仅列待验证，不可使用历史/缓存值冒充实时，不可当作独立上游计数。
++
++C. TickDB
++
++参考：https://github.com/tickdb
++文档路径/接口族：REST /v1/market/ticker，WebSocket /v1/realtime；支持批量代码及订阅，深度能力按付费产品划分。
++
++官方方案资料列免费试用7天、最多5个实时订阅、30次/分钟；免费档不含盘口/逐笔。A股全市场产品资料列价约 USD 599/月（金额及当前条款需官方复核）。因此不符合本任务零新增费用和22股/全市场要求。未注册、未调用、无真实回包；数据源谱系和展示授权亦未验证。当前排除生产。
++
++D. DataBull
++
++参考：https://github.com/ycchencn/DataBull-Skill
++客户端路径包含 GET /cn/stock/tick、GET /cn/tick/tickall、GET /cn/market/sector_data/{type}、GET /cn/stocks、GET /cn/stock/history 等；API 主机为 https://www.databull.cn，Key 通过 Authorization Bearer 或 X-API-Key 鉴权。该 Skill README 声称免费注册 Key 为100次/天、超限429并提供Retry-After；也声称端点已生产验证，但这是项目/服务方声明，不是本次独立取得的真实回包或盘中实测。
++
++文档未提供足以核实的逐笔原始时间戳含义、更新SLA、volume单位、上游谱系及个人桌面展示/再分发授权。按100次/日也不能证明22股高频轮询或全市场扫描可行。官网/API本轮未能访问，未注册、未调用、无回包；当前仅候选，不接入生产。
++
++E. Futu OpenAPI / OpenD
++
++参考：https://github.com/FutunnOpen/py-futu-api
++本机 OpenD/SDK 可订阅 QUOTE、TICKER、ORDER_BOOK、K线等；具体市场权限受账户、OpenD、行情权限/套餐及所在地规则影响。代码/SDK免费下载不等于行情免费或已授权。无用户账户、OpenD及权限凭据，本轮未连接。若用户已有明确覆盖 A 股、无新增费用的授权，才可评估本地适配；需先核实权限、配额和条款。
++
++F. MiniQMT / xtquant
++
++依赖券商提供的 MiniQMT 客户端、账户及数据权限。免费与否由券商/账户权益决定，非通用公共免费 API；本轮无客户端和授权，未验证。仅可在用户现有合法权益且零新增费用时单独评估，不能以 SDK 可安装代替行情许可。
++
++G. pytdx / mootdx / tdxproto 及相关封装
++
++pytdx、mootdx、tdxproto 等多使用通达信协议/7709服务器；属于同源协议实现或客户端封装，不是多个独立上游。公开可连服务器不代表获准抓取、稳定服务或可商用。pytdx 项目本身提示其为协议研究实现，并不建议机构使用。未做网络探测/实盘请求，不绕限频或服务商访问控制；不计作已授权备源。
++
++H. 只是现有上游的二次封装（不增加数据源数量）
++
++- CNEquity、stock-sdk 及类似库：可借鉴批量调度、缓存和容错结构，实际仍调用腾讯/新浪/东方财富/通达信等已盘点来源。
++- MCP Stock Analyst：中文行情路径仍依赖腾讯等现有上游；托管调用可能收费，本任务不调用。
++- CTradeExchange/free-quote：是 AllTick API 示例/导流项目，不是独立行情上游。
++- EasyTick/AllTick 等属于独立供应商 API 入口，但其更上游数据供应关系尚未披露；在供应商来源未公开前，不计“可验证独立源”。
++
++9.3 需求覆盖与主备决策
++
++- 全市场10分钟分批：本轮新候选均未证明有长期免费、授权清晰且覆盖全 A 股的套餐。AllTick Free 每次5只且总额度受限；EasyTick 篮子/额度未核实。现有已登记源按第1–8节原有授权和字段判断继续使用，不把外部候选当作兜底补齐。
++- 22股池5–10秒：AllTick Free 的 WebSocket 每种订阅最多5只；REST最多5只且每10秒一次，既无法覆盖22只，也未提供≤10秒逐只更新保证。EasyTick WebSocket需要Key且限制未知。无可直接满足并已验证的新增免费源。
++- 即时信号15秒：AllTick `tick_time` 单位冲突；EasyTick timestamp 来源语义未知。均不得在确认单位、原始时间语义、响应延迟和时钟偏差前进入 quoteAt/receivedAt 新鲜度判定。收到数据的本地时刻不能替代上游事件时刻。
++- 五档盘口：AllTick文档声称支持 A 股五档，EasyTick有盘口 API；未拿到真实盘中档位回包和量单位，均为未验证候选。不得冒充交易所原生订单事件。
++- 真实异动、板块异动、涨速、量比、主力资金、集合竞价、涨停炸板：上述新源文档未证实覆盖全部这些原生事件/字段。若从报价快照计算涨速/异动，应明确标记 calculated 并记录窗口；板块/主力/竞价/炸板未有经核实新源时继续标 missing，不以 proxy 补齐。
++- 分钟K/历史K：多个候选列出 K 线接口，但历史数据与盘中实时不是同一证据。验证交易日、时点、复权、成交量单位及授权前，不用于15秒信号门禁。
++- 独立性：多家 SDK 调同一腾讯/新浪/TDX 上游只算同源封装。AllTick/EasyTick 是不同服务商入口，但其源头和是否复用现有上游尚无公开证据，标 independence=unproven。
++
++推荐状态：
++1. 当前生产：不新增、不切主源、不静默 fallback；沿用正式权限目录和现有供应层对 permission-pending/locked/pending 的拒绝语义。
++2. 未来优先小样本评估：若用户自行提供已授权的 AllTick Free token，且核实其现行条款允许本地个人展示，可只做最多5只股票、单连接的盘中试验。它仅是受限候选，不是22股方案。先确认 tick_time 单位，再记录 source timestamp、接收时间、延迟分布、缺报/断线；未达15秒不得进入决策源。
++3. 后续备选：EasyTick 只有在供应商书面说明免费档额度、数据来源、时间戳定义、展示/使用权，且取得真实盘中小样本后再评估。不得假设免Key体验档可长期运行。
++4. TickDB、AllTick付费全市场档、Futu/QMT仅在用户明确提供现有合法权限且不新增支出时另行评估；本任务不购买或启用付费方案。
++
++9.4 下一交易日验证步骤（必须由授权持有人执行）
++
++1. 先核对交易所正式交易日及开市时间；只在合法交易时段使用用户已有凭据，不注册新账号、不共享 token。
++2. 对候选服务分别保留官方条款、方案配额和 A 股覆盖证据；记录凭据权限，但所有日志、报告和补丁必须脱敏。
++3. 先用单只代码做一次实时快照，保存原始响应（凭据移除）、代码、HTTP/WebSocket 状态、UTC/上海接收时间、供应商时间字段、字段单位、系统时钟偏差；不以HTTP 200作为成功。
++4. AllTick 若获准，使用不超过5只代码和单 WebSocket；验证 tick_time 秒/毫秒、报价变化、逐笔/盘口各自更新时间、重连后恢复及免费配额。测量样本中每只股票的最大报价间隔；任何一只超过10秒即不符合重点股目标。不要在 Free 计划上尝试22只或全市场订阅。
++5. EasyTick 若获准，先单代码免Key/用户自有Key快照，再确认上游时点/盘口量单位；严格按官方限额逐次调用，不批量探测、不并发压测。
++6. 单样本和盘中统计通过后，才讨论接入补丁；测试必须断言旧数据/错单位/未来时点不会通过15秒门禁，权限缺失不会静默切换来源。保留 sourceId、upstreamFamily=unproven、sourceAt、receivedAt、raw摘要、许可状态及额度计数。
++
++9.5 主工程接入/排除清单
++
++- 可复用现有位置：muse-source-supply.mjs（源注册与供数信封）、muse-source-field-router.mjs（场景能力与来源谱系）、muse-wiring-state.mjs（模拟/拒绝结果防护）、src/core/quote-observation-view.js（15秒原始时点门）、server.js（仅在授权和配额确认后接正式调度）。
++- 本次不提交行情 adapter：候选均未通过真实回包、授权及目标覆盖门槛；新增空壳/mock adapter 会制造可用假象，故不做。
++- AllTick 如后续通过：先写独立可选 adapter，不修改腾讯/新浪/Eastmoney行为；Free 仅用于≤5代码实验，不得标记 full-market 或22股 focus-ready。
++- EasyTick 如后续通过：独立 adapter 与 quota guard；不得复用现有 EasyTick 免Key低额度 guard 的“daily crosscheck”身份来宣称高频可用。
++- 任何源失败均显式标记 unavailable/pending，禁止缓存冒充实时、禁止把同上游包装计为独立备份、禁止用宣传页替代真实盘中证据。
++
++本补充没有改变 PR #1151 的合并建议，也没有提高原任务台账签收数；没有新源被认定为生产可用。

@@ -15,6 +15,13 @@ test('primary indication, already attempted fallback and missing tape never trig
     assert.equal(result?.price,p?11:undefined);
   }
 });
+test('opening evidence accepts an explicitly supplied next-session calendar date',async()=>{
+  const {spawnSync}=require('node:child_process');
+  const result=spawnSync(process.execPath,['-e',
+    "const m=require('./scripts/capture-opening-1228.cjs');const row=m.indicator({code:'600000',tradeDate:'2026-12-29',quoteSource:'eastmoney-auction',preClose:10,receivedAt:Date.parse('2026-12-29T09:24:30+08:00'),bars:[{quoteAt:Date.parse('2026-12-29T09:24:00+08:00'),price:10.1}]},Date.parse('2026-12-29T09:24:31+08:00'));if(!row||row.day!=='2026-12-29')process.exit(1);",
+    '--','--day','2026-12-29'],{cwd:require('node:path').resolve(__dirname,'..'),encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr||result.stdout);
+});
 test('expired primary requests only missing symbol and rejects a fallback learned after cutoff',async()=>{
   for(const late of [false,true]){
     const event={code,raw:[]};

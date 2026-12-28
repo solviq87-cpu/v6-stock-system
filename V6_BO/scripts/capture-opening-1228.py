@@ -18,19 +18,19 @@ DAY = '2026-12-28'
 ZONE = ZoneInfo('Asia/Shanghai')
 
 
-def at(hour, minute):
-    return dt.datetime(2026, 12, 28, hour, minute, tzinfo=ZONE)
+def at(hour, minute, day=DAY):
+    return dt.datetime.combine(dt.date.fromisoformat(day), dt.time(hour, minute), ZONE)
 
 
 def git(*args):
     return subprocess.check_output(['git', *args], cwd=HERE, text=True).strip()
 
 
-def preflight_seconds(live, cap):
+def preflight_seconds(live, cap, day=DAY):
     # Even a cold or broken roster must never occupy the 09:15 slot.
     if not live:
         return cap
-    return max(0, min(cap, int(at(9, 14).timestamp() - time.time())))
+    return max(0, min(cap, int(at(9, 14, day).timestamp() - time.time())))
 
 
 def roster_check(work, live, log):
@@ -95,11 +95,11 @@ def permitted_sources():
         return ()
 
 
-def capture_auction(dest, branch, sha, call, log):
+def capture_auction(dest, branch, sha, call, log, day=DAY):
     # A failed child has been reaped by subprocess.run. Never reuse a
     # partially written segment, re-date a gap or retry a supplier denial.
     for attempt, delay in enumerate((0, 3, 10), 1):
-        if time.time()+delay >= at(9,30).timestamp():
+        if time.time()+delay >= at(9,30,day).timestamp():
             return
         if delay:
             time.sleep(delay)
@@ -107,12 +107,12 @@ def capture_auction(dest, branch, sha, call, log):
         if not set(QUOTES[:2]).intersection(permitted_sources()):
             log(step='opening', failure='permission-pending')
             return
-        if time.time() >= at(9,30).timestamp():
+        if time.time() >= at(9,30,day).timestamp():
             return
         fresh = attempt==1 and not (dest/'opening.jsonl').exists()
         segment='opening.jsonl' if fresh else f'opening-{time.time_ns()}.jsonl'
         log(step='opening-start',segment=segment,attempt=attempt)
-        ok=call('opening',['node',HERE/'capture-opening-1228.cjs',segment],960)
+        ok=call('opening',['node',HERE/'capture-opening-1228.cjs',segment,'--day',day],960)
         if (dest/segment).is_file():
             with (dest/segment).open('rb') as f:
                 log(step='opening-end',segment=segment,sha256=hashlib.file_digest(f,'sha256').hexdigest())
@@ -120,7 +120,7 @@ def capture_auction(dest, branch, sha, call, log):
             return
 
 
-def capture_continuous(session, work, dest, branch, sha, log):
+def capture_continuous(session, work, dest, branch, sha, log, day=DAY):
     for attempt, delay in enumerate((0, 3, 10), 1):
         if delay:
             time.sleep(delay)
@@ -131,16 +131,16 @@ def capture_continuous(session, work, dest, branch, sha, log):
             log(step='continuous', failure='permission-pending',
                 missing=[p for p in QUOTES if p not in permitted_sources()])
             return False
-        if time.time() >= at(9,44).timestamp():
+        if time.time() >= at(9,44,day).timestamp():
             break
         log(step='continuous-start',attempt=attempt)
         try:
-            session['run']('am',DAY,work,work,at(9,30),at(9,45),sha)
+            session['run']('am',day,work,work,at(9,30,day),at(9,45,day),sha)
         except Exception as error:
             # run reserves am only after binding the loopback socket. Once
             # reserved, a process may have started; never start a second one.
             retry=(isinstance(error,OSError) and not (dest/'am').exists()
-                   and attempt<3 and time.time()+10<at(9,44).timestamp())
+                   and attempt<3 and time.time()+10<at(9,44,day).timestamp())
             log(step='continuous',failure=type(error).__name__,retry=retry)
             if not retry:
                 raise
@@ -156,7 +156,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
     parser.add_argument('--live', action='store_true')
+    parser.add_argument('--day', default=DAY, help='明确的上海市场日期，默认仅用于回放 2026-12-28')
     args = parser.parse_args()
+    try:
+        if dt.date.fromisoformat(args.day).isoformat() != args.day:
+            raise ValueError('invalid date label')
+    except ValueError:
+        parser.error('--day 必须是 YYYY-MM-DD 的真实日期')
+    if args.live and args.day != dt.datetime.now(ZONE).date().isoformat():
+        parser.error('实采目标日必须是当前上海日期；不得把旧日或未来日当作当前行情')
     os.umask(0o077)
     work = args.work.resolve()
     if HERE.parent.parent in (work, *work.parents) or args.work != work:
@@ -164,10 +172,10 @@ def main():
     work.mkdir(mode=0o700, parents=True, exist_ok=True)
     if work.stat().st_mode & 0o077 or work.stat().st_uid != os.getuid():
         parser.error('工作目录须本人独占')
-    if args.live and not at(8, 0).timestamp() <= time.time() < at(9, 44).timestamp():
-        parser.error('仅限指定交易日早盘')
+    if args.live and not at(8, 0, args.day).timestamp() <= time.time() < at(9, 44, args.day).timestamp():
+        parser.error('仅限目标日早盘')
     session = runpy.run_path(str(HERE/'verify-1149-next-session.py'))
-    dest = work/DAY
+    dest = work/args.day
     dest.mkdir(exist_ok=True)
     if dest.is_symlink() or dest.stat().st_mode & 0o077:
         parser.error('行情档案须为独立私有目录')
@@ -210,13 +218,13 @@ def main():
             log(step='continuous-preflight', playwrightImport=True)
         if args.live and set(QUOTES[:2]).intersection(allowed):
             identity = dest/'candidate.json'
-            expected = dict(commit=sha, branch=branch, day=DAY)
+            expected = dict(commit=sha, branch=branch, day=args.day)
             if not identity.exists():
                 with identity.open('x') as f:
                     json.dump(expected,f)
             elif json.loads(identity.read_bytes()) != expected:
                 parser.error('禁止跨版本追加现场证据')
-        budget=preflight_seconds(args.live,30)
+        budget=preflight_seconds(args.live,30,args.day)
         if budget:
             probe=dest/f'probe-{time.time_ns()}.json'
             if allowed and call('quotes',['node',HERE/'public-quote-probe.js','600000',probe,','.join(allowed)],budget):
@@ -234,10 +242,10 @@ def main():
             log(step='opening',failure='permission-pending')
             log(step='continuous',failure='permission-pending')
             raise SystemExit(3)
-        session['wait_until'](at(9,15))
-        capture_auction(dest,branch,sha,call,log)
-        session['wait_until'](at(9,30))
-        if not capture_continuous(session,work,dest,branch,sha,log):
+        session['wait_until'](at(9,15,args.day))
+        capture_auction(dest,branch,sha,call,log,args.day)
+        session['wait_until'](at(9,30,args.day))
+        if not capture_continuous(session,work,dest,branch,sha,log,args.day):
             raise SystemExit(3)
 
 
