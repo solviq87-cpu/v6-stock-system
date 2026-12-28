@@ -466,6 +466,9 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
      Number.isFinite(row.pct)&&Number.isFinite(quote.pct)&&row.pct!==quote.pct)))return null;
  return {quote,expiresAt:Math.min(quote.quoteAt+600001,close)};
 }
+// Bind the historical price privately to the drawer identity. Neither the
+// selection fields nor the record price are inputs to the decision panel.
+const focusComparisons=new WeakMap();
 export function stockPriceReadout(row,ctx,showBase=true){
  const archived=row.historicalStrategyArchive===true;
  const observation=archived?null:independentCardQuote(ctx.state,row);
@@ -2042,6 +2045,7 @@ export function renderOpportunities(route,ctx) {
  if(['relay-first','relay-second'].includes(route.sub))return renderRelayCard(ctx,route.sub);
  let active=POOLS.find(x=>x[0]===route.sub)||POOLS.find(x=>x[0]==='quant'),current=[],query='',board='all',sort='score',cursor='',max=50,loadGeneration=0,matchReceipt=null,closeWatch=null,unarchived=false,emptyReceipt='',archiveState='live',archiveDay=null;
  const curated=active[0]==='ranked';
+ let focusPriceRecords=null;
  const auctionHost=active[0]==='auction'?h('div',{'data-auction-observations':''}):null;
  const openingExpiry=auctionHost?createExpiryRepaint({signal:ctx.signal,repaint:paintOpening}):null;
  let endpointAuction=null,readingBoard=null,strategyIssue='';
@@ -2079,6 +2083,7 @@ export function renderOpportunities(route,ctx) {
  search.addEventListener('input',()=>{query=search.value.trim().toLowerCase();paint();});
  const boardSelect=h('select',{'aria-label':'市场范围'},[['all','全部市场'],['main','主板'],['gem','创业板']].map(([value,label])=>h('option',{value},label)));
  function clearPoolResult(){
+  focusPriceRecords=null;sortSelect.disabled=false;
   current=[];cursor='';emptyReceipt='';archiveState='live';archiveDay=null;
   matchReceipt=null;closeWatch=null;unarchived=true;loadMore.hidden=true;
   liveExpiry=null;poolTimer?.watch([]);setResearchBatch(null);summaryView.replaceChildren();body.replaceChildren();expiry.watch([]);
@@ -2152,10 +2157,35 @@ export function renderOpportunities(route,ctx) {
   const panel=auctionOpeningPanel(tape,ctx,{board,query});
   updateReadout(auctionHost,...(panel?[panel]:[]));
  }
+ function ownerPresent(){
+  if(!ctx.signal.aborted&&ctx.role==='edit')return true;
+  clearPoolResult();delete status.dataset.poolOutcome;
+  status.textContent='请先验证本人身份。';
+  return false;
+ }
+ function openComparison(row,trigger){
+  if(ctx.signal.aborted||ctx.role!=='edit'||!body.contains(trigger)||!focusPriceRecords?.includes(row))return;
+  const identity={code:row.code,name:row.name,tradeDate:systemPickDay(row)};
+  focusComparisons.set(identity,row);
+  ctx.selectStock(row.code,identity,trigger);
+ }
  function paint(background=false) {
+  if(!ownerPresent())return;
   paintOpening();
   const replaceList=(...children)=>refreshPoolList(body,background,children);
-  let rows=current.filter(r=>(!query||[r.name,r.code,r.sector].some(x=>String(x||'').toLowerCase().includes(query)))&&(board==='all'||(board==='gem'?/^30/:/^(00|60)/).test(r.code)));
+  let rows=(focusPriceRecords||current).filter(r=>(!query||[r.name,r.code,r.sector].some(x=>String(x||'').toLowerCase().includes(query)))&&(board==='all'||(board==='gem'?/^30/:/^(00|60)/).test(r.code)));
+  // A price comparison is still valid without a selection receipt. Do not
+  // rank these records, attach old signals or pass a pick to stock detail.
+  if(focusPriceRecords){
+   expiry.watch(quoteExpiries(rows,ctx.state));
+   replaceList(h('p',{class:'fy-note'},'本批入选待核验。原记录仅供核价，不计入当前候选。'),
+    ...(rows.length?[h('div',{class:'fy-pool-board fy-lanes-1','aria-label':'原记录核价'},
+     h('section',{},rows.map(row=>h('button',{type:'button',class:'fy-stock-card','data-code':row.code,
+      onClick:e=>openComparison(row,e.currentTarget)},
+      h('div',{class:'fy-stock-head'},h('strong',{},symbolName(row)),h('span',{class:'fy-muted'},row.code)),
+      stockPriceReadout(row,ctx)))))] : []));
+   return;
+  }
   if(sort!=='original')rows=[...rows].sort((a,b)=>(Number.isFinite(b[sort])?b[sort]:-Infinity)-(Number.isFinite(a[sort])?a[sort]:-Infinity));
   if(curated){
    if(archiveState==='date-conflict'){
@@ -2206,6 +2236,7 @@ export function renderOpportunities(route,ctx) {
   if(focused)(fastMoves.querySelector('[data-fast-section="'+focused+'"] summary')||fastMovesCard.querySelector('summary')).focus({preventScroll:true});
  }
  async function load(append=false,background=false,recalculate=false) {
+  if(!ownerPresent()){++loadGeneration;readingBoard=null;return;}
   if(recompute)recompute.disabled=recomputing||!canRecompute();
   if(recalculate&&!canRecompute())return;
   if(!recalculate&&recomputing&&readingBoard===board&&canRecompute())return;
@@ -2217,12 +2248,14 @@ export function renderOpportunities(route,ctx) {
   paintFastMoves();
   evidence?.update(state);
   loadMore.disabled=true;
-  if(ctx.role!=='edit'){body.replaceChildren(note('请先验证本人身份。'));return;}
   if(!background){delete status.dataset.poolOutcome;status.textContent='正在读取 '+active[1]+'…';}
   try {
    let data;
    if(active[3].startsWith('state:')) {
     data=curated?{items:[],snapshotDay:target}:poolStateResult(active,state);
+    focusPriceRecords=data.priceRecords?.length?unique(data.priceRecords):null;
+    sortSelect.disabled=!!focusPriceRecords;
+    sortSelect.value=focusPriceRecords?'original':sort;
     if(['trend','smallyang'].includes(active[0])&&state.closeSession?.archiveOnlyRead&&!data.items.length){
      const replay=closeTrendBoard(state,active[0]);
      if(replay)data=replay;
@@ -2439,16 +2472,18 @@ function trendPublication(basis,items){
 export function poolStateResult(pool,state,now=Date.now()) {
  const key=pool[3].slice(6);
  if(boardPoolHeld(state,key))return {items:[],snapshotDay:null,boardHeld:true};
- if(key==='focused'&&selectionUnconfirmed(state))return {items:[],snapshotDay:null};
  let items=rowsFrom(key==='focused'?state.dashboard?.rows:state[key]);
  if(key==='focused'){
-  const target=closeSessionDay(state)||(state.trading===true?new Date(Date.now()+28800000).toISOString().slice(0,10):null);
+  const trading=state.marketClock?.trading??state.trading??state.dashboard?.trading;
+  const target=closeSessionDay(state)||(trading===true?new Date(now+28800000).toISOString().slice(0,10):null);
   const declared=state.snapshotFieldDays?.dashboard??state.dashboard?.snapshotDay??state.snapshotFieldDays?.candidatePool;
   items=items.filter(row=>{
    if(row?.focused!==true||invalidPoolObservation(row)||!/^\d{6}$/.test(row.code))return false;
-   const day=systemPickDay(row,declared);
+   const day=systemPickDay(row,declared,now);
    return day&&(!target||day===target)&&(!declared||reviewDate(declared)===day);
   });
+  if(selectionUnconfirmed(state))return {items:[],snapshotDay:null,
+   priceRecords:items.filter(row=>Number.isFinite(row.price)&&row.price>0&&Number.isSafeInteger(quoteAt(row)))};
  }
  const isSnapshot=state.isSnapshot||state.dashboard?.isSnapshot;
  if(key==='abMove'){
@@ -2882,7 +2917,7 @@ export function renderAllOpportunities(ctx) {
  const allowed=()=>ctx.role==='edit'?POOLS:[];
  function entries(){const state=ctx.state||{};return [
   ...allowed().filter(pool=>pool[3].startsWith('state:')&&pool[0]!=='relay-second'&&!(pool[0]==='limits'&&state.ztPoolFromCloseWatch)).map(pool=>({label:pool[0]==='ranked'?'候选池快照':pool[1],data:poolStateResult(pool,state)})),
-  {label:'首页候选',data:{items:state.dashboard?.rows||[],snapshotDay:state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay}},
+  {label:'首页候选',data:{items:selectionUnconfirmed(state)?[]:state.dashboard?.rows||[],snapshotDay:state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay}},
   ...remote.filter(entry=>!entry.close&&(!entry.private||ctx.role==='edit')&&!entry.stale&&
    (!closeSessionDay(state)||closedPoolArchiveState(entry.data,closeSessionDay(state)).state==='same-session'))];}
  function paint(){
@@ -3525,9 +3560,17 @@ export function createStockDrawer(ctx) {
   const conclusion=ctx.decisionPayload?.conclusions?.[code]||row?.conclusion,now=Date.now();
   const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),independentQuote(ctx.state,code)?.quoteAt]
    .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
+  if(focusComparisons.has(row))dates.push(...quoteExpiries([focusComparisons.get(row)],ctx.state,now));
   expiry.watch(dates);
  }
- function refreshQuoteLabel(){if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);}
+ function refreshQuoteLabel(){
+  if(focusComparisons.has(row)){
+   quote.hidden=false;meta.hidden=false;
+   updateReadout(quote,stockPriceReadout(focusComparisons.get(row),ctx));
+   meta.textContent='仅核对原记录价格，未引用原入选理由。';
+   armExpiry();
+  }else if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);
+ }
  const conflictProof=h('details',{class:'fy-details',hidden:true,'data-stock-conflict':true});
  const shortline=h('section',{class:'fy-drawer-shortline',hidden:true,'aria-live':'polite','aria-label':'短线校验'});
  let newsExpiry;
@@ -3999,7 +4042,7 @@ export function createStockDrawer(ctx) {
   if(next?.code===code&&!boundEvidence){row=next;title.textContent=symbolName(next)+' / '+code;}
   if(tab==='visual')study?.update(ctx.state?.opportunityRadar?.revision);
   if(tab==='leadership')paintLeadership();
-  if(next?.code!==code)return;
+  if(next?.code!==code||focusComparisons.has(row))return;
   if(boundEvidence){
    const at=quoteAt(next);
    // Re-reading an unchanged dashboard is not a new quote. Retain the selected
@@ -4102,7 +4145,8 @@ export function createStockDrawer(ctx) {
   historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
   conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
-  title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;displayQuote(row);
+  title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;
+  if(focusComparisons.has(row))refreshQuoteLabel();else displayQuote(row);
   const valuation=row.valuationQuote;
   if(!row.historicalClose&&quote.hidden&&valuation?.valuationKind==='observed-price'){
    displayQuote({...valuation,price:row.lastPrice,code:nextCode});

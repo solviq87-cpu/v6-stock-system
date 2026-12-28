@@ -479,3 +479,45 @@ test('a newly received quote cannot confirm selection in either pool or the home
  assert.deepEqual(read(),[1,1,1]);
  assert.equal(row.currentQuote.price,10);
 });
+
+test('pending focus keeps independently timed prices separate from picks, details and the aggregate',async t=>{
+ dom();t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-11-16T10:10:00+08:00')});
+ const {renderOpportunities,renderAllOpportunities,poolStateResult,POOLS}=await api;
+ const now=Date.now(),day='2026-11-16',code='600000',pool=POOLS.find(p=>p[0]==='focused');
+ const row={code,name:'核价记录',focused:true,price:8.25,priceBasis:'qfq',tradeDate:day,
+  quoteAt:now-60000,receivedAt:now-59000,quoteSource:'tencent',selectionWhy:'旧入选理由',selectionRisk:'旧入选风险',signals:['旧信号'],
+  currentQuote:{code,price:14.56,quoteAt:now-15000,receivedAt:now-500,tradeDate:day,quoteSource:'tencent',quoteStatus:'recent-unverified',priceBasis:'unadjusted'}};
+ const dashboard={candidateDisplay:{pending:true},rows:[row]};
+ const ctx=context({marketClock:{day,trading:true},dashboard}),opened=[];
+ ctx.selectStock=(symbol,item)=>opened.push([symbol,item]);
+ try{
+  const read=()=>poolStateResult(pool,ctx.state);
+  assert.deepEqual(read().items,[]);
+  for(const change of [{withdrawn:true},{tradeDate:'2026-11-15',quoteAt:now-86400000},{quoteAt:now+1},{sourceConflict:true}]){
+   dashboard.rows=[{...row,...change}];assert.equal(read().priceRecords.length,0);
+  }
+  dashboard.rows=[row];
+  const view=renderOpportunities({sub:'focused'},ctx),all=renderAllOpportunities(ctx);
+  await tick();
+  assert.match(text(view),/本批入选待核验/);assert.match(text(view),/8\.25/);assert.match(text(view),/14\.56/);
+  assert.doesNotMatch(text(view),/旧入选|旧信号|已完成筛选，0只/);
+  const card=find(view,e=>e['data-code']===code),host=find(view,e=>e.children?.some(c=>c.className?.includes('fy-pool-board')));
+  host.contains=child=>!!find(host,e=>e===child);
+  const click=()=>card.listeners.click({currentTarget:card});
+  click();assert.deepEqual(opened,[[code,{code,name:row.name,tradeDate:day}]]);
+  const search=find(view,e=>e['aria-label']==='筛选股票池');
+  t.mock.timers.tick(1);search.listeners.input();
+  assert.doesNotMatch(text(view),/14\.56/);assert.match(text(view),/8\.25/);
+  assert.doesNotMatch(text(all),/核价记录|已汇总 1 只候选|旧入选/);
+  dashboard.candidateDisplay.pending=false;
+  const refresh=()=>ctx.listeners.forEach(fn=>fn());
+  refresh();assert.deepEqual(read().items.map(x=>x.code),[code]);assert.match(text(all),/核价记录/);
+  dashboard.snapshotRetained=true;refresh();
+  assert.doesNotMatch(text(all),/核价记录/);assert.match(text(view),/本批入选待核验/);
+  click();assert.equal(opened.length,1);
+  ctx.role=null;refresh();search.listeners.input();
+  assert.doesNotMatch(text(view),/8\.25|核价记录/);
+  ctx.role='edit';ctx.controller.abort();search.listeners.input();
+  assert.doesNotMatch(text(view),/8\.25|核价记录/);
+ }finally{ctx.controller.abort();}
+});
