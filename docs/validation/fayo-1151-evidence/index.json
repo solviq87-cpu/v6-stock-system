@@ -3786,6 +3786,26 @@
         "bash docs/validation/fayo-1151-evidence/c03-boundary/test-related.sh new"
       ]
     },
+    "REPORT08": {
+      "原验收标准": "手机端及电脑端验收",
+      "原条件定位": "最终报告14项",
+      "修复提交": null,
+      "验证对象": "048a83f2e5b020deba8f7dfcc7cb2b98515512f9",
+      "实测": "核对实际 Windows 安装归档和主程序包原始校验值，载荷 2746 个文件逐一匹配。Linux 隔离登录，原安装载荷读取 14 个接口均为 200，1440 和 390 视口搜索 6 次，无当前报价不显示价格。复用实际安装载荷升级，健康核验拒绝后自动回退，复升后仍用原账户登录。",
+      "原始证据": [
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/windows-check.json",
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/routes.json",
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/search.json",
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/integrity.log.gz",
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/actual.log.gz",
+        "docs/validation/fayo-1151-evidence/ci/048a83f2/updates/result.jsonl"
+      ],
+      "仍缺条件": "真机桌面、iOS 和正式账户核对。",
+      "适用范围": "临时所有者，本地可见 Chromium。隔离升级替换远端发现与候选准备，只验证实际备份、切换和回滚路径，不能代表本人 Windows、真实手机或授权行情。",
+      "复核": [
+        "gh run view 52250609724"
+      ]
+    },
     "REPORT09": {
       "原验收标准": "安全、权限、风控和故障恢复",
       "原条件定位": "最终报告14项",
@@ -4837,6 +4857,26 @@
           "复核": [
             "bash docs/validation/fayo-1151-evidence/update-01e8/real-host.sh . <含ci-1ca7、ci-2b9e、ci-01e8各自host.zip的目录>"
           ]
+        },
+        {
+          "原验收标准": "断电、崩溃、重启恢复写入一致性",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "048a83f2e5b020deba8f7dfcc7cb2b98515512f9",
+          "实测": "核对实际 Windows 安装归档和主程序包原始校验值，载荷 2746 个文件逐一匹配。Linux 隔离登录，原安装载荷读取 14 个接口均为 200，1440 和 390 视口搜索 6 次，无当前报价不显示价格。复用实际安装载荷升级，健康核验拒绝后自动回退，复升后仍用原账户登录。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/routes.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/search.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/integrity.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/actual.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/updates/result.jsonl"
+          ],
+          "仍缺条件": "Windows 本机可见重启、异常中断和升级回退，含本人数据连续性。",
+          "适用范围": "临时所有者，本地可见 Chromium。隔离升级替换远端发现与候选准备，只验证实际备份、切换和回滚路径，不能代表本人 Windows、真实手机或授权行情。",
+          "复核": [
+            "gh run view 52250609724"
+          ]
         }
       ]
     },
@@ -5371,6 +5411,26 @@
           "复核": [
             "cd V6_BO && node --test tests/fayo-upgrade-entry.test.js"
           ]
+        },
+        {
+          "原验收标准": "所有者Ubuntu全量回归与开机自启、WSL更新",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "048a83f2e5b020deba8f7dfcc7cb2b98515512f9",
+          "实测": "核对实际 Windows 安装归档和主程序包原始校验值，载荷 2746 个文件逐一匹配。Linux 隔离登录，原安装载荷读取 14 个接口均为 200，1440 和 390 视口搜索 6 次，无当前报价不显示价格。复用实际安装载荷升级，健康核验拒绝后自动回退，复升后仍用原账户登录。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/routes.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/pages/search.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/integrity.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/installed/actual.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/updates/result.jsonl"
+          ],
+          "仍缺条件": "本人 Windows 可见安装与真实 Ubuntu、开机自启等。",
+          "适用范围": "临时所有者，本地可见 Chromium。隔离升级替换远端发现与候选准备，只验证实际备份、切换和回滚路径，不能代表本人 Windows、真实手机或授权行情。",
+          "复核": [
+            "gh run view 52250609724"
+          ]
         }
       ]
     },
@@ -5592,6 +5652,38 @@
           "适用范围": "同一树，动作回执与官方 SHA256 对照。按原号继承已签范围。",
           "复核": [
             "cd V6_BO && node --test tests/fayo-focus-quote-confirmation.test.js"
+          ]
+        },
+        {
+          "原验收标准": "完整回归隔离重跑与超时归因",
+          "原条件定位": "架构13项、恢复、复用审查及遗留",
+          "修复提交": null,
+          "验证对象": "048a83f2e5b020deba8f7dfcc7cb2b98515512f9",
+          "实测": "后台 TAP 19470/19514，44 项失败，0 跳过，与前次 44 项按原题和文件相同。WB129 的 187/204 和原冻结的 48/64 属于交叉集合。浏览器 81/81 通过。Windows 构建通过。首次备份预检查在检出时取消，同 SHA 只重跑该作业，GitHub 原门禁和隔离回放均 12/12，主 CI 最终仍为失败。",
+          "原始证据": [
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/comparison.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/exact.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/manifest.cjs",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/manifest.log.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/windows-check.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/browser-steps.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/backup-cancelled.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/backup.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/backup-retry.json",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/backup-rerun.tap.gz",
+            "docs/validation/fayo-1151-evidence/ci/048a83f2/after-retry.json",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52250609724",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52250609436",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52250609510",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52250604434",
+            "https://github.com/solviq87-cpu/v6-stock-system/actions/runs/52250609436/job/161590506192"
+          ],
+          "仍缺条件": "原依赖 456→460、诊断和信号摘要、历史 server.js、行情绑定、恢复口径、日 K 字节冲突。",
+          "适用范围": "保留首次取消和第二次云端结果。核对 PR 树、原始制品摘要和所有失败行，未改变验收标准。",
+          "复核": [
+            "gh run view 52250609436 --attempt 2",
+            "gh run view 52250609510",
+            "gh run view 52250604434"
           ]
         }
       ]
