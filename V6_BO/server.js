@@ -20295,9 +20295,11 @@ function ingestPx(rows) {
     }
     const limits=action==='same'?require('./src/core/quote-observation-view').quoteConstraints(s,previous.wireQuote):restrictions;
     Object.assign(wireQuote,limits);
+    // Preserve execution denials before discarding supplier envelopes. Notification permissions are independent.
+    if(paperEvidenceBlocked(s,rateFor))wireQuote.executionEvidenceVeto=true;
     if(action==='same'&&previous.wireQuote){
       if(paperEvidenceBlocked(previous.wireQuote,rateFor))continue;
-      if(bounded&&redundantRetry(previous.wireQuote,s)&&!paperEvidenceBlocked(s,rateFor)){
+      if(bounded&&redundantRetry(previous.wireQuote,s)&&!wireQuote.executionEvidenceVeto){
         if(Object.keys(limits).some(k=>limits[k]!==previous.wireQuote[k]))
           S.lastPx.set(s.code,{...previous,wireQuote:{...previous.wireQuote,...limits},canNotify:limits.canNotify!==false&&previous.canNotify!==false});
         continue;

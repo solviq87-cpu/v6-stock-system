@@ -1,7 +1,7 @@
 'use strict';
 const {executionVolume,executionPreClose,executionLimits}=require('./paper-input-provenance');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
-const {requireConsistentExecutionQuote}=require('./paper-fill-evidence');
+const {executionQuoteLayers,requireConsistentExecutionQuote}=require('./paper-fill-evidence');
 const {quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
 
 // Bounded comparison witnesses only. Never complete an order input with
@@ -41,9 +41,11 @@ function redundantRetry(prior,row){
 // Consult the original before deriving a clean execution quote. An adverse
 // observation is still a time witness; never fall back to an older fill.
 function paperEvidenceBlocked(row,limitPctFor){
- const unadjusted=['priceBasis','adjust','adjustment','priceAdjustment'].some(k=>row[k]==='unadjusted');
+ if(row.provider!=null&&row.provider!==row.quoteSource||row.timestamp!=null&&row.timestamp!==row.quoteAt)return true;
+ const layers=executionQuoteLayers(row);
+ const unadjusted=layers.some(p=>['priceBasis','adjust','adjustment','priceAdjustment'].some(k=>p[k]==='unadjusted'));
  if(unadjusted&&boardOf(row.code)&&priceToTickCents(row.price)===null)return true;
- if(row.upperLimit!=null||row.lowerLimit!=null||row.limitUpPrice!=null||row.limitDownPrice!=null){
+ if(layers.some(p=>p.upperLimit!=null||p.lowerLimit!=null||p.limitUpPrice!=null||p.limitDownPrice!=null)){
   const previous=executionPreClose(row.preClose);
   if(previous===null||typeof limitPctFor!=='function')return true;
   const {upperLimit,lowerLimit}=executionLimits(previous,limitPctFor(row.code,row.name));

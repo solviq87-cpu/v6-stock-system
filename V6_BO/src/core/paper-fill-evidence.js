@@ -2,10 +2,11 @@
 // Evidence accompanies a paper fill; it never grants execution permission.
 const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
-const {validateInputProvenance}=require('./paper-input-provenance');
+const {validateInputProvenance,executionPreClose,executionVolume}=require('./paper-input-provenance');
 const {candidateReceiptOf,validateCandidateReceipt}=require('./paper-candidate-receipt');
-const {snapshotSourceConflict,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock}=require('./quote-observation-view');
+const {snapshotSourceConflict,conflictingQuoteIdentity,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock}=require('./quote-observation-view');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
+const {researchInstant}=require('./observed-market-timing');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const timestamp = value => Number.isSafeInteger(value) && value > 0 && value <= 8e15;
 const label = value => value === null || typeof value === 'string' && value.trim().length > 0 && value.length <= 80 && !/[\x00-\x1f\x7f]/.test(value);
@@ -47,6 +48,65 @@ function validateFillEvidence(value, expected = {}) {
 // A positive primary quote must not erase explicit negative evidence.
 // Validate the source before projecting the stable historical receipt format.
 const executionStatusFields = ['state','status','quoteStatus','feedStatus','evidenceStatus','quoteFreshness','freshness','quoteMissingReason'];
+const receiptStatusFields = [...executionStatusFields,'tradeStatus','tradingStatus','result'];
+const unusableStatus=/^(?:blocked|failed|rejected|pending|partial|invalid|halt|halted|suspended|停牌|暂停交易|不可交易|incomplete|missing|unavailable|unknown|future|stale|delay(?:ed)?|withdrawn|revoked|expired|conflict(?:ing)?)$/i;
+const basisKeys=['priceBasis','adjustment','adjust','priceAdjustment'];
+function executionQuoteLayers(quote) {
+  return [quote,quote?.quality,quote?.feed,quote?.feed?.quality,quote?.sourceReceipt,quote?.sourceReceipt?.quality]
+    .filter(part=>part!=null);
+}
+// A supplier can repeat the volume in a different unit. Compare complete
+// declarations in shares. No supplementary quantity can fill a missing field.
+function inconsistentVolume(quote,part) {
+  // Sparse packets supply no capacity. A stray quantity unit on a packet
+  // without volume cannot withdraw a complete quote from the same tick.
+  if (quote.volume==null) return false;
+  if (part.volumeConflict!==undefined&&part.volumeConflict!==false||
+      part.volumeUnitConflict!==undefined&&part.volumeUnitConflict!==false||
+      part.volumeStatus!=null&&part.volumeStatus!=='reported') return true;
+  if (part===quote||part.volume==null&&part.volumeShares==null&&part.volumeUnit==null&&part.sharesPerLot==null) return false;
+  const expected=executionVolume(quote);
+  if (!expected||part.volumeShares!=null&&part.volumeShares!==expected.value) return true;
+  if (part.volume==null&&part.volumeUnit==null&&part.sharesPerLot==null) return false;
+  const volume=part.volume??expected.rawValue;
+  const volumeUnit=part.volumeUnit??(expected.rawUnit==='engine-100-share-lot'?'lots':expected.rawUnit);
+  return executionVolume({volume,volumeUnit,sharesPerLot:part.sharesPerLot})?.value!==expected.value;
+}
+function inconsistentReceipt(quote,part) {
+  if (!part||typeof part!=='object'||Array.isArray(part)||
+      ['executionEvidenceVeto','atUpperLimit','atLowerLimit','isSuspended','halted','blocked','pending','failed','rejected']
+        .some(k=>part[k]!==undefined&&part[k]!==false)||
+      ['ok','ready','success'].some(k=>part[k]!==undefined&&part[k]!==true)||
+      part.error!=null&&part.error!==false&&part.error!==''||
+      receiptStatusFields.some(k=>typeof part[k]==='string'&&unusableStatus.test(part[k].trim()))||
+      part!==quote&&basisKeys.some(k=>part[k]!=null&&part[k]!=='unadjusted')||
+      inconsistentVolume(quote,part)) return true;
+  const at=quote.quoteAt??quote.timestamp;
+  if (part.sourceTradeDate!=null) {
+    const day=timestamp(at)&&aShareCalendarDate(at);
+    if (!day||part.sourceTradeDate!==day&&part.sourceTradeDate!==day.replaceAll('-','')) return true;
+  }
+  if (part.sourceObservedAt!=null) {
+    const observed=researchInstant(part.sourceObservedAt);
+    const parent=part===quote.feed?.quality?quote.feed:part===quote.sourceReceipt?.quality?quote.sourceReceipt:null;
+    if (observed===null||!timestamp(at)||observed<at||aShareCalendarDate(observed)!==aShareCalendarDate(at)||
+        [quote.receivedAt,parent?.receivedAt,part.receivedAt].some(value=>value!=null&&observed>researchInstant(value))) return true;
+  }
+  if (part.preClose!=null) {
+    const previous=executionPreClose(part.preClose);
+    const original=quote.inputProvenance?.limits?.preClose?.value??executionPreClose(quote.preClose);
+    if (previous===null||original!==previous||previous<=quote.lowerLimit||previous>=quote.upperLimit) return true;
+  }
+  if (part===quote) return false;
+  const provider=quote.quoteSource??quote.provider;
+  return part.provider!=null&&part.provider!==provider||
+    conflictingQuoteIdentity({quoteSource:provider,quoteAt:at,quoteProvider:part.quoteProvider,
+      source:part.source,fundsSource:part.fundsSource??quote.fundsSource})||
+    ['currentQuoteAt','timestamp','sourceAt'].some(k=>part[k]!=null&&part[k]!==at)||
+    ['price','currentPrice'].some(k=>part[k]!=null&&part[k]!==quote.price)||
+    ['upperLimit','limitUpPrice'].some(k=>part[k]!=null&&part[k]!==quote.upperLimit)||
+    ['lowerLimit','limitDownPrice'].some(k=>part[k]!=null&&part[k]!==quote.lowerLimit);
+}
 function requireConsistentExecutionQuote(quote) {
   const revoked = executionStatusFields.some(k =>
     typeof quote?.[k] === 'string' &&
@@ -65,6 +125,11 @@ function requireConsistentExecutionQuote(quote) {
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;
   }
+  if (executionQuoteLayers(quote).some(part=>inconsistentReceipt(quote,part))) {
+    const error=Error('成交报价证据来源、口径或原时点冲突');
+    error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
+    throw error;
+  }
 }
 
 // A manual research import can be simulated or historical. Its declared
@@ -75,8 +140,7 @@ function requireExecutionWindow(quote, now) {
     quoteSource:quote?.quoteSource ?? quote?.provider};
   if (!timestamp(now) || quoteConstraintsBlock(quoteConstraints(row), now) ||
       quote?.valid!==undefined&&quote.valid!==true ||
-      [quote?.quality,quote?.feed,quote?.feed?.quality,quote?.sourceReceipt,quote?.sourceReceipt?.quality]
-        .some(part=>part!=null&&typeof part!=='object')) {
+      executionQuoteLayers(quote).some(part=>typeof part!=='object'||part.sourceObservedAt!=null&&researchInstant(part.sourceObservedAt)>now)) {
     const error = Error('成交报价证据来源、口径或原时点冲突，已过期或尚不可用');
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;
@@ -99,13 +163,13 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
      ['sourceConflict','quoteSourceConflict','conflict',
       'retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>Object.hasOwn(quote,k)&&quote[k]!==false)||
      ['retractedAt','withdrawnAt','revokedAt','invalidatedAt','supersededAt','expiredAt','quoteRetractedAt','quoteWithdrawnAt','quoteRevokedAt','quoteInvalidatedAt','quoteSupersededAt','quoteExpiredAt'].some(k=>quote?.[k]!=null)||
-     ['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]!=null&&quote[k]!=='unadjusted'))
+     basisKeys.some(k=>quote[k]!=null&&quote[k]!=='unadjusted'))
     throw Error('成交报价证据来源、口径或原时点冲突');
   requireExecutionWindow(quote,executionAt);
   // Only a new explicitly unadjusted A-share receipt claims this stock-cent
   // unit. Keep ETF/other identities and undeclared historical mathematics on
   // their existing research contracts; stored receipts remain readable.
-  if(boardOf(String(symbol||''))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>quote?.[k]==='unadjusted')&&
+  if(boardOf(String(symbol||''))&&executionQuoteLayers(quote).some(part=>basisKeys.some(k=>part[k]==='unadjusted'))&&
      [price,quote.price,quote.upperLimit,quote.lowerLimit,...(limitPrice===undefined?[]:[limitPrice])].some(value=>!(priceToTickCents(value)>0)))
     throw Error('明确未复权A股的成交、委托和涨跌停价格须为安全整数分');
   // timestamp is the existing validated quote clock. Do not borrow a later clock.
@@ -144,4 +208,4 @@ function executionTimeOf(event) {
   return timestamp(at) && (!date || aShareCalendarDate(at) === date) ? at : null;
 }
 
-module.exports = {requireConsistentExecutionQuote, requireExecutionWindow, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};
+module.exports = {executionQuoteLayers, requireConsistentExecutionQuote, requireExecutionWindow, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};
