@@ -55,6 +55,14 @@ function materialize(revision){
   assert.equal(offset,blobs.length);
   return root;
 }
+function beforePickDayBinding(){
+  const root=materialize('72539400fd016c3fbb8112fe151789719ee5a2a9');
+  const raw=fs.readFileSync(path.join(root,'src/core/daily-pick-review.js'));
+  assert.equal(sha(raw),'8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce');
+  const archive=path.join(current,'docs/validation/digital-twin-20261211/source-continuity-1151-pick-day',sha(raw)+'.js.gz');
+  assert.deepEqual(require('node:zlib').gunzipSync(fs.readFileSync(archive)),raw);
+  return root;
+}
 function previousPublication(){
   const root=materialize('a628854fbd9c4b06a0e1733a47354db061d516ec');
   const bytes=fs.readFileSync(path.join(root,'src/core/daily-pick-review.js'));
@@ -102,4 +110,4 @@ function historical(){
   verify(diagnostic,signal,FROZEN,previousServer);
   return {root,diagnostic,signal};
 }
-module.exports={original,previousServer,sha,git,verifyCurrent,historical,current,CANDIDATE,previousPublication};
+module.exports={original,previousServer,sha,git,verifyCurrent,historical,current,CANDIDATE,previousPublication,beforePickDayBinding};

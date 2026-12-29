@@ -1,0 +1,15 @@
+{
+  "V6_BO/src/core/daily-pick-review.js": {
+    "archive": "00006fe63f28d973d74c559519b972c0ff15412bd0fbfedfbef7e184f3149ada",
+    "audits": [
+      "7c962ca60947230403fe2a30f83019071fc064b9f1580213f53a5b04b8d07e48",
+      "f1842fdbdb05ce20e861736295eda21000d145bdd374c55568d0bc409356f243",
+      "b067f488e8d0b45922e5fe10148939f6a745b4975b6d618f64b9e11911d6a443",
+      "754c83fe911c62e24e4deeb81be1557a2c5c73d20949ae925bd66c3e6d6d5e21"
+    ],
+    "base": "8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce",
+    "candidate": "1429ed9eef7b7a900bc4d2e259d79ce0b3a1729a9d086a584bda1ff7d10d381a",
+    "candidateSource": "188457eb119800fcfed5e7e257232e466c372eef",
+    "source": "72539400fd016c3fbb8112fe151789719ee5a2a9"
+  }
+}

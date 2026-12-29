@@ -316,7 +316,18 @@ test('六、自动次日复盘与原五期限：真实逐笔调用 WB128 原复�
     assert.equal(po.simulatedFillsReviewed,135);
     assert.deepEqual(po.horizonStats, prior.horizonStats);
   }
-  assert.equal(po.engineSha256, '8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce');
+  const predecessor = source.beforePickDayBinding();
+  const dated = require(path.join(predecessor,'src/core/wb129-c03-c37-closure.cjs')).posteriorFiveHorizons({
+    root:path.dirname(predecessor), business:{candidate:A.wb128Verification.business.candidate},
+    dates:history.tradeDates, bySym, syms:stocks.map(s => s.symbol)
+  });
+  {
+    const po = dated;
+    assert.equal(po.engineSha256, '8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce');
+    assert.deepEqual(po, {...previous,engineSha256:po.engineSha256});
+  }
+  assert.equal(po.engineSha256, '1429ed9eef7b7a900bc4d2e259d79ce0b3a1729a9d086a584bda1ff7d10d381a');
+  assert.deepEqual(po, {...dated,engineSha256:po.engineSha256});
   assert.deepEqual(po, {...previous,engineSha256:po.engineSha256});
   assert.equal(po.engineSha256, source.sha(fs.readFileSync(path.join(source.current,'src/core/daily-pick-review.js'))));
   assert.deepEqual(po.horizonStats, prior.horizonStats);

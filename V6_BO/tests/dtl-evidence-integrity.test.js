@@ -73,11 +73,30 @@ for name,row in receipts.items():
     assert row['source']=='181e14e3e1db80d2a77c1abe603303ed328f5272'
     live=current
     if name=='V6_BO/src/core/daily-pick-review.js':
+        stage=folder/'source-continuity-1151-pick-day'
+        receipt=(stage/'manifest.json').read_bytes()
+        assert hashlib.sha256(receipt).hexdigest()=='e42e1e16bf8f0a8b4fc08a529b2330566d5db7b5e0603ae1c4c6fc5ddc4c7d1d'
+        binding=json.loads(receipt)[name]
+        assert binding['source']=='72539400fd016c3fbb8112fe151789719ee5a2a9' and binding['candidateSource']=='188457eb119800fcfed5e7e257232e466c372eef'
+        assert binding['audits']==row['audits'] and binding['candidate']==hashlib.sha256(live).hexdigest()=='1429ed9eef7b7a900bc4d2e259d79ce0b3a1729a9d086a584bda1ff7d10d381a'
+        archived=stage/(binding['base']+'.js.gz')
+        assert binding['archive']==hashlib.sha256(archived.read_bytes()).hexdigest()=='00006fe63f28d973d74c559519b972c0ff15412bd0fbfedfbef7e184f3149ada'
+        prior_engine=gzip.decompress(archived.read_bytes())
+        assert hashlib.sha256(prior_engine).hexdigest()==binding['base']
+        for audit in row['audits']:
+            for changed in ((stage/'manifest.json').resolve(),archived.resolve()):
+                with patch.object(Path,'read_bytes',lambda p:saved(p)+(b' ' if p==changed else b'')):
+                    try:read(name,live,audit)
+                    except ValueError:continue
+                    raise AssertionError('damaged pick date checkpoint accepted')
+            try:read(name,prior_engine,audit)
+            except ValueError:pass
+            else:raise AssertionError('previous pick engine accepted as current')
         observed=folder/'source-continuity-1151-observation'
         file=observed/'449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b.js.gz'
         link,=json.loads((observed/'manifest.json').read_bytes())[name]
         assert link['source']=='a58a6f6442078d0a66c7735dc355b5cb198eb7fa' and link['candidateSource']=='f5e5a7b128dbe04a22d9af8fc4b2fc44f193eb5a'
-        assert link['candidate']==hashlib.sha256(live).hexdigest()=='8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce'
+        assert link['candidate']==hashlib.sha256(prior_engine).hexdigest()=='8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce'
         assert link['base']==row['candidate']=='449f81b26ebe7be349f08b7bc0320eef2d49153208310689b81c3df68403922b' and link['audits']==row['audits']
         assert link['archive']==hashlib.sha256(file.read_bytes()).hexdigest()=='b60d23388cd451aefc2310ebc6613bb53aedac2441a4c50749c2139b53b23b37'
         current=gzip.decompress(file.read_bytes())

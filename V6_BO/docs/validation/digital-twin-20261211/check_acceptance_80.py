@@ -245,6 +245,19 @@ def observation_predecessor(path, raw, audit_sha):
 
 def previous_generation(path, raw, audit_sha):
     if path == 'V6_BO/src/core/daily-pick-review.js':
+        directory = HERE / 'source-continuity-1151-pick-day'
+        manifest = (directory / 'manifest.json').read_bytes()
+        if hashlib.sha256(manifest).hexdigest() != 'e42e1e16bf8f0a8b4fc08a529b2330566d5db7b5e0603ae1c4c6fc5ddc4c7d1d':
+            raise ValueError('DTL pick date checkpoint changed')
+        link = json.loads(manifest)[path]
+        if audit_sha not in link['audits'] or hashlib.sha256(raw).hexdigest() != link['candidate']:
+            raise ValueError('DTL pick date source or audit changed')
+        previous = (directory / (link['base'] + '.js.gz')).read_bytes()
+        if hashlib.sha256(previous).hexdigest() != link['archive']:
+            raise ValueError('DTL pick date archive changed')
+        raw = gzip.decompress(previous)
+        if hashlib.sha256(raw).hexdigest() != link['base']:
+            raise ValueError('DTL pick date predecessor changed')
         raw = observation_predecessor(path, raw, audit_sha)
     if path in ('V6_BO/src/core/complete-workbench.js', 'V6_BO/src/core/learning-outcome-integrity.js', 'V6_BO/src/core/observed-market-regime.js'):
         raw = integration_predecessor(path, raw, audit_sha)

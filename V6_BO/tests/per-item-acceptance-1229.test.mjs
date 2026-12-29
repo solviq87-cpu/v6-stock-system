@@ -38,7 +38,7 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   // WB123 receipts describe WB129 parent bytes, not the subsequent Phoenix merge.
   // Original bytes and changed candidate files must both match their own pins.
   const snapshots = new Map([
-    ['V6_BO/src/core/daily-pick-review.js', '8e3376dcba8fdc3be95c408fe4ec5c9efe3767618e0cfa34cc463779e1fdadce'],
+    ['V6_BO/src/core/daily-pick-review.js', '1429ed9eef7b7a900bc4d2e259d79ce0b3a1729a9d086a584bda1ff7d10d381a'],
     ['V6_BO/server.js', '04bb126119f21fe939005e4e6aff120e150f0c187156c578a8196cdc566d7bb8'],
     ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
