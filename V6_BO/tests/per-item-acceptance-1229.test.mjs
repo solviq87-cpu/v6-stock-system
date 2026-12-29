@@ -46,7 +46,7 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
     ['V6_BO/public/nova/market.js', 'a356fbd662734d059047aacb891fb67d7f54db7d01987d79ffc90bb4d2cd6a31'],
     ['V6_BO/public/nova/muse-live.js', '1448f6c7ede93dd2767cca657621311afc81d31601bdcfcda1d8cfae1accace5'],
     ['V6_BO/src/core/market-batch-evidence.js', '03f3d681d91251ff106c1ee4dfce0c99c2e073ccfb6e675a7f8a3fcd6621b10d'],
-    ['V6_BO/src/core/stock-measurements.js', 'bc2b6b1702194213d30f8173e88433c4b9584c58b1b5346c93ae484145538e51'],
+    ['V6_BO/src/core/stock-measurements.js', 'f9cef773b8b0b5c39598fae0a1b59f4a697531a77db29ead736d8e0b1aeef848'],
     ['V6_BO/src/server/research-workspace-job.js', '62b4baee92d71ab221a2865c21af0ac1f409f86dcefa47234c6d543b675ea8c7'],
     ['V6_BO/src/core/native-strategy-experiment.js', '2a3e25ffca53ef2fb32ead995d74913f06c5d3a37dd135dde6a3d09943c2e634'],
   ]);

@@ -1,0 +1,6 @@
+[
+  ["src/core/market-breadth.js", "d3fbc8432b71e33ec5907615beb6f110161cc59882933a61291c9900c6821421", "a5c9862518b971f02afcf90c7155eef2d7a2f32f6dac26cde7e6fd0c5918c5eb", "FD139。复用原涨跌幅字段核验，异常样本从上涨数及有效分母同步剔除。原成交、报价时效、覆盖率与执行门槛保持不变。"],
+  ["src/core/quote-observation-view.js", "13ecf0cb6f8e558b1cfc044a01fdc804382476abfba860e787e872bca83b62b6", "e62343f4dc7aaa1cdf23b77f52a3407294fe8c6cd79c8aceda936f34b4db9431", "MD13、MD23、FD139。把 f3、f5、f6、f8、f21 的异常标记保留到逐字段投影。原筛选的涨跌幅检查抽为共用函数，拒绝时只影响相应测量。未修改策略数值或授权。"],
+  ["src/core/stock-measurements.js", "bc2b6b1702194213d30f8173e88433c4b9584c58b1b5346c93ae484145538e51", "f9cef773b8b0b5c39598fae0a1b59f4a697531a77db29ead736d8e0b1aeef848", "FD139。单股涨跌幅和收盘对照读取同一份有效字段。遇字段异常时保留独立的原价格，涨跌幅记为未知。"],
+  ["src/server/exchange-roster.js", "c7ee6faa45c732b65ad6c9b8f1e56fce0f8d96d25431b36c31e78f4ee3162c21", "101bb627540c4e57a90940fb374e753f86530df7113a4c75e6a21dda0952be30", "MD13、MD23、FD139。排除已标无效的换手率。交易所流通股本的独立复算沿用整数股，以十进制半入核对百分数的百分位。涨跌幅冲突、估计与无效分开计数，保留已定日期的记录和原始字段。"]
+]
