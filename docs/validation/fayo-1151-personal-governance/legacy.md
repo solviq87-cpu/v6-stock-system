@@ -1,3 +1,7 @@
+## personal.4 重验
+
+见[本次对照](validation.md)及[逐文件指纹](evidence/legacy-comparison.json)。下文为前轮记录，保留原始计数。
+
 # 绯曜 #168 · 精简治理前后的原断言对照
 
 Linux、Node v22.24.0。把 `9664a7410882b9b144330324c15062ec12ba8853` 用 `git archive` 解到独立空目录，与 `integration/fayo-1151-personal-governance-20261229` 上的 `ada0c7532a31377ee269e6aff0d3b3956ac1d458` 分别执行学习与飞书原测试文件。界面组沿用此前已完成的同版对照，复核该提交中的 app.js 和 market.js 指纹未变。仅执行本地测试，飞书使用原测试的临时归档和替身，没有真实请求。完整原版 `f70ee23781e88556096b0f6855b3511302681466` 仅供原代码定位，未宣称对该版重跑验收。

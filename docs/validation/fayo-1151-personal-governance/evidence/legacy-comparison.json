@@ -1,0 +1,127 @@
+{
+  "baseline": "9664a7410882b9b144330324c15062ec12ba8853",
+  "candidate": "2660dcc00dcc9406001799397367414bf920915e",
+  "tests": [
+    {
+      "testFile": "closing-card-snapshot.test.js",
+      "sha256": "f8fb2de112120863c0335caf90650581313e78bbb14d11d801f57a8beadeafd1",
+      "failures": [
+        "not ok 20 - only a newer reconciled zero survives restart and agrees with the unpaged six-rule result"
+      ],
+      "originalOutputFingerprint": "83fd9cb83539711cbb13b7564a5b2cadd6ce9b25bb90feb0b560fc8704fcfba1",
+      "candidateOutputFingerprint": "83fd9cb83539711cbb13b7564a5b2cadd6ce9b25bb90feb0b560fc8704fcfba1",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "fayo-listed-policy.test.js",
+      "sha256": "ab2b3b61d707e5c929c1adc78dc3576ae465362be0e33622ff0776602ecdf61c",
+      "failures": [
+        "not ok 1 - original name policy keeps a warning from either dated identity at the batch cutoff",
+        "not ok 2 - later or unverified names cannot change a prior rank, and never remove vendor warnings"
+      ],
+      "originalOutputFingerprint": "16db9225004e80774b869c5564989fc9d7ed0f4644da8806cc069c9103484abf",
+      "candidateOutputFingerprint": "16db9225004e80774b869c5564989fc9d7ed0f4644da8806cc069c9103484abf",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "fayo-ux-acceptance-group1.test.mjs",
+      "sha256": "ea508a8cbd9790cc6dbf14efb952d7e359672d1a4f7a9f62e64f4eb542ee4397",
+      "failures": [
+        "not ok 2 - original endpoint references retain declared or explicit shared/dynamic paths; migrations are not certified by the audit",
+        "not ok 3 - workspace captions reflect permitted actual leaf without exposing editor-only captions to viewer",
+        "not ok 10 - shared component styles and mode guidance preserve original reading controls"
+      ],
+      "originalOutputFingerprint": "b19eb228e30930b21f613297fa088821a5a7cdc6353c2d62e73a82f6094e9f96",
+      "candidateOutputFingerprint": "b19eb228e30930b21f613297fa088821a5a7cdc6353c2d62e73a82f6094e9f96",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "feishu-archive-admission.test.js",
+      "sha256": "34515768d28fe94baca1f0acae62d6a924635fe04f8e341d351014a4b18bb145",
+      "failures": [
+        "not ok 11 - daily-report recovery consumes the durable original reservation after projection failure without inventing delivery"
+      ],
+      "originalOutputFingerprint": "51eafc1542b3b2e942eea3cb772214a64a9af3155f4ff0dc12fd31cef1e45b90",
+      "candidateOutputFingerprint": "51eafc1542b3b2e942eea3cb772214a64a9af3155f4ff0dc12fd31cef1e45b90",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "learning-outcome-integrity.test.js",
+      "sha256": "5062a4699156ab5b02133f60459b3e7fde91fe1fa40d514eca45e682bb78794e",
+      "failures": [
+        "not ok 4 - push multiplier excludes invalid, historical, posthoc and missing values and requires 10 valid",
+        "not ok 5 - real next-day function preserves a legacy result and only replaces it with a verified session",
+        "not ok 6 - shared operation prevents concurrent manual and automatic runs and reports failed save",
+        "not ok 8 - real auction repair preserves malformed old data and uses final same-day bar",
+        "not ok 9 - deep receipt counts actual successful fetches, not requested codes",
+        "not ok 13 - actual auction resolver rejects duplicate, foreign, unclosed or explicitly disqualified original history",
+        "not ok 16 - historical seeding keeps failed writes retryable and does not count the same session twice",
+        "not ok 17 - reviewed outcomes publish exactly once after save, retaining concurrent signals and refusing removed inputs",
+        "not ok 19 - next-morning auction retry uses the original final bar and keeps its receipt time"
+      ],
+      "originalOutputFingerprint": "e5805ec5d7613c51b7af01e3ed7adb9afa7859fe95f02ea7d7cbc97ad9b5a8a2",
+      "candidateOutputFingerprint": "4c6f27305e6045a0cb93ca01c3dad9211e1973c2fcdcd14f6f65ddfda27b8278",
+      "changes": {
+        "before": [
+          "  error: 'openUserConfigStore is not defined'"
+        ],
+        "after": [
+          "  error: 'seedLearnFromHistory is not defined'"
+        ]
+      }
+    },
+    {
+      "testFile": "market-breadth-publication.test.js",
+      "sha256": "19162a4cfad53d4c1da340a96d3e737fffd2484d86d64173f03d96dbc24dad0a",
+      "failures": [
+        "ReferenceError: stateObservationLines is not defined"
+      ],
+      "originalOutputFingerprint": "8cb535160567e5876be32d71a538454bbe4f7af37957cc910fb4ab0cf13a4584",
+      "candidateOutputFingerprint": "8cb535160567e5876be32d71a538454bbe4f7af37957cc910fb4ab0cf13a4584",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "phase4-live-fourteen-evidence.test.js",
+      "sha256": "5a40e1532c21a9974effbb24af92dd1b11965621bb9e57e15f11b5ec19f25921",
+      "failures": [
+        "not ok 7 - real server projection preserves legacy next-plan fields while using raw evidence in fourteen scan",
+        "not ok 12 - auction capture carries original provenance flags into its dedicated receipt",
+        "not ok 30 - bound historical marks never borrow newer market, daily supplements or pool fields"
+      ],
+      "originalOutputFingerprint": "29d7128c1627d57864b7a6429a7b50983caf7edbf48adb6a43bfd25005487703",
+      "candidateOutputFingerprint": "29d7128c1627d57864b7a6429a7b50983caf7edbf48adb6a43bfd25005487703",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    },
+    {
+      "testFile": "stock-measurements.test.js",
+      "sha256": "c45fd60812c110447499b5f13783c9aa21891ef101d96af4849a99c6ea836229",
+      "failures": [
+        "not ok 9 - six HTTP contracts agree, reuse daily and funds requests, separate archived quotes and reject absent focus days"
+      ],
+      "originalOutputFingerprint": "0c9e7b2e79ffdbeccb650698f096afb07a95c458d281ea0f31fa62faaab2d856",
+      "candidateOutputFingerprint": "0c9e7b2e79ffdbeccb650698f096afb07a95c458d281ea0f31fa62faaab2d856",
+      "changes": {
+        "before": [],
+        "after": []
+      }
+    }
+  ]
+}

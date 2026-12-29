@@ -1,0 +1,322 @@
+TAP version 13
+# Subtest: fund windows use the original market and units, reject partial, duplicate and inconsistent buckets
+ok 1 - fund windows use the original market and units, reject partial, duplicate and inconsistent buckets
+  ---
+  duration_ms: 17.819375
+  type: 'test'
+  ...
+# Subtest: independent turnover comparison never accepts a stale page, wrong security, inconsistent amount or a third rate
+ok 2 - independent turnover comparison never accepts a stale page, wrong security, inconsistent amount or a third rate
+  ---
+  duration_ms: 65.324949
+  type: 'test'
+  ...
+# Subtest: index replay binds the Shanghai index to its original exchange key, date and receipt
+ok 3 - index replay binds the Shanghai index to its original exchange key, date and receipt
+  ---
+  duration_ms: 2.856406
+  type: 'test'
+  ...
+# Subtest: cashflow uses cumulative operating cash less reported capex in CNY, bound to the same disclosure
+ok 4 - cashflow uses cumulative operating cash less reported capex in CNY, bound to the same disclosure
+  ---
+  duration_ms: 3.987506
+  type: 'test'
+  ...
+# Subtest: 22.b index path binds a continuous calendar and the baseline without substituting volume for amount
+ok 5 - 22.b index path binds a continuous calendar and the baseline without substituting volume for amount
+  ---
+  duration_ms: 26.485604
+  type: 'test'
+  ...
+# Subtest: close flow rejects a THS composite without the independent close and never treats estimated amounts as reported
+ok 6 - close flow rejects a THS composite without the independent close and never treats estimated amounts as reported
+  ---
+  duration_ms: 12.848034
+  type: 'test'
+  ...
+# Subtest: MD13 reading coverage retains original ages and the earliest supplier deadline without changing publication totals
+ok 7 - MD13 reading coverage retains original ages and the earliest supplier deadline without changing publication totals
+  ---
+  duration_ms: 328.822822
+  type: 'test'
+  ...
+# Subtest: MD02 MD13 same-array corrections do not reuse earlier source or board totals
+ok 8 - MD02 MD13 same-array corrections do not reuse earlier source or board totals
+  ---
+  duration_ms: 184.887008
+  type: 'test'
+  ...
+# Subtest: MD02 MD13 late or withdrawn declarations cannot contribute to dated breadth, even for a retained old tick
+ok 9 - MD02 MD13 late or withdrawn declarations cannot contribute to dated breadth, even for a retained old tick
+  ---
+  duration_ms: 190.930108
+  type: 'test'
+  ...
+# Subtest: MD23 SZSE and BSE compare with the applicable float shares, never a market value or an invalid receipt
+ok 10 - MD23 SZSE and BSE compare with the applicable float shares, never a market value or an invalid receipt
+  ---
+  duration_ms: 125.342089
+  type: 'test'
+  ...
+# Subtest: MD23 dated closing evidence cannot be reassigned, revoked or first known after its declared availability
+ok 11 - MD23 dated closing evidence cannot be reassigned, revoked or first known after its declared availability
+  ---
+  duration_ms: 290.911974
+  type: 'test'
+  ...
+# Subtest: MD23 retained intraday turnover uses the original batch without becoming a close claim
+ok 12 - MD23 retained intraday turnover uses the original batch without becoming a close claim
+  ---
+  duration_ms: 163.349199
+  type: 'test'
+  ...
+# Subtest: MD23 original daily bars and quote rows are checked at their own cutoff before the closing projection
+ok 13 - MD23 original daily bars and quote rows are checked at their own cutoff before the closing projection
+  ---
+  duration_ms: 36.324588
+  type: 'test'
+  ...
+# Subtest: MD02 MD13 a damaged source clock with a dated envelope cannot abort another instrument
+ok 14 - MD02 MD13 a damaged source clock with a dated envelope cannot abort another instrument
+  ---
+  duration_ms: 8.042806
+  type: 'test'
+  ...
+# Subtest: MD02 MD13 negative source receipts survive projection, feed and provenance nesting
+ok 15 - MD02 MD13 negative source receipts survive projection, feed and provenance nesting
+  ---
+  duration_ms: 21.12373
+  type: 'test'
+  ...
+# Subtest: MD13 an invalid nested receipt cannot contribute breadth and does not erase the other dated observations
+ok 16 - MD13 an invalid nested receipt cannot contribute breadth and does not erase the other dated observations
+  ---
+  duration_ms: 1.948274
+  type: 'test'
+  ...
+# Subtest: MD13 a deeper receipt may restrict screening without becoming a trade veto and cannot claim a later observation
+ok 17 - MD13 a deeper receipt may restrict screening without becoming a trade veto and cannot claim a later observation
+  ---
+  duration_ms: 1.151964
+  type: 'test'
+  ...
+# Subtest: MD23 decimal comparison at half a hundredth matches exchange whole shares, above and below remain distinct
+ok 18 - MD23 decimal comparison at half a hundredth matches exchange whole shares, above and below remain distinct
+  ---
+  duration_ms: 114.828452
+  type: 'test'
+  ...
+# Subtest: MD02 MD13 MD23 individual declared measurement errors stay unavailable across projections and board counts
+ok 19 - MD02 MD13 MD23 individual declared measurement errors stay unavailable across projections and board counts
+  ---
+  duration_ms: 342.414516
+  type: 'test'
+  ...
+# Subtest: EV15 first knowledge must exist by the wire receipt before original timing is dropped
+ok 20 - EV15 first knowledge must exist by the wire receipt before original timing is dropped
+  ---
+  duration_ms: 2.819617
+  type: 'test'
+  ...
+# Subtest: EV15 a late or contradictory estimate cannot qualify for a five-session candidate
+ok 21 - EV15 a late or contradictory estimate cannot qualify for a five-session candidate
+  ---
+  duration_ms: 16.361839
+  type: 'test'
+  ...
+# Subtest: EV15 three-session totals cannot use contradictory first knowledge or an intraday observation
+ok 22 - EV15 three-session totals cannot use contradictory first knowledge or an intraday observation
+  ---
+  duration_ms: 62.554084
+  type: 'test'
+  ...
+# Subtest: EV15 reject late, withdrawn or conflicting envelope clocks in both public research and close intake
+ok 23 - EV15 reject late, withdrawn or conflicting envelope clocks in both public research and close intake
+  ---
+  duration_ms: 34.344051
+  type: 'test'
+  ...
+# Subtest: EV15 a removed or late receipt cannot leak through the saved public flow projection
+ok 24 - EV15 a removed or late receipt cannot leak through the saved public flow projection
+  ---
+  duration_ms: 10.627823
+  type: 'test'
+  ...
+# Subtest: EV15 retain descriptive intraday flows but do not give them a completed-session flag
+ok 25 - EV15 retain descriptive intraday flows but do not give them a completed-session flag
+  ---
+  duration_ms: 3.281688
+  type: 'test'
+  ...
+# Subtest: EV15 a withdrawn or post-cutoff batch cannot revalidate a clean-looking candidate row
+ok 26 - EV15 a withdrawn or post-cutoff batch cannot revalidate a clean-looking candidate row
+  ---
+  duration_ms: 1.43284
+  type: 'test'
+  ...
+# Subtest: EV15 unknown original timing remains distinct from a zero estimate
+ok 27 - EV15 unknown original timing remains distinct from a zero estimate
+  ---
+  duration_ms: 1.310207
+  type: 'test'
+  ...
+# Subtest: EV15 chunk rejection leaves the other receipt and original denominator intact
+ok 28 - EV15 chunk rejection leaves the other receipt and original denominator intact
+  ---
+  duration_ms: 2.803998
+  type: 'test'
+  ...
+# Subtest: MD13 missing, contradictory and estimated measurements stay separate from reported measures
+ok 29 - MD13 missing, contradictory and estimated measurements stay separate from reported measures
+  ---
+  duration_ms: 24.703206
+  type: 'test'
+  ...
+# Subtest: MD13 publication counts the actual same-stock intersection, including distinct zero volume
+ok 30 - MD13 publication counts the actual same-stock intersection, including distinct zero volume
+  ---
+  duration_ms: 20.841848
+  type: 'test'
+  ...
+# Subtest: MD23 invalid volume, turnover and float declarations cannot manufacture a discovery input
+ok 31 - MD23 invalid volume, turnover and float declarations cannot manufacture a discovery input
+  ---
+  duration_ms: 14.63916
+  type: 'test'
+  ...
+# Subtest: a later conflict on the same numeric record cannot inherit a prepared screening decision
+ok 32 - a later conflict on the same numeric record cannot inherit a prepared screening decision
+  ---
+  duration_ms: 49.986993
+  type: 'test'
+  ...
+# Subtest: MD13 repeated projections cannot turn explicit rejection into a valid screening field
+ok 33 - MD13 repeated projections cannot turn explicit rejection into a valid screening field
+  ---
+  duration_ms: 3.274148
+  type: 'test'
+  ...
+# Subtest: C03 live six-rule snapshots retain valid independent fields and clear disproved multiples
+ok 34 - C03 live six-rule snapshots retain valid independent fields and clear disproved multiples
+  ---
+  duration_ms: 14.584432
+  type: 'test'
+  ...
+# Subtest: MD02 invalid trading quantities cannot enter breadth, unknown metadata never supplies a board
+ok 35 - MD02 invalid trading quantities cannot enter breadth, unknown metadata never supplies a board
+  ---
+  duration_ms: 6.434892
+  type: 'test'
+  ...
+# Subtest: MD02 missing adapter fields stay distinct from a true zero and an attributed same-tick supplement
+ok 36 - MD02 missing adapter fields stay distinct from a true zero and an attributed same-tick supplement
+  ---
+  duration_ms: 3.30165
+  type: 'test'
+  ...
+# Subtest: MD02 current breadth counts, amount and lot denominators retain independent evidence
+ok 37 - MD02 current breadth counts, amount and lot denominators retain independent evidence
+  ---
+  duration_ms: 4.866225
+  type: 'test'
+  ...
+# Subtest: MD02 a conserved overall total cannot certify incorrect board denominators
+ok 38 - MD02 a conserved overall total cannot certify incorrect board denominators
+  ---
+  duration_ms: 2.182369
+  type: 'test'
+  ...
+# Subtest: explicit fund units, source and identity conflicts cannot be silently relabeled
+ok 39 - explicit fund units, source and identity conflicts cannot be silently relabeled
+  ---
+  duration_ms: 2.971759
+  type: 'test'
+  ...
+# Subtest: fund clocks cannot exceed their own receipt, move past the parent receipt or predate the session
+ok 40 - fund clocks cannot exceed their own receipt, move past the parent receipt or predate the session
+  ---
+  duration_ms: 3.17514
+  type: 'test'
+  ...
+# Subtest: intraday or incomplete funds retain descriptive values but cannot supply closed-day evidence
+ok 41 - intraday or incomplete funds retain descriptive values but cannot supply closed-day evidence
+  ---
+  duration_ms: 2.404634
+  type: 'test'
+  ...
+# Subtest: chronological fund history retains real negative and zero amounts, missing values and research-only flags
+ok 42 - chronological fund history retains real negative and zero amounts, missing values and research-only flags
+  ---
+  duration_ms: 1.669422
+  type: 'test'
+  ...
+# Subtest: malformed, duplicated or cross-sector records fail without inventing flow
+ok 43 - malformed, duplicated or cross-sector records fail without inventing flow
+  ---
+  duration_ms: 0.734596
+  type: 'test'
+  ...
+# Subtest: linked condition stops incomplete daily support while valid zero and negative are known not-met
+ok 44 - linked condition stops incomplete daily support while valid zero and negative are known not-met
+  ---
+  duration_ms: 64.137911
+  type: 'test'
+  ...
+# Subtest: five-day research features cannot bypass the projected partial or unfinished flag
+ok 45 - five-day research features cannot bypass the projected partial or unfinished flag
+  ---
+  duration_ms: 92.006159
+  type: 'test'
+  ...
+# Subtest: public collector quarantines repeated sessions instead of retaining first value
+ok 46 - public collector quarantines repeated sessions instead of retaining first value
+  ---
+  duration_ms: 6.847822
+  type: 'test'
+  ...
+# Subtest: each declared layer bounds the issuer estimate before the rule, five-session metric and same-day explanation
+ok 47 - each declared layer bounds the issuer estimate before the rule, five-session metric and same-day explanation
+  ---
+  duration_ms: 2609.999049
+  type: 'test'
+  ...
+# Subtest: the most recent three and five sessions are not silently replaced, while independent dates and prices remain usable
+ok 48 - the most recent three and five sessions are not silently replaced, while independent dates and prices remain usable
+  ---
+  duration_ms: 407.331483
+  type: 'test'
+  ...
+# Subtest: matching zoned declarations, the exact close boundary, actual zero and negative corrections retain their meaning
+ok 49 - matching zoned declarations, the exact close boundary, actual zero and negative corrections retain their meaning
+  ---
+  duration_ms: 76.119358
+  type: 'test'
+  ...
+# Subtest: unprojected raw receipts cannot lose the original adverse declaration before a later archived read
+ok 50 - unprojected raw receipts cannot lose the original adverse declaration before a later archived read
+  ---
+  duration_ms: 271.308789
+  type: 'test'
+  ...
+# Subtest: the original public and closing adapters keep nested source identity and partial status through normalization
+ok 51 - the original public and closing adapters keep nested source identity and partial status through normalization
+  ---
+  duration_ms: 20.649649
+  type: 'test'
+  ...
+# Subtest: a pre-close market receipt may show an estimate but may not prove a completed day
+ok 52 - a pre-close market receipt may show an estimate but may not prove a completed day
+  ---
+  duration_ms: 30.984815
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6090.601529

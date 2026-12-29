@@ -1,0 +1,79 @@
+[
+  {
+    "day": "2026-12-24",
+    "source": "新浪历史日线",
+    "scope": 24,
+    "status": "complete",
+    "count": 9,
+    "canNotify": false,
+    "examples": [
+      {
+        "code": "600007",
+        "name": "中国国贸",
+        "price": 21,
+        "previousClose": 20.82,
+        "changePct": 0.8646,
+        "volumeRatio": 1.0026,
+        "amount": null,
+        "stage": "observe",
+        "score": 0,
+        "canNotify": false
+      },
+      {
+        "code": "688981",
+        "name": "中芯国际",
+        "price": 113.5,
+        "previousClose": 111.6,
+        "changePct": 1.7025,
+        "volumeRatio": 0.9387,
+        "amount": null,
+        "stage": "pattern",
+        "score": 16.45,
+        "canNotify": false
+      }
+    ]
+  },
+  {
+    "day": "2026-12-25",
+    "source": "新浪历史日线",
+    "scope": 24,
+    "status": "complete",
+    "count": 12,
+    "canNotify": false,
+    "examples": [
+      {
+        "code": "600007",
+        "name": "中国国贸",
+        "price": 21.24,
+        "previousClose": 21,
+        "changePct": 1.1429,
+        "volumeRatio": 0.7509,
+        "amount": null,
+        "stage": "observe",
+        "score": 3.75,
+        "canNotify": false
+      },
+      {
+        "code": "688981",
+        "name": "中芯国际",
+        "price": 115.5,
+        "previousClose": 113.5,
+        "changePct": 1.7621,
+        "volumeRatio": 1.0857,
+        "amount": null,
+        "stage": "pattern",
+        "score": 16.45,
+        "canNotify": false
+      }
+    ]
+  },
+  {
+    "day": "2026-12-28",
+    "source": "新浪历史日线",
+    "scope": 24,
+    "status": "unavailable",
+    "count": null,
+    "canNotify": false,
+    "examples": []
+  }
+]

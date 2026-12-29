@@ -1,0 +1,41 @@
+{
+  "engine": "v22.24.0",
+  "display": "Chromium CSS viewport",
+  "views": [
+    375,
+    390,
+    402,
+    430,
+    1366
+  ],
+  "screens": [
+    "login-390",
+    "auction-390",
+    "daily-375",
+    "daily-390",
+    "strategies-390",
+    "review-390",
+    "daily-402",
+    "daily-430",
+    "daily-1366",
+    "review-1366",
+    "tracking-1366",
+    "risk-1366",
+    "inbox-1366",
+    "missing-1366",
+    "zero-1366"
+  ],
+  "extraGeometry": [
+    320,
+    393,
+    1536,
+    1920
+  ],
+  "pools": 22,
+  "inbox": "consent required, enabled, disabled",
+  "zeroDay": "2026-11-23",
+  "recovery": "revoked, recovered, logged out",
+  "cache": [
+    "quant-dashboard-m-20261229-personal.4-h-2d696d2b5a55"
+  ]
+}

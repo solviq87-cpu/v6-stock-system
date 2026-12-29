@@ -1,0 +1,123 @@
+> stock-dashboard@1.0.0 check:personal
+> node scripts/personal-architecture.cjs && node scripts/sw-cache-version.js --check && node --test tests/personal-*.test.*
+
+FAYO · 249 reachable dependencies
+sw cache hash current: 2d696d2b5a55
+TAP version 13
+# Subtest: tests/personal-architecture.test.js
+ok 1 - tests/personal-architecture.test.js
+  ---
+  duration_ms: 591.77514
+  type: 'test'
+  ...
+# Subtest: tests/personal-auction.test.js
+ok 2 - tests/personal-auction.test.js
+  ---
+  duration_ms: 1384.875386
+  type: 'test'
+  ...
+# Subtest: tests/personal-coverage.test.js
+ok 3 - tests/personal-coverage.test.js
+  ---
+  duration_ms: 5113.280684
+  type: 'test'
+  ...
+# Subtest: tests/personal-delivery.test.js
+ok 4 - tests/personal-delivery.test.js
+  ---
+  duration_ms: 4482.535771
+  type: 'test'
+  ...
+# Subtest: tests/personal-extra-factors.test.js
+ok 5 - tests/personal-extra-factors.test.js
+  ---
+  duration_ms: 2064.081738
+  type: 'test'
+  ...
+# Subtest: tests/personal-inputs.test.js
+ok 6 - tests/personal-inputs.test.js
+  ---
+  duration_ms: 3464.228458
+  type: 'test'
+  ...
+# Subtest: tests/personal-limit-input.test.js
+ok 7 - tests/personal-limit-input.test.js
+  ---
+  duration_ms: 897.697543
+  type: 'test'
+  ...
+# Subtest: tests/personal-news.test.js
+ok 8 - tests/personal-news.test.js
+  ---
+  duration_ms: 1300.160713
+  type: 'test'
+  ...
+# Subtest: tests/personal-plans.test.js
+ok 9 - tests/personal-plans.test.js
+  ---
+  duration_ms: 857.725406
+  type: 'test'
+  ...
+# Subtest: tests/personal-pools-ui.test.mjs
+ok 10 - tests/personal-pools-ui.test.mjs
+  ---
+  duration_ms: 539.969461
+  type: 'test'
+  ...
+# Subtest: tests/personal-pools.test.js
+ok 11 - tests/personal-pools.test.js
+  ---
+  duration_ms: 4581.324211
+  type: 'test'
+  ...
+# Subtest: tests/personal-ranked.test.js
+ok 12 - tests/personal-ranked.test.js
+  ---
+  duration_ms: 1232.988635
+  type: 'test'
+  ...
+# Subtest: tests/personal-relay.test.js
+ok 13 - tests/personal-relay.test.js
+  ---
+  duration_ms: 2721.186784
+  type: 'test'
+  ...
+# Subtest: tests/personal-retained.test.js
+ok 14 - tests/personal-retained.test.js
+  ---
+  duration_ms: 955.081711
+  type: 'test'
+  ...
+# Subtest: tests/personal-review.test.js
+ok 15 - tests/personal-review.test.js
+  ---
+  duration_ms: 7810.606006
+  type: 'test'
+  ...
+# Subtest: tests/personal-scheduler.test.js
+ok 16 - tests/personal-scheduler.test.js
+  ---
+  duration_ms: 6930.993759
+  type: 'test'
+  ...
+# Subtest: tests/personal-steady.test.js
+ok 17 - tests/personal-steady.test.js
+  ---
+  duration_ms: 7136.432355
+  type: 'test'
+  ...
+# Subtest: tests/personal-ui.test.mjs
+ok 18 - tests/personal-ui.test.mjs
+  ---
+  duration_ms: 2958.588539
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19592.716997

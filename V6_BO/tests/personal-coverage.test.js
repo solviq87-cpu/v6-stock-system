@@ -9,7 +9,7 @@ const {dailyCoverage}=require('../src/selection/daily-coverage');
 const {loadInputs}=require('../src/selection/inputs');
 const {scanSteadyUp}=require('../src/server/personal-steady');
 const {security,archiveBook}=require('../src/server/personal-daily-store');
-const {writeBatch}=require('./fixtures/personal-inputs.cjs');
+const {writeBatch,write}=require('./fixtures/personal-inputs.cjs');
 const day='2026-12-02',at=hm=>Date.parse(day+'T'+hm+':00+08:00'),now=at('15:35');
 function verifiedRoster(t){
  // Reuse the existing, unmodified three-exchange worksheet generator.
@@ -110,4 +110,21 @@ test('a later roster can identify the daily close without changing an earlier ma
  assert.equal(result.items[0].name,name);
  assert.equal(result.items[0].canNotify,false);
  assert.equal(result.items[0].canRecommend,false);
+ // Drive the same private-file bridge, producer and publication as the
+ // worker. An omitted non-winner still invalidates the published count.
+ const {scan}=require('../src/selection/scan');
+ const read=()=>scan(app,now).view.pools.find(p=>p.id==='steady');
+ for(const [symbol,row] of klines){
+  const rows=k.rows.map(({date})=>({...bar,date}));
+  write(app,'.kline_cache/'+symbol+'.json',{...row,rows,floatCap:k.floatCap});
+ }
+ writeBatch(app,at('09:01'));
+ const empty=read();
+ assert.deepEqual([empty.status,empty.count,empty.items],['complete',0,[]]);
+ write(app,'.kline_cache/'+code+'.json',k);
+ const complete=read();
+ assert.deepEqual([complete.status,complete.count,complete.items[0]?.signalId],['complete',1,result.items[0].signalId]);
+ fs.unlinkSync(path.join(app,'.kline_cache','920001.json'));
+ const partial=read();
+ assert.deepEqual([partial.status,partial.count,partial.items[0]?.signalId],['partial',null,result.items[0].signalId]);
 });

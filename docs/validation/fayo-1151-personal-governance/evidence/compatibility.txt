@@ -1,0 +1,237 @@
+### FAYO-RELEASE-COMPAT
+
+比较基线 checked-in reference → local checkout
+影响提示 shared dependencies。文件名仅辅助审阅，所有路径均执行隔离回归。
+签名与权限、连续更新、停写、恢复与中断、回退后读回。生产授权及现场验收另计。
+TAP version 13
+# Subtest: R2 verify rejects a merely prepared capsule instead of accepting its readable source hash
+ok 1 - R2 verify rejects a merely prepared capsule instead of accepting its readable source hash
+  ---
+  duration_ms: 582.011475
+  type: 'test'
+  ...
+# Subtest: R2 verify proves committed source identity, registry digests and the exact original audit event
+ok 2 - R2 verify proves committed source identity, registry digests and the exact original audit event
+  ---
+  duration_ms: 520.16037
+  type: 'test'
+  ...
+# Subtest: R2 verify rejects the same program bytes delivered by a different inode
+ok 3 - R2 verify rejects the same program bytes delivered by a different inode
+  ---
+  duration_ms: 240.058599
+  type: 'test'
+  ...
+# Subtest: a valid but truncated audit prefix cannot pass final acceptance
+ok 4 - a valid but truncated audit prefix cannot pass final acceptance
+  ---
+  duration_ms: 190.165031
+  type: 'test'
+  ...
+# Subtest: an empty audit chain is not a trusted original anchor
+ok 5 - an empty audit chain is not a trusted original anchor
+  ---
+  duration_ms: 6.079391
+  type: 'test'
+  ...
+# Subtest: an unexpected audit writer between journal and rename blocks the write
+ok 6 - an unexpected audit writer between journal and rename blocks the write
+  ---
+  duration_ms: 101.69286
+  type: 'test'
+  ...
+# Subtest: the final guard preserves a same-byte foreign identity installed after journal persistence
+ok 7 - the final guard preserves a same-byte foreign identity installed after journal persistence
+  ---
+  duration_ms: 122.357041
+  type: 'test'
+  ...
+# Subtest: automatic restoration never overwrites a foreign same-byte inode after rename
+ok 8 - automatic restoration never overwrites a foreign same-byte inode after rename
+  ---
+  duration_ms: 205.912007
+  type: 'test'
+  ...
+# Subtest: rollback rechecks complete source identity after its own restoration journal is durable
+ok 9 - rollback rechecks complete source identity after its own restoration journal is durable
+  ---
+  duration_ms: 153.622439
+  type: 'test'
+  ...
+# Subtest: installed-source probing cannot silently recreate a missing production su-auth directory
+ok 10 - installed-source probing cannot silently recreate a missing production su-auth directory
+  ---
+  duration_ms: 235.857886
+  type: 'test'
+  ...
+# Subtest: the signature binds executable hashes and the out-of-band fixed archive and commit
+ok 11 - the signature binds executable hashes and the out-of-band fixed archive and commit
+  ---
+  duration_ms: 200.226894
+  type: 'test'
+  ...
+# Subtest: a changed executable runner invalidates the reviewed package before original keys are used
+ok 12 - a changed executable runner invalidates the reviewed package before original keys are used
+  ---
+  duration_ms: 7.981311
+  type: 'test'
+  ...
+# Subtest: a read-only onsite preflight creates no deployment authorization or production audit entry
+ok 13 - a read-only onsite preflight creates no deployment authorization or production audit entry
+  ---
+  duration_ms: 173.572987
+  type: 'test'
+  ...
+# Subtest: preparation interruption has a signed intent, an identified dead lock and a recovery-only exit
+ok 14 - preparation interruption has a signed intent, an identified dead lock and a recovery-only exit
+  ---
+  duration_ms: 283.816249
+  type: 'test'
+  ...
+# Subtest: rollback interruption retains its restoration inode and recovers without the delivery payload or live Guardian module
+ok 15 - rollback interruption retains its restoration inode and recovers without the delivery payload or live Guardian module
+  ---
+  duration_ms: 614.68668
+  type: 'test'
+  ...
+# Subtest: an interrupted install can independently restore through its retained exact executor
+ok 16 - an interrupted install can independently restore through its retained exact executor
+  ---
+  duration_ms: 383.509511
+  type: 'test'
+  ...
+# Subtest: without the original-owner exclusive-window evidence, no production preparation is authorized
+ok 17 - without the original-owner exclusive-window evidence, no production preparation is authorized
+  ---
+  duration_ms: 4.790712
+  type: 'test'
+  ...
+# Subtest: the wrapper prints its recovery locator and a failed outcome even when its first integrity gate stops it
+ok 18 - the wrapper prints its recovery locator and a failed outcome even when its first integrity gate stops it
+  ---
+  duration_ms: 107.566309
+  type: 'test'
+  ...
+# Subtest: a crash after authorization body persistence abandons only the signed preparing intent
+ok 19 - a crash after authorization body persistence abandons only the signed preparing intent
+  ---
+  duration_ms: 216.716358
+  type: 'test'
+  ...
+# Subtest: a crash after authorization signature but before prepared journal remains safely abandonable
+ok 20 - a crash after authorization signature but before prepared journal remains safely abandonable
+  ---
+  duration_ms: 730.844781
+  type: 'test'
+  ...
+# Subtest: an interrupted atomic lock publication always contains its complete record and both names are reconciled
+ok 21 - an interrupted atomic lock publication always contains its complete record and both names are reconciled
+  ---
+  duration_ms: 808.372051
+  type: 'test'
+  ...
+# Subtest: the final guard rejects a replaced named staging inode and preserves that foreign file
+ok 22 - the final guard rejects a replaced named staging inode and preserves that foreign file
+  ---
+  duration_ms: 419.737416
+  type: 'test'
+  ...
+# Subtest: prepared signature and retained recovery claims are verified by actual readback
+ok 23 - prepared signature and retained recovery claims are verified by actual readback
+  ---
+  duration_ms: 348.205723
+  type: 'test'
+  ...
+# Subtest: damaged retained recovery executable blocks the production replacement
+ok 24 - damaged retained recovery executable blocks the production replacement
+  ---
+  duration_ms: 430.711135
+  type: 'test'
+  ...
+# Subtest: retention and independent recovery require original-owner evidence before preparation
+ok 25 - retention and independent recovery require original-owner evidence before preparation
+  ---
+  duration_ms: 13.311841
+  type: 'test'
+  ...
+# Subtest: a crash before temporary identity journaling preserves an unowned file and blocks clean acceptance
+ok 26 - a crash before temporary identity journaling preserves an unowned file and blocks clean acceptance
+  ---
+  duration_ms: 1245.327433
+  type: 'test'
+  ...
+# Subtest: all three entry points inherit one contract and the canonical CI runs it before reuse
+ok 27 - all three entry points inherit one contract and the canonical CI runs it before reuse
+  ---
+  duration_ms: 125.292273
+  type: 'test'
+  ...
+# Subtest: producer is connected before mutation and rollback cannot end at byte restoration
+ok 28 - producer is connected before mutation and rollback cannot end at byte restoration
+  ---
+  duration_ms: 77.596398
+  type: 'test'
+  ...
+# Subtest: signed pair survives two updates, an authorized executor change and an exact rollback
+ok 29 - signed pair survives two updates, an authorized executor change and an exact rollback
+  ---
+  duration_ms: 402.603412
+  type: 'test'
+  ...
+# Subtest: drain closes admission synchronously, awaits pending writes and permits only owner resumption
+ok 30 - drain closes admission synchronously, awaits pending writes and permits only owner resumption
+  ---
+  duration_ms: 94.476342
+  type: 'test'
+  ...
+# Subtest: a failed write or flush cannot produce quiescence
+ok 31 - a failed write or flush cannot produce quiescence
+  ---
+  duration_ms: 12.240748
+  type: 'test'
+  ...
+# Subtest: candidate transaction replay
+ok 32 - candidate transaction replay
+  ---
+  duration_ms: 668.111161
+  type: 'test'
+  ...
+# Subtest: candidate transaction stale program
+ok 33 - candidate transaction stale program
+  ---
+  duration_ms: 357.962017
+  type: 'test'
+  ...
+# Subtest: candidate transaction loss
+ok 34 - candidate transaction loss
+  ---
+  duration_ms: 355.6857
+  type: 'test'
+  ...
+# Subtest: candidate transaction reaches acceptance with distinct programs
+ok 35 - candidate transaction reaches acceptance with distinct programs
+  ---
+  duration_ms: 776.639294
+  type: 'test'
+  ...
+# Subtest: WorkBuddy handoff preserves the failure and four distinct isolated outcomes
+ok 36 - WorkBuddy handoff preserves the failure and four distinct isolated outcomes
+  ---
+  duration_ms: 81.695656
+  type: 'test'
+  ...
+# Subtest: a stopped writer cannot hide a live replacement or authorize its writes
+ok 37 - a stopped writer cannot hide a live replacement or authorize its writes
+  ---
+  duration_ms: 390.149634
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12712.732849
