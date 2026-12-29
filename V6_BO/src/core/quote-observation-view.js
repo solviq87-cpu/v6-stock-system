@@ -36,32 +36,59 @@ const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||dela
 // Additional receipts can only restrict the original quote. Store the most
 // restrictive clock/permission, never a supplier object or a new source time.
 const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt','observedAt','asOf','publishedAt'];
-const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|pending|unknown|failed|not-realtime)$/i;
+const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|invalidated|pending|unknown|failed|not-realtime|denied|rejected|error)$/i;
+const receiptBranches=['quality','feed','sourceReceipt','provenance'];
+const receiptClocks=[...extraQuoteClocks,'receivedAt'];
+function inconsistentReceiptSource(part,row){
+ const original=providerFamily(row?.quoteSource)||row?.quoteSource;
+ for(const key of ['quoteProvider','provider','source']){
+  const value=part[key];
+  if(value==null)continue;
+  const family=providerFamily(value);
+  if(key==='source'&&(!family||value===part.fundsSource))continue;
+  if(typeof value!=='string'||!value.trim()||(family||value.trim())!==original)return true;
+ }
+ return false;
+}
 function quoteConstraints(row,prior){
  let start=0,end=Infinity,invalid=false,denyNotify=false;
  const readTime=v=>validObservationTime(v)?v:require('./observed-market-timing').researchInstant(v);
  const code=row?.code??row?.symbol;
  // Keep negative declarations on the original source receipt, including
  // its own quality envelope, before projecting the row to a smaller view.
- for(const part of [row,row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality,prior]){
-  if(!part||typeof part!=='object')continue;
-  const nested=part!==row&&part!==prior;
-  if(nested&&(Array.isArray(part)||negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||
-    ['complete','valid'].some(k=>part[k]!==undefined&&part[k]!==true)||
+ const day=validObservationTime(row?.quoteAt)?aShareCalendarDate(row.quoteAt):null;
+ function inspect(part,depth){
+  if(depth>4||typeof part!=='object'||Array.isArray(part)){invalid=true;return;}
+  const nested=depth>0;
+  if(nested&&(negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||inconsistentReceiptSource(part,row)||
+    ['complete','valid','baseAnalysisAllowed'].some(k=>part[k]!==undefined&&part[k]!==true)||
     ['code','symbol'].some(k=>part[k]!=null&&part[k]!==code)||
-    ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==row.quoteAt)||
-    part.tradeDate!=null&&part.tradeDate!==aShareCalendarDate(row.quoteAt)||
-    part.quoteSource!=null&&part.quoteSource!==row.quoteSource||
+    ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==row?.quoteAt)||
+    part.tradeDate!=null&&part.tradeDate!==day||
+    part.sourceTradeDate!=null&&part.sourceTradeDate!==day||
+    part.quoteSource!=null&&part.quoteSource!==row?.quoteSource||
     part.canTrade!==undefined&&part.canTrade!==true||part.tradable!==undefined&&part.tradable!==true||
     ['withdrawn','retracted','revoked','expired','superseded','invalidated','conflict','sourceConflict','quoteSourceConflict',
      'quoteConflict','suspended','halt','readOnlyBackup','imported'].some(k=>part[k]!==undefined&&part[k]!==false)))invalid=true;
-  if(part.partial!==undefined&&part.partial!==false||
+  if(['authorized','available','currentSourceConfirmed','ok','success'].some(k=>part[k]!==undefined&&part[k]!==true)||
+     part.rc!==undefined&&part.rc!==0||part.partial!==undefined&&part.partial!==false||
      ['status','state','evidenceStatus','feedStatus','quoteStatus'].some(k=>typeof part[k]==='string'&&extraQuoteStatus.test(part[k].trim())))invalid=true;
   if(part.canNotify!==undefined&&part.canNotify!==true)denyNotify=true;
-  for(const key of nested?[...extraQuoteClocks,'receivedAt']:extraQuoteClocks){
+  if(nested){
+   const receipt=part.receivedAt==null?row?.receivedAt:readTime(part.receivedAt);
+   if(day!==null&&part.receivedAt!=null&&receipt<row.quoteAt)invalid=true;
+   for(const key of ['sourceAt','sourceTimestamp','firstObservedAt']){
+    if(part[key]==null)continue;
+    const at=readTime(part[key]);
+    if(day===null||at===null||at<row.quoteAt||validObservationTime(receipt)&&at>receipt||
+       aShareCalendarDate(at)!==day)invalid=true;
+    else start=Math.max(start,at);
+   }
+  }
+  for(const key of nested?receiptClocks:extraQuoteClocks){
    if(part[key]==null)continue;
    const at=readTime(part[key]);
-   if(at===null||validObservationTime(row?.quoteAt)&&aShareCalendarDate(at)!==aShareCalendarDate(row.quoteAt))invalid=true;
+   if(at===null||day!==null&&aShareCalendarDate(at)!==day)invalid=true;
    else start=Math.max(start,at);
   }
   if(part.firstKnownAt!=null&&part.knownAt!=null&&readTime(part.firstKnownAt)>readTime(part.knownAt))invalid=true;
@@ -71,7 +98,12 @@ function quoteConstraints(row,prior){
    if(at===null)invalid=true;
    else end=Math.min(end,at);
   }
+  // Limit recursion as in historicalReceiptOK. A malformed envelope is
+  // evidence about one instrument only, never grounds to drop its peers.
+  for(const key of receiptBranches)if(part[key]!=null)inspect(part[key],depth+1);
  }
+ if(row&&typeof row==='object')inspect(row,0);
+ if(prior&&typeof prior==='object')inspect(prior,0);
  return {...(start?{quoteAvailableAt:start}:{}),...(end!==Infinity?{validUntil:end}:{}),
   ...(invalid||start>end?{evidenceStatus:'invalidated'}:{}),...(denyNotify?{canNotify:false}:{})};
 }
@@ -183,10 +215,16 @@ function quoteSourceIsLiveAttempt(row){
 // publishing, receiving a replay, nor reading a cache starts a new lifetime.
 const BASE_QUOTE_MAX_AGE_MS=require('./refresh-cadence').REFRESH_LAYERS.allMarket.producerMs;
 // A supplier veto cannot be reinterpreted as the local instant timeout.
-function nestedScreeningVeto(row){
- return [row?.quality,row?.feed,row?.feed?.quality,row?.sourceReceipt,row?.sourceReceipt?.quality]
-   .some(v=>v?.canNotify!==undefined&&v.canNotify!==true||v?.baseAnalysisAllowed!==undefined&&v.baseAnalysisAllowed!==true||
-    v?.quoteScreeningVeto===true||v?.currentSourceConfirmed===false);
+function nestedScreeningVeto(row,depth=0){
+ if(depth>4)return true;
+ for(const key of receiptBranches){
+  const part=row?.[key];
+  if(part==null)continue;
+  if(typeof part!=='object'||Array.isArray(part)||
+    part.canNotify!==undefined&&part.canNotify!==true||part.baseAnalysisAllowed!==undefined&&part.baseAnalysisAllowed!==true||
+    part.quoteScreeningVeto===true||part.currentSourceConfirmed===false||nestedScreeningVeto(part,depth+1))return true;
+ }
+ return false;
 }
 function baseQuoteEligibility(row,now=Date.now(),publicationAt=now){
  return screeningObservation(row,now,false,publicationAt);

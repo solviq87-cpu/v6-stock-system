@@ -3,7 +3,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
-const {positiveTradeVolume,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
+const {closingReceiptOK}=require('../core/closing-market-receipt');
+const {watchQuoteBatch}=require('../core/quote-batch-watch');
+const {quoteConstraints,quoteConstraintsBlock,positiveTradeVolume,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
@@ -131,6 +133,14 @@ function exchangeTurnover(m,roster){
     m.canTrade!==false||m.canTrain!==false||m.canNotify!==false||!stamp(m.checkedAt)||
     !stamp(m.availableAt)||m.availableAt>m.checkedAt||!Number.isSafeInteger(m.volumeShares)||
     m.volumeShares<=0||m.turnoverUnit!=='percent'||m.turnover!==null&&(!Number.isFinite(m.turnover)||m.turnover<0))return null;
+ const close=Date.parse(m.tradeDate+'T15:00:00+08:00');
+ if(!closingReceiptOK(m,m.availableAt,m.code)||!stamp(close)||m.availableAt<close||
+    m.volumeConflict||m.volumeUnitConflict||m.turnoverConflict||m.fieldIssues?.f5||
+    m.volumeStatus!=null&&m.volumeStatus!=='reported'||
+    m.quoteAt!=null&&(!stamp(m.quoteAt)||m.quoteAt<close||dayAt(m.quoteAt)!==m.tradeDate)||
+    m.receivedAt!=null&&(!stamp(m.receivedAt)||m.receivedAt<(m.quoteAt??close))||
+    m.publishedAt!=null&&(!stamp(m.publishedAt)||m.publishedAt<(m.receivedAt??m.quoteAt??close))||
+    m.historyReceivedAt!=null&&(!stamp(m.historyReceivedAt)||m.historyReceivedAt<close||m.historyReceivedAt>m.availableAt))return null;
  const capital=exchangeCapital(roster,m.code,m.tradeDate,m.availableAt);
  if(!capital)return null;
  return compareShares(capital,m.volumeShares,m.turnover,m.availableAt);
@@ -144,15 +154,22 @@ function compareShares(capital,volumeShares,turnover,availableAt){
     availableAt:Math.max(availableAt,capital.receivedAt),canTrade:false,canNotify:false,canTrain:false};
 }
 
-// One issued close quote and the same verified exchange receipt as the
-// market summary. A float-share comparison does not validate a vendor price.
+// Private archive reads can also compare an intraday observation at its
+// own cutoff. A later closing batch cannot inherit an intraday volume.
 function quoteTurnover(roster,row,batchAt){
  const cap=exchangeCapital(roster,row?.code,row?.tradeDate,batchAt);
- if(!cap||row.quoteSource!=='tencent'||row.priceBasis!=='unadjusted'||row.imported)return null;
+ if(!cap||row.quoteSource!=='tencent'||row.priceBasis!=='unadjusted'||row.imported||
+    !Number.isSafeInteger(row.quoteAt)||row.quoteAt<=0||!Number.isSafeInteger(row.receivedAt)||
+    row.quoteAt>row.receivedAt||row.receivedAt>batchAt||batchAt>MAX_MARKET_INSTANT||
+    dayAt(batchAt)!==roster.day||dayAt(row.quoteAt)!==roster.day||
+    !retainableQuote(row)||quoteConstraintsBlock(quoteConstraints(row),batchAt))return null;
+ const close=Date.parse(roster.day+'T15:00:00+08:00');
+ if(batchAt>=close&&row.quoteAt<close)return null;
  return compareQuoteShares(cap,row,quoteMeasureFields(row),batchAt);
 }
 function compareQuoteShares(cap,row,m,batchAt){
- if(!Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
+ if(!closingReceiptOK(row,batchAt,row.code)||row.fieldIssues?.f5||
+    !Number.isSafeInteger(m.volumeShares)||m.volumeShares<=0||m.volumeUnitConflict||
     row.halt||row.suspended||row.tradable===false||quoteTurnoverPercent(row)===null)return null;
  return compareShares(cap,m.volumeShares,row.turnover,batchAt);
 }
@@ -341,34 +358,43 @@ function quoteCounts(roster,rows,batchAt){
  const absentCodes=[...roster.codes].filter(code=>!byCode.has(code)).sort();
  const totals={matched:byCode.size,absent:absentCodes.length,conflict:0,unknown:0,priorDay:0,dated:0,
   rising:0,falling:0,flat:0,changeUnknown:0};
- const times=[],sources=new Map(),baseTimes=[],observeBoard=verifiedBoardCoverage(roster,batchAt);
+ const times=[],sources=new Map(),baseTimes=[],earlyLimits=[],observeBoard=verifiedBoardCoverage(roster,batchAt);
  for(const [code,row] of byCode){
   const q=quoteObservationView(row,batchAt);
   if(conflicts.has(code)||q.missingReason==='conflicting-quote-evidence'){totals.conflict++;continue;}
-  if(!retainableQuote(row)||!q.quoteSource||!q.quoteAt||!q.receivedAt||q.receivedAt>batchAt||q.quoteAt>q.receivedAt||
+  if(!retainableQuote(row)||quoteConstraintsBlock(quoteConstraints(row),batchAt)||!q.quoteSource||!q.quoteAt||!q.receivedAt||q.receivedAt>batchAt||q.quoteAt>q.receivedAt||
      !Number.isFinite(row.price)||row.price<=0||[row.mode,row.quoteMode,row.quoteSource].some(v=>/mock|fixture|synthetic|simulat/i.test(v))||
      [row.simulated,row.fixture,row.mock,row.synthetic].includes(true)){totals.unknown++;continue;}
   if(dayAt(q.quoteAt)!==roster.day){totals.priorDay++;continue;}
   totals.dated++;times.push(q.quoteAt);
   const base=baseQuoteEligibility(row,batchAt);
-  if(base.eligible||base.missingReason==='base-window-expired')baseTimes.push(q.quoteAt);
+  if(base.eligible||base.missingReason==='base-window-expired'){
+   baseTimes.push(q.quoteAt);
+   // Keep the actual timestamp untouched. A provider may end validity
+   // before the age limit, but cannot extend the ten-minute window.
+   if(base.validUntil<q.quoteAt+BASE_QUOTE_MAX_AGE_MS)earlyLimits.push({quoteAt:q.quoteAt,until:base.validUntil});
+  }
   const traded=observeMeasurements(sources,row,q,batchAt,roster,base,observeBoard);
   if(!Number.isFinite(row.pct)||!traded||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
- return {totals,absentCodes,baseTimes:baseTimes.sort((a,b)=>a-b),times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
+ return {totals,absentCodes,earlyLimits,baseTimes:baseTimes.sort((a,b)=>a-b),times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};
 }
 
 // One existing provider batch per acquisition. Remember failed identities so a
 // persistent gap cannot monopolize the whole source budget each time.
-function baseCounts(times,expected,batchAt,now){
+function baseCounts(times,expected,batchAt,now,earlyLimits=[]){
  const {chinaMarketWindowHint}=require('../core/market-snapshot-quote-time');
  const session=chinaMarketWindowHint(now);
  if(now<batchAt||dayAt(now)!==dayAt(batchAt)||!session.continuousTradingWindowHint||
     session.window!==chinaMarketWindowHint(batchAt).window)return null;
  let lo=0,hi=times.length;
  while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-BASE_QUOTE_MAX_AGE_MS)lo=mid+1;else hi=mid;}
- return {expected,eligible:times.length-lo,expired:lo,unverified:expected-times.length,
+ // An invalid receipt within ten minutes is unverified. Keep the original
+ // expired field solely for observations older than the age limit.
+ let denied=0;
+ for(const {quoteAt,until} of earlyLimits)if(until<now&&quoteAt>=now-BASE_QUOTE_MAX_AGE_MS)denied++;
+ return {expected,eligible:times.length-lo-denied,expired:lo,unverified:expected-times.length+denied,
    checkedAt:now,maxAgeMs:BASE_QUOTE_MAX_AGE_MS};
 }
 function createListingSupplement(){
@@ -505,13 +531,13 @@ function createExchangeRoster(app){
   const result={day,receivedAt:roster.receivedAt,listed:roster.codes.size,changes:delta,byBoard:roster.counts,sha256:roster.sha256,
    identity:{...roster.identity},announcements:readNotices(roster,now)};
   if(!Array.isArray(rows)||!rows.length||!Number.isSafeInteger(batchAt)||batchAt>now||dayAt(batchAt)!==day)return result;
-  if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster)
-   cachedBatch={rows,at:batchAt,roster,...quoteCounts(roster,rows,batchAt)};
+  if(cachedBatch?.rows!==rows||cachedBatch.at!==batchAt||cachedBatch.roster!==roster||!cachedBatch.inputsCurrent())
+   cachedBatch={rows,at:batchAt,roster,inputsCurrent:watchQuoteBatch(rows),...quoteCounts(roster,rows,batchAt)};
   const {times,totals,baseTimes}=cachedBatch;
   let lo=0,hi=times.length;
   while(lo<hi){const mid=(lo+hi)>>>1;if(times[mid]<now-15000)lo=mid+1;else hi=mid;}
   return {...result,quotes:{...totals,absentCodes:[...cachedBatch.absentCodes],measurements:structuredClone(cachedBatch.measurements),
-   batchAt,evaluatedAt:now,base10m:baseCounts(baseTimes,roster.codes.size,batchAt,now),within15s:times.length-lo,olderThan15s:lo}};
+   batchAt,evaluatedAt:now,base10m:baseCounts(baseTimes,roster.codes.size,batchAt,now,cachedBatch.earlyLimits),within15s:times.length-lo,olderThan15s:lo}};
  }
  return {forDay,refresh,display};
 }

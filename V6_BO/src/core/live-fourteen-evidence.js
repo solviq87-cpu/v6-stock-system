@@ -330,6 +330,8 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
     typeof session!=='function'||!session(date)||!Array.isArray(batch.rows)||rejected(batch)||
     bar.code!=null&&bar.code!==code||bar.symbol!=null&&bar.symbol!==code)return null;
  const {dailyEvidenceAvailable,dailyProviderRowsValid,dailyKlineMetadataValid}=require('./kline-source-continuity');
+ const {closingReceiptOK}=require('./closing-market-receipt');
+ if(!closingReceiptOK(batch,publishedAt,code))return null;
  const original=originalDailyBar(code,history,bar,now,archiveRead);
  if(!original||!dailyProviderRowsValid(history.rows,now)||!dailyKlineMetadataValid(bar,{expectedBasis:'qfq'})||
     !['estimate','reported','missing'].includes(original.amountStatus)||bar.changeBasis!=='qfq-adjacent-session'||
@@ -337,6 +339,7 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
     !require('./a-share-calendar').assessDailyBarFinality(date,{observedAt:historyReceivedAt,now}).usable)return null;
  const prior=history.rows[history.rows.length-2];
  if(history.rows.at(-1)?.date!==date||!prior||prior.close!==bar.adjustedPreviousClose||
+    ![history,history.rows.at(-1),prior,bar].every(r=>closingReceiptOK(r,historyReceivedAt,code))||
     !dailyEvidenceAvailable(prior,historyReceivedAt)||rejected(prior)||!session(prior.date))return null;
  const hits=batch.rows.filter(r=>r?.code===code);
  if(hits.length!==1)return null;
@@ -344,7 +347,8 @@ function reconcileClose(code,history,bar,batch,now,session,archiveRead,turnoverC
  const id=quoteRecordId(row);
  if(!id||row.quoteRecordId!=null&&row.quoteRecordId!==id||row.quoteSource!=='tencent'||
     row.tradeDate!==date||row.symbol!=null&&row.symbol!==code||row.quoteAt<closeTime(date)||
-    !originalQuote(row,date,publishedAt)||!retainableQuote(row)||!dailyEvidenceAvailable(row,publishedAt)||
+    !originalQuote(row,date,publishedAt)||!retainableQuote(row)||!closingReceiptOK(row,publishedAt,code)||
+    row.fieldIssues?.f5||!dailyEvidenceAvailable(row,publishedAt)||
     row.halt||row.suspended||row.tradable===false||row.preClose!==prior.close||
     row.price!==original.close||['open','high','low'].some(k=>row[k]!==original[k]))return null;
  const q=require('./stock-measurements').quoteNumbers(row);
