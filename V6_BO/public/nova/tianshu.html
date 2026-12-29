@@ -2734,6 +2734,29 @@ window.TIANSHU_CLUES = [
     return {code:x.code||null,name:x.name,val:num(x.price),pct:num(x.pct),quoteAt:at,
       validUntil:x.validUntil??null,tradeDate:day||x.tradeDate||null,quoteSource:source,quoteStatus:x.quoteStatus,reason:reason};
   }
+  // A legacy closed snapshot may still document a time even though its
+  // observations cannot supply a current index price or a live clock.
+  function archivedIndexTime(d,rows){
+    var day=d.closeSession?.day,now=Date.now();
+    if(d.trading!==false||d.marketClock?.trading!==false||!rows.length||
+       !/^\d{4}-\d\d-\d\d$/.test(day)||![day,day.replace(/-/g,"")].includes(d.snapshotDay)||
+       d.dashboard?.snapshotDay!=null&&!["",day,day.replace(/-/g,"")].includes(d.dashboard.snapshotDay)||
+       !(Date.parse(day+"T15:00:00+08:00")<=now))return null;
+    var earliest=now;
+    for(const x of rows){
+      if(x.mode!=="index-observation"||x.quoteStatus!=="unknown"||x.missingReason!=="observation-only-source"||
+         !["sina-index","tencent-index"].includes(x.quoteSource)||x.tradeDate!==day||
+         !Number.isSafeInteger(x.quoteAt)||epoch(x.quoteAt)!==x.quoteAt||dayAt(x.quoteAt)!==day||
+         x.quoteAt+15000>=now||!Number.isSafeInteger(x.receivedAt)||x.receivedAt<x.quoteAt||x.receivedAt>now||
+         !(num(x.price)>0)||marketEvidence.withdrawnQuote(x)||x.evidenceStatus!=null||
+         x.quoteMode!=null&&x.quoteMode!==x.mode||x.source!=null&&x.source!==x.quoteSource||
+         x.validUntil!=null&&(!Number.isSafeInteger(x.validUntil)||x.validUntil<x.quoteAt)||
+         ["sourceConflict","quoteSourceConflict","conflict","delayed","isDelayed","synthetic","simulated",
+          "fixture","mock","canTrade","canNotify","verifiedLive"].some(k=>x[k]!==undefined&&x[k]!==false))return null;
+      earliest=Math.min(earliest,x.quoteAt);
+    }
+    return earliest;
+  }
   function quoteOf(raw){
     if(!raw||typeof raw!=="object")return {};
     var q=raw.currentQuote||raw.quote||raw.valuationQuote||
@@ -3673,6 +3696,7 @@ window.TIANSHU_CLUES = [
     }
     if(!deferStocks)registerStocks();
     return {indices:indices,home:home,focusCounts:counts,focusSample:sample,quoteAt:at,turnover:turnover,
+      archivedIndexAt:at?null:archivedIndexTime(d,idx),
       indexValidUntil:limits.length?Math.min.apply(null,limits):null,
       focusDay:trading===true?nativeMarket.publishedSelectionDay(d):undefined,
       closeBreadthAt:useClose?b.quoteAt:null,
@@ -6979,6 +7003,7 @@ function renderPulseStatus(){
   box.hidden=!gap;
   if(box.textContent!==(gap?.detail||""))box.textContent=gap?.detail||"";
   var status=receiptAhead()?"行情时点异常":gap?gap.session+" · 暂无行情":chKey.fails?(_mkt.quoteAt?"读取失败 · 保留值已过期":"读取失败"):
+    _mkt.archivedIndexAt?"历史快照 · "+session+" · 仅供回看":
     session==="时段待核"?"时段待核 · 等待新回包":session==="午休"?"午休 · 历史快照":
     closed&&_mkt.raw?.closeScan?.historicalOnly?"休市 · 收盘复盘":_mkt.partial||!_mkt.quoteAt?"时点或来源待核验":
     closed?"休市 · 历史快照":chKey.age>15||TianShuAPI.indexExpired(_mkt,Date.now())?"指数报价已过期":_mkt.trading===true?"盘中 · 公开报价待核验":"交易时段未知";
@@ -7135,8 +7160,10 @@ async function fetchChan(c,manual){
     if(isLive()&&c===chKey){
       // A matched, read-only close snapshot has its own clock. It cannot
       // replace a confirmed index tick or satisfy intraday quote freshness.
-      var closeOnly=data.trading===false&&!_mkt.quoteAt&&!data.quoteAt&&data.closeBreadthAt&&
-        data.closeBreadthAt<=Date.now()&&(!_mkt.closeBreadthAt||data.closeBreadthAt>=_mkt.closeBreadthAt);
+      var closeOnly=data.trading===false&&!_mkt.quoteAt&&!data.quoteAt&&
+        (data.archivedIndexAt||data.closeBreadthAt)&&!(data.closeBreadthAt>Date.now())&&
+        (!_mkt.archivedIndexAt||data.archivedIndexAt>=_mkt.archivedIndexAt)&&
+        (!_mkt.closeBreadthAt||data.closeBreadthAt>=_mkt.closeBreadthAt);
       const indexError=!closeOnly&&(!data.quoteAt||data.partial)?"指数原始时点或来源不完整":
         _mkt.quoteAt&&data.quoteAt<_mkt.quoteAt?"返回了更早的行情快照":
         data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000||
@@ -7594,11 +7621,12 @@ function renderIndices(){
       var reasons=INDICES.filter(function(ix){return ix.reason})
         .map(function(ix){return ix.name+"："+ix.reason});
       meta.textContent="交易日 "+days.join(" / ")+" · 来源 "+sources.join(" / ")+
-        " · 报价时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实")+
+        " · 报价时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):_mkt.archivedIndexAt?timeText(_mkt.archivedIndexAt)+"（历史）":"未核实")+
         (reasons.length?" · "+reasons.join("；"):"")+(isLive()?"":" · 演示数据");
     }
   }
-  $("#pulseTime").textContent=_mkt.quoteAt?timeText(_mkt.quoteAt):"原始时点未核实";
+  $("#pulseTime").textContent=_mkt.quoteAt?timeText(_mkt.quoteAt):
+    _mkt.archivedIndexAt?timeText(_mkt.archivedIndexAt)+"（历史）":"原始时点未核实";
   renderIndexChart();
 }
 renderIndices();

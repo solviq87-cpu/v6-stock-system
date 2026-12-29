@@ -117,6 +117,39 @@ for(const source of ['direct','digest']){
 }
 const {createSessionIndexFeed}=require('./src/core/session-index-feed');
 for(const source of ['direct','digest']){
+ test('MD36 '+source+' a dated close can show an archive time without validating the index',async tc=>{
+  const {read,api}=await init(tc),v=setup(),prior='2026-12-28',at=Date.parse(prior+'T15:00:01+08:00');
+  const row={code:'1.000001',name:'上证',quoteSource:'tencent-index',mode:'index-observation',
+   tradeDate:prior,quoteAt:at,receivedAt:at,price:3210.55,pct:0,quoteStatus:'unknown',missingReason:'observation-only-source'};
+  const closed={snapshotSchemaVersion:1,trading:false,snapshotDay:'20261228',closeSession:{day:prior},
+   marketClock:{trading:false,day,openDay:true,nextOpenAt:null}};
+  async function check(rows,patch,expected){
+   const state={...v.read(now),...closed,...patch};
+   state.dashboard.indices=rows;
+   const env=await read(now,state,source),m=env.data;
+   assert.equal(m.archivedIndexAt,expected);
+   assert.equal(m.quoteAt,null);
+   assert.equal(m.partial,true);
+   assert.equal(m.indices[0].quoteStatus,'unknown');
+   assert.ok(m.indices[0].reason);
+   if(expected!==null)assert.notEqual(api.indexSession(state,now),'盘中');
+  }
+  await check([row],{},at);
+  await check([row],{dashboard:{snapshotDay:''}},at);
+  await check([row],{dashboard:{snapshotDay:day}},null);
+  await check([{...row,quoteSource:'sina-index',quoteAt:at-10},row],{},at-10);
+  for(const bad of [{receivedAt:null},{receivedAt:at-1},{receivedAt:now+1},{tradeDate:day},{revoked:true},
+    {sourceConflict:true},{validUntil:at-1},{canNotify:true},{quoteSource:'unknown'},{price:0},{mode:'delayed'},
+    {quoteMode:'delayed'},{evidenceStatus:'invalidated'},{source:'different'}]){
+   await check([row,{...row,...bad}],{},null);
+  }
+  await check([row],{closeSession:null},null);
+  await check([row],{snapshotDay:'20261229'},null);
+  await check([row],{snapshotDay:'20261228-bad'},null);
+  await check([row],{marketClock:{day,openDay:true,trading:true,nextOpenAt:null},trading:true},null);
+ });
+}
+for(const source of ['direct','digest']){
  for(const [action,patch] of Object.entries({control:{},shortTTL:{validUntil:now+200},revoked:{revoked:true},missing:{receivedAt:null}})){
   test('MD36 '+source+' index '+action,async tc=>{
    const {read,api}=await init(tc),v=setup();
