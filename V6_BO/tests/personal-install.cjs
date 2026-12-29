@@ -89,6 +89,8 @@ async function run(){
  assert.ok(dt);await login();
  const pools='/api/selection/pools';
  await api(pools,null,'wrong',403);
+ await api(pools,null,null,403);
+ await api(pools,null,randomBytes(32).toString('hex'),403);
  await api(pools,{},token,405);
  await api(pools+'?version=forged',null,token,422);
  let latest=await api(pools);
