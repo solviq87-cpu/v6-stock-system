@@ -121,3 +121,15 @@ test('MD36 offline current slots retire at lunch and close, keeping the record a
   assert.equal(projectCardPrices(q,q,tick+15001).current,null);
  }
 });
+
+test('MD36 no off-session print becomes a current quote across a trading boundary',()=>{
+ for(const [tick,read]of [['09:14:59','09:15:00'],['11:30:00','11:30:01'],
+   ['12:59:59','13:00:00'],['15:00:00','15:00:01']]){
+  const t=h=>Date.parse(day+'T'+h+'+08:00');
+  const q={...quote,quoteAt:t(tick),receivedAt:t(tick)+10,quoteStatus:'recent-unverified'};
+  for(const base of [true,false])assert.equal(cardQuoteExpiry(q,base),null);
+  const result=projectCardPrices(q,q,t(read));
+  assert.equal(result.record.price,10);
+  assert.equal(result.current,null);
+ }
+});

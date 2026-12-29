@@ -606,14 +606,15 @@ export function indexDisplaySession(state,now=Date.now()){
 // unavailable millisecond. Neither the browser clock nor a later receipt
 // can extend the original observation's lifetime.
 export function cardQuoteExpiry(q,base=false){
- if(!priceTime(q?.quoteAt))return null;
+ const end=focusDisplayEnd(q?.quoteAt);
+ if(end===null)return null;
  let until=q.quoteAt+(base?600000:15000);
  for(const key of ['validUntil','expiresAt']){
   if(q[key]===undefined)continue;
   if(!priceTime(q[key])||q[key]<q.quoteAt)return null;
   until=Math.min(until,q[key]);
  }
- return Math.min(until+1,focusDisplayEnd(q.quoteAt)??Infinity);
+ return Math.min(until+1,end);
 }
 const quoteDay=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):null;
 const quoteText=v=>typeof v==='string'&&v.trim()?v.trim():null;

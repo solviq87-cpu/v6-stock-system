@@ -2725,8 +2725,9 @@ window.TIANSHU_CLUES = [
       x.tradeDate&&String(x.tradeDate).replace(/-/g,"")!==day.replace(/-/g,"")?"交易日冲突":
       !source?"来源缺失":!(num(x.price)>0)?"价格缺失":
       x.mode==="delayed"?"延迟":
-      x.missingReason==="observation-only-source"&&x.mode==="index-observation"&&
-        ["sina-index","tencent-index"].includes(source)&&at<=x.receivedAt&&x.receivedAt<=Date.now()?null:
+      x.missingReason==="observation-only-source"?"该指数观测已失效":
+      (x.mode==="index-observation"||["sina-index","tencent-index"].includes(source))&&
+        (!Number.isSafeInteger(x.receivedAt)||x.receivedAt<at||x.receivedAt>Date.now())?"接收时间待核验":
       x.quoteStatus&&!["recent-unverified","stale"].includes(x.quoteStatus)?"待核验":null;
     return {code:x.code||null,name:x.name,val:num(x.price),pct:num(x.pct),quoteAt:at,
       tradeDate:day||x.tradeDate||null,quoteSource:source,quoteStatus:x.quoteStatus,reason:reason};
@@ -3638,8 +3639,8 @@ window.TIANSHU_CLUES = [
         paper.mirror?"副本 · 以线上账为准":"模拟盘真实账本"]);
     if(turnover)kpis.push([turnover.split(" ")[0],turnover.split(" · ")[0].split(" ").slice(1).join(" "),closedDay,"",turnover.split(" · ").slice(2).join(" · ")]);
     var statusRows=[
-      [trading?"ok":"warn",trading?"交易时段 · 重点行情拉取中":"非交易时段 · 保留最近交易日结果",
-       "交易日 "+(tradeDate||"未知")+" · 指数时点 "+timeText(at)],
+      ["warn","行情快照 · 重点股时效逐只核对",
+       "交易日 "+(tradeDate||"未知")+" · 指数时点 "+timeText(at)+" · 后台读取 "+timeText(d.now)],
       [d.feishuSecReady===true?"ok":"warn",
        d.feishuSecReady===true?"私密飞书运行就绪":"私密飞书未确认就绪",
        "所有者绑定与投递记录请在推送页核对"],
@@ -3654,7 +3655,11 @@ window.TIANSHU_CLUES = [
       var picks=retainedPicks?[]:arr(dash.rows).length?dash.rows:arr(d.pool);
       picks.forEach(function(x){
         if(trading===true&&nativeMarket.invalidPoolObservation(x))return;
-        var i=regStock(x,"机会池重点股");if(i>=0&&home.indexOf(i)<0)home.push(i);
+        var i=regStock(x,"机会池重点股");
+        if(i>=0){
+          boundFocusDisplay(LIVE_STOCKS[i],x,d,Date.now());
+          if(home.indexOf(i)<0)home.push(i);
+        }
       });
       radar=mapRadar(d);
       var index=code&&LIVE_BY_CODE[code],stock=LIVE_STOCKS[index];
@@ -6106,6 +6111,10 @@ window.TIANSHU_CLUES = [
          LIVE_BY_CODE[row.code]!==index)continue;
       const veto=review?.status==="conflict"&&review.code===row.code&&epoch(review.quoteAt)===review.quoteAt&&
         review.quoteAt<=now&&dayAt(review.quoteAt)===day;
+      if(boundFocusDisplay(stock,row,receipt,now)){
+        confirmed=true;
+        changed.add(stock);
+      }
       if(!veto&&!usableFocusPrice(row,now))continue;
       const at=veto?review.quoteAt:q.quoteAt;
       if(at<Math.max(stock.quoteAt||0,stock.withdrawnQuoteAt||0))continue;
@@ -6163,6 +6172,27 @@ window.TIANSHU_CLUES = [
       q.priceBasis==="unadjusted"&&q.canTrade===false&&q.canNotify===false&&q.verifiedLive===false&&
       /^[a-f0-9]{64}$/.test(q.quoteRecordId)&&marketEvidence.projectCardPrices(row,q,now).current;
   }
+  // A new authenticated read may shorten or close a display slot even
+  // when its index was rejected. Never overwrite the selected record,
+  // roll back a newer tick or let a late copy extend the same observation.
+  function boundFocusDisplay(stock,row,receipt,now){
+    const read=receipt?.now,at=stock?.quoteAt;
+    if(!stock||stock.binding||stock.code!==row.code||!Number.isSafeInteger(at)||
+       !Number.isSafeInteger(read)||read<at||read>now||!activeFocusReceipt(receipt,now)||
+       receipt.dashboard.observedAt>read||dayAt(read)!==dayAt(at))return false;
+    let changed=false;
+    for(const [field,key]of [["currentQuote","currentLimit"],["baseQuote","baseLimit"]]){
+      const q=row[field];
+      if(q!==null&&(!q||q.code!==row.code||q.quoteAt!==at||q.quoteSource!==stock.quoteSource||
+         q.validUntil===undefined&&q.expiresAt===undefined))continue;
+      const until=q===null?0:marketEvidence.cardQuoteExpiry(q,field==="baseQuote")??0;
+      const prior=stock[key];
+      if(prior?.at===at&&prior.until<=until)continue;
+      stock[key]={at,until};
+      changed=true;
+    }
+    return changed;
+  }
   // Keep missing-market as an error. Its authenticated receipt may still
   // contain selected C03 rows with independent base or focus evidence.
   API.focusHome=function(receipt,now){
@@ -6178,7 +6208,10 @@ window.TIANSHU_CLUES = [
       const focus=usableFocusPrice(row,now);
       if(!focus&&!nativeMarket.independentCardBaseQuote(receipt,row,now))continue;
       const i=regStock(focus?row:{...row,currentQuote:null},"机会池重点股");
-      if(i>=0)home.push(i);
+      if(i>=0){
+        boundFocusDisplay(LIVE_STOCKS[i],row,receipt,now);
+        home.push(i);
+      }
     }
     return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt,
       focusDay:nativeMarket.publishedSelectionDay(receipt,now)}:null;
@@ -6195,11 +6228,13 @@ window.TIANSHU_CLUES = [
     if(market.dashboard?.kpis?.length)market.dashboard.kpis[0]=candidateKpi(market.focusCounts);
     return true;
   };
-  API.baseQuoteCurrent=function(q,now){
+  API.baseQuoteCurrent=function(q,now,stock){
+    if(stock?.baseLimit?.at===q.quoteAt&&now>=stock.baseLimit.until)return false;
     const end=nativeMarket.baseWindowClose(q.quoteAt);
     return end>now&&marketEvidence.cardQuoteExpiry(q,true)>now;
   };
   API.focusClock=function(stock,market,now){
+    if(stock?.currentLimit&&stock.currentLimit.at===stock.quoteAt&&now>=stock.currentLimit.until)return null;
     const independent=market?.focusPublication&&market.focusPublication.day===dayAt(now)&&
       market.home.includes(LIVE_BY_CODE[stock?.code]);
     if(!stock?.raw||stock.quoteConflict||stock.withdrawnQuoteAt||stock.binding||
@@ -9772,7 +9807,7 @@ function markHomePrices(){
   for(const el of $$("[data-home-price]")){
     const s=STOCKS[Number(el.dataset.homePrice)];
     const label=!s?.price||!s.quoteAt?"报价待核":TianShuAPI.focusClock(s,_mkt,now)!==null?
-      "15 秒内 · 仅观察":s.raw?.baseQuote?.quoteAt===s.quoteAt&&now>=s.quoteAt&&TianShuAPI.baseQuoteCurrent(s.raw.baseQuote,now)?
+      "15 秒内 · 仅观察":s.raw?.baseQuote?.quoteAt===s.quoteAt&&now>=s.quoteAt&&TianShuAPI.baseQuoteCurrent(s.raw.baseQuote,now,s)?
       "基础价 · 非即时":"历史价 · 非即时";
     if(el.textContent!==label)el.textContent=label;
   }
