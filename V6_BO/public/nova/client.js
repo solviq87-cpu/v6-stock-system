@@ -244,12 +244,14 @@ const STATE_EVENT_ID=/^fayo1-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]
 // Optional IDs are scoped to one frame. Legacy or malformed IDs never suppress
 // a read. Payloads are not decoded, logged or applied as business state.
 export function createStateEventParser(onEvent,maxLength=131072){
- let line='',skipLF=false,hasData=false,size=0,type='message',id=null,hasId=false;
+ let line='',skipLF=false,hasData=false,size=0,type='message',id=null,hasId=false,preview=false;
  function endLine(){
   if(!line){
-   if(hasData)onEvent(type,id);
-   hasData=false;size=0;type='message';id=null;hasId=false;
-  }else if(line==='data'||line.startsWith('data:'))hasData=true;
+   if(hasData)onEvent(type,id,preview&&type==='market'&&id!==null);
+   hasData=false;size=0;type='message';id=null;hasId=false;preview=false;
+  }else if(line===': fayo-display-only'&&hasData&&id&&type==='market'){
+   preview=true;
+  }else if(line==='data'||line.startsWith('data:')){hasData=true;preview=false;}
   else if(line.startsWith('event:')){const value=line.slice(6).trim();type=/^[a-z][a-z0-9-]{0,63}$/.test(value)?value:'message';}
   else if(line==='id'||line.startsWith('id:')){
    const value=line.slice(3).replace(/^ /,'');
@@ -270,16 +272,17 @@ export function createStateEventParser(onEvent,maxLength=131072){
 // full-resync hints, never an instruction to mutate data.
 export function createStateEventGate(invalidate,limit=256){
  const seen=new Map();
- return (type,id)=>{
+ return (type,id,preview=false)=>{
+  const lane=preview?'preview:'+type:type;
   if(id&&STATE_EVENT_ID.test(id)){
    if(seen.has(id)){
-    if(seen.get(id)===type)return;
+    if(seen.get(id)===lane)return;
     seen.delete(id);invalidate('resync');return;
    }
-   seen.set(id,type);
+   seen.set(id,lane);
    if(seen.size>limit)seen.delete(seen.keys().next().value);
   }
-  invalidate(type);
+  if(preview)invalidate(type,true);else invalidate(type);
  };
 }
 const EVENT_DOMAINS=Object.freeze({
@@ -353,7 +356,7 @@ export async function followStateStream({signal,open,invalidate,observe=()=>{},w
    if(!response.headers.get('content-type')?.includes('text/event-stream')){reason='content-type';throw Error('SSE unavailable');}
    if(!response.body){reason='empty-body';throw Error('SSE unavailable');}
    reader=response.body.getReader();report('connected');
-   const decoder=new TextDecoder(),parse=createStateEventParser((type,id)=>{if(!signal.aborted&&!attempt.signal.aborted)accept(type,id);});
+   const decoder=new TextDecoder(),parse=createStateEventParser((type,id,preview)=>{if(!signal.aborted&&!attempt.signal.aborted)accept(type,id,preview);});
    invalidate('resync');arm(idleMs);
    while(!signal.aborted&&!attempt.signal.aborted){
     const {value,done}=await reader.read();if(signal.aborted||attempt.signal.aborted)break;if(done){reason='eof';break;}
@@ -465,11 +468,26 @@ export function initialSnapshot({signal,subscribe,read,online=true,schedule=setT
  });
 }
 
-export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{}}){
+// The browser can report no external connection on an offline Windows
+// installation even after its authenticated loopback service just replied.
+// Never infer the reachability of a remote server from a local credential.
+export function localDashboard(){
+ return ['127.0.0.1','[::1]','localhost'].includes(globalThis.location?.hostname);
+}
+export function createNetworkStream({run,signal,network=globalThis.window,onError=()=>{},localReady=()=>false}){
  let current=null,stopped=false,wanted=false;
- const online=()=>network?.navigator?.onLine!==false;
+ const online=()=>network?.navigator?.onLine!==false||localDashboard()&&localReady()===true;
  const active=()=>!stopped&&!signal?.aborted;
- const close=()=>{wanted=false;current?.abort();};
+ let leaving=null;
+ const close=()=>{clearTimeout(leaving);leaving=null;wanted=false;current?.abort();};
+ // WebKit can terminate the body before pagehide. Do not start an
+ // authorization or config resync from a document being discarded.
+ // A cancelled navigation that stays on this page resumes one stream.
+ const leave=event=>{
+  if(!active()||event.defaultPrevented)return;
+  close();
+  leaving=setTimeout(()=>{leaving=null;start();},350);
+ };
  const start=()=>{
   if(!active()||!online())return;
   if(current){if(current.signal.aborted)wanted=true;return;}
@@ -488,14 +506,19 @@ export function createNetworkStream({run,signal,network=globalThis.window,onErro
    if(wanted&&active()&&online())start();
   });
  };
+ const restore=event=>{if(event.persisted)start();};
  function stop(){
   if(stopped)return;stopped=true;close();
   signal?.removeEventListener('abort',stop);
   network?.removeEventListener('online',start);network?.removeEventListener('offline',close);
+  network?.removeEventListener('beforeunload',leave);
+  network?.removeEventListener('pagehide',close);network?.removeEventListener('pageshow',restore);
  }
  if(signal?.aborted){stop();return stop;}
  signal?.addEventListener('abort',stop,{once:true});
  network?.addEventListener('online',start);network?.addEventListener('offline',close);
+ network?.addEventListener('beforeunload',leave);
+ network?.addEventListener('pagehide',close);network?.addEventListener('pageshow',restore);
  start();return stop;
 }
 

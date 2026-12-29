@@ -15,7 +15,7 @@ function ownerReceipt(value){
 
 // Keep the original same-origin token, revocation and in-flight identity guards.
 export function createTianshuSession({onExpired, ...options}={}){
- let client,retired=false,changes=null;
+ let client,retired=false,changes=null,ownerReadAt=-Infinity;
  const expire=()=>{
   if(retired)return;
   retired=true;
@@ -69,11 +69,12 @@ export function createTianshuSession({onExpired, ...options}={}){
    if(!digest||deniedOwner(result))expire();
    throw new DOMException('所有者身份未确认','AbortError');
   }
+  if(authority&&!dated&&ownerReceipt(result))ownerReadAt=performance.now();
   return result;
  }
  // Use the same authenticated transport, duplicate gate and read queue as
  // Nova. A frame can request a read, never supply quotes or permission.
- function observeMarket({read,visible}){
+ function observeMarket({read,visible,preview}){
   changes?.abort();
   if(retired||client.changed())return;
   const owner=changes=new AbortController(),signal=owner.signal;
@@ -81,7 +82,8 @@ export function createTianshuSession({onExpired, ...options}={}){
   const queue=createStateRefreshQueue({signal,visible:active,interval:250,
    read:()=>active()?read():false});
   const reload=()=>queue.request({invalidate:true,showSuccess:false}).catch(()=>{});
-  createNetworkStream({signal,run:streamSignal=>followStateStream({
+  createNetworkStream({signal,localReady:()=>performance.now()-ownerReadAt<15000,
+   run:streamSignal=>followStateStream({
    signal:streamSignal,
    open:async pending=>{
     const token=getSession();
@@ -93,8 +95,9 @@ export function createTianshuSession({onExpired, ...options}={}){
     if(!pending.aborted&&!retired&&!client.changed()&&response.status===401)expire();
     return response;
    },
-   invalidate:type=>{
+   invalidate:(type,partial)=>{
     if(streamSignal.aborted||!active())return;
+    if(partial&&type==='market'&&preview?.()===true)return;
     if(['market','close-snapshot','auction','resync','disconnect'].includes(type))void reload();
    }
   })});

@@ -124,8 +124,15 @@ async function run(){
   }
   const advance=async t=>{f.setTime(t);await page.evaluate(t=>globalThis.sessionTime=t,t)};
   slow=true;await advance(at+5000);
+  // A display-only event no longer triggers a whole state read. Exercise a
+  // concurrent ordinary publication through the actual authorized stream.
+  await f.step({op:'invalidate'});
+  const deadline=wall()+5800;
+  while(!result.slowStateStart&&wall()<deadline)await delay(10);
+  assert.ok(result.slowStateStart,'an independent state read must actually be in flight');
   const update=await f.step({op:'batch',rows:[sampleRow('600001',at+5000,2000,{price:13.71})],meta:{page:2}});
   await mark('new-tick',update,{key:'value',text:'13.71'});
+  assert.equal(result.frames.at(-1).changedDuringSlowState,true,'visible price must not queue behind a full read');
   const shown=await capture('fresh');
   assert.match(nova?shown.search:shown.status,/15 秒内.*仅观察/);
   if(!nova){

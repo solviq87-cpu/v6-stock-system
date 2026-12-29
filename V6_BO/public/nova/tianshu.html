@@ -4908,6 +4908,10 @@ window.TIANSHU_CLUES = [
           liveGet(CFG.endpoints.learningRuntime,"learningRuntime()")
         );
         return Promise.all(requests).then(async function(r){
+          // Denial retires the entire privileged read. A transport failure
+          // alone still leaves the independent checks available.
+          const refusal=r.find(e=>["LOCKED","READ_ONLY"].includes(e.error?.code));
+          if(refusal)return refusal;
           var d=r[0].status!=="error"?r[0].data:{};
           var ready=editor&&r[1].status!=="error"?r[1].data:null;
           var detects=[];
@@ -7167,8 +7171,18 @@ function currentIndexSession(){
   if(typeof _mkt.trading==="boolean")return TianShuAPI.indexSession(_mkt.raw,Date.now());
   return currentReceipt?TianShuAPI.indexSession(currentReceipt,Date.now()):null;
 }
+function displayProgress(){
+  const prior=TianShuAPI.marketProgress(currentReceipt);
+  // A visible-symbol receipt can advance a progress indicator only. It
+  // cannot advance the market, the strategy clock or the owner session.
+  if(!displayBatchTime||!TianShuAPI.marketDisplaySession(currentReceipt)||
+     currentReceipt.now>displayBatchTime)return prior;
+  if(prior&&displayBatchProgress&&(prior.started>displayBatchProgress.started||
+    prior.started===displayBatchProgress.started&&prior.revision>displayBatchProgress.revision))return prior;
+  return displayBatchProgress;
+}
 function partialMarket(){
-  const p=TianShuAPI.marketProgress(currentReceipt);
+  const p=displayProgress();
   return p?.observed>0&&p.expires>Date.now()?p:null;
 }
 function renderCapsule(){
@@ -7447,7 +7461,9 @@ async function fetchChan(c,manual){
       const priorClose=closeRevision(currentReceipt);
       currentReceipt=conflict?undefined:receipt;
       showMarketProgress();
-      if(!TianShuAPI.marketDisplaySession(currentReceipt))viewQuotes?.clear();
+      if(!TianShuAPI.marketDisplaySession(currentReceipt)){
+        displayBatchTime=undefined;displayBatchProgress=null;viewQuotes?.clear();
+      }
       // A withdrawn receipt takes effect even when the index cannot advance.
       if(poolController&&priorClose!==closeRevision(currentReceipt))renderPools();
       renderScanRows();
@@ -9470,7 +9486,7 @@ function showDiagnosticReceipt(d){
     }
   }
 }
-showDiagnosticReceipt(bootData(boot.diagnostics,{}).raw);
+if(!isLive())showDiagnosticReceipt(bootData(boot.diagnostics,{}).raw);
 var detectTurn=0;
 var detectState=DETECTS.map(function(){return{st:"idle",time:"—",dur:"—"}});
 function detectDot(st){
@@ -9498,35 +9514,47 @@ renderDetects();
 // All rows are projections of one response set. Refresh together so changed
 // order, a lost endpoint or a new provider cannot inherit another row's state.
 var detecting=false;
-async function refreshDiagnostics(){
-  if(detecting)return;
+async function refreshDiagnostics(pending){
+  if(detecting||!bootView.isConnected||!editorMenu())return;
   detecting=true;
   detectTurn++;
   showDiagnosticReceipt(null);
-  var t=Date.now(),btn=$("#runAllDetect");
+  var t=performance.now(),btn=$("#runAllDetect");
   btn.disabled=true;
   $("#detectBar").style.width="0%";
   $("#detectStamp").textContent="读取同批诊断…";
   $("#detectProgress").textContent="正在核对来源、覆盖与归档";
   detectState.forEach(function(row){row.st="running"});
   renderDetects();
+  let stamp="读取失败",time="—",dur="—";
   try{
-    var env=await TianShuAPI.diagnosticsRun();
-    if(env.status==="error"||!env.data.detects.length)throw Error("诊断快照不可用");
-    DETECTS=env.data.detects;
-    showDiagnosticReceipt(env.data.raw);
-    $("#detectBar").style.width="100%";
-    $("#detectStamp").textContent=env.data.partialErrors.length?"部分接口不可用":"已读取 · 见逐项状态";
+    const env=await (pending||TianShuAPI.diagnosticsRun());
+    if(!bootView.isConnected||!editorMenu())return;
+    const received=Date.parse(env?.receivedAt);
+    if(Number.isFinite(received))time=clock(new Date(received));
+    if(!pending)dur=((performance.now()-t)/1000).toFixed(1)+"s";
+    if(["LOCKED","READ_ONLY"].includes(env?.error?.code)){
+      stamp=env.error.code==="LOCKED"?"请重新登录":"当前权限不可见";
+      DETECTS=[{name:"检测中心",obj:"身份核验",result:"unk",why:env.error.message}];
+    }else{
+      if(env?.status==="error"||!env?.data?.detects?.length)throw Error("诊断快照不可用");
+      DETECTS=env.data.detects;
+      showDiagnosticReceipt(env.data.raw);
+      $("#detectBar").style.width="100%";
+      stamp=env.data.partialErrors.length?"部分接口不可用":"已读取 · 见逐项状态";
+    }
   }catch(err){
     DETECTS=[{name:"检测中心",obj:"/api/diag",result:"unk",why:"本次读取失败，请重试"}];
-    $("#detectStamp").textContent="读取失败";
   }finally{
-    var time=clock(new Date()),dur=((Date.now()-t)/1000).toFixed(1)+"s";
-    detectState=DETECTS.map(function(d){return {st:d.result,time:time,dur:dur}});
-    $("#detectProgress").textContent="本次读取 "+time+" · 共 "+DETECTS.length+" 项";
-    if($("#detectSummaryStamp"))$("#detectSummaryStamp").textContent="上次读取 "+time;
-    if($("#dLast"))$("#dLast").textContent=time;
-    detecting=false;btn.disabled=false;renderDetects();
+    detecting=false;
+    if(bootView.isConnected&&editorMenu()){
+      $("#detectStamp").textContent=stamp;
+      detectState=DETECTS.map(d=>({st:d.result,time,dur}));
+      $("#detectProgress").textContent="本次读取 "+time+" · 共 "+DETECTS.length+" 项";
+      if($("#detectSummaryStamp"))$("#detectSummaryStamp").textContent="上次读取 "+time;
+      if($("#dLast"))$("#dLast").textContent=time;
+      btn.disabled=false;renderDetects();
+    }
   }
 }
 async function runDetect(i,done){
@@ -11940,12 +11968,8 @@ function finishBootCards(){
   late("strategy",env=>{
     if(useFormReceipt(env)){renderForms();renderStrategyGrid()}
   });
-  late("diagnostics",(env,data)=>{
-    if(detectTurn||detecting)return;
-    DETECTS=data.detects||[];
-    detectState=DETECTS.map(()=>({st:"idle",time:"—",dur:"—"}));
-    showDiagnosticReceipt(data.raw);renderDetects();
-  });
+  const diagnosticRead=boot.pending?.get("diagnostics")||boot.diagnostics;
+  if(current()&&diagnosticRead&&!detectTurn)void refreshDiagnostics(diagnosticRead);
   late("review",(env,data)=>{
     if(reviewSeq)return;
     REVIEW_DAYS=data.days||[];reviewCases=data.cases;
@@ -11994,12 +12018,13 @@ function finishBootCards(){
 // Display only. Keep selections, strategy proofs, holdings and their
 // original timestamps intact. All visible cards share one symbol lookup.
 var viewQuotes,progressTimer;
+var displayBatchTime,displayBatchProgress;
 function writeChanged(node,value){
   if(node&&node.textContent!==value)node.textContent=value;
 }
 function showMarketProgress(){
   clearTimeout(progressTimer);
-  const el=$("#marketProgress"),p=TianShuAPI.marketProgress(currentReceipt);
+  const el=$("#marketProgress"),p=displayProgress();
   if(!p||p.expires<=Date.now()){el.hidden=true;writeChanged(el,"");return}
   el.hidden=false;
   el.title="最近接收 "+timeText(p.at)+"，所列只数为已收报价，不代表入选或已完成扫描";
@@ -12101,7 +12126,14 @@ if(isLive()){
   viewQuotes=TianShuAPI.marketFeed({
     visible:()=>bootView.isConnected&&editorMenu()&&!paused&&!document.hidden&&
       !!TianShuAPI.marketDisplaySession(currentReceipt),
-    targets:visibleQuoteTargets
+    targets:visibleQuoteTargets,
+    progress:(p,at)=>{
+      if(at<displayBatchTime||!bootView.isConnected||!editorMenu())return;
+      if(at===displayBatchTime&&p&&displayBatchProgress&&p.started===displayBatchProgress.started&&
+         p.revision<displayBatchProgress.revision)return;
+      displayBatchTime=at;displayBatchProgress=p;
+      showMarketProgress();
+    }
   });
   $("#searchFold")?.addEventListener("toggle",()=>viewQuotes.request());
   viewQuotes.request();
@@ -12114,7 +12146,19 @@ if(isLive()){
   const listen=async()=>{
     const turn=++streamTurn;
     stopMarket?.();
-    const stop=await TianShuAPI.observeMarket({visible,read:()=>{
+    let lastPreviewRead=-Infinity;
+    const stop=await TianShuAPI.observeMarket({visible,preview:()=>{
+      if(!visible()||!editorMenu())return false;
+      if(TianShuAPI.marketDisplaySession(currentReceipt)&&visibleQuoteTargets().length){
+        viewQuotes.request(true);
+        return true;
+      }
+      // No visible stock yet. Read the first observed page immediately.
+      // The normal dashboard refresh carries subsequent progress and gaps.
+      if(partialMarket()||performance.now()-lastPreviewRead<4000)return true;
+      lastPreviewRead=performance.now();
+      return false;
+    },read:()=>{
       if(!visible())return;
       viewQuotes.request(true);
       if(chKey.fetching){chKey.changedDuringRead=true;return;}

@@ -6,7 +6,7 @@
  * so it is not a second market/scheduling/data base. Absence is explicit
  * (unknown / stale / legal-close / true-zero), never filled with zero.
  */
-const {resolveEvidenceUpstream,validateRegistry,sourceLineage}=require('./data-source-lineage');
+const {resolveEvidenceUpstream,sourceLineage}=require('./data-source-lineage');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const {researchInstant}=require('./observed-market-timing');
 const {readResearchCalendar,symbolExchange}=require('./research-calendar-source');
@@ -58,7 +58,9 @@ function quoteIdentity(row,context){
  // remains explicit and must not smuggle a numeric zero into the observed set.
  if(state==='observed'&&(typeof price!=='number'||!Number.isFinite(price)||price<=0))return null;
  if(state!=='observed'&&price!==undefined&&price!==null)return null;
- validateRegistry();
+ // resolveEvidenceUpstream starts with requireCatalogue() on this same
+ // immutable registry. Do not rebuild the full access/class histogram for
+ // each security in the normalization and coverage passes.
  const evidence=resolveEvidenceUpstream(row.sourceId);
  // MD08: an unregistered route and a registered multi-upstream wrapper are
  // different diagnoses. Both stay unresolved; only the registry decides which.

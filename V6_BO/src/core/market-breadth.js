@@ -320,6 +320,66 @@ function currentMarketRows(input,now=Date.now(),scope=null){
   marketCapCoverage:null,marketCapBiasStatus:'unknown-independent-denominator-unavailable',
   fullMarketCertified:false,decisionEligible,decisionMissingReason}};
 }
+// Descriptive 10-minute observations only. Never supply a row, a score or
+// an execution permission to currentMarketRows or the trading environment.
+const baseDisplayInputs=new WeakMap();
+function baseDisplayRows(rows,publishedAt,version){
+ const saved=baseDisplayInputs.get(rows);
+ // A mutable in-process row can receive a correction without a new array.
+ // Retain only the exact publication. Recheck withdrawals and TTL on every read.
+ if(saved&&saved.at===publishedAt&&saved.version===version&&saved.current())
+  return saved.items;
+ const {baseQuoteEligibility,quoteChangePercent,BASE_QUOTE_MAX_AGE_MS}=require('./quote-observation-view');
+ const day=aShareCalendarDate(publishedAt),groups=new Map(),items=[];
+ for(const row of rows){
+  if(typeof row?.code!=='string'||!CODE.test(row.code))continue;
+  groups.set(row.code,groups.has(row.code)?null:row);
+ }
+ for(const [code,row] of groups){
+  if(!row||row.tradeDate!==day||row.symbol!=null&&row.symbol!==code||row.priceBasis!=='unadjusted'||
+     row.securityType!=null&&!['stock','a-share','A股'].includes(row.securityType)||
+     !['eastmoney','tencent'].includes(row.quoteSource)||row.pctChange!=null&&row.pctChange!==row.pct||
+     row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
+     row.suspended||row.halt||row.tradable===false||artificial(row)||conflict(row)||
+     !positiveTradeVolume(row)||quoteChangePercent(row)===null||row.pct < -100)continue;
+  const q=baseQuoteEligibility(row,publishedAt,publishedAt);
+  if(!q.screeningEligible)continue;
+  items.push({code,at:q.quoteAt,receivedAt:q.receivedAt,pct:row.pct,price:row.price,source:q.quoteSource,
+    until:Math.min(q.quoteAt+BASE_QUOTE_MAX_AGE_MS,q.validUntil??Infinity)});
+ }
+ if(rows.length>=250)baseDisplayInputs.set(rows,{at:publishedAt,version,items,current:require('./quote-batch-watch').watchQuoteBatch(rows)});
+ return items;
+}
+function displayBreadth(state,now,session){
+ const {continuousDeadline}=require('./market-snapshot-quote-time');
+ const {publicationDenials}=require('./quote-publication-order');
+ const {BASE_QUOTE_MAX_AGE_MS}=require('./quote-observation-view');
+ const {stocks:rows,stocksAt:publishedAt,stocksVersion:version}=state;
+ if(!Array.isArray(rows)||!rows.length||typeof version!=='string'||!/^[a-f0-9]{64}$/.test(version)||
+    !Number.isSafeInteger(now)||now<=0||now>MAX_MARKET_INSTANT||!Number.isSafeInteger(publishedAt)||
+    publishedAt<=0||publishedAt>now||now-publishedAt>BASE_QUOTE_MAX_AGE_MS||
+    state.marketFrozen||state.isSnapshot||state.snapshotRetained||conflict(state))return null;
+ const day=aShareCalendarDate(now),end=continuousDeadline(now);
+ if(!end||end!==continuousDeadline(publishedAt)||typeof session!=='function'||session(day)!==true)return null;
+ const denied=publicationDenials(state,now,true),sources=new Set();
+ let adv=0,dec=0,flat=0,oldest=end,newest=0,receivedAt=0,validUntil=end;
+ for(const row of baseDisplayRows(rows,publishedAt,version)){
+  const stop=denied.get(row.code),same=state.lastPx?.get?.(row.code);
+  if(stop&&stop.expired!==false||same?.quoteAt>=row.at&&(same.priceConflict||same.incompleteWire||
+     same.quoteAt===row.at&&(same.p!==row.price||Number.isFinite(same.display?.pct)&&same.display.pct!==row.pct)))continue;
+  const until=Math.min(row.until,stop?.validUntil??end);
+  if(until<now)continue;
+  if(row.pct>0)adv++;else if(row.pct<0)dec++;else flat++;
+  oldest=Math.min(oldest,row.at);newest=Math.max(newest,row.at);
+  receivedAt=Math.max(receivedAt,row.receivedAt);validUntil=Math.min(validUntil,until);
+  sources.add(row.source);
+ }
+ const observed=adv+dec+flat;
+ return observed?{kind:'base-quote-sample',day,snapshotVersion:version,inputRows:rows.length,observed,
+  adv,dec,flat,sources:[...sources].sort(),quoteAt:oldest,newestQuoteAt:newest,receivedAt,publishedAt,validUntil,
+  quoteWindowMs:BASE_QUOTE_MAX_AGE_MS,completeForScope:false,decisionEligible:false,
+  canTrade:false,canNotify:false,verifiedLive:false}:null;
+}
 // FD139 is a descriptive percentage for this one sample. The roster, when
 // present, is an independent coverage denominator, never the ratio divisor.
 function publishedBreadthCount(mood,observedAt,snapshotVersion){
@@ -373,4 +433,4 @@ function turnoverSample(rows){
    amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
    volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
 }
-module.exports={observedRows,publishedBreadthCount,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
+module.exports={displayBreadth,observedRows,publishedBreadthCount,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};

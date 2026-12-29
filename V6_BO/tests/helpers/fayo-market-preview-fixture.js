@@ -31,6 +31,8 @@ function install(dir,day,codes){
     await new Promise(resolve=>setImmediate(resolve));
     if(!options)throw Error('no sweep '+await job);
    }
+   // Ordinary publication signal, never a quote or an extra data source.
+   if(op==='invalidate')sseSendEdit('market',{changed:true});
    if(op==='batch'){
     const timing={provider:'eastmoney',startedAt,receivedAt:Date.now(),attemptEndedAt:Date.now(),
      outcome:'returned',sourceRows:rows.length,page:1,...meta};

@@ -37,7 +37,7 @@ import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import { stockTactics } from './tactics-view.js';
 import {archivedDividendPanel} from './dividend-evidence-view.mjs';
-import {cardMeasure,dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,cardQuoteExpiry,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
+import {cardMeasure,dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,cardQuoteExpiry,currentDistribution,currentBreadthSample,baseBreadthSample,intradayMarketTime} from './market-evidence.js';
 export {projectDecisionBrief};
 import {h,updateReadout,createExpiryRepaint,button,empty,section,field,format,money,percent,direction,dateTime,dayLabel,note,icon,safeLink,table,plainResearchMeaning,professionalDetails} from './ui.js';
 
@@ -870,10 +870,10 @@ export function distributionPanel(state,requestedDay){
  const r=sessionDistribution(state,day,requestedDay===undefined);
  if(!r){
   if(requestedDay!==undefined||!liveMarket(state))return null;
-  const sample=currentBreadthSample(state);
+  const sample=baseBreadthSample(state)||currentBreadthSample(state);
   return h('section',{class:'fy-distribution','aria-label':'当前盘中统计待核验'},h('h3',{},'当前盘中统计不可用'),
    h('p',{},'尚未取得同交易日、有效时点和明确统计范围的全市场分布。历史收盘参考另列。'),
-   sample?h('div',{},h('h4',{},'盘中行情样本（非全市场）'),h('p',{},sample.day+' · 快照 '+dateTime(sample.at)+' · '+sample.source+' · 已采集 '+format(sample.count,0)+' 只 · 源端统计时点待核验'),
+   sample?h('div',{},h('h4',{},sample.market||'盘中行情样本（非全市场）'),h('p',{},sample.day+' · 快照 '+dateTime(sample.at)+' · '+sample.source+' · 已采集 '+format(sample.count,0)+' 只 · 源端统计时点待核验'),
     h('div',{class:'fy-count-strip'},[['上涨',sample.adv],['下跌',sample.dec]].map(([label,n])=>h('div',{},h('span',{},label),h('strong',{},format(n,0)))))):null);
  }
  const intraday=r.kind==='market-distribution-intraday',local=r.kind==='local-close-breadth';
@@ -1071,11 +1071,17 @@ export function homeCommandReadout(state,{role,positions,now=Date.now()}={}){
  const source=state&&typeof state==='object'?state:{};
  const wide=sessionDistribution(source,
   closeSessionDay(source)||source.marketRecovery?.referenceDay,true,now);
+ const base=!wide&&baseBreadthSample(source,now);
  const basis=distributionBasis(source,wide,now);
+ if(base){
+  basis.deadline=base.until+1;
+  basis.label=base.market+' · '+base.count+' 家 · 最早 '+dateTime(base.at)+' · '+base.source+
+    (source.marketDistribution?' · '+basis.label:'');
+ }
  const scopeDetail=wide?[wide.scope,wide.day,wide.source,
   Number.isSafeInteger(wide.quoteAt)?'源端 '+dateTime(wide.quoteAt):'源端时点未提供',
   wide.kind==='market-distribution-intraday'?'盘中统计':'收盘参考'].join(' · '):
-  '未取得同口径同日分布记录，不拼接不同来源';
+  base?basis.label:'未取得同口径同日分布记录，不拼接不同来源';
  const count=value=>Number.isSafeInteger(value)&&value>=0?format(value,0)+' 家':'未判定';
  let amountBasis='成交额缺少同日可核对的记录。',amountDeadline=null;
  let amount='未判定',amountDetail='同日成交额未取得，不用异日或异口径数值填充';
@@ -1097,8 +1103,9 @@ export function homeCommandReadout(state,{role,positions,now=Date.now()}={}){
    amountDetail=(recovered.scope||'统计范围未提供')+' · '+recovered.date+' · '+
     recovered.source+'（与涨跌分布不同源，口径分列）';}
  }
- const cells=[['上涨',count(wide?.adv),scopeDetail],['下跌',count(wide?.dec),scopeDetail],
-  ['平盘',count(wide?.flat),scopeDetail],['涨停',count(wide?.upLimit),scopeDetail],
+ const counts=wide||base;
+ const cells=[['上涨',count(counts?.adv),scopeDetail],['下跌',count(counts?.dec),scopeDetail],
+  ['平盘',count(counts?.flat),scopeDetail],['涨停',count(wide?.upLimit),scopeDetail],
   ['跌停',count(wide?.downLimit),scopeDetail],['成交额',amount,amountDetail]];
  const signals=source.dashboard?.counts?.signals;
  const retained=source.isSnapshot||source.dashboard?.isSnapshot||source.closeSession;
@@ -1128,7 +1135,7 @@ export function homeCommandReadout(state,{role,positions,now=Date.now()}={}){
   paper:role!=='edit'?'模拟盘：所有者权限待核验':
    paperCount===null?'模拟盘：未判定 · 未返回模拟持仓名单':
    '模拟盘：持仓 '+paperCount+' 只（模拟口径，非申报持仓、非真实账户）'};
- return {day:wide?.day||null,cells,headline,headlineSummary,focused,nextplan,holding,
+ return {day:counts?.day||null,cells,headline,headlineSummary,focused,nextplan,holding,
   marketBasis:basis.label,amountBasis,deadlines:[basis.deadline,amountDeadline].filter(at=>at>now)};
 }
 export function marketOverviewCards(state){

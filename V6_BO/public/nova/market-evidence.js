@@ -766,6 +766,33 @@ export function currentBreadthSample(state,now=Date.now()){
   quality:q||null};
 }
 
+// A measured base sample is neither an exchange distribution nor a risk
+// input. Both layouts use the original oldest source time and earliest TTL.
+export function baseBreadthSample(state,now=Date.now()){
+ const d=state?.dashboard,b=d?.baseBreadth,c=state?.marketClock;
+ if(!b||b.kind!=='base-quote-sample'||c?.trading!==true||state.trading===false||
+    c.openDay===false||c.nextOpenAt!=null||c.day!==chinaDay(now)||b.day!==c.day||
+    [state,d,b].some(x=>x.isSnapshot||x.marketFrozen||x.snapshotRetained||x.locked||x.denied||
+      x.invalid===true||x.hidden||x.authenticated===false||x.sessionRole!=null&&x.sessionRole!=='edit')||
+    badQuote(b)||rejectedCurrent(b)||b.canTrade!==false||b.canNotify!==false||b.verifiedLive!==false||
+    b.completeForScope!==false||b.decisionEligible!==false||b.quoteWindowMs!==600000||
+    !fingerprint(b.snapshotVersion)||b.snapshotVersion!==d.snapshotVersion||b.publishedAt!==d.observedAt||
+    ![b.adv,b.dec,b.flat,b.inputRows,b.observed].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    b.adv+b.dec+b.flat!==b.observed||b.observed<1||b.observed>b.inputRows||
+    !Array.isArray(b.sources)||!b.sources.length||new Set(b.sources).size!==b.sources.length||
+    !b.sources.every(s=>['eastmoney','tencent'].includes(s)))return null;
+ const {quoteAt:at,newestQuoteAt:last,receivedAt,publishedAt,validUntil}=b;
+ const midnight=Date.parse(b.day+'T00:00:00+08:00');
+ const end=midnight+(now<midnight+780*60000?690:897)*60000;
+ if(!intradayMarketTime(at,b.day,now)||!priceTime(last)||!priceTime(receivedAt)||!priceTime(publishedAt)||
+    !priceTime(validUntil)||at>last||last>receivedAt||receivedAt>publishedAt||publishedAt>now||
+    validUntil>=end||validUntil<now||validUntil>at+600000||
+    state.now!=null&&(!priceTime(state.now)||state.now<publishedAt||state.now>now))return null;
+ return {at,knownAt:publishedAt,until:validUntil,count:b.observed,adv:b.adv,dec:b.dec,flat:b.flat,
+  ratio:100*b.adv/b.observed,day:b.day,decisionEligible:false,
+  source:b.sources.map(s=>s==='eastmoney'?'东财':'腾讯').join('、'),market:'10 分钟基础样本（非全市场）'};
+}
+
 // The distribution and the locally screened sample have separate clocks, universes and risk evidence.
 export function pulseBreadth(state,closeDay,now=Date.now()){
  const trading=state?.marketClock?.trading??state?.trading;
@@ -789,7 +816,22 @@ export function pulseBreadth(state,closeDay,now=Date.now()){
   separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
   scope:{day,market:dist.scope,source:dist.source,sample:dist.observed,total:dist.total,snapAt:dist.quoteAt,knownAt:dist.knownAt}
  };
- if(!sample)return null;
+ const base=trading?baseBreadthSample(state,now):null;
+ if(base){
+  const equal=sample&&sample.at===base.at&&sample.count===base.count&&
+    sample.adv===base.adv&&sample.dec===base.dec&&sample.quality?.excludedSymbols===0;
+  const limit=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:null;
+  return {expiresAt:base.until,riskFrom:risk?sample.knownAt:null,riskUntil:risk?riskUntil:null,
+   up:base.adv,down:base.dec,flat:base.flat,pct:compactBreadthRatio(base.ratio),
+   limitUp:equal?limit(mood.ztN,base.adv):null,
+   limitDown:equal&&mood.dtSrc!=='东财跌停池'?limit(mood.dtN,base.dec):null,
+   dtSrc:equal?quoteText(mood.dtSrc):null,
+   turnover:equal&&mood.turnoverSample?.observedAt===base.at?mood.turnoverSample:null,
+   risk:'未判定',judge:'样本按各股原报价时间统计，不代表全市场或即时信号',
+   separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
+   scope:{day,market:base.market,source:base.source,sample:base.count,total:null,snapAt:base.at,knownAt:base.knownAt}};
+ }
+ if(!sample||Object.hasOwn(state.dashboard,'baseBreadth'))return null;
  const q=sample.quality,universe=q?.universeSize;
  const count=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:null;
  // A separate exchange limit-down pool is not a subset of the quoted sample.

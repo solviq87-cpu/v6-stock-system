@@ -169,7 +169,8 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
     }
    }
   }
-  const validFunds=fresh&&(base?baseMainFlowAtTick:mainFlowAtTick)(row,at);
+  const validFunds=fresh&&row.fundsMethod==='vendor-order-size-estimate'&&
+    (base?baseMainFlowAtTick:mainFlowAtTick)(row,at);
   for(const key of fieldNames){
    const f=result.byField[key];
    const v=key==='volume'?m.volumeShares:key==='amount'?m.amountYuan:
@@ -182,7 +183,10 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
    }
    f.valid++;if(v===0)f.zero++;
    if(key==='speed'||key==='amount'&&check==='review')continue;
-   if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&!(base?baseProviderQuoteEvidence:providerQuoteEvidence)(row,key,at))continue;
+   // fresh has already run baseQuoteEligibility against this exact row
+   // at this cutoff. Still verify the independent field, unit and clocks.
+   if((key==='volumeRatio'||key==='fiveMinuteChangePct')&&(!fresh||
+      !(base?providerQuoteEvidence(row,key,at,BASE_QUOTE_MAX_AGE_MS):providerQuoteEvidence(row,key,at))))continue;
    if(funds.has(key)?validFunds:fresh){
     f.usable++;
     if(row.fieldEvidence?.[key])f.supplemented++;
@@ -198,7 +202,7 @@ function speedCoverage(groups,roster,at,disputed=new Set(),baseStart=null){
   if(Number.isSafeInteger(row.quoteAt)&&row.quoteAt>0&&at-row.quoteAt>(base?BASE_QUOTE_MAX_AGE_MS:QUOTE_NOTIFY_MAX_AGE_MS)){
    p.expired++;result.expired++;continue;
   }
-  const proof=base?(fresh&&baseProviderQuoteEvidence(row,'speed',at)):nativeSpeedEvidence(row,at);
+  const proof=base?(fresh&&providerQuoteEvidence(row,'speed',at,BASE_QUOTE_MAX_AGE_MS)):nativeSpeedEvidence(row,at);
   if(!proof||aShareCalendarDate(proof.quoteAt)!==roster.day){p.blocked++;continue;}
   p.usable++;result.sourceUsable++;
   result.byField.speed.usable++;
@@ -525,8 +529,8 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     (!bound&&contradicts(priorStage?.q,row,at))||(conflict(first)&&!newerThan(first))||
     (priorStage?.disputed&&!newerThan(priorStage));
    if(scoped&&disputed)disputedCodes.add(code);
-   if(base&&scoped&&row&&!disputed){
-    const check=baseQuoteEligibility(row,at);
+   const check=base&&scoped&&row&&!disputed?baseQuoteEligibility(row,at):null;
+   if(check){
     if(check.missingReason==='base-window-expired')base.expired++;
     else if(check.eligible){
      if(row.receivedAt<startedAt)base.priorReceipt++;
@@ -563,13 +567,19 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     if(completeDiscoveryFields(row,at))inputs.complete++;
    }
    let rescued=false;
+   // Local to this synchronous publication. Do not reuse a prior input
+   // (even for the same code) or carry a validity decision into another tick.
+   const view=row&&quoteObservationView(row,at);
+   const retained=row&&retainableQuote(row);
+   const usableTime=retained&&Number.isFinite(row.pct)&&view.quoteStatus==='recent-unverified'&&
+     !view.missingReason&&view.tradeDate===day;
    if(primary){
     const stats=result.sourceComparison;
     if(!roster.codes.has(code))stats.outsidePublished++;
     else if(row){
      const original=primary.seen.get(code);
      if(disputed)stats.conflicts++;
-     else if(validAt(row,at)){
+     else if(usableTime){
       if(row.quoteSource==='eastmoney')stats.primaryPublished++;
       if(row.quoteSource==='tencent'){
        stats.backupPublished++;
@@ -582,13 +592,12 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     }
    }
    if(!row){result.duplicateCodes++;continue;}
-   const view=quoteObservationView(row,at);
    let quality='unknown';
    if(view.quoteStatus==='recent-unverified'&&!view.missingReason){
     result.withinWindowAtPublication++;
     if(scoped&&!disputed){
      result.listingWithinWindow++;
-     quality=validAt(row,at)?'usableTime':'incomplete';
+     quality=usableTime?'usableTime':'incomplete';
      // An auction or lunch print received seconds after opening is not
      // an observation from the new continuous session. A retransmitted
      // packet from an older batch is not new coverage for this round.
@@ -600,7 +609,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
      }
     }
    }
-   else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retainableQuote(row)&&
+   else if(view.quoteStatus==='stale'||row.quoteFreshness==='stale'&&retained&&
       view.quoteAgeMs>QUOTE_NOTIFY_MAX_AGE_MS&&view.receivedAt>=view.quoteAt&&view.receivedAt<=at&&
       view.quoteSource&&Number.isFinite(row.price)&&row.price>0&&(!row.tradeDate||row.tradeDate===view.tradeDate)){
     result.staleAtPublication++;
@@ -608,7 +617,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
     // the provider, or midnight rollover to a slow scan.
     const {quoteAt,receivedAt,tradeDate}=view;
     if(!quoteAt||!receivedAt||receivedAt<quoteAt||receivedAt>at||tradeDate!==day||
-       !retainableQuote(row)||view.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS)quality='unclassified';
+       !retained||view.quoteAgeMs<=QUOTE_NOTIFY_MAX_AGE_MS)quality='unclassified';
     else if(receivedAt-quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)quality='beforeReceipt';
     else quality='afterReceipt';
     result.expiry[quality]++;
@@ -618,7 +627,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    // denominator. Raw all-row counters above are retained for diagnosis.
    if(scoped)scoped[disputed?'conflict':quality]++;
    const saved=staged.get(code);
-   const usable=!disputed&&saved&&saved.at<=at&&bound&&retainableQuote(row);
+   const usable=!disputed&&saved&&saved.at<=at&&bound&&retained;
    if(movement?.candidate(row)){
     const m=result.movement;
     m.candidates++;
@@ -667,7 +676,7 @@ function createMarketBatchEvidence({clock=Date.now,active,readHistory,readFunds,
    // A stale assessment is historical evidence only. The radar rechecks
    // the tick, history, trading session and evaluation key again at dequeue.
    if(saved.key!==null&&quoteUseEligibility(row,at).canNotify)prepared.set(code,saved);
-   else if(saved.key!==null&&base&&scoped&&row.receivedAt>=startedAt&&baseQuoteEligibility(row,at).screeningEligible)
+   else if(saved.key!==null&&check?.screeningEligible&&row.receivedAt>=startedAt)
     basePrepared.set(code,saved);
   }
   for(const p of patterns){

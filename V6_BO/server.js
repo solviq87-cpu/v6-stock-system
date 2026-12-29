@@ -4964,7 +4964,7 @@ function marketSnapshotRuntime() {
       // leave a partially published universe carrying a misleading version.
       const previousPx = S.lastPx;
       if (previousPx instanceof Map) S.lastPx = previousPx.clonePriceCache?.() || new Map(previousPx);
-      try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
+      try { ingestPx(rows,{publicationPending:true}); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
       preview.committed();
@@ -8232,7 +8232,7 @@ async function tick() {
     // An omitted stock is an observation gap, even when other stocks succeeded.
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
-    ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
+    ingestPx(snaps,{publicationPending:!!focusDisplay}); // preview.finish owns the public display hint when present.
     try{focusDisplay?.finish(snaps);}catch{/* Display only. */}
     if(typeof finishSector==='function'){finishSector(snaps);finishSector=null;}
     const alerts = [];let watchChanged=false;
@@ -20492,6 +20492,18 @@ function ingestPx(rows) {
   // Carry source denials across staged publications, and discard them with an explicit cache clear.
   if(rejected.length&&!(S.lastPx instanceof QuotePriceCache))S.lastPx=new QuotePriceCache(S.lastPx);
   withdrawRejected(rejected,t,code=>S.lastPx.get(code)?.wireQuote,row=>quarantine(S.lastPx,S.lastPx.get(row.code),row,t),rateFor,S.lastPx);
+  // A committed focus write can arrive without a provisional display (for
+  // example, before the exchange roster). Re-read the owner's existing C03
+  // projection, including withdrawals. Do not broadcast private-only seats,
+  // partial commits, prices, codes or a grant to read an unverified wire.
+  if(!arguments[1]?.publicationPending&&rows!==S.stocks&&typeof sseSendEdit==='function'&&
+     Array.isArray(S.candidatePool)&&S.candidatePool.length){
+    try{
+      if(!SSE.size)return;
+      const codes=new Set(S.candidatePool.map(row=>row?.code));
+      if(rows.some(r=>codes.has(r?.code)&&/^\d{6}$/.test(r?.code)))sseSendEdit('market',{changed:true});
+    }catch{/* A display listener must never affect price admission. */}
+  }
 }
 function paperPrices() {
   const m = new Map(), observations = new Map(), rejected = new Map(), t = Date.now();
@@ -26042,7 +26054,10 @@ function _write(set, evt, data) {
   if (!set.size) return;
   // Opaque per-broadcast transport identity, not a business revision or replay cursor.
   // No sequence gaps reveal private events; retain existing event name and data.
-  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\nid: fayo1-${require('node:crypto').randomUUID()}\n\n`;
+  // A comment is ignored by older SSE clients. A matching reader can fetch
+  // only the visible quote batch. Final publications always cause full reads.
+  const lane=evt==='market'&&data?.incremental===true&&data.changed===true?': fayo-display-only\n':'';
+  const payload = `event: ${evt}\ndata: ${JSON.stringify(data || {})}\nid: fayo1-${require('node:crypto').randomUUID()}\n${lane}\n`;
   for (const res of [...set]) {
     // 每次广播前重新验证云端设备会话，避免撤权后直到下一次心跳前仍接收推送。
     // 对没有通过本路由登记的旧连接保守拒绝，避免越权。

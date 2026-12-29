@@ -112,7 +112,7 @@ export function visibleObservation(entry,now=Date.now()){
 
 // The existing state / stream controller drives reads. Only the current
 // viewport subscribes, and coincident cards share one request per 50 codes.
-export function createDisplayReader({api,visible,targets,signal,now=Date.now,page=globalThis.document}){
+export function createDisplayReader({api,visible,targets,signal,progress,now=Date.now,page=globalThis.document}){
  const prices=new Map();
  let active=null,queued=false,dirty=false,closed=false,lastKey='',lastAt=-Infinity;
  const expiry=createExpiryRepaint({signal,page,now,repaint:paint});
@@ -147,10 +147,11 @@ export function createDisplayReader({api,visible,targets,signal,now=Date.now,pag
    try{
     const batch=await api('/api/search?codes='+codes.join(','),{signal:owner.signal,timeoutMs:1700});
     if(closed||owner.signal.aborted||active!==request||!visible())return;
-    const projected=projectDisplayBatch(batch,codes,now());
+    const time=now(),projected=projectDisplayBatch(batch,codes,time);
     if(!projected)return;
     for(const item of projected)prices.set(item.code,combineDisplay(prices.get(item.code),item));
     paint();
+    if(progress)progress(progressOf(batch,time),batch.now);
    }catch{/* Isolate a missing projection. The last valid tick still expires. */}
   };
   const jobs=[];

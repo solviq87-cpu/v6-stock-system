@@ -7,7 +7,7 @@ import {createQuoteTrail} from './stock-timeline.js';
 import {readContext} from './shortline/context.mjs';
 import {h,button,field,formButton,icon,note,empty,dateTime,dayLabel,privateChallenge,createReadingMode,createThemePreference,createExpiryRepaint,scrubSensitiveString} from './ui.js';
 import {projectSearchResults,searchObservation} from './search-evidence.mjs';
-import {createClient,createWorkspaceReader,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
+import {createClient,localDashboard,createWorkspaceReader,getSession,saveSession,deviceId,retainMarket,createSnapshotPoller,SNAPSHOT_POLL_MS,SNAPSHOT_POLL_CLOSED_MS,createStateRefreshQueue,createLatestReadGuard,subscribeReadListener,runReadConsumer,publishReadListeners,stateEventReadOptions,stateEventAffectsRoute,stateResearchChanged,followStateStream,createSessionRead,createTransportMonitor,assertAuthoritySnapshot,createNetworkStream,initialSnapshot,createRevisionHintGate} from './client.js';
 import {renderPulse,renderOpportunities,createStockDrawer,rowsFrom,POOLS,renderDailyReview,reviewDate,projectClosingWorkspace} from './market.js';
 import {renderTerminalOverview,renderReferenceReview} from './terminal-workbench.js';
 import {createChannelStatusReader} from './push-log-readout.mjs';
@@ -894,7 +894,7 @@ async function enter(nextRole) {
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
  // An offline browser hint does not prove the authenticated same-origin backend
  // is unreachable (for example a local Windows/WSL deployment). Read it once.
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,interval:250,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,interval:250,visible:()=>document.visibilityState==='visible'&&(navigator.onLine!==false||localDashboard()),read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
  controller.quotes=attachMarketDisplay({api,signal:controller.signal,receipt:()=>state});
  await initialSnapshot({signal:controller.signal,online:navigator.onLine!==false,
   subscribe:first=>subscribeChanges(controller,first),
@@ -913,17 +913,22 @@ async function enter(nextRole) {
  }).catch(()=>{});
 }
 function subscribeChanges(controller,first) {
- // All data events invalidate the authoritative snapshot, even outside trading
- // hours. The session queue coalesces bursts without dropping in-flight changes.
- return createNetworkStream({signal:controller.signal,run:streamSignal=>followStateStream({
+ // A preview only invalidates displayed symbols. A commit, reconnect or
+ // legacy frame still invalidates the authoritative snapshot.
+ return createNetworkStream({signal:controller.signal,
+  localReady:()=>role==='edit'&&controller===sessionController&&!client.changed(),
+  run:streamSignal=>followStateStream({
   signal:streamSignal,
   observe:(kind,value)=>{if(role&&controller===sessionController&&!controller.signal.aborted&&!streamSignal.aborted){
    transportMonitor.observe(kind,value);
    if(kind==='connected')streamReady.dispatchEvent(new Event('connected'));
   }},
-  invalidate:type=>{
+  invalidate:(type,preview)=>{
    if(!role||controller!==sessionController||controller.signal.aborted||streamSignal.aborted||first(type))return;
-   if(type==='market')controller.quotes?.request(true);
+   if(type==='market'){
+    controller.quotes?.request(true);
+    if(preview&&state)return;
+   }
    void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
    const token=getSession();

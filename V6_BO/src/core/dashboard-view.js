@@ -8,7 +8,7 @@ const {quoteChangePercent,baseQuoteEligibility,negativeQuoteDeclaration,declared
 const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {publicationDenials}=require('./quote-publication-order');
 const {aShareCalendarDate}=require('./a-share-calendar');
-const {publishedBreadthCount}=require('./market-breadth');
+const {publishedBreadthCount,displayBreadth}=require('./market-breadth');
 const {boundedIndexObservation}=require('./session-index-feed');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
@@ -633,6 +633,8 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  return {sixPhotoBackups:require('./six-photo-backups').readSixPhotoBank(process.env.V6_SIX_PHOTO_FILE),publicQuoteProbe:require('./public-quote-probe').readPublicQuoteProbe(process.env.V6_PUBLIC_QUOTE_PROBE_FILE),parallelMarket:require('./parallel-market').readParallelMarket(process.env.V6_PARALLEL_MARKET_FILE),riskEvidence,schemaVersion:1,observedAt:observed?state.stocksAt:null,indexObservedAt:number(state.idxRt?.at),
    snapshotVersion:snapshotVersionFor(state),
    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
+   // Legacy receipts without a constituent list retain only their own verified counts.
+   ...(Array.isArray(state.stocks)?{baseBreadth:displayBreadth(state,now,meta.measureSession)}:{}),
    indices:dashboardIndices(state.idxRt?.items).map(x=>({...quoteObservationView(x,now),validUntil:quoteConstraints(x).validUntil,code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
      turnoverAmountYuan:Number.isSafeInteger(x.turnoverAmountYuan)&&x.turnoverAmountYuan>0?x.turnoverAmountYuan:null})),
    mood:{turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:total?100*up/total:null,
