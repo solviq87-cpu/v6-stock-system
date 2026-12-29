@@ -66,7 +66,7 @@ async function main(){
     p.on('response',async r=>{
      if(new URL(r.url()).pathname!=='/api/state')return;
      try{const j=await r.json(),d=j.dashboard;
-      responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,
+      responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,trading:j.marketClock?.trading,close:j.closeSession?.day,
         retained:j.snapshotRetained,frozen:j.marketFrozen,at:d?.observedAt,finished:d?.candidateDisplay?.finishedAt,pending:d?.candidateDisplay?.pending,
         count:d?.counts?.focused,index:d?.indices?.length,
         version:d?.snapshotVersion?.slice(0,5),
@@ -91,7 +91,7 @@ async function main(){
      const shown=await p.evaluate(mobile=>{
       const text=selector=>(document.querySelector(selector)?.textContent||'').replace(/\s+/gu,' ').trim();
       const face=document.querySelector('#poolList .face-quote');
-      return {stamp:text('#poolStamp'),detail:text('#poolList').slice(0,360),
+      return {desk:text('#deskStampC03'),kpi:text('#kpiRow').slice(0,112),stamp:text('#poolStamp'),detail:text('#poolList').slice(0,360),
        home:text(mobile?'#homeStockList':'#dashOppRows').slice(0,180),count:text('#homeFocusNote'),
        error:document.querySelector('#degradeNote.show')?text('#degradeNote'):'',
        quote:text('#poolList [data-pool-observation]'),record:text('#poolList .sf-price .pr'),
@@ -112,7 +112,7 @@ async function main(){
      if(!auto)await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
      await r;await p.waitForTimeout(420);
     }
-    return {width,p,c,read,tab,advance,responses,errors};
+    return {width,p,c,read,tab,activate,advance,responses,errors};
    }));
    const both=(fn)=>Promise.all(views.map(fn));
 
@@ -184,7 +184,10 @@ async function main(){
      check(shown.active===tab&&shown.detail.includes(code)===(member&&(tab==='ranked'||focusCount===1)),'pool');
      check(shown.home.includes(code)===member,'home');
      check(shown.count.includes(focusCount==null?'重点只数未判定':'重点 '+focusCount+' 只'),'count');
-     if(tab==='focused'&&focusCount===0)check(shown.stamp==='零命中','completed empty');
+     if(tab==='focused'&&focusCount===0){
+      check(shown.stamp==='零命中','completed empty');
+      check(shown.desk.includes('重点 0 只')&&!shown.desk.includes('重点 1 只'),'desktop count');
+     }
      if(!member)check(shown.stamp==='未判定'&&!shown.quote,'unverified');
     });
     await expect('initial','focused',1,true);
@@ -209,13 +212,16 @@ async function main(){
    await verify('connected',({live,shown,row,check})=>{
     check(live.day===day&&row.code==='600000'&&shown.detail.includes(row.code)&&shown.home.includes(row.code),'visible');
    });
-   await both(async v=>{
-    await v.c.setOffline(true);
-    const fail=v.p.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
-    await v.p.clock.setFixedTime(disconnect+17000);
-    await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
-    await fail;await v.p.waitForTimeout(480);
-   });
+   async function offline(t){
+    await both(async v=>{
+     await v.c.setOffline(true);
+     const fail=v.p.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
+     await v.p.clock.setFixedTime(t);
+     await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+     await fail;await v.p.waitForTimeout(480);
+    });
+   }
+   await offline(disconnect+17000);
    await verify('offline',({shown,check})=>{
     check(shown.error.includes('无法连接服务')&&!shown.quote.includes('独立观察')&&shown.home.includes('非即时'),'not live');
    });
@@ -224,13 +230,55 @@ async function main(){
    await update(reconnect,fresh,true);
    await verify('reconnected',({live,row,shown,check})=>{
     check(live.at===fresh.stocksAt&&row.code==='600001'&&shown.detail.includes(row.code)&&
-      shown.home.includes(row.code)&&!/(?:600000)/.test(shown.home+shown.detail),'new publication');
+      shown.home.includes(row.code)&&!/600000/.test(shown.home+shown.detail),'new publication');
+   });
+
+   // The retained morning quote is not a closing archive. A new afternoon
+   // batch can publish to the still-open card, even before the index.
+   const beforeLunch=Date.parse(day+'T11:29:58+08:00'),morning=batch(6,beforeLunch);
+   await update(beforeLunch,morning);
+   await verify('morning',({live,shown,check})=>{
+    check(live.trading&&!live.frozen&&shown.detail.includes('600000'),'morning selection');
+   });
+   await update(beforeLunch+60000,morning);
+   await verify('lunch',r=>{
+    held(r);
+    r.check(r.live.day===day&&!r.live.close&&!r.shown.desk.includes('休市快照'),'no close receipt');
+   });
+   const pm=Date.parse(day+'T13:00:30+08:00'),afternoon=batch(9,pm,'600001');
+   const published=({live,shown,check})=>check(live.day===day&&live.trading&&live.at===afternoon.stocksAt&&
+     shown.detail.includes('600001')&&shown.home.includes('600001')&&shown.count.includes('重点 1 只'),'afternoon selection');
+   await update(pm,afternoon);
+   await verify('afternoon',published);
+   const unavailable=({shown,check})=>{
+    check(shown.error.includes('无法连接服务'),'offline');
+    check(!/60000[01]/.test(shown.detail+shown.home)&&!shown.quote,'no current selection');
+    check(shown.count.includes('重点只数未判定')&&shown.stamp==='未判定'&&
+     ![shown.desk,shown.kpi].some(v=>v.includes('重点 1 只')),'unknown counts');
+   };
+   await offline(pm-7000);
+   await verify('clock-before-receipt',unavailable);
+   await both(v=>v.c.setOffline(false));
+   await update(pm+6000,afternoon);
+   await verify('clock-restored',published);
+   await offline(pm+45000);
+   await verify('offline-same-day',r=>{
+    published(r);
+    r.check(!r.shown.quote.includes('独立观察')&&r.shown.home.includes('非即时'),'retained not live');
    });
    const next=now+86400000;
-   await update(next,fresh);
+   await offline(next);
+   await verify('offline-next-open',unavailable);
+   await both(v=>v.tab('ranked'));
+   await verify('offline-ranked',unavailable);
+   await both(v=>v.tab('focused'));
+   await verify('offline-reopened',unavailable);
+   await both(v=>v.c.setOffline(false));
+   await update(next,afternoon);
+
    await verify('next-open',r=>{
     held(r);
-    r.check(r.live.day==='2026-12-29'&&r.live.at===fresh.stocksAt,'prior day preserved');
+    r.check(r.live.day==='2026-12-29'&&r.live.at===afternoon.stocksAt,'prior day preserved');
    });
    await both(v=>v.tab('ranked'));
    await verify('ranked-prior',held);
@@ -238,7 +286,7 @@ async function main(){
    await update(next+12000,today);
    await verify('next-live',({row,shown,live,check})=>{
     check(live.day==='2026-12-29'&&live.at===today.stocksAt&&row.code==='600000'&&
-     shown.detail.includes(row.code)&&shown.home.includes(row.code)&&!/(?:600001)/.test(shown.home+shown.detail),'new day');
+     shown.detail.includes(row.code)&&shown.home.includes(row.code)&&!/600001/.test(shown.home+shown.detail),'new day');
    });
    const owner=await x.relogin();assert(owner.body?.ok);
    const id=require('node:crypto').createHash('sha256').update(login.body.deviceToken).digest('hex');

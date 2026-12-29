@@ -6058,7 +6058,7 @@ window.TIANSHU_CLUES = [
       Object.assign(market,first);
       return new Set(first.home.map(i=>LIVE_STOCKS[i]));
     }
-    const current=!retained&&(market.focusPublication?.day===day||!market.marketFrozen&&
+    const current=!market.focusRetired&&!retained&&(market.focusPublication?.day===day||!market.marketFrozen&&
       activeFocusReceipt(market.raw,now)&&market.trading===true&&market.tradeDate===day);
     // Stocks can publish before the scan finishes. Its list may therefore
     // change on the same batch, but never on a rolled-back or conflicting one.
@@ -6091,6 +6091,7 @@ window.TIANSHU_CLUES = [
     }
     if(replace){
       const next=retained?null:API.focusHome(receipt,now);
+      market.focusRetired=false;
       market.home=next?.home||[];
       market.focusPublication={day,observedAt:dash.observedAt,snapshotVersion:dash.snapshotVersion,selection:receipt};
       market.focusSample=selectionSample(receipt,now);
@@ -6153,6 +6154,18 @@ window.TIANSHU_CLUES = [
       if(i>=0)home.push(i);
     }
     return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt}:null;
+  };
+  // No reply is needed to know that a live batch now belongs to another
+  // Shanghai day or is ahead of the clock. Leave the original receipt intact.
+  API.retireFocus=function(market,now){
+    const state=market.focusPublication?.selection||market.raw,clock=state?.marketClock;
+    if(market.focusRetired||clock?.trading!==true||state.trading===false||frozenPicks(state))return false;
+    const d=state.dashboard;
+    if(clock.day===dayAt(now)&&!(d?.observedAt>now||d?.candidateDisplay?.finishedAt>now))return false;
+    market.focusRetired=true;
+    market.home=[];market.focusSample=null;market.focusCounts={};
+    if(market.dashboard?.kpis?.length)market.dashboard.kpis[0]=candidateKpi(market.focusCounts);
+    return true;
   };
   API.focusClock=function(stock,market,now){
     const independent=market?.focusPublication&&market.focusPublication.day===dayAt(now)&&
@@ -6789,6 +6802,10 @@ function chanRender(c){
     var s;
     if(isLive()){
       c.age=_mkt.quoteAt?Math.max(0,(Date.now()-_mkt.quoteAt)/1000):0;
+      if(TianShuAPI.retireFocus(_mkt,Date.now())){
+        homeKey="";renderHomeExtras();renderHomeStocks();renderDashboard();
+        if(poolController&&["ranked","focused"].includes(POOLS[curPool]?.id))renderPools();
+      }
       renderPulseStatus();renderDeskStamps();markHomePrices();
       if(radarDeadline<=Date.now()||radarSince>Date.now()||radarSuspended!==!!(paused||c.fails||receiptAhead()))renderRadar();
     }
@@ -6957,7 +6974,7 @@ function closeRevision(state){
 }
 // Only a separately accepted selection may replace the two selection-backed pools.
 function acceptFocusFallback(receipt){
-  const before=_mkt.focusPublication?.selection||_mkt.raw;
+  const before=_mkt.focusRetired?null:_mkt.focusPublication?.selection||_mkt.raw;
   const change=TianShuAPI.acceptFocusPrices?.(receipt,_mkt,Date.now());
   if(change&&poolController&&["ranked","focused"].includes(POOLS[curPool]?.id)&&
      poolGeneration(before)!==poolGeneration(poolSelectionState()))renderPools();
@@ -7583,7 +7600,8 @@ function poolGeneration(state){
 function poolSelectionState(){
   if(!["ranked","focused"].includes(POOLS[curPool]?.id))return _mkt.raw;
   if(currentReceipt&&(currentReceipt.authenticated!==true||currentReceipt.sessionRole!=="edit"))return {authenticated:false};
-  return _mkt.focusPublication?.selection||_mkt.raw;
+  const selected=_mkt.focusPublication?.selection||_mkt.raw;
+  return _mkt.focusRetired?{authenticated:selected?.authenticated,sessionRole:selected?.sessionRole}:selected;
 }
 // Keep re-computation on the native guarded action. Opening a pool only reads it.
 function syncPoolDetailEntry(){
@@ -9729,7 +9747,9 @@ function renderDeskStamps(){
   const within=focus.filter(i=>TianShuAPI.focusClock(STOCKS[i],_mkt,checkedAt)!==null).length;
   var poolDay=_opp&&_opp.pool&&_opp.pool.snapshotDay?_opp.pool.snapshotDay:null;
   var poolNote=poolDay?" · 池日 "+poolDay:" · 池日未判定";
-  if(focus.length)setStamp("#deskStampC03","C03 · 重点 "+focus.length+" 只"+
+  const tracked=(_mkt.focusCounts||_mkt.raw?.dashboard?.counts)?.focused;
+  if(focus.length)setStamp("#deskStampC03","C03 · 显示 "+focus.length+" 只"+
+    (Number.isSafeInteger(tracked)?" · 重点 "+tracked+" 只":" · 重点只数未判定")+
     (_mkt.trading===true?" · 15 秒内逐股报价 "+within+"/"+focus.length:_mkt.trading===false?" · 休市快照":" · 交易时段未知")+poolNote,
     within===focus.length&&poolDay&&poolDay===_mkt.tradeDate?"ready":"warn");
   else setStamp("#deskStampC03","C03 · "+(_mkt.focusSample?.scored>0?"本批评分样本未入选":"未判定 · 暂无重点股"),"warn");
