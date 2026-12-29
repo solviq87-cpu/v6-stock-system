@@ -552,6 +552,28 @@ export function archivedStockQuote(bars,code,day=chinaDay(Date.now()),asOf=Date.
 
 // Display-only: never borrow a different observation's price or provenance.
 const priceTime=v=>Number.isSafeInteger(v)&&v>0&&v<8e15;
+// A live screen cannot carry the morning print through lunch, or the
+// afternoon print across the close. Keep original auction observations.
+export function focusDisplayEnd(at){
+ if(!priceTime(at))return null;
+ const elapsed=(at+28800000)%86400000;
+ const minute=Math.floor(elapsed/60000);
+ const end=minute>=555&&minute<690?690:minute>=780&&minute<900?900:null;
+ return end===null?null:at-elapsed+end*60000;
+}
+// The provider deadline is inclusive. UI repaint timers use the first
+// unavailable millisecond. Neither the browser clock nor a later receipt
+// can extend the original observation's lifetime.
+export function cardQuoteExpiry(q,base=false){
+ if(!priceTime(q?.quoteAt))return null;
+ let until=q.quoteAt+(base?600000:15000);
+ for(const key of ['validUntil','expiresAt']){
+  if(q[key]===undefined)continue;
+  if(!priceTime(q[key])||q[key]<q.quoteAt)return null;
+  until=Math.min(until,q[key]);
+ }
+ return Math.min(until+1,focusDisplayEnd(q.quoteAt)??Infinity);
+}
 const quoteDay=v=>typeof v==='string'?v.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'):null;
 const quoteText=v=>typeof v==='string'&&v.trim()?v.trim():null;
 const cardPriceBasis=row=>{
@@ -595,6 +617,7 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
    q.quoteStatus!=='recent-unverified'||currentBasis!==null&&currentBasis!=='unadjusted'||
    q.publishedAt!=null&&(!priceTime(q.publishedAt)||q.publishedAt>now||q.publishedAt<q.receivedAt))reason='独立报价缺少有效原时点或口径';
   else if(now-q.quoteAt>15000)reason='独立报价已超过15秒';
+  else if(!(cardQuoteExpiry(q)>now))reason='独立报价的来源有效期已过或无法核实';
   else if(t!==null&&t>q.quoteAt)reason='独立报价早于原记录';
   else if(t===q.quoteAt&&price!==null&&price!==q.price&&(!basis||!currentBasis||basis===currentBasis||basis==='unknown'))reason='同证券同时点价格冲突';
   else return {record,current:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,

@@ -4,7 +4,7 @@ const {isDeepStrictEqual}=require('node:util');
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields}=require('./quote-observation-view');
+const {baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields,quoteConstraints}=require('./quote-observation-view');
 const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {publishedBreadthCount}=require('./market-breadth');
@@ -359,31 +359,37 @@ const publishedAtFor=(state,now)=>Number.isSafeInteger(state?.stocksAt)&&state.s
 const snapshotVersionFor=state=>typeof state?.stocksVersion==='string'&&/^[a-f0-9]{64}$/.test(state.stocksVersion)?state.stocksVersion:null;
 const emptyCardQuotes=Object.freeze({currentQuote:null,baseQuote:null});
 function cardQuoteFields(row,q,publishedAt){
+ // Keep the supplier's original bound across the display projection. No
+ // provider payload, new quote timestamp or new permission leaves here.
+ const {validUntil}=quoteConstraints(row);
  return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,publishedAt,
+   ...(validUntil!=null?{validUntil}:{}),
    canTrade:false,canNotify:false,verifiedLive:false};
 }
 function originalCardQuote(row,publishedAt,now){
  const q=quoteUseEligibility(row,now);
  if(q.missingReason!==null||q.quoteStatus!=='recent-unverified'||!q.canTrade&&!q.canNotify||
-   !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||
+   !Number.isSafeInteger(q.receivedAt)||q.receivedAt>publishedAt||quoteConstraints(row).quoteAvailableAt>publishedAt||
    row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt||
    row.priceBasis!=null&&row.priceBasis!=='unadjusted')return null;
  return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'recent-unverified'};
 }
 function baseCardQuote(row,publishedAt,now,session){
- const q=baseQuoteEligibility(row,now);
+ const q=baseQuoteEligibility(row,now,publishedAt);
  if(!q.eligible||q.receivedAt>publishedAt||session&&session(q.tradeDate)!==true)return null;
  return {...cardQuoteFields(row,q,publishedAt),quoteStatus:'base-observation',quoteUse:'display-only',quoteAgeMs:q.ageMs};
 }
 function selectCardQuote(rows,project){
- let selected=null;
+ let selected=null,until=Infinity;
  for(const row of rows){
   const q=project(row);
   if(!q)return null;
+  if(q.validUntil!=null)until=Math.min(until,q.validUntil);
   if(!selected||q.receivedAt>selected.q.receivedAt||q.receivedAt===selected.q.receivedAt&&selected.q.pct===null&&q.pct!==null)
    selected={row,q};
  }
+ if(selected&&until!==Infinity)selected.q.validUntil=until;
  return selected;
 }
 function currentCardQuotes(state,items,now,session=state.measureSession){
@@ -435,7 +441,23 @@ function projectDashboardFocus(dashboard,state,now,session){
   if([row,tick].some(r=>negativeQuoteDeclaration(r)||declaredDelayedQuote(r)||snapshotSourceConflict(r))||
      at===card.quoteAt&&(card.price!=null&&row.price!==card.price||
        card.pct!=null&&row.pct!=null&&card.pct!==row.pct))return veto();
-  if(at===base.quoteAt)return comparisonWitnesses(base,now)(row)?veto():card;
+  const limits=quoteConstraints(row);
+  if(limits.evidenceStatus==='invalidated'||limits.quoteAvailableAt>tick.t)return veto();
+  if(at===base.quoteAt){
+   if(comparisonWitnesses(base,now)(row))return veto();
+   if(limits.validUntil==null)return card;
+   // A repeated print can shorten a publication, never renew it. Keep
+   // the selected record and its measurements detached from this read.
+   const bounded=q=>{
+    if(!q)return null;
+    const validUntil=Math.min(q.validUntil??Infinity,limits.validUntil);
+    return validUntil<now?null:{...q,validUntil};
+   };
+   return {...card,baseQuote:bounded(base),currentQuote:bounded(card.currentQuote)};
+  }
+  // Once the newer print expires, the independent base may still be
+  // shown as a ten-minute observation. It is no longer the newest tick.
+  if(limits.validUntil<now)return {...card,currentQuote:null};
   const q=originalCardQuote(row,tick.t,now);
   if(!q||card.currentSourceConfirmed===false||wire.priceBasis!=='unadjusted'||wire.canTrade!==true||
      !baseQuoteEligibility(row,now).eligible||!quoteUseEligibility({...row,...tick},now).canNotify)return card;

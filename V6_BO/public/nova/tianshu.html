@@ -6158,17 +6158,21 @@ window.TIANSHU_CLUES = [
     return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt,
       focusDay:nativeMarket.publishedSelectionDay(receipt,now)}:null;
   };
-  // No reply is needed to know that a live batch now belongs to another
-  // Shanghai day or is ahead of the clock. Leave the original receipt intact.
+  // Retire live selections locally when offline across a session boundary
+  // or a clock rollback. Leave the original receipt intact.
   API.retireFocus=function(market,now){
     const state=market.focusPublication?.selection||market.raw,clock=state?.marketClock;
     if(market.focusRetired||clock?.trading!==true||state.trading===false||frozenPicks(state))return false;
-    const d=state.dashboard;
-    if(clock.day===dayAt(now)&&!(d?.observedAt>now||d?.candidateDisplay?.finishedAt>now))return false;
+    const d=state.dashboard,end=marketEvidence.focusDisplayEnd(d?.observedAt);
+    if(clock.day===dayAt(now)&&!(end&&now>=end||d?.observedAt>now||d?.candidateDisplay?.finishedAt>now))return false;
     market.focusRetired=true;
-    market.home=[];market.focusSample=null;market.focusCounts={};
+    market.home=[];market.focusDay=null;market.focusSample=null;market.focusCounts={};
     if(market.dashboard?.kpis?.length)market.dashboard.kpis[0]=candidateKpi(market.focusCounts);
     return true;
+  };
+  API.baseQuoteCurrent=function(q,now){
+    const end=nativeMarket.baseWindowClose(q.quoteAt);
+    return end>now&&marketEvidence.cardQuoteExpiry(q,true)>now;
   };
   API.focusClock=function(stock,market,now){
     const independent=market?.focusPublication&&market.focusPublication.day===dayAt(now)&&
@@ -6196,7 +6200,7 @@ window.TIANSHU_CLUES = [
         deadline:base.expiresAt};
     }
     return {text:"独立观察 "+q.price.toFixed(2)+" · "+q.source+" · "+timeText(q.quoteAt)+" · 未完成多源核验",
-      deadline:q.quoteAt+15001};
+      deadline:marketEvidence.cardQuoteExpiry(observation)};
   };
   window.TianShuAPI = API;
 })();
@@ -9720,7 +9724,7 @@ function markHomePrices(){
   for(const el of $$("[data-home-price]")){
     const s=STOCKS[Number(el.dataset.homePrice)];
     const label=!s?.price||!s.quoteAt?"报价待核":TianShuAPI.focusClock(s,_mkt,now)!==null?
-      "15 秒内 · 仅观察":s.raw?.baseQuote?.quoteAt===s.quoteAt&&now>=s.quoteAt&&now-s.quoteAt<=600000?
+      "15 秒内 · 仅观察":s.raw?.baseQuote?.quoteAt===s.quoteAt&&now>=s.quoteAt&&TianShuAPI.baseQuoteCurrent(s.raw.baseQuote,now)?
       "基础价 · 非即时":"历史价 · 非即时";
     if(el.textContent!==label)el.textContent=label;
   }

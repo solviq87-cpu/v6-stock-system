@@ -37,7 +37,7 @@ import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import { stockTactics } from './tactics-view.js';
 import {archivedDividendPanel} from './dividend-evidence-view.mjs';
-import {dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
+import {dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,cardQuoteExpiry,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
 export {projectDecisionBrief};
 import {h,updateReadout,createExpiryRepaint,button,empty,section,field,format,money,percent,direction,dateTime,dayLabel,note,icon,safeLink,table,plainResearchMeaning,professionalDetails} from './ui.js';
 
@@ -145,8 +145,14 @@ const quoteAt=row=>row?.vendorQuoteAt??row?.quoteAt??row?.quoteTimestamp;
 const quoteSource=row=>row?.quoteSource||row?.source||row?.quoteProvider||'来源待核验';
 export function quoteLabel(row) {const at=quoteAt(row);return Number.isFinite(at)&&at>0?dateTime(at)+' · '+quoteSource(row)+(at>Date.now()?' · 时点异常':Date.now()-at>15000?' · 历史报价':' · 原始报价'):'报价时点待核验 · '+quoteSource(row);}
 function quoteExpiries(rows,state,now=Date.now()){
- const realtime=[...rows.map(quoteAt),...rows.map(row=>independentCardQuote(state,row,now)?.quoteAt)]
+ const peers=rows.map(row=>independentCardQuote(state,row,now));
+ const realtime=[...rows.map(quoteAt),...peers.map(q=>q?.quoteAt)]
   .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
+ // A provider can require an earlier repaint than the raw 15 s age.
+ for(const q of peers)if(q?.validUntil!==undefined||q?.expiresAt!==undefined){
+  const due=cardQuoteExpiry(q);
+  if(due>now&&q.quoteAt<=now)realtime.push(due);
+ }
  return [...realtime,...rows.map(row=>independentCardBaseQuote(state,row,now)?.expiresAt).filter(Number.isSafeInteger)];
 }
 const symbolName=row=>row?.name||row?.code||'未选择';
@@ -457,13 +463,14 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
  if(sharedRow&&rows.findLast(item=>item?.code===row.code)!==sharedRow)return null;
  const overlay=row.currentCardObservation;
  const time=t=>Number.isSafeInteger(t)&&t>0&&t<=now;
+ const baseExpiry=q=>q.validUntil===undefined&&q.expiresAt===undefined?q.quoteAt+600001:cardQuoteExpiry(q,true);
  const version=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id);
  const valid=(q,publishedAt,snapshotVersion)=>q?.code===row.code&&time(publishedAt)&&version(snapshotVersion)&&
   q.publishedAt===publishedAt&&q.tradeDate===day&&q.priceBasis==='unadjusted'&&version(q.quoteRecordId)&&
   Number.isFinite(q.price)&&q.price>0&&typeof q.quoteSource==='string'&&q.quoteSource.trim()&&
   q.quoteStatus==='base-observation'&&q.quoteUse==='display-only'&&q.canTrade===false&&q.canNotify===false&&q.verifiedLive===false&&
   time(q.quoteAt)&&time(q.receivedAt)&&q.quoteAt<=q.receivedAt&&q.receivedAt<=publishedAt&&
-  now-q.quoteAt<=600000&&baseWindowClose(q.quoteAt)===close&&baseWindowClose(publishedAt)===close&&
+  baseExpiry(q)>now&&baseWindowClose(q.quoteAt)===close&&baseWindowClose(publishedAt)===close&&
   ['sourceConflict','quoteSourceConflict','conflict','withdrawn','retracted','revoked','invalidated','superseded','expired',
    'delayed','isDelayed','synthetic','simulated','fixture','mock','readOnlyBackup'].every(key=>q[key]===undefined||q[key]===false);
  const shared=valid(sharedRow?.baseQuote,dashboard?.observedAt,dashboard?.snapshotVersion)?sharedRow.baseQuote:null;
@@ -483,7 +490,7 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
  if(Number.isSafeInteger(at)&&(at>quote.quoteAt||at===quote.quoteAt&&
     !['qfq','hfq'].includes(row.priceBasis)&&(Number.isFinite(row.price)&&row.price!==quote.price||
      Number.isFinite(row.pct)&&Number.isFinite(quote.pct)&&row.pct!==quote.pct)))return null;
- return {quote,expiresAt:Math.min(quote.quoteAt+600001,close)};
+ return {quote,expiresAt:Math.min(baseExpiry(quote),close)};
 }
 // Bind the historical price privately to the drawer identity. Neither the
 // selection fields nor the record price are inputs to the decision panel.
@@ -3630,8 +3637,13 @@ export function createStockDrawer(ctx) {
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(drawer.hidden)return;refreshQuoteLabel();paintSummary({localOnly:true});}});
  function armExpiry(){
   const conclusion=ctx.decisionPayload?.conclusions?.[code]||row?.conclusion,now=Date.now();
-  const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),independentQuote(ctx.state,code)?.quoteAt]
+  const peer=independentQuote(ctx.state,code);
+  const dates=[...(row?.historicalClose?[]:[displayedQuoteAt,conclusion?.asOf]),peer?.quoteAt]
    .filter(at=>Number.isSafeInteger(at)&&at>0&&at<=now).map(at=>at+15001);
+  if(peer?.validUntil!==undefined||peer?.expiresAt!==undefined){
+   const due=cardQuoteExpiry(peer);
+   if(due>now)dates.push(due);
+  }
   // A historical record is immutable. Only its independent live peer expires.
   if(!row?.historicalClose&&focusComparisons.has(row))
    dates.push(...quoteExpiries([focusComparisons.get(row)],ctx.state,now));

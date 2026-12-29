@@ -80,7 +80,7 @@ async function main(){
         version:d?.snapshotVersion?.slice(0,5),snapshotDay:d?.snapshotDay,
         bound:d?.candidateDisplay?.snapshotVersion===d?.snapshotVersion&&d?.candidateDisplay?.receivedAt===d?.observedAt,
         rows:d?.rows?.map(row=>({code:row.code,focused:row.focused,confirmed:row.currentSourceConfirmed,
-         price:row.price,current:row.currentQuote?.price,review:row.quoteReview?.status,
+         price:row.price,current:row.currentQuote?.price,review:row.quoteReview?.status,until:row.currentQuote?.validUntil,
          base:row.baseQuote?.price,quoteAt:row.currentQuote?.quoteAt}))});
      }catch{responses.push({status:r.status(),invalid:true});}
     });
@@ -194,6 +194,39 @@ async function main(){
    }
    await update(now+599001,restore);
    await verify('age-600001',held);
+   {
+     // No network reply is required to retire the price. Separate this
+     // publication from the automatic first refresh above.
+     const start=now+610000,fresh=batch(5,start);
+     await update(start,fresh);
+     const short={...fresh,quotes:[{...fresh.stocks[0],price:10.3,pct:3,quoteAt:start+1500,
+       receivedAt:start+2400,volume:200,amount:206000}]};
+     short.quotes[0].sourceReceipt={quality:{validUntil:start+3500}};
+     await update(start+2500,short);
+     await verify('short-receipt',({row,shown,check})=>{
+      check(row.current===10.3&&row.until===start+3500,'short clock preserved');
+      check(shown.quote.includes('独立观察 10.30')&&shown.home.includes('15 秒内 · 仅观察'),'new tick');
+     });
+     await update(start+3500,short);
+     await verify('inclusive-supplier-bound',({shown,check})=>{
+      check(shown.quote.includes('独立观察 10.30')&&shown.home.includes('15 秒内 · 仅观察'),'inclusive');
+     });
+     await both(async v=>{
+      await v.c.setOffline(true);
+      await v.p.clock.setFixedTime(start+3501);
+      await v.p.waitForTimeout(1200);
+     });
+     await verify('expired-before-15s',({shown,check})=>{
+      check(!shown.quote.includes('独立观察 10.30')&&shown.home.includes('非即时'),'supplier expiry');
+      check(shown.record==='10.20'&&shown.count.includes('重点 1 只'),'membership unmodified');
+     });
+     await both(v=>v.c.setOffline(false));
+     await update(start+4000,short);
+     await verify('supplier-replay',({row,shown,check})=>{
+      check(row.current==null&&!shown.quote.includes('独立观察 10.30')&&row.review==='conflict'&&shown.home.includes('报价待核')&&!shown.home.includes('15 秒内'),'no renewal from cache');
+     });
+    }
+
 
    // Test the index-independent branch and a valid index with no change
    // to the batch, code or quote timestamp. The ranked pool survives an
@@ -287,6 +320,20 @@ async function main(){
     const {live,shown,check}=r;
     sameDay(r);
     check(live.trading&&!live.frozen&&shown.detail.includes('600000'),'morning selection');
+   });
+   await both(async v=>{
+    await v.c.setOffline(true);
+    await v.p.clock.setFixedTime(beforeLunch+2000);
+    await v.p.waitForTimeout(1200);
+   });
+   await verify('lunch-disconnected',({shown,check})=>{
+    check(!shown.quote.includes('独立观察')&&!shown.home.includes('15 秒内 · 仅观察'),'lunch withdrawal');
+   });
+   await both(v=>v.c.setOffline(false));
+   await update(beforeLunch+2000,morning);
+   await verify('lunch-exact',r=>{
+    held(r);
+    r.check(!r.shown.quote.includes('独立观察')&&!r.shown.home.includes('15 秒内 · 仅观察'),'lunch withdrawal');
    });
    await update(beforeLunch+60000,morning);
    await verify('lunch',r=>{
