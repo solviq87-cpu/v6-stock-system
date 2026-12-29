@@ -132,7 +132,7 @@ function mergeBatch(file,input,now,authorized=()=>true){
  const local=readLocal(file);
  check(version===local.version,'另一页面已更新日线，请先刷新');
  localBook(local,now);
- const dates=new Set(),changed=new Map(),batch=new Set();
+ const dates=new Set(),changed=new Map(),batch=new Set(),rawFiles=new Map();
  let added=0,unchanged=0,bytesTotal=0;
  for(const f of files){
   check(typeof f?.name==='string'&&f.name.length<=128&&typeof f.data==='string'&&f.data.length>0,'日线文件无效');
@@ -160,7 +160,11 @@ function mergeBatch(file,input,now,authorized=()=>true){
   }
   if(format==='csv')parseCsv(bytes,accept);
   else parseTdx(f.name,bytes,accept);
-  if(count)local.receipts.push({format,sha256:sha(bytes),at:now,count});
+  if(count){
+   const sha256=sha(bytes);
+   rawFiles.set(sha256,bytes);
+   local.receipts.push({format,filename:f.name,sha256,at:now,count});
+  }
  }
  check(added+unchanged>0,'未找到有交易日历的日线');
  if(!added)return {added,unchanged,version};
@@ -168,6 +172,20 @@ function mergeBatch(file,input,now,authorized=()=>true){
  const text=JSON.stringify({schemaVersion:1,records:local.records,receipts:local.receipts});
  check(Buffer.byteLength(text)<=MAX_BYTES,'本机日线档案已达容量，原数据保持不变');
  fs.mkdirSync(path.dirname(file),{recursive:true,mode:0o700});
+ // Original bytes precede the index commit. Never replace earlier evidence.
+ const dir=path.join(path.dirname(file),'personal-originals');
+ fs.mkdirSync(dir,{recursive:true,mode:0o700});
+ check(fs.lstatSync(dir).isDirectory()&&authorized(),'私有凭证目录或授权无效');
+ for(const [id,bytes] of rawFiles){
+  const dest=path.join(dir,id);
+  try{
+   const {raw}=readBoundedEvidenceBytes(dest,{maxBytes:5*1024*1024,requireMode600:true,localOnly:true,rejectPublic:true});
+   check(raw.equals(bytes),'原始凭证冲突');
+  }catch(e){
+   if(e.code!=='ENOENT')throw e;
+   writePrivateSettings(dest,bytes,{beforeRename:()=>check(authorized(),'授权已变化')});
+  }
+ }
  writePrivateSettings(file,text,{beforeRename(){
   check(readLocal(file).version===version,'日线版本已经变化，本批未写入');
   check(authorized(),'会话已变化，日线未写入');

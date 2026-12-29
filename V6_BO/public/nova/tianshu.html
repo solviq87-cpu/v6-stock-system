@@ -293,6 +293,10 @@ body.desk .bottomnav{display:none!important}
   <input type="file" id="dailyFiles" multiple accept=".csv,.day" aria-label="选择日线文件">
   <label class="checkline"><input type="checkbox" id="authorizedImport">本人有权使用，已收盘、未复权，量为股、金额为元</label>
   <button id="saveFiles" class="btn primary">导入并查看</button>
+  <details><summary>自动读取本机日线</summary>
+   <p>启用后，每 15 秒检查安装目录的 app/data/personal-inbox。仅放入本人有权使用的未复权 CSV 或通达信 .day 文件。仅做历史观察。</p>
+   <button type="button" id="inboxToggle" class="btn">启用自动读取</button>
+  </details>
  </section>
  <div class="small" id="importStatus" role="status"></div>
 </dialog>

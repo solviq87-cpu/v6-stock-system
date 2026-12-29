@@ -18,8 +18,9 @@ if(!isMainThread&&workerData?.role==='owner-daily'){
  });
 }
 
-function createDailyRoute(file,{engine='personal.2',onChange,interval,consume}={}){
- const scheduler=createDailyScheduler({file,engine,read,onChange,interval,consume});
+function createDailyRoute(file,{engine='personal.2',onChange,interval,consume,binding}={}){
+ const inbox=require('./personal-inbox').createInbox(file,binding);
+ const scheduler=createDailyScheduler({file,engine,read,onChange,interval,consume,inbox,updated:()=>epoch++});
  let worker,id=0,epoch=0;
  const pending=new Map();
  function stop(current){
@@ -55,7 +56,7 @@ function createDailyRoute(file,{engine='personal.2',onChange,interval,consume}={
   worker.postMessage({id,query});
   return entry.job;
  }
- async function serve({req,res,u,body,owner,canImport:permitted}){
+ async function serve({req,res,u,body,owner,device,canImport:permitted}){
   const reply=createResearchReadReply(res,owner);
   if(!owner())return reply(403,{ok:false,locked:true});
   try{
@@ -65,6 +66,12 @@ function createDailyRoute(file,{engine='personal.2',onChange,interval,consume}={
     check(!q.size,'导入参数请放在请求正文');
     let input;
     try{input=JSON.parse(body);}catch{throw new DailyInputError('导入内容无效');}
+    if(input?.action==='inbox'){
+     check(Object.keys(input).every(k=>['action','enabled','confirmed'].includes(k)),'收件目录参数无效');
+     const result=inbox.configure(input,device,canImport);
+     if(result.enabled)void scheduler.changed();
+     return reply(200,result);
+    }
     // Local, synchronous compare-and-swap under the established owner guard.
     // Recheck after parsing and again before replacing a private file.
     const result=mergeBatch(file,input,Date.now(),()=>owner()&&canImport());

@@ -227,7 +227,7 @@ def dependency_inventory(payload):
                                         {'name': 'fayo:optional-python-environment', 'value': 'not-inspected'}]},
             'components': components}
 
-def build_bundle(repo, sha, controls, output, ci_url=None):
+def build_bundle(repo, sha, controls, output, ci_url=None, *, personal=False):
     build_started_at = datetime.now(timezone.utc).isoformat()
     if not isinstance(sha, str) or not SHA.fullmatch(sha):
         raise ValueError('full-source-sha-required')
@@ -256,6 +256,21 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
             paths.add(PurePosixPath(name).parts[0])
     if CONTROL_DIR not in paths or 'server.js' not in paths:
         raise ValueError('required-runtime-source-missing')
+    inventory = None
+    if personal:
+        # Resolve literal dependencies only in the exact, clean source checkout.
+        # The package still reads all bytes from Git and applies original exclusions.
+        if (git(repo, 'rev-parse', 'HEAD').decode().strip() != sha or
+                git(repo, 'status', '--porcelain', '--untracked-files=all', '--', 'V6_BO')):
+            raise ValueError('personal-build-requires-clean-head')
+        root = Path(repo) / 'V6_BO'
+        subprocess.run(['node', 'scripts/sw-cache-version.js', '--check'], cwd=root,
+                       check=True, stdout=subprocess.PIPE, timeout=30)
+        inventory = set(json.loads(subprocess.check_output(
+            ['node', 'scripts/personal-architecture.cjs', '--payload'], cwd=root, timeout=60)))
+        if not inventory or not all(selected(name) for name in inventory):
+            raise ValueError('personal-unsafe-payload')
+        paths = inventory | {CONTROL_DIR}
     archive = git(repo, '--literal-pathspecs', 'archive', '--format=tar', tree, '--', *sorted(paths))
     if len(archive) > 128 * 1024 * 1024:
         raise ValueError('source-archive-too-large')
@@ -288,6 +303,8 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
             if len(data) != entry.size:
                 raise ValueError('source-size-mismatch')
             payload[name] = data
+    if personal and set(payload) != inventory:
+        raise ValueError('personal-inventory-mismatch')
     if not {'server.js', 'package.json'}.issubset(payload):
         raise ValueError('required-runtime-source-missing')
     if sum(map(len, payload.values())) > 64 * 1024 * 1024:
@@ -305,6 +322,11 @@ def build_bundle(repo, sha, controls, output, ci_url=None):
         required.update({'watch-updates.js', 'watch-updates.sh', 'safe-updater.js'})
     if 'TianShu-Install.cmd' in launchers:
         required.add('TianShu-FirstRun.ps1')
+    if personal:
+        # Use the same guarded Linux/WSL host; omit Windows auto-update and
+        # publishing entry points until their separate release validation.
+        required = {'init.sh', 'start.sh', 'check.sh', 'stop.sh', 'host-runtime.js', 'PERSONAL.md'}
+        launchers = {name: data for name, data in launchers.items() if name in required}
     files.update(launchers)
     if not required.issubset(files):
         raise ValueError('required-controls-missing')
@@ -356,9 +378,10 @@ def main():
     parser.add_argument('--repo', type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument('--controls', type=Path)
     parser.add_argument('--ci-url')
+    parser.add_argument('--personal', action='store_true')
     args = parser.parse_args()
     controls = args.controls or args.repo / 'V6_BO/deploy/windows-host'
-    print(json.dumps(build_bundle(args.repo, args.sha, controls, args.output, args.ci_url)))
+    print(json.dumps(build_bundle(args.repo, args.sha, controls, args.output, args.ci_url, personal=args.personal)))
 
 
 if __name__ == '__main__':

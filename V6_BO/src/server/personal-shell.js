@@ -3,7 +3,6 @@
 // Installer, HTTP server and service worker all share this inventory.
 const path=require('node:path'),fs=require('node:fs');
 const root=path.resolve(__dirname,'../../public');
-const entries=new Set(['/','/m','/index.html','/mobile.html','/nova/']);
 const files=['manifest.json','sw.js',...[
  'index.html','app.js','tianshu.html','tianshu-session.mjs','client.js','ui.js','access-receipts.mjs',
  'access-state.mjs','mobile-viewport.mjs','pool-receipt.mjs','market.js','home-layout.js',
@@ -12,9 +11,9 @@ const files=['manifest.json','sw.js',...[
 const allowed=new Set(files.map(f=>'/'+f));
 const types={'.json':'application/json','.html':'text/html','.js':'text/javascript',
  '.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
-const has=p=>entries.has(p)||allowed.has(p);
+const has=p=>allowed.has(p);
 function serve(p,res){
- const asset=entries.has(p)?'/nova/tianshu.html':p;
+ const asset=p;
  res.setHeader('Cache-Control','no-cache, no-store, must-revalidate');
  if(!allowed.has(asset)){res.writeHead(404);return res.end();}
  const full=path.join(root,asset);

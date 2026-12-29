@@ -44,6 +44,7 @@ const { openUserConfigStore } = require('./src/server/user-config-store');
 const CFG_FILE = userSettingsFile(__dirname, 'config.json');
 // ---------------- 全局状态 ----------------
 const S={config:{}};
+const fayoEntries=new Set(['/','/m','/index.html','/mobile.html','/nova/']);
 const personalShell=require('./src/server/personal-shell');
 // ── 原子落盘 + 损坏留档（2026-10-06 补）───────────────────────────────────
 // 托管实例闲置就被回收（kill），而 fs.writeFileSync 是"先清空文件、再逐块写入"：
@@ -352,6 +353,17 @@ const dailyDelivery=require('./src/server/personal-delivery').createPersonalDeli
  file:path.join(__dirname,'data','personal-delivery.json'),scheduler:feishuTransportScheduler
 });
 const personalDaily=require('./src/server/personal-daily-route').createDailyRoute(path.join(__dirname,'data','personal-daily.json'),{
+ binding:device=>{
+  if(!hasDev()||!isReplica()||HOST!=='127.0.0.1'||process.env.V6_LOCAL_READONLY_MARKET!=='1'||
+     process.env.V6_WINDOWS_OWNER_RECOVERY!=='1'||process.env.QD_TRUSTED_PROXY_IPS||
+     require('./src/server/settings-paths').hasSettingsVolume(process.env)||
+     typeof device!=='string'||!Object.hasOwn(accessSecret.devices||{},device))return null;
+  const saved=require('./src/server/access-settings').loadAccessSettings(ACCESS_FILE,__dirname);
+  if(saved?.hash!==accessSecret.hash||saved.gen!==accessSecret.gen||saved.revoked?.[device]||
+    saved.devices?.[device]?.role!=='edit'||SYSTEM_FP.has(saved.devices[device].fp))return null;
+  userConfigStore.verify();
+  return _hmac(['daily-inbox',device,saved.hash,saved.gen].join('/'));
+ },
  engine:APP_VER,consume:dailyDelivery.consume,onChange:()=>sseSendEdit('close-snapshot',{changed:true})
 });
 // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------
@@ -1108,6 +1120,7 @@ function handle(req, res, u, body) {
     res.writeHead(req.__tok ? 400 : 403,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});
     return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,error:'链接不能用于登录，请使用原会话'}));
   }
+  if (fayoEntries.has(p)) p = '/nova/tianshu.html';
   const isAsset=personalShell.has(p);
   const isAuth = p === '/api/lock/status' || p === '/api/lock/setup' || p === '/api/lock/unlock' ||
     p === '/api/lock/trust' || p === '/api/lock/forgot' || p === '/api/lock/otp-delivery' ||
@@ -1151,7 +1164,7 @@ function handle(req, res, u, body) {
   const personalLocal=()=>owner()&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&windowsOwnerRecoveryRequest(req);
   if(p==='/api/selection/daily'){
     if(!requireEditor(res,req.__tok,req))return;
-    return personalDaily.serve({req,res,u,body,owner,canImport:personalLocal});
+    return personalDaily.serve({req,res,u,body,owner,device:_editSessionDevices.get(req.__tok)||devDigest(req.__tok),canImport:personalLocal});
   }
   if(p==='/api/state'){
     bindReadRole(req.__tok,owner);

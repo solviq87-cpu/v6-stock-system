@@ -5,10 +5,10 @@ const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
 const {isBuiltin}=require('node:module');
 const root=path.resolve(__dirname,'..');
 const layer={
- 'personal-daily-route':['personal-daily-store','personal-daily-scheduler','personal-daily'],
+ 'personal-daily-route':['personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
  'personal-daily':['personal-daily-store','personal-steady'],
  'personal-steady':['personal-daily-store'],
- 'personal-daily-scheduler':['personal-daily-store','personal-inbox'],
+ 'personal-daily-scheduler':['personal-daily-store'],
  'personal-inbox':['personal-daily-store'],
  'personal-daily-store':[], 'personal-delivery':['personal-daily-store'], 'personal-log':[], 'personal-news':[],
  'personal-quota':[], 'personal-shell':[]
@@ -73,7 +73,7 @@ function analyze(entries,base=root){
 }
 function check(){
  const shell=require('../src/server/personal-shell');
- const result=analyze(['server.js','public/nova/home-layout.js','public/nova/app.js','public/sw.js']);
+ const result=analyze(['server.js','scripts/issue-owner-recovery.js','public/nova/home-layout.js','public/nova/app.js','public/sw.js']);
  for(const name of shell.files.filter(x=>/\.m?js$/.test(x)))
   if(!result.files.includes('public/'+name))result.errors.push('unused shell '+name);
  for(const file of result.files.filter(x=>x.startsWith('public/')))
@@ -82,4 +82,14 @@ function check(){
  return result.files;
 }
 module.exports={analyze,check};
-if(require.main===module)console.log('FAYO · '+check().length+' reachable dependencies');
+if(require.main===module){
+ const files=check();
+ if(process.argv[2]==='--payload'){
+  const assets=require('../src/server/personal-shell').files.map(f=>'public/'+f);
+  const pinned=['package.json','package-lock.json','strategies/a-share-strategy-pack.json',
+   'strategies/PUBLIC_FACTOR_SOURCES_NOTICE.txt','config/personal-names-20261229.json.gz',
+   'config/personal-archive-20261225.json.gz','config/research-calendar-2026.json',
+   'config/research-calendar-2027.json','config/data-source-registry-2026.json'];
+  process.stdout.write(JSON.stringify([...new Set([...files,...assets,...pinned])].sort()));
+ }else console.log('FAYO · '+files.length+' reachable dependencies');
+}

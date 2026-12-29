@@ -72,7 +72,7 @@ function stale(day){
  const next=nextDay(day);
  return next?Date.now()>=closeAt(next):null;
 }
-function createDailyScheduler({file,engine,read,consume,onChange=()=>{},interval=15000}){
+function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=()=>{},interval=15000}){
  const dir=path.dirname(file);
  const empty={day:null,kind:null,count:null,completedAt:null,fullMarket:false,canNotify:false};
  let state={...empty,status:'idle'},fd,timer,observed=null,closed=false,dirty=false;
@@ -112,6 +112,7 @@ function createDailyScheduler({file,engine,read,consume,onChange=()=>{},interval
     fd=acquireAccountGuard(file);
    }
    if(!primary())throw Error('锁身份异常');
+   if(inbox?.poll(primary)){updated();dirty=true;}
    const current=source();
    if(current===observed)return;
    state={...empty,status:'running'};
@@ -150,6 +151,6 @@ function createDailyScheduler({file,engine,read,consume,onChange=()=>{},interval
   if(fd!=null)fs.closeSync(fd);
   fd=null;
  }
- return {start,changed,close,primary,status:()=>({...state,stale:stale(state.day)})};
+ return {start,changed,close,primary,status:()=>({...state,stale:stale(state.day),inbox:inbox?.view()})};
 }
 module.exports={createDailyScheduler,restoreFor,readCheckpoint};

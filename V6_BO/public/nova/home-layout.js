@@ -70,6 +70,7 @@ function setupShell(){
  });
  $('sourceBtn').onclick=$('importBtn').onclick=$('manageSource').onclick=openSources;
  $('saveFiles').onclick=importDaily;
+ $('inboxToggle').onclick=toggleInbox;
  $('template').onclick=()=>{
   const link=h('a',{download:'FAYO.csv',href:'data:text/csv;charset=utf-8,'+encodeURIComponent('code,date,open,high,low,close,volumeShares,amountCNY\r\n')});
   link.click();
@@ -266,8 +267,23 @@ function renderSearch(){
   },'stock-link'),watchButton(row.code))));
 }
 let uploading=false,importVersion=null;
+async function toggleInbox(){
+ if(!active()||uploading||!authority?.canImport)return;
+ const enabled=authority.dailyScan?.inbox?.enabled!==true;
+ if(enabled&&!$('authorizedImport').checked)return text('importStatus','请先勾选上方的数据使用确认。');
+ uploading=true;$('inboxToggle').disabled=true;
+ try{
+  const result=await api(daily,{method:'POST',body:{action:'inbox',enabled,confirmed:true}});
+  if(!active())return;
+  if(!result.ok||result.enabled!==enabled)throw Error('设置未确认');
+  authority=await api('/api/state');
+  if(active()){$('authorizedImport').checked=false;openSources();}
+ }catch(e){if(active())text('importStatus',e.message);}
+ finally{uploading=false;if(active())$('inboxToggle').disabled=false;}
+}
 function openSources(){
- text('importStatus','');
+ text('inboxToggle',authority?.dailyScan?.inbox?.enabled?'停用自动读取':'启用自动读取');
+ text('importStatus',authority?.dailyScan?.inbox?.rejected?'有文件未通过核对，请检查内容与权限。':'');
  $('importPanel').hidden=authority?.canImport!==true;
  importVersion=scan?.localVersion;
  $('sources').replaceChildren(...[['local','本人导入日线'],['archive','新浪历史日线']].map(([kind,label])=>
@@ -277,7 +293,7 @@ function openSources(){
   line('仅作历史观察。成交量按股，价格未复权，缺失数据不补零。','small muted'));
  if(scan?.importedAt)$('sources').append(line('上次导入（北京时间） '+stamp(scan.importedAt),'small muted'));
  if(!importVersion&&authority?.canImport)text('importStatus','请先核实本人日线版本。');
- $('sourceDialog').showModal();
+ if(!$('sourceDialog').open)$('sourceDialog').showModal();
 }
 function toBase64(file){
  return new Promise((resolve,reject)=>{

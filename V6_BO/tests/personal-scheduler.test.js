@@ -1,0 +1,63 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const {createDailyRoute}=require('../src/server/personal-daily-route');
+const {readCheckpoint}=require('../src/server/personal-daily-scheduler');
+const {createInbox}=require('../src/server/personal-inbox');
+const {readLocal,archiveBook,CSV}=require('../src/server/personal-daily-store');
+function setup(t){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'personal-'));
+ t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ return path.join(dir,'personal-daily.json');
+}
+test('no browser, stable checkpoints, exclusive owner, takeover and corrupt snapshot rejection',async t=>{
+ const file=setup(t),published=[];
+ const create=()=>createDailyRoute(file,{consume:async p=>{published.push(p);return {status:'blocked'};}});
+ const a=create(),b=create();
+ t.after(()=>{a.close();b.close();});
+ await a.start();
+ assert.equal(a.writable(),true);
+ assert.equal(a.status().count,12);
+ assert.equal(a.status().delivery.status,'blocked');
+ const cp=readCheckpoint(file,'archive','2026-12-25');
+ assert.deepEqual(published[0].steadyUp,cp.scan.steadyUp);
+ assert.equal(cp.review.previous.comparisons.find(s=>s.code==='600007').changePct,1.1429);
+ await b.start();assert.equal(b.status().status,'standby');assert.equal(b.writable(),false);
+ a.close();b.close();
+ const c=create();t.after(()=>c.close());
+ await c.start();assert.equal(c.status().restored,true);
+ assert.equal(c.status().completedAt,cp.completedAt);c.close();
+ const target=path.join(path.dirname(file),'personal-observations','archive-2026-12-25.json');
+ fs.appendFileSync(target,'x');
+ const d=create();t.after(()=>d.close());
+ await d.start();
+ assert.equal(d.status().status,'error');
+ assert.equal(d.status().count,null);
+ assert.ok(fs.readFileSync(target,'utf8').endsWith('x'));
+});
+test('owner inbox isolates conflicting files, identical bytes, links and revoked devices',t=>{
+ const file=setup(t),dir=path.join(path.dirname(file),'personal-inbox');
+ const rows=archiveBook(Date.now()).stocks.get('600007'),ok=()=>true;
+ let binding='a'.repeat(64);
+ const inbox=createInbox(file,()=>binding);
+ assert.throws(()=>inbox.configure({enabled:true},'device',ok));
+ inbox.configure({enabled:true,confirmed:true},'device',ok);
+ function put(name,items){
+  const csv=CSV+'\n'+items.map(r=>['600007',r.date,r.open,r.high,r.low,r.close,r.volume].join(',')).join('\n');
+  fs.writeFileSync(path.join(dir,name),csv,{mode:0o600});
+  return csv;
+ }
+ put('a.csv',[]);fs.symlinkSync(file,path.join(dir,'b.csv'));
+ const input=put('c.csv',rows.slice(0,-1));
+ assert.ok(inbox.poll(ok));
+ const local=readLocal(file);
+ assert.equal(inbox.view().rejected,2);
+ assert.equal(fs.readFileSync(path.join(path.dirname(file),'personal-originals',local.receipts[0].sha256),'utf8'),input);
+ put('d.csv',[{...rows.at(-2),volume:rows.at(-2).volume+1}]);
+ put('e.csv',rows.slice(0,-1));
+ assert.equal(inbox.poll(ok),false);assert.equal(readLocal(file).version,local.version);
+ put('f.csv',[rows.at(-1)]);
+ binding=null;
+ assert.equal(inbox.poll(ok),false);assert.equal(inbox.view().enabled,false);
+ assert.equal(readLocal(file).version,local.version);
+});
