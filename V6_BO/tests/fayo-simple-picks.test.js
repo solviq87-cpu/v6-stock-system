@@ -605,3 +605,43 @@ test('C03 FD176 a replaced cursor also retires its quant preview, and a missing 
   ctx.controller.abort();
  }
 });
+
+test('pool unavailable receipt keeps the reason, clears previous hits and recovers on a read-only retry',async()=>{
+ dom();
+ const {renderOpportunities}=await api;
+ for(const [sub,path] of [['intraday','/api/intraday-strong?board=all&max=50'],
+  ['auction','/api/auction-resonance?board=all&max=50'],['wash','/api/wash-trend?board=all&max=30&publishedOnly=1']]){
+  const ctx=context({trading:true}),requests=[];
+  let phase='ready';
+  ctx.api=async(url,options)=>{
+   requests.push([options?.method||'GET',url]);
+   if(phase==='failed')return sub==='wash'?
+    {status:'not-ready',items:[],completeForScope:false,note:'尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知'}:
+    {asOf:Date.now(),status:'unavailable',items:[],completeForScope:false,note:'行情未就绪',
+     ...(sub==='intraday'?{count:null,momentumScope:{receivedRows:0,eligibleQuotes:0,zeroHitsVerified:false}}:{})};
+   return {asOf:Date.now(),status:'ready',board:'all',items:[{name:phase==='ready'?'旧读数':'新读数',code:'600001'}]};
+  };
+  const view=renderOpportunities({sub},ctx);
+  await tick();
+  assert.match(text(view),/旧读数/);
+  phase='failed';
+  for(const refresh of ctx.listeners)await refresh(null,{manual:false});
+  assert.doesNotMatch(text(view),/旧读数/);
+  assert.match(text(view),sub==='wash'?/等待后台发布.*命中数待核验/:/行情未就绪.*命中数待核验/);
+  if(sub==='intraday')assert.match(text(view),/本批未收到行情记录/);
+  if(sub==='auction')assert.match(text(view),/竞价共振未判定.*共振筛选正在等/);
+  const details=find(view,node=>node['data-pool-unavailable']===sub);
+  assert.equal(details['data-fy-professional'],'true');
+  assert.ok(text(details).includes('GET '+path));
+  if(sub==='wash')assert.match(text(details),/状态 not-ready/);
+  else assert.match(text(details),/非报价时点/);
+  phase='recovered';
+  await find(view,node=>node.tag==='button'&&text(node).trim()==='读取最新结果').listeners.click();
+  await tick();
+  assert.match(text(view),/新读数/);
+  assert.doesNotMatch(text(view),/旧读数|行情未就绪|本次读取详情|共振筛选正在等/);
+  assert.deepEqual(requests.filter(([,url])=>url===path),Array(3).fill(['GET',path]));
+  assert.ok(requests.every(([method])=>method==='GET'));
+  ctx.controller.abort();
+ }
+});

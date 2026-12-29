@@ -2483,20 +2483,20 @@ function learningStatus(ctx){
   const paintDaily=day=>{
     const rows=day?learnHistoryForDate(history,day):[];
     dailyBody.replaceChildren(
-      n('p',dates.length?'可切换日期仅列 learnHistory 已有记录的日期；按日学习日报存档实体待后台补齐，此处为流水回看，不是日报本体。'
-        :'当前状态未下发可识别日期的 learnHistory 记录，未判定，不把空流水冒充无学习。','fy-note'),
+      n('p',dates.length?'仅显示有记录的日期。这里可回看学习流水，完整日报尚未提供。'
+        :'未取得带有效日期的学习记录，暂时无法按日回看。','fy-note'),
       ...(day?[facts([['选定日期',day],['当日记录',rows.length+' 条']]),
         ...(rows.length?rows.slice(0,20).map(row=>n('p',
           [normalizeLearnDate(row.date)||'',row.time||'',row.kind||'',row.item||'']
             .filter(Boolean).join(' · ')))
-          :[n('p','该日暂无 learnHistory 记录。','fy-muted')])]:[]));
+          :[n('p','该日暂无可显示的学习记录。','fy-muted')])]:[]));
   };
-  const dailySelect=select(dates.map(day=>[day,day]),dates[0]||'');
+  const dailySelect=select(dates.length?dates.map(day=>[day,day]):[['','暂无可选日期']],dates[0]||'');
   dailySelect.setAttribute('aria-label','学习日报日期切换');
   dailySelect.disabled=!dates.length;
   dailySelect.addEventListener('change',()=>paintDaily(dailySelect.value||null));
   paintDaily(dates[0]||null);
-  root.append(box('学习日报 · 日期切换','按日回看 learnHistory 学习流水。',
+  root.append(box('学习日报 · 日期切换',null,
     field('日期',dailySelect),dailyBody));
   return root;
 }

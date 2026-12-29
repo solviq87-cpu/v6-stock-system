@@ -68,9 +68,10 @@ check('geometry breakpoints 430/375/1440', html.includes('@media (max-width:430p
 // ⑦ 批次I：C05 转义 / C08 编辑门禁 / C04·C13 重读时点
 check('C05 search error escaped', html.includes("esc(env.error.message)") &&
   !html.includes("padding:10px 2px'>\"+env.error.message"));
-check('C08 add holding editor gate', html.includes('仅编辑身份可新增持仓，未打开表单、未写入'));
-check('C08 clear holdings editor gate', html.includes('仅编辑身份可清空持仓资产簿，未执行') &&
-  html.includes('身份已变化为只读，未清空'));
+check('C08 add holding editor gate', html.includes('if(!editorMenu()){toast("仅所有者身份可新增持仓，未打开表单、未写入");return}') &&
+  html.includes('if(!editorMenu()){toast("身份已失效，未写入");return}'));
+check('C08 clear holdings editor gate', html.includes('if(!editorMenu()){toast("仅所有者身份可清空持仓资产簿，未执行");return}') &&
+  html.includes('if(!editorMenu())return {status:"error",error:{message:"身份已失效，未清空"}}'));
 check('C04 auction reread + read time', html.includes('id="auctionReload"') &&
   html.includes('id="auctionReadAt"') && html.includes('TianShuAPI.auctionReview()'));
 check('C13 session reread on account entry', html.includes('readDevices();readSessionFacts()') &&

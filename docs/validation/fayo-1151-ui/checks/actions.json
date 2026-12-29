@@ -1,0 +1,690 @@
+[
+  {
+    "name": "chromium-375-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-375-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-390-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-390-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-402-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-402-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-430-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-430-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1024-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1024-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1280-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1280-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1440-light",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "chromium-1440-dark",
+    "version": "156.0.8078.79",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-375-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-375-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-390-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-390-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-402-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-402-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-430-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-430-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "menuClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1024-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1024-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1280-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1280-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1440-light",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  },
+  {
+    "name": "webkit-1440-dark",
+    "version": "26.5",
+    "results": {
+      "identityClosed": true,
+      "favoriteRestored": true,
+      "retainedReadOn503": true,
+      "successDismissedOnNavigation": true,
+      "missingDatesDisabled": true,
+      "refreshRecovered": true,
+      "newsFilter": [
+        "matched",
+        "empty",
+        "cleared"
+      ],
+      "deliveryBack": true,
+      "learningDates": [
+        "2026-12-25",
+        "2026-12-28"
+      ]
+    },
+    "errors": [],
+    "external": []
+  }
+]

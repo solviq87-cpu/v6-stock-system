@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {stockCardFieldLines,stockStrategyNames,homeCommandReadout,
  readPoolGroupOpen,writePoolGroupOpen,POOL_GROUP_STORAGE_KEY}
  from '../public/nova/market.js';
@@ -108,4 +109,61 @@ test('wiring: home cards, owner-only pools, review date, drawer MA/nine-axis',()
  // no fixed/sticky inline positioning that could cover cards or controls.
  for(const source of [market,home,terminal])
   assert.doesNotMatch(source,/position\s*:\s*(fixed|sticky)|style:\s*['"][^'"]*(fixed|sticky)/);
+});
+
+test('home distinguishes a sourced zero, stale turnover and an expired distribution without another network read',()=>{
+ const day='2026-12-24',now=Date.parse(day+'T10:17:00+08:00'),quoteAt=now-1000;
+ const state={marketClock:{day,trading:true},trading:true,dashboard:{counts:{signals:0}},
+  marketDistribution:{kind:'market-distribution-intraday',scope:'沪深京A股',source:'隔离样本',day,
+   quoteAt,knownAt:now,adv:3020,dec:1850,flat:100,observed:4970,total:5020,upLimit:30,downLimit:0},
+  dabanke:{day,mode:'盘中',knownAt:now,
+   market:{quoteAt:now-900001,amountLabel:'沪深北成交额',amount:12345.68,amountText:'12,345.68 亿元'}}};
+ const current=homeCommandReadout(state,{now});
+ assert.equal(current.cells[4][1],'0 家');
+ assert.equal(current.cells[5][1],'12,345.68 亿元');
+ assert.match(current.headlineSummary,/盘中命中 0 只/);
+ assert.match(current.amountBasis,/旧统计.*10:01:59/);
+ assert.match(current.marketBasis,/沪深京A股.*10:16:59.*4970 \/ 5020/);
+ assert.deepEqual(current.deadlines,[quoteAt+900001]);
+ const expired=homeCommandReadout(state,{now:current.deadlines[0]});
+ assert.ok(expired.cells.every(([,value])=>value==='未判定'));
+ assert.match(expired.marketBasis,/已过期.*10:16:59/);
+ assert.deepEqual(expired.deadlines,[]);
+ const conflict=homeCommandReadout({...state,marketDistribution:{...state.marketDistribution,conflict:true}},{now});
+ assert.match(conflict.marketBasis,/来源冲突/);
+ assert.ok(conflict.cells.every(([,value])=>value==='未判定'));
+});
+
+test('home stops the morning statistic at the session boundary and labels retained counts separately',()=>{
+ const day='2026-12-24',now=Date.parse(day+'T11:29:00+08:00');
+ const state={trading:true,marketClock:{day,trading:true},marketDistribution:{
+  kind:'market-distribution-intraday',scope:'沪深京A股',source:'隔离样本',day,
+  quoteAt:now,knownAt:now,adv:150,dec:220,flat:10,observed:380,total:380,upLimit:1,downLimit:0}};
+ const atClose=Date.parse(day+'T11:30:00+08:00');
+ assert.deepEqual(homeCommandReadout(state,{now}).deadlines,[atClose+1]);
+ assert.equal(homeCommandReadout(state,{now:atClose}).cells[0][1],'150 家');
+ assert.equal(homeCommandReadout(state,{now:atClose+1}).cells[0][1],'未判定');
+ const snapshot=homeCommandReadout({isSnapshot:true,dashboard:{counts:{signals:12}}},{now});
+ assert.match(snapshot.headlineSummary,/快照命中 12 只/);
+ assert.doesNotMatch(snapshot.headline,/盘中命中/);
+});
+
+test('TianShu candidate list sizes do not claim a strategy hit and keep verified zeros',()=>{
+ const html=read('tianshu.html');
+ const block=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+ const candidateKpi=runInNewContext(block('  function num(v){','  function str(')+
+  block('  function fmtNum(','  function fmtPct(')+
+  block('  function candidateKpi(','  function mapMarket(')+'\ncandidateKpi');
+ const values=candidateKpi({candidates:0,signals:0,risk:0});
+ assert.equal(values[0],'机会池候选');
+ assert.equal(values[1],'0 只');
+ assert.doesNotMatch(values.join(' '),/命中/);
+ assert.equal(values[4],'信号 0 · 风险标记 0');
+ for(const value of [undefined,null,false,'0',-1,1.5,NaN,Number.MAX_SAFE_INTEGER+1]){
+  const missing=candidateKpi({candidates:value,focused:value,signals:value,risk:value});
+  assert.equal(missing[1],'待核验');
+  assert.equal(missing[4],'信号 待核验 · 风险标记 待核验');
+  assert.doesNotMatch(missing[2],/重点/);
+ }
+ assert.equal(candidateKpi({candidates:7,focused:2})[2],'重点 2 只');
 });

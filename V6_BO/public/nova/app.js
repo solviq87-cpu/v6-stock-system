@@ -116,9 +116,23 @@ const api=(path,options={})=>{
  return client.api(path,options);
 };
 const reportReadFailure=scope=>error=>console.error('FAYO '+scope+' update failed',error?.name||'Error');
-function notify(message,tone='') {
+// Pool errors belong to the issuing route. A later global alert must not
+// disappear when that route is disposed.
+let toastScope;
+function dismissToast(){
+ clearTimeout(notify.timer);
+ toastScope?.removeEventListener('abort',dismissToast);
+ toastScope=null;
+ if(toast)toast.hidden=true;
+}
+function notify(message,tone='',scope=null) {
+ if(scope?.aborted)return;
+ dismissToast();
+ toastScope=scope;
+ toastScope?.addEventListener('abort',dismissToast,{once:true});
  if(!toast){toast=h('div',{class:'fy-toast',role:'status','aria-live':'polite'});document.body.append(toast);}
- toast.className='fy-toast '+tone;toast.textContent=String(message||'');toast.hidden=false;clearTimeout(notify.timer);notify.timer=setTimeout(()=>{if(toast)toast.hidden=true;},6000);
+ toast.className='fy-toast '+tone;toast.textContent=String(message||'');toast.hidden=false;
+ notify.timer=setTimeout(dismissToast,6000);
 }
 function parseRoute() {
  const hash=location.hash.slice(1);
@@ -348,8 +362,9 @@ function snapshotStatus() {
  const trading=state?.marketClock?.trading??state?.trading;
  const marketLabel=!online?'连接中断':trading===true?'盘中':trading===false?'休市':'市场未判定';
  if(statusMarket){statusMarket.textContent=marketLabel;statusMarket.dataset.state=!online?'offline':trading===true?'open':trading===false?'closed':'unknown';}
- if(statusUpdated)statusUpdated.textContent=lastRead?clockText(lastRead):'加载中…';
- statusUpdated.title='最近完整状态读取时间';
+ if(statusUpdated)statusUpdated.textContent=lastRead?'读取 '+clockText(lastRead):online?'加载中…':'读取失败';
+ statusMarket?.parentElement?.setAttribute('aria-label',marketLabel+'，'+statusUpdated.textContent+'，数据来源与运行状态');
+ statusUpdated.title='最近完整状态读取时间（北京时间），报价请看行情原始时点';
  paintCountdown();
  if(sidebarStatus)sidebarStatus.textContent=marketLabel+(tradeDay?' · 基准日 '+tradeDay:'');
  if(diagnosticsBody){
@@ -502,12 +517,20 @@ function createFrame() {
  statusMarket=h('span',{class:'fy-topbar-market','data-state':'unknown'},'市场未判定');
  statusUpdated=h('span',{class:'fy-topbar-updated'},'加载中…');
  statusCountdown=h('span',{class:'fy-topbar-countdown'},'刷新 未判定');
- const diagnosticsPanel=h('section',{class:'fy-topbar-diagnostics',hidden:true,'aria-label':'数据来源与运行状态'});
- const statusCluster=h('button',{type:'button',class:'fy-topbar-status','aria-expanded':'false',
+ const diagnosticsPanel=h('section',{id:'fy-status-details',class:'fy-topbar-diagnostics',hidden:true,'aria-label':'数据来源与运行状态'});
+ const statusCluster=h('button',{type:'button',class:'fy-topbar-status','aria-expanded':'false','aria-controls':'fy-status-details',
   'aria-label':'市场状态，展开数据来源与运行状态',onClick:()=>{
    diagnosticsPanel.hidden=!diagnosticsPanel.hidden;
    statusCluster.setAttribute('aria-expanded',String(!diagnosticsPanel.hidden));
   }},statusMarket,statusUpdated,statusCountdown,h('span',{class:'fy-topbar-caret','aria-hidden':'true'},'▾'));
+ // The same live countdown follows the disclosure on narrow screens.
+ const compactStatus=window.matchMedia('(max-width: 520px)');
+ const placeCountdown=()=>{
+  if(compactStatus.matches)diagnosticsPanel.prepend(statusCountdown);
+  else statusUpdated.after(statusCountdown);
+ };
+ compactStatus.addEventListener('change',placeCountdown,{signal:sessionController.signal});
+ placeCountdown();
  const header=h('header',{class:'fy-header'},toggle,brand,referenceTop,nav,statusCluster,actions);
  const sidebar=h('aside',{class:'fy-product-sidebar'},h('a',{class:'fy-product-brand',href:'#/pulse/overview','aria-label':'绯曜首页'},h('i',{'aria-hidden':'true'}),h('b',{},'FAYO'),h('span',{},'绯曜')),productNav(),h('div',{class:'fy-sidebar-status'},h('span',{},'数据状态'),sidebarStatus=h('span',{class:'fy-sidebar-status-value'},'加载中…')));
  productBar=h('div',{class:'fy-product-title'});
@@ -725,6 +748,9 @@ function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,d
 }
 async function readState({manual,showSuccess,config=false,domains,invalidate=false},controller,current=()=>true) {
  const requestedInvalidation=invalidate;
+ // A successful manual read should not cover controls in the next workspace.
+ // The read itself and transport failures still belong to the whole session.
+ const readScope=routeController?.signal;
  const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted&&current();
  if(!active())return false;
  // Full authority refresh supersedes an in-flight lightweight read.
@@ -809,7 +835,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{}),...(researchReceiptChanged&&!requestedInvalidation&&!bootChanged&&!researchReceiptLost?{receiptOnlyResearchChange:true}:{})}],{active,report:reportReadFailure('view')});
  runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
  if(!active())return false;
- if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
+ if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面','',readScope),[],{active,report:reportReadFailure('notification')});
  return active();
 }
 function cancelFastRead(){
@@ -848,7 +874,7 @@ async function refreshAutomatically() {
 }
 function logout(message='',preserveSession=false) {
  cancelRestore();gateActionBusy=false;
- clearTimeout(notify.timer);toast?.remove();toast=null;
+ dismissToast();toast?.remove();toast=null;
  authInfo=typeof authInfo?.hasPassword==='boolean'?{hasPassword:authInfo.hasPassword}:null;
  configReads?.stop();configReads=null;revisionHints.reset();
  favorites=[];favoritesRevision=null;favoritesReadTurn++;configListeners.clear();stockListeners.clear();stockSelectionRevision=0;recentWorkspaces.length=0;

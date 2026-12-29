@@ -109,3 +109,52 @@
 .fy-brief-board>.fy-brief-hero-slot{order:1;padding:0;border:0;background:none}
 .fy-brief-board[data-has-plans=true]>.fy-brief-hero-slot{order:5}
 .fy-brief-hero-slot>summary{min-height:44px}
+
+/* The same home panel can occupy a narrow workbench column on a wide screen. */
+.fy-home-command {container-type:inline-size; min-width:0}
+.fy-home-command .fy-home-command-cells {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+}
+@container (min-width:360px) {
+  .fy-home-command .fy-home-command-cells {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (min-width:750px) {
+  .fy-home-command .fy-home-command-cells {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+.fy-home-command [data-home-cell] {
+  padding:7px;min-width:0;background:var(--product-raised);border-radius:8px;
+}
+.fy-home-command [data-home-cell] strong {
+  font-size:clamp(16px,4.5cqi,19px);line-height:1.4;color:var(--product-ink);
+  overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+}
+.fy-home-command [data-home-cell="成交额"] strong {font-size:clamp(16px,4cqi,18px)}
+.fy-home-command [data-home-cell] strong small {
+  display:inline-block;white-space:nowrap;font-size:13px;line-height:1.3;font-weight:500;
+}
+.fy-home-command [data-home-cell] span {font-size:13px;line-height:1.45;color:var(--product-muted)}
+.fy-home-command .fy-home-market-basis {margin-block-start:8px}
+.fy-home-command .fy-home-market-basis p {display:flex;flex-wrap:wrap;column-gap:10px}
+.fy-home-climate .fy-breadth-gauge {width:80px;height:40px}
+.fy-home-climate .fy-breadth-gauge::before {background:var(--product-paper)}
+.fy-home-climate .fy-breadth-gauge strong {font-size:14px;color:var(--product-ink)}
+.fy-home-command :is(.fy-home-market-basis,.fy-home-market-diagnostics) p {
+  margin:0;font-size:13px;line-height:1.55;color:var(--product-muted);overflow-wrap:anywhere;
+}
+.fy-home-command .fy-home-market-diagnostics {margin-block-end:6px}
+.fy-home-command .fy-home-market-diagnostics[open] {padding-block-end:8px}
+.fy-home-command .fy-home-market-diagnostics summary {
+  cursor:pointer;min-height:44px;align-content:center;padding-block:10px;
+  font-size:14px;line-height:1.5;color:var(--product-wine);font-weight:600;
+}
+.fy-home-command .fy-home-market-diagnostics p+p {margin-block-start:5px}
+.fy-home-command .fy-home-market-diagnostics summary:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.fayo-app.fy-product-shell .fy-main .fy-note.fy-pool-waiting {
+  font-size:14px;line-height:1.55;overflow-wrap:anywhere;
+}
+.fy-pool-summary details[data-pool-unavailable] {
+  padding:0 12px;border:1px solid var(--product-line);border-radius:10px;
+}
+.fy-pool-summary [data-pool-unavailable] :is(p,summary) {overflow-wrap:anywhere;white-space:normal}
+.fy-pool-summary [data-pool-unavailable] p {margin:0 0 8px;font-size:13px;line-height:1.5}
+.fy-pool-summary [data-pool-unavailable] summary {min-height:44px;align-content:center;font-size:14px}

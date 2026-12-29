@@ -239,13 +239,14 @@ export function createDecisionHome(ctx,brief=null,{detachedBrief=false}={}){
   }
   if(board.day!==lastDay){history.clear();lastDay=board.day;}
   const w=board.weather;
-  count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
+  // Use the same verified-empty contract as the brief and the ranked pool.
+  count.textContent=readError||(!Number.isSafeInteger(board.calculatedAt)?'入选数待核验':
+   board.day+' · '+decisionSelectionSummary(board).metric);
   if(brief) {
    const hasPlans=board.cards.length>0;host.dataset.hasPlans=String(hasPlans);
    if(heroSlot){if(!heroChosen&&heroPlans!==hasPlans)heroSlot.open=!hasPlans;heroSummary.hidden=!hasPlans&&!heroChosen;heroPlans=hasPlans;}
    brief.decisions(board,readError);
   } else {
-   count.textContent=(board.day||'交易日待核验')+' · '+board.cards.length+' / 3 只';
    weather.dataset.weather=w.status;
    updateReadout(weather,h('span',{class:'fy-weather-light','aria-hidden':'true'}),h('strong',{},w.label),
     h('p',{},w.summary+(finite(w.positionCapPct)?' · 单票仓位上限 '+format(w.positionCapPct,0)+'%':'')+(readError?' · '+readError:'')));

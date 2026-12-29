@@ -1,0 +1,386 @@
+{
+  "baseline": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+  "frontendAndTests": "70683fbf7207ad7d36fc9ed264aa324b9bb7e559",
+  "scope": "仅隔离实例。各组有交集，未按独立需求累加。未访问生产、未发送真实通知。",
+  "releaseCompatibility": {
+    "command": "node scripts/ci/release-compatibility.cjs",
+    "node": "22.23.4",
+    "result": {
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "checks": [
+      "R2 verify rejects a merely prepared capsule instead of accepting its readable source hash",
+      "R2 verify proves committed source identity, registry digests and the exact original audit event",
+      "R2 verify rejects the same program bytes delivered by a different inode",
+      "a valid but truncated audit prefix cannot pass final acceptance",
+      "an empty audit chain is not a trusted original anchor",
+      "an unexpected audit writer between journal and rename blocks the write",
+      "the final guard preserves a same-byte foreign identity installed after journal persistence",
+      "automatic restoration never overwrites a foreign same-byte inode after rename",
+      "rollback rechecks complete source identity after its own restoration journal is durable",
+      "installed-source probing cannot silently recreate a missing production su-auth directory",
+      "the signature binds executable hashes and the out-of-band fixed archive and commit",
+      "a changed executable runner invalidates the reviewed package before original keys are used",
+      "a read-only onsite preflight creates no deployment authorization or production audit entry",
+      "preparation interruption has a signed intent, an identified dead lock and a recovery-only exit",
+      "rollback interruption retains its restoration inode and recovers without the delivery payload or live Guardian module",
+      "an interrupted install can independently restore through its retained exact executor",
+      "without the original-owner exclusive-window evidence, no production preparation is authorized",
+      "the wrapper prints its recovery locator and a failed outcome even when its first integrity gate stops it",
+      "a crash after authorization body persistence abandons only the signed preparing intent",
+      "a crash after authorization signature but before prepared journal remains safely abandonable",
+      "an interrupted atomic lock publication always contains its complete record and both names are reconciled",
+      "the final guard rejects a replaced named staging inode and preserves that foreign file",
+      "prepared signature and retained recovery claims are verified by actual readback",
+      "damaged retained recovery executable blocks the production replacement",
+      "retention and independent recovery require original-owner evidence before preparation",
+      "a crash before temporary identity journaling preserves an unowned file and blocks clean acceptance",
+      "all three entry points inherit one contract and the canonical CI runs it before reuse",
+      "producer is connected before mutation and rollback cannot end at byte restoration",
+      "signed pair survives two updates, an authorized executor change and an exact rollback",
+      "drain closes admission synchronously, awaits pending writes and permits only owner resumption",
+      "a failed write or flush cannot produce quiescence",
+      "candidate transaction replay",
+      "candidate transaction stale program",
+      "candidate transaction loss",
+      "candidate transaction reaches acceptance with distinct programs",
+      "WorkBuddy handoff preserves the failure and four distinct isolated outcomes",
+      "a stopped writer cannot hide a live replacement or authorize its writes"
+    ]
+  },
+  "initialFindings": [
+    {
+      "scope": "phoenix-tianshu-audit.mjs",
+      "failure": [
+        "FAIL C08 add holding editor gate",
+        "FAIL C08 clear holdings editor gate"
+      ],
+      "resolution": "校验原有所有者提示、打开动作和确认写入两个 editorMenu() 门禁。未改身份或权限。复验见 regression.json 的 tianshuAudit。"
+    },
+    {
+      "scope": "WB106-07",
+      "failure": "not ok 386 - WB106-07 源码门：纯追加，无新 import/fetch/定时器/控件/innerHTML/DOM/请求/新参数",
+      "first": {
+        "tests": 414,
+        "pass": 413,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "afterCommit": {
+        "tests": 414,
+        "pass": 414,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "final": {
+        "tests": 498,
+        "pass": 498,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "resolution": "首次运行时工作区与 git show HEAD 不同。提交后原测试复跑。比较基线与本分支 readinessText 函数体至最后一个换行的字节相同。",
+      "comparedBytes": 4840,
+      "sha256": "df59112daba88dbedb5c3470f6de2af646bc0a8c61ae695ee0a5229001858e79"
+    },
+    {
+      "scope": "K 线宽度更新",
+      "failure": "ResizeObserver loop completed with undelivered notifications.",
+      "resolution": "推迟到下一动画帧重绘，按视口重排日期。复验见 kline.json。"
+    },
+    {
+      "scope": "分钟回放样本",
+      "failure": "初次 375 宽 Chromium 样本遗漏接口所需的 ok 字段，未通过图表校验。",
+      "resolution": "只修正隔离回包，明确 ok、canTrade=false、canNotify=false。未更改业务接口。",
+      "runs": [
+        "charts chromium 375 1",
+        "charts chromium 375 0",
+        "charts chromium  0",
+        "charts webkit  0"
+      ]
+    },
+    {
+      "scope": "天枢 WebKit 1280 倒计时按钮",
+      "before": {
+        "theme": "light",
+        "cycleIndex": 13,
+        "lastEvents": [
+          [
+            "pointerdown",
+            "capUpdated",
+            530,
+            33,
+            228,
+            11,
+            605,
+            44,
+            "false"
+          ],
+          [
+            "pointerup",
+            "capUpdated",
+            530,
+            33,
+            228,
+            11,
+            605,
+            44,
+            "false"
+          ]
+        ],
+        "afterPressClass": "refresh-drawer",
+        "issue": "pointerup 后无 click，抽屉没有打开。"
+      },
+      "resolution": "将命中目标稳定在原按钮，计时文字改变时才更新。指针保持 320 ms，覆盖 250 ms 重绘。",
+      "after": [
+        "ok webkit 1280 dark 20 drawer cycles 20 direct clicks across 320ms press",
+        "ok webkit 1280 light 20 drawer cycles 20 direct clicks across 320ms press"
+      ]
+    },
+    {
+      "scope": "Nova 375 宽 WebKit 学习页",
+      "failure": "切换测试记录期间整页重载时观察到 /api/state 和 /api/config 的访问检查错误。",
+      "followup": "正常界面使用顶栏刷新、资讯跳转和返回，见 actions.json。独立复测两版整页重载，均存在浏览器报错，见 reload.json。未修改网络权限。"
+    }
+  ],
+  "matrix": {
+    "widths": [
+      375,
+      390,
+      402,
+      430,
+      1024,
+      1280,
+      1440
+    ],
+    "engines": [
+      "chromium",
+      "webkit"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "catalogRuns": [
+      "webkit 390 0",
+      "webkit 1280 0",
+      "chromium 375 0",
+      "chromium 390 0",
+      "chromium 402 0",
+      "webkit 402 0",
+      "webkit 1024 0",
+      "chromium 430 0",
+      "chromium 1024 0",
+      "chromium 1280 0",
+      "chromium 1440 0",
+      "webkit 430 0",
+      "webkit 1440 0",
+      "webkit 375 0"
+    ],
+    "nova": "Passed 28 isolated browser profiles",
+    "actions": "Passed 28 isolated browser profiles"
+  },
+  "distributionExpiry": {
+    "method": "使用 scripts/fayo-browser-check.js 隔离状态。浏览器时钟在 2026-12-29 10:17:00 北京时间暂停，统计时点为 10:02:01。向前推进 1000 ms 和 1 ms，记录 DOM 和 /api/state 读取次数。",
+    "results": [
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.79",
+        "width": 375,
+        "quoteAt": 1798509721000,
+        "before": {
+          "reads": 1,
+          "now": 1798510620000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "boundary": {
+          "reads": 1,
+          "now": 1798510621000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "expired": {
+          "reads": 1,
+          "now": 1798510621001,
+          "cells": [
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定"
+          ],
+          "basis": "涨跌统计已过期（超过 15 分钟）\n原时点 2026/12/29 10:02:01\n\n成交额缺少同日可核对的记录。"
+        },
+        "errors": [],
+        "blocked": []
+      },
+      {
+        "engine": "chromium",
+        "version": "156.0.8078.79",
+        "width": 1280,
+        "quoteAt": 1798509721000,
+        "before": {
+          "reads": 1,
+          "now": 1798510620000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "boundary": {
+          "reads": 1,
+          "now": 1798510621000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "expired": {
+          "reads": 1,
+          "now": 1798510621001,
+          "cells": [
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定"
+          ],
+          "basis": "涨跌统计已过期（超过 15 分钟）\n原时点 2026/12/29 10:02:01\n\n成交额缺少同日可核对的记录。"
+        },
+        "errors": [],
+        "blocked": []
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "width": 375,
+        "quoteAt": 1798509721000,
+        "before": {
+          "reads": 1,
+          "now": 1798510620000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "boundary": {
+          "reads": 1,
+          "now": 1798510621000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "expired": {
+          "reads": 1,
+          "now": 1798510621001,
+          "cells": [
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定"
+          ],
+          "basis": "涨跌统计已过期（超过 15 分钟）\n原时点 2026/12/29 10:02:01\n\n成交额缺少同日可核对的记录。"
+        },
+        "errors": [],
+        "blocked": []
+      },
+      {
+        "engine": "webkit",
+        "version": "26.5",
+        "width": 1280,
+        "quoteAt": 1798509721000,
+        "before": {
+          "reads": 1,
+          "now": 1798510620000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "boundary": {
+          "reads": 1,
+          "now": 1798510621000,
+          "cells": [
+            "2,417 家",
+            "1,685 家",
+            "103 家",
+            "37 家",
+            "0 家",
+            "12,345.68 亿元"
+          ],
+          "basis": "沪深京A股\n盘中统计\n2026/12/29 10:02:01\n已统计 4205 / 5123 家\n\n沪深北成交额\n盘中统计（非逐笔实时）\n2026/12/29 10:02:01"
+        },
+        "expired": {
+          "reads": 1,
+          "now": 1798510621001,
+          "cells": [
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定",
+            "未判定"
+          ],
+          "basis": "涨跌统计已过期（超过 15 分钟）\n原时点 2026/12/29 10:02:01\n\n成交额缺少同日可核对的记录。"
+        },
+        "errors": [],
+        "blocked": []
+      }
+    ]
+  }
+}

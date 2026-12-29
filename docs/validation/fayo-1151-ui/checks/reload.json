@@ -1,0 +1,777 @@
+{
+  "scope": "Separate hard reload comparison. Not counted in the normal navigation checks. Same temporary server, real fixture GET responses, frontend assets for each revision from git. No production traffic. Playwright pageerror is recorded separately from window event listeners and cancelled requests.",
+  "revisions": [
+    "554b66550c9ab3e52bdbde89db7db4b74081f179",
+    "70683fbf7207ad7d36fc9ed264aa324b9bb7e559"
+  ],
+  "method": "375x880, authenticated temporary context, service workers blocked. Load #/lab/learning, show dated records, perform two immediate reloads and two reloads after 2000 ms, opening records each time. Click news, go back and navigate to overview.",
+  "results": [
+    {
+      "rev": "554b6655",
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": 375,
+      "files": [
+        "/nova/product-shell.css",
+        "/nova/decision-brief.css",
+        "/nova/app.js",
+        "/nova/opportunity-radar.js",
+        "/nova/market.js",
+        "/nova/decision-view.mjs",
+        "/nova/home-layout.js",
+        "/nova/research.js"
+      ],
+      "reloads": 4,
+      "events": [
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "inbox/all",
+        "lab/learning",
+        "pulse/overview"
+      ],
+      "requests": [
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/state",
+          200
+        ]
+      ],
+      "errors": [
+        [
+          "immediateReload1",
+          "Fetch API cannot load http",
+          "[local]/api/state due to access control checks."
+        ],
+        [
+          "immediateReload1",
+          "Fetch API cannot load http",
+          "[local]/api/config due to access control checks."
+        ],
+        [
+          "settledReload0",
+          "Fetch API cannot load http",
+          "[local]/api/state due to access control checks."
+        ],
+        [
+          "settledReload0",
+          "Fetch API cannot load http",
+          "[local]/api/config due to access control checks."
+        ],
+        [
+          "settledReload1",
+          "Fetch API cannot load http",
+          "[local]/api/state due to access control checks."
+        ],
+        [
+          "settledReload1",
+          "Fetch API cannot load http",
+          "[local]/api/config due to access control checks."
+        ]
+      ],
+      "failed": [
+        [
+          "immediateReload0",
+          "/api/research/workspace",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload0",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload0",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          "Load request cancelled"
+        ],
+        [
+          "settledReload0",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "settledReload1",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ]
+      ],
+      "blocked": [],
+      "runtime": [
+        [
+          "immediateReload0",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "immediateReload1",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "settledReload0",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "settledReload1",
+          "[lifecycle]pagehide "
+        ]
+      ]
+    },
+    {
+      "rev": "70683fbf",
+      "engine": "webkit",
+      "version": "26.5",
+      "viewport": 375,
+      "files": [
+        "/nova/product-shell.css",
+        "/nova/decision-brief.css",
+        "/nova/app.js",
+        "/nova/opportunity-radar.js",
+        "/nova/market.js",
+        "/nova/decision-view.mjs",
+        "/nova/home-layout.js",
+        "/nova/research.js"
+      ],
+      "reloads": 4,
+      "events": [
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "inbox/all",
+        "lab/learning",
+        "pulse/overview"
+      ],
+      "requests": [
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/state",
+          200
+        ]
+      ],
+      "errors": [
+        [
+          "settledReload0",
+          "Fetch API cannot load http",
+          "[local]/api/state due to access control checks."
+        ],
+        [
+          "settledReload0",
+          "Fetch API cannot load http",
+          "[local]/api/config due to access control checks."
+        ],
+        [
+          "settledReload1",
+          "Fetch API cannot load http",
+          "[local]/api/state due to access control checks."
+        ],
+        [
+          "settledReload1",
+          "Fetch API cannot load http",
+          "[local]/api/config due to access control checks."
+        ]
+      ],
+      "failed": [
+        [
+          "immediateReload0",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload0",
+          "/api/research/workspace",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload0",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "immediateReload1",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ],
+        [
+          "settledReload0",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "settledReload1",
+          "/api/stream",
+          "Load request cancelled"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "Load request cancelled"
+        ]
+      ],
+      "blocked": [],
+      "runtime": [
+        [
+          "immediateReload0",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "immediateReload1",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "settledReload0",
+          "[lifecycle]pagehide "
+        ],
+        [
+          "settledReload1",
+          "[lifecycle]pagehide "
+        ]
+      ]
+    },
+    {
+      "rev": "554b6655",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": 375,
+      "files": [
+        "/nova/product-shell.css",
+        "/nova/decision-brief.css",
+        "/nova/app.js",
+        "/nova/opportunity-radar.js",
+        "/nova/market.js",
+        "/nova/decision-view.mjs",
+        "/nova/home-layout.js",
+        "/nova/research.js"
+      ],
+      "reloads": 4,
+      "events": [
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "inbox/all",
+        "lab/learning",
+        "pulse/overview"
+      ],
+      "requests": [
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ]
+      ],
+      "errors": [],
+      "failed": [
+        [
+          "initial",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "net::ERR_ABORTED"
+        ]
+      ],
+      "blocked": [],
+      "runtime": []
+    },
+    {
+      "rev": "70683fbf",
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "viewport": 375,
+      "files": [
+        "/nova/product-shell.css",
+        "/nova/decision-brief.css",
+        "/nova/app.js",
+        "/nova/opportunity-radar.js",
+        "/nova/market.js",
+        "/nova/decision-view.mjs",
+        "/nova/home-layout.js",
+        "/nova/research.js"
+      ],
+      "reloads": 4,
+      "events": [
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "lab/learning",
+        {
+          "display": "2026-12-29",
+          "disabled": false
+        },
+        "inbox/all",
+        "lab/learning",
+        "pulse/overview"
+      ],
+      "requests": [
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/config",
+          200
+        ],
+        [
+          "initial",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "immediateReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/state",
+          200
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          200
+        ],
+        [
+          "settledReload1",
+          "/api/state",
+          200
+        ],
+        [
+          "navigate",
+          "/api/config",
+          200
+        ]
+      ],
+      "errors": [],
+      "failed": [
+        [
+          "initial",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "immediateReload0",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "immediateReload1",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "settledReload0",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "settledReload1",
+          "/api/config",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "navigate",
+          "/api/research/shortline",
+          "net::ERR_ABORTED"
+        ],
+        [
+          "navigate",
+          "/api/research/workspace",
+          "net::ERR_ABORTED"
+        ]
+      ],
+      "blocked": [],
+      "runtime": []
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "fixture": "tests/helpers/v6-studio-fixture.js",
+  "scope": "No stock rows seeded. Original HTTP handlers at a private frozen test time. No production traffic.",
+  "time": "2026-12-29T10:17:00+08:00",
+  "results": [
+    {
+      "engine": "chromium",
+      "key": "intraday",
+      "route": "#/opportunities/intraday",
+      "url": "/api/intraday-strong?board=all&max=50",
+      "http": 200,
+      "text": "盘中强势 · 行情未就绪。本批未收到行情记录。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/intraday-strong?board=all&max=50\n\n状态 unavailable · 当前范围未完成筛选\n\n结果时点 2026/12/29 10:17:00（非报价时点）",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/intraday-strong?board=all&max=50",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 unavailable · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "结果时点 2026/12/29 10:17:00（非报价时点）",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "unavailable",
+      "completeForScope": false,
+      "toastClearedOnNavigation": true
+    },
+    {
+      "engine": "chromium",
+      "key": "auction",
+      "route": "#/opportunities/auction",
+      "url": "/api/auction-resonance?board=all&max=50",
+      "http": 200,
+      "text": "竞价共振 · 行情未就绪。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/auction-resonance?board=all&max=50\n\n状态 unavailable · 当前范围未完成筛选\n\n结果时点 2026/12/29 10:17:00（非报价时点）",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/auction-resonance?board=all&max=50",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 unavailable · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "结果时点 2026/12/29 10:17:00（非报价时点）",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "unavailable",
+      "completeForScope": false
+    },
+    {
+      "engine": "chromium",
+      "key": "wash",
+      "route": "#/opportunities/wash",
+      "url": "/api/wash-trend?board=all&max=30&publishedOnly=1",
+      "http": 200,
+      "text": "洗盘趋势 · 尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/wash-trend?board=all&max=30&publishedOnly=1\n\n状态 not-ready · 当前范围未完成筛选",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/wash-trend?board=all&max=30&publishedOnly=1",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 not-ready · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "not-ready",
+      "completeForScope": false
+    },
+    {
+      "engine": "webkit",
+      "key": "intraday",
+      "route": "#/opportunities/intraday",
+      "url": "/api/intraday-strong?board=all&max=50",
+      "http": 200,
+      "text": "盘中强势 · 行情未就绪。本批未收到行情记录。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/intraday-strong?board=all&max=50\n\n状态 unavailable · 当前范围未完成筛选\n\n结果时点 2026/12/29 10:17:00（非报价时点）",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/intraday-strong?board=all&max=50",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 unavailable · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "结果时点 2026/12/29 10:17:00（非报价时点）",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "unavailable",
+      "completeForScope": false,
+      "toastClearedOnNavigation": true
+    },
+    {
+      "engine": "webkit",
+      "key": "auction",
+      "route": "#/opportunities/auction",
+      "url": "/api/auction-resonance?board=all&max=50",
+      "http": 200,
+      "text": "竞价共振 · 行情未就绪。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/auction-resonance?board=all&max=50\n\n状态 unavailable · 当前范围未完成筛选\n\n结果时点 2026/12/29 10:17:00（非报价时点）",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/auction-resonance?board=all&max=50",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 unavailable · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "结果时点 2026/12/29 10:17:00（非报价时点）",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "unavailable",
+      "completeForScope": false
+    },
+    {
+      "engine": "webkit",
+      "key": "wash",
+      "route": "#/opportunities/wash",
+      "url": "/api/wash-trend?board=all&max=30&publishedOnly=1",
+      "http": 200,
+      "text": "洗盘趋势 · 尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知。命中数待核验，请稍后读取最新结果。",
+      "details": "本次读取详情\n\nGET /api/wash-trend?board=all&max=30&publishedOnly=1\n\n状态 not-ready · 当前范围未完成筛选",
+      "geometry": [
+        {
+          "text": "本次读取详情",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "GET /api/wash-trend?board=all&max=30&publishedOnly=1",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        },
+        {
+          "text": "状态 not-ready · 当前范围未完成筛选",
+          "scrollWidth": 340,
+          "clientWidth": 340
+        }
+      ],
+      "retry": "GET",
+      "status": "not-ready",
+      "completeForScope": false
+    }
+  ],
+  "errors": [],
+  "blocked": []
+}
