@@ -40,7 +40,7 @@ test('WB-123 每份证据的 SHA256 与真实文件字节一致（逐编号内�
   const snapshots = new Map([
     ['V6_BO/src/core/daily-pick-review.js', '1429ed9eef7b7a900bc4d2e259d79ce0b3a1729a9d086a584bda1ff7d10d381a'],
     ['V6_BO/server.js', '04bb126119f21fe939005e4e6aff120e150f0c187156c578a8196cdc566d7bb8'],
-    ['V6_BO/src/core/market-request-governor.js', 'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552'],
+    ['V6_BO/src/core/market-request-governor.js', '31df20779282c1a37f5c0c80e209c02d26daa08a9d8d45b827d0865e9f5d8dc5'],
     ['V6_BO/src/core/market-sector-stock-linkage.js', 'c1be08a2d4108321343a261c2a42a073f373652d07e440773552ab75a9d2d164'],
     ['V6_BO/public/nova/app.js', 'f1dafb61613a830e78f9bfc8b78765a95620235c4eb561f39772039cfea65be0'],
     ['V6_BO/public/nova/market.js', '38e732113ef49c99fa8d782c887ed31b564ff26491b01bfa48b937f9fe1573b0'],
@@ -110,7 +110,16 @@ test('WB123 governor archive is distinct from the reviewed concurrent readback i
   const file='V6_BO/src/core/market-request-governor.js';
   const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
   const base=require('node:zlib').gunzipSync(fs.readFileSync(path.join(V,'fayo-1151-wb123','market-request-governor.js.gz')));
-  const candidate=fs.readFileSync(path.join(ROOT,file));
+  const overlap=fs.readFileSync(path.join(ROOT,file));
+  // MD10/MD13/MD36. Undo only the unique Eastmoney quote queue flag
+  // before checking the previous candidate and all earlier pins.
+  const priorFlag=`focus:focus===true&&provider==='tencent',`;
+  const currentFlag=`focus:focus===true&&(provider==='tencent'||provider==='eastmoney'&&!history),`;
+  const flag=overlap.indexOf(currentFlag);
+  assert.ok(flag>0);
+  assert.equal(flag,overlap.lastIndexOf(currentFlag));
+  const candidate=Buffer.concat([overlap.subarray(0,flag),Buffer.from(priorFlag),overlap.subarray(flag+Buffer.byteLength(currentFlag))]);
+  assert.equal(digest(candidate),'c8f809fcfa9d728b0273d0aedff8163a9f5c99a4492b81517c273f298a16c552');
   // MD10 covers the interval between the transport marker and invocation.
   // Verify this unique insertion, then require the exact b661848bd bytes
   // before applying the independent historical desktop check below.

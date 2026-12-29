@@ -65,7 +65,8 @@ test('the reviewed delta is exhaustive, including removed, added and overlapping
    reviewed('review-6907a30df.json','c560f9d5a3040f4aa79effd03d2044a8678bbc2d431b987ec0ec8dd71d5720fc'),
    reviewed('review-0fb716dc3.json','057f17b174d478534f2b74475361ec7088fe0e91ce88de2df2e3b799a53cf012'),
    reviewed('review-188457eb1.json','e8c7ef0248f66e2a81a8cbd7c08875eeecfcfaeb8c82dadda4681fe617ea43a4'),
-   reviewed('review-e41fd2cae.json','d65871b84329f810d1840debb58fa94ed075f84c4b2624ea545d946fefff098c')];
+   reviewed('review-e41fd2cae.json','d65871b84329f810d1840debb58fa94ed075f84c4b2624ea545d946fefff098c'),
+   reviewed('review-023937901.json','33eabeaaed09733504de5a17541d8d2a007eb0557350756f8561dd5095a5652d')];
  for(const rows of reviews){
  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
  for(const [file,from,to,reason] of rows){
