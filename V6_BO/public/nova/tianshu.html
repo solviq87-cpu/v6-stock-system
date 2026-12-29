@@ -3202,7 +3202,7 @@ window.TIANSHU_CLUES = [
     if(outcome.state==="zero-hit"&&!day)outcome={state:"unjudged",label:"未判定 · 交易日待核对"};
     pool.outcome=outcome;
     pool.verifiedEmpty=outcome.state==="zero-hit";
-    if(!pool.verifiedEmpty&&pool.count===0)pool.count=null;
+    if(!pool.verifiedEmpty&&pool.count===0)pool.count=pool.reportedCount=null;
   }
   function poolMeta(id,fresh,stale){
     var base={quant:["量化候选","edit"],auction:["竞价共振","edit"],intraday:["盘中强势","edit"],
@@ -8195,11 +8195,13 @@ async function renderPools(append){
   }
   var env=await TianShuAPI.opportunities(p.id,state,prior&&prior.nextCursor,current,prior?.receipt);
   if(!current())return; /* 晚响应不得覆盖新选择 */
-  var inputGap=p.id==="quant"?currentMarketGap():null;
+  var inputGap=["quant","auction","intraday"].includes(p.id)?currentMarketGap():null;
   if(env.status==="error"){
     if(prior&&env.data?.status==="snapshot-changed")return renderPools();
     $("#poolStamp").textContent=env.error.code==="READ_ONLY"?"仅所有者可见":env.error.code==="LOCKED"?"已锁定":
-      env.data?.status==="not-ready"?"未发布":env.error.code==="NOT_READY"?"未判定":"读取失败";
+      env.data?.status==="not-ready"?"未发布":env.data?.status==="computing"?"计算中":
+      env.data?.status==="unavailable"&&/行情未就绪|基础行情/.test(env.error.message)?"缺行情":
+      env.error.code==="NOT_READY"?"未判定":"读取失败";
     if(env.error.code==="ARCHIVE_INVALID")$("#poolStamp").textContent="原档异常";
     var denied=["READ_ONLY","LOCKED"].includes(env.error.code);
     var withdrawn=denied||prior&&p.id==="matches"&&["ARCHIVE_INVALID","NOT_READY","REJECTED"].includes(env.error.code);
@@ -8207,7 +8209,7 @@ async function renderPools(append){
       lastPool=null;
       if(denied){poolController?.abort();$("#poolClose").replaceChildren();}
     }
-    var noInputs=p.id==="quant"&&env.error.code==="NOT_READY"&&env.data?.status==="unavailable";
+    var noInputs=["quant","intraday","auction"].includes(p.id)&&env.error.code==="NOT_READY"&&env.data?.status==="unavailable";
     if(!prior||withdrawn)$("#poolList").textContent=env.error.message+
       (noInputs&&inputGap?" · "+inputGap.detail:"");
     $("#poolStamp").className=env.error.code==="NOT_READY"?"stamp warn":"stamp error";
@@ -8315,7 +8317,7 @@ async function renderPools(append){
       try{await renderPools(true)}finally{if(more.isConnected)more.disabled=false}
     };$("#poolList").appendChild(more);
   }
-  $("#poolStamp").textContent=!pool.idx.length?(pool.verifiedEmpty?"零命中":pool.outcome?.state==="not-run"?"未运行":"未判定"):pool.stale?"历史快照":
+  $("#poolStamp").textContent=!pool.idx.length?(pool.verifiedEmpty?"零命中":pool.outcome?.state==="not-run"?"未运行":pool.outcome?.reason==="expired"?"已过期":"未判定"):pool.stale?"历史快照":
     (TIANSHU_CONFIG.mode==="live"?(pool.snapshotDay?"已读取":"交易日待核验"):"ready · 演示");
   $("#poolStamp").className="stamp "+(pool.stale||!pool.idx.length&&!pool.verifiedEmpty?"warn":"ready");
   fitAllTracks();
@@ -9019,7 +9021,15 @@ if(mu){e.stopPropagation();toggleMute(+mu.getAttribute("data-mute"));return}
 var st=e.target.closest("[data-star]");
 if(st){e.stopPropagation();toggleStar(+st.getAttribute("data-star"));return}
 var row=e.target.closest("[data-stock]");
-if(row)openStock(+row.getAttribute("data-stock"),searchMembers.get(row));
+if(row){
+  const index=+row.getAttribute("data-stock"),accountCode=row.dataset.accountCode;
+  if(accountCode!=null){
+    if(!editorMenu()||!/^\d{6}$/.test(accountCode)||!row.isConnected)return;
+    // A new publication can reorder the registry between rendering and click.
+    return openStock(index,null,null,accountCode);
+  }
+  openStock(index,searchMembers.get(row));
+}
 });
 $("#muteThis").addEventListener("click",function(){toggleMute(STOCKS.indexOf(currentStock))});
 $("#starThis").addEventListener("click",function(){toggleStar(STOCKS.indexOf(currentStock))});
@@ -9356,7 +9366,9 @@ $("#holdingRows").innerHTML=HOLDINGS.length?HOLDINGS.map(function(h){
   var s=declaredStock(h);
   var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
     (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
-  return "<tr><td><b>"+esc(s.name)+"</b> <span class='muted num'>"+s.code+"</span>"+(isLive()&&Number.isSafeInteger(h.shares)?" · "+h.shares+" 股":"")+"</td>"+
+  var name=isLive()&&Number.isSafeInteger(h.s)&&STOCKS[h.s]?.code===h.code?
+    "<button class='btn small' type='button' data-stock='"+h.s+"' data-account-code='"+esc(h.code)+"'>"+esc(s.name)+"</button>":"<b>"+esc(s.name)+"</b>";
+  return "<tr><td>"+name+" <span class='muted num'>"+s.code+"</span>"+(isLive()&&Number.isSafeInteger(h.shares)?" · "+h.shares+" 股":"")+"</td>"+
    "<td class='r num'>"+fmtPrice(h.cost)+"</td><td class='r num hide-m'>"+fmtPrice(h.sel)+"</td><td class='r num'>"+fmtPrice(s.price)+"</td>"+
    "<td class='r num "+pctCls(pl)+"'>"+fmtPct(pl,1)+"</td>"+
    "<td><span class='tag "+h.tag+"'>"+esc(h.state)+"</span></td></tr>";
@@ -10887,7 +10899,9 @@ function renderSelfSubs(){
     var known=Number.isSafeInteger(watchLimit);
     $("#selfSubList").innerHTML=(known?"编辑自选 "+selfSubs.length+" / "+watchLimit+" 只":"自选监控待核，请重新读取")+
       selfSubs.map(function(x,i){
-        return "<div class='list-item'><div style='flex:1'><b>"+esc(x.name)+"</b><div class='small muted'>"+
+        var pos=STOCKS.findIndex(s=>s?.code===x.code);
+        var name=pos<0?"<b>"+esc(x.name)+"</b>":"<button type='button' class='btn small' data-stock='"+pos+"' data-account-code='"+esc(x.code)+"'>"+esc(x.name)+"</button>";
+        return "<div class='list-item'><div style='flex:1'>"+name+"<div class='small muted'>"+
           esc(x.cond)+"</div></div><button class='btn small' data-selfsub-del='"+i+"'>删除</button></div>";
       }).join("");
     return;
@@ -11728,9 +11742,9 @@ document.addEventListener("click",async function(e){
     ["2026-12-11 入选 · 平均 T+1（4 只成熟样本，演示）· 点开看逐只表现与口径","真实复盘 · 点开看逐只表现与口径"],
     ["形态依据多来自已确认日K，与盘中报价变化分开看（演示）。","形态/策略来自真实策略接口，与盘中报价变化分开看。"],
     ["竞价日 2026-12-11（周五）","竞价复盘 · 真实接口"],
-    ["竞价标的（演示）","竞价标的"],["12-14 收盘","次日收盘"],
     ["口径：2026-12-11 竞价（9:25）入选价 → 次一交易日 2026-12-14 收盘价的毛价格变化，未扣费用、不代表可成交收益。竞价时段此卡显示距 9:25 倒计时，竞价快照约 12 秒一轮，与重点行情 5 秒分开标注。",
      "口径：信号日收盘价 → 次一交易日收盘价的毛价格变化，未扣费用、不代表可成交收益。日期与结果以后端 auction-log 为准。"],
+    ["竞价标的（演示）","竞价标的"],["12-14 收盘","次日收盘"],
     ["数据入口：TianShuAPI.review() · 后端路径待核 · 手动读取历史","数据入口：TianShuAPI.auctionReview() · /api/auction-log · 手动读取历史"],
     ["数据入口：TianShuAPI.market() · 后端路径待核（快照线索 /api/state 集成时核对）· 随板块通道 60 秒刷新",
      "数据入口：TianShuAPI.market() · /api/state · 随板块通道 60 秒刷新"],

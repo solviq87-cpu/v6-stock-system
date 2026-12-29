@@ -37,6 +37,13 @@ export function verifiedEmptyPool(data,key,archive,now=Date.now()){
     data.freezeUnavailable||data.boardFallback||data.completeForBoard===false||
     isRejectedOk(data)||data.error||data.status&&data.status!=='ok'||
     ((!matches||data.count!=null)&&data.count!==0)||!Array.isArray(data.items)||data.items.length!==0||data.hasMore)return false;
+ if(key==='auction'){
+  const a=data.auctionEvidence,s=data.screening;
+  if(!a||a.eligibleForAuctionEvidence!==true||a.stale!==false||withdrawnReceipt(a)||
+     poolArchiveDate(a.auctionDay)!==archive.day||poolArchiveDate(a.stockSnapshotDay)!==archive.day||
+     data.zeroHitsVerified!==true||data.candidateCount!==0||s?.unjudged!==0||
+     !countOK(s.policy)||!countOK(s.outside)||s.policy+s.outside!==data.totalScanned||data.totalScanned<=0)return false;
+ }
  // A generic completion flag cannot override the pool's own unresolved inputs.
  const momentum=data.momentumScope,wash=data.washCoverage;
  if(momentum&&(momentum.zeroHitsVerified!==true||momentum.undetermined!==0||
@@ -89,6 +96,7 @@ const withdrawnReceipt=source=>receiptLayers(source).some(v=>v&&typeof v==='obje
  ['status','state','evidenceStatus','quoteStatus','feedStatus'].some(k=>typeof v[k]==='string'&&
    /^(?:withdrawn|retracted|revoked|invalidated|superseded|expired|conflict(?:ing)?)$/i.test(v[k].trim()))));
 export function publicationVeto(data,key){
+ if(key==='auction')return withdrawnReceipt(data);
  if(!['quant','matches','intraday','wash'].includes(key))return false;
  const scope=key==='intraday'?data?.momentumScope:key==='wash'?data?.washCoverage:data?.scanCoverage;
  return withdrawnReceipt(data)||withdrawnReceipt(scope)||
@@ -542,6 +550,8 @@ export function emptyPoolOutcome(data,key,archive,now=Date.now()){
  if(verifiedEmptyPool(data,key,archive,now))return {state:'zero-hit',label:key==='shortline'?'原池送评范围内零命中':'本次已完成范围内零命中'};
  const unknown=label=>({state:'unjudged',label:'未判定 · '+label});
  if(archive?.state==='date-conflict')return unknown('归档日期冲突');
+ if(data?.expired===true||data?.status==='expired'||data?.status==='stale'||data?.stale===true)
+  return {...unknown('行情或扫描结果已过期'),reason:'expired'};
  if(archive?.state==='historical')return unknown('仅有旧交易日归档');
  if(data?.freezeUnavailable||archive?.state==='unavailable')return unknown('尚无该日策略归档');
  if(!data||data.error||isRejectedOk(data)||data.locked||data.stale||data.conflict||data.withdrawn||
@@ -554,6 +564,8 @@ export function emptyPoolOutcome(data,key,archive,now=Date.now()){
     !data.totalScanned&&!data.scanned&&!data.evaluated&&!data.completeForScope&&!data.scanCoverage&&!data.hasMore&&!data.nextCursor)
   return {state:'not-run',label:data.processScope?'本批次未运行（本次服务启动后）':'本批次未运行'};
  if(data.status==='not-ready')return unknown('本批次尚未发布');
+ if(key==='auction'&&data.screening?.unjudged>0)return unknown('已扫描，仍缺判断输入');
+ if(key==='auction'&&data.auctionEvidence?.stale)return unknown('竞价时点或当日覆盖待核实');
  return unknown(data.ran===true||data.totalScanned>0?'已运行，判定范围或输入不完整':'未取得完整扫描回执');
 }
 

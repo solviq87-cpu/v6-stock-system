@@ -183,7 +183,8 @@ function createMarketResponseSnapshot({file,clock=Date.now,onError=()=>{}}={}){
    scanSnapshotVersion,scanSnapshotBoard,scanSnapshotAsOf,snapshotAvailableCount,snapshotReturnedCount:result.items.length,
    snapshotAgeMs:now-result.asOf,snapshotSameDay:entry.day===dayOf(now),snapshotFreshness:'historical-display-only',
    canTrade:false,canNotify:false,verifiedLive:false,canTrain:false,displayOnly:true,
-   ...((kind==='auction'||!isExact)?{count:result.items.length}:{}),
+   ...((kind==='auction'||!isExact)?{count:kind==='auction'&&!result.items.length?null:result.items.length}:{}),
+   ...(kind==='auction'&&!isExact?{candidateCount:null,zeroHitsVerified:false}:{}),
    ...(!isExact?{sourceBoard:'all',completeForBoard:false,completeForScope:false,boardFallback:true}:{}),
    note:`休市保留 ${entry.day.slice(0,4)}-${entry.day.slice(4,6)}-${entry.day.slice(6)} 完成的扫描结果。${!isExact?'当前板块从已保存的全部市场结果筛选，覆盖范围以现有记录为准。':''}${result.note||''}`};
  }

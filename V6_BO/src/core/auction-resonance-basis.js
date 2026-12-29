@@ -135,4 +135,28 @@ function restoredAuctionClock(archive,now=Date.now()){
     !a.strong.every(row=>finalOpeningEvidence(row,a.date,observed)))return a;
  return {...a,time:new Date(observed+28800000).toISOString().slice(11,19),legacyTime:a.time,publishedAt:saved};
 }
-module.exports={auctionStockAllowed,auctionScreenRows,bindAuctionInputs,auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};
+// A count of opening rows cannot prove that the scanned securities were
+// present. Keep only the membership of this original capture in memory.
+// An old archive cannot acquire coverage by being read again.
+const openingScope=new WeakMap();
+function rememberOpeningScope(auction,valid){
+ if(!Array.isArray(valid)||!valid.length||auction.validCount!==valid.length)return;
+ const codes=new Set(valid.map(x=>x.code));
+ if(codes.size!==valid.length||valid.some(r=>typeof r.code!=='string'||!/^\d{6}$/.test(r.code)))return;
+ const {date,phase,signalObservedAt,publishedAt,strong}=auction;
+ const intact=watchQuoteBatch([strong]);
+ openingScope.set(auction,stocks=>auction.date===date&&auction.phase===phase&&phase===3&&
+  auction.signalObservedAt===signalObservedAt&&auction.publishedAt===publishedAt&&auction.strong===strong&&
+  auction.validCount===codes.size&&auction.coverageScope==='same-session-provider-opening-fields'&&
+  auction.newGateUnknown===0&&intact()&&stocks.every(x=>codes.has(x.code)));
+}
+function auctionCountComplete({auction,basis,stocks,inputs,boardMember,disputed,screening,sourceAt,sourceVersion,now}){
+ if(!stocks.length||screening.unjudged||disputed.size||!basis.eligibleForAuctionEvidence||basis.stale||
+    !validTime(sourceAt)||sourceAt>now||typeof sourceVersion!=='string'||!/^[a-f0-9]{64}$/.test(sourceVersion)||
+    !openingScope.get(auction)?.(stocks))return false;
+ const codes=new Set(stocks.map(s=>s.code));
+ return codes.size===stocks.length&&inputs.every(s=>typeof s?.code==='string'&&/^\d{6}$/.test(s.code))&&
+  inputs.filter(s=>boardMember(s.code)).length===codes.size&&stocks.every(s=>validTime(s.quoteAt)&&validTime(s.receivedAt)&&
+   s.quoteAt<=s.receivedAt&&s.receivedAt<=sourceAt&&chinaDay(s.quoteAt)===basis.stockSnapshotDay);
+}
+module.exports={rememberOpeningScope,auctionCountComplete,auctionStockAllowed,auctionScreenRows,bindAuctionInputs,auditAuctionResonanceBasis,finalOpeningEvidence,restoredAuctionClock};

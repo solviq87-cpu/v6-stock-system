@@ -7290,6 +7290,7 @@ async function captureAuction(force) {
     amtReliable: _amtReliable, blocked: _blocked, blockedList: _blockedArr,
     stage: _ph === 1 ? '可撤单' : _ph === 2 ? '不可撤单' : (_ph === 3 ? '已撮合' : '')
   };
+  require('./src/core/auction-resonance-basis').rememberOpeningScope(S.auction,valid);
   inferLeader();
   inferZTProb();
   logAuctionSignals(_tickMap);   // ①-4：竞价信号留档（含竞价分时），供复盘 UI 同屏归因
@@ -15018,12 +15019,13 @@ function closedMarketCard(kind,board,max){
     if(Array.isArray(result.sectorView))result.sectorView=result.sectorView
       .map(g=>({...g,picks:(g.picks||[]).filter(matches)})).filter(g=>g.picks.length);
     // Filtered rows do not prove the full-market or board hit count.
-    result.count=result.items.length;
+    result.count=kind==='auction'&&!result.items.length?null:result.items.length;
+    if(kind==='auction'){result.zeroHitsVerified=false;result.candidateCount=null;}
     if(result.scanCoverage?.zeroHitsVerified)result.scanCoverage={...result.scanCoverage,zeroHitsVerified:false};
     if('total' in result)result.total=null;
   }
   if(!result&&['quant','auction'].includes(kind)){const legacy=marketResponseSnapshots.read(kind,board,{max:max||50});if(legacy)result={...legacy,marketFrozen:true};}
-  if(!result)result={items:[],candidates:[],board,boardFallback:false,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
+  if(!result)result={items:[],candidates:[],board,...(kind==='auction'?{count:null,candidateCount:null,completeForScope:false}:{}),boardFallback:false,marketFrozen:true,isSnapshot:true,snapshotRetained:false,snapshotDay:null,freezeUnavailable:true,canTrade:false,canNotify:false,note:'本池尚无盘中归档'};
   if(Number.isFinite(max)&&Array.isArray(result.items))result.items=result.items.slice(0,Math.max(1,Math.floor(max)));
   return kind==='quant'?require('./src/core/quote-observation-view').quantVolumeAtRead(result,Date.now(),true):result;
 }
@@ -16745,23 +16747,22 @@ async function auctionResonanceScan(opts = {}) {
     cache.entries===entries&&now>=cache.ts&&now<=cache.validUntil&&cache.batch===sourceBatch&&cache.batchAt===sourceAt&&cache.batchVersion===sourceVersion;
   if (!force && cacheMatches && cache.data && cache.max >= max && (now - cache.ts) < AUCTION_RESONANCE_CACHE_MS&&
       (!cache.inputsCurrent||cache.inputsCurrent())) {
-    return {...cache.data,items:cache.data.items.slice(0,max),count:Math.min(cache.data.items.length,max)};
+    return {...cache.data,items:cache.data.items.slice(0,max),count:cache.data.count==null?null:Math.min(cache.data.items.length,max)};
   }
   if (cache.busy) return awaitingBatch();
   cache.busy = true;
   _auctionResonanceCache.set(board, cache);
   try {
-    const {auctionScreenRows,bindAuctionInputs,auctionStockAllowed}=require('./src/core/auction-resonance-basis');
+    const {auctionScreenRows,bindAuctionInputs,auctionStockAllowed,auctionCountComplete}=require('./src/core/auction-resonance-basis');
     const inputs=Array.isArray(sourceBatch)?sourceBatch:[];
     const researchInputs=baseResearch?require('./src/core/candidate-scan-coverage').quantUniverse(inputs,now,{publicationAt:sourceAt,baseResearch}).stocks:inputs;
+    const boardMember=code=>board==='main'?A.isMainBoard(code):board==='gem'?A.isGEM(code):A.isMainOrGEM(code);
     const stocks = researchInputs.filter(s => {
       if (!s || !s.code || !s.name || !Number.isFinite(s.price) || s.price <= 0) return false;
       if(!auctionStockAllowed(s,now,sourceAt,baseResearch))return false;
-      if (board === 'main') return A.isMainBoard(s.code);
-      if (board === 'gem') return A.isGEM(s.code);
-      return A.isMainOrGEM(s.code);
+      return boardMember(s.code);
     });
-    if (!stocks.length) return {asOf:now,board,status:'unavailable',completeForScope:false,items:[],note:'行情未就绪'};
+    if (!stocks.length) return {asOf:now,board,status:'unavailable',completeForScope:false,count:null,candidateCount:null,items:[],note:'行情未就绪'};
 
     const hist = loadSectorHistory();
     const today = todayStr();
@@ -16996,6 +16997,9 @@ async function auctionResonanceScan(opts = {}) {
       .slice(0, 4);
 
     const boardLabel = { all: '主板+创业板', main: '仅主板', gem: '仅创业板' }[board];
+    const complete=auctionCountComplete({auction,basis:auctionEvidence,stocks,inputs,boardMember,disputed,screening,sourceAt,sourceVersion,now});
+    const candidateNote=!complete&&!candidates.length?'候选数待核实':
+      (complete?'候选 ':'已确认候选 ')+candidates.length+' 只，展示 TOP '+top.length;
     const data = {
       asOf: now, // computation time; never a market provider quote time
       stockSnapshotAt: Number.isSafeInteger(sourceAt)&&sourceAt>0&&sourceAt<=now?sourceAt:null,
@@ -17005,13 +17009,16 @@ async function auctionResonanceScan(opts = {}) {
       ...(baseResearch?{baseResearchUntil:validUntil}:{}),
       isSnapshot: !isTradingTime() || auctionEvidence.stale,
       totalScanned: stocks.length,
-      candidateCount: candidates.length,
-      count: top.length,
+      // A verified candidate is still readable if other securities could not
+      // be judged. Count claims for an empty page require complete coverage.
+      ...(!top.length?{status:complete?'ok':'partial',zeroHitsVerified:complete}:{}),
+      ran:true,judged:complete,completeForScope:complete,
+      candidateCount: candidates.length||(complete?0:null),
+      count: top.length||(complete?0:null),
       items: top,
       sectorView,
       screening,
-      ...(screening.unjudged?{completeForScope:false}:{}),
-      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
+      note: `【${boardLabel}】扫描 ${stocks.length} 只，${candidateNote}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
         (baseResearch?'板块视图按原始行情筛选未封板样本，仅供观察。':'板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。')
     };
     if(!inputsCurrent()||!batchCurrent())return awaitingBatch();
@@ -17033,7 +17040,7 @@ async function auctionResonanceScan(opts = {}) {
     return data;
   } catch (e) {
     console.error('[auctionResonanceScan]', e && e.message);
-    return {asOf:now,board,ok:false,status:'error',completeForScope:false,items:[],note:'计算异常：命中数未知',error:'股票池计算异常，命中数未知'};
+    return {asOf:now,board,ok:false,status:'error',completeForScope:false,count:null,candidateCount:null,items:[],note:'计算异常：命中数未知',error:'股票池计算异常，命中数未知'};
   } finally {
     cache.busy = false;
   }
@@ -31838,7 +31845,7 @@ function handle(req, res, u, body) {
       // lm：哨兵动态（起涨/冲板/封板事件流水）随竞价卡下发，速览页可见
       try { const d = await auctionResonanceScan({ force, max, board, requestCurrent }); if (d && !d.locked) d.sentinel = (S.ztSentLog || []).filter(x => isMainBoardCode(x.code)).slice(0, 12);  // 哨兵动态只留主板（60/000/001/002/003）
         json(res, {...d,auctionObservations}); }
-      catch { json(res, {ok:false,status:'error',completeForScope:false,items:[],auctionObservations,error:'股票池计算失败，命中数未知'}); }
+      catch { json(res, {ok:false,status:'error',completeForScope:false,count:null,candidateCount:null,items:[],auctionObservations,error:'股票池计算失败，命中数未知'}); }
     })();
     return;
   }
