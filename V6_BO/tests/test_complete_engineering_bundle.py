@@ -121,6 +121,9 @@ class BundleTests(unittest.TestCase):
                      'V6_BO/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
                      'V6_BO/.access.json.0b171495-e050-4552-b22d-04288761d503.tmp',
                      'V6_BO/holdings.json.corrupt-100', 'V6_BO/news.json', 'V6_BO/news.json.bak',
+                     'V6_BO/holdings.json.pending', 'V6_BO/holdings.json.guard',
+                     'V6_BO/.holdings_bak/holdings_snapshot.json', 'V6_BO/.holdings_push.json',
+                     'V6_BO/..holdings_ops.json.recovery.bak', 'V6_BO/.holdings.json.pending.stage.tmp',
                      'V6_BO/.news.json-fc9867.tmp', 'V6_BO/run/owner-setup-token'):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'private-path-tracked'):
                 bundle.check_path(name)

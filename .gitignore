@@ -92,6 +92,10 @@ V6_BO/data/fast-stock-watch.json*
 /V6_BO/news.json
 /V6_BO/paper.json
 /V6_BO/.holdings_ops.json
+/V6_BO/holdings.json.pending
+/V6_BO/holdings.json.guard
+/V6_BO/.holdings_bak/
+/V6_BO/.holdings_push.json
 /V6_BO/.holdings_pull_history.json
 /V6_BO/pushlog.json
 /V6_BO/learnall.json

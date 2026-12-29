@@ -10,6 +10,18 @@ const fakeServer=`'use strict';const fs=require('node:fs');console.log('HOST_STD
 function writeManifest(bundle,files){const manifest={schemaVersion:1,sourceSha:SHA,files:files.map(p=>({path:p,sha256:hash(fs.readFileSync(path.join(bundle,'payload',p)))}))};fs.writeFileSync(path.join(bundle,'manifest.json'),JSON.stringify(manifest));return manifest;}
 function setup(t,server=fakeServer){const base=fs.mkdtempSync(path.join(os.tmpdir(),'v6-local-host-')),bundle=path.join(base,'bundle'),root=path.join(base,'private-app');fs.mkdirSync(path.join(bundle,'payload'),{recursive:true});fs.writeFileSync(path.join(bundle,'payload/server.js'),server);writeManifest(bundle,['server.js']);t.after(async()=>{await host.main(['stop','--home',root]);fs.rmSync(base,{recursive:true,force:true});});return {base,bundle,root,run:(action,extra=[],deps={})=>host.main([action,'--home',root,...extra],deps)};}
 const freePort=()=>new Promise(resolve=>{const s=net.createServer();s.listen(0,'127.0.0.1',()=>{const p=s.address().port;s.close(()=>resolve(p));});});
+test('SYS22 holdings recovery and notice files remain local even when listed in a source bundle',async t=>{
+ for(const name of ['holdings.json.pending','holdings.json.guard','.holdings_ops.json','.holdings_push.json',
+   'config/.holdings_bak/holdings_sample.json','..holdings_ops.json.transaction.bak',
+   'public/.holdings.json.pending.stage.tmp','src/HOLDINGS.JSON','scripts/.holdings.json.copy.bak']){
+  const f=setup(t),target=path.join(f.bundle,'payload',name);
+  fs.mkdirSync(path.dirname(target),{recursive:true});
+  fs.writeFileSync(target,'{}');
+  writeManifest(f.bundle,['server.js',name]);
+  assert.equal((await f.run('init',['--bundle',f.bundle])).code,'invalid-manifest',name);
+  assert.equal(fs.existsSync(f.root),false,name);
+ }
+});
 // SIGTERM tears /proc down in stages. Unknown identity is not proof of exit;
 // this fixture must observe a confirmed null before exercising restart.
 async function waitForConfirmedExit(pid,{inspect=host.processIdentity,timeoutMs=2000,monotonicNow=()=>performance.now(),pause=ms=>new Promise(r=>setTimeout(r,ms))}={}){

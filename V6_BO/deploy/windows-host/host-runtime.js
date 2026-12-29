@@ -59,7 +59,11 @@ function dependencies(env=process.env){const major=+process.versions.node.split(
  for(const [name,args]of [['python3',['--version']],['curl',['--version']],['flock',['--version']]]){const r=spawnSync(name,args,{encoding:'utf8',timeout:2500,maxBuffer:4096,env:{PATH:env.PATH||'/usr/bin:/bin',LANG:'C.UTF-8'}});const match=(r.stdout||r.stderr||'').match(/\d+\.\d+(?:\.\d+)?/);result[name]={ok:!r.error&&r.status===0,version:match?match[0]:null};}return result;}
 function dependencyGate(env){const report=dependencies(env);requireThat(Object.values(report).every(item=>item.ok),'dependencies-not-ready');return report;}
 function walk(dir,prefix=''){const result=[];for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const name=prefix?prefix+'/'+entry.name:entry.name,full=path.join(dir,entry.name);requireThat(!entry.isSymbolicLink(),'bundle-symlink');if(entry.isDirectory())result.push(...walk(full,name));else{requireThat(entry.isFile(),'bundle-special-file');result.push(name);}}return result.sort();}
-const privatePayload=p=>/^(?:data|durable|node_modules|\.git|\.kline_cache|\.workbuddy)(?:\/|$)/.test(p)||/^(?:config|access|holdings|paper|pushlog|news|stats|learnall|ztpre)\.json$/.test(p)||/\.env(?:\.|$)|\.(?:pem|key|p12|pfx)$/i.test(p);
+// Private book files are runtime data, including recovery stages left by an
+// interrupted writer. The source manifest never grants permission to ship them.
+const privateBook=p=>/(?:^|\/)\.holdings_bak(?:\/|$)/i.test(p)||
+ /(?:^|\/)\.?(?:holdings|\.holdings_(?:ops|push|pull_history))\.json(?:[.-][^/]*)?$/i.test(p);
+const privatePayload=p=>privateBook(p)||/^(?:data|durable|node_modules|\.git|\.kline_cache|\.workbuddy)(?:\/|$)/.test(p)||/^(?:config|access|holdings|paper|pushlog|news|stats|learnall|ztpre)\.json$/.test(p)||/\.env(?:\.|$)|\.(?:pem|key|p12|pfx)$/i.test(p);
 function verifyBundle(bundle){rootPath(bundle,{allowMounted:true});const manifest=json(path.join(bundle,'manifest.json'),8*1024*1024),payload=path.join(bundle,'payload');
  requireThat(manifest&&manifest.schemaVersion===1&&SHA.test(manifest.sourceSha)&&Array.isArray(manifest.files)&&manifest.files.length>0&&manifest.files.length<=20000,'invalid-manifest');
  requireThat(fs.lstatSync(payload).isDirectory()&&!fs.lstatSync(payload).isSymbolicLink(),'invalid-payload');const names=new Set();

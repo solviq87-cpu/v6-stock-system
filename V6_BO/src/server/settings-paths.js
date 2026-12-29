@@ -120,7 +120,8 @@ function copyPrevious(io,file,backup,created) {
 }
 
 // Verify beside the authority file. Neither filename enters the API.
-function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {}) {
+function writePrivateSettings(file, text, {beforeRename, io = fs, temporary, pair} = {}) {
+  if (pair && !['holdings.json','.holdings_ops.json'].includes(path.basename(file))) throw Error('双文件提交只适用于资产簿');
   const expected = Buffer.from(text);
   const authority = ['access.json','config.json'].includes(path.basename(file));
   if (authority && (!expected.length || expected.length > MAX_AUTHORITY_SETTINGS_BYTES || !Buffer.from(expected.toString('utf8')).equals(expected)))
@@ -150,6 +151,9 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
     } finally { io.closeSync(fd); }
     if (!io.readFileSync(temp).equals(expected)) throw Error('配置临时文件读回失败');
     receipt = copyPrevious(io,file,backup,st=>{ownedBackup=st;});
+    // A holdings transaction references this writer's private backup only
+    // until its companion audit has committed. No extra ledger copy.
+    if (pair) pair.prepare(temp, receipt ? backup : null);
     // Preserve the original final quote/role check after every staged disk I/O.
     if (beforeRename !== undefined) beforeRename();
     io.renameSync(temp, file);
@@ -157,9 +161,11 @@ function writePrivateSettings(file, text, {beforeRename, io = fs, temporary} = {
     replaced = true;
     syncDirectory(io, dirFd);
     if (!io.readFileSync(file).equals(expected)) throw Error('配置持久化读回失败');
+    if (pair) pair.publish();
   } catch (error) {
     if (replaced) {
       try {
+        if (pair && !pair.mayRollback()) throw Error('持仓或流水另有变更');
         if (receipt) {
           if(!sameVersion(receipt,io.lstatSync(backup,{bigint:true})))throw Error('配置备份发生变化');
           io.renameSync(backup,file);ownedBackup=null;

@@ -17,9 +17,9 @@ import zipfile
 SOURCE_DIRS = {'src', 'scripts', 'strategies', 'public', 'config', 'tools', 'third_party'}
 SOURCE_FILES = {'package.json', 'package-lock.json', 'themeMap.json',
                 'requirements-research-sources.txt', 'requirements-six-photo-sources.txt'}
-PRIVATE_PARTS = {'.fayo-owner-recovery', 'data', 'durable', '.git', 'node_modules', '__pycache__', '.kline_cache', '.workbuddy'}
+PRIVATE_PARTS = {'.fayo-owner-recovery', 'data', 'durable', '.git', 'node_modules', '__pycache__', '.kline_cache', '.workbuddy', '.holdings_bak'}
 PRIVATE_FILES = {'config.json', 'access.json', 'holdings.json', 'paper.json', 'pushlog.json',
-                 'stats.json', 'changes_state.json', '.holdings_ops.json', '.holdings_pull_history.json',
+                 'stats.json', 'changes_state.json', '.holdings_ops.json', '.holdings_pull_history.json', '.holdings_push.json',
                  'news.json', 'news-journal-tip.json', 'owner-setup-token', 'stocks_snapshot.json',
                  'learnall.json', 'learn_history.json', 'ztpre.json'}
 # Cover the original fixed stage and the .<basename>.<uuid> rollback pair.

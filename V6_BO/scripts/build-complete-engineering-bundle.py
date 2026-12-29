@@ -27,9 +27,9 @@ MAX_FILES = 12000
 MAX_VOLUMES = 2
 MAX_FILE_BYTES = 100 * 1024 * 1024
 MAX_TOTAL_BYTES = 512 * 1024 * 1024
-PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache"}
+PRIVATE_DIRS = {".fayo-owner-recovery", ".git", "node_modules", "__pycache__", ".workbuddy", ".kline_cache", ".pytest_cache", ".holdings_bak"}
 PRIVATE_FILENAMES = {"access.json", "config.json", "holdings.json", "paper.json", "pushlog.json", ".holdings_ops.json",
-                     ".holdings_pull_history.json", "news.json", "news-journal-tip.json", "owner-setup-token",
+                     ".holdings_pull_history.json", ".holdings_push.json", "news.json", "news-journal-tip.json", "owner-setup-token",
                      "stocks_snapshot.json", "learnall.json", "learn_history.json", "ztpre.json"}
 PRIVATE_PREFIXES = tuple(form for name in PRIVATE_FILENAMES
                          for form in (name + ".", "." + name + ".", "." + name + "-"))

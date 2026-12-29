@@ -95,8 +95,9 @@ module.exports = function createHoldings(dep) {
   // 常用标签：面板直接点击即可；也支持自定义输入
   const PRESET_TAGS = ['长线', '波段', '打板', '自选', '核心', '观察'];
   let HOLD = { ...DEFAULTS };
-  try {
-    const txt = fs.readFileSync(HOLD_FILE, 'utf8');
+  const store = require('./src/server/holdings-commit').createHoldingsCommit({fs,dir,isReplica});
+  const txt = store.load();
+  if (txt != null) {
     try {
       const h = JSON.parse(txt);
       if (h && Array.isArray(h.items)) HOLD = Object.assign(HOLD, h);
@@ -109,7 +110,7 @@ module.exports = function createHoldings(dep) {
         console.error(`[holdings] ⚠️ 持仓文件解析失败，已留档 ${bad}`);
       } catch {}
     }
-  } catch {}
+  }
   let _cache = { t: 0, data: null };
   // ── 风控去重状态落盘（la 轮 2026-10-27）────────────────────────────────
   // 事故：watch() 的 30 分钟去重 pushed Map 与 oncePushed Set 原是纯内存 —— 线上托管容器
@@ -172,7 +173,9 @@ module.exports = function createHoldings(dep) {
     const tmp = HOLD_FILE + '.tmp';
     try {
       const next = JSON.stringify(HOLD);
-      require('./src/server/settings-paths').writePrivateSettings(HOLD_FILE, next, {io:fs, temporary:tmp});
+      store.change(({single})=>single(next,()=>{
+        require('./src/server/settings-paths').writePrivateSettings(HOLD_FILE, next, {io:fs, temporary:tmp});
+      }));
       committedHold = next;
     } catch (error) {
       Object.assign(HOLD, JSON.parse(committedHold));
@@ -232,38 +235,26 @@ module.exports = function createHoldings(dep) {
   // act / before / after / extra {removedCodes, addedCodes}
   function commit(act, before, after, extra) {
     before = before || []; after = after || [];
-    // Preserve the pre-change backup, then record the operation only after the
-    // main file commits. A failed save must not publish a removal to replicas.
-    const original = committedHold;
-    let backup, list;
+    let backup;
     try {
-      list = readOps();
-      if (after.length < before.length) backup = snapshot(act, before);
-      saveHold();
+      store.change(({pair})=>{
+        const list=readOps();
+        if (after.length < before.length) backup = snapshot(act, before);
+        const rec = { t: Date.now(), act, beforeCount: before.length, afterCount: after.length,
+          added: (extra && extra.addedCodes) || [], removed: (extra && extra.removedCodes) || [],
+          beforeBrief: _brief(before), afterBrief: _brief(after) };
+        if (extra?.code) rec.code = extra.code;
+        if (backup) rec.snapshot = backup;
+        const next=JSON.stringify(HOLD);
+        pair(next,JSON.stringify([...list,rec].slice(-500)));
+        committedHold=next;
+        if (backup) pruneSnapshots(backup);
+      });
     } catch (error) {
       Object.assign(HOLD, JSON.parse(committedHold));
-      bust();
-      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
+      if (backup&&error.code!=='HOLDINGS_COMMIT_UNCERTAIN') try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
       throw error;
-    }
-    bust();
-    try {
-      const rec = { t: Date.now(), act, beforeCount: before.length, afterCount: after.length,
-        added: (extra && extra.addedCodes) || [], removed: (extra && extra.removedCodes) || [],
-        beforeBrief: _brief(before), afterBrief: _brief(after) };
-      // ⛔ 传 before：快照要留的是"动手之前"那份，传 HOLD.items 就等于留了个已经删完的
-      if (extra?.code) rec.code = extra.code;
-      if (after.length < before.length) rec.snapshot = backup || '';
-      list.push(rec); writeOps(list);
-    } catch (error) {
-      // No acknowledgement or replica publication before both durable writes.
-      Object.assign(HOLD, JSON.parse(original));
-      try { saveHold(); }
-      catch { throw Error('变更记录保存失败且持仓回滚失败，请重新读取资产簿，勿重复提交'); }
-      if (backup) try { fs.unlinkSync(path.join(HOLD_BAK_DIR,backup)); } catch {}
-      throw new Error('变更记录保存失败，持仓已回滚', {cause:error});
-    }
-    if (backup) pruneSnapshots(backup);
+    } finally { bust(); }
   }
   // 面板/接口用：谁删的、删了啥、能不能救回来
   function ops(n) { const l = readOps(); return l.slice(-Math.max(1, Math.min(500, n || 30))); }
@@ -275,7 +266,11 @@ module.exports = function createHoldings(dep) {
   //   测试末尾只能删持仓、清不掉流水，所以必须给一条显式清理通道。
   // ⛔ 只清流水与快照，**绝不动 items**（清持仓另有 clear/remove，语义不能混）。
   function purgeOps() {
+    return store.change(({initial})=>purgeHistory(initial));
+  }
+  function purgeHistory(initial) {
     const n = readOps().length;
+    initial();
     writeOps([]);
     let snaps = 0;
     try {

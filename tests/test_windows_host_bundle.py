@@ -145,6 +145,9 @@ class HostBundle(unittest.TestCase):
                      'src/.config.json.01994e5e-4d9b-7000-8101-8adbf084c290.bak',
                      'scripts/.news.json-2f93f7.tmp', 'public/NEWS.JSON.bak',
                      'config/.holdings.json.f234.tmp', 'config/news.json',
+                     'src/holdings.json.pending', 'scripts/holdings.json.guard',
+                     'config/.holdings_bak/holdings_snapshot.json', 'src/.holdings_push.json',
+                     'src/..holdings_ops.json.transaction.bak', 'public/.holdings.json.pending.stage.tmp',
                      'tools/owner-setup-token'):
             self.put(name, 'PRIVATE-STAGE-FIXTURE')
         self.put('config/data-source-catalog.json', '{"preserve":true}')
