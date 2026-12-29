@@ -521,12 +521,14 @@ test('pending focus keeps independently timed prices separate from picks, detail
   assert.doesNotMatch(text(view),/8\.25|核价记录/);
  }finally{ctx.controller.abort();}
 });
-test('C03 FD176 a replaced cursor also retires its quant preview, and a missing roster is never a zero',async()=>{
+test('C03 FD176 a replaced cursor also retires its quant preview, and a missing roster is never a zero',async t=>{
  dom();
+ const now=Date.parse('2026-12-29T13:20:00+08:00');
+ t.mock.timers.enable({apis:['Date'],now});
  const {renderAllOpportunities}=await api;
  const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
  const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
- for(const roster of [true,false]){
+ for(const roster of [true,false])for(const source of ['independent','sector','other-version','auction','wrong-day']){
   const ctx=context({trading:true}),calls=[],store=createV6MatchesSnapshotStore();
   const publish=(size,asOf,version)=>{
    const {counts}=quantUniverse([],asOf);
@@ -541,11 +543,26 @@ test('C03 FD176 a replaced cursor also retires its quant preview, and a missing 
    return {asOf,board:'all',snapshotDay:first.snapshotDay,snapshotId:first.snapshotId,
     count:size,totalScanned:62,completeForScope:c.completeForScope,scanCoverage:c,items:items.slice(0,50)};
   };
-  const now=Date.parse('2026-12-29T13:20:00+08:00'),old=publish(62,now-50,'a');
+  const old=publish(62,now-50,'a');
+  const home={code:'600004',name:'原首页重点',price:12,quoteAt:now-100,tradeDate:'2026-12-29',focused:true};
+  if(source==='sector'||source==='other-version'){
+   ctx.state.pool=[home];
+   ctx.state.dashboard={rows:[home],snapshotDay:'20261229',observedAt:old.scanCoverage.stockSnapshotAt,
+    snapshotVersion:source==='other-version'?'c'.repeat(64):old.scanCoverage.stockSnapshotVersion};
+  }
+  const day='2026-12-29',observation={code:'000001',name:'独立交易日来源',price:12,quoteAt:now-100};
+  const auction=source==='independent'?{items:[observation]}:{
+   board:'all',isSnapshot:true,asOf:old.asOf,stockSnapshotAt:old.scanCoverage.stockSnapshotAt,
+   stockSnapshotVersion:source==='other-version'?'f'.repeat(64):old.scanCoverage.stockSnapshotVersion,
+   auctionEvidence:{status:'no-auction-evidence',stockSnapshotDay:'20261229',eligibleForAuctionEvidence:false},
+   baseResearchUntil:now+300000,totalScanned:62,count:1,
+   items:[{...observation,tradeDate:source==='wrong-day'?'2026-12-28':day,
+    auctionInputStatus:source==='auction'?'provider-opening-field':'sector-only'}]};
+  const original=JSON.stringify(auction);
   ctx.api=async url=>{
    calls.push(url);
    if(url.startsWith('/api/quant-picks'))return old;
-   if(url.startsWith('/api/auction-resonance'))return {items:[{code:'000001',name:'独立交易日来源',price:12,quoteAt:now-100}]};
+   if(url.startsWith('/api/auction-resonance'))return auction;
    if(!url.startsWith('/api/v6/matches'))return {items:[]};
    const params=new URL(url,'http://localhost').searchParams;
    const page=store.page({limit:50,cursor:params.get('cursor')||''});
@@ -555,16 +572,36 @@ test('C03 FD176 a replaced cursor also retires its quant preview, and a missing 
   const view=renderAllOpportunities(ctx);await tick();
   const next=find(view,e=>e.tag==='button'&&text(e).includes('读取更多命中'));
   assert.match(text(view),/已汇总 51 只候选/);
+  if(source==='sector')assert.match(text(view),/仅板块观察 1 只.*行情日 2026-12-29.*本批扫描 62 行.*未取得.*竞价依据/);
+  if(source==='wrong-day')assert.doesNotMatch(text(view),/仅板块观察 1 只 · 行情日 2026-12-29/);
   const zero=publish(0,now,'b');
   assert.equal(zero.scanCoverage.zeroHitsVerified,roster);
   await next.listeners.click();
   assert.equal(next.hidden,true);
   assert.equal(calls.filter(path=>path.startsWith('/api/quant-picks')).length,1);
-  assert.match(text(view),/已汇总 1 只候选/);
-  assert.match(text(view),/独立交易日来源/);
+  assert.equal(calls.filter(path=>path.startsWith('/api/auction-resonance')).length,1);
+  assert.equal(JSON.stringify(auction),original);
+  if(['sector','wrong-day'].includes(source)){
+   assert.match(text(view),/旧板块观察已移出汇总/);
+   assert.doesNotMatch(text(view),/独立交易日来源|已汇总 1 只候选/);
+  }else{
+   if(source==='other-version'){
+    assert.match(text(view),/已汇总 2 只候选/);
+    assert.match(text(view),/原首页重点/);
+   }else assert.match(text(view),/已汇总 1 只候选/);
+   assert.match(text(view),/独立交易日来源/);
+  }
   assert.doesNotMatch(text(view),/旧批次证券|已读取 50 \/ 62/);
   if(roster)assert.match(text(view),/已完成范围内零命中/);
   else assert.doesNotMatch(text(view),/零命中|命中 0 只/);
+  if(source==='sector'){
+   assert.match(text(view),/首页候选来自旧批次/);
+   assert.doesNotMatch(text(view),/原首页重点/);
+   Object.assign(ctx.state.dashboard,{observedAt:now-1,snapshotVersion:'b'.repeat(64)});
+   ctx.listeners.forEach(refresh=>refresh());
+   assert.match(text(view),/原首页重点/);
+   assert.doesNotMatch(text(view),/首页候选来自旧批次/);
+  }
   ctx.controller.abort();
  }
 });

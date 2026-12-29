@@ -2,7 +2,7 @@
 const {executionVolume,executionPreClose,executionLimits}=require('./paper-input-provenance');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const {executionQuoteLayers,requireConsistentExecutionQuote}=require('./paper-fill-evidence');
-const {conflictingReceiptPrice,quoteReceiptLayers,quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
+const {conflictingReceiptPrice,quoteReceiptLayers,quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,BASE_QUOTE_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
 
 // Bounded comparison witnesses only. Never complete an order input with
 // another packet's values, even when both prices and clocks agree.
@@ -64,12 +64,16 @@ const denials=new WeakMap();
 // A notification-only withdrawal cannot make an executable quote disappear.
 // Keep this bounded, per-cache evidence separate from trading restrictions.
 const noticeLimits=new WeakMap();
+// A newer focus wire replaces its predecessor before the ten-minute card
+// expires. Keep only the old tick's display bound, never its price or grants.
+const displayLimits=new WeakMap();
 class QuotePriceCache extends Map{
- clear(){denials.delete(this);noticeLimits.delete(this);super.clear();}
+ clear(){denials.delete(this);noticeLimits.delete(this);displayLimits.delete(this);super.clear();}
  clonePriceCache(){
   const copy=new QuotePriceCache(this);
   if(denials.has(this))denials.set(copy,new Map(denials.get(this)));
   if(noticeLimits.has(this))noticeLimits.set(copy,new Map(noticeLimits.get(this)));
+  if(displayLimits.has(this))displayLimits.set(copy,new Map(displayLimits.get(this)));
   return copy;
  }
 }
@@ -111,16 +115,33 @@ function deniedAt(cache,row,now){
 function deniedTick(cache,row,now){
  return deniedAt(cache,row,now)!==null;
 }
+function retainDisplayLimit(cache,row,now,until){
+ if(!(cache instanceof QuotePriceCache)||!Number.isSafeInteger(until))return;
+ let seen=displayLimits.get(cache);
+ if(!seen){seen=new Map();displayLimits.set(cache,seen);}
+ const key=vetoKey(row),old=seen.get(key);
+ seen.delete(key);
+ while(seen.size){
+  const [first,entry]=seen.entries().next().value;
+  if(seen.size<32768&&now-entry.at<=BASE_QUOTE_MAX_AGE_MS)break;
+  seen.delete(first);
+ }
+ seen.set(key,{at:now,until:Math.min(old?.until??Infinity,until)});
+}
 // Project the denial from the actual stored publication (including its
 // provider mode). No new price, supplier metadata or receipt is persisted.
-function publicationDenials(state,now){
- const byCode=new Map();
- if(!denials.has(state.lastPx)||!Array.isArray(state.stocks))return byCode;
+function publicationDenials(state,now,includePending=false){
+ const byCode=new Map(),limits=displayLimits.get(state.lastPx);
+ if(!Array.isArray(state.stocks)||!limits?.size&&!denials.has(state.lastPx))return byCode;
  for(const row of state.stocks){
-  if(!row||!Number.isSafeInteger(row.quoteAt))continue;
-  const through=deniedAt(state.lastPx,row,now);
-  if(through!==null&&through>(byCode.get(row.code)?.through??0))
+  if(!row||!Number.isSafeInteger(row.quoteAt)||row.quoteAt>now||now-row.quoteAt>BASE_QUOTE_MAX_AGE_MS)continue;
+  const through=deniedAt(state.lastPx,row,now),prior=byCode.get(row.code);
+  if(through!==null&&(through>(prior?.through??0)||through===prior?.through&&prior.validUntil!=null))
    byCode.set(row.code,{quoteAt:row.quoteAt,source:row.quoteSource,through});
+  const limit=limits?.get(vetoKey(row));
+  if(!limit||limit.at>now||(!includePending&&limit.until>=now)||row.quoteAt<=(byCode.get(row.code)?.through??0))continue;
+  byCode.set(row.code,{quoteAt:row.quoteAt,source:row.quoteSource,through:row.quoteAt,
+   ...(limit.until>0?{validUntil:limit.until,expired:limit.until<now}:{})});
  }
  return byCode;
 }
@@ -140,6 +161,7 @@ function retainNoticeLimit(cache,row,limits,now){
     row.tradeDate!=null&&row.tradeDate!==require('./a-share-calendar').aShareCalendarDate(row.quoteAt)||
     row.readOnlyBackup||row.imported||nonMarketQuote(row)||declaredDelayedQuote(row)||conflictingQuoteIdentity(row))return cache;
  if(!(cache instanceof QuotePriceCache))cache=new QuotePriceCache(cache);
+ retainDisplayLimit(cache,row,now,limits.validUntil);
  let seen=noticeLimits.get(cache);
  if(!seen){seen=new Map();noticeLimits.set(cache,seen);}
  const key=noticeKey(row),old=seen.get(key)?.until??Infinity;
@@ -167,6 +189,7 @@ function notificationDenied(cache,row,now){
 function rememberVeto(cache,row,now){
  if(!cache||typeof row.quoteSource!=='string'||!row.quoteSource.trim()||row.quoteSource.length>240||
     [row.mode,row.quoteMode].some(x=>x!=null&&(typeof x!=='string'||x.length>240)))return;
+ retainDisplayLimit(cache,row,now,0);
  let seen=denials.get(cache);
  if(!seen){seen=new Map();denials.set(cache,seen);}
  // Entries are inserted in callback order, which may differ from provider time.
@@ -244,6 +267,8 @@ function cacheAction(previous,row){
  return decision(previous&&{quoteAt:previous.quoteAt,price:previous.p,conflict:previous.priceConflict,facts:previous.executionFacts},row);
 }
 function quarantine(cache,previous,row,t){
+ if(previous.wireQuote&&previous.quoteSource===row.quoteSource&&previous.quoteAt===row.quoteAt)
+  retainDisplayLimit(cache,previous.wireQuote,t,0);
  cache.set(row.code,{t,quoteAt:row.quoteAt,priceConflict:true,canNotify:false,wireQuote:null,
    sources:[...new Set([previous.quoteSource,row.quoteSource])].map(v=>String(v).slice(0,80))});
 }

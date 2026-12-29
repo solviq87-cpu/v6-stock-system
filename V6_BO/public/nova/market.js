@@ -424,6 +424,19 @@ function independentQuote(state,code){
  const row=rows[position];
  return row?.code===code&&row.currentQuote?.code===code?row.currentQuote:null;
 }
+// Retain a veto only while this exact card receipt is open. Another
+// publication or a different receipt has its own lifetime.
+const withdrawnCardReceipts=new WeakMap();
+function withdrawnCardQuote(state,batch,q){
+ const id=q?.quoteRecordId,d=state?.dashboard;
+ if(!batch||typeof id!=='string'||!/^[a-f0-9]{64}$/.test(id))return false;
+ if(withdrawnCardReceipts.get(batch)===id)return true;
+ if(state?.authenticated!==true||state.sessionRole!=='edit'||d?.observedAt!==batch.publishedAt||
+    d?.snapshotVersion!==batch.snapshotVersion||!Array.isArray(d?.withdrawnQuoteRecordIds)||
+    !d.withdrawnQuoteRecordIds.includes(id))return false;
+ withdrawnCardReceipts.set(batch,id);
+ return true;
+}
 export function independentCardQuote(state,row,now=Date.now()){
  const shared=independentQuote(state,row?.code),batch=row?.currentCardObservation;
  if(state?.marketClock?.trading===false||state?.trading===false||state?.closeSession||state?.isSnapshot||state?.dashboard?.isSnapshot)return null;
@@ -434,7 +447,7 @@ export function independentCardQuote(state,row,now=Date.now()){
  // symbol has disappeared from its selected rows or now has no eligible quote.
  const sharedAt=dashboard?.observedAt??shared?.publishedAt;
  const usable=quote&&quote.code===row.code&&quote.publishedAt===publishedAt&&
-    quote.canTrade===false&&quote.canNotify===false&&quote.verifiedLive===false;
+    quote.canTrade===false&&quote.canNotify===false&&quote.verifiedLive===false&&!withdrawnCardQuote(state,batch,quote);
  if(sharedAt===publishedAt&&dashboard?.snapshotVersion){
   if(dashboard.snapshotVersion!==snapshotVersion)return null;
   const rows=Array.isArray(dashboard.rows)?dashboard.rows:[];
@@ -500,7 +513,8 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
   ['sourceConflict','quoteSourceConflict','conflict','withdrawn','retracted','revoked','invalidated','superseded','expired',
    'delayed','isDelayed','synthetic','simulated','fixture','mock','readOnlyBackup'].every(key=>q[key]===undefined||q[key]===false);
  const shared=valid(sharedRow?.baseQuote,dashboard?.observedAt,dashboard?.snapshotVersion)?sharedRow.baseQuote:null;
- const local=valid(overlay?.baseQuote,overlay?.publishedAt,overlay?.snapshotVersion)?overlay.baseQuote:null;
+ const local=valid(overlay?.baseQuote,overlay?.publishedAt,overlay?.snapshotVersion)&&
+  !withdrawnCardQuote(state,overlay,overlay.baseQuote)?overlay.baseQuote:null;
  const sameQuote=(a,b)=>['quoteRecordId','quoteAt','receivedAt','price','pct','quoteSource'].every(key=>a[key]===b[key]);
  const disagreement=(a,b)=>a.quoteAt===b.quoteAt&&
   (a.price!==b.price||a.pct!=null&&b.pct!=null&&a.pct!==b.pct);
@@ -2841,6 +2855,24 @@ function aggregateResearchClock(entry,now){
   return expiry?{state:'research',deadline:expiry.deadline}:null;
  }catch(error){return {state:'unknown',text:error.message};}
 }
+// The sector fallback is a screen over the stock publication. Its date
+// describes that input only. It cannot date or certify an opening auction.
+function sectorObservation(entry){
+ const d=entry?.data;
+ return entry?.id==='auction'&&!entry.close&&!entry.stale&&d?.board==='all'&&
+  !d.marketFrozen&&!d.snapshotRetained&&d.baseResearchUntil!=null&&
+  d.auctionEvidence?.eligibleForAuctionEvidence===false&&
+  Array.isArray(d.items)&&d.items.length>0&&d.items.every(row=>row?.auctionInputStatus==='sector-only');
+}
+function replacedStockInput(previous,next,now){
+ if(![previous,next].every(p=>p?.source==='quant-picks-scan'&&p.scope==='quant-picks-six-rules'&&(p.board==null||p.board==='all')&&
+  !p.marketFrozen&&!p.snapshotRetained&&!p.isSnapshot&&!p.stale&&!['restored','restored-legacy'].includes(p.archiveStatus)&&
+  alignedQuantScope(p)&&p.snapshotDay&&Number.isSafeInteger(p.asOf)&&p.asOf<=now&&
+  /^[a-f0-9]{64}$/.test(p.scanCoverage.stockSnapshotVersion)))return null;
+ const prior=previous.scanCoverage,current=next.scanCoverage;
+ return current.stockSnapshotAt>prior.stockSnapshotAt&&current.stockSnapshotVersion!==prior.stockSnapshotVersion?
+  {at:prior.stockSnapshotAt,version:prior.stockSnapshotVersion}:null;
+}
 function aggregatePoolFacts(entry,target,closeSnapshot,now){
  const data=entry?.data,archive=closedPoolArchiveState(data||{},target);
  const loaded=new Set(rowsFrom(data).map(row=>row.code)).size;
@@ -2862,6 +2894,15 @@ function aggregatePoolFacts(entry,target,closeSnapshot,now){
  if(archive.state==='historical')return '保留旧交易日归档，暂停纳入当前汇总'+day+(loaded?' · '+loaded+' 条已读记录':'');
  if(archive.state==='date-conflict')return '归档日期不符'+day;
  if(!loaded)return emptyPoolOutcome(data,entry.id,archive).label+day+(typeof data.note==='string'?' · '+data.note:'');
+ if(!target&&sectorObservation(entry)){
+  const inputDay=poolArchiveDate(data.auctionEvidence.stockSnapshotDay);
+  const sameDay=inputDay&&[data.stockSnapshotAt,data.asOf,data.baseResearchUntil].every(at=>
+   Number.isSafeInteger(at)&&at>0&&at<8e15&&new Date(at+28800000).toISOString().slice(0,10)===inputDay)&&
+   (!archive.day||archive.day===inputDay)&&data.items.every(row=>poolArchiveDate(row.tradeDate)===inputDay);
+  const scanned=Number.isSafeInteger(data.totalScanned)&&data.totalScanned>=data.items.length;
+  return ['仅板块观察 '+loaded+' 只',sameDay?'行情日 '+inputDay:'行情日待核验',
+   scanned?'本批扫描 '+data.totalScanned+' 行':'扫描分母待核验','完整范围待核验','未取得这些股票的有效竞价依据'].join(' · ');
+ }
  if(data.scope==='quant-picks-six-rules')
   return '批次 '+data.snapshotId+' · 已读取 '+loaded+' / '+data.totalStocks+' 只 · '+matchScopeText(data)+(data.hasMore?' · 还有后续页':'')+day;
  if(entry.id==='quant'){
@@ -2965,6 +3006,12 @@ export function renderAllOpportunities(ctx) {
  const output=h('div'),status=h('p',{class:'fy-note',role:'status'}),diagnostics=h('div'),indexes=h('div'),closing=h('div');
  const search=h('input',{type:'search',placeholder:'搜索股票名称或代码','aria-label':'筛选全部候选'});
  let query='',shown=24,remote=[],busy=false,lastAttempt=0,generation=0;
+ let retiredInput=null;
+ function retiredSelection(state){
+  const d=state?.dashboard;
+  return !!retiredInput&&!closeSessionDay(state)&&state.trading===true&&
+   d?.observedAt===retiredInput.at&&d.snapshotVersion===retiredInput.version;
+ }
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:paint});
  const more=button('显示更多股票',()=>{shown+=24;paint();});more.hidden=true;
  const refreshButton=button('刷新结果',async()=>{if(ctx.role==='edit'){await ctx.refresh();await loadRemote(true);}},'primary');
@@ -2991,9 +3038,10 @@ export function renderAllOpportunities(ctx) {
   }catch{if(!ctx.signal?.aborted&&turn===lookupGeneration)lookupStatus.textContent='未能读取原扫描记录';}
  });
  const allowed=()=>ctx.role==='edit'?POOLS:[];
- function entries(){const state=ctx.state||{};return [
-  ...allowed().filter(pool=>pool[3].startsWith('state:')&&pool[0]!=='relay-second'&&!(pool[0]==='limits'&&state.ztPoolFromCloseWatch)).map(pool=>({id:pool[0],label:pool[0]==='ranked'?'候选池快照':pool[1],data:poolStateResult(pool,state)})),
-  {label:'首页候选',data:{items:selectionUnconfirmed(state)?[]:state.dashboard?.rows||[],snapshotDay:state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay}},
+ function entries(){const state=ctx.state||{},retired=retiredSelection(state);return [
+  ...allowed().filter(pool=>pool[3].startsWith('state:')&&pool[0]!=='relay-second'&&!(pool[0]==='limits'&&state.ztPoolFromCloseWatch)&&
+   !(retired&&['ranked','focused'].includes(pool[0]))).map(pool=>({id:pool[0],label:pool[0]==='ranked'?'候选池快照':pool[1],data:poolStateResult(pool,state)})),
+  {label:'首页候选',data:{items:retired||selectionUnconfirmed(state)?[]:state.dashboard?.rows||[],snapshotDay:state.dashboard?.snapshotDay||state.snapshotFieldDays?.dashboard||state.snapshotDay}},
   ...remote.filter(entry=>!entry.close&&(!entry.private||ctx.role==='edit')&&!entry.stale&&
    (!closeSessionDay(state)||closedPoolArchiveState(entry.data,closeSessionDay(state)).state==='same-session'))];}
  function paint(){
@@ -3030,6 +3078,7 @@ export function renderAllOpportunities(ctx) {
   const target=closeSessionDay(ctx.state||{}),watch=!all.length&&target?closingWatch(ctx.state):null;
   status.textContent=watch?target+' · 收盘观察名单':((all.length?'已汇总 '+all.length+' 只候选':'候选数量待核验')+' · 各股票池自动合并去重'+(busy?' · 正在读取更多结果…':''));
   status.textContent+=' · '+listingLabel(ctx.state?.exchangeListing);
+  if(retiredSelection(ctx.state))status.textContent+=' · 首页候选来自旧批次，待重新读取';
   if(all.length)status.textContent+=' · '+tiers.map(name=>name+' '+counts.get(name)).join(' / ');
   replaceKeepingStockFocus(output,rows.length?h('div',{class:'fy-stock-grid'},rows.slice(0,shown).map(row=>stockCard(row,ctx,true))):watch?closingWatchPanel(watch,ctx,{query}):empty(query||tier!=='all'||source!=='all'?'当前筛选范围没有已读取的候选':'暂未取得候选结果'));
   const dated=remote.filter(entry=>entry.close&&!entry.stale&&entry.data?.snapshotId===ctx.state?.closeScan?.snapshotId&&
@@ -3112,7 +3161,22 @@ export function renderAllOpportunities(ctx) {
     const preview=remote.find(row=>row.id==='quant'&&!row.close&&row.data?.snapshotId===previous.snapshotId);
     if(preview){preview.stale=true;preview.error='原量化批次已更新，旧候选已移出汇总';}
     entry.data=null;
-    try{entry.data=await readAggregatePool(matchPool);delete entry.error;}catch(reloadError){entry.error=reloadError.message;}
+    try{
+     entry.data=await readAggregatePool(matchPool);
+     if(ctx.signal?.aborted||ctx.role!=='edit'||entry!==matchEntry())return;
+     delete entry.error;
+     // Retire only a dependent screen on the exact superseded publication.
+     // Independent auction records and other sources keep their own clocks.
+     const prior=replacedStockInput(previous,entry.data,Date.now());
+     // A second cursor reset must not revive the first retired selection
+     // while the independent state read is still catching up.
+     if(prior&&!retiredSelection(ctx.state))retiredInput=prior;
+     for(const row of remote)if(prior&&sectorObservation(row)&&row.data.stockSnapshotAt===prior.at&&
+        row.data.stockSnapshotVersion===prior.version){
+      row.stale=true;
+      row.error='原行情批次已更新，旧板块观察已移出汇总';
+     }
+    }catch(reloadError){entry.error=reloadError.message;}
    }
   }finally{busy=false;refreshButton.disabled=false;paint();}
  }

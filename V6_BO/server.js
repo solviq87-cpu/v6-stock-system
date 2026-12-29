@@ -15341,7 +15341,7 @@ function sharedMarketRead(kind,edit) {
   // Like private movement ticks, C03 prices must never enter the shared
   // closing archive, the original market publication or strategy evidence.
   if(edit===true&&session.trading===true&&!state.marketFrozen&&!state.isSnapshot&&!state.snapshotRetained)
-    state.dashboard=require('./src/core/dashboard-view').projectDashboardFocus(state.dashboard,S,Date.now(),measureSession);
+    state.dashboard=require('./src/core/dashboard-view').projectDashboardFocus(state.dashboard,S,Date.now(),measureSession,edit);
   if(kind==='mobile')state.idxDisc=indexDisciplineReadout(state.idxDisc,Date.now());
   // This receipt describes one original acquisition, never a historical card
   // selected for a different day or evidence of execution authority.
@@ -20328,6 +20328,7 @@ function ingestPx(rows) {
     const action=cacheAction(previous,s);
     if(action==='hold')continue;
     if(action==='conflict'){
+      if(!(S.lastPx instanceof QuotePriceCache))S.lastPx=new QuotePriceCache(S.lastPx);
       quarantine(S.lastPx,previous,s,t);
       continue;
     }

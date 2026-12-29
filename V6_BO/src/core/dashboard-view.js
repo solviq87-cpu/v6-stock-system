@@ -425,6 +425,11 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
 function withoutWithdrawnQuote(card,blocked){
  const base=card.baseQuote??card.currentQuote,stop=base&&blocked.get(base.code);
  if(!stop||stop.quoteAt!==base.quoteAt||stop.source!==base.quoteSource)return card;
+ if(stop.validUntil!=null){
+  const cap=q=>!q||q.quoteAt!==stop.quoteAt||q.quoteSource!==stop.source?q:
+    stop.expired?null:{...q,validUntil:Math.min(q.validUntil??Infinity,stop.validUntil)};
+  return {...card,baseQuote:cap(card.baseQuote),currentQuote:cap(card.currentQuote)};
+ }
  const current=card.currentQuote;
  if(current&&(current.quoteAt>stop.through||current.quoteSource!==stop.source))return {...card,baseQuote:null};
  return {...card,...emptyCardQuotes,quoteReview:{code:base.code,status:'conflict',quoteAt:stop.through}};
@@ -469,15 +474,36 @@ function applyDisplayTick(card,state,now,session,day,ownerFocus){
      !baseQuoteEligibility(row,now).eligible||!quoteUseEligibility({...row,...tick},now).canNotify)return card;
   return {...card,currentQuote:{...q,...stockMeasurements(row,state.klines?.get?.(code),{now,session}),quoteUse:'display-only',focus:true}};
 }
-function projectDashboardFocus(dashboard,state,now,session){
+function projectDashboardFocus(dashboard,state,now,session,edit=false){
+ // Never carry the editor-only withdrawal list across reads or snapshots.
+ if(dashboard&&Object.hasOwn(dashboard,'withdrawnQuoteRecordIds')){
+  dashboard={...dashboard};
+  delete dashboard.withdrawnQuoteRecordIds;
+ }
  const day=aShareCalendarDate(now);
  if(!dashboard||dashboard.trading!==true||dashboard.marketFrozen||dashboard.isSnapshot||dashboard.snapshotRetained||
     !Array.isArray(dashboard.rows)||!dashboard.snapshotVersion||dashboard.snapshotVersion!==snapshotVersionFor(state)||
     !dashboard.observedAt||dashboard.observedAt!==publishedAtFor(state,now)||aShareCalendarDate(dashboard.observedAt)!==day||
     session?.(day)!==true)return dashboard;
  const rows=dashboard.rows.map(card=>applyDisplayTick(card,state,now,session,day,true));
- const blocked=publicationDenials(state,now);
- return {...dashboard,rows:blocked.size?rows.map(r=>withoutWithdrawnQuote(r,blocked)):rows};
+ const blocked=publicationDenials(state,now,true);
+ if(!blocked.size)return {...dashboard,rows};
+ const result={...dashboard,rows:rows.map(r=>withoutWithdrawnQuote(r,blocked))};
+ if(edit!==true||dashboard.locked||dashboard.needAuth||dashboard.ok===false||dashboard.error)return result;
+ // A pool may contain stocks outside this dashboard. Retire only the
+ // existing public receipt for an exact same-source, same-tick withdrawal.
+ const outside=new Set();
+ for(const [code,stop] of blocked)if(stop.expired!==false)outside.add(code);
+ for(const row of rows)outside.delete(row.code);
+ if(!outside.size)return result;
+ const ids=[];
+ for(const [code,pair] of currentCardQuotes(state,Array.from(outside,code=>({code})),now,session)){
+  const q=pair.currentQuote??pair.baseQuote,stop=blocked.get(code);
+  if(q?.quoteRecordId&&q.quoteSource===stop.source&&q.quoteAt===stop.quoteAt&&q.quoteAt===stop.through)
+   ids.push(q.quoteRecordId);
+ }
+ if(ids.length)result.withdrawnQuoteRecordIds=ids;
+ return result;
 }
 function candidatePrice(c,now,currentQuotes){
    const observation=quoteObservationView(c,now);
@@ -508,7 +534,7 @@ function projectMarketCardQuotes(kind,value,state,now=Date.now()){
  if(!['quant','auction','intraday'].includes(kind)||!publishedAt||!snapshotVersion||!Array.isArray(items)||!items.length||items.length>50||
     value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
     value.status!=null&&value.status!=='ready')return value;
- const quotes=currentCardQuotes(state,items,now),blocked=publicationDenials(state,now),day=aShareCalendarDate(now);
+ const quotes=currentCardQuotes(state,items,now),blocked=publicationDenials(state,now,true),day=aShareCalendarDate(now);
  return {...value,items:items.map(row=>{
   if(!isCode(row?.code))return row;
   const published=quotes.get(row.code)||emptyCardQuotes;
