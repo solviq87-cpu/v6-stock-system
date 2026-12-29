@@ -32030,6 +32030,8 @@ function handle(req, res, u, body) {
       catch(error){dailyReport={status:'unavailable',day,report:null,reason:'执行日报未通过核验：'+error.message};}
       const checklist=require('./src/core/paper-execution-checklist').buildPaperExecutionChecklist({day,now:Date.now(),
         plans:archive.state.plans,book:books.pool,observations:observations.records,conditionalOrders,dailyReport});
+      const {paperOrderExpiry}=require('./src/core/paper-account-readout');
+      const checkedAt=Date.now();
       const evidence=Object.fromEntries(['pool','pre'].map(key=>{
         const book=books[key];
         let rejected=null,rejectionError=null;
@@ -32037,11 +32039,11 @@ function handle(req, res, u, body) {
         catch(error){rejectionError=error.code==='AUDIT_SCAN_BUDGET'?'拒单核验超出预算，请查完整审计':'拒单审计未通过核验';}
         const orders=Object.values(book.orders).filter(x=>x.order.tradeDate===day);
         const fills=book.account.events.filter(x=>x.tradeDate===day);
-        return [key,{accountId:key,day,revision:book.revision,fingerprint:book.fingerprint,
+        return [key,{accountId:key,day,revision:book.revision,fingerprint:book.fingerprint,checkedAt,
           orders:orders.length,fills:fills.length,legacyOpening:book.legacyOpeningTrades?.length||0,
           // Retain the ledger price for old consumers. Automatic fills mirror their execution price there.
           orderRows:orders.slice(0,100).map(({order:o,state,events})=>({tradeDate:o.tradeDate,orderId:o.orderId,
-            executionKind:events?.[0]?.fillEvidence?.executionKind,
+            executionKind:events?.[0]?.fillEvidence?.executionKind,term:paperOrderExpiry(o,state,checkedAt),
             symbol:o.symbol,limitPrice:o.limitPrice,status:state.status||state.phase})),
           fillRows:fills.slice(0,100).map(e=>({tradeDate:e.tradeDate,orderId:e.orderId,eventId:e.eventId,
             symbol:e.symbol,price:e.price,quantity:e.quantity})),rejected,rejectionError}];

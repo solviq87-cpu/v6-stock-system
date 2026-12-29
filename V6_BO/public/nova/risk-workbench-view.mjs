@@ -1,8 +1,9 @@
 import {holdingNewsReceipt} from './news-risk-receipt.mjs';
-import {h,button,format,money,dateTime,updateReadout} from './ui.js';
+import {paperOrderStatus} from './execution-evidence.mjs';
+import {h,button,format,money,dateTime,scrubSensitiveString,updateReadout} from './ui.js';
 import {riskHoldingConcentration,riskAssetComposition,riskAssessmentReadout,riskEquityChartRuns} from './account-readout.mjs';
 import {channelStatusFor,channelFlag,watchChannelStatus} from './push-log-readout.mjs';
-import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,watchRiskVisibility,boundRiskAlerts,matchesRiskUpdate,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
+import {validateRiskRead,createRiskReceiptTracker,remainingRiskViewMs,riskViewMatches,createRiskScope,boundRiskResearch,boundRiskAction,watchRiskVisibility,boundRiskAlerts,matchesRiskUpdate,buildRiskAlertMutation,createRiskMutationGate,projectRiskNotificationHistory,riskMissingFields,riskSummaryCount} from './risk-workbench-read-scope.mjs';
 const monotonicNow=()=>globalThis.performance.now();
 const expiredMessage='本次风险证据展示窗口已过期，需重新读取；原风险未解除。';
 
@@ -287,10 +288,17 @@ function rulePanel(report){
         detail('原止盈幅度',percent(finite(auto?.parameters?.tp)?auto.parameters.tp*100:null)),detail('原持有交易日',val(auto?.parameters?.expireDays))),
       note(auto?.note||'配置缺失时不推定启用'),note('规则指纹 '+(rules?.policyFingerprint||'未配置'))));
 }
+function actionStamp(at){
+  return at==null?'未取得':h('time',{datetime:new Date(at).toISOString()},dateTime(at)+'.'+String(at%1000).padStart(3,'0'));
+}
 function actionPanel(report){
   return section('风险动作与实际可执行性',
     note('计划止损价不是成交承诺。条件、执行许可、订单提交与成交分别保留证据。'),
-    ...list(report.actions?.items).map(row=>h('article',{class:'fy-risk-action-reading'},
+    ...list(report.actions?.items).map(row=>{
+      const reading=boundRiskAction(report,row),price=reading?.price,checkedAt=reading?.checkedAt;
+      const orderStatus=order=>paperOrderStatus(order.orderId,order.status,
+        reading&&order.source==='original-paper-order'&&order.evidenceStatus==='available'?{...order,checkedAt}:null,checkedAt);
+      return h('article',{class:'fy-risk-action-reading'},
       h('h3',{},(row.name||row.code)+' · '+(execution[row.status]||'执行未知')+(row.continueObserving?' · 剩余持仓继续观察':'')),
       note(row.execution?.reason||'原执行许可未知'),
       h('div',{class:'fy-metrics'},metric('可卖数量',finite(row.constraints?.sellableQuantity)?val(row.constraints.sellableQuantity)+' 股':'未知'),metric('当日买入限制',finite(row.constraints?.todayLockedQuantity)?val(row.constraints.todayLockedQuantity)+' 股':'未知'),metric('冻结数量',finite(row.constraints?.frozenQuantity)?val(row.constraints.frozenQuantity)+' 股':'未知')),
@@ -301,14 +309,16 @@ function actionPanel(report){
         detail('当日买入限制',val(row.constraints?.todayLockedQuantity)+' 股'),detail('冻结数量',val(row.constraints?.frozenQuantity)+' 股'),
         detail('剩余持仓',val(row.constraints?.remainingQuantity)+' 股'),
         detail('连续竞价',row.constraints?.session?.continuous===true?'当前属于连续竞价':row.constraints?.session?.continuous===false?'当前不满足连续竞价条件':'交易时段未知'),
-        detail('当前核验价',yuan(row.constraints?.price?.current)),detail('计划止损',yuan(row.constraints?.price?.stop)),detail('计划目标',yuan(row.constraints?.price?.target)),
+        detail('当前核验价',yuan(price?.current)),detail('计划止损',yuan(row.constraints?.price?.stop)),detail('计划目标',yuan(row.constraints?.price?.target)),
         detail('原流动性可参与数量',val(row.constraints?.liquidity?.capacityQuantity)+' 股'),
-        detail('原始报价',dateTime(row.constraints?.price?.quoteAt))),
+        detail('报价来源',scrubSensitiveString(price?.source)||'未取得'),detail('原始报价',actionStamp(price?.quoteAt)),
+        detail('报价接收',actionStamp(price?.receivedAt)),detail('计算时点',actionStamp(checkedAt))),
       note('原计划 '+(row.planId||'未关联冻结计划')+' · 原开仓事件 '+(row.entryEventId||'尚未核对')),
       note(row.observationCoverage?.note||'观察覆盖未知'),...list(row.missing).map(value=>note(value)),
-      table(['原订单','状态','已成交','剩余'],list(row.orders).map(order=>[order.orderId,order.status,val(order.filledQuantity),val(order.remainingQuantity)])),
+      table(['原订单','状态核对','已成交','未成交'],list(row.orders).map(order=>[order.orderId,orderStatus(order),val(order.filledQuantity),val(order.remainingQuantity)])),
       table(['成交事件','原订单','成交时点','数量','实际成交价'],list(row.fills).map(fill=>[
-        fill.eventId,fill.orderId,dateTime(fill.executionAt),val(fill.quantity),yuan(fill.price)]))))),
+        fill.eventId,fill.orderId,dateTime(fill.executionAt),val(fill.quantity),yuan(fill.price)]))));
+    }),
     !report.actions?.items?.length?unknown('没有已读取的计划或可核验持仓动作；不据此断言无风险。'):null);
 }
 function adversePathPanel(stress){

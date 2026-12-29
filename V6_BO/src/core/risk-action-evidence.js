@@ -81,6 +81,13 @@ function orderEvidence(book, context, code, now) {
   return {rows, missing};
 }
 
+// Keep the binding validated by quoteEvidence on both action paths.
+function observedPrice(code, evidence, stop = null, target = null) {
+  return {code, current: evidence.price, stop, target, upperLimit: evidence.upperLimit, lowerLimit: evidence.lowerLimit,
+    source: evidence.source, quoteAt: evidence.quoteAt, receivedAt: evidence.receivedAt,
+    ...(evidence.validUntil != null ? {validUntil: evidence.validUntil} : {})};
+}
+
 function unplannedHoldingAction({book, code, quotes, now, day, session, continuous, originalExitChecks, accountId}) {
   const position = book.account.positions[code], availability = lotAvailability(book, code, day, now);
   const {missing, ...quantities} = availability;
@@ -134,8 +141,7 @@ function unplannedHoldingAction({book, code, quotes, now, day, session, continuo
     const quote = quotes[code];
     if (quote?.sourceConflict === true || quote?.conflict === true) throw Error('当前报价来源冲突');
     const evidence = observer.quoteEvidence(quote, code, day, now);
-    item.constraints.price = {current: quote.price, stop: null, target: null, upperLimit: quote.upperLimit,
-      lowerLimit: quote.lowerLimit, source: evidence.source, quoteAt: evidence.quoteAt};
+    item.constraints.price = observedPrice(code, evidence);
     const used = book.account.events.filter(e => String(e.symbol) === String(code) && e.tradeDate === day).reduce((sum,e) => sum + e.quantity, 0);
     if (qty(used)) { item.constraints.liquidity.usedVolume = used; item.constraints.liquidity.capacityQuantity = Math.max(0, Math.floor((quote.volume * .01 - used) / 100) * 100); }
     if (entry) {
@@ -241,8 +247,7 @@ function buildRiskActionEvidence({book = null, plans = [], observations = [], qu
         if (quote.quoteAt < Date.parse(plan.frozenAt)) throw Error('当前报价早于冻结计划');
         observer.assertPostEntryQuote(context, quote.quoteAt);
         quoteReady = true;
-        item.constraints.price = {current: quote.price, stop: plan.stop, target: plan.target,
-          upperLimit: quote.upperLimit, lowerLimit: quote.lowerLimit, source: evidence.source, quoteAt: evidence.quoteAt};
+        item.constraints.price = observedPrice(plan.code, evidence, plan.stop, plan.target);
         const kind = context.entry && context.remaining > 0 ? quote.price <= plan.stop ? 'stop' : quote.price >= plan.target ? 'target' : null : null;
         item.condition = {status: kind ? 'triggered' : 'not-triggered', kind, price: quote.price,
           source: evidence.source, quoteAt: evidence.quoteAt, observedAt: now};

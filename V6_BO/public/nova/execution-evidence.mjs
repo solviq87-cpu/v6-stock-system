@@ -11,6 +11,18 @@ export function executionDay(value){
  const day=text(value).replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3'),at=Date.parse(day+'T00:00:00Z');
  return /^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(at)&&new Date(at).toISOString().slice(0,10)===day?day:null;
 }
+// A raw event status survives expiry, and remaining quantity is historical.
+// Only the account-bound projection can tell whether that remainder expired.
+// Label a non-expired reading with its original clock, never the browser time.
+export function paperOrderStatus(orderId,status,term,checkedAt,now=Date.now()){
+ const original=text(status)||'状态待核';
+ if(!['pending','partial'].includes(original))return original;
+ if(!text(orderId)||term?.orderId!==orderId||term.status!==original||term.checkedAt!==checkedAt||
+    !Number.isSafeInteger(now)||!time(checkedAt,now)||checkedAt>=8e15||typeof term.expired!=='boolean')return original+' · 期限待核';
+ if(term.expired)return (original==='partial'?'余量已到期':'已到期')+'（原记录 '+original+'）';
+ const stamp=new Date(checkedAt+28800000).toISOString().slice(0,23).replace('T',' ');
+ return original+' · 核于 '+stamp;
+}
 export function paperEvidenceDay(ctx,now=Date.now()){
  const value=ctx.decisionSelection?.day||ctx.state?.closeSession?.day||ctx.state?.marketClock?.day||new Date(now+28800000).toISOString().slice(0,10);
  return executionDay(value);

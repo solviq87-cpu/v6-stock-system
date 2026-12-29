@@ -31,6 +31,28 @@ export function validateRiskRead(reply,accountId,selectedCode=null){
  }
  return r;
 }
+// Compute the time of this action separately from the quote's own source clock.
+// An unplanned holding may have an observed price without a stop/target condition.
+// Never substitute an order, historical fill or the report clock for that price.
+export function boundRiskAction(report,row){
+ const actions=report?.actions,e=report?.equity,at=report?.generatedAt;
+ if(!account(report?.account?.id)||!time(at)||!hash(report.accountEpoch)||!Number.isSafeInteger(report.accountRevision)||
+    report.accountRevision<1||!code(row?.code)||report.selectedCode!=null&&row.code!==report.selectedCode||
+    e?.accountId!==report.account.id||e.accountEpoch!==report.accountEpoch||e.observedAt!==at||
+    e.source?.accountRevision!==report.accountRevision||!hash(e.source?.snapshotFingerprint)||
+    actions?.schemaVersion!==1||actions.authorityStatus!=='verified'||actions.readOnly!==true||actions.canTrade!==false||
+    actions.accountId!==report.account.id||actions.accountEpoch!==report.accountEpoch||actions.accountRevision!==report.accountRevision||
+    actions.authoritySnapshotFingerprint!==e.source.snapshotFingerprint||actions.generatedAt!==at||
+    row.execution?.checkedAt!==at)return null;
+ const q=row.constraints?.price,c=row.condition;
+ const known=q?.code===row.code&&Number.isFinite(q.current)&&q.current>0&&
+   typeof q.source==='string'&&q.source.trim()&&q.source.length<=80&&time(q.quoteAt)&&
+   time(q.receivedAt)&&q.quoteAt<=q.receivedAt&&q.receivedAt<=at&&at-q.quoteAt<=RISK_VIEW_MAX_AGE_MS&&
+   (!Object.hasOwn(q,'validUntil')||time(q.validUntil)&&q.validUntil>=at)&&
+   (!['triggered','not-triggered'].includes(c?.status)||
+      c.observedAt===at&&c.source===q.source&&c.quoteAt===q.quoteAt&&c.price===q.current);
+ return {checkedAt:at,price:known?q:null};
+}
 // Subtract the age already consumed by current price-dependent source rows.
 // Server-generated time and original observation time are in the same clock
 // domain; local elapsed time only makes this budget smaller, never larger.
@@ -43,8 +65,14 @@ function originalAgeBudget(report){
   if(p?.evidenceStatus==='available')apply(p.quote?.quoteAt);
  for(const q of Array.isArray(report.rules?.quoteEvidence)?report.rules.quoteEvidence:[])
   if(q?.usable===true)apply(q.quoteAt);
- for(const a of Array.isArray(report.actions?.items)?report.actions.items:[])
+ for(const a of Array.isArray(report.actions?.items)?report.actions.items:[]){
   if(['triggered','not-triggered'].includes(a?.condition?.status))apply(a.condition.quoteAt);
+  const q=a?.constraints?.price;
+  if(q?.current!=null){
+   apply(q.quoteAt);
+   if(Object.hasOwn(q,'validUntil'))budget=Math.min(budget,time(q.validUntil)?q.validUntil-report.generatedAt:0);
+  }
+ }
  const odds=boundRiskResearch(report,'planOdds');
  for(const row of Array.isArray(odds?.rows)?odds.rows:[])
   if(['price-geometry-only','stop-reached','target-reached','entry-range-expired'].includes(row?.status))apply(row.quoteAt);

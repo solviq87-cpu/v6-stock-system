@@ -16,7 +16,7 @@ import {renderDailyReview} from './market.js';
 import {createDailyPickReview} from './daily-pick-review.mjs';
 import {renderManualLoop} from './manual-loop.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
-import {executionDay,paperDayEvidence,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
+import {executionDay,paperDayEvidence,paperOrderStatus,paperEvidenceDay,readExecutionChecklist,readExecutionReport,readExecutionReportHistory} from './execution-evidence.mjs';
 import {renderRiskWorkbench,createRiskSummary} from './risk-workbench-view.mjs';
 import {renderInvestmentAssistant} from './investment-assistant-view.mjs';
 /* FAYO operations: independent presentation over the existing account authority.
@@ -507,7 +507,7 @@ function paperEvidencePicker(ctx,initial,accountId,account){
     const r=e.rejected;
     const detail=el('details',{class:'fy-advanced'},el('summary',{},'查看原交易日明细 · 各类最多显示前 100 条'),
       el('h3',{},'委托'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['证券',x=>text(x.symbol)],
-        ['委托限价',x=>paperOrderLimit(x,x.executionKind,x.status,e.fillRows)],['当前状态',x=>text(x.status)]],e.orderRows),
+        ['委托限价',x=>paperOrderLimit(x,x.executionKind,x.status,e.fillRows)],['状态核对',x=>paperOrderStatus(x.orderId,x.status,x.term,e.checkedAt)]],e.orderRows),
       el('h3',{},'成交'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['成交编号',x=>text(x.eventId)],
         ['证券',x=>text(x.symbol)],['成交价',x=>paperPrice(x.price)],['股数',x=>fmt(x.quantity,0)]],e.fillRows),
       el('h3',{},'拒绝记录'),r?table([['原交易日',x=>x.tradeDate],['序号',x=>x.sequence],['证券',x=>text(x.symbol)],
@@ -1663,7 +1663,9 @@ function authority(ctx) {
       availability?notice('原账务核验 '+availability.tradeDate+' · '+date(availability.checkedAt)+'；数量已扣对应预留，申报仍须原授权与风控核验。'):
         notice('可卖数量未知：尚无同快照、当日账务核验回执；不沿用上次账务缓存作为当前可卖。'),
       notice('剩余批次成本包含已归属的买入费用；缺成本或批次数量不一致时显示未知。可卖权限以当前日期的原账务核验为准。'),
-      el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['原交易日',r=>text(r.order?.tradeDate)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['委托限价',r=>paperOrderLimit(r.order,r.events?.[0]?.fillEvidence?.executionKind,r.state?.status||r.state?.phase,r.events)],['状态',r=>text(r.state?.status||r.state?.phase)],['剩余数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
+      el('h3',{},'委托状态'),table([['订单',r=>text(r.order?.orderId)],['原交易日',r=>text(r.order?.tradeDate)],['资产',r=>text(r.order?.symbol)],['方向',r=>text(r.order?.side)],['委托限价',r=>paperOrderLimit(r.order,r.events?.[0]?.fillEvidence?.executionKind,r.state?.status||r.state?.phase,r.events)],
+        ['状态核对',r=>paperOrderStatus(r.order?.orderId,r.state?.status||r.state?.phase,
+          matched?receipt.orderTerms?.[r.order?.orderId]:null,availability?.checkedAt)],['未成交数量',r=>fmt(r.state?.remainingQuantity,0)]],orders),
       el('h3',{},'账户事件'),table([['原交易日',r=>text(r.tradeDate)],['成交时间',accountEventTime],['方向',r=>text(r.side)],['资产',r=>text(r.symbol)],['数量',r=>fmt(r.quantity,0)],['成交价',r=>paperPrice(r.price)],['手续费',r=>yuan(r.fee)]],arr(root.events)),ruleDetails);
     const settled=data.corporateEvents;
     if(Array.isArray(settled)&&settled.length){
