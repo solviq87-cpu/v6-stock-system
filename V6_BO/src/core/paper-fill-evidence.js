@@ -171,8 +171,11 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
   // quote omits its basis. Keep the quote, ETF units and undeclared research
   // inputs intact. Existing receipts are replayed before this new-fill check.
   if(boardOf(String(symbol||''))&&(unadjustedOrder || executionQuoteLayers(quote).some(declaresUnadjustedBasis))&&
-     [price,quote.price,quote.upperLimit,quote.lowerLimit,...(limitPrice===undefined?[]:[limitPrice])].some(value=>!(priceToTickCents(value)>0)))
-    throw Error('明确未复权A股的成交、委托和涨跌停价格须为安全整数分');
+     [price,quote.price,quote.upperLimit,quote.lowerLimit,...(limitPrice===undefined?[]:[limitPrice])].some(value=>!(priceToTickCents(value)>0))){
+    const error=Error('明确未复权A股的成交、委托和涨跌停价格须为安全整数分');
+    if(executionKind==='research-manual')error.reasonCodes=['PAPER_INVALID_PRICE_TICK'];
+    throw error;
+  }
   // timestamp is the existing validated quote clock. Do not borrow a later clock.
   const quoteAt = quote?.quoteAt ?? quote?.timestamp;
   if (quote?.quoteAt != null && quote.quoteAt !== quote.timestamp) throw Error('报价原始时点字段冲突');

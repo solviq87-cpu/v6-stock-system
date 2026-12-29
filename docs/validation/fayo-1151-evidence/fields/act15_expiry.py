@@ -8,6 +8,7 @@ clock=1797817800000
 day='2026-12-21'
 endpoint='/api/research/order-account'
 out=dict(sha=sha,source=instrument(['server.js','src/core/paper-account-readout.js','src/core/paper-order-expiry.js',
+ 'src/core/paper-application-service.js','src/core/paper-fill-evidence.js','src/core/rejection-audit.js','src/core/risk-action-evidence.js',
  'public/nova/operations.js','public/nova/execution-evidence.mjs','public/nova/risk-workbench-view.mjs','public/nova/risk-workbench-read-scope.mjs']),scope='ACT15 isolated synthetic orders, no physical device or external connectivity',checks=[],views=[])
 def save():
  record('act15-expiry-'+sha[:9]+'.json',out)
@@ -80,16 +81,32 @@ def inspect(page,key,entries):
   print(width,key,phase,[(x['name'],x['measure']['parsed'])for x in view['rows']],flush=True)
   save()
  rows(receipt,3,'C10')
+ symbol='600000' if key=='pool' else '000001'
+ ids=['case_'+key+'_partial']*3+['case_'+key+'_sell']*2
+ labels=['成交报价已过期','买入报价高于委托限价','委托已过期','卖出报价低于委托限价','委托已过期']
+ r=score['evidence'][key]['rejected']
+ assert r['total']==5
+ check('C10 dated denials',r['count']==5 and r['undated']==0)
+ check('C10 denial order and symbol',[(x['tradeDate'],x['symbol'],x['orderId']) for x in r['rows']]==[(day,symbol,x) for x in ids])
+ daily=receipt.locator('table').filter(has=page.locator('th',has_text='原因')).locator('tbody tr').all()
+ dailyRows=[row.locator('td').all_inner_texts() for row in daily]
+ check('C10 denial details',dailyRows==[[day,str(i+1),symbol,ids[i],label] for i,label in enumerate(labels)])
+ out['views'][-1].update(denials=dailyRows,undated=r['undated'])
+ print(width,key,'C10 dated and undated',r['count'],r['undated'],flush=True)
  click(page,host.get_by_text('核对完整委托和拒单审计'))
  expect(main).to_contain_text('主账户已读取',timeout=14000)
  assert main.locator('select[name=accountId]').input_value()==key
  rows(main,4,'authority')
  click(page,main.get_by_role('button',name='读取拒单审计',exact=True))
  expect(main).to_contain_text('已读取拒单审计')
- rejects=main.locator('tr').filter(has_text='case_'+key).all_inner_texts()
+ rejects=main.locator('tr').filter(has_text='case_'+key).all()
  check('rejections visible',len(rejects)==5)
- out['views'][-1]['auditRows']=len(rejects)
- print(width,key,'audit visible',len(rejects),flush=True)
+ auditRows=[row.locator('td').all_inner_texts()[3:7] for row in rejects]
+ check('audit request dates',[row[2] for row in auditRows]==[day]*5)
+ check('audit symbols and orders',[row[:2] for row in auditRows]==[[symbol,x] for x in ids])
+ check('audit denial reasons',[row[3] for row in auditRows]==labels)
+ out['views'][-1].update(auditRows=len(rejects),denials=auditRows)
+ print(width,key,'audit visible',auditRows,flush=True)
  save()
 def inspect_risk(page,key,symbol,saleId):
  width=page.viewport_size['width']

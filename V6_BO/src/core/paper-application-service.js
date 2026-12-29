@@ -12,7 +12,7 @@ const {atomicWrite}=require('./market-data-center');
 const {applySettlement,inspectSettlementAmounts,cents,requireNewEntitlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
-const {createFillEvidence,declaresUnadjustedBasis,fillEvidenceOf,requireConsistentExecutionQuote,requireExecutionWindow}=require('./paper-fill-evidence');
+const {createFillEvidence,declaresUnadjustedBasis,executionQuoteLayers,fillEvidenceOf,requireConsistentExecutionQuote,requireExecutionWindow}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
@@ -21,6 +21,19 @@ const runtimeTrace=require('./runtime-trace');
 const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const ledgerHash=a=>hash({cash:a.cash,positions:a.positions,events:a.events});
 const validDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+const paperRefusal=(code,message)=>Object.assign(Error(message),{reasonCodes:[code]});
+// A GTC fill can be requested days after submission. Only bind a rejection
+// to its verified quote day, never the order date or audit write clock.
+function fillAuditIdentity(quote,symbol){
+ const at=quote.timestamp,day=quote.tradeDate;
+ if(!Number.isSafeInteger(at)||at<=0||executionQuoteLayers(quote).some(part=>
+  typeof part!=='object'||Array.isArray(part)||
+  ['code','symbol'].some(k=>part[k]!=null&&part[k]!==quote.symbol)||
+  ['quoteAt','currentQuoteAt','sourceAt','timestamp'].some(k=>part[k]!=null&&part[k]!==at)||
+  part.tradeDate!=null&&part.tradeDate!==day||
+  part.sourceTradeDate!=null&&part.sourceTradeDate!==day&&part.sourceTradeDate!==day.replaceAll('-','')))return null;
+ return {symbol,tradeDate:day};
+}
 function sameCash(a,b){
  try{return cents(a,true)===cents(b,true);}catch{return false;}
 }
@@ -401,12 +414,20 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   return s.orders[orderId];
  }
  function cancel(orderId,eventId){return mutate(s=>{const item=requireOrder(s,orderId);if(item.events.some(e=>e.eventId===eventId)){if(item.events.find(e=>e.eventId===eventId).type!=='cancel')throw Error('事件ID冲突');return {snapshot:s,noChange:true};}const event={eventId,sequence:item.events.length+1,type:'cancel'};const events=[...item.events,event];item.state=reducePaperOrderEvents(item.order,events);item.events=events;return {snapshot:s};});}
- function fill(orderId,eventId,quote){return mutate(s=>{const item=requireOrder(s,orderId);if(!/^[A-Za-z0-9_-]{1,100}$/.test(eventId))throw Error('成交事件ID无效');
+ function fill(orderId,eventId,quote,audit){return mutate(s=>{const item=requireOrder(s,orderId);if(!/^[A-Za-z0-9_-]{1,100}$/.test(eventId))throw Error('成交事件ID无效');
   const requestHash=hash({orderId,quote});const existing=s.account.events.find(e=>e.eventId===eventId);
   if(existing){if(item.events.find(e=>e.eventId===eventId)?.requestHash!==requestHash)throw Error('成交事件ID内容冲突');return {snapshot:s,noChange:true};}
   requireKnownTimeInForce(item.order);
   if(!calendar||typeof calendar.isOpen!=='function'||!calendar.isOpen(quote?.tradeDate))throw Error('缺少有效交易日历或当日休市');
-  const now=clock();if(!quote||quote.symbol!==item.order.symbol||!['imported','simulated'].includes(quote.source)||!validDate(quote.tradeDate)||quote.tradeDate!==require('./a-share-calendar').aShareCalendarDate(quote.timestamp)||quote.tradeDate<item.order.tradeDate||quote.tradeDate< (s.lastTradeDate||'')||!Number.isFinite(quote.timestamp)||quote.timestamp>now||now-quote.timestamp>180000||quote.suspended!==false||quote.tradable!==true||quote.volumeUnit!=='shares'||!Number.isFinite(quote.volume)||quote.volume<=0||![quote.price,quote.upperLimit,quote.lowerLimit].every(v=>Number.isFinite(v)&&v>0)||quote.lowerLimit>=quote.upperLimit||quote.price<=quote.lowerLimit||quote.price>=quote.upperLimit)throw Error('行情过期、不完整或触及交易限制');
+  const now=clock(),invalidQuote='行情过期、不完整或触及交易限制';
+  if(!quote||quote.symbol!==item.order.symbol||!['imported','simulated'].includes(quote.source)||!validDate(quote.tradeDate)||
+     quote.tradeDate!==require('./a-share-calendar').aShareCalendarDate(quote.timestamp)||quote.tradeDate<item.order.tradeDate||
+     quote.tradeDate<(s.lastTradeDate||'')||!Number.isFinite(quote.timestamp)||quote.timestamp>now)throw Error(invalidQuote);
+  audit.fillRequest=fillAuditIdentity(quote,item.state.symbol);
+  if(now-quote.timestamp>180000)throw paperRefusal('PAPER_QUOTE_EXPIRED',invalidQuote);
+  if(quote.suspended!==false||quote.tradable!==true||quote.volumeUnit!=='shares'||!Number.isFinite(quote.volume)||quote.volume<=0||
+     ![quote.price,quote.upperLimit,quote.lowerLimit].every(v=>Number.isFinite(v)&&v>0)||quote.lowerLimit>=quote.upperLimit||
+     quote.price<=quote.lowerLimit||quote.price>=quote.upperLimit)throw Error(invalidQuote);
   requireExecutionClock(s,now,now);
   // These are ordinary manual fills. An indicative quote cannot establish an auction match.
   // paper-fill-evidence checks all five prices together against the declared basis.
@@ -415,10 +436,12 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   if(continuousOnly)requireContinuousQuote(quote,now);
   if(orderExpired(item.order,null,now)||item.order.timeInForce==='DAY'&&quote.tradeDate!==item.order.tradeDate||
      item.order.expiresAt!==undefined&&(!Number.isSafeInteger(item.order.expiresAt)||now>=item.order.expiresAt))
-   throw Error('委托已过期，不能继续成交');
+   throw paperRefusal('PAPER_ORDER_EXPIRED','委托已过期，不能继续成交');
   if(!Number.isSafeInteger(quote.volume))throw Error('成交量必须为有效整数股数');
   if(item.state.terminal)throw Error('终态订单不可成交');
-  const side=item.order.side;if(side==='buy'&&quote.price>item.order.limitPrice||side==='sell'&&quote.price<item.order.limitPrice)throw Error('价格超出委托保护');
+  const side=item.order.side;
+  if(side==='buy'&&quote.price>item.order.limitPrice)throw paperRefusal('PAPER_BUY_ABOVE_LIMIT','价格超出委托保护');
+  if(side==='sell'&&quote.price<item.order.limitPrice)throw paperRefusal('PAPER_SELL_BELOW_LIMIT','价格超出委托保护');
   const used=s.account.events.filter(e=>String(e.symbol)===item.state.symbol&&e.tradeDate===quote.tradeDate).reduce((n,e)=>n+e.quantity,0);
   const capacity=quote.volume*maxParticipationPct/100-used;const quantity=item.order.side==='sell'&&item.order.liquidateOddLot===true&&capacity>=item.state.remainingQuantity?item.state.remainingQuantity:Math.min(item.state.remainingQuantity,Math.floor(capacity/100)*100);if(quantity<=0)throw Error('成交量参与率不足');
   const entryRisk=checkRisk(s,{...item.order,tradeDate:quote.tradeDate,quantity,limitPrice:quote.price},quote.riskContext||{observedAt:quote.timestamp,marks:quote.marks||{}},orderId);
@@ -443,9 +466,9 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   item.events=events;item.state=state;s.lastTradeDate=quote.tradeDate;return {snapshot:s,validateBeforeWrite:()=>{
    const commitAt=clock();
    requireExecutionClock(s,now,commitAt);
-   if(orderExpired(item.order,null,commitAt))throw Error('委托已过期，不能继续成交');
+   if(orderExpired(item.order,null,commitAt))throw paperRefusal('PAPER_ORDER_EXPIRED','委托已过期，不能继续成交');
    if(continuousOnly)requireContinuousQuote(quote,commitAt);
-   if(commitAt-quote.timestamp>180000)throw Error('成交前行情已过期');
+   if(commitAt-quote.timestamp>180000)throw paperRefusal('PAPER_QUOTE_EXPIRED','成交前行情已过期');
    requireExecutionWindow(quote,commitAt);
    if(hash({orderId,quote})!==requestHash)throw Error('成交前原始报价已变化');
   }};});}
@@ -596,10 +619,10 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   appendDefensiveEvent(s,{state,reason,reasonCodes:state==='restricted'?['MANUAL_DEFENSIVE_RESTRICTION']:['APPROVED_DEFENSIVE_RELEASE'],at:clock(),actor,approved:true});
   return {snapshot:s};
  });}
- function guarded(action,input,run,valuation=null){if(readOnly)return run();try{return run();}catch(error){
+ function guarded(action,input,run,valuation=null){const audit={};if(readOnly)return run(audit);try{return run(audit);}catch(error){
    let snapshot=null;try{snapshot=read();}catch{}
    const codes=error.reasonCodes||['BUSINESS_REJECTED'];
-   try{rejectionAudit.append({action,input,reasonCodes:codes,policyVersion:snapshot?.riskPolicy?.version,revision:snapshot?.revision,valuation,riskInput:error.riskInput,at:clock()});}
+   try{rejectionAudit.append({action,input,fillRequest:audit.fillRequest,reasonCodes:codes,policyVersion:snapshot?.riskPolicy?.version,revision:snapshot?.revision,valuation,riskInput:error.riskInput,at:clock()});}
    catch(auditError){
     if(['PAPER_WRITE_UNCERTAIN','PAPER_WRITE_FAILED'].includes(error.code)){
      error.message+=' 故障审计未写入。';throw error;
@@ -622,7 +645,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   executionLimits:()=>Object.freeze({maxParticipationPct}),
   settle:(event,expectedRevision)=>guarded('settle',{eventId:event?.eventId,symbol:event?.symbol},()=>settle(event,expectedRevision)),
   submit:(order,options={})=>guarded('submit',{order},()=>submit(order,options),options.riskContext),
-  fill:(orderId,eventId,quote)=>guarded('fill',{orderId,eventId,quote},()=>fill(orderId,eventId,quote),quote?.riskContext),
+  fill:(orderId,eventId,quote)=>guarded('fill',{orderId,eventId,quote},audit=>fill(orderId,eventId,quote,audit),quote?.riskContext),
   cancel:(orderId,eventId)=>guarded('cancel',{orderId,eventId},()=>cancel(orderId,eventId)),
   saveLegacy:(legacy,revision,options)=>guarded('legacy',{action:options?.action,inputFingerprint:hash(legacy)},()=>saveLegacy(legacy,revision,options))};
 }

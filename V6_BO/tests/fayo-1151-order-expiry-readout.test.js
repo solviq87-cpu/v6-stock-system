@@ -167,3 +167,47 @@ test('ACT15 an explicit ETF order keeps its mill tick when the quote omits its b
  assert.equal(filled.account.events[0].price,1.001);
  assert.equal(filled.account.events[0].fillEvidence.verifiedLive,false);
 });
+
+test('ACT15 a rejected GTC fill keeps the verified request day, original input hash and specific denial after restart',t=>{
+ const file=path.join(directory(t),'audit.json'),now=at(next);
+ const open=()=>createPaperApplicationService({file,clock:()=>now,calendar:{isOpen:d=>[day,next].includes(d)}});
+ const app=open();app.initialize(100000);app.submit({...order,timeInForce:'GTC'});
+ const before=fs.readFileSync(file);
+ const q=quote(next,now,10.11,10000);
+ assert.throws(()=>app.fill('intent','too-high',q),/委托保护/);
+ assert.throws(()=>app.fill('intent','stale',quote(next,now-180001,10,10000)),/行情过期/);
+ const invalid=quote(next,now,10.001,10000);delete invalid.priceBasis;
+ assert.throws(()=>app.fill('intent','subcent',invalid),/整数分/);
+ const audit=open().audit(),r=open().rejectionsForDay(next);
+ assert.ok(audit.verified);assert.equal(r.head,audit.head);
+ assert.equal(r.count,3);assert.equal(r.undated,0);
+ assert.equal(open().rejectionsForDay(day).count,0);
+ assert.deepEqual(r.rows.map(row=>row.reasonCodes),[['PAPER_BUY_ABOVE_LIMIT'],['PAPER_QUOTE_EXPIRED'],['PAPER_INVALID_PRICE_TICK']]);
+ assert.ok(r.rows.every(row=>row.orderId==='intent'&&row.symbol===symbol&&row.tradeDate===next));
+ const hash=x=>require('node:crypto').createHash('sha256').update(JSON.stringify(x)).digest('hex');
+ assert.equal(audit.events[0].inputFingerprint,hash({orderId:'intent',eventId:'too-high',quote:q}));
+ assert.equal(audit.events[0].request.quoteFingerprint,hash(q));
+ assert.deepEqual(fs.readFileSync(file),before);
+});
+
+test('ACT15 uncertain security or day cannot be guessed from a stored order, quote alias or audit write clock',t=>{
+ const file=path.join(directory(t),'unbound.json'),now=at(day);
+ const app=createPaperApplicationService({file,clock:()=>now,calendar:{isOpen:d=>[day,next].includes(d)}});
+ app.initialize(100000);app.submit(order);
+ const q=quote(day,now,10.11,10000);
+ const legacy=require('../src/core/rejection-audit').createRejectionAudit(file+'.audit.json');
+ legacy.append({at:now,action:'fill',input:{orderId:'intent',eventId:'historic',quote:q},reasonCodes:['BUSINESS_REJECTED']});
+ const historical=legacy.read().events[0];
+ const before=fs.readFileSync(file);
+ const cases=[{tradeDate:next},{quoteAt:now-1},{code:'000001'},{symbol:'000001'},{tradeDate:undefined},
+  {sourceReceipt:{sourceTradeDate:next}},{feed:{quality:{timestamp:now-10}}},{timestamp:now+1}];
+ for(const [i,patch] of cases.entries())
+  assert.throws(()=>app.fill('intent','bad-'+i,{...q,...patch}));
+ assert.throws(()=>app.fill('missing','no-order',q),/订单不存在/);
+ const audit=app.audit(),dayReport=app.rejectionsForDay(day);
+ assert.equal(audit.verified,true);assert.deepEqual(audit.events[0],historical);
+ assert.equal(dayReport.total,cases.length+2);assert.equal(dayReport.undated,dayReport.total);
+ assert.equal(dayReport.count,0);assert.equal(app.rejectionsForDay(next).count,0);
+ assert.ok(audit.events.every(event=>event.request.symbol===null&&event.request.tradeDate===null));
+ assert.deepEqual(fs.readFileSync(file),before);
+});

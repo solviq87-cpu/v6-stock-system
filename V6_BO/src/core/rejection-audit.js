@@ -48,7 +48,12 @@ function summarizeRejectionPage(page,afterSequence=0){
 }
 function createRejectionAudit(file,options={}){
  const store=require('./segmented-audit-store').createSegmentedAuditStore(file,options);
- function append({action,input,reasonCodes,policyVersion,revision,valuation,riskInput,at}){return store.append({at,action,request:businessView(input),inputFingerprint:hash(input??null),valuationFingerprint:valuation?hash(valuation):null,policyVersion:policyVersion||null,accountRevision:revision||null,reasonCodes,riskInput:safeRisk(riskInput)});}
+ function append({action,input,fillRequest,reasonCodes,policyVersion,revision,valuation,riskInput,at}){
+  // Only the locked fill path supplies this validated identity. Preserve the
+  // original input and quote fingerprints and the existing field allowlist.
+  const request=businessView(action==='fill'&&fillRequest?{...input,symbol:fillRequest.symbol,tradeDate:fillRequest.tradeDate}:input);
+  return store.append({at,action,request,inputFingerprint:hash(input??null),valuationFingerprint:valuation?hash(valuation):null,policyVersion:policyVersion||null,accountRevision:revision||null,reasonCodes,riskInput:safeRisk(riskInput)});
+ }
  function review({afterSequence=0,limit=500}={}){return summarizeRejectionPage(store.read({afterSequence,limit}),afterSequence);}
  // Scan the verified chain once, including rotated segments. Do not infer
  // a request's trading day from the audit write clock.

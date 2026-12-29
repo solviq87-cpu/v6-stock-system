@@ -496,6 +496,13 @@ function paperOrderLimit(order,kind,status,fills){
      !fills?.some(e=>e.orderId===order.orderId&&e.eventId!==order.orderId))return '原限价待核';
   return paperPrice(order?.limitPrice);
 }
+const paperRefusalLabels=new Map([
+  ['PAPER_BUY_ABOVE_LIMIT','买入报价高于委托限价'],['PAPER_SELL_BELOW_LIMIT','卖出报价低于委托限价'],
+  ['PAPER_QUOTE_EXPIRED','成交报价已过期'],['PAPER_ORDER_EXPIRED','委托已过期'],
+  ['PAPER_INVALID_PRICE_TICK','未复权股票价格不符合整数分要求'],
+  ['PAPER_WRITE_UNCERTAIN','写入结果未确认，请先核对成交'],['PAPER_WRITE_FAILED','存储失败，请核对原账']
+]);
+const paperRefusalReasons=codes=>arr(codes).map(code=>paperRefusalLabels.get(code)||code).join(' · ')||'未知';
 // Isolated pool-account review. A historical lookup replaces only its
 // evidence, never the account valuation or the selected decision plan.
 function paperEvidencePicker(ctx,initial,accountId,account){
@@ -511,7 +518,7 @@ function paperEvidencePicker(ctx,initial,accountId,account){
       el('h3',{},'成交'),table([['原交易日',x=>x.tradeDate],['委托',x=>text(x.orderId)],['成交编号',x=>text(x.eventId)],
         ['证券',x=>text(x.symbol)],['成交价',x=>paperPrice(x.price)],['股数',x=>fmt(x.quantity,0)]],e.fillRows),
       el('h3',{},'拒绝记录'),r?table([['原交易日',x=>x.tradeDate],['序号',x=>x.sequence],['证券',x=>text(x.symbol)],
-        ['委托',x=>text(x.orderId)],['原因',x=>x.reasonCodes.join(' · ')]],r.rows):notice(e.rejectionError));
+        ['委托',x=>text(x.orderId)],['原因',x=>paperRefusalReasons(x.reasonCodes)]],r.rows):notice(e.rejectionError));
     return el('div',{'data-paper-receipt':accountId,'data-day':selected},
       notice(accountScopeLabel(accountId)+' · '+selected+' · 版本 '+e.revision+' · 原账本委托 '+e.orders+' · 成交 '+e.fills+
         ' · 拒绝 '+(r?r.count:'待核验')),
@@ -1608,8 +1615,7 @@ function authority(ctx) {
         table([['序号',r=>text(r.sequence)],['时间',r=>date(r.at)],
         ['操作',r=>r.action==='settle'?'权益结算':r.action==='submit'?'提交委托':r.action==='fill'?'模拟成交':text(r.action)],
         ['资产',r=>text(r.request?.symbol)],
-        ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>arr(r.reasonCodes).map(code=>code==='PAPER_WRITE_UNCERTAIN'?'写入结果未确认，请先核对成交':
-          code==='PAPER_WRITE_FAILED'?'存储失败，请核对原账':code).join(' · ')||'未知'],
+        ['委托',r=>text(r.request?.orderId)],['原交易日',r=>text(r.request?.tradeDate)],['原因',r=>paperRefusalReasons(r.reasonCodes)],
         ['策略版本',r=>text(r.policyVersion)],['账户版本',r=>text(r.accountRevision)],['证据指纹',r=>el('code',{style:'overflow-wrap:anywhere'},text(r.fingerprint))]],rows));
       if(afterSequence>0)output.append(action('上一页审计',()=>audit(Math.max(0,afterSequence-100),{total,head,forward:false,boundary:rows[0].previousHash})));
       if(afterSequence+rows.length<total)output.append(action('下一页审计',()=>audit(afterSequence+rows.length,{total,head,forward:true,boundary:rows.at(-1).fingerprint})));
