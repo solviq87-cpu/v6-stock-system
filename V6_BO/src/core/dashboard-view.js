@@ -423,20 +423,17 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
 // decorate stocks already present in this publication. An explicit veto
 // quarantines the older live price instead of reviving it as a fallback.
 function withoutWithdrawnQuote(card,blocked){
- const base=card.baseQuote,stop=base&&blocked.get(base.code);
+ const base=card.baseQuote??card.currentQuote,stop=base&&blocked.get(base.code);
  if(!stop||stop.quoteAt!==base.quoteAt||stop.source!==base.quoteSource)return card;
  const current=card.currentQuote;
  if(current&&(current.quoteAt>stop.through||current.quoteSource!==stop.source))return {...card,baseQuote:null};
  return {...card,...emptyCardQuotes,quoteReview:{code:base.code,status:'conflict',quoteAt:stop.through}};
 }
-function projectDashboardFocus(dashboard,state,now,session){
- const day=aShareCalendarDate(now);
- if(!dashboard||dashboard.trading!==true||dashboard.marketFrozen||dashboard.isSnapshot||dashboard.snapshotRetained||
-    !Array.isArray(dashboard.rows)||!dashboard.snapshotVersion||dashboard.snapshotVersion!==snapshotVersionFor(state)||
-    !dashboard.observedAt||dashboard.observedAt!==publishedAtFor(state,now)||aShareCalendarDate(dashboard.observedAt)!==day||
-    session?.(day)!==true)return dashboard;
- const rows=dashboard.rows.map(card=>{
-  const code=card.code,base=card.baseQuote,tick=state.lastPx?.get?.(code),at=tick?.quoteAt;
+// The public research projection may use a correction to retire a price.
+// Only the authenticated dashboard may return the newer focus observation.
+function applyDisplayTick(card,state,now,session,day,ownerFocus){
+  // Outside continuous trading a current-only quote still obeys a veto.
+  const code=card.code,base=card.baseQuote??card.currentQuote,tick=state.lastPx?.get?.(code),at=tick?.quoteAt;
   if(!isCode(code)||!base||base.code!==code||base.tradeDate!==day||card.tradeDate!==day||
      !Number.isSafeInteger(at)||at<base.quoteAt||at<card.quoteAt||at>now||
      !Number.isSafeInteger(tick.t)||tick.t<at||tick.t>now)return card;
@@ -462,16 +459,23 @@ function projectDashboardFocus(dashboard,state,now,session){
     const validUntil=Math.min(q.validUntil??Infinity,limits.validUntil);
     return validUntil<now?null:{...q,validUntil};
    };
-   return {...card,baseQuote:bounded(base),currentQuote:bounded(card.currentQuote)};
+   return {...card,baseQuote:bounded(card.baseQuote),currentQuote:bounded(card.currentQuote)};
   }
   // Once the newer print expires, the independent base may still be
   // shown as a ten-minute observation. It is no longer the newest tick.
-  if(limits.validUntil<now)return {...card,currentQuote:null};
+  if(!ownerFocus||!card.baseQuote||limits.validUntil<now)return {...card,currentQuote:null};
   const q=originalCardQuote(row,tick.t,now);
   if(!q||card.currentSourceConfirmed===false||wire.priceBasis!=='unadjusted'||wire.canTrade!==true||
      !baseQuoteEligibility(row,now).eligible||!quoteUseEligibility({...row,...tick},now).canNotify)return card;
   return {...card,currentQuote:{...q,...stockMeasurements(row,state.klines?.get?.(code),{now,session}),quoteUse:'display-only',focus:true}};
- });
+}
+function projectDashboardFocus(dashboard,state,now,session){
+ const day=aShareCalendarDate(now);
+ if(!dashboard||dashboard.trading!==true||dashboard.marketFrozen||dashboard.isSnapshot||dashboard.snapshotRetained||
+    !Array.isArray(dashboard.rows)||!dashboard.snapshotVersion||dashboard.snapshotVersion!==snapshotVersionFor(state)||
+    !dashboard.observedAt||dashboard.observedAt!==publishedAtFor(state,now)||aShareCalendarDate(dashboard.observedAt)!==day||
+    session?.(day)!==true)return dashboard;
+ const rows=dashboard.rows.map(card=>applyDisplayTick(card,state,now,session,day,true));
  const blocked=publicationDenials(state,now);
  return {...dashboard,rows:blocked.size?rows.map(r=>withoutWithdrawnQuote(r,blocked)):rows};
 }
@@ -504,10 +508,12 @@ function projectMarketCardQuotes(kind,value,state,now=Date.now()){
  if(!['quant','auction','intraday'].includes(kind)||!publishedAt||!snapshotVersion||!Array.isArray(items)||!items.length||items.length>50||
     value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
     value.status!=null&&value.status!=='ready')return value;
- const quotes=currentCardQuotes(state,items,now),blocked=publicationDenials(state,now);
+ const quotes=currentCardQuotes(state,items,now),blocked=publicationDenials(state,now),day=aShareCalendarDate(now);
  return {...value,items:items.map(row=>{
   if(!isCode(row?.code))return row;
-  const {currentQuote,baseQuote}=withoutWithdrawnQuote(quotes.get(row.code)||emptyCardQuotes,blocked);
+  const published=quotes.get(row.code)||emptyCardQuotes;
+  const limited=applyDisplayTick({code:row.code,tradeDate:day,...published},state,now,state.measureSession,day,false);
+  const {currentQuote,baseQuote}=withoutWithdrawnQuote(limited,blocked);
   return {...row,currentCardObservation:{publishedAt,snapshotVersion,quote:currentQuote,baseQuote}};
  })};
 }

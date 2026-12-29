@@ -14890,7 +14890,7 @@ function marketCardResponse(kind,board,value,max){const context=marketCardContex
     }
     if(kind==='quant')value=require('./src/core/quote-observation-view').quantVolumeAtRead(value,Date.now());
     return require('./src/core/dashboard-view').projectMarketCardQuotes(kind,value,
-      {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version,klines:S.klines,measureSession});
+      {stocks:batch.rows,stocksAt:batch.at,stocksVersion:batch.version,klines:S.klines,lastPx:S.lastPx,measureSession});
   }
   return closedMarketCard(kind,board,max);
 }

@@ -521,3 +521,50 @@ test('pending focus keeps independently timed prices separate from picks, detail
   assert.doesNotMatch(text(view),/8\.25|核价记录/);
  }finally{ctx.controller.abort();}
 });
+test('C03 FD176 a replaced cursor also retires its quant preview, and a missing roster is never a zero',async()=>{
+ dom();
+ const {renderAllOpportunities}=await api;
+ const {createV6MatchesSnapshotStore}=require('../src/core/v6-matches-snapshot');
+ const {quantUniverse,quantCoverage}=require('../src/core/candidate-scan-coverage');
+ for(const roster of [true,false]){
+  const ctx=context({trading:true}),calls=[],store=createV6MatchesSnapshotStore();
+  const publish=(size,asOf,version)=>{
+   const {counts}=quantUniverse([],asOf);
+   Object.assign(counts,{receivedRows:62,evaluated:62,stockSnapshotAt:asOf-1,stockSnapshotVersion:version.repeat(64)});
+   if(roster)Object.assign(counts,{expectedListed:62,listedWithoutSource:0,outsideListing:0,rosterHash:'a'.repeat(64)});
+   const c=quantCoverage(counts,62,true,size);
+   const items=Array.from({length:size},(_,i)=>({code:String(600000+i),name:'旧批次证券'+i,price:10,quoteAt:asOf-3,receivedAt:asOf-2,
+    quoteSource:'tencent',hit:[{id:'2',text:'分页测试'}]}));
+   const result=store.publish({board:'all',totalScanned:62,asOf,items,evidence:{scanCoverage:c,hotSectorsReady:true}});
+   assert.equal(result.ok,true);
+   const first=store.page({limit:50});
+   return {asOf,board:'all',snapshotDay:first.snapshotDay,snapshotId:first.snapshotId,
+    count:size,totalScanned:62,completeForScope:c.completeForScope,scanCoverage:c,items:items.slice(0,50)};
+  };
+  const now=Date.parse('2026-12-29T13:20:00+08:00'),old=publish(62,now-50,'a');
+  ctx.api=async url=>{
+   calls.push(url);
+   if(url.startsWith('/api/quant-picks'))return old;
+   if(url.startsWith('/api/auction-resonance'))return {items:[{code:'000001',name:'独立交易日来源',price:12,quoteAt:now-100}]};
+   if(!url.startsWith('/api/v6/matches'))return {items:[]};
+   const params=new URL(url,'http://localhost').searchParams;
+   const page=store.page({limit:50,cursor:params.get('cursor')||''});
+   if(!page.ok)throw Object.assign(Error(page.error),{body:page});
+   return page;
+  };
+  const view=renderAllOpportunities(ctx);await tick();
+  const next=find(view,e=>e.tag==='button'&&text(e).includes('读取更多命中'));
+  assert.match(text(view),/已汇总 51 只候选/);
+  const zero=publish(0,now,'b');
+  assert.equal(zero.scanCoverage.zeroHitsVerified,roster);
+  await next.listeners.click();
+  assert.equal(next.hidden,true);
+  assert.equal(calls.filter(path=>path.startsWith('/api/quant-picks')).length,1);
+  assert.match(text(view),/已汇总 1 只候选/);
+  assert.match(text(view),/独立交易日来源/);
+  assert.doesNotMatch(text(view),/旧批次证券|已读取 50 \/ 62/);
+  if(roster)assert.match(text(view),/已完成范围内零命中/);
+  else assert.doesNotMatch(text(view),/零命中|命中 0 只/);
+  ctx.controller.abort();
+ }
+});

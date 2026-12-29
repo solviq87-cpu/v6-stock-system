@@ -4092,6 +4092,15 @@ window.TIANSHU_CLUES = [
             acc.forEach(function(raw){
               if(id==="preseal")raw=Object.assign({},raw,{why:nativeMarket.presealEventText(raw)});
               var i=regStock(raw,pool.name+"池",pool.evidence);
+              // A withdrawn live price stays quarantined in the registry.
+              // The original research card keeps its separate, dated price.
+              if(i>=0&&pool.splitQuotes&&raw.currentCardObservation&&pool.evidence[i].price==null&&
+                 raw.quoteReview?.status!=="conflict"&&!disputedQuote(raw)){
+                const record=marketEvidence.projectCardPrices(raw).record;
+                if(record.status!=="原记录待核验"&&record.price!=null)
+                  Object.assign(pool.evidence[i],{price:record.price,pct:record.pct,quoteAt:record.quoteAt,quoteSource:record.source,
+                    canTrade:false,canNotify:false});
+              }
               if(i>=0&&!seen[i]){seen[i]=1;pool.idx.push(i);}
             });
             poolOutcome(pool,base,sharedState);

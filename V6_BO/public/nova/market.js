@@ -435,6 +435,22 @@ export function independentCardQuote(state,row,now=Date.now()){
  const sharedAt=dashboard?.observedAt??shared?.publishedAt;
  const usable=quote&&quote.code===row.code&&quote.publishedAt===publishedAt&&
     quote.canTrade===false&&quote.canNotify===false&&quote.verifiedLive===false;
+ if(sharedAt===publishedAt&&dashboard?.snapshotVersion){
+  if(dashboard.snapshotVersion!==snapshotVersion)return null;
+  const rows=Array.isArray(dashboard.rows)?dashboard.rows:[];
+  const peer=rows.find(item=>item?.code===row.code);
+  // Only an absent code can rely on its independent pool receipt alone.
+  // A present code with a revoked or empty slot cannot revive an old card.
+  if(peer&&(!shared||peer.quoteReview?.status==='conflict'||rows.findLast(item=>item?.code===row.code)!==peer))return null;
+  if(shared?.focus===true&&shared.publishedAt>publishedAt){
+   const prior=quote??batch.baseQuote;
+   if(state.authenticated!==true||state.sessionRole!=='edit'||shared.quoteUse!=='display-only'||
+      shared.canTrade!==false||shared.canNotify!==false||shared.verifiedLive!==false||
+      !Number.isSafeInteger(shared.publishedAt)||shared.publishedAt>now||
+      !Number.isSafeInteger(shared.quoteAt)||prior&&!(shared.quoteAt>prior.quoteAt))return null;
+   return shared;
+  }
+ }
  // Compare the actual source clocks before choosing between publications.
  // A newer generation can revoke a price, never roll its timestamp back.
  if(usable&&shared&&Number.isSafeInteger(shared.quoteAt)&&Number.isSafeInteger(quote.quoteAt)&&
@@ -445,11 +461,20 @@ export function independentCardQuote(state,row,now=Date.now()){
   if(sharedAt>publishedAt&&shared.quoteAt<quote.quoteAt)return null;
   if(sharedAt<publishedAt&&shared.quoteAt>quote.quoteAt)return shared;
  }
- if(sharedAt>publishedAt)return shared;
- if(sharedAt===publishedAt&&dashboard?.snapshotVersion&&dashboard.snapshotVersion!==snapshotVersion)return null;
+ if(sharedAt>publishedAt)return boundRepeatedQuote(shared,quote);
  if(!usable)return null;
  if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis','quoteRecordId'].every(key=>shared[key]===quote[key]))return null;
- return quote;
+ return boundRepeatedQuote(quote,shared);
+}
+// Repeated copies of the same source tick can only shorten its lifetime.
+function boundRepeatedQuote(q,peer){
+ if(!q||!peer||q.quoteAt!==peer.quoteAt||q.quoteSource!==peer.quoteSource||
+    q.tradeDate!==peer.tradeDate||q.priceBasis!==peer.priceBasis)return q;
+ const limits=[q.validUntil,q.expiresAt,peer.validUntil,peer.expiresAt].filter(v=>v!==undefined);
+ if(!limits.length)return q;
+ if(limits.some(v=>!Number.isSafeInteger(v)||v<q.quoteAt))return null;
+ const validUntil=Math.min(...limits);
+ return q.validUntil===validUntil?q:{...q,validUntil};
 }
 export function independentCardBaseQuote(state,row,now=Date.now()){
  if(typeof row?.code!=='string'||!/^\d{6}$/.test(row.code)||state?.marketClock?.trading!==true||state.trading===false||
@@ -484,7 +509,7 @@ export function independentCardBaseQuote(state,row,now=Date.now()){
  const dashboardAt=dashboard?.observedAt;
  const useShared=!overlay||time(dashboardAt)&&
   (dashboardAt>overlay.publishedAt||dashboardAt===overlay.publishedAt&&!!sharedRow);
- const quote=useShared?shared:local,prior=useShared?local:shared,current=independentCardQuote(state,row,now);
+ const prior=useShared?local:shared,quote=boundRepeatedQuote(useShared?shared:local,prior),current=independentCardQuote(state,row,now);
  if(!quote||current?.quoteSourceConflict===true||prior&&(prior.quoteAt>quote.quoteAt||disagreement(prior,quote))||
     current&&(disagreement(current,quote)||current.publishedAt===quote.publishedAt&&!sameQuote(current,quote)))return null;
  const at=quoteAt(row);
@@ -3030,6 +3055,8 @@ export function renderAllOpportunities(ctx) {
   if(!match?.stale&&receipt?.scope==='quant-picks-six-rules'){
    const clock=aggregateResearchClock(match,now);
    if(clock&&clock.state!=='research')status.textContent+=' · 六条件快照'+clock.text+'，已移出当前汇总';
+   else if(!receipt.totalStocks)status.textContent+=' · 六条件快照'+matchScopeText(receipt)+'，'+
+    emptyPoolOutcome(receipt,'matches',closedPoolArchiveState(receipt,target),now).label;
    else status.textContent+=' · 六条件快照'+matchScopeText(receipt)+'，命中 '+receipt.totalStocks+' 只，已读取 '+receipt.items.length+' 只';
   }
   if(match?.error)status.textContent+=' · 全部命中：'+match.error;
@@ -3080,6 +3107,10 @@ export function renderAllOpportunities(ctx) {
    if(ctx.signal?.aborted)return;
    entry.error=error.message;
    if(error.body?.status==='snapshot-changed'&&!entry.close){
+    // The quant preview is the first slice of the same six-rule scan.
+    // Superseding its cursor invalidates both views, even if rereading fails.
+    const preview=remote.find(row=>row.id==='quant'&&!row.close&&row.data?.snapshotId===previous.snapshotId);
+    if(preview){preview.stale=true;preview.error='原量化批次已更新，旧候选已移出汇总';}
     entry.data=null;
     try{entry.data=await readAggregatePool(matchPool);delete entry.error;}catch(reloadError){entry.error=reloadError.message;}
    }
