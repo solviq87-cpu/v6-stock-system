@@ -2355,7 +2355,14 @@ async function fetchBatchSnapshot(codes) {
     for(const code of arguments[1]?.privateOnly||[]){
       quality.eastmoney.delete(code);quality.tencent.delete(code);blockedByDispute.delete(code);
     }
-    recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows,routeDecision);
+    const arrived=recordFocusQuotes(quality,publishedAt,blockedByDispute,chosen,timingRows,routeDecision,dispatches);
+    const noteReceipt=arguments[1]?.noteReceipt;
+    if(arrived&&typeof noteReceipt==='function'){
+      const end=require('./src/core/market-snapshot-quote-time').continuousDeadline(arrived);
+      const period=require('./src/core/refresh-cadence').REFRESH_LAYERS.focus.producerMs;
+      // Keep auctions and session boundaries on the original schedule.
+      if(end!==null&&arrived+period<=end)noteReceipt(Date.now()-arrived);
+    }
   }
   if(rejected)for(const [code,row] of chosen)if(row.canTrade===true||row.canNotify===true)rejected.delete(code);
   if (!chosen.size && (restriction || lastError)) throw restriction || lastError;
@@ -2419,7 +2426,8 @@ function officialFocusSession(at){
   try{if(session&&providerDay(session.day)===true)return session;}catch{/* Calendar unavailable. */}
   return null;
 }
-function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,routeDecision){
+function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,routeDecision,dispatches){
+  let lastArrival=null;
   // Compare after removing private symbols. The ephemeral token carries no
   // identifiers and cannot collide with another completion in the same ms.
   const pairToken=quality.eastmoney.size&&quality.eastmoney.size===quality.tencent.size&&
@@ -2464,6 +2472,12 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
         continue;
       }
       timing.eligible++;
+      // Only an eligible public row whose transport began in this call can
+      // pace the next scheduled request. A shared prior response is evidence
+      // for diagnostics only, and cannot move the deadline.
+      const sent=dispatches?.get(row);
+      if(Number.isSafeInteger(sent)&&sent>0&&sent<=receivedAt&&sameSession(sent))
+        lastArrival=Math.max(lastArrival??0,receivedAt);
       const receiveDelay=receivedAt-quoteAt;
       mergeFocusRange(receiptDelayMs,1,receiveDelay,receiveDelay);
       const expiry=quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
@@ -2512,6 +2526,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     a.pairedEmpty=b.pairedEmpty=a.counts.inWindow===0&&b.counts.inWindow===0;
   }
   priorFocusBatch={asOf,session,rows:nextRows};
+  return lastArrival;
 }
 // Absolute times from the last public batch only. Never recreate arrival
 // times from request completion or from the extrema of unrelated intervals.

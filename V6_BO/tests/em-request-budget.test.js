@@ -71,6 +71,7 @@ function fixture({respond = () => ({body: '{}'}), curlResponse, cleanupFails = f
         rmSync(...args) { fs.rmSync(...args); if (cleanupFails) throw Error('mock cleanup failed'); }};
       if (['fs', 'path', 'os'].includes(name)) return require(name);
       if (name === './src/core/market-snapshot-quote-time') return require('../src/core/market-snapshot-quote-time');
+      if (name === './src/core/refresh-cadence') return require('../src/core/refresh-cadence');
       if (name === './src/core/a-share-calendar') return require('../src/core/a-share-calendar');
       if (name === './src/core/quote-observation-view') return require('../src/core/quote-observation-view');
       if (name === './src/core/fund-batch-coverage') return require('../src/core/fund-batch-coverage');
@@ -1006,6 +1007,40 @@ test('focus cannot confirm with an already dispatched shared request even within
  const [later]=await fresh;
  assert.equal(b.get(later),epoch+1000);
  assert.equal(b.has(JSON.parse(JSON.stringify(later))),false);
+});
+
+test('MD36 pace only a new verified public monitor response in the current continuous window',async()=>{
+ const stamp=v=>Date.parse('2026-11-13T'+v+'+08:00');
+ for(const [at,kind,expected] of [
+  ['10:00:00','scheduled',[0]],['10:00:00','private',[]],['10:00:00','no-wire',[]],
+  ['11:29:54','scheduled',[0]],['11:29:55','scheduled',[]],['13:00:00','scheduled',[0]],
+  ['14:56:54','scheduled',[0]],['14:56:55','scheduled',[]],['14:57:01','scheduled',[]]
+ ]){
+  const seen=[];
+  const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[
+   {f12:'000001',f2:10,f3:0,f5:10,f6:10000,f124:stamp(at)/1000}]}})})});
+  h.stall(stamp(at)-epoch);
+  const rows=await h.api.fetchBatchSnapshot(['000001'],{monitor:true,
+   dispatches:kind==='no-wire'?undefined:new WeakMap(),noteReceipt:value=>seen.push(value),
+   privateOnly:kind==='private'?['000001']:[]});
+  assert.equal(h.starts.length,1);
+  assert.equal(rows[0].receivedAt,stamp(at));
+  assert.deepEqual(seen,expected,at+' '+kind);
+ }
+});
+
+test('MD36 a joined wire cannot set a second monitor deadline',async()=>{
+ let joined;
+ const callers=[];
+ const read=caller=>h.api.fetchBatchSnapshot(['000001'],{monitor:true,dispatches:new WeakMap(),noteReceipt:age=>callers.push([caller,age])});
+ const h=fixture({respond:()=>{
+  if(!joined)joined=read('joined');
+  return {body:JSON.stringify({data:{diff:[{f12:'000001',f2:10,f3:0,f124:epoch/1000}]}})};
+ }});
+ const first=await read('actual'),next=await joined;
+ assert.equal(h.starts.length,1);
+ assert.equal(first[0].receivedAt,next[0].receivedAt);
+ assert.deepEqual(callers,[['actual',0]]);
 });
 
 test('focus dispatch witness follows the selected Tencent or curl response after budget admission',async()=>{

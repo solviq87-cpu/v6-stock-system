@@ -8070,6 +8070,9 @@ function observeOpportunityRadar(now, watchQuotes=[]) {
     newsReview:reviewRecommendationNews,now,scanEvidence:S.candidateScanReceipt?.scanEvidence??null});
 }
 async function tick() {
+  // A manual scan has no scheduling authority. Only the scheduled invocation
+  // supplies a per-round, timing-only callback.
+  const noteReceipt=arguments[0];
   const trace=require('./src/core/runtime-trace');
   return trace.async('task.tick',async root=>{
   if (S.loop.running) {root.mark('skipped','ALREADY_RUNNING');return;}
@@ -8141,7 +8144,8 @@ async function tick() {
       const visibleCodes=new Set(codes);
       const disputesEndpoint=row=>visibleCodes.has(row.code)&&
         (observeFastStockMoves.disputesEndpoint(row)||observeMarketFastStockMoves.disputesEndpoint(row));
-      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,dispatches,privateOnly,disputesEndpoint});
+      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,dispatches,privateOnly,disputesEndpoint,
+        noteReceipt:typeof noteReceipt==='function'?noteReceipt:undefined});
       try {
         const rows=owner?await owner.collectFocus(codes,personal,load):await load(codes,[]);
         if(!Array.isArray(rows)||!rows.length)span.mark('unknown','SOURCE_UNAVAILABLE');
@@ -24392,7 +24396,7 @@ async function init() {
   // 高频涨跌停记录与慢节奏板块资金分开。午休或休市保留快照。
   // The shared calendar gate includes the full 11:30 minute for other producers.
   // Focus refreshes stop at the lunch boundary. Auction collection is unchanged.
-  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime() && require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(Date.now()).window!=='lunch-break') return tick(); }, TICK_MS, require('./src/core/refresh-cadence').scheduleFocus);
+  tracedInterval('market-tick',noteReceipt => { if (isDataWindow() && isTradingTime() && require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(Date.now()).window!=='lunch-break') return tick(noteReceipt); }, TICK_MS, require('./src/core/refresh-cadence').scheduleFocus);
   tracedInterval('sectorszt',guard('sectorsZT', async () => {
     if (isTradingTime()) await refreshSectorsZT();
     else if(require('./src/core/limit-review-verification').limitReviewVerificationDue(S.ztReviewPoolMeta,S.ztReviewVerification,Date.now()))

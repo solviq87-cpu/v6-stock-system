@@ -73,17 +73,27 @@ function nextBaseDelay(at){
  const period=REFRESH_LAYERS.allMarket.producerMs;
  return period-at%period;
 }
-// A slow focus round must not skip an entire additional interval. Anchor
-// each deadline to the actual start, with no overlapping or queued catch-up.
+// With no fresh timed receipt, keep the original start-to-start cadence.
+// A slower response followed by a fast one can otherwise re-read the same
+// provider in less than one period. Space the next request, never the result.
 function scheduleFocus(run,period,{now=()=>performance.now(),later=setTimeout}={}){
  let due=now()+period;
  async function dispatch(){
   const start=now();
   if(start<due)return later(dispatch,Math.ceil(due-start));
   due=start+period;
-  try{await run();}
+  let active=true;
+  const noteReceipt=ageMs=>{
+   if(!active||!Number.isSafeInteger(ageMs)||ageMs<0)return;
+   const arrival=now()-ageMs;
+   if(arrival<=start)return;
+   // Bound any deferral. A blocked/overdue callback still resumes at once
+   // on settlement, without overlapping or queueing missed ticks.
+   due=Math.max(due,Math.min(arrival+period,start+REFRESH_LAYERS.focus.maxGapMs));
+  };
+  try{await run(noteReceipt);}
   catch{/* The enclosing scheduled trace records the failed callback. */}
-  finally{later(dispatch,Math.max(1,Math.ceil(due-now())));}
+  finally{active=false;later(dispatch,Math.max(1,Math.ceil(due-now())));}
  }
  return later(dispatch,period);
 }

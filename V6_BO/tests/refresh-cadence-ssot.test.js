@@ -6,6 +6,47 @@ const {createPanelRefreshPolicy,INTERVALS}=require('../src/core/panel-refresh-po
 const {createMarketSourceCadence}=require('../src/core/market-source-cadence');
 const server=fs.readFileSync(path.resolve(__dirname,'..','server.js'),'utf8');
 
+test('MD36 a slow wire followed by a fast wire cannot compress two scheduled receipts',async()=>{
+ const {scheduleFocus}=require('../src/core/refresh-cadence');
+ const timers=[],starts=[],arrivals=[],delays=[850,35,792,12,240];
+ let clock=0;
+ scheduleFocus(note=>{
+  starts.push(clock);
+  clock+=delays.shift();
+  arrivals.push(clock);
+  // The observation can be published later than transport completion.
+  clock+=40;
+  if(note)note(40);
+  clock+=25;
+ },5000,{now:()=>clock,later:(fn,ms)=>timers.push({fn,ms})});
+ while(delays.length){
+  assert.equal(timers.length,1);
+  const timer=timers.shift();
+  clock+=timer.ms;
+  await timer.fn();
+ }
+ assert.deepEqual(starts,[5000,10850,15885,21677,26689]);
+ assert.deepEqual(arrivals,[5850,10885,16677,21689,26929]);
+ for(let i=1;i<arrivals.length;i++)assert.ok(arrivals[i]-arrivals[i-1]>=5000&&arrivals[i]-arrivals[i-1]<=10000);
+});
+
+test('MD36 no evidence, invalid ages, late callbacks and a stalled producer cannot extend a subsequent round',async()=>{
+ const {scheduleFocus}=require('../src/core/refresh-cadence');
+ let clock=0,previous;
+ const timers=[],starts=[];
+ scheduleFocus(note=>{
+  starts.push(clock);
+  clock+=100;
+  if(previous)previous(0);
+  previous=note;
+  if(starts.length===2)for(const invalid of [undefined,null,NaN,Infinity,-1,1.5,'0',101])note?.(invalid);
+  if(starts.length===3){clock+=12000;note?.(0);}
+ },5000,{now:()=>clock,later:(fn,ms)=>timers.push({fn,ms})});
+ for(let i=0;i<4;i++){const timer=timers.shift();clock+=timer.ms;await timer.fn();}
+ assert.deepEqual(starts,[5000,10000,15000,27101]);
+ assert.equal(timers.length,1);
+});
+
 test('cadence layers keep 重点5s/板块流60s/全市场10分钟 without conflating the 10s board tick',()=>{
  assert.equal(REFRESH_LAYERS.focus.producerMs,5000);
  assert.equal(REFRESH_LAYERS.allMarket.producerMs,600000);
