@@ -38,6 +38,7 @@ function indexBatch(n,t){
  b.idxRt={at:t-150,items:[['1.000001','上证',1],['0.399001','深成',0],
    ['0.399006','创业板',-1],['1.000688','科创50',2]].map(([code,name,pct])=>({
      code,name,price:3000+n,quoteSource:'tencent-index',quoteMode:'index-observation',
+     ...(n===1&&code==='0.399001'?{quality:{expiresAt:t+700}}:{}),
      quoteAt:t-450,receivedAt:t-350,pct,tradeDate:day}))};
  return b;
 }
@@ -56,7 +57,7 @@ async function checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest}
    await p.waitForTimeout(500);
    const text=await p.evaluate(()=>{
     const keys=['capMarketState','capState','pulseStamp','deskPulseStamp','deskStampC02',
-      'deskStampC03','semSource','keySub','homeFocusNote'];
+      'deskStampC03','semSource','keySub','homeFocusNote','dashStatusRows'];
     return Object.fromEntries(keys.map(k=>[k,document.getElementById(k)?.textContent.trim()]));
    });
    const r=responses.at(-1);
@@ -66,7 +67,13 @@ async function checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest}
    assert.equal(text.capMarketState,expected);
    assert.match(text.capState,/已暂停/);
    assert.equal(text.pulseStamp,text.deskPulseStamp);
-   assert(text.pulseStamp.includes(expected));
+   assert.doesNotMatch(text.dashStatusRows,/重点行情拉取中/);
+   if(label==='expiredIndex'){
+    assert.match(text.pulseStamp,/指数报价已过期/);
+    assert.match(text.capState,/指数已过期/);
+    assert.match(text.deskStampC02,/已过期|未判定/);
+    assert.equal(r.indexLimit,now+700);
+   }else assert(text.pulseStamp.includes(expected));
    assert(text.semSource.includes(day));
    if(expected==='时段待核'){
     assert.doesNotMatch(text.pulseStamp+text.capState+text.deskStampC03,/盘中|休市快照|15 秒内逐股报价/);
@@ -93,6 +100,7 @@ async function checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest}
  };
  assert.deepEqual(views.map(v=>v.width),[390,1440]);
  await read('morning',now,'盘中');
+ await read('expiredIndex',at('11:29:59'),'盘中');
  await read('break',at('11:30:00'),'时段待核');
  await read('pastBreak',at('11:30:20'),'时段待核');
  await read('readBreak',at('11:30:21'),'午休',true);
@@ -178,6 +186,7 @@ async function main(){
       responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,trading:j.marketClock?.trading,close:j.closeSession?.day,
         retained:j.snapshotRetained,frozen:j.marketFrozen,at:d?.observedAt,finished:d?.candidateDisplay?.finishedAt,pending:d?.candidateDisplay?.pending,
         count:d?.counts?.focused,index:d?.indices?.length,
+        indexLimit:d?.indices?.find(x=>x.code==='0.399001')?.validUntil,
         version:d?.snapshotVersion?.slice(0,5),snapshotDay:d?.snapshotDay,
         bound:d?.candidateDisplay?.snapshotVersion===d?.snapshotVersion&&d?.candidateDisplay?.receivedAt===d?.observedAt,
         rows:d?.rows?.map(row=>({code:row.code,focused:row.focused,confirmed:row.currentSourceConfirmed,

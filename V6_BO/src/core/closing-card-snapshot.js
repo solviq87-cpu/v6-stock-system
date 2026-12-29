@@ -3,8 +3,8 @@
 const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
-const { quoteObservationView } = require('./quote-observation-view');
-const { sameSourceIndexDiffers, crossSourceIndexDiffers } = require('./session-index-feed');
+const { quoteObservationView, quoteConstraints, retainableQuote } = require('./quote-observation-view');
+const { sameSourceIndexDiffers, crossSourceIndexDiffers, boundedIndexObservation } = require('./session-index-feed');
 const { isAShareCalendarDate } = require('./a-share-calendar');
 const { marketFieldDay, beforeClose } = require('./market-display-snapshot');
 const STATE_FIELDS = [
@@ -87,10 +87,20 @@ function eligibleIndexObservation(row, cutoff) {
     marketFieldDay('idxRt', {idxRt: {items: [row]}}, cutoff);
 }
 function latestIndexObservations(saved, current, now) {
-  const latest = new Map();
+  const latest = new Map(), denied = new Set();
+  const identity = row => JSON.stringify([row.code, row.quoteSource.trim(), row.quoteAt]);
   for (const observations of [saved, current]) {
     if (!Array.isArray(observations)) continue;
     for (const row of observations) {
+      // Keep an explicit veto before filtering ineligible rows. It applies
+      // only to this supplier and original instant, never to another tick.
+      if (indexCodes.has(row?.code) && typeof row.quoteSource === 'string' &&
+          Number.isSafeInteger(row.quoteAt) && Number.isSafeInteger(row.receivedAt) &&
+          row.quoteAt <= row.receivedAt && row.receivedAt <= now &&
+          (!retainableQuote(row) || quoteConstraints(row).evidenceStatus === 'invalidated')) {
+        denied.add(identity(row));
+        continue;
+      }
       if (!eligibleIndexObservation(row, now)) continue;
       let group = latest.get(row.code);
       if (group && row.quoteAt < group.at) continue;
@@ -102,10 +112,9 @@ function latestIndexObservations(saved, current, now) {
       const source = row.quoteSource.trim();
       const peer = group.sources.get(source);
       if (peer && sameSourceIndexDiffers(peer, row)) group.conflict = true;
-      if (!peer || (peer.pct == null && row.pct != null) ||
-          ((peer.pct != null) === (row.pct != null) && row.receivedAt > peer.receivedAt)) {
-        group.sources.set(source, row);
-      }
+      const preferRow = !peer || (peer.pct == null && row.pct != null) ||
+          ((peer.pct != null) === (row.pct != null) && row.receivedAt > peer.receivedAt);
+      group.sources.set(source, preferRow ? boundedIndexObservation(row, peer) : boundedIndexObservation(peer, row));
       group.minPrice = Math.min(group.minPrice, row.price);
       group.maxPrice = Math.max(group.maxPrice, row.price);
       if (row.pct != null) {
@@ -119,8 +128,9 @@ function latestIndexObservations(saved, current, now) {
     // Compare extrema so neither array order nor repeated copies can hide a conflict.
     if (group.conflict || crossSourceIndexDiffers(
       {price: group.minPrice, pct: group.minPct}, {price: group.maxPrice, pct: group.maxPct})) continue;
-    const row = [...group.sources.values()].sort((a, b) => Number(b.pct != null) - Number(a.pct != null) ||
+    const row = [...group.sources.values()].filter(r => !denied.has(identity(r))).sort((a, b) => Number(b.pct != null) - Number(a.pct != null) ||
       b.receivedAt - a.receivedAt || a.quoteSource.localeCompare(b.quoteSource))[0];
+    if (!row) continue;
     indices.push({...clean(row), ...quoteObservationView(row, now)});
   }
   return indices;

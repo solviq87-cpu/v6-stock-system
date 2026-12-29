@@ -1,6 +1,6 @@
 'use strict';
 const {timestamp,matchesIndexLabel}=require('./public-market');
-const {quoteObservationView}=require('./quote-observation-view');
+const {quoteObservationView,quoteConstraints,retainableQuote}=require('./quote-observation-view');
 const {requestResearchBytes}=require('./research-curl-bytes');
 
 const symbols={sh000001:['1.000001','上证'],sz399001:['0.399001','深成'],sz399006:['0.399006','创业板'],sh000688:['1.000688','科创50']};
@@ -13,6 +13,17 @@ const differs=(a,b)=>a.price!==b.price||(a.pct!=null&&b.pct!=null&&a.pct!==b.pct
 // corrections at the same original timestamp are ambiguous, not a new tick.
 const crossDiffers=(a,b)=>Math.abs(a.price-b.price)>0.01000001||
   a.pct!=null&&b.pct!=null&&Math.abs(a.pct-b.pct)>0.01000001;
+
+// A repeat receipt cannot renew the same supplier observation. Never borrow
+// a deadline from another index, provider or tick, even at the same price.
+function boundedIndexObservation(row,peer){
+  if(!peer||row.code!==peer.code||row.quoteAt!==peer.quoteAt||
+      typeof row.quoteSource!=='string'||typeof peer.quoteSource!=='string'||
+      row.quoteSource.trim()!==peer.quoteSource.trim())return row;
+  const limits=quoteConstraints(row,peer);
+  if(!retainableQuote(row)||!retainableQuote(peer))limits.evidenceStatus='invalidated';
+  return {...row,...limits,canTrade:false,canNotify:false,verifiedLive:false};
+}
 
 function sinaIndices(raw,receivedAt){
   const rows=[],rejected=new Set();
@@ -86,7 +97,7 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
       const best=candidates.find(row=>row.quoteSource==='tencent-index')||candidates[0];
       if(best)next.set(code,best);
     }
-    const comparable=r=>[r?.quoteAt,r?.quoteSource,r?.price,r?.pct??null,r?.receivedAt];
+    const comparable=r=>[r?.quoteAt,r?.quoteSource,r?.price,r?.pct??null,r?.receivedAt,r&&quoteConstraints(r).validUntil];
     const changed=next.size!==quotes.size||[...next].some(([code,row])=>JSON.stringify(comparable(row))!==JSON.stringify(comparable(quotes.get(code))));
     quotes=next;
     if(changed)onUpdate({at:asOf,items:[...quotes.values()].map(row=>({...row}))});
@@ -124,7 +135,8 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
         if(previous&&previous.at>at)continue;
         if(previous?.at===at){
           if(previous.blocked||!good||differs(previous.row,row))unique.set(row.code,{at,blocked:true});
-          else if(previous.row.pct==null&&row.pct!=null)unique.set(row.code,{at,blocked:false,row:{...row,canTrade:false,canNotify:false,verifiedLive:false}});
+          else previous.row=previous.row.pct==null&&row.pct!=null?
+            boundedIndexObservation(row,previous.row):boundedIndexObservation(previous.row,row);
           continue;
         }
         unique.set(row.code,good?{at,blocked:false,row:{...row,canTrade:false,canNotify:false,verifiedLive:false}}:{at,blocked:true});
@@ -135,6 +147,7 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
         if(old?.at===next.at){
           if(old.blocked||next.blocked||differs(old.row,next.row)){book.set(code,{at:next.at,blocked:true});continue;}
           // The original observation remains; repeated retrieval does not renew it.
+          book.set(code,{...old,row:boundedIndexObservation(old.row,next.row)});
           continue;
         }
         book.set(code,next);
@@ -161,7 +174,8 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
       pull('tencent-index',primary,5000,now);
       const primaryRows=books.get('tencent-index'),primaryState=channels.get('tencent-index');
       const primaryHealthy=primaryState?.status==='observed'&&primaryState.count===codes.size&&
-        [...codes].every(code=>{const record=primaryRows?.get(code);return record&&!record.blocked&&now-record.at<=15000;});
+        [...codes].every(code=>{const record=primaryRows?.get(code);return record&&!record.blocked&&
+          quoteObservationView(record.row,now).quoteStatus==='recent-unverified';});
       const secondary=channels.get('sina-index');
       if(!secondary||!primaryHealthy||now-(secondary.checkedAt||0)>=60000)pull('sina-index',backup,5000,now);
     }else if(session.openDay&&session.minute>=900&&session.minute<905&&now>=nextCloseCheck){
@@ -175,4 +189,4 @@ function createSessionIndexFeed({primary,backup=fetchSinaIndices,clock=Date.now,
   }
   return {read};
 }
-module.exports={createSessionIndexFeed,sinaIndices,sameSourceIndexDiffers:differs,crossSourceIndexDiffers:crossDiffers};
+module.exports={createSessionIndexFeed,sinaIndices,boundedIndexObservation,sameSourceIndexDiffers:differs,crossSourceIndexDiffers:crossDiffers};

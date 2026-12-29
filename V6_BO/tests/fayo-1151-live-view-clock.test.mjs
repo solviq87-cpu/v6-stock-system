@@ -119,7 +119,7 @@ const {createSessionIndexFeed}=require('./src/core/session-index-feed');
 for(const source of ['direct','digest']){
  for(const [action,patch] of Object.entries({control:{},shortTTL:{validUntil:now+200},revoked:{revoked:true},missing:{receivedAt:null}})){
   test('MD36 '+source+' index '+action,async tc=>{
-   const {read}=await init(tc),v=setup();
+   const {read,api}=await init(tc),v=setup();
    let t=now;
    const row={quoteSource:'tencent-index',quoteMode:'index-observation',tradeDate:day,price:3000,pct:1,name:'上证',code:'1.000001',quoteAt:t-200,receivedAt:t,canTrade:false,canNotify:false,verifiedLive:false,...patch};
    const feed=createSessionIndexFeed({primary:async()=>[row],backup:async()=>[],clock:()=>t,onUpdate:r=>v.state.idxRt=r});
@@ -137,6 +137,12 @@ for(const source of ['direct','digest']){
       assert.equal(m.quoteAt,row.quoteAt);
       assert.equal(m.partial,false);
       assert.equal(m.indices[0].reason,null);
+      if(action==='shortTTL'){
+       assert.equal(i.validUntil,now+200);
+       assert.equal(m.indexValidUntil,now+200);
+       assert.equal(api.indexExpired(m,now+200),false);
+       assert.equal(api.indexExpired(m,now+201),true);
+      }
       if(action==='control')assert.doesNotMatch(m.dashboard.statusRows[0].join(' '),/重点行情拉取中/);
      }else if(action==='shortTTL'){
       assert.equal(raw.indices[0].quoteStatus,'unknown');
@@ -146,4 +152,92 @@ for(const source of ['direct','digest']){
    }
   });
  }
+}
+
+const {latestIndexObservations}=require('./src/core/closing-card-snapshot');
+const idx={code:'1.000001',name:'上证',price:3099,pct:1,quoteAt:now-100,receivedAt:now,tradeDate:day,
+ quoteSource:'tencent-index',quoteMode:'index-observation'};
+const indexSession={trading:true,day:'20261229',openDay:true};
+const shorter={...idx,quality:{expiresAt:now+7000}};
+for(const patch of [{revoked:true},{quoteSourceConflict:true},{quoteMode:'delayed'},{quality:{revoked:true}}]){
+ test('MD36 a duplicate cannot mask '+JSON.stringify(patch)+' or veto an independent source',()=>{
+  const bad={...idx,...patch},peer={...idx,quoteSource:'sina-index'};
+  for(const rows of [[idx,bad],[bad,idx]]){
+   assert.equal(dashboardView({idxRt:{items:rows}},null,now).indices[0].quoteStatus,'unknown');
+   assert.deepEqual(latestIndexObservations([rows[0]],[rows[1]],now),[]);
+   const [other]=latestIndexObservations(rows,[peer],now);
+   assert.equal(other.quoteSource,'sina-index');
+   assert.equal(other.quoteStatus,'recent-unverified');
+   assert.equal(latestIndexObservations(rows,[{...idx,quoteAt:now}],now)[0].quoteAt,now);
+  }
+ });
+}
+test('MD36 a shorter deadline cannot suppress the existing fallback at the next legal interval',async()=>{
+ let t=now,pulls=0;
+ const rows=['1.000001','0.399001','0.399006','1.000688'].map(code=>({...shorter,code}));
+ const feed=createSessionIndexFeed({primary:async()=>rows.map(row=>({...row,receivedAt:t})),backup:async()=>{pulls++;return []},clock:()=>t});
+ for(const [offset,expected] of [[0,1],[5000,1],[7000,1],[7001,2],[7002,2]]){
+  t=now+offset;feed.read(indexSession);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(pulls,expected);
+ }
+});
+for(const reversed of [false,true]){
+ test('MD36 same index instant keeps earlier supplier expiry through restore and close, reverse='+reversed,async()=>{
+  const rows=[idx,shorter];
+  if(reversed)rows.reverse();
+  const feed=createSessionIndexFeed({primary:async()=>rows,backup:async()=>[],clock:()=>now});
+  feed.read(indexSession);
+  await new Promise(r=>setImmediate(r));
+  const quote=feed.read(indexSession).indices[0];
+  assert.equal(quote.validUntil,now+7000);
+  const restored=dashboardView({idxRt:{items:rows}},null,now).indices;
+  assert.equal(restored.length,1);
+  assert.equal(restored[0].validUntil,now+7000);
+  assert.equal(restored[0].quality,undefined);
+  const [saved]=latestIndexObservations([rows[0]],[{...rows[1],receivedAt:now+100}],now+7001);
+  assert.equal(saved.validUntil,now+7000);
+  assert.equal(saved.quoteStatus,'unknown');
+  assert.equal(saved.canTrade,false);assert.equal(saved.canNotify,false);assert.equal(saved.verifiedLive,false);
+  assert.equal(idx.validUntil,undefined);
+  assert.equal(shorter.validUntil,undefined);
+ });
+}
+test('MD36 repeated supplier pull shortens but cannot extend or redate an existing tick',async()=>{
+ let t=now,row=idx;
+ const updates=[];
+ const feed=createSessionIndexFeed({primary:async()=>[row],backup:async()=>[],clock:()=>t,onUpdate:v=>updates.push(v)});
+ const pull=async r=>{row=r;t=r.receivedAt;feed.read(indexSession);await new Promise(ok=>setImmediate(ok));return feed.read(indexSession).indices[0]};
+ await pull(idx);
+ const changed=await pull({...shorter,receivedAt:now+5000});
+ assert.equal(changed.receivedAt,now);
+ assert.equal(changed.validUntil,now+7000);
+ assert.equal(updates.length,2);
+ assert.equal(updates.at(-1).items[0].validUntil,now+7000);
+ const repeat=await pull({...idx,receivedAt:now+10000,validUntil:now+20000});
+ assert.equal(repeat.quoteStatus,'unknown');
+ assert.equal(repeat.validUntil,now+7000);
+ assert.equal(updates.length,2);
+ const current=await pull({...idx,quoteAt:now+14990,receivedAt:now+15000});
+ assert.equal(current.quoteStatus,'recent-unverified');
+ assert.equal(current.validUntil,undefined);assert.equal(updates.length,3);
+});
+for(const source of ['direct','digest']){
+ test('MD36 '+source+' device uses earliest index limit without an additional read',async tc=>{
+  const {read,api,requests}=await init(tc),v=setup();
+  v.state.idxRt={items:[{...idx,validUntil:now+900},{...shorter,code:'0.399001',name:'深成',quality:{feed:{expiresAt:now+700}}}]};
+  const packet={...v.read(now),snapshotSchemaVersion:1};
+  const m=(await read(now,packet,source)).data;
+  assert.equal(m.partial,false);
+  assert.equal(m.indexValidUntil,now+700);
+  assert.equal(api.indexExpired(m,now+700),false);
+  assert.equal(api.indexExpired(m,now+701),true);
+  assert.equal(requests.length,source==='digest'?2:1);
+  for(const validUntil of [now-1,'bad',now+0.5]){
+   packet.dashboard.indices[0].validUntil=validUntil;
+   const bad=(await read(now,packet,source)).data;
+   assert.equal(bad.partial,true);
+   assert.ok(bad.indices[0].reason);
+  }
+ });
 }

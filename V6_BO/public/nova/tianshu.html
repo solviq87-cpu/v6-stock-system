@@ -2718,7 +2718,7 @@ window.TIANSHU_CLUES = [
     var ms=epoch(d.quoteAt)||epoch(d.sourceAt);
     return ms?new Date(ms).toISOString():null;
   }
-  function indexObservation(x){
+  function indexObservation(x,trading){
     var at=epoch(x.quoteAt),day=at?dayAt(at):null;
     var source=str(x.quoteSource)||str(x.source);
     var reason=!at?"原时点缺失":at>Date.now()?"未来时点":
@@ -2726,11 +2726,13 @@ window.TIANSHU_CLUES = [
       !source?"来源缺失":!(num(x.price)>0)?"价格缺失":
       x.mode==="delayed"?"延迟":
       x.missingReason==="observation-only-source"?"该指数观测已失效":
+      x.validUntil!=null&&(!Number.isSafeInteger(x.validUntil)||x.validUntil<at||
+        trading!==false&&x.validUntil<Date.now())?"该指数观测已失效":
       (x.mode==="index-observation"||["sina-index","tencent-index"].includes(source))&&
         (!Number.isSafeInteger(x.receivedAt)||x.receivedAt<at||x.receivedAt>Date.now())?"接收时间待核验":
       x.quoteStatus&&!["recent-unverified","stale"].includes(x.quoteStatus)?"待核验":null;
     return {code:x.code||null,name:x.name,val:num(x.price),pct:num(x.pct),quoteAt:at,
-      tradeDate:day||x.tradeDate||null,quoteSource:source,quoteStatus:x.quoteStatus,reason:reason};
+      validUntil:x.validUntil??null,tradeDate:day||x.tradeDate||null,quoteSource:source,quoteStatus:x.quoteStatus,reason:reason};
   }
   function quoteOf(raw){
     if(!raw||typeof raw!=="object")return {};
@@ -3578,8 +3580,10 @@ window.TIANSHU_CLUES = [
     if(!idx.length)idx=arr(d.indices).filter(function(x){return x&&x.name});
     var trading=d.marketClock?d.marketClock.trading:d.trading;
     var sectorsRaw=Array.isArray(d.sectors)?d.sectors:arr(dash.sectors);
-    var indices=idx.map(indexObservation);
+    // A closed session can retain a dated stale mark for replay only.
+    var indices=idx.map(function(x){return indexObservation(x,trading)});
     var dated=indices.filter(function(x){return !x.reason});
+    var limits=dated.map(function(x){return x.validUntil}).filter(Number.isSafeInteger);
     var at=dated.length?Math.min.apply(null,dated.map(function(x){return x.quoteAt})):null;
     var retained=matchedCloseMarket(d)||(d.closeInputGap&&closeGapFacts(d,"/api/v6/matches")?d.localCloseBreadth:null);
     sectorsRaw=sectorsRaw.filter(function(x){return x&&x.name});
@@ -3667,6 +3671,7 @@ window.TIANSHU_CLUES = [
     }
     if(!deferStocks)registerStocks();
     return {indices:indices,home:home,focusCounts:counts,focusSample:sample,quoteAt:at,turnover:turnover,
+      indexValidUntil:limits.length?Math.min.apply(null,limits):null,
       focusDay:trading===true?nativeMarket.publishedSelectionDay(d):undefined,
       closeBreadthAt:useClose?b.quoteAt:null,
       partial:!at||dated.length!==indices.length||dated.some(function(x){return dayAt(x.quoteAt)!==dayAt(at)}),
@@ -6251,6 +6256,9 @@ window.TIANSHU_CLUES = [
   API.indexInSession=function(at,now){
     return marketEvidence.sameDisplaySession(at,now);
   };
+  API.indexExpired=function(market,now){
+    return market.indexValidUntil!=null&&market.indexValidUntil<now;
+  };
   API.poolObservation=function(raw,state,historical,now){
     if(historical)return {text:"归档记录不叠加当前行情"};
     if(state?.marketClock?.trading!==true||state.marketFrozen||state.snapshotRetained)
@@ -6862,6 +6870,7 @@ function renderCapsule(){
   else if(session==="时段待核"){cls+=" warn";state="快照待更新"}
   else if(session==="午休"||session==="休市")state=session+"快照";
   else if(isLive()&&(!_mkt.quoteAt||_mkt.partial||_mkt.marketFrozen||_mkt.trading!==true))state="行情待核验";
+  else if(isLive()&&TianShuAPI.indexExpired(_mkt,Date.now())){cls+=" failed";state="指数已过期"}
   else if(chKey.age>15){cls+=" failed";state=(isLive()?"指数已过期 ":"行情已过期 ")+Math.floor(chKey.age)+" 秒"}
   if(paused){cls+=" warn";state="已暂停"+(state?" · "+state:"")}
   cap.className=cls;$("#capState").textContent=state;
@@ -6939,7 +6948,8 @@ function chanRender(c){
       c.sub.style.whiteSpace="pre-line";
     }
     if(c.sub.textContent!==s)c.sub.textContent=s;
-    c.el.classList.toggle("stale",receiptAhead()||currentIndexSession()==="时段待核"||c.age>15&&(!isLive()||_mkt.trading===true));
+    c.el.classList.toggle("stale",receiptAhead()||currentIndexSession()==="时段待核"||
+      (isLive()?_mkt.trading===true&&(c.age>15||TianShuAPI.indexExpired(_mkt,Date.now())):c.age>15));
     c.el.classList.toggle("failed",c.fails>0);
     var stockAt=currentStock&&currentStock.quoteAt;
     if(isLive()&&(!Number.isSafeInteger(stockAt)||stockAt<1e12||stockAt>Date.now()))stockAt=null;
@@ -6969,7 +6979,7 @@ function renderPulseStatus(){
   var status=receiptAhead()?"行情时点异常":gap?gap.session+" · 暂无行情":chKey.fails?(_mkt.quoteAt?"读取失败 · 保留值已过期":"读取失败"):
     session==="时段待核"?"时段待核 · 等待新回包":session==="午休"?"午休 · 历史快照":
     closed&&_mkt.raw?.closeScan?.historicalOnly?"休市 · 收盘复盘":_mkt.partial||!_mkt.quoteAt?"时点或来源待核验":
-    closed?"休市 · 历史快照":chKey.age>15?"指数报价已过期":_mkt.trading===true?"盘中 · 公开报价待核验":"交易时段未知";
+    closed?"休市 · 历史快照":chKey.age>15||TianShuAPI.indexExpired(_mkt,Date.now())?"指数报价已过期":_mkt.trading===true?"盘中 · 公开报价待核验":"交易时段未知";
   stamp.textContent="行情 · "+status;
   stamp.className="stamp "+(chKey.fails?"error":"warn");
   $("#pulsePeriod").textContent=chKey.period;
@@ -7127,7 +7137,8 @@ async function fetchChan(c,manual){
         data.closeBreadthAt<=Date.now()&&(!_mkt.closeBreadthAt||data.closeBreadthAt>=_mkt.closeBreadthAt);
       const indexError=!closeOnly&&(!data.quoteAt||data.partial)?"指数原始时点或来源不完整":
         _mkt.quoteAt&&data.quoteAt<_mkt.quoteAt?"返回了更早的行情快照":
-        data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000)?"盘中指数已过期":"";
+        data.trading===true&&(data.marketFrozen||Date.now()-data.quoteAt>15000||
+          data.indexValidUntil!=null&&TianShuAPI.indexExpired(data,Date.now()))?"盘中指数已过期":"";
       if(indexError){
         // A rejected index must not discard an independently accepted breadth update.
         if(receipt?.authenticated===true&&data.sentiment&&data.sentiment!==SENTIMENT)
@@ -9827,12 +9838,14 @@ function renderDeskStamps(){
   var heldPhase=_mkt.trading===false?TianShuAPI.indexSession(_mkt.raw,Date.now()):null;
   var heldNote=heldPhase==="时段待核"?"时段待核 · 仅供回看":heldPhase+"快照";
   var sameSession=!!quoteAtMs&&TianShuAPI.indexInSession(quoteAtMs,Date.now());
-  var fresh=sameSession&&_mkt.trading===true&&!_mkt.partial&&!_mkt.marketFrozen&&age>=0&&age<=15000;
+  var expired=TianShuAPI.indexExpired(_mkt,Date.now());
+  var fresh=sameSession&&_mkt.trading===true&&!_mkt.partial&&!_mkt.marketFrozen&&!expired&&!chKey.fails&&age>=0&&age<=15000;
   var quoteNote=!quoteAt?" · 指数时点未核实":fresh?" · 指数报价 "+quoteAt:
     age<0?" · 指数报价 "+quoteAt+" · 时点异常（未来）":
     _mkt.partial?" · 指数报价 "+quoteAt+" · 时点或来源待核验":
     heldPhase?" · 指数 "+quoteAt+" · "+heldNote:
     _mkt.trading!==true||!sameSession||_mkt.marketFrozen?" · 指数报价 "+quoteAt+" · 仅供回看":
+    chKey.fails||expired?" · 指数报价 "+quoteAt+" · 已过期，仅供回看":
     " · 指数报价 "+quoteAt+" · 已过期 "+Math.floor(age/1000)+" 秒（超 15 秒口径）";
   // M2：C02 看情绪自身 snapAt 与 partial，不只看指数 quoteAt。
   var snapAt=SENTIMENT&&SENTIMENT.scope&&typeof SENTIMENT.scope.snapAt==="number"

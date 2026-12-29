@@ -8,6 +8,7 @@ const {baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapsh
 const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {publishedBreadthCount}=require('./market-breadth');
+const {boundedIndexObservation}=require('./session-index-feed');
 const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
 const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
 const factorPack=require('../../strategies/extended-factor-pack.json');
@@ -517,7 +518,7 @@ function dashboardIndices(rows){
   if(prior===null)continue;
   if(prior&&['name','price','pct','quoteAt','quoteSource','tradeDate'].some(k=>prior[k]!==row[k])){
    unique.set(row.code,null);
-  }else if(!prior)unique.set(row.code,row);
+  }else unique.set(row.code,prior?boundedIndexObservation(prior,row):row);
  }
  return [...unique.values()].filter(Boolean).slice(0,4);
 }
@@ -576,7 +577,7 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
  return {sixPhotoBackups:require('./six-photo-backups').readSixPhotoBank(process.env.V6_SIX_PHOTO_FILE),publicQuoteProbe:require('./public-quote-probe').readPublicQuoteProbe(process.env.V6_PUBLIC_QUOTE_PROBE_FILE),parallelMarket:require('./parallel-market').readParallelMarket(process.env.V6_PARALLEL_MARKET_FILE),riskEvidence,schemaVersion:1,observedAt:observed?state.stocksAt:null,indexObservedAt:number(state.idxRt?.at),
    snapshotVersion:snapshotVersionFor(state),
    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
-   indices:dashboardIndices(state.idxRt?.items).map(x=>({...quoteObservationView(x,now),code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
+   indices:dashboardIndices(state.idxRt?.items).map(x=>({...quoteObservationView(x,now),validUntil:quoteConstraints(x).validUntil,code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
      turnoverAmountYuan:Number.isSafeInteger(x.turnoverAmountYuan)&&x.turnoverAmountYuan>0?x.turnoverAmountYuan:null})),
    mood:{turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:total?100*up/total:null,
     scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
