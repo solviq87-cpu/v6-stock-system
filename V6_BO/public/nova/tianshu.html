@@ -8030,9 +8030,13 @@ var kPlotWidth=0;
 if(window.ResizeObserver){
   // Resize the local drawing only. Keep the selected candle and its original quote.
   new ResizeObserver(function(){
-    var svg=$("#kline");
-    if(svg&&svg.childElementCount&&svg.clientWidth&&svg.clientWidth!==kPlotWidth)
-      paintKline(svg,kCandles,kPeriod);
+    // Changing the viewBox also changes intrinsic height. Paint after the
+    // current observation cycle and recheck in case a new period was selected.
+    requestAnimationFrame(function(){
+      var svg=$("#kline");
+      if(svg&&svg.childElementCount&&svg.clientWidth&&svg.clientWidth!==kPlotWidth)
+        paintKline(svg,kCandles,kPeriod);
+    });
   }).observe($("#kline"));
 }
 async function drawKline(){
@@ -8070,7 +8074,7 @@ async function drawKline(){
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示");
 }
 function paintKline(svg,raw,period){
-  kPlotWidth=svg.clientWidth;
+  kPlotWidth=svg.clientWidth||$("#chartReadout").offsetWidth;
   var width=kPlotWidth||320,n=raw.length,i;
   var lo=Math.min.apply(null,raw.map(function(r){return r.l})),
       hi=Math.max.apply(null,raw.map(function(r){return r.h}));
@@ -8111,10 +8115,15 @@ function paintKline(svg,raw,period){
     html+="<text x='"+X0+"' y='"+VY1+"' font-size='12' fill='var(--muted)'>成交量未知</text>";
   }
   var minute=period.endsWith("m"),labelWidth=minute?46:84;
-  var ticks=n===1?[0]:n>2&&X1-X0>=3*labelWidth?[0,Math.floor(n/2),n-1]:[0,n-1];
+  function tickX(index){
+    return Math.max(labelWidth/2,Math.min(width-labelWidth/2,X0+step*(index+0.5)));
+  }
+  var ticks=[n-1],mid=Math.floor(n/2);
+  if(tickX(n-1)-tickX(0)>=labelWidth)ticks.unshift(0);
+  if(tickX(mid)-tickX(0)>=labelWidth&&tickX(n-1)-tickX(mid)>=labelWidth)ticks.splice(1,0,mid);
   ticks.forEach(function(i2){
     var label=minute?raw[i2].label.slice(-5):raw[i2].label;
-    var cx=Math.max(labelWidth/2,Math.min(width-labelWidth/2,X0+step*(i2+0.5)));
+    var cx=tickX(i2);
     html+="<text x='"+cx+"' y='242' font-size='12' fill='var(--muted)' text-anchor='middle' font-family='var(--mono)'>"+esc(label)+"</text>";
   });
   svg.innerHTML=html;
