@@ -1,5 +1,6 @@
 'use strict';
-// Run with the existing Playwright tooling. An optional argument selects one engine.
+// Optional arguments [chromium|webkit] [width]. Add --charts for the separate
+// search, chart and return journey with the original stock fixture.
 // All requests use the isolated studio fixture. No real notification or account action.
 const assert=require('node:assert/strict');
 const path=require('node:path');
@@ -124,8 +125,43 @@ async function catalog(page,mobile){
  return {hubs,cards:opened,pools:statuses};
 }
 
+const charts=process.argv.includes('--charts');
+async function stockPeriods(p,name,mobile){
+  const q=s=>p.locator(s);
+  await q('#searchBtn').click();await q('#searchInput').fill('600000');
+  await q('#searchResults [data-stock]').first().click();
+  await q('#view-stock').waitFor();await p.waitForFunction(()=>document.querySelector('#stockName').innerText.includes('600000')||document.querySelector('#chartReadout').innerText.includes('最新一根'));
+  const reads={};
+  for(const period of ['day','week','month','year','5m','15m','30m','60m']){
+   await q('#kTabs [data-k="'+period+'"]').click();
+   await p.waitForFunction(()=>{const t=document.querySelector('#chartReadout').innerText;return t&&!t.includes('正在读取')});
+   const drawn=['day','week','month','year'].includes(period);
+   if(drawn)await p.waitForFunction(()=>{const s=document.querySelector('#kline');return s.childElementCount&&Math.abs(s.clientWidth-s.viewBox.baseVal.width)<=1;});
+   await q('#chartReadout').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+   const info=await p.evaluate(()=>{
+    const r=document.querySelector('#chartReadout').getBoundingClientRect(),style=getComputedStyle(document.documentElement);
+    const svg=document.querySelector('#kline'),rect=svg.getBoundingClientRect();
+    const ticks=[...svg.querySelectorAll(':scope>text')].map(t=>{const b=t.getBoundingClientRect();return {x:b.left-rect.left,y:b.top-rect.top,w:b.width,h:b.height,px:parseFloat(getComputedStyle(t).fontSize)*t.getScreenCTM().a}});
+    const bad=ticks.filter((t,i)=>t.x< -1||t.x+t.w>rect.width+1||t.y< -1||t.y+t.h>rect.height+1||t.px<11.85||
+      ticks.slice(i+1).some(o=>Math.min(t.x+t.w,o.x+o.w)>Math.max(t.x,o.x)+1&&Math.min(t.y+t.h,o.y+o.h)>Math.max(t.y,o.y)+1));
+    return {ticks:ticks.length,bad,kb:style.getPropertyValue('--kb-inset').trim(),header:document.querySelector('.topbar').getBoundingClientRect().bottom,top:r.top,bottom:r.bottom,viewport:innerHeight,
+     readout:document.querySelector('#chartReadout').innerText,overflow:document.documentElement.scrollWidth-innerWidth};
+   });
+   reads[period]=info;
+   assert.deepEqual(info.bad,[],name+' '+period+' '+JSON.stringify(info));
+   if(drawn)assert.ok(info.ticks>=6);
+   else {assert.equal(info.ticks,0);assert.match(info.readout,/缺少完整.*分钟区间/)}
+
+   if(mobile){assert.equal(info.kb,'0px');assert.ok(info.top>=info.header&&info.bottom<info.viewport,JSON.stringify(info))}
+   assert.ok(info.overflow<=1);
+   if(output&&['day','5m'].includes(period))await p.screenshot({path:path.join(output,name+'-'+period+'.png')});
+  }
+  await q('#stockBack').click();await q('#view-home').waitFor();
+  return {reads,returned:true};
+}
+
 async function exercise(browser,engine,fixture,width,theme){
- const mobile=width<1024,studio=(width===390&&theme==='light')||(width===1280&&theme==='dark');
+ const mobile=width<1024,studio=charts||(width===390&&theme==='light')||(width===1280&&theme==='dark');
  const base='http://127.0.0.1:'+fixture.port;
  const page=await browser.newPage({viewport:{width,height:mobile?844:920},isMobile:mobile,
   hasTouch:mobile,timezoneId:'Asia/Shanghai',colorScheme:theme,serviceWorkers:'block',reducedMotion:'reduce'});
@@ -176,6 +212,14 @@ async function exercise(browser,engine,fixture,width,theme){
   }
   await link('#drawerClose').click();
   const nav=target=>link((mobile?'.bottomnav':'.desk-nav')+' [data-go='+target+']').click();
+  if(mobile)await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--kb-inset').trim()==='0px');
+  if(charts){
+   const result=await stockPeriods(page,engine+'-'+width+'-'+theme,mobile);
+   assert.deepEqual(errors,[],label+' chart errors');
+   assert.deepEqual(writes,[],label+' chart writes');
+   console.log(JSON.stringify({engine,version:browser.version(),width,theme,path:entry,...result,errors,writes}));
+   return;
+  }
   await nav('stock');
   await layout(page,label+' stock');
   await link('#searchBtn').click();
@@ -192,6 +236,7 @@ async function exercise(browser,engine,fixture,width,theme){
   await layout(page,label+' review');
   await nav('opp');
   await layout(page,label+' opportunity');
+  if(mobile)await page.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--kb-inset').trim()==='0px');
   const result=await catalog(page,mobile);
   assert.deepEqual(errors,[],label+' page errors');
   assert.deepEqual(writes,[],label+' writes');
@@ -205,16 +250,17 @@ async function exercise(browser,engine,fixture,width,theme){
 
 (async()=>{
  assert.ok(!process.env.V6_ORDER_ACCOUNTS_DIR&&!process.env.V6_PAPER_ACCOUNTS_DIR);
- const selected=process.argv[2]?[process.argv[2]]:Object.keys(engines);
- if(process.argv[3])assert.ok(widths.includes(Number(process.argv[3])),'choose a supported viewport');
- const fixture=await createFixture({count:3,withQuoteClock:true});
+ const [target,size]=process.argv.slice(2).filter(x=>x!=='--charts');
+ const selected=target?[target]:Object.keys(engines);
+ if(size)assert.ok(widths.includes(Number(size)),'choose a supported viewport');
+ const fixture=await createFixture({count:charts?5:3,withQuoteClock:true});
  try{
   for(const engine of selected){
    assert.ok(Object.hasOwn(engines,engine),'choose chromium or webkit');
    const browser=await engines[engine].launch({executablePath:paths[engine]||undefined});
    try{
     for(const width of widths)for(const theme of ['dark','light']){
-     if(process.argv[3]&&width!==Number(process.argv[3]))continue;
+     if(size&&width!==Number(size))continue;
      await exercise(browser,engine,fixture,width,theme);
     }
    }finally{await browser.close()}
