@@ -1130,7 +1130,7 @@ function handle(req, res, u, body) {
     const why = tokenRejectReason(tok);
     if (!checkToken(tok)) {
       if (res.authorityDenied?.()) return;
-      if (tok) {
+      if (tok || p==='/api/selection/daily' && req.method==='POST') {
         res.writeHead(403, {'Content-Type':'application/json; charset=utf-8', 'Cache-Control':'no-store'});
         return res.end(JSON.stringify({ok:false,locked:true,needPassword:true,reason:why || 'invalid',error:tokenRejectMsg(why)}));
       }
