@@ -117,3 +117,140 @@ test('MD36 revoked duplicate is not an advancing tick, while a strictly newer sa
  }
  assert.deepEqual(fail,[]);
 });
+test('MD36 queued focus reads stop at lunch before either wire and do not change ordinary dispatch',async()=>{
+ const file=require.resolve('./em-request-budget.test.js');
+ const text=fs.readFileSync(file,'utf8');
+ const {fixture,epoch}=Function('require','__dirname',text.slice(0,text.indexOf('\ntest('))+
+   '\nreturn {fixture,epoch};')(createRequire(file),path.dirname(file));
+ const report=[];
+ for(const tx of [true,false])for(const monitor of [true,false]){
+  const f=fixture({respond:()=>({body:'{"rc":0,"data":{"diff":[]}}'})});
+  f.stall(89*60000+59500);
+  const run=(id,focus)=>tx?f.api.fixture.requestQuoteBytes('https://qt.gtimg.cn/q=sh60000'+id,{focusWire:focus}):
+   f.api.fixture.fetchBatchSnapshotEM(['60000'+id],{monitor:focus});
+  const settled=Promise.allSettled([run(1,true),run(2,monitor)]);
+  await f.advance(3500);
+  const [first,second]=await settled;
+  assert.equal(first.status,'fulfilled');
+  assert.equal(epoch+f.starts[0].at,Date.parse('2026-11-13T11:29:59.500+08:00'));
+  if(monitor?second.reason?.rejectedBeforeStart!==true||f.starts.length!==1:second.status!=='fulfilled'||f.starts.length!==2)
+    report.push([tx,monitor,second.status,f.starts.length]);
+ }
+ assert.deepEqual(report,[]);
+});
+test('MD36 a prior focus request cannot publish or restart fallback across lunch or midnight',async()=>{
+ const leaks=[];
+ for(const after of [at('11:30:00'),at('13:00:00'),start+86400000])for(const partial of [false,true]){
+  const h=harness({now:at('11:29:59'),primary:async(codes,c)=>{
+   c.set(after);return codes.slice(0,partial?1:2).map(code=>quote(code,after));
+  },secondary:async()=>[]});
+  h.api.setProviderCalendar(()=>true);
+  const rows=await trigger(h);
+  if(rows.length||h.secondaryCalls.length||h.backupCalls.length||view(h)?.latest?.eligible15s)
+   leaks.push([after,partial,rows.length,h.secondaryCalls.length,h.backupCalls.length]);
+ }
+ assert.deepEqual(leaks,[]);
+});
+test('MD36 declared source restrictions survive root, data, stock, nested and repeated wire copies',async()=>{
+ const leaks=[];
+ const expected={ok:true,success:true,rc:0,status:'ok',state:'ok',source:'eastmoney',provider:'eastmoney',
+  sourceTradeDate:'2026-12-29',day:'2026-12-29',tradeDate:'2026-12-29',quoteAt:start,receivedAt:start,sourceAt:start,
+  firstObservedAt:start,sourceTimestamp:start,quoteProvider:'eastmoney',valid:true,complete:true,
+  authorized:true,available:true,usable:true,currentSourceConfirmed:true,canNotify:true,baseAnalysisAllowed:true};
+ const denied={ok:false,success:false,rc:2,status:'rejected',state:'error',source:'tencent',provider:'tencent',
+  sourceTradeDate:'2026-12-28',day:'2026-12-28',tradeDate:'2026-12-28',quoteAt:start-1000,receivedAt:start+1,sourceAt:start+1,
+  sourceTimestamp:start+1,firstObservedAt:start+1,quoteProvider:'tencent',valid:false,complete:false,authorized:false,
+  available:false,usable:false,currentSourceConfirmed:false,canNotify:false,baseAnalysisAllowed:false};
+ for(const level of ['root','data','row'])for(const nested of ['', 'quality','feed','feed.quality','sourceReceipt','sourceReceipt.quality']){
+  const wrap=p=>nested?nested.split('.').reduceRight((m,key)=>({[key]:m}),p):p;
+  const ok=wire(level,wrap(expected));
+  assert.deepEqual(Array.from(await trigger(ok),q=>q.code),ids,level+' '+nested);
+  for(const [key,value] of Object.entries({...denied,...(level!=='row'||nested?{code:'600999',symbol:'600999'}:{})})){
+   const f=wire(level,wrap({[key]:value}));
+   let got;
+   try{got=await trigger(f);}catch(e){assert.match(e.message,/Eastmoney quote rejected/);got=[];}
+   if(got.length!==(level==='row'?1:0)||got.some(r=>r.code===ids[0])||view(f).latest.eligible15s!==got.length)
+    leaks.push([level,nested,key]);
+  }
+ }
+ for(const reverse of [false,true]){
+  const rows=[spot(ids[0]),{...spot(ids[0]),sourceReceipt:{quality:{canNotify:false}}}];
+  if(reverse)rows.reverse();
+  const h=sourceDay(harness({now:start,rawEM:async()=>({data:{diff:[...rows,spot(ids[1])]}}),secondary:async()=>[]}));
+  if((await trigger(h)).length!==1||view(h).latest.eligible15s!==1)leaks.push(['repeat',reverse]);
+ }
+ assert.deepEqual(leaks,[]);
+});
+test('MD36 simultaneous raw ages, inclusive provider deadline and ordinary expiry reconcile on each read',async()=>{
+ const {focusReceipt}=await import('../public/nova/focus-receipt.mjs');
+ const failures=[];
+ for(const level of ['root','data','row','nested','duplicate','duplicate-first']){
+  const packet={data:{diff:[spot(ids[0],start-5000),spot(ids[1])]}};
+  const first=packet.data.diff[0],short={expiresAt:start+2500};
+  if(level.startsWith('duplicate')){
+   const duplicate={...first,quality:short};
+   first.validUntil=start+8000;
+   if(level==='duplicate')packet.data.diff.push(duplicate);else packet.data.diff.unshift(duplicate);
+  }else if(level==='nested')first.sourceReceipt={quality:short};
+  else Object.assign(level==='root'?packet:level==='data'?packet.data:first,short);
+  const all=level==='root'||level==='data';
+  const h=sourceDay(harness({now:start,rawEM:async()=>packet,secondary:async()=>[]}));
+  assert.deepEqual(Array.from(await trigger(h),q=>q.code),ids);
+  const read=()=>JSON.parse(JSON.stringify({at:h.now(),backoff:h.api.backoffStats()}));
+  for(const lag of [0,2500,2501,10000,10001,15000,15001]){
+   h.set(start+lag);
+   const doc=read(),p=doc.backoff.focusQuotes.eastmoney.currentSession;
+   const over=Number(lag>10000)+Number(lag>15000),expired=lag<=2500?0:Number(lag<=10000)+Number(all&&lag<=15000);
+   const eligible=2-over-expired;
+   assert.deepEqual(p.latestAges.sourceAgeMs,{count:2,min:lag,max:lag+5000});
+   assert.deepEqual(p.latestAges.receiptAgeMs,{count:2,min:lag,max:lag});
+   assert.equal(p.inWindow,2);assert.equal(p.timing.eligible,2);
+   const fields=Object.fromEntries(focusReceipt(doc,'eastmoney').flatMap(r=>r.rows||[]));
+   if(p.latest.eligible15s!==eligible||p.latest.expiredBySource!==expired||p.latestAges.sourceOver15s!==over||
+      fields['最近一批时效覆盖']!==eligible*50+'%'||fields['15 秒内已提前失效']!==String(expired)||
+      fields['源龄超过 15 秒']!==String(over))failures.push([level,lag,eligible,p.latest.eligible15s]);
+  }
+ }
+ assert.deepEqual(failures,[]);
+});
+test('MD36 display rejects incomplete, impossible or double-counted supplier expiry totals and preserves strict old receipts',async()=>{
+ const {focusReceipt}=await import('../public/nova/focus-receipt.mjs');
+ const h=wire('row',{validUntil:start+3000});
+ await trigger(h);h.advance(3001);
+ const doc=JSON.parse(JSON.stringify({at:h.now(),backoff:h.api.backoffStats()}));
+ const period=x=>x.backoff.focusQuotes.eastmoney.currentSession;
+ const render=d=>JSON.stringify(focusReceipt(d,'eastmoney'));
+ assert.equal(period(doc).latest.eligible15s,1);
+ assert.match(render(doc),/最近一批时效覆盖/);
+ for(const corrupt of [
+  p=>delete p.latest.expiredBySource,p=>delete p.latestAges.sourceOver15s,p=>delete p.latestAges.effectiveLifetimeMs,
+  p=>delete p.latestAges,p=>p.latest.expiredBySource=-1,p=>p.latest.expiredBySource='1',
+  p=>p.latest.eligible15s=2,p=>p.latestAges.sourceOver15s=1,p=>p.latestAges.effectiveLifetimeMs.min=3001,
+  p=>{p.latest.expiredBySource=0;p.latest.eligible15s=2;},
+  p=>{p.latest.expiredBySource=2;p.latest.eligible15s=0;},
+  p=>{p.latest.expiredBySource=0;p.latestAges.sourceOver15s=1;},
+  p=>{delete p.latest.expiredBySource;delete p.latestAges.sourceOver15s;delete p.latestAges.effectiveLifetimeMs;}
+ ]){
+  const changed=structuredClone(doc);corrupt(period(changed));
+  const out=render(changed);assert.match(out,/实时覆盖待核/);assert.doesNotMatch(out,/最近一批时效覆盖/);
+ }
+ doc.focusRuntime={isolated:true};
+ assert.match(render(doc),/隔离预览/);assert.doesNotMatch(render(doc),/最近一批时效覆盖/);
+});
+test('MD36 empty backup may retry sparse blocks only in the original period',async()=>{
+ const codes=Array.from({length:95},(_,i)=>String(600000+i));
+ for(const end of ['11:29:59','11:30:00','13:00:00']){
+  const h=sourceDay(harness({now:at('11:29:59'),rawTx:async(_codes,c)=>{c.set(at(end));return Buffer.from('');}}));
+  await trigger(h,codes);
+  assert.deepEqual(h.wireCalls.map(c=>c.length),end==='11:29:59'?[95,60,35]:[95]);
+ }
+});
+test('MD36 malformed source time on one declared stock does not invalidate another stock',async()=>{
+ for(const patch of [{sourceTradeDate:'2026-12-29'},{quality:{tradeDate:'2026-12-29'}},
+   {sourceReceipt:{quality:{tradeDate:'2026-12-29'}}}]){
+  const h=wire('row',{f124:null,...patch});
+  assert.deepEqual(Array.from(await trigger(h),q=>q.code),[ids[1]]);
+  assert.equal(view(h).latest.eligible15s,1);
+  assert.equal(view(h).latest.requested,2);
+ }
+});

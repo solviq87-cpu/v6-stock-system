@@ -19,6 +19,7 @@ function interceptWire(wall){
   const stamp=Math.floor(Date.now()/1000)*1000;
   const packet=wall?{quoteAt:[stamp,stamp-1000]}:JSON.parse(fs.readFileSync('focus-fixture.json','utf8'));
   const diff=ids.map((f12,i)=>({f12,f13:1,f14:'sample',f2:10,f3:0,f5:200,f6:200000,f124:packet.quoteAt[i]/1000}));
+  if(packet.first)Object.assign(diff[0],packet.first);
   const bytes=Buffer.from(JSON.stringify({rc:0,data:{diff}}));
   const response=Readable.from([bytes]);response.statusCode=200;response.headers={};
   fs.appendFileSync('dispatches.jsonl',JSON.stringify({startedAt:Date.now(),requested:ids.length})+'\n');
@@ -68,10 +69,10 @@ async function service(t,start,wall=false){
  const local=name=>path.join(f.tmp,name);
  const calls=()=>fs.existsSync(local('dispatches.jsonl'))?fs.readFileSync(local('dispatches.jsonl'),'utf8').trim().split('\n').map(x=>JSON.parse(x)):[];
  const returned=()=>fs.existsSync(local('wall.jsonl'))?fs.readFileSync(local('wall.jsonl'),'utf8').trim().split('\n').map(x=>JSON.parse(x)):[];
- return {calls,returned,async read(now,quoteAt){
+ return {calls,returned,async read(now,quoteAt,first){
    if(!wall)fs.writeFileSync(clockFile,String(now));
    if(quoteAt){
-    fs.writeFileSync(local('focus-fixture.json'),JSON.stringify({quoteAt}));
+    fs.writeFileSync(local('focus-fixture.json'),JSON.stringify({quoteAt,first}));
     fs.writeFileSync(local('next-round'),'');
     for(let n=0;n<600&&!fs.existsSync(local('complete'));n++)await new Promise(resolve=>setTimeout(resolve,10));
     assert.equal(fs.readFileSync(local('complete'),'utf8'),'ok');
@@ -163,4 +164,20 @@ if(process.env.FAYO_MD36_TIMERS==='1')test('MD36 four wall-clock rounds use the 
  console.log(JSON.stringify({scope:'isolated-synthetic',nativeScheduler:true,externalCalls:0,dispatchIntervalsMs:starts,
   receiptIntervalsMs:elapsed,sourceAdvanceMs:advanced,simulatedDelayMs:delays,confirmedPairs:period.timing.advancedReceived5To10}));
  assert.equal(period.timing.advancedReceived5To10,6);
+});
+
+test('MD36 isolated authenticated diagnostics retain raw ages while a shorter supplier deadline expires',async t=>{
+ const start=time('10:00:00');
+ const s=await service(t,start);
+ await s.read(start,[start-5000,start],{sourceReceipt:{quality:{validUntil:start+2500}}});
+ const bad=[];
+ for(const [lag,eligible,early,over] of [[2500,2,0,0],[2501,1,1,0],[10000,1,1,0],[10001,1,0,1],[15000,1,0,1],[15001,0,0,2]]){
+  const {latest,latestAges}= (await s.read(start+lag)).currentSession;
+  assert.deepEqual(latestAges.sourceAgeMs,{count:2,min:lag,max:lag+5000});
+  assert.deepEqual(latestAges.receiptAgeMs,{count:2,min:lag,max:lag});
+  if(latest.eligible15s!==eligible||latest.expiredBySource!==early||latestAges.sourceOver15s!==over)
+   bad.push([lag,latest.eligible15s,latest.expiredBySource,latestAges.sourceOver15s]);
+ }
+ assert.deepEqual(bad,[]);
+ assert.equal(s.calls().length,1);
 });

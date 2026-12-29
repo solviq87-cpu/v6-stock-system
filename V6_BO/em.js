@@ -76,11 +76,15 @@ function markWire(value,mark){
 // Queue time is part of a focus attempt's budget. Preserve the original
 // per-transport timeouts for all background and on-demand consumers.
 function focusAdmission(ms,queueMs=1500) {
-  return {deadline:Date.now()+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
+  const focusStartedAt=Date.now();
+  return {focusStartedAt,deadline:focusStartedAt+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
 }
 function wireBudget(ms,admission) {
   if(!admission)return ms;
-  const left=Math.min(ms,admission.deadline-Date.now());
+  const now=Date.now();
+  if(admission.focusStartedAt!=null&&!sameFocusPeriod(admission.focusStartedAt,now))
+    throw Object.assign(Error('重点行情已跨时段'),{rejectedBeforeStart:true});
+  const left=Math.min(ms,admission.deadline-now);
   if(left<=0)throw Error('重点行情请求时间已用完');
   return left;
 }
@@ -2046,13 +2050,13 @@ async function fetchBatchSnapshot(codes) {
   const blockedByDispute=new Set();
   // A request may cross 11:30, and a restart at 13:00 can receive a
   // timestamp from lunch. Neither is a continuous-session observation.
-  const marketWindow=fastMonitor&&require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint;
-  const inLunch=at=>fastMonitor&&marketWindow(at).window==='lunch-break';
+  const crossedBreak=now=>fastMonitor&&!sameFocusPeriod(routeDecision.selectedAt,now);
   let lastError, restriction, tencentRestricted=false,eastmoneyRestricted=false;
   const refresh = now => {
+    const closed=crossedBreak(now);
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
-      if (current.quoteFreshness === 'recent-unverified'&&!inLunch(now)&&!inLunch(row.quoteAt)&&
+      if (current.quoteFreshness === 'recent-unverified'&&!closed&&(!fastMonitor||sameFocusPeriod(row.quoteAt,now))&&
           !(fastMonitor&&row.validUntil!=null&&row.validUntil<now)) chosen.set(code, current);
       else {reject(current);chosen.delete(code);}
     }
@@ -2167,7 +2171,7 @@ async function fetchBatchSnapshot(codes) {
   // quotes. Keep the callback local to this batch and out of monitor results.
   const evidenceOptions = typeof arguments[1]?.recordBytes==='function' ? {recordBytes:arguments[1].recordBytes} : undefined;
   const fetchMissing = async (provider, fetchRows, wanted) => {
-    if (!wanted.length||inLunch(Date.now())) return;
+    if (!wanted.length||crossedBreak(Date.now())) return;
     const spare=provider==='tencent',report=quality?.[provider];
     if(spare?tencentRestricted:eastmoneyRestricted){
       if(report)for(const code of wanted)report.set(code,'notDispatched');
@@ -2216,7 +2220,7 @@ async function fetchBatchSnapshot(codes) {
   await fetchMissing(...second,missing().filter(code=>!attempted.has(code)));
   refresh(Date.now());
   const remaining = missing().filter(code=>!disputedAt.has(code));
-  if (remaining.length&&!inLunch(Date.now())) {
+  if (remaining.length&&!crossedBreak(Date.now())) {
     try {
       const rows = require('./src/core/six-photo-backups').photoQuoteFallback(remaining);
       const now = Date.now();
@@ -2235,7 +2239,8 @@ async function fetchBatchSnapshot(codes) {
     const mark=wireMarks.get(row);
     if(mark&&mark.order>fence)dispatches.set(row,mark.startedAt);
   }
-  for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified")observationsOnly.delete(code);
+  for(const [code,row] of observationsOnly)if(batchQuoteAtPublication(row,publishedAt).quoteFreshness!=="recent-unverified"||
+    crossedBreak(publishedAt)||fastMonitor&&!sameFocusPeriod(row.quoteAt,publishedAt))observationsOnly.delete(code);
   if(quality){
     // Private-only marks never enter the public focus timing window.
     for(const code of arguments[1]?.privateOnly||[]){
@@ -2283,6 +2288,16 @@ function mergeFocusRange(range,count,min,max){
   range.min=Math.min(range.min??min,min);
   range.max=Math.max(range.max??max,max);
 }
+// Keep auction dispatches on their original schedule. A focus request may
+// not cross lunch or the local trading date, even if the reply looks new.
+function sameFocusPeriod(start,now){
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  if(now<start||aShareCalendarDate(start)!==aShareCalendarDate(now))return false;
+  const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
+  const first=chinaMarketWindowHint(start).window,last=chinaMarketWindowHint(now).window;
+  const morning=window=>['pre-market','pre-open-or-auction-window','morning-continuous-window'].includes(window);
+  return first!=='lunch-break'&&last!=='lunch-break'&&morning(first)===morning(last);
+}
 function focusTradingSession(at){
   const {aShareCalendarDate,MAX_MARKET_INSTANT}=require('./src/core/a-share-calendar');
   const {chinaMarketWindowHint}=require('./src/core/market-snapshot-quote-time');
@@ -2320,8 +2335,8 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     const receiptDelayMs={count:0,min:null,max:null};
     // Keep only expiry counts for the latest provider batch. Reading cannot
     // renew an observation or infer permission from a valid original clock.
-    const expiries=new Map(),receipts=new Map();
-    let validUntil=Infinity;
+    const expiries=new Map(),receipts=new Map(),early=[];
+    const effectiveLifetimeMs={count:0,min:null,max:null};
     for(const [code,reason] of current){
       counts[reason]++;
       if(reason!=='inWindow')continue;
@@ -2342,9 +2357,12 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
       timing.eligible++;
       const receiveDelay=receivedAt-quoteAt;
       mergeFocusRange(receiptDelayMs,1,receiveDelay,receiveDelay);
-      // This limit is for route selection, not a substitute quote clock.
-      validUntil=Math.min(validUntil,quoteConstraints(row).validUntil??Infinity);
       const expiry=quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
+      // Keep the original clocks. A shorter supplier lifetime never resets
+      // them and cannot count a later ordinary expiry a second time.
+      const until=Math.min(expiry,quoteConstraints(row).validUntil??Infinity);
+      if(until<expiry)early.push({until,expiry});
+      mergeFocusRange(effectiveLifetimeMs,1,until-asOf,until-asOf);
       expiries.set(expiry,(expiries.get(expiry)??0)+1);
       receipts.set(receivedAt,(receipts.get(receivedAt)??0)+1);
       const previous=samePrevious&&prior.rows[provider]?.get(code);
@@ -2375,7 +2393,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     if(asOf<window.at(-1)?.asOf)window.length=0;
     const batch={asOf,counts,timing,session,receiptDelayMs,pairToken,routeDecision};
     window.push(batch);
-    latestFocusExpiry[provider]={batch,expiries,receipts,validUntil};
+    latestFocusExpiry[provider]={batch,expiries,receipts,early,effectiveLifetimeMs};
     if(window.length>128)window.shift();
   }
   // Adjacent quote timings skip empty rounds. Pair only identical public
@@ -2402,7 +2420,13 @@ function focusAgesAt(expiry,now){
     mergeFocusRange(sourceAgeMs,count,age,age);
     if(now<=at)eligible15s+=count;
   }
-  return {eligible15s,ages:{receiptAgeMs,sourceAgeMs,receiptsOver10s}};
+  const ages={receiptAgeMs,sourceAgeMs,receiptsOver10s};
+  if(!expiry.early.length)return {eligible15s,ages};
+  let expiredBySource=0;
+  for(const {until,expiry:ordinary} of expiry.early)if(until<now&&now<=ordinary)expiredBySource++;
+  ages.sourceOver15s=sourceAgeMs.count-eligible15s;
+  ages.effectiveLifetimeMs={...expiry.effectiveLifetimeMs};
+  return {eligible15s:eligible15s-expiredBySource,expiredBySource,ages};
 }
 function preferFocusBackup(now,trace){
   const decide=(reason,prefer=false)=>{
@@ -2425,7 +2449,7 @@ function preferFocusBackup(now,trace){
   // neither an original quote clock nor the receipt for every constituent.
   if(priorFocusBatch.asOf!==null){
     const expiry=latestFocusExpiry.tencent;
-    if(!officialFocusSession(now)||expiry?.batch!==last||expiry.validUntil<now||priorFocusBatch.asOf!==last.asOf||
+    if(!officialFocusSession(now)||expiry?.batch!==last||priorFocusBatch.asOf!==last.asOf||
        priorFocusBatch.rows.tencent?.size!==last.counts.requested)return decide('backup-timing-unverified');
     const {eligible15s,ages}=focusAgesAt(expiry,now);
     if(eligible15s!==last.counts.requested||ages.receiptAgeMs.count!==last.counts.requested||
@@ -2463,10 +2487,11 @@ function focusQuoteSummary(readAt=Date.now()){
     const expiry=latestFocusExpiry[provider];
     let latest=null,latestAges=null;
     if(expiry&&expiry.batch===batches.at(-1)){
-      const {eligible15s,ages}=focusAgesAt(expiry,readAt);
+      const {eligible15s,expiredBySource,ages}=focusAgesAt(expiry,readAt);
       latestAges=ages;
       const {requested,unavailable,notDispatched,withheld}=expiry.batch.counts;
       latest={requested,auditable:requested-unavailable-notDispatched-withheld,eligible15s};
+      if(expiredBySource!==undefined)latest.expiredBySource=expiredBySource;
     }
     history.currentSession={...session,readAt,...summarizeFocusWindow(batches),receiptDelayMs,latest,latestAges};
   }
@@ -2545,6 +2570,35 @@ async function fetchBatchSnapshotEM(codes) {
   const rows=[],deadlines=new Map(),denied=new Set();
   const {quoteConstraints,quoteConstraintsBlock}=require('./src/core/quote-observation-view');
   const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const declaredLimits=(source,row)=>{
+    const {code,quoteAt,quoteSource}=row;
+    // Bind the outer declarations before using the stock as the reference
+    // for its nested receipts. No wrapper may supply a different owner/time.
+    if(quoteAt==null||[source.code,source.symbol].some(v=>v!=null&&v!==code)||
+       source.quoteAt!=null&&source.quoteAt!==quoteAt)return null;
+    const limits=quoteConstraints({code,quoteAt,quoteSource,...source});
+    if(quoteConstraintsBlock(limits,receivedAt)||limits.canNotify===false)return null;
+    for(const part of [source,source.quality,source.feed,source.feed?.quality,source.sourceReceipt,source.sourceReceipt?.quality]){
+      if(!part||typeof part!=='object')continue;
+      if(part!==source&&invalidSpotPayload({quoteAt,...part},quoteSource,receivedAt))return null;
+      if(['authorized','available','usable','valid','complete','currentSourceConfirmed']
+          .some(k=>part[k]===false)||part.quoteScreeningVeto===true||
+         [part.day,part.tradeDate,part.sourceTradeDate].some(v=>v!=null&&v!==aShareCalendarDate(quoteAt)))return null;
+      if([part.receivedAt,part.sourceAt,part.sourceTimestamp,part.firstObservedAt].some(v=>v!=null)){
+        const time=v=>quoteConstraints({quoteAt,observedAt:v}).quoteAvailableAt;
+        const receipt=part.receivedAt==null?receivedAt:time(part.receivedAt);
+        if(!(receipt>=quoteAt&&receipt<=receivedAt)||
+           part.receivedAt!=null&&part.knownAt!=null&&!(time(part.knownAt)>=receipt))return null;
+        for(const stamp of [part.sourceAt,part.sourceTimestamp,part.firstObservedAt]){
+          if(stamp==null)continue;
+          const at=time(stamp);
+          if(!(at>=quoteAt&&at<=receipt))return null;
+        }
+      }
+    }
+    return limits;
+  };
   for(const d of data){
     if(!matches(d))continue;
     const key=d.f12+'|'+sourceQuoteTimeSeconds(d.f124);
@@ -2556,9 +2610,9 @@ async function fetchBatchSnapshotEM(codes) {
     // One supplier instant can appear more than once. Keep its strictest
     // original receipt across copies and before projecting to spot fields.
     for(const source of [...envelope,d]){
-      const limits=quoteConstraints({...source,code:row.code,quoteAt:row.quoteAt,quoteSource:row.quoteSource});
-      if(quoteConstraintsBlock(limits,receivedAt))denied.add(key);
-      if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
+      const limits=declaredLimits(source,row);
+      if(!limits)denied.add(key);
+      else if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
     }
     rows.push({key,row});
   }
@@ -2951,12 +3005,14 @@ function tencentBlockOrder(requested,options){
 }
 async function collectTencentBlocks(requested,options){
   const todo=tencentBlockOrder(requested,options);
+  const focusStart=options.monitor?Date.now():null;
   const chosen=new Map();
   let limit=options.monitor?220:600,consecutive=0,completed=0,lastError;
   const sparse=[],trace=options.monitor?options.trace:null;
   if(trace)trace.started=true;
   const read=async codes=>{
     const startedAt=Date.now();
+    if(options.monitor&&!sameFocusPeriod(focusStart,startedAt))return;
     // Only the original full sweep can bind an actual backup request to
     // its frozen roster. The callback consumes these codes in memory.
     const request=options.incremental&&!options.monitor?{requestedCodes:[...codes]}:{};
