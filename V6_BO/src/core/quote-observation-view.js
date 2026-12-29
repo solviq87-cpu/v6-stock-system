@@ -79,12 +79,14 @@ function quoteConstraints(row,prior){
  const day=validObservationTime(row?.quoteAt)?aShareCalendarDate(row.quoteAt):null;
  function inspect(part,parents){
   const nested=parents.length>0;
+  // Match the original Shanghai quote day on every receipt layer. Only
+  // sourceTradeDate may also be compact, as in paper-fill-evidence.
+  if(part.sourceTradeDate!=null&&(!day||part.sourceTradeDate!==day&&part.sourceTradeDate!==day.replaceAll('-','')))invalid=true;
   if(nested&&(negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||inconsistentReceiptSource(part,row)||
     ['complete','valid','baseAnalysisAllowed'].some(k=>part[k]!==undefined&&part[k]!==true)||
     ['code','symbol'].some(k=>part[k]!=null&&part[k]!==code)||
     ['quoteAt','vendorQuoteAt','quoteTimestamp'].some(k=>part[k]!=null&&part[k]!==row?.quoteAt)||
     part.tradeDate!=null&&part.tradeDate!==day||
-    part.sourceTradeDate!=null&&part.sourceTradeDate!==day||
     part.quoteSource!=null&&part.quoteSource!==row?.quoteSource||
     part.canTrade!==undefined&&part.canTrade!==true||part.tradable!==undefined&&part.tradable!==true||
     ['withdrawn','retracted','revoked','expired','superseded','invalidated','conflict','sourceConflict','quoteSourceConflict',

@@ -92,7 +92,8 @@ function streamWithdrawal(row,now){
  const day=require('./a-share-calendar').aShareCalendarDate(row.quoteAt);
  const unrelated=p=>nonMarketQuote(p)||declaredDelayedQuote(p)||
     [p.code,p.symbol].some(v=>v!=null&&v!==row.code)||
-    [p.day,p.tradeDate,p.sourceTradeDate].some(v=>v!=null&&v!==day)||
+    [p.day,p.tradeDate].some(v=>v!=null&&v!==day)||
+    p.sourceTradeDate!=null&&p.sourceTradeDate!==day&&p.sourceTradeDate!==day.replaceAll('-','')||
     p.quoteSource!=null&&p.quoteSource!==row.quoteSource||
     conflictingQuoteIdentity({...p,quoteSource:row.quoteSource,quoteAt:row.quoteAt,code:row.code})||
     p.quoteAt!=null&&p.quoteAt!==row.quoteAt||
