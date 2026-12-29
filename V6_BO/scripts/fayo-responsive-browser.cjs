@@ -77,8 +77,11 @@ async function headerActions(p,mobile,state){
  await refresh.click();
  await p.locator('.fy-topbar-market:not([data-state=offline])').waitFor();
  await geometry(p,'pulse/overview');
+ const success=p.locator('.fy-toast').filter({hasText:'已读取云端状态'});
+ await success.waitFor();
  await button('资讯与通知').click();
  await geometry(p,'inbox/all');
+ assert.ok(!await success.isVisible(),'read confirmation disappeared on navigation');
  const filter=p.getByLabel('筛选资讯');
  await filter.fill('隔离资讯样本');
  await p.locator('.fy-news-feed .fy-news-item').filter({hasText:'隔离资讯样本'}).waitFor();
@@ -106,7 +109,21 @@ async function headerActions(p,mobile,state){
   await select.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
   await p.screenshot({path:path.join(out,state.name+'-daily.png')});
  }
+ // Re-enter with no dated history. A blank date must not mean no learning.
+ state.emptyHistory=true;
+ await p.reload();
+ await geometry(p,'lab/learning');
+ await button('已有学习进度').click();
+ await select.waitFor();
+ assert.equal(await select.isDisabled(),true);
+ assert.equal(await select.innerText(),'暂无可选日期');
+ assert.match(await daily.innerText(),/未取得带有效日期的学习记录/);
+ if(out&&state.name.endsWith('390-dark')){
+  await select.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  await p.screenshot({path:path.join(out,state.name+'-no-dates.png')});
+ }
  return {identityClosed:true,menuClosed:mobile||undefined,favoriteRestored:true,retainedReadOn503:true,
+  successDismissedOnNavigation:true,missingDatesDisabled:true,
   refreshRecovered:true,newsFilter:['matched','empty','cleared'],deliveryBack:true,learningDates:['2026-12-25','2026-12-28']};
 }
 async function run(browser,fixture,engine,width,scheme){
@@ -129,7 +146,7 @@ async function run(browser,fixture,engine,width,scheme){
     if(url.pathname==='/api/state'){
      if(state.fail)return r.fulfill({status:503,json:{error:'隔离读取失败'}});
      const response=await r.fetch(),data=await response.json();
-     data.learnHistory=[{date:'20261228',item:'样本甲'},{date:'2026-12-25',item:'样本乙'},{date:'2026-02-30',item:'无效日期样本'}];
+     data.learnHistory=state.emptyHistory?[]:[{date:'20261228',item:'样本甲'},{date:'2026-12-25',item:'样本乙'},{date:'2026-02-30',item:'无效日期样本'}];
      data.goodNews={items:[{title:'隔离资讯样本',source:'临时测试',codes:['600000']}]};
      return r.fulfill({response,json:data});
     }

@@ -193,7 +193,8 @@ test('actual app state reader preserves a successful transport read when compone
  const start=source.indexOf('async function readState('),end=source.indexOf('\nfunction cancelFastRead(',start);
  assert.ok(start>=0&&end>start);
  const controller=new AbortController(),received={sessionRole:'edit',authenticated:true,dashboard:{rows:[{code:'600001'},{code:'600002'}]}},errors=[],calls=[];
- const sandbox={channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
+ const routeController=new AbortController();
+ const sandbox={routeController,channelReader:null,role:'edit',sessionController:controller,state:null,online:false,lastRead:0,lastReadMonotonic:0,Date,performance,
   returnToTianshu,location:{href:'http://fayo.test/nova/index.html'},
   logout:()=>{calls.push('logout');sandbox.role=null;sandbox.online=false;},
   api:async()=>received,assertAuthoritySnapshot,retainMarket,stateResearchChanged,rowsFrom:v=>Array.isArray(v)?v:[],
@@ -201,7 +202,7 @@ test('actual app state reader preserves a successful transport read when compone
   snapshotStatus:()=>{throw Error('label');},main:null,renderRoute:async()=>{throw Error('page');},
   cancelFastRead:()=>calls.push('cancel fast'),configReads:{invalidate:()=>calls.push('invalidate config')},revisionHints:{shouldRead:()=>false},favoritesRevision:null,readFavoriteWorkspaces:async()=>{throw Error('favorite');},configListeners:new Set(),
   listeners:new Set([async()=>{throw Error('async card');},()=>calls.push('healthy card')]),
-  drawer:{update(){throw Error('drawer');}},notify:(...args)=>calls.push(args[0]),
+  drawer:{update(){throw Error('drawer');}},notify:(...args)=>{calls.push(args[0]);calls.push(args[2]);},
   runReadConsumer,publishReadListeners,reportReadFailure:scope=>()=>errors.push(scope)};
  const scopeStart=source.indexOf('function poolScope('),scopeEnd=source.indexOf('function context(',scopeStart);
  assert.ok(scopeStart>=0&&scopeEnd>scopeStart);
@@ -210,6 +211,7 @@ test('actual app state reader preserves a successful transport read when compone
  const read=runInNewContext(source.slice(scopeStart,scopeEnd)+source.slice(start,end)+'\nreadState',sandbox);
  assert.equal(await read({manual:true,showSuccess:true,config:true},controller),true);
  await turn();
+ assert.ok(calls.includes(routeController.signal),'success message expires with the initiating view');
  assert.equal(sandbox.state,received);assert.equal(sandbox.online,true);assert.ok(sandbox.lastRead>0);
  assert.ok(calls.includes('cancel fast')&&calls.includes('invalidate config')&&calls.includes('600002')&&calls.includes('healthy card'));assert.ok(errors.includes('view')&&errors.includes('drawer'));
  assert.ok(!errors.includes('channels'),'an absent channel reader must not report a callback failure');

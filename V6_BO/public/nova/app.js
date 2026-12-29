@@ -748,6 +748,9 @@ function refresh(manual=false,{showSuccess=true,invalidate=false,config=manual,d
 }
 async function readState({manual,showSuccess,config=false,domains,invalidate=false},controller,current=()=>true) {
  const requestedInvalidation=invalidate;
+ // A successful manual read should not cover controls in the next workspace.
+ // The read itself and transport failures still belong to the whole session.
+ const readScope=routeController?.signal;
  const active=()=>!!role&&controller===sessionController&&!controller.signal.aborted&&current();
  if(!active())return false;
  // Full authority refresh supersedes an in-flight lightweight read.
@@ -832,7 +835,7 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
  publishReadListeners(listeners,[state,{manual,...(invalidate?{invalidate:true}:{}),...(domains?{domains}:{}),...(researchReceiptChanged&&!requestedInvalidation&&!bootChanged&&!researchReceiptLost?{receiptOnlyResearchChange:true}:{})}],{active,report:reportReadFailure('view')});
  runReadConsumer(()=>drawer?.update?.({manual}),[],{active,report:reportReadFailure('drawer')});
  if(!active())return false;
- if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面'),[],{active,report:reportReadFailure('notification')});
+ if(manual&&showSuccess)runReadConsumer(()=>notify('已读取云端状态，报价原始时点见页面','',readScope),[],{active,report:reportReadFailure('notification')});
  return active();
 }
 function cancelFastRead(){
