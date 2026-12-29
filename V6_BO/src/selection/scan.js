@@ -1,0 +1,85 @@
+'use strict';
+// Worker-only bridge. No request field can name a source, set provenance
+// or declare a batch complete. All timestamps below are original receipts.
+const fs=require('node:fs'),path=require('node:path');
+const {readBoundedJson}=require('../core/bounded-evidence-json');
+const {dailySecurityIdentity,dailyProviderRowsValid}=require('../core/kline-source-continuity');
+const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
+const {aShareCalendarDate}=require('../core/a-share-calendar');
+const {openNews}=require('../server/personal-news');
+const {historicalInput}=require('../server/personal-risk');
+const {security}=require('../server/personal-daily-store');
+const {loadInputs,files:marketFiles}=require('./inputs');
+const {attachLimits,files:limitFiles}=require('./limit-input');
+const {retained,files:historyFiles}=require('./retained');
+const {publication}=require('./publication');
+const files=[...new Set([...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
+ '.kline_cache','data/news-evidence'])];
+const privateFile={requireMode600:true,localOnly:true,rejectPublic:true,maxBytes:4*1024*1024};
+function model(root,name,reader,now){
+ if(root!==path.resolve(__dirname,'../..'))return null;
+ try{
+  const s=fs.lstatSync(path.join(root,name));
+  if(!s.isFile()||s.nlink!==1||(s.mode&0o077))return null;
+  const value=reader.load({persisted:true});
+  return Number.isSafeInteger(value?.updatedAt)&&value.updatedAt>0&&value.updatedAt<=now?value:null;
+ }catch{return null;}
+}
+function bars(root,state,now){
+ const dir=path.join(root,'.kline_cache'),klines=new Map();
+ if(!fs.existsSync(dir))return klines;
+ if(fs.realpathSync(dir)!==dir||!fs.lstatSync(dir).isDirectory())throw Error('日线目录异常');
+ const names=fs.readdirSync(dir).filter(f=>/^\d{6}\.json$/.test(f)).sort();
+ if(names.length>12000)throw Error('日线档案超出可核实范围');
+ let size=0;
+ for(const f of names){
+  const file=path.join(dir,f),code=f.slice(0,6);
+  size+=fs.lstatSync(file).size;
+  if(size>256*1024*1024)throw Error('日线档案过大');
+  try{
+   const k=readBoundedJson(file,privateFile);
+   const name=state.roster?.names?.get(code)??security(code)?.name;
+   if(!name||!k||k.name!==name||k.code!==code||historicalInput(k)||
+      !Number.isSafeInteger(k.receivedAt)||k.receivedAt>now||k.receivedAt<=0||
+      k.kind!=null&&k.kind!=='provider'||marketEvidenceAdverse(k)||dailySecurityIdentity(k,code)!=='matched'||
+      !dailyProviderRowsValid(k.rows,now)||k.rows.some(r=>r.code!=null&&r.code!==code||
+       r.symbol!=null&&r.symbol!==code||historicalInput(r)||marketEvidenceAdverse(r)||r.date>state.day))continue;
+   klines.set(code,k);
+  }catch{ /* One unreadable original leaves coverage incomplete. */ }
+ }
+ return klines;
+}
+function scan(root,now){
+ const day=aShareCalendarDate(now);
+ const state=attachLimits(loadInputs(root,now),root,now);
+ if(state.day!==day)throw Error('批次日期冲突');
+ const inputs={...state,klines:bars(root,state,now),
+  model:model(root,'learnall.json',require('../../learnall'),now),
+  ztModel:model(root,'ztpre.json',require('../../ztpre'),now)};
+ const news=openNews({root,readJsonSafe:f=>readBoundedJson(f,privateFile)});
+ const reviews=new Map();
+ function check(stock){
+  if(!reviews.has(stock.code)){
+   let result=null;
+   try{result=news.reviewRecommendationNews(stock,now);}catch{}
+   reviews.set(stock.code,result);
+  }
+  return reviews.get(stock.code);
+ }
+ if(state.flowByCode?.size){
+  for(const row of state.stocks)if(state.flowByCode.has(row.code))check(row);
+  inputs.newsRisk=reviews;
+ }
+ const output=publication(inputs,now,retained(root,now));
+ for(const p of [...output.view.pools,...(output.view.plans?[{items:[...output.view.plans.main,...output.view.plans.relay]}]:[])]){
+  if(p.status==='retained')continue;
+  for(const row of p.items){
+   const receipt=check(row);
+   row.newsStatus=receipt?.status??'unknown';
+   if(row.newsStatus!=='available')row.risks.push(row.newsStatus==='blocked'?'原资讯审核拦截':'当日资讯风险尚未核实');
+   row.riskReviewedAt=receipt?.checkedAt??null;
+  }
+ }
+ return output;
+}
+module.exports={files,scan,bars};

@@ -3,7 +3,7 @@
 // A participation plan is frozen research, not an order or an account. The
 // original quote gate and fee calculator remain the authorities for their
 // respective facts. A caller must persist each returned version separately.
-const {digest,canonical}=require('./research-workspace-store');
+const {digest,canonical}=require('./research-json-value');
 const {quoteUseEligibility}=require('./quote-observation-view');
 const {contextVisible}=require('../strategy/research-context-evidence');
 const {aShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="application-version" content="20261229-personal.3">
-<meta name="frontend-revision" content="personal-daily.3">
+<meta name="application-version" content="20261229-personal.4">
+<meta name="frontend-revision" content="personal-selection.4">
 <link rel="manifest" href="/manifest.json">
 <title>绯曜 FAYO · 个人策略选股工作台</title>
 <link rel="icon" href="/nova/mark.svg" type="image/svg+xml">
@@ -191,25 +191,44 @@ body.desk .bottomnav{display:none!important}
 </aside>
 <div class="shell">
  <main>
-  <div id="dayToolbar">
-   <div class="day-step">
-    <button id="prevDay" aria-label="上一个可用交易日" disabled>‹</button>
-    <select id="sessionDay" aria-label="查看交易日" disabled><option>读取中</option></select>
-    <button id="nextDay" aria-label="下一个可用交易日" disabled>›</button>
-   </div>
-   <button class="btn ghost" id="sourceBtn" aria-haspopup="dialog">日线来源</button>
-   <button class="btn primary" id="importBtn" aria-haspopup="dialog">导入日线</button>
-  </div>
-  <div id="dataNotice" class="notice" role="status" hidden></div>
+  <div id="datedControls"></div>
   <section class="view active" id="view-home">
-   <div class="mkt-head"><h1>今日选股</h1><span class="stamp" id="scanState"></span></div>
+   <div class="mkt-head">
+    <h1>今日选股</h1><button id="allPools" class="btn small">全部 22 池 ›</button>
+   </div>
+   <section id="selectionPools" aria-label="策略选股">
+    <div class="pool-head">
+     <p id="selectionStatus" class="small muted" role="status">正在核对选股结果…</p>
+     <button id="selectionPlan" disabled class="text-btn" aria-controls="selectionDetail" aria-pressed="false">次日计划 ›</button>
+    </div>
+    <div id="selectionShortcuts" role="group" aria-label="竞价共振与连板接力"></div>
+    <div id="selectionDetail" tabindex="-1" hidden></div>
+   </section>
+   <div class="mkt-head divided" id="dailyTitle">
+    <h2 class="card-title">历史日线观察</h2><span class="stamp" id="scanState"></span>
+   </div>
+   <div id="dailyControls">
+    <div id="dayToolbar">
+     <div class="day-step">
+      <button id="prevDay" aria-label="上一个可用交易日" disabled>‹</button>
+      <select id="sessionDay" aria-label="查看交易日" disabled><option>读取中</option></select>
+      <button id="nextDay" aria-label="下一个可用交易日" disabled>›</button>
+     </div>
+     <button class="btn ghost" id="sourceBtn" aria-haspopup="dialog">日线来源</button>
+     <button class="btn primary" id="importBtn" aria-haspopup="dialog">导入日线</button>
+    </div>
+    <div id="dataNotice" class="notice" role="status" hidden></div>
+   </div>
    <p id="scanNote" class="muted"></p>
    <div class="tabs" id="poolTabs" role="group" aria-label="按筛选状态查看"></div>
    <div id="ruleFilter" hidden></div>
    <div id="poolList"></div>
   </section>
   <section class="view" id="view-strategies">
-   <div class="mkt-head"><h1>策略管理</h1></div>
+   <div class="mkt-head"><h1>策略管理</h1><span class="stamp" id="selectionDay"></span></div>
+   <div id="selectionGroups" aria-label="22 个选股池"></div>
+   <h2 class="card-title divided">历史日线规则</h2>
+   <div id="ruleControls"></div>
    <div class="grid home-top">
     <article class="card">
      <div class="card-head"><h2 class="card-title">按命中依据查看</h2></div>

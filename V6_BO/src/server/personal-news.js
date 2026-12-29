@@ -4,123 +4,7 @@ const console=require('./client-error-diagnostics').diagnosticConsole(globalThis
 function openNews({root,readJsonSafe}){
 const DURABLE_DIR=path.join(root,'durable');
 const S={sectors:[],sectorsInd:[],sectorsDay:'',sectorsAt:0,ztPool:[],ztBySector:{}};
-function fundsObservationDay(at) {
-  if (!Number.isSafeInteger(at) || at <= 0 || at > 8e15) return null;
-  return new Date(at + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-function sectorOfStock(stock, evidence) {
-  // mj·第〇层：全 A 官方行业表（东财 f100，线上 enrich 任务产出 stock_industry.json）——官方优先于一切猜测。
-  try {
-    const _ind = evidence?.groups ? evidence.industry : officialIndustry();
-    if (_ind && stock.code && _ind[stock.code]) return _ind[stock.code];
-  } catch (e) {}
-  // 优先用涨停池的行业，否则查板块领涨股
-  // ⚠️ 2026-10-02 修：原来是 `if (zt) return zt.sector` —— 涨停池里 sector 为空的票
-  //    （同花顺兜底源没有行业字段，东财偶尔也会缺 hybk）会被判死在第一层直接返回空，
-  //    后面三层（板块龙头 / 成分股反查 / 个股题材）根本没机会跑。
-  const zt = evidence?.groups ? evidence.limits.get(stock.code) : S.ztPool.find(z => z.code === stock.code);
-  if (zt && zt.sector) return zt.sector;
-  const sec = evidence?.groups ? evidence.leaders.get(stock.code) : S.sectors.find(x => x.leaderCode === stock.code);
-  if (sec) return sec.name;
-  // 2026-09-30 补第三层：反查已缓存的板块成分股。
-  // 前两层只有「涨停股」和「板块龙头」才命中，所以趋势池 41 只票清一色显示"未知"——
-  // 面板上看着就像一堆没有归属的杂票。
-  try {
-    if (S.secStocks && S.secStocks.size) {
-      const hits = [];
-      for (const [nm, c] of S.secStocks) {
-        if (c && Array.isArray(c.list) && c.list.some(x => x && x.code === stock.code)) hits.push(nm);
-      }
-      // ⛔ 2026-10-07 修：原来是"命中就 return"—— 取的是**缓存写入顺序**的第一个，
-      //    而 Map 的迭代顺序跟板块强弱无关。一只票同属 3 个板块时，可能把最强的那个让给
-      //    最先被缓存进来的冷门板块。改为按当日板块榜挑最强的，挑不出来才退回第一个。
-      const top = pickTopSector(hits, evidence);
-      if (top) return top;
-      if (hits.length) return hits[0];
-    }
-  } catch {}
-  // 2026-09-30 补第四层：个股题材归属缓存（stockBoards，东财个股所属板块）。
-  // 前三层只覆盖「涨停股」「板块龙头」「已缓存板块成分股」—— 银行、石油、军工、地产这类
-  // 没涨停也不是龙头的权重股，三层全落空 → 面板上一片"未知"。
-  // 用户看到的就是「大单怎么全是冷门板块」，实际上多半是**没查出来**，不是真冷门。
-  // 优先挑「当日板块榜里真实存在」的那个，其次挑第一个非地域板块。
-  try {
-    const bs = boardsOf(stock.code);
-    if (bs && bs.length) {
-      const rk = sectorRankMap();
-      // ⛔ 2026-10-07 修：原来 `bs.find(b => rk.has(b.name))` 只判"在不在榜里"，
-      //    命中多个时取的是 boardsOf 返回顺序的第一个，而不是**榜上最强**的那个。
-      //    同一只票挂着第 3 名和第 28 名两个板块时，会被判成第 28 名那个。
-      const inRank = bs.map(b => b && b.name).filter(n => n && rk.has(n));
-      const known = pickTopSector(inRank, evidence) || inRank[0] || null;
-      const good = bs.find(b => b.name && !GEO_BOARD_RE.test(b.name));
-      const nm = known || (good && good.name) || null;
-      if (nm) return nm;
-    }
-  } catch {}
-  return '未知';
-}
-// 地域板块（山东板块/福建板块…）是"注册地"不是"题材"，不能拿来当板块归属
-// ⚠️ 旧写法要求结尾必须是「板块」→ "长江三角"/"珠三角"/"京津冀" 这类不带后缀的地域板块
-//    全部漏网（2026-10-01 实测主线第一名就是「长江三角:7」，用户点名吐槽过两次）。
-//    改成「地域词根 + 可选地域后缀」整体全匹配。
-const GEO_PREFIX = '(?:北京|上海|天津|重庆|广东|深圳|广州|江苏|浙江|山东|福建|四川|湖北|湖南|河南|河北|安徽|江西|陕西|山西|云南|贵州|广西|辽宁|吉林|黑龙江|甘肃|青海|宁夏|新疆|西藏|内蒙古|内蒙|海南|香港|澳门|台湾|黄河|长江|珠江|西部|中部|东部|东北|西南|华南|华东|华北|华中|京津冀|长三角|珠三角|粤港澳|成渝|雄安|北部湾|海西|关中|中原|环渤海)';
-const GEO_SUFFIX = '(?:板块|三角|三角洲|经济区|城市群|地区|一体化|自贸|自贸区|湾区|新区|特区|开发|振兴|崛起|都市圈|国资)';
-const GEO_BOARD_RE = new RegExp('^' + GEO_PREFIX + GEO_SUFFIX + '?$');
-// ── 板块冷热（2026-09-30 新增）──────────────────────────────────────────────
-// 用户原话：「大单流入…而且还是些冷门板块 你要注意分辨」—— 查实当时面板 12 只大单票全是
-// 银行/石油/地产权重股（大盘股净占比天然高，与板块有没有行情无关）。
-// 冷热两条硬证据（有一条算热）：① 板块内有涨停 ② 板块进当日资金流前 25。
-// 冷门不删除、只标注+降权：一刀切过滤会在全是权重股的行情时让面板直接空掉。
-let _secRankCache={t:0,until:0,map:new Map()};
-function sectorRankMap(){
-  const now=Date.now(),rows=S.sectors,day=String(S.sectorsDay||'').replace(/-/g,'');
-  if(now>=_secRankCache.t&&now<_secRankCache.until&&_secRankCache.rows===rows&&
-     _secRankCache.at===S.sectorsAt&&_secRankCache.day===day)return _secRankCache.map;
-  const m=new Map(),byName=new Map(),byCode=new Map(),conflicts=new Set();
-  let until=now+1000;
-  try{
-    if(day===fundsObservationDay(now)?.replace(/-/g,'')&&Array.isArray(rows)){
-      const {fundsObservationView}=require('../core/quote-observation-view');
-      for(const row of rows){
-        if(typeof row?.name!=='string'||!row.name.trim())continue;
-        const name=row.name,code=typeof row.code==='string'&&row.code.trim()?row.code:null,v=fundsObservationView(row,now);
-        const validDate=[row.tradeDate,row.sourceTradeDate].every(d=>d==null||typeof d==='string'&&d.replace(/-/g,'')===day);
-        const value=code&&validDate?v.analysisValue:null;
-        const key=JSON.stringify([code,v.source,value,v.quoteAt,v.receivedAt,v.unit,v.mode]);
-        const prior=byName.get(name);
-        if(prior&&prior.key!==key)conflicts.add(name);
-        if(!prior)byName.set(name,{name,key,value,at:v.quoteAt});
-        if(code){const other=byCode.get(code);if(other&&other!==name){conflicts.add(name);conflicts.add(other);}byCode.set(code,name);}
-      }
-      [...byName.values()].filter(r=>r.value!==null&&!conflicts.has(r.name))
-        .sort((x,y)=>y.value-x.value||x.name.localeCompare(y.name))
-        .forEach((r,i)=>{m.set(r.name,i+1);until=Math.min(until,r.at+15001);});
-    }
-  }catch{m.clear();}
-  _secRankCache={t:now,until,map:m,rows,at:S.sectorsAt,day};
-  return m;
-}
-function pickTopSector(names, evidence) {
-  if (!Array.isArray(names) || !names.length) return null;
-  const rk = sectorRankMap();
-  // ⛔ 排序口径要与「涨停池板块归类」那处（L6843 的 heatOf = 涨停家数×10 + 涨幅）保持一致：
-  //    板块归属回答的是"这只票跟着哪条主线走"，主线由**板块内涨停家数**体现，所以以它为主序；
-  //    资金净流入排名（sectorRankMap）只在涨停家数相同时做次序。
-  //    ⛔ 不许反过来以资金排名为主 —— 那会把"资金大但没涨停"的宽基板块（大盘价值、央企…）
-  //    挑成归属，正是用户吐槽的"怎么推的都是冷门板块"。
-  let best = null, bz = -1, br = Infinity;
-  for (const nm of names) {
-    if (!nm) continue;
-    const ztN = evidence?.groups ? (evidence.groups.get(nm) || 0) : (S.ztBySector && S.ztBySector[nm]) ? S.ztBySector[nm].length : 0;
-    const r = rk.get(nm);
-    const rr = (r == null ? Infinity : r);
-    if (ztN > bz || (ztN === bz && rr < br)) { best = nm; bz = ztN; br = rr; }
-  }
-  // 一条证据都没有（既无涨停也无资金排名）→ 交回调用方退回"取第一个"，别硬挑
-  if (bz <= 0 && br === Infinity) return null;
-  return best;
-}
+const {sectorOfStock}=require('../selection/auction-common');
 const INDUSTRY_FILE = path.join(root, 'stock_industry.json');
 let _indCache = { t: 0, map: null };
 function officialIndustry() {
@@ -236,7 +120,7 @@ function reviewRecommendationNews(row,now=Date.now(),retry=0){
   const sectorBasis=[...sectors].map(value=>({value,kind:'candidate-explicit-classification',source:typeof row.sectorSource==='string'?row.sectorSource:null,asOf:Number.isSafeInteger(row.sectorAsOf)?row.sectorAsOf:null,evaluatedAt:now}));
   // Use only the existing explicit classification, never a sector guessed from
   // the headline or every member of an unrelated broad market category.
-  try{if(typeof sectorOfStock==='function'){const value=sectorOfStock(row);if(validSector(value)&&!sectors.has(value.trim())){sectors.add(value.trim());sectorBasis.push({value:value.trim(),kind:'current-local-classification',source:'server.js#sectorOfStock',asOf:null,evaluatedAt:now});}}}catch{}
+  try{if(typeof sectorOfStock==='function'){const value=sectorOfStock(row,{...S,industry:officialIndustry()},now);if(validSector(value)&&!sectors.has(value.trim())){sectors.add(value.trim());sectorBasis.push({value:value.trim(),kind:'current-local-classification',source:'server.js#sectorOfStock',asOf:null,evaluatedAt:now});}}}catch{}
   const sectorKey='explicit-candidate-classification';
   if(newsRecommendationCache.latest!==state.latest||newsRecommendationCache.sectorKey!==sectorKey){
     const rows=[];
@@ -379,40 +263,7 @@ try { // 个股题材归属（涨停分类纠偏用，个股概念变动慢，�
 function newsIsBad(title, summary) {
   return require('../core/news-sentiment').assessNews(title || '', summary || '').type === 'bad';
 }
-// ---- 个股题材归属（涨停分类纠偏：光看东财 hybk 行业会把题材股错标，如合富中国→应归"海峡两岸"而非"医疗服务"）----
-// 宽泛/技术性板块黑名单：这类板块几乎所有个股都命中，不能作为炒作题材归类依据
-const BOARD_BLACKLIST = ['融资融券', '沪股通', '深股通', '标准普尔', 'MSCI', '富时罗素', '转融券', '转融资', '融资标的',
-  '两网及退市', '注册制次新股', '次新股', '含可转债', 'AH股', 'AB股', '基金重仓', '社保重仓', 'QFII', '机构重仓', '信托重仓',
-  '券商相关', '券商持股', '保险重仓', '低价股', '破净股', '预盈预增', '高送转', '上证180', '上证380', '深成500',
-  '中证500', '沪深300', '央视50', '标普概念', '参股保险', '参股银行', '参股券商', '送转填权',
-  // 状态类/行情特征类标签：描述个股当日状态而非可炒作题材（会把涨停股全吸到一个"板块"里）
-  '热股', '东方财富', '同花顺', '昨日', '上周', '今日', '振幅', '活跃', '绩优', '大盘股', '小盘股', '中盘股',
-  '停牌', '换手', '强股', '龙头股', '新高', '新低', '腰斩', '贴现', '竞价', '首板', '连板', '炸板', '最近',
-  // 过宽的资质类概念/财务状态类标签：成分股过多或描述财务状态，不构成当日联动题材
-  '专精特新', '茅指数', '宁组合', '高股息', '低市盈率', '低价小盘', '智能制造', '人工智能+',
-  // 破发/扭亏/预增等"财务状态"标签 + 市值风格标签：不是可炒作主线，会把涨停股散到一堆无用分组
-  '破增发', '破发股', '破净', '扭亏', '首亏', '预增', '预减', '减持股', '高质押', '题材股',
-  // ⚠️ 2026-10-01 用户点名：「市场主线分析央国企改革常年霸榜」。
-  //    它是"股东背景"不是"当日题材" —— 成分股上千只，任何一天都会有一堆票蹭上，
-  //    于是天天排第一，把真正的行业主线挤到后面。地域板块同理（见 GEO_BOARD_RE）。
-  '央国企改革', '国企改革', '中字头', '央企改革', '地方国资', '国资改革', '央企国资',
-  '小盘成长', '小盘价值', '大盘成长', '大盘价值', '中盘股的', '成长风格', '价值风格', '消费风格',
-  '成长100', '深成500', '上证50', '中证1000', '转债标的', 'AB股', '微盘股'];
-// 正则级排除：中报/年报业绩标签、e.g. "2026中报扭亏"、"25年报预增"
-const BOARD_BLACK_RE = /^(20\d{2}|[0-9]{2})(年中报|中报|年报|一季|半年|三季)/;
 S.stockBoards = S.stockBoards || new Map();
-function boardsOf(code) {
-  const c = S.stockBoards.get(code);
-  if (!c || !c.boards) return null;
-  // ⚠️ 地域板块必须在这里就滤掉（2026-10-01 用户点名：「主线分析不应该是行业板块吗，
-  //    怎么还有地域」）。GEO_BOARD_RE 以前只用在 sectorOfStock 里，boardsOf 没用它，
-  //    于是「浙江板块(BK0172)」「上海板块」「江苏板块」照样能当 z.sector 进主线聚合 ——
-  //    注册地不是题材，一群不同行业的票被凑成"同一条主线"，主线分析就是这么失真的。
-  const arr = c.boards.filter(b => b.name && b.name.length >= 2 &&
-    !BOARD_BLACKLIST.some(k => b.name.includes(k)) && !BOARD_BLACK_RE.test(b.name) &&
-    !GEO_BOARD_RE.test(b.name));
-  return arr.length ? arr : null;
-}
 
 return {reviewRecommendationNews,newsRiskSnapshotView};
 }

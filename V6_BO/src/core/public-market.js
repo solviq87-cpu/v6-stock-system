@@ -4,9 +4,7 @@ const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const IDS=['tencent','eastmoney','sina'];
 function security(code){if(typeof code!=='string'||!/^(?:60|68|00|30)\d{4}$/.test(code))throw Error('仅支持沪深A股代码');return {code,exchange:code.startsWith('6')?'SH':'SZ',prefix:code.startsWith('6')?'sh':'sz'};}
 function timestamp(s){if(!/^\d{14}$/.test(s))throw Error('报价时间无效');const iso=s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':'+s.slice(12,14)+'+08:00',n=Date.parse(iso);if(!Number.isFinite(n)||new Date(n+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14)!==s)throw Error('报价日期无效');return n;}
-// Tencent field 6 and daily bars use shares for STAR, lots for the other A-share boards.
-// A-share volume per lot is independent of a board's minimum order size.
-function tencentVolumeUnit(code){return /^68[89]\d{3}$/.test(code)?'shares':'lots';}
+const {tencentVolumeUnit}=require('./tencent-volume-unit');
 // Field 37 is already converted from 万元 to CNY. The observed 920
 // close carries two decimals in 万元. Match its exact published step,
 // without rounding either stored source or altering any strategy input.

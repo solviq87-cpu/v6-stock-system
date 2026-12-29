@@ -16,7 +16,7 @@ function cutoffAt(day){
 // Tencent opening detail is displayed in lots. STAR minute ledgers preserve shares.
 // Keep the source lot field intact. Validate exact shares using the matched opening price and whole-yuan receipt.
 function openingUnits({code,volumeShares,lots,price,amountYuan}){
- if(require('../core/public-market').tencentVolumeUnit(code)!=='shares')return volumeShares===undefined;
+ if(require('../core/tencent-volume-unit').tencentVolumeUnit(code)!=='shares')return volumeShares===undefined;
  return Number.isSafeInteger(volumeShares)&&volumeShares>0&&Math.round(volumeShares/100)===lots&&
    Math.abs(volumeShares*price-amountYuan)<=1;
 }

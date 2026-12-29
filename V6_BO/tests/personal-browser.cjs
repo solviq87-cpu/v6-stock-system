@@ -69,6 +69,21 @@ async function simulate(){
  await stock.waitFor();
  assert.match(await stock.innerText(),/中国国贸/);
  assert.match(await stock.innerText(),/人民币成交额/);
+ await p.locator('#selectionShortcuts button').first().waitFor();
+ await p.locator('#allPools').click();
+ await p.locator('#selectionGroups [data-selection-pool="relay-next"]').waitFor();
+ assert.equal(await p.locator('#selectionGroups [data-selection-pool]').count(),22);
+ await p.locator('#selectionGroups [data-selection-pool="relay-second"]').click();
+ for(const [id,label] of [['relay-second','二进三'],['relay-next','连板接力'],['relay-first','一进二'],['auction','竞价引力']]){
+  if(id!=='relay-second')await p.locator('#selectionShortcuts [data-selection-pool="'+id+'"]').click();
+  await p.locator('#selectionDetail h2').filter({hasText:label}).waitFor();
+  await fit();
+ }
+ await capture('auction-390');
+ await p.locator('#selectionPlan').click();
+ await p.locator('#selectionDetail h2').filter({hasText:'次日计划'}).waitFor();
+ await p.locator('#selectionDetail button').first().click();
+ report.pools=22;
  assert.equal(await p.locator('#sessionDay').inputValue(),'2026-12-25');
  for(const [width,height] of [[320,568],[393,852],[1536,864],[1920,1080]]){
   await p.setViewportSize({width,height});
@@ -169,7 +184,7 @@ async function simulate(){
  const worker=fs.readFileSync(path.join(app,'public/sw.js'),'utf8');
  const suffix=/APP_VER \+ '(-h-[a-f0-9]{12})'/.exec(worker);
  assert(suffix);
- assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.3'+suffix[1]]);
+ assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.4'+suffix[1]]);
  assert.deepEqual(faults,[]);
  assert(!fs.existsSync(deny),'server attempted external access');
  fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));

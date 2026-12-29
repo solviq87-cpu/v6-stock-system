@@ -13,7 +13,7 @@
  * maxFadeFromOpenPct). No new strategy weight, threshold or return is defined.
  */
 const {QUOTE_NOTIFY_MAX_AGE_MS,quoteSourceIsLiveObservation,baseQuoteEligibility}=require('./quote-observation-view');
-const {cacheAction}=require('./quote-publication-order');
+const {cacheAction}=require('./quote-order');
 const {projectAuctionIntradayWindows}=require('./market-mechanism-risk');
 const CN_OFFSET=8*3600000;
 const validCode=x=>typeof x==='string'&&/^(?:60|68|00|30)\d{4}$/.test(x);

@@ -72,7 +72,7 @@ function stale(day){
  const next=nextDay(day);
  return next?Date.now()>=closeAt(next):null;
 }
-function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=()=>{},interval=15000}){
+function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onChange=()=>{},interval=15000}){
  const dir=path.dirname(file);
  const empty={day:null,kind:null,count:null,completedAt:null,fullMarket:false,canNotify:false};
  let state={...empty,status:'idle'},fd,timer,observed=null,closed=false,dirty=false;
@@ -152,7 +152,7 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
   }
  }
  const run=guard(key,async()=>{
-  do{dirty=false;await scan();}while(dirty&&!closed);
+  do{dirty=false;await scan();if(primary())await pools?.poll(primary,changed);}while(dirty&&!closed);
  });
  function start(){
   if(timer||closed)return;
@@ -162,7 +162,7 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
  }
  function changed(){dirty=true;return run();}
  function close(){
-  closed=true;clearInterval(timer);inbox?.close();
+  closed=true;clearInterval(timer);inbox?.close();pools?.close();
   if(fd!=null)fs.closeSync(fd);
   fd=null;
  }

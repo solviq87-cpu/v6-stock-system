@@ -25,29 +25,7 @@ function validOrigin(v,price=false){
   [v.quoteAt,v.receivedAt,v.rowQuoteAt,v.rowReceivedAt].every(t=>t===null||validTime(t))&&
   (price||v.quoteAt===null&&v.receivedAt===null);
 }
-// Accept provider decimal strings without coercing booleans, arrays or hex.
-// Preserve the raw input in the fill record; historical validation stays unchanged.
-function executionPreClose(raw){
- if(typeof raw==='string'){
-  if(raw.length>120||!/^\d+(?:\.\d+)?$/.test(raw.trim()))return null;
-  raw=Number(raw);
- }
- return Number.isFinite(raw)&&raw>0?raw:null;
-}
-// Preserve v1 engine rows verbatim. Provider units must survive the wire cache
-// and the ledger. A conflicting declaration cannot supply execution capacity.
-function executionVolume(stock){
- const rawValue=stock.volume;
- if(!Number.isFinite(rawValue)||rawValue<=0||stock.volumeUnitConflict===true)return null;
- const legacy=!Object.hasOwn(stock,'volumeUnit');
- if(legacy&&(stock.volumeShares!=null||stock.sharesPerLot!=null))return null;
- const rawUnit=legacy?'engine-100-share-lot':stock.volumeUnit;
- const lots=legacy||rawUnit==='lots'||rawUnit==='手';
- if(!lots&&!['shares','share','股'].includes(rawUnit))return null;
- const value=legacy?rawValue*100:require('./quote-observation-view').quoteMeasureFields(stock).volumeShares;
- if(!Number.isSafeInteger(value)||value<=0)return null;
- return {value,rawValue,rawUnit,unit:'shares',calculation:lots?'rawValue * 100':'rawValue'};
-}
+const {executionPreClose,executionVolume}=require('./quote-order');
 function validVolume(volume,version){
  if(version===1)return Number.isFinite(volume.rawValue)&&volume.rawValue>0&&volume.value===volume.rawValue*100&&
    volume.rawUnit==='engine-100-share-lot'&&volume.unit==='shares'&&volume.calculation==='rawValue * 100';

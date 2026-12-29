@@ -8,7 +8,8 @@ const root=path.resolve(__dirname,'..');
 // it from a shared quote, identity or strategy helper.
 const retired=/^(?:src\/core\/(?:paper-|research-workspace-|research-job-|research-curl-|public-stock-financials\.|stock-measurements\.)|src\/strategy\/rule-comparison\.|public\/nova\/(?:terminal-workbench|linked-stock-chart|stock-chart-periods)\.)/;
 const layer={
- 'personal-daily-route':['personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
+ 'personal-pools':[],
+ 'personal-daily-route':['personal-pools','personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
  'personal-daily':['personal-daily-store','personal-steady','personal-risk','personal-review'],
  'personal-steady':['personal-daily-store','personal-risk'],
  'personal-risk':[], 'personal-review':['personal-daily-store'],
@@ -29,14 +30,14 @@ function analyze(entries,base=root){
   const ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
   if(ast.parseDiagnostics.length)errors.push('parse '+file);
   const name=path.basename(file,'.js'),personal=file.startsWith('src/server/personal-');
-  const ui=file.startsWith('public/'),owned=personal||ui||file==='server.js';
+  const ui=file.startsWith('public/'),selection=file.startsWith('src/selection/'),owned=personal||selection||ui||file==='server.js';
   if(personal&&!Object.hasOwn(layer,name))errors.push('unclassified '+file);
   const max=file==='server.js'?1850:ui?600:450;
   if(owned&&(text.split('\n').length>max||Buffer.byteLength(text)>max*126))errors.push('size '+file);
   stack.push(file);
   function edge(spec){
    if(isBuiltin(spec)){
-    if(ui||personal&&/^(node:)?(net|tls|https?|http2|dgram)$/.test(spec))errors.push('transport '+file);
+    if(ui||(selection||personal)&&/^(node:)?(net|tls|https?|http2|dgram)$/.test(spec))errors.push('transport '+file);
     return;
    }
    if(!spec.startsWith('.')){errors.push('external '+file+' '+spec);return;}
@@ -44,6 +45,9 @@ function analyze(entries,base=root){
    try{next=path.relative(base,require.resolve(path.resolve(path.dirname(full),spec)));}
    catch{errors.push('unresolved '+file+' '+spec);return;}
    if(next.startsWith('..')||ui!==next.startsWith('public/')){errors.push('boundary '+file+' '+next);return;}
+   if(selection&&next.startsWith('src/server/')&&
+      !['personal-news','personal-risk','personal-steady','personal-daily-store','market-snapshot-runtime'].includes(path.basename(next,'.js')))
+    errors.push('selection boundary '+file+' '+next);
    if(personal&&next.startsWith('src/server/personal-')&&!layer[name]?.includes(path.basename(next,'.js')))
     errors.push('layer '+file+' '+next);
    if(personal&&name!=='personal-risk'&&/risk-filter/.test(next))errors.push('risk '+file);
@@ -59,7 +63,7 @@ function analyze(entries,base=root){
      if(n.arguments.length===1&&ts.isStringLiteralLike(n.arguments[0]))edge(n.arguments[0].text);
      else errors.push('dynamic '+file+':'+n.getText(ast).slice(0,80));
     }
-    if(personal&&(callee==='fetch'||callee==='setInterval'&&name!=='personal-daily-scheduler'))
+    if((selection||personal)&&(callee==='fetch'||callee==='setInterval'&&name!=='personal-daily-scheduler'))
      errors.push('side effect '+file+' '+callee);
    }
    if(owned&&ts.isFunctionLike(n)&&n.body){
@@ -92,7 +96,7 @@ if(require.main===module){
  const files=check();
  if(process.argv[2]==='--payload'){
   const assets=require('../src/server/personal-shell').files.map(f=>'public/'+f);
-  const pinned=['package.json','package-lock.json','strategies/a-share-strategy-pack.json',
+  const pinned=['scripts/exchange-roster.py','package.json','package-lock.json','strategies/a-share-strategy-pack.json',
    'strategies/PUBLIC_FACTOR_SOURCES_NOTICE.txt','config/personal-names-20261229.json.gz',
    'config/personal-archive-20261225.json.gz','config/research-calendar-2026.json',
    'config/research-calendar-2027.json','config/data-source-registry-2026.json'];

@@ -4,7 +4,7 @@ const fs = require('node:fs'),
   path = require('node:path'),
   crypto = require('node:crypto');
 const { quoteObservationView, quoteConstraints, retainableQuote } = require('./quote-observation-view');
-const { sameSourceIndexDiffers, crossSourceIndexDiffers, boundedIndexObservation } = require('./session-index-feed');
+const { sameSourceIndexDiffers, crossSourceIndexDiffers, boundedIndexObservation } = require('./index-observation');
 const { isAShareCalendarDate } = require('./a-share-calendar');
 const { marketFieldDay, beforeClose } = require('./market-display-snapshot');
 const STATE_FIELDS = [
@@ -268,24 +268,14 @@ function createClosingCardSnapshot({
   file,
   clock = Date.now,
   onError = () => {},
+  readArchive = (filename,maxBytes)=>require('./bounded-evidence-json').readBoundedJson(filename,
+    {maxBytes,requireMode600:true,localOnly:true,rejectPublic:true}),
 } = {}) {
   let saved = {},
     dirty = false,
     lastWrite = 0;
   try {
-    const fd = fs.openSync(
-      file,
-      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW,
-    );
-    let data;
-    try {
-      const st = fs.fstatSync(fd);
-      if (!st.isFile() || st.size > 16 * 1024 * 1024 || st.mode & 0o077)
-        throw Error('snapshot file');
-      data = JSON.parse(fs.readFileSync(fd, 'utf8'));
-    } finally {
-      fs.closeSync(fd);
-    }
+    const data = readArchive(file,16 * 1024 * 1024);
     if (data.schemaVersion !== 1 || !data.entries)
       throw Error('snapshot schema');
     for (const [key, e] of Object.entries(data.entries))

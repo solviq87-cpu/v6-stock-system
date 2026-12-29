@@ -5,11 +5,13 @@ const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const {createResearchReadReply}=require('./research-read-reply');
 const {check,mergeBatch,DailyInputError}=require('./personal-daily-store');
 
+const {createPools,rootOf}=require('./personal-pools');
 const {createDailyScheduler,restoreFor}=require('./personal-daily-scheduler');
 if(!isMainThread&&workerData?.role==='owner-daily'){
  const daily=require('./personal-daily').createPersonalDaily(workerData.file,{restore:restoreFor(workerData.file,workerData.engine)});
  parentPort.on('message',({id,query})=>{
-  try{parentPort.postMessage({id,status:200,result:daily.read(query)});}
+  try{parentPort.postMessage({id,status:200,result:query.operation==='pools'
+    ?require('../selection/scan').scan(rootOf(workerData.file),query.now):daily.read(query)});}
   catch(error){
    const supplied=error instanceof DailyInputError;
    parentPort.postMessage({id,status:supplied?422:503,
@@ -18,9 +20,10 @@ if(!isMainThread&&workerData?.role==='owner-daily'){
  });
 }
 
-function createDailyRoute(file,{engine='personal.3',onChange,interval,consume,binding}={}){
+function createDailyRoute(file,{engine='personal.4',onChange,interval,consume,binding}={}){
  const inbox=require('./personal-inbox').createInbox(file,binding);
- const scheduler=createDailyScheduler({file,engine,read,onChange,interval,consume,inbox,updated:()=>epoch++});
+ const pools=createPools({file,engine,read,consume,onChange});
+ const scheduler=createDailyScheduler({file,engine,read,onChange,interval,consume,inbox,pools,updated:()=>epoch++});
  let worker,id=0,epoch=0;
  const pending=new Map();
  function stop(current){
@@ -61,6 +64,11 @@ function createDailyRoute(file,{engine='personal.3',onChange,interval,consume,bi
   if(!owner())return reply(403,{ok:false,locked:true});
   try{
    const q=u.searchParams,canImport=()=>scheduler.primary()&&permitted();
+   if(u.pathname==='/api/selection/pools'){
+    if(req.method!=='GET')return reply(405,{ok:false});
+    check(!q.size,'选股批次不接受外部参数');
+    return reply(200,pools.view(scheduler.primary));
+   }
    if(req.method==='POST'){
     if(!canImport())return reply(403,{ok:false,error:'只能在本人安装的本机工作台导入'});
     check(!q.size,'导入参数请放在请求正文');

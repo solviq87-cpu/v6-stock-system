@@ -87,6 +87,16 @@ async function run(){
  await api('/api/lock/setup',owner,null,403);
  dt=(await api('/api/lock/setup',{...owner,setupToken})).deviceToken;
  assert.ok(dt);await login();
+ const pools='/api/selection/pools';
+ await api(pools,null,'wrong',403);
+ await api(pools,{},token,405);
+ await api(pools+'?version=forged',null,token,422);
+ let latest=await api(pools);
+ for(let i=0;i<80&&['running','idle'].includes(latest.status);i++){await sleep(50);latest=await api(pools);}
+ assert.equal(latest.status,'unavailable');
+ assert.equal(latest.pools.length,22);
+ assert.ok(latest.version&&latest.pools.every(p=>p.count===null&&!p.items.length&&p.missing.length));
+ report.checks.push('private-22-pools-no-false-zero');
  const daily='/api/selection/daily',watch='/api/fast-stock-moves/watch';
  await api(daily,{action:'inbox',enabled:true,confirmed:true},'wrong',403);
  await api(daily,{action:'inbox',enabled:true,confirmed:true},randomBytes(32).toString('hex'),403);

@@ -94,7 +94,7 @@ function closingMoveConflict(q,k,now){
  if(!sameQuotedPrice(last.close,q.price))return 'closingPriceConflict';
  const shares=quoteMeasureFields(q).volumeShares;
  if(shares>0){
-   const daily=require('./stock-measurements').dailyBar(last,k);
+   const daily=require('./quote-evidence').dailyMeasureFields(last,k);
    // A-share adapters may round to whole lots. Do not compare two
    // differently timed post-close totals for equality (late trades).
    if(daily.volumeShares!=null&&shares-daily.volumeShares>=100&&k.receivedAt>=q.quoteAt)

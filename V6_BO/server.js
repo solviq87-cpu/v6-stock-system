@@ -36,7 +36,7 @@ function _clampInt(v, lo, hi, dflt) {
   if (!Number.isFinite(n)) return dflt;
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
-const APP_VER = '20261229-personal.3';
+const APP_VER = '20261229-personal.4';
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile } = require('./src/server/settings-paths');
 const { openUserConfigStore } = require('./src/server/user-config-store');
@@ -1069,7 +1069,7 @@ function handleFeishuSettings(req,res) {
   } catch {return reply(503,{ok:false,code:'FEISHU_SETTINGS_UNAVAILABLE',error:'私密通道无法核验。'});}
 }
 // Reject unsupported verbs before an archive lookup, supplier read or worker dispatch.
-const readOnlyMarketRoutes=new Set(['/api/state','/api/learn-status',
+const readOnlyMarketRoutes=new Set(['/api/state','/api/learn-status','/api/selection/pools',
   '/api/push-log','/api/stock-news-risk','/api/stream']);
 function handle(req, res, u, body) {
   _curReq = req;               // json() 兜底用它读 Accept-Encoding（决定是否 gzip）
@@ -1139,7 +1139,7 @@ function handle(req, res, u, body) {
   }
   const owner=()=>!accessWriteUncertain&&roleOf(req.__tok,clientIp(req))==='edit';
   const personalLocal=()=>owner()&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&windowsOwnerRecoveryRequest(req);
-  if(p==='/api/selection/daily'){
+  if(p==='/api/selection/daily'||p==='/api/selection/pools'){
     if(!requireEditor(res,req.__tok,req))return;
     return personalDaily.serve({req,res,u,body,owner,device:_editSessionDevices.get(req.__tok)||devDigest(req.__tok),canImport:personalLocal});
   }

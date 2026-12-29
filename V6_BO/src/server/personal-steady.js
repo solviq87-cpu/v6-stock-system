@@ -11,7 +11,7 @@ const {dailyProviderRowsValid,dailySecurityIdentity,createSettledDailyResearchFi
 const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const {levelWindow}=require('../core/decision-market-input');
 const {projectResearchSnapshot,reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
-const {candidateRisk}=require('./personal-risk');
+const {historicalInput,candidateRisk}=require('./personal-risk');
 
 const strategyVersion='steadyUp-f70ee23781e88556096b0f6855b3511302681466';
 const permissions=Object.freeze({canNotify:false,canTrade:false,canRecommend:false,learningEligible:false});
@@ -121,7 +121,7 @@ function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,ki
   Number.isSafeInteger(model.updatedAt)&&model.updatedAt>0&&model.updatedAt<=now&&aShareCalendarDate(model.updatedAt)<=day);
  for(const k of snapshots){
   if(!Array.isArray(k?.rows)||k.rows.length<25){skip('trNoKline');continue;}
-  if(historical||k.imported||k.readOnlyBackup||k.kind==='archive'||k.kind==='local'||
+  if(historical||historicalInput(k)||
      typeof k.source!=='string'||!k.source.trim()||k.src!=null&&k.src!==k.source){skip('suSource');continue;}
   if(k.validUntil<=now||k.expiresAt<=now){skip('suExpired');continue;}
   const receipt=duplicates.has(k.code)?null:readDay(k,day,now,settled,next);

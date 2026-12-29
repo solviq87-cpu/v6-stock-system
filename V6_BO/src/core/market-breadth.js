@@ -207,7 +207,7 @@ function baseDisplayRows(rows,publishedAt,version){
 }
 function displayBreadth(state,now,session){
  const {continuousDeadline}=require('./market-snapshot-quote-time');
- const {publicationDenials}=require('./quote-publication-order');
+ const {publicationDenials}=require('./quote-publication-constraints');
  const {BASE_QUOTE_MAX_AGE_MS}=require('./quote-observation-view');
  const {stocks:rows,stocksAt:publishedAt,stocksVersion:version}=state;
  if(!Array.isArray(rows)||!rows.length||typeof version!=='string'||!/^[a-f0-9]{64}$/.test(version)||

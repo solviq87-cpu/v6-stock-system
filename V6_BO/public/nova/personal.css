@@ -177,3 +177,42 @@ html[data-fy-keyboard] #searchFold{margin:0 auto;top:var(--fy-visible-top);max-h
  .pool-head .symbol strong{font-size:15px}
  .copy,.star{padding:5px}
 }
+
+/* Stock selections have an independent date. The day picker only changes
+   the historical section and the existing daily review. */
+#allPools{margin-left:auto;color:var(--accent);background:var(--chip);padding-inline:15px;border-radius:14px}
+#selectionPools>.pool-head{margin-top:-10px}
+#selectionPlan{flex-shrink:0;padding-right:0}
+#selectionPlan[aria-pressed="true"]{text-decoration:underline;text-underline-offset:5px}
+#selectionShortcuts,.selection-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.selection-choice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;
+ min-width:0;overflow-wrap:anywhere;background:var(--surface);border-radius:12px;
+ border:1px solid var(--line-soft);color:var(--text);padding:8px;font-size:14px;line-height:1.4}
+.selection-choice strong{font-size:12px;font-weight:500;color:var(--accent)}
+.selection-choice:hover,.selection-choice[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);
+ background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+#selectionDetail{margin-top:12px;scroll-margin-top:76px}
+#selectionDetail:focus{outline:none}
+#selectionDetail h3{font-size:16px;margin:14px 0 8px}
+#selectionDetail .small.warn{margin:0 0 10px}
+.selection-list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+.selection-list>.pick-row:only-child{max-width:680px}
+#selectionGroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px 24px}
+.selection-group-title{font-size:15px;margin-bottom:8px;color:var(--muted);font-weight:500}
+.selection-choices{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+#dailyTitle{scroll-margin-top:76px}
+#ruleControls{margin-top:12px}
+@media(max-width:760px){
+ #selectionShortcuts{gap:6px}
+ #selectionShortcuts button{padding:8px 2px;font-size:13.5px}
+ #selectionShortcuts button span{white-space:nowrap}
+ #selectionStatus{font-size:12px}
+ #selectionGroups{gap:15px}
+ .selection-choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .selection-choices .selection-choice{padding:7px 3px;font-size:13px}
+ .selection-list{gap:12px}
+}
+@media(max-width:360px){
+ #selectionShortcuts button{font-size:12px}
+ .selection-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

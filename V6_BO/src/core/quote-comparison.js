@@ -132,5 +132,152 @@ function comparisonWitnesses(first,now,lag){
  compare(first);
  return compare;
 }
-module.exports={finite,positive,quantity,rounded,rawDay,
+
+// One calculation for original pool scoring and standalone quote views. No
+// chart renderer, downloaded data, or forward quote enters this measurement.
+const {computeLevels,calcProfitRatio}=require('../../analysis');
+const {dailyMeasureFields,quoteRecordId,quoteObservationView}=require('./quote-evidence');
+const {isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
+const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,sameQuotedPrice}=require('./kline-source-continuity');
+const divide=(a,b)=>quantity(a)!=null&&positive(b)?rounded(a/b):null;
+const mean=(rows,n,key)=>{
+ if(rows.length<n)return null;
+ const values=rows.slice(-n).map(r=>r[key]);
+ return values.every(x=>quantity(x)!=null)?values.reduce((a,b)=>a+b,0)/n:null;
+};
+const sessionTime=at=>new Date(at+28800000);
+function tradingMinutes(at){
+ if(!rawDay(at))return null;
+ const china=sessionTime(at);
+ const minute=china.getUTCHours()*60+china.getUTCMinutes()+china.getUTCSeconds()/60;
+ return Math.min(120,Math.max(0,minute-570))+Math.min(120,Math.max(0,minute-780));
+}
+function dailyBar(bar,history){
+ return {...bar,...dailyMeasureFields(bar,history),turnover:quantity(bar.turnover)};
+}
+function historyWindow(row,history,day,now,session,cutoff){
+ if(!day||!session||!session(day))return [];
+ if(!history?.rows?.length||dailySecurityIdentity(history,row.code)!=='matched'||!rawDay(history.receivedAt)||contaminated(history,row.code,now)||
+    !dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return [];
+ const bars=history.rows,prior=[];
+ // A newly fetched adjusted series cannot be used as if it was known on an
+ // older session. Only a same-day reference can align raw and adjusted prices.
+ if(!dailyEvidenceAvailable(history,history.receivedAt)||history.receivedAt>cutoff||rawDay(history.receivedAt)>day||bars.at(-1).date>day)return [];
+ for(let i=bars.length-1;i>=0&&prior.length<60;i--){
+  const bar=bars[i];
+  if(!isAShareCalendarDate(bar.date)||i&&bar.date<=bars[i-1].date||contaminated(bar,row.code,now))return [];
+  if(bar.date===day)continue;
+  if(bar.knownAt>cutoff||bar.availableAt>cutoff)return [];
+  // An incomplete live tail is not a veto over settled earlier sessions.
+  // Stop at the first unconfirmed bar; do not splice across a gap.
+  if(!assessDailyBarFinality(bar.date,{observedAt:history.receivedAt,now:history.receivedAt}).usable||
+     !dailyKlineResearchEvidenceValid(i===bars.length-1?history:{},{rows:[bar],observedAt:history.receivedAt,now}))break;
+  prior.push(bar);
+ }
+ let date=day,valid=[];
+ for(const bar of prior){
+  const expected=shiftSession(date,-1,session);
+  if(bar.date!==expected||bar.suspended||bar.halt)break;
+  valid.push(dailyBar(bar,history));date=bar.date;
+ }
+ return valid.reverse();
+}
+function shiftSession(day,step,session){
+ let time=Date.parse(day+'T04:00:00Z');
+ for(let i=0;i<31;i++){
+  time+=step*86400000;
+  const date=aShareCalendarDate(time);
+  if(session(date))return date;
+ }
+ return null;
+}
+function levelsAt(prior,price,reference,aligned){
+ if(!aligned)return {levels:null,levelReason:'原始报价与历史价格口径未对齐'};
+ if(prior.length<25||!prior.every(hasPrices))return {levels:null,levelReason:'不足 25 根连续有效的已完成周期或价格缺失'};
+ const levels=computeLevels(prior,price,null,null,{technical:true,reference});
+ return {levels,levelReason:levels?.reason??null};
+}
+function stockMeasurements(row,history,{now=Date.now(),session,withLevels=true}={}){
+ const original=measureAt(row,history,now,session,withLevels,row.quoteAt);
+ // A later download may explain a settled close. It cannot change the
+ // original tick's indicators or become a retrospective signal.
+ if(withLevels&&original.quoteRecordId&&tradingMinutes(row.quoteAt)===240&&
+    history?.receivedAt>row.quoteAt&&history.receivedAt<=now&&
+    rawDay(history.receivedAt)===rawDay(row.quoteAt)&&
+    assessDailyBarFinality(rawDay(row.quoteAt),{observedAt:row.quoteAt,now}).usable){
+   const review=measureAt(row,history,now,session,true,history.receivedAt);
+   if(review.volumeStats.historyThrough&&review.volumeStats.status==='close'){
+     original.closeReview={code:row.code,tradeDate:rawDay(row.quoteAt),quoteRecordId:original.quoteRecordId,
+      quoteAt:row.quoteAt,computedAt:now,volumeStats:review.volumeStats,levels:review.levels,levelReason:review.levelReason,
+      retrospective:true,canTrade:false,canNotify:false};
+   }
+ }
+ return original;
+}
+function measureAt(row,history,now,session,withLevels,cutoff){
+ const q=quoteObservationView(row,now),day=rawDay(row.quoteAt);
+ const data=quoteNumbers(row),minutes=tradingMinutes(row.quoteAt);
+ const halted=!!(row.suspended||row.halt||row.tradable===false);
+ const valid=!!(day&&retainableQuote(row)&&data.price&&q.quoteSource&&rawDay(row.receivedAt)&&row.receivedAt>=row.quoteAt&&
+   row.receivedAt<=now&&day===q.tradeDate&&!contaminated(row,row.code,now)&&!data.volumeUnitConflict&&
+   (!row.priceBasis||row.priceBasis==='unadjusted')&&q.missingReason!=='conflicting-quote-evidence'&&session?.(day));
+ const prior=valid?historyWindow(row,history,day,now,session,cutoff):[];
+ const mean5=mean(prior,5,'volumeShares'),mean10=mean(prior,10,'volumeShares'),mean20=mean(prior,20,'volumeShares');
+ const avgTurnover5=mean(prior,5,'turnover');
+ const cumulative=halted?null:data.volumeShares;
+ const ratio=minutes>0?divide(cumulative,mean5*minutes/240):null;
+ const close=minutes===240;
+ const current=valid&&!halted&&q.quoteStatus==='recent-unverified'&&q.missingReason===null;
+ const reason=!valid?'行情身份、时点或交易日不可核验':halted?'停牌或不可交易':
+   minutes===0?'连续交易尚未开始':cumulative==null?'缺少成交量或明确单位':
+   mean5==null?'前 5 个完整交易日成交量不足':mean5===0?'历史均量为零':
+   !current&&!close?'盘中报价已过期，仅保留原时点测量':null;
+ const volRatio=current||close?ratio:null;
+ const volumeStats={
+  quoteAt:q.quoteAt,tradeDate:day,historyThrough:prior.at(-1)?.date??null,
+  historyReceivedAt:prior.length?history.receivedAt:null,historySource:prior.length?(history.src||history.source||null):null,
+  volumeChange:volRatio==null||!cumulative?null:volRatio>1?'放量':volRatio<1?'缩量':'持平',
+  priceChange:!valid||!cumulative||data.pct==null?null:data.pct>0?'上涨':data.pct<0?'下跌':'平盘',
+  unit:'shares',avgVolume5:rounded(mean5),avgVolume10:rounded(mean10),avgVolume20:rounded(mean20),
+  tradingMinutes:rounded(minutes),observedRatio:ratio,liveVolumeRatio:current&&!close?ratio:null,
+  dayVolumeMultiple:close?divide(cumulative,mean5):null,averageVolume5To20:divide(mean5,mean20),
+  amountMultiple:!halted&&data.amountRangeStatus!=='review'?divide(data.amountYuan,mean(prior,5,'amountYuan')):null,
+  avgTurnover5:rounded(avgTurnover5),turnoverMultiple:!halted?divide(data.turnover,avgTurnover5):null,
+  status:ratio==null?'unavailable':close?'close':current?'intraday':'stale',reason
+ };
+ const priceRecordId=quoteRecordId(row);
+ const sourceFields={};
+ // Preserve separately named observations for detail inspection. Do not
+ // overwrite the original elapsed-volume formula or grant a current use.
+ if(valid&&priceRecordId)for(const key of ['speed','volumeRatio','fiveMinuteChangePct']){
+  const proof=providerQuoteEvidence(row,key,now);
+  if(proof)sourceFields[key]={...proof,canNotify:false,canTrade:false};
+ }
+ const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
+ if(valid&&row.quoteSource==='tencent'){
+  const check=require('./quote-evidence').tencentQuoteCheck(row,now,volRatio);
+  if(check)result.tencentFieldCheck=check;
+ }
+ if(withLevels){
+  const basis=history?.adjust??history?.adjustment??history?.priceBasis;
+  const aligned=valid&&!halted&&row.priceBasis==='unadjusted'&&basis==='qfq'&&positive(data.preClose)&&
+    sameQuotedPrice(prior.at(-1)?.close,data.preClose);
+  Object.assign(result,levelsAt(prior,data.price,data.preClose,aligned));
+  if(result.levels)Object.assign(result.levels,{period:'day',priceBasis:basis,referenceDay:prior.at(-1).date});
+ }
+ return result;
+}
+
+// Legacy quote inputs use a fraction through 1 and percentage points above 1.
+// Explicit units take precedence. Do not round the fraction across rule thresholds.
+function profitEvidence(stock,rows){
+ const supplied=stock?.profitRatio!=null;
+ const raw=supplied?stock.profitRatio:calcProfitRatio(rows);
+ const unit=supplied?(stock.profitRatioUnit??(finite(raw)&&raw>1?'percent':'ratio')):'ratio';
+ const value=finite(raw)&&raw>=0?(unit==='percent'||unit==='%'?raw/100:unit==='ratio'?raw:null):null;
+ if(value==null||value>1)return {profitRatio:null,profitRatioBasis:null};
+ return {profitRatio:value,profitRatioBasis:!supplied?'turnover-model':unit==='ratio'?'snapshot-ratio':'snapshot-percent'};
+}
+module.exports={shiftSession,dailyBar,mean,levelsAt,profitEvidence,stockMeasurements,tradingMinutes,
+ finite,positive,quantity,rounded,rawDay,
  comparisonWitnesses,contaminated,pairedVolume,quoteNumbers,providerWitness,comparisonFields,hasPrices,comparableConflict};

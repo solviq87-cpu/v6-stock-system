@@ -1,0 +1,200 @@
+import {h,updateReadout,scrubSensitiveString} from './ui.js';
+import {poolArchiveDate} from './pool-receipt.mjs';
+import {checkPlanSummary} from './market.js';
+
+const quick=['auction','relay-first','relay-second','relay-next'];
+const stateNames={idle:'未扫描',running:'扫描中',ready:'扫描完成',unavailable:'缺少数据',
+ partial:'部分完成',expired:'已过期',error:'扫描异常'};
+const poolNames={complete:'已扫描',partial:'部分完成',unavailable:'缺少数据',insufficient:'资料不足',
+ expired:'已过期',error:'扫描异常',retained:'留存记录'};
+const text=value=>typeof value==='string'&&value.trim().length>0;
+const words=values=>Array.isArray(values)&&values.every(text);
+const describe=values=>values.map(scrubSensitiveString).join(' · ');
+const time=(t,now)=>t===null||Number.isSafeInteger(t)&&t>0&&t<=now;
+const distinct=(values,key)=>new Set(values.map(r=>r[key])).size===values.length;
+const allowed=r=>r?.canNotify===false&&r.canRecommend===false&&r.canTrade!==true&&
+ !r.withdrawn&&!r.revoked&&!r.conflict&&!r.invalid;
+function checkedItems(rows,day,now){
+ return Array.isArray(rows)&&rows.every(r=>allowed(r)&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&
+  (r.symbol==null||r.symbol===r.code)&&text(r.name)&&r.day===day&&text(r.signalId)&&
+  (r.score===null||Number.isFinite(r.score))&&
+  ['scoreBasis','reasons','risks','invalidation'].every(k=>words(r[k]))&&
+  time(r.sourceAt,now)&&time(r.selectedAt,now)&&
+  (r.sourceAt==null||r.selectedAt==null||r.sourceAt<=r.selectedAt))&&
+  distinct(rows,'signalId');
+}
+function checkedPlans(plans,day,now){
+ if(!plans)return {issue:'尚未取得可核实的次日计划。'};
+ const valid=plans.day===day&&checkedItems(plans.main,day,now)&&checkedItems(plans.relay,day,now)&&
+  distinct([...plans.main,...plans.relay],'signalId');
+ if(!valid)return {issue:'计划日期或名单待核实。'};
+ const review=checkPlanSummary({...plans,date:plans.day,picked:plans.main});
+ if(review.issue)return review;
+ return review.apply?{...plans,applyDate:review.apply}:{issue:'适用交易日待核实。'};
+}
+// Preserve each producer's scope. An unavailable pool has no numerical
+// count. An incomplete sibling cannot erase an independently valid result.
+export function checkedPools(data,now=Date.now()){
+ const pools=data?.pools,day=data?.day;
+ if(data?.ok!==true||data.canNotify!==false||data.canRecommend===true||
+   !Object.hasOwn(stateNames,data.status)||!text(day)||poolArchiveDate(day)!==day||
+   day>new Date(now+28800000).toISOString().slice(0,10)||!time(data.completedAt,now)||
+   data.version!==null&&!text(data.version)||!Array.isArray(pools)||pools.length!==22||
+   !pools.every(p=>text(p?.id)&&/^[a-z0-9-]+$/.test(p.id)&&text(p.label)&&text(p.group))||
+   !distinct(pools,'id')||!quick.every(id=>pools.some(p=>p.id===id)))throw Error('选股日期或范围待核实');
+ const published=['ready','partial'].includes(data.status);
+ let malformed=false;
+ const rows=pools.map(p=>{
+  const asOf=p.day??day;
+  if(!Object.hasOwn(poolNames,p.status)||!words(p.missing)||!checkedItems(p.items,asOf,now)||
+    !text(asOf)||poolArchiveDate(asOf)!==asOf||asOf>day||asOf!==day&&p.status!=='retained'||
+    (p.status==='complete'?p.count!==p.items.length:p.count!==null)||
+    ['error','insufficient','unavailable'].includes(p.status)&&p.items.length||
+    p.canNotify===true||p.canRecommend===true){
+   malformed=true;
+   return {id:p.id,label:p.label,group:p.group,status:'error',count:null,items:[],missing:['名单或凭证待重新核对']};
+  }
+  if(!published&&['partial','complete'].includes(p.status)){
+   return {...p,status:data.status==='expired'?'expired':'retained',count:null};
+  }
+  return p;
+ });
+ const status=malformed&&published?'partial':data.status;
+ return {day,completedAt:data.completedAt,status,active:published,pools:rows,
+  plans:published?checkedPlans(data.plans,day,now):{issue:'当前批次未确认，暂无适用计划。'}};
+}
+export function resultLabel(pool){
+ if(pool.status==='complete'&&pool.count===pool.items.length)return pool.count+' 只';
+ if(pool.status==='partial'&&pool.items.length)return '已列 '+pool.items.length+' 只';
+ return poolNames[pool.status]||'待核实';
+}
+const hasRows=p=>p.items.length>0&&['complete','partial'].includes(p.status);
+const groupButtons=(rows)=>{
+ const groups=new Map();
+ for(const item of rows){
+  if(!groups.has(item.group))groups.set(item.group,[]);
+  groups.get(item.group).push(item);
+ }
+ return groups;
+};
+
+export function createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,renderWatch}){
+ let snapshot=null,selected=null,generation=0,limit=4;
+ function card(item,label){
+  const score=item.score==null?'评分待核实':item.score+' 分';
+  return h('article',{class:'card pick-row',dataset:{code:item.code,signalId:item.signalId}},
+   h('div',{class:'pool-head'},symbol(item),copyButton(item.code),watchButton(item.code)),
+   h('div',{class:'badges'},h('span',{class:'tag'},label),item.day,h('strong',{class:'score'},score)),
+   line(describe(item.reasons)||'入选依据待核实','reason'),
+   line('风险 · '+(describe(item.risks)||'风险资料待核实'),'warn'),
+   line('失效 · '+(describe(item.invalidation)||'条件待核实'),'muted'),
+   line('入选 · '+stamp(item.selectedAt),'small muted'),
+   h('details',{},h('summary',{},'评分依据与数据时间'),
+    line(describe(item.scoreBasis)||'评分依据待核实'),
+    line('源端时间 · '+stamp(item.sourceAt)+'（北京时间）'),
+    line('后续表现待核实','muted')));
+ }
+ function watchCard(code){
+  if(!snapshot?.active)return null;
+  for(const pool of snapshot.pools){
+   if(pool.id==='focused'||!hasRows(pool))continue;
+   const row=pool.items.find(r=>r.code===code);
+   if(row)return card(row,pool.label);
+  }
+  return null;
+ }
+ function select(id){
+  selected=id;limit=4;
+  navigate('home');render();
+  const detail=$('selectionDetail');
+  if(!detail.hidden)detail.focus({preventScroll:true});
+ }
+ function button(pool,shortcut=false){
+  const size=hasRows(pool)||['complete','retained'].includes(pool.status)?resultLabel(pool):'';
+  const label=shortcut&&pool.id==='auction'?'竞价共振':pool.label;
+  return action([h('span',{},label),size&&h('strong',{},size)],()=>select(pool.id),'selection-choice',{
+   dataset:{selectionPool:pool.id},'aria-controls':'selectionDetail',
+   'aria-pressed':String(selected===pool.id),'aria-label':label+' · '+resultLabel(pool)});
+ }
+ function cards(items,label){
+  return h('div',{class:'selection-list'},items.map(r=>card(r,label)));
+ }
+ function planNodes(){
+  const p=snapshot.plans;
+  if(p.issue)return [line(p.issue,'muted')];
+  return [line('生成 '+p.day+' · 适用 '+p.applyDate+' · 收盘观察','small muted'),
+   ...[['main','主推'],['relay','高风险接力']].map(([key,label])=>
+    h('section',{dataset:{plan:key}},
+     h('h3',{class:key==='relay'?'warn':''},label),
+     p[key].length?cards(p[key],label):line('本次计划未列股票','muted')))];
+ }
+ function poolNodes(pool){
+  const nodes=[];
+  if(pool.missing.length)nodes.push(line(describe(pool.missing),'small warn'));
+  if(pool.items.length){
+   nodes.push(cards(pool.items.slice(0,limit),pool.label));
+   if(limit<pool.items.length)nodes.push(action('继续查看 · 剩余 '+(pool.items.length-limit)+' 只',()=>{
+    limit+=12;renderDetail();
+   },'text-btn more-results'));
+  }
+  return nodes;
+ }
+ function renderDetail(){
+  const host=$('selectionDetail'),plan=selected==='plan';
+  const pool=snapshot?.pools.find(p=>p.id===selected);
+  $('selectionPlan').setAttribute('aria-pressed',String(plan));
+  if(!snapshot||!plan&&!pool){host.replaceChildren();host.hidden=true;return;}
+  const title=plan?'次日计划':pool.label+' · '+resultLabel(pool);
+  const extra=plan?'':pool.status==='partial'?'（部分完成）':
+    pool.status==='retained'?' · '+(pool.day||snapshot.day):'';
+  const close=action('收起',()=>{
+   selected='';render();$('allPools').focus({preventScroll:true});
+  });
+  host.hidden=false;
+  updateReadout(host,h('div',{class:'pool-head'},h('h2',{class:'card-title'},title+extra),close),
+   ...(plan?planNodes():poolNodes(pool)));
+ }
+ function render(){
+  const groups=$('selectionGroups'),shortcuts=$('selectionShortcuts');
+  $('selectionPlan').disabled=!snapshot;
+  if(!snapshot){
+   groups.replaceChildren(line('选股池名单待重新核对。','muted'));shortcuts.replaceChildren();
+   $('selectionStatus').textContent='选股结果暂时无法核实，请刷新。';
+   $('selectionStatus').title='';
+   $('selectionDay').textContent='待核实';
+   $('allPools').textContent='全部 22 池 ›';
+  }else{
+   const {pools,day,completedAt,status}=snapshot;
+   const note=day+' · '+stateNames[status];
+   const listed=pools.filter(hasRows).length;
+   const history=pools.some(p=>p.status==='retained'&&p.items.length);
+   $('allPools').textContent='全部 22 池'+(listed?' · '+listed+' 池有记录':history?' · 有留档':'')+' ›';
+   $('selectionDay').textContent=note;
+   $('selectionStatus').textContent=note+(completedAt?' · '+stamp(completedAt).slice(-8):'');
+   $('selectionStatus').title=completedAt?'计算完成于 '+stamp(completedAt)+'（北京时间）':'未取得完成时间';
+   const ordered=quick.map(id=>pools.find(p=>p.id===id));
+   updateReadout(shortcuts,...ordered.map(p=>button(p,true)));
+   const sections=Array.from(groupButtons(pools),([name,group])=>h('section',{},
+    h('h2',{class:'selection-group-title'},name),h('div',{class:'selection-choices'},group.map(p=>button(p)))));
+   updateReadout(groups,...sections);
+  }
+  renderDetail();
+ }
+ async function read(){
+  if(!active())return;
+  const request=++generation;
+  try{
+   const result=await api('/api/selection/pools');
+   if(!active()||request!==generation)return;
+   const next=checkedPools(result);
+   if(!snapshot||next.day!==snapshot.day){selected=null;limit=4;}
+   snapshot=next;
+   if(selected===null&&next.active)selected=next.pools.find(hasRows)?.id??null;
+  }catch{
+   if(!active()||request!==generation)return;
+   snapshot=null;
+  }
+  render();renderWatch();
+ }
+ return {read,watchCard,showPlan:()=>select('plan')};
+}

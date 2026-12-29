@@ -232,7 +232,7 @@ function save(sourceCurrent) {
     d.cursorReceipt=cursorReceipt(d);
     validateModel({...d,updatedAt},VER,['zt','hit']);
     const bytes=JSON.stringify({...d,updatedAt});
-    source.commit(d,bytes,checkModel=>require('./src/core/market-data-center').atomicWrite(DB_FILE,bytes,{
+    source.commit(d,bytes,checkModel=>require('./src/core/atomic-write').atomicWrite(DB_FILE,bytes,{
       beforeRename(){
         checkModel();
         // A cooperative pass can outlive or lose a K-line receipt after it

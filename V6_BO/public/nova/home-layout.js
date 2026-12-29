@@ -1,3 +1,4 @@
+import {createSelectionPools} from './selection-pools.js';
 import {h,icon,createThemePreference} from './ui.js';
 import {createTianshuSession} from './tianshu-session.mjs';
 import {getSession} from './client.js';
@@ -15,6 +16,7 @@ const status={idle:'未扫描',running:'扫描中',complete:'已扫描',partial:
 let page='home',authority,scan,review,reviewTab='previous',filter='positive',rule=null;
 let watchItems=null,watchGeneration=0,changingWatch=false,request=0,reading=false,refreshPending=false;
 let selection={},timer;
+const pools=createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,renderWatch});
 function toast(message){
  if(!active())return;
  text('toast',message);$('toast').classList.add('show');
@@ -31,7 +33,9 @@ function navigate(next){
  page=next;
  for(const el of all('[data-go]'))pressed(el,el.dataset.go===page);
  for(const el of all('.view'))el.classList.toggle('active',el.id==='view-'+page);
- $('dayToolbar').hidden=page==='account';
+ const controls=page==='home'?'dailyControls':page==='strategies'?'ruleControls':'datedControls';
+ $(controls).append($('dayToolbar'),$('dataNotice'));
+ $('datedControls').hidden=page==='account';
  if(page==='review')void loadReview();
  if(page==='push')renderWatch();
  if(page==='account')renderAccount();
@@ -58,6 +62,8 @@ function setupShell(){
  $('devicePanel').ontoggle=()=>{if($('devicePanel').open)void loadDevices();};
  $('privatePanel').ontoggle=()=>{if($('privatePanel').open)void loadPrivate();};
  $('reload').onclick=()=>void refresh();
+ $('allPools').onclick=()=>navigate('strategies');
+ $('selectionPlan').onclick=pools.showPlan;
  $('prevDay').onclick=()=>step(-1);
  $('nextDay').onclick=()=>step(1);
  $('sessionDay').onchange=e=>void choose({kind:scan.kind,day:e.target.value});
@@ -163,7 +169,7 @@ function resultCard(row){
 }
 function renderWatch(){
  text('watchCount',watchItems?'共 '+watchItems.size+' 只 · 按所选日线核对':'跟踪名单暂时无法核实');
- $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>resultCard(scan?.rows.get(r.code)||r)));
+ $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>pools.watchCard(r.code)||resultCard(scan?.rows.get(r.code)||r)));
 }
 function renderResults(){
  if(!scan)return;
@@ -191,7 +197,7 @@ function renderStrategies(){
  }
  $('ruleList').replaceChildren(...(rules.size?[...rules.values()].map(item=>
   action([h('span',{},item.label),h('span',{class:'muted'},item.codes.size+' 只 ›')],()=>{
-   rule=item;navigate('home');renderResults();
+   rule=item;navigate('home');renderResults();$('dailyTitle').scrollIntoView({block:'start'});
   },'stock-link')):[line('所选日暂无可查看的命中依据','empty')]));
  const steady=scan?.steadyUp;
  text('steady',steady?.reason||status[steady?.status]||'未判定');
@@ -376,7 +382,7 @@ async function choose(wanted,background=false,initial=null){
 async function refresh(){
  if(!active())return;
  if(reading){refreshPending=true;return;}
- await Promise.all([choose(selection,true),readWatch()]);
+ await Promise.all([choose(selection,true),readWatch(),pools.read()]);
 }
 async function start(){
  if(!getSession())return end();
@@ -388,8 +394,8 @@ async function start(){
   return;
  }
  setupShell();document.body.classList.remove('booting');
- await Promise.all([readWatch(),choose({},false,authority)]);
- observeMarket({read:refresh,visible:()=>document.visibilityState==='visible',readPersonal:readWatch});
+ await Promise.all([readWatch(),choose({},false,authority),pools.read()]);
+ observeMarket({read:refresh,visible:()=>document.visibilityState==='visible',readPersonal:()=>Promise.all([readWatch(),pools.read()])});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refresh();});
  addEventListener('pageshow',e=>{if(e.persisted)void refresh();});
 }

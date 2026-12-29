@@ -179,7 +179,7 @@ function limitMapReceipt(state,now=Date.now()){
  const rows=state?.ztPool,date=normalizeDay(state?.ztDay);
  if(!Array.isArray(rows)||!rows.length||!date)return null;
  const batch=rows[0]?.poolEvidence,at=batch?.receivedAt;
- const {retainedPoolRow,usableBoardReceipt}=require('./live-fourteen-evidence');
+ const {retainedPoolRow,usableBoardReceipt}=require('./limit-receipt-gates');
  const excluded=state.ztExcluded;
  const removed=normalizeDay(excluded?.day)===date&&Array.isArray(excluded.items)&&
     excluded.items.length===excluded.count?excluded.items:[];

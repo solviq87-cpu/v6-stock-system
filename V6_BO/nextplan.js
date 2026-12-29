@@ -11,7 +11,7 @@
 
 const A = require('./analysis.js');   // 复用统一的涨停口径（纯函数模块，无副作用）
 const {createParticipationPlan,evaluateParticipationPlan,verifyPlanIntegrity}=require('./src/core/participation-plan');
-const {digest}=require('./src/core/research-workspace-store');
+const {digest}=require('./src/core/research-json-value');
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pct1 = v => (v == null || !isFinite(v) ? null : +(+v).toFixed(1));

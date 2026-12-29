@@ -20,13 +20,13 @@ function auctionReviewQuery(params,credential,isTradingDay,now=Date.now()){
 }
 
 // The historical HTTP reader leaves the active producer and durable repair alone.
-function readAuctionArchive(files){
+function readAuctionArchive(files,{privateOnly=false}={}){
  const rows=new Map(),conflicts=new Set();
  let readable=0,unavailableArchives=0;
  for(const file of files){
   let records;
   try{
-   records=readBoundedJson(file,{maxBytes:32*1024*1024,localOnly:true,rejectPublic:true});
+   records=readBoundedJson(file,{maxBytes:32*1024*1024,localOnly:true,rejectPublic:true,requireMode600:privateOnly});
    if(!Array.isArray(records))throw Error('竞价信号留档格式无效');
   }catch(error){
    if(error.code!=='ENOENT')unavailableArchives++;
