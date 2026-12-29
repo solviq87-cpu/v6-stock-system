@@ -80,7 +80,9 @@ async function main(){
     await p.locator('#refreshCapsule').waitFor({state:'visible'});
     await p.waitForTimeout(450);
     const activate=async el=>mobile?el.tap():el.click();
-    await activate(p.locator('[data-go="opp"]:visible').first());
+    await activate(p.locator('#homeFocusNote'));
+    await p.locator('#view-opp').waitFor({state:'visible'});
+    await p.waitForTimeout(450);
     async function tab(id){
      const el=p.locator('#poolTabs [data-pool-key="'+id+'"]').first();
      if(!await el.isVisible())await activate(el.locator('xpath=ancestor::details').locator('summary'));
@@ -129,6 +131,13 @@ async function main(){
     await both(v=>v.advance(t,auto));
    }
 
+   await verify('home-entry',({shown,check})=>{
+    check(shown.active==='focused'&&shown.detail.includes('重点跟踪池'),'home destination');
+   });
+   await both(async v=>{
+    await v.activate(v.p.locator('[data-go="home"]:visible').first());
+    await v.activate(v.p.locator('[data-go="opp"]:visible').first());
+   });
    // One published selection, changing display-only prices. Preserve the
    // actual cache order on retries and never overwrite the original record.
    function tick(t,price,pct,withdraw=false){
@@ -197,6 +206,26 @@ async function main(){
     await expect('unfocus','focused',0,true);
     await both(v=>v.tab('ranked'));
     await expect('ranked','ranked',0,true);
+    // Keep a different pool selected before using each shortcut. Opening
+    // the directory alone must never substitute ranked for an empty watch.
+    await both(async v=>{
+     if(n===2){
+      await v.activate(v.p.locator('[data-go="home"]:visible').first());
+      await v.p.locator('#homeFocusNote').waitFor({state:'visible'});
+      if(!(await v.p.locator('#homeFocusNote').innerText()).includes('重点 0 只'))bad.push(v.width+' visible home count');
+      if(v.width===1440&&!(await v.p.locator('#deskStampC03').innerText()).includes('重点 0 只'))bad.push('1440 visible desk count');
+      assert(await v.p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await v.activate(v.p.locator('#homeFocusNote'));
+     }else{
+      await v.activate(v.p.locator('#searchBtn'));
+      await v.p.locator('#searchInput').fill('重点跟踪');
+      await v.activate(v.p.locator('#searchResults').getByText('功能：重点跟踪',{exact:true}));
+     }
+     await v.p.locator('#view-opp').waitFor({state:'visible'});
+     await v.p.waitForTimeout(450);
+    });
+    await expect(n===2?'home-after-ranked':'search-after-ranked','focused',0,true);
+    await both(v=>v.tab('ranked'));
     const withdrawn=structuredClone(changed);withdrawn.candidatePool[0].withdrawn=true;
     if(n===2)withdrawn.candidateScanReceipt.finishedAt=t+7100;
     await update(t+14000,withdrawn);

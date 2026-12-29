@@ -6505,6 +6505,16 @@ document.addEventListener("click",function(e){
   }
   if(b?.dataset.catalog==="C01"){setDrawer(true);return}
   if(b?.dataset.catalog==="C05"){$("#searchBtn").click();return}
+  // The home and feature-search shortcuts promise the watch list. Other
+  // directory links keep their existing tab or open the default ranking.
+  if(isLive()&&b?.matches("#homeExtras [data-anchor=poolTabs],#searchResults [data-anchor=poolTabs]")){
+    if(!editorMenu())return toast("重点跟踪需要所有者权限");
+    const index=POOLS.findIndex(p=>p.id==="focused");
+    if(index<0)return toast("重点跟踪入口暂不可用");
+    curPool=index;go("opp","poolTabs");
+    if(index!==0)renderPools();
+    return;
+  }
   if(b){go(b.getAttribute("data-go"),b.getAttribute("data-anchor"))}
 });
 
