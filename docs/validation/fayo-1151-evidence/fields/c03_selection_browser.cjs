@@ -3,6 +3,7 @@
 // server, real routes, no provider access. Never a new acceptance or live tick.
 // Append --digest to interrupt only /api/state and verify all decisions on
 // the real digest path, including an independently refused revoked device.
+// Use --index-clock for populated paused and disconnected phase transitions.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||'V6_BO');
@@ -10,7 +11,8 @@ const {createFixture}=require(path.join(root,'tests/helpers/v6-studio-fixture'))
 const {scanCoverage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence}=require(path.join(root,'src/core/candidate-scan-coverage'));
 const source=fs.readFileSync(path.join(root,'server.js'),'utf8'),anchor='const HD = createHoldings(';
 assert(source.includes(anchor));
-const now=Date.parse('2026-12-28T10:03:00+08:00'),day='2026-12-28';
+const indexClock=process.argv.includes('--index-clock'),day='2026-12-28';
+const now=Date.parse(day+(indexClock?'T11:29:58':'T10:03:00')+'+08:00');
 const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
 const original=fs.readFileSync(path.join(__dirname,'../c03-boundary/replay/readback.cjs'),'utf8');
 const start=original.indexOf('const setup='),end=original.indexOf('\n(async()=>',start);
@@ -28,6 +30,84 @@ function batch(n,t,code='600000'){
  const b=forDay(new Date(t+28800000).toISOString().slice(0,10)).changes(n,t,code);
  for(const row of b.candidatePool)Object.assign(row,{score:89,paths:['交易量确认'],pathWhy:['原始成交额充足']});
  return b;
+}
+// Optional C02/C03 session-boundary checks with real state/digest responses
+// and isolated input. Keep the default no-index scenario unchanged.
+function indexBatch(n,t){
+ const b=batch(n,t);
+ b.idxRt={at:t-150,items:[['1.000001','上证',1],['0.399001','深成',0],
+   ['0.399006','创业板',-1],['1.000688','科创50',2]].map(([code,name,pct])=>({
+     code,name,price:3000+n,quoteSource:'tencent-index',quoteMode:'index-observation',
+     quoteAt:t-450,receivedAt:t-350,pct,tradeDate:day}))};
+ return b;
+}
+async function checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest}){
+ const at=t=>Date.parse(day+'T'+t+'+08:00');
+ const read=async(label,time,expected,refresh=false)=>{
+  clock(time);
+  await both(async({p,c,width,failed,responses,errors})=>{
+   await c.setOffline(!refresh&&label!=='morning');
+   await p.clock.setFixedTime(time);
+   if(refresh){
+    const next=p.waitForResponse(r=>new URL(r.url()).pathname===supplyPath);
+    await p.locator('#refreshNow').evaluate(el=>el.click());
+    assert.equal((await next).status(),200);
+   }
+   await p.waitForTimeout(500);
+   const text=await p.evaluate(()=>{
+    const keys=['capMarketState','capState','pulseStamp','deskPulseStamp','deskStampC02',
+      'deskStampC03','semSource','keySub','homeFocusNote'];
+    return Object.fromEntries(keys.map(k=>[k,document.getElementById(k)?.textContent.trim()]));
+   });
+   const r=responses.at(-1);
+   assert.equal(r.status,200);assert(r.edit&&r.auth&&r.day===day);
+   assert.equal(r.index,4);
+   if(viaDigest)assert(failed.length>0&&failed.every(method=>method==='GET'));
+   assert.equal(text.capMarketState,expected);
+   assert.match(text.capState,/已暂停/);
+   assert.equal(text.pulseStamp,text.deskPulseStamp);
+   assert(text.pulseStamp.includes(expected));
+   assert(text.semSource.includes(day));
+   if(expected==='时段待核'){
+    assert.doesNotMatch(text.pulseStamp+text.capState+text.deskStampC03,/盘中|休市快照|15 秒内逐股报价/);
+    if(label==='open'){
+     assert.match(text.deskStampC03,/时段待核 · 仅供回看/);
+     assert.doesNotMatch(text.keySub,/下一开市/);
+    }else{
+     assert.match(text.deskStampC02,/仅供回看|未判定/);
+     assert.match(text.deskStampC03,/暂无重点股/);
+    }
+   }else if(expected==='盘中'){
+    assert.equal(r.trading,true);
+    assert.match(text.deskStampC03,/15 秒内逐股报价 1\/1/);
+   }else{
+    assert.equal(r.trading,false);
+    assert(text.deskStampC03.includes(expected+'快照'));
+    assert.match(text.homeFocusNote,/快照重点 1 只/);
+    assert.match(text.keySub,/下一开市/);
+   }
+   assert.deepEqual(errors,[]);
+   console.log(JSON.stringify({label,width,source:supplyPath,index:r.index,
+    session:expected,disconnected:!refresh&&label!=='morning',synthetic:true,pass:true}));
+  });
+ };
+ assert.deepEqual(views.map(v=>v.width),[390,1440]);
+ await read('morning',now,'盘中');
+ await read('break',at('11:30:00'),'时段待核');
+ await read('pastBreak',at('11:30:20'),'时段待核');
+ await read('readBreak',at('11:30:21'),'午休',true);
+ await read('open',at('13:00:00'),'时段待核');
+ const pm=at('13:00:01'),near=at('14:56:58'),end=at('14:59:58');
+ await supply(pm,indexBatch(2,pm));
+ await read('readAfternoon',pm,'盘中',true);
+ await supply(near,indexBatch(3,near));
+ await read('beforeAuction',near,'盘中',true);
+ await read('auction',at('14:57:00'),'盘中');
+ await supply(end,indexBatch(4,end));
+ await read('preClose',end,'盘中',true);
+ await read('close',at('15:00:00'),'时段待核');
+ await read('pastClose',at('15:00:20'),'时段待核');
+ await read('readClose',at('15:00:21'),'休市',true);
 }
 function checkNetwork(){
  const network=os.networkInterfaces();
@@ -56,7 +136,7 @@ async function main(){
  const supplyPath=viaDigest?'/api/mobile-digest':'/api/state';
  try{
   const login=await x.relogin('pair');assert(login.body?.ok);
-  const initial=batch(1,now);
+  const initial=indexClock?indexBatch(1,now):batch(1,now);
   await supply(now,initial);
   const browser=await chromium.launch({executablePath:process.env.FAYO_CHROME||'/usr/bin/chromium'});
   try{
@@ -89,6 +169,10 @@ async function main(){
     await p.locator('#refreshCapsule').waitFor({state:'visible'});
     await p.waitForTimeout(450);
     const activate=async el=>mobile?el.tap():el.click();
+    if(indexClock){
+     await p.locator('#pauseBtn').evaluate(el=>el.click());
+     return {width,p,c,failed,responses,errors};
+    }
     await activate(p.locator('#homeFocusNote'));
     await p.locator('#view-opp').waitFor({state:'visible'});
     await p.waitForTimeout(450);
@@ -129,6 +213,11 @@ async function main(){
    }));
    const both=(fn)=>Promise.all(views.map(fn));
 
+   if(indexClock){
+    await checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest});
+    assert(!fs.existsSync(path.join(x.tmp,'deny-collection')));
+    return;
+   }
    async function verify(label,inspect){
     await both(async v=>{
      const result=await v.read(label);

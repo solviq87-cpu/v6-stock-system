@@ -581,6 +581,27 @@ export function focusDisplayEnd(at){
  const end=minute>=555&&minute<690?690:minute>=780&&minute<900?900:null;
  return end===null?null:at-elapsed+end*60000;
 }
+export function sameDisplaySession(at,now){
+ const end=focusDisplayEnd(at);
+ return end!==null&&priceTime(now)&&at<=now&&now<end;
+}
+// Expire the session label independently of the age of a retained index.
+// A local timer can retire the label. Only a server receipt can restore it.
+export function indexDisplaySession(state,now=Date.now()){
+ const clock=state?.marketClock,read=state?.now,pending='时段待核';
+ if(!clock||!priceTime(now)||!priceTime(read)||read>now||
+    clock.day!==chinaDay(now)||chinaDay(read)!==clock.day||
+    typeof clock.openDay!=='boolean'||typeof clock.trading!=='boolean'||
+    clock.trading!==state.trading)return pending;
+ if(clock.trading)return clock.openDay&&clock.nextOpenAt==null&&sameDisplaySession(read,now)?'盘中':pending;
+ const next=clock.nextOpenAt;
+ if(!priceTime(next)||next<=now)return pending;
+ if(!clock.openDay)return '休市';
+ const start=Date.parse(clock.day+'T00:00:00+08:00');
+ if(now<start+555*60000&&next===start+555*60000)return '休市';
+ if(read>=start+690*60000&&now<start+780*60000&&next===start+780*60000)return '午休';
+ return read>=start+900*60000&&chinaDay(next)>clock.day?'休市':pending;
+}
 // The provider deadline is inclusive. UI repaint timers use the first
 // unavailable millisecond. Neither the browser clock nor a later receipt
 // can extend the original observation's lifetime.

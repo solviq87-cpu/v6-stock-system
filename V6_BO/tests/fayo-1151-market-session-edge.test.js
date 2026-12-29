@@ -58,3 +58,47 @@ test('MD36 STATE01 an empty live display expires on the same boundary and accept
  assert.equal(missingLocalMarket(lunch,at('13:00:00')),null);
  assert.equal(missingLocalMarket(input('13:00:00',true),at('13:00:00')).session,'盘中');
 });
+test('STATE01 C03 paused index receipt cannot name a new session without a new state or digest',async()=>{
+ const {indexDisplaySession:session}=await import('../public/nova/market-evidence.js');
+ const live=t=>({now:at(t),trading:true,marketClock:{day,openDay:true,trading:true,nextOpenAt:null}});
+ const unknown='时段待核',before=live('11:29:58');
+ assert.equal(session(before,at('11:29:59.999')),'盘中');
+ for(const t of ['11:29:57','11:30:00','11:30:00.001','12:59:59','13:00:00','14:59:59'])
+  assert.equal(session(before,at(t)),unknown,t);
+ const lunch={now:at('11:30:00'),trading:false,marketClock:{day,openDay:true,trading:false,nextOpenAt:at('13:00:00')}};
+ assert.equal(session(lunch,at('11:30:00')),'午休');
+ assert.equal(session(lunch,at('12:59:59.999')),'午休');
+ assert.equal(session(lunch,at('13:00:00')),unknown);
+ for(const t of ['13:00:00','14:56:59.999','14:57:00','14:59:59.999']){
+  assert.equal(session(live(t),at(t)),'盘中');
+  assert.equal(session(live(t),at('15:00:00')),unknown);
+ }
+ const close={now:at('15:00:00'),trading:false,marketClock:{...lunch.marketClock,nextOpenAt:at('09:15:00','2026-12-30')}};
+ assert.equal(session(close,at('15:00:00')),'休市');
+ assert.equal(session(close,at('00:00:00','2026-12-30')),unknown);
+ assert.equal(session({...close,now:lunch.now},at('15:00:01')),unknown);
+ assert.equal(session({...lunch,marketClock:close.marketClock},at('12:15:00')),unknown);
+ const pre={...close,now:at('08:00:00'),marketClock:{...lunch.marketClock,nextOpenAt:at('09:15:00')}};
+ assert.equal(session(pre,at('09:14:59.999')),'休市');
+ assert.equal(session(pre,at('09:15:00')),unknown);
+ const holiday={...close,now:at('08:00:00'),marketClock:{...close.marketClock,openDay:false}};
+ assert.equal(session(holiday,at('10:00:00')),'休市');
+ for(const patch of [{now:null},{now:at('09:01:00')},{now:at('11:30:01')},{now:'1234'},{trading:false},
+   {marketClock:{...before.marketClock,openDay:false}},{marketClock:{...before.marketClock,nextOpenAt:lunch.now}},
+   {marketClock:{...before.marketClock,day:'2026-12-28'}}])
+  assert.equal(session({...before,...patch},before.now),unknown);
+});
+test('STATE01 retained index dates cannot satisfy the C02 current clock after a session boundary',async()=>{
+ const {sameDisplaySession:same}=await import('../public/nova/market-evidence.js');
+ for(const [from,to] of [['11:29:58','11:30:00'],['14:59:58','15:00:00']]){
+  assert.equal(same(at(from),at(to)-1),true);
+  assert.equal(same(at(from),at(to)),false);
+  assert.equal(same(at(from),at(to)+1),false);
+  assert.equal(same(at(from),at(from)-1),false);
+ }
+ assert.equal(same(at('11:29:59'),at('13:00:00')),false);
+ assert.equal(same(at('12:59:59'),at('13:00:00')),false);
+ assert.equal(same(at('14:56:59'),at('14:57:00')),true);
+ assert.equal(same(at('14:59:55'),at('14:59:55','2026-12-30')),false);
+ assert.equal(same(at('14:59:55'),NaN),false);
+});
