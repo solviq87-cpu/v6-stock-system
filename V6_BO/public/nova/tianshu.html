@@ -7116,7 +7116,11 @@ async function fetchChan(c,manual){
       var note=$("#degradeNote");
       c.failure=err.message||"读取失败";
       note.classList.add("show");
-      if(manual||c.fails===1)toast(c.failure);
+      // A verified local gap already has a persistent explanation on the
+      // screen. Repeating it over the next search obscures the stock rows.
+      if(currentReceipt?.marketGap?.detail===c.failure){
+        if(manual)toast("暂无行情");
+      }else if(manual||c.fails===1)toast(c.failure);
     }
   }finally{
     c.fetching=false;c.left=c.period;
