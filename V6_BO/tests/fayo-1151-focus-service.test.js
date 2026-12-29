@@ -50,7 +50,7 @@ function interceptWire(wall){
   });
  };
 }
-async function service(t,start,wall=false){
+async function service(t,start,wall=false,count=2){
  assert.ok(scheduled);
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-36-time-'));
  const clockFile=path.join(tmp,'now');
@@ -84,7 +84,7 @@ async function service(t,start,wall=false){
    S.candidatePool=S.stocks.map(({code})=>({code}));
    ${timer}`).replace(finish,finish+output+'return;');
  const timeControl=wall?{clockOffsetMs:start-Date.now()}:{clockFile};
- const f=await createFixture({serverSource,count:2,...timeControl,extraGuard:'('+interceptWire.toString()+')('+wall+');'});
+ const f=await createFixture({serverSource,count,...timeControl,extraGuard:'('+interceptWire.toString()+')('+wall+');'});
  t.after(()=>f.close());
  let token=f.token;
  const local=name=>path.join(f.tmp,name);
@@ -132,6 +132,29 @@ test('MD36 actual isolated monitor pairs same stock and source, reports repeated
  assert.equal(later.currentSession.latestAges.receiptsOver10s,2);
  assert.equal(later.currentSession.latestAges.sourceAgeMs.max,11002);
  assert.equal(s.calls().length,4);
+});
+test('MD36 22 synthetic securities separate repeated source clocks, late receipts and malformed rows',async t=>{
+ const at=time('10:20:00'),s=await service(t,at,false,22);
+ const times=Array.from({length:22},(_,i)=>at-i%3*1000);
+ const read=async(offset,stamps)=>(await s.read(at+offset,stamps)).currentSession;
+ const first=await read(0,times);
+ assert.deepEqual(first.latest,{requested:22,auditable:22,eligible15s:22});
+ const second=await read(5000,times.map((v,i)=>i===5?v:v+5000));
+ assert.equal(second.timing.sourceRepeated,1);
+ assert.equal(second.timing.received5To10,22);
+ assert.equal(second.timing.advancedReceived5To10,21);
+ const late=await read(15001,times.map(v=>v+15000));
+ assert.equal(late.timing.receivedOver10,22);
+ assert.equal(late.timing.advancedReceived5To10,21);
+ assert.deepEqual(late.timing.receivedGapMs,{count:44,min:5000,max:10001});
+ // This wire only accepts whole source seconds. The remaining 19 rows
+ // were physically supplied, so they are invalid, never absent.
+ const mixed=await read(20001,times.map((_,i)=>at+20000-i*100));
+ assert.equal(mixed.invalid,19);assert.equal(mixed.noRow,0);
+ assert.deepEqual(mixed.latest,{requested:22,auditable:22,eligible15s:3});
+ assert.equal(mixed.timing.advancedReceived5To10,24);
+ assert.equal(s.published().rows,3);
+ assert.doesNotMatch(JSON.stringify(mixed),/"\d{6}"|sample|quoteSource|pairToken/);
 });
 test('MD36 actual market-tick does not dispatch in lunch, and a closing auction remains available without becoming a continuous pair',async t=>{
  const start=time('11:29:55');

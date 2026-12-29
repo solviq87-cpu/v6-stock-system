@@ -2178,6 +2178,12 @@ async function fetchBatchSnapshot(codes) {
       return;
     }
     if(report)for(const code of wanted)report.set(code,'noRow');
+    // A matched but unusable wire row is distinct from a missing row.
+    // Count it in this provider's existing diagnostics only. Later valid
+    // observations, conflicts and transport outcomes take precedence.
+    const noteInvalid=code=>{
+      if(report?.get(code)==='noRow')report.set(code,'invalid');
+    };
     for(const code of wanted)(spare?txAttempted:emAttempted).add(code);
     const trace=spare&&report?{states:new Map()}:null;
     const reconcile=aborted=>{
@@ -2190,7 +2196,7 @@ async function fetchBatchSnapshot(codes) {
       }
     };
     try {
-      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,trace}:evidenceOptions), now = Date.now();
+      const rows = await fetchRows(wanted,fastMonitor?{monitor:true,noteEndpoint,noteInvalid,trace}:evidenceOptions), now = Date.now();
       reconcile(false);
       refresh(now);
       collect(rows, wanted, now, provider);
@@ -2567,7 +2573,7 @@ async function fetchBatchSnapshotEM(codes) {
   const matches=d=>typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d);
   if(!monitor)return data.filter(d=>matches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
     .map(d=>{const row=normalizeStock(d,{receivedAt});return wire?markWire(row,wire):row;});
-  const rows=[],deadlines=new Map(),denied=new Set();
+  const rows=[],deadlines=new Map(),denied=new Set(),noteInvalid=arguments[1]?.noteInvalid;
   const {quoteConstraints,quoteConstraintsBlock}=require('./src/core/quote-observation-view');
   const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
   const {aShareCalendarDate}=require('./src/core/a-share-calendar');
@@ -2603,6 +2609,7 @@ async function fetchBatchSnapshotEM(codes) {
     if(!matches(d))continue;
     const key=d.f12+'|'+sourceQuoteTimeSeconds(d.f124);
     if(invalidSpotPayload(d,'eastmoney',receivedAt)){
+      noteInvalid?.(d.f12);
       denied.add(key);
       continue;
     }
@@ -2611,7 +2618,7 @@ async function fetchBatchSnapshotEM(codes) {
     // original receipt across copies and before projecting to spot fields.
     for(const source of [...envelope,d]){
       const limits=declaredLimits(source,row);
-      if(!limits)denied.add(key);
+      if(!limits){noteInvalid?.(d.f12);denied.add(key);}
       else if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
     }
     rows.push({key,row});
@@ -3018,7 +3025,8 @@ async function collectTencentBlocks(requested,options){
     const request=options.incremental&&!options.monitor?{requestedCodes:[...codes]}:{};
     let rows,failed=false,notDispatched=false;
     try{
-      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint,focusWire:options.monitor===true});
+      rows=await fetchBatchSnapshotTx(codes,{wire:true,noteEndpoint:options.noteEndpoint,focusWire:options.monitor===true,
+        noteInvalid:options.monitor===true?options.noteInvalid:undefined});
       if(trace){
         for(const code of codes)trace.states.set(code,'noRow');
         for(const r of rows)trace.states.set(r.code,'returned');
@@ -3095,9 +3103,10 @@ async function fetchBatchSnapshotTx(codes) {
       while ((m = re.exec(text))) {
         const f = m[2].split('~');
         // A Shanghai index and a Shenzhen equity can share the same six digits.
-        if (!wanted.has(m[1]) || m[0].slice(2, 4) !== txMarket(m[1]) || f.length < 46 || f[2] !== m[1]) continue;
+        if (!wanted.has(m[1]) || m[0].slice(2, 4) !== txMarket(m[1])) continue;
+        if (f.length < 46 || f[2] !== m[1]) {options?.noteInvalid?.(m[1]);continue;}
         const price = observedFlowNumber(f[3]);
-        if (price === null || price <= 0) continue;
+        if (price === null || price <= 0) {options?.noteInvalid?.(m[1]);continue;}
         const scaled = (value, places = 0) => {
           const number = observedFlowNumber(value);
           if(number===null||places===0)return number;

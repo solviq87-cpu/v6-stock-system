@@ -5,8 +5,8 @@ const fs=require('node:fs'),path=require('node:path');
 const {createRequire}=require('node:module');
 const file=require.resolve('./batch-quote-publication.test.js');
 const source=fs.readFileSync(file,'utf8');
-const {harness,quote}=Function('require','__dirname',source.slice(0,source.indexOf('\ntest('))+
- '\nreturn {harness,quote};')(createRequire(file),path.dirname(file));
+const {harness,quote,wire:quoteLine}=Function('require','__dirname',source.slice(0,source.indexOf('\ntest('))+
+ '\nreturn {harness,quote,wire};')(createRequire(file),path.dirname(file));
 const at=s=>Date.parse('2026-12-29T'+s+'+08:00'),start=at('10:00:00');
 const ids=['000001','000002'];
 const spot=(f12,t=start)=>({f12,f13:0,f14:'sample',f2:10,f3:0,f5:200,f6:200000,f124:t/1000});
@@ -253,4 +253,61 @@ test('MD36 malformed source time on one declared stock does not invalidate anoth
   assert.equal(view(h).latest.eligible15s,1);
   assert.equal(view(h).latest.requested,2);
  }
+});
+
+test('MD36 count identifiable but rejected rows separately from actual silence, without promoting an invalid quote',async()=>{
+ const codes=Array.from({length:22},(_,i)=>String(i+1).padStart(6,'0'));
+ for(const order of ['forward','reverse']){
+  const diff=codes.map((code,i)=>spot(code,start-i*100));
+  if(order==='reverse')diff.reverse();
+  const s=sourceDay(harness({now:start,rawEM:async()=>({data:{diff}}),secondary:async()=>[]}));
+  const rows=await trigger(s,codes);
+  assert.deepEqual(Array.from(rows,r=>r.code),[codes[0],codes[10],codes[20]]);
+  const primary=view(s),backup=view(s,'tencent');
+  assert.equal(primary.inWindow,3);assert.equal(primary.noRow,0);assert.equal(primary.invalid,19);
+  assert.equal(backup.noRow,19);assert.equal(backup.invalid,0);
+  assert.equal(primary.coveragePct,13.64);
+  assert.deepEqual(s.secondaryCalls,[codes.filter((_,i)=>i%10!==0)]);
+  assert.doesNotMatch(JSON.stringify(primary),/"\d{6}"|sample|quoteSource|pairToken/);
+ }
+});
+test('MD36 invalid matched primary does not erase the original provider outcome when the backup recovers',async()=>{
+ const first=ids[0],other=ids[1];
+ for(const patch of [{authorized:false},{validUntil:start-1},{quality:{withdrawn:true}},{f124:null}]){
+  const packet={data:{diff:[{...spot(first),...patch},spot(other)]}};
+  const s=sourceDay(harness({now:start,rawEM:async()=>packet}));
+  const rows=await trigger(s);
+  assert.deepEqual(Array.from(rows,r=>[r.code,r.quoteSource]),[[first,'tencent'],[other,'eastmoney']]);
+  const a=view(s),b=view(s,'tencent');
+  assert.deepEqual([a.inWindow,a.invalid,a.noRow,a.requested],[1,1,0,2]);
+  assert.deepEqual([b.inWindow,b.invalid,b.noRow,b.requested],[1,0,0,1]);
+ }
+});
+test('MD36 a wrong-market symbol is not a matching row, a malformed Tencent body is identifiable, a valid duplicate wins',async()=>{
+ const [a,b]=ids;
+ for(const corrupt of ['v_sz'+a+'="truncated";',quoteLine(a,start,{3:'bad'}),quoteLine(a,start,{2:b})]){
+  for(const rescue of [true,false]){
+   const rawTx=async()=>Buffer.from([corrupt,quoteLine(b,start).replace('v_sz','v_sh'),rescue?quoteLine(a,start):''].join('\n'));
+   const s=sourceDay(harness({now:start,rawTx}));
+   const result=await trigger(s),q=view(s,'tencent');
+   assert.equal(q.requested,2);
+   assert.equal(result.length,rescue?1:0);
+   assert.deepEqual([q.invalid,q.noRow,q.inWindow],[rescue?0:1,1,rescue?1:0]);
+  }
+ }
+});
+test('MD36 invalid private identities never enter the aggregate window',async()=>{
+ const [privateCode,visibleCode]=ids;
+ const s=sourceDay(harness({now:start,rawEM:async()=>({data:{diff:[{...spot(privateCode),authorized:false},spot(visibleCode)]}}),
+  rawTx:async()=>Buffer.from(quoteLine(privateCode,start,{3:'invalid'}))}));
+ const rows=await s.api.fetchBatchSnapshot(ids,{monitor:true,privateOnly:new Set([privateCode])});
+ assert.deepEqual(Array.from(rows,x=>x.code),[visibleCode]);
+ const q=view(s);
+ assert.deepEqual([q.requested,q.inWindow,q.noRow,q.invalid],[1,1,0,0]);
+ const tx=s.api.backoffStats().focusQuotes.tencent;
+ for(const empty of [tx,tx.currentSession]){
+  assert.deepEqual([empty.batches,empty.asOf,empty.coveragePct],[0,null,null]);
+  for(const k of ['requested','invalid','noRow','lastRoute'])assert.equal(Object.hasOwn(empty,k),false);
+ }
+ assert.equal(tx.currentSession.latest,null);
 });
