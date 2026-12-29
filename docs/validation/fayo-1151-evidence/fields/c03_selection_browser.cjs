@@ -1,6 +1,8 @@
 'use strict';
 // #168 POOL01 / POOL10 / C03. Synthetic inputs over the original isolated
 // server, real routes, no provider access. Never a new acceptance or live tick.
+// Append --digest to interrupt only /api/state and verify all decisions on
+// the real digest path, including an independently refused revoked device.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const root=path.resolve(process.argv[2]||'V6_BO');
@@ -50,6 +52,8 @@ async function main(){
  }
  const bad=[];
  const url='http://127.0.0.1:'+x.port;
+ const viaDigest=process.argv.includes('--digest');
+ const supplyPath=viaDigest?'/api/mobile-digest':'/api/state';
  try{
   const login=await x.relogin('pair');assert(login.body?.ok);
   const initial=batch(1,now);
@@ -60,11 +64,15 @@ async function main(){
     const mobile=width===390;
     const c=await browser.newContext({viewport:{width,height:mobile?844:920},hasTouch:mobile,isMobile:mobile,timezoneId:'Asia/Shanghai',serviceWorkers:'block'});
     await c.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
-    const p=await c.newPage(),responses=[],errors=[];
+    const p=await c.newPage(),responses=[],errors=[],failed=[];
+    if(viaDigest)await p.route(url+'/api/state',r=>{
+     failed.push(r.request().method());
+     return r.fulfill({status:503,json:{error:'isolated primary failure',ok:false}});
+    });
     await p.addInitScript(tok=>{if(sessionStorage.pair)return;sessionStorage.pair='yes';localStorage.setItem('qd_device',tok);localStorage.setItem('qd_role','edit')},login.body.deviceToken);
     p.on('pageerror',e=>errors.push(e.name+': '+e.message.slice(0,70)));
     p.on('response',async r=>{
-     if(new URL(r.url()).pathname!=='/api/state')return;
+     if(new URL(r.url()).pathname!==supplyPath)return;
      try{const j=await r.json(),d=j.dashboard;
       responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,trading:j.marketClock?.trading,close:j.closeSession?.day,
         retained:j.snapshotRetained,frozen:j.marketFrozen,at:d?.observedAt,finished:d?.candidateDisplay?.finishedAt,pending:d?.candidateDisplay?.pending,
@@ -102,6 +110,7 @@ async function main(){
        overflow:face?face.scrollWidth-face.clientWidth:0,
        active:document.querySelector('#poolTabs [data-pool-key].active')?.dataset.poolKey};
      },mobile);
+     if(viaDigest)assert.ok(failed.length>0&&failed.every(m=>m==='GET'));
      const live=responses.at(-1),row=live?.rows?.[0]||{};
      const failures=[];
      const check=(ok,name)=>{if(!ok){failures.push(name);bad.push(width+' '+label+' '+name)}};
@@ -111,7 +120,7 @@ async function main(){
      return {label,width,live,row,shown,check,failures};
     }
     async function advance(t,auto=false){
-     const r=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/state',{timeout:14000});
+     const r=p.waitForResponse(r=>new URL(r.url()).pathname===supplyPath,{timeout:14000});
      await p.clock.setFixedTime(t);
      if(!auto)await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
      await r;await p.waitForTimeout(420);
@@ -252,7 +261,7 @@ async function main(){
    async function offline(t){
     await both(async v=>{
      await v.c.setOffline(true);
-     const fail=v.p.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
+     const fail=v.p.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname===supplyPath});
      await v.p.clock.setFixedTime(t);
      await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
      await fail;await v.p.waitForTimeout(480);
@@ -334,7 +343,7 @@ async function main(){
    const denied=await x.request('/api/lock/revoke','POST',{confirm:true,id},owner.body.token);
    assert.equal(denied.body?.revoked,1);
    await both(async v=>{
-    const denied=v.p.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===403);
+    const denied=v.p.waitForResponse(r=>new URL(r.url()).pathname===supplyPath&&r.status()===403);
     await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await denied;
     await v.p.getByText('进入绯曜',{exact:true}).first().waitFor();

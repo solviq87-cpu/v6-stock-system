@@ -19538,15 +19538,14 @@ function buildMobileDigest(includePrivate = false) {
   const poolDated=dated(ztDay)&&Array.isArray(D.ztPool)&&
     (zt.length>0||D.ztDayProbed===true&&excluded?.day===ztDay&&count(excluded.count)!==null);
   const sectors = D.sectors || [];
-  const {isSnapshot,snapshotDay}=display.meta;
   return {
     dashboard: {...require('./src/core/dashboard-view').dashboardView(newsEvidenceVisibleState(D),mood,Date.now(),dashboardPushMeta(includePrivate)),...display.meta},
+    // Apply the same field dates and freeze state before the shared
+    // closing-card reader decides whether an overlay is permissible.
+    ...display.meta,
     marketRecovery:marketRecovery().display(),
     now: Date.now(),
-    trading: display.meta.trading,
     ready: marketReady(),
-    isSnapshot,
-    snapshotDay,
     stocksAt: D.stocksAt || 0,
     stocksAgeSec: D.stocksAt ? Math.max(0, Math.round((Date.now() - D.stocksAt) / 1000)) : null,
     mood: mood ? { advice: mood.advice, verdict: mood.verdict, why: mood.why, note: mood.note, mood: mood.mood, upN: mood.upN, downN: mood.downN, ztN: mood.ztN, dtN: mood.dtN, boardHard: mood.boardHard, boardWeak: mood.boardWeak, boardBrkMissing: mood.boardBrkMissing, boardHardRate: mood.boardHardRate } : null,

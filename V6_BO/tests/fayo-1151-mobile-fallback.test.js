@@ -15,8 +15,10 @@ test('mobile fallback carries only current request authority and the shared cloc
   assert.equal(phone.body.authenticated,true);
   assert.match(phone.headers['cache-control'],/\bprivate\b/);
   assert.match(phone.headers['cache-control'],/\bno-store\b/);
-  for(const k of ['snapshotSchemaVersion','sessionRole','marketClock','trading','stocksAt','snapshotDay'])
+  for(const k of ['snapshotSchemaVersion','sessionRole','marketClock','trading','stocksAt','snapshotDay',
+    'snapshotRetained','marketFrozen','snapshotCapturedAt','snapshotFieldDays','snapshotSource','isSnapshot','canTrade'])
    assert.deepEqual(phone.body[k],state.body[k],k);
+  assert.equal(phone.body.canTrade,false);
   for(const k of ['observedAt','snapshotVersion','counts','mood'])
    assert.deepEqual(phone.body.dashboard[k],state.body.dashboard[k],k);
   assert.doesNotMatch(phone.raw,new RegExp(token));
