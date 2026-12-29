@@ -1,3 +1,7 @@
+## 2026-12-29 · #168 个人工作台 personal.5
+
+接续 `integration/fayo-1151-personal-governance-20261229` 最新提交。按 [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 北京时间 18:11 的[40 卡清单](docs/validation/fayo-1151-personal-governance/scope.md)和 18:19 的报价补充执行。旧 1229 项仅存档。安装源 `722ce318ee1f7b5677cf43f7d361fe3270c16fa0`。见[安装、验证、限制与回退](docs/validation/fayo-1151-personal-governance/personal5/README.md)。共享报价、原 22 池、按许可采集、私密离线审核和学习复核已接入。实际自动供数、新的正式信号登记、本人收件和实机仍未验收。严禁以历史资料补资格，未授权实发、自动改权、交易、合并或部署。
+
 ## 2026-12-29 · #168 个人策略选股候选 personal.4
 
 按 17:30 所有者要求保留竞价、连板接力、22 个股票池以及原选股因子。开发分支 `integration/fayo-1151-personal-governance-20261229`，安装包源提交 `2660dcc00dcc9406001799397367414bf920915e`。请从分支最新提交继续，勿把历史日线观察当成正式候选。原 [22 池接线核对](docs/validation/fayo-1151-personal-governance/pools.md) 已更新，见 [安装、测试与未通过项](docs/validation/fayo-1151-personal-governance/validation.md)。

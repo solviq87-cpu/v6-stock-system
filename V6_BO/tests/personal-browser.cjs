@@ -178,7 +178,7 @@ async function simulate(){
   await go('push');assert.match(await p.locator('#watchList').innerText(),/涨 \+4\.00%/);
   await p.locator('#searchBtn').click();await p.locator('#searchInput').fill('隔离下跌');
   assert.match(await p.locator('#searchResults').innerText(),/跌 -2\.00%/);
-  await p.keyboard.press('Escape');
+  await p.locator('#searchFold [data-dismiss]').click();await p.locator('#searchFold').waitFor({state:'hidden'});
   await p.evaluate(()=>window.restoreTestFetch());await go('home');await p.locator('#reload').click();
   await panel.locator('.price-line').first().waitFor({state:'detached'});
   report.priceDisplay='isolated response in browser only';

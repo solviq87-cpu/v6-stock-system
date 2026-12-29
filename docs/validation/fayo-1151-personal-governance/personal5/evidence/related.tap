@@ -1,0 +1,664 @@
+TAP version 13
+# Subtest: final batch publication uses original 15-second boundary rather than freshness labels
+ok 1 - final batch publication uses original 15-second boundary rather than freshness labels
+  ---
+  duration_ms: 19.022668
+  type: 'test'
+  ...
+# Subtest: a recent label cannot authorize missing source, invalid price or invalid reception evidence
+ok 2 - a recent label cannot authorize missing source, invalid price or invalid reception evidence
+  ---
+  duration_ms: 48.901564
+  type: 'test'
+  ...
+# Subtest: final publication preserves each source row and reception time without mutating its input
+ok 3 - final publication preserves each source row and reception time without mutating its input
+  ---
+  duration_ms: 5.295824
+  type: 'test'
+  ...
+# Subtest: a quote that was future at reception cannot become usable just because publication waited
+ok 4 - a quote that was future at reception cannot become usable just because publication waited
+  ---
+  duration_ms: 4.636064
+  type: 'test'
+  ...
+# Subtest: live batch publication does not cross the Beijing trading date even inside 15 seconds
+ok 5 - live batch publication does not cross the Beijing trading date even inside 15 seconds
+  ---
+  duration_ms: 3.764518
+  type: 'test'
+  ...
+# Subtest: duplicate and unexpected provider rows keep one latest complete row per requested stock
+ok 6 - duplicate and unexpected provider rows keep one latest complete row per requested stock
+  ---
+  duration_ms: 3.553547
+  type: 'test'
+  ...
+# Subtest: a stale successful primary cannot occupy the symbol and block a fresh secondary
+ok 7 - a stale successful primary cannot occupy the symbol and block a fresh secondary
+  ---
+  duration_ms: 4.353499
+  type: 'test'
+  ...
+# Subtest: an EM quote expiring while Tencent serves other stocks gets one bounded recovery attempt
+ok 8 - an EM quote expiring while Tencent serves other stocks gets one bounded recovery attempt
+  ---
+  duration_ms: 4.412572
+  type: 'test'
+  ...
+# Subtest: recovery cannot loop or request a Tencent stock twice when waiting expires another result
+ok 9 - recovery cannot loop or request a Tencent stock twice when waiting expires another result
+  ---
+  duration_ms: 3.670074
+  type: 'test'
+  ...
+# Subtest: Tencent 61-stock serial batches reclassify early rows at the final clock
+ok 10 - Tencent 61-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 20.676437
+  type: 'test'
+  ...
+# Subtest: Tencent 121-stock serial batches reclassify early rows at the final clock
+ok 11 - Tencent 121-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 42.853139
+  type: 'test'
+  ...
+# Subtest: Tencent 220-stock serial batches reclassify early rows at the final clock
+ok 12 - Tencent 220-stock serial batches reclassify early rows at the final clock
+  ---
+  duration_ms: 17.490257
+  type: 'test'
+  ...
+# Subtest: a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+ok 13 - a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+  ---
+  duration_ms: 12.086787
+  type: 'test'
+  ...
+# Subtest: a first Tencent batch failure does not prevent later stocks from succeeding
+ok 14 - a first Tencent batch failure does not prevent later stocks from succeeding
+  ---
+  duration_ms: 3.939442
+  type: 'test'
+  ...
+# Subtest: Tencent all-batch failure remains an error after all bounded batches have been attempted
+ok 15 - Tencent all-batch failure remains an error after all bounded batches have been attempted
+  ---
+  duration_ms: 3.72142
+  type: 'test'
+  ...
+# Subtest: a 6000-stock Tencent outage stops after four consecutive request failures
+ok 16 - a 6000-stock Tencent outage stops after four consecutive request failures
+  ---
+  duration_ms: 5.191928
+  type: 'test'
+  ...
+# Subtest: Tencent preserves an earlier successful batch when four later failures stop a large request
+ok 17 - Tencent preserves an earlier successful batch when four later failures stop a large request
+  ---
+  duration_ms: 11.501447
+  type: 'test'
+  ...
+# Subtest: HTTP success resets the consecutive failure budget and healthy 100-batch requests stay complete
+ok 18 - HTTP success resets the consecutive failure budget and healthy 100-batch requests stay complete
+  ---
+  duration_ms: 782.450154
+  type: 'test'
+  ...
+# Subtest: Tencent direct history rows preserve unknown and original future times without execution permission
+ok 19 - Tencent direct history rows preserve unknown and original future times without execution permission
+  ---
+  duration_ms: 3.177182
+  type: 'test'
+  ...
+# Subtest: Tencent direct input duplicates do not consume another batch or repeat an already requested stock
+ok 20 - Tencent direct input duplicates do not consume another batch or repeat an already requested stock
+  ---
+  duration_ms: 6.644047
+  type: 'test'
+  ...
+# Subtest: Tencent direct duplicate responses choose the latest valid complete row without mixing fields
+ok 21 - Tencent direct duplicate responses choose the latest valid complete row without mixing fields
+  ---
+  duration_ms: 3.340939
+  type: 'test'
+  ...
+# Subtest: Tencent dated history beats unknown or future duplicates and preserves requested output order
+ok 22 - Tencent dated history beats unknown or future duplicates and preserves requested output order
+  ---
+  duration_ms: 2.443617
+  type: 'test'
+  ...
+# Subtest: the real Tencent-to-primary wrapper filters serially expired rows instead of publishing stale labels
+ok 23 - the real Tencent-to-primary wrapper filters serially expired rows instead of publishing stale labels
+  ---
+  duration_ms: 11.699826
+  type: 'test'
+  ...
+# Subtest: fresh research fallback keeps canTrade false and is rechecked after preceding sources fail
+ok 24 - fresh research fallback keeps canTrade false and is rechecked after preceding sources fail
+  ---
+  duration_ms: 4.855476
+  type: 'test'
+  ...
+# Subtest: stale research fallback cannot bypass the final publication gate
+ok 25 - stale research fallback cannot bypass the final publication gate
+  ---
+  duration_ms: 2.430142
+  type: 'test'
+  ...
+# Subtest: raw quote and original Tencent batch consumers share the same request without merging different symbols
+ok 26 - raw quote and original Tencent batch consumers share the same request without merging different symbols
+  ---
+  duration_ms: 11.589555
+  type: 'test'
+  ...
+# Subtest: shared Tencent bytes retain one supplier receipt and detached buffers across consumers
+ok 27 - shared Tencent bytes retain one supplier receipt and detached buffers across consumers
+  ---
+  duration_ms: 2.980529
+  type: 'test'
+  ...
+# Subtest: a restricted primary cannot veto fresh independent secondary quotes
+ok 28 - a restricted primary cannot veto fresh independent secondary quotes
+  ---
+  duration_ms: 2.349116
+  type: 'test'
+  ...
+# Subtest: all-source restriction still rejects rather than returning a clean empty snapshot
+ok 29 - all-source restriction still rejects rather than returning a clean empty snapshot
+  ---
+  duration_ms: 3.019731
+  type: 'test'
+  ...
+# Subtest: governed full refresh rotates ordinary blocks, keeps focus late and never renews early grants
+ok 30 - governed full refresh rotates ordinary blocks, keeps focus late and never renews early grants
+  ---
+  duration_ms: 337.619306
+  type: 'test'
+  ...
+# Subtest: incremental collection repairs only missing identities and respects a source restriction
+ok 31 - incremental collection repairs only missing identities and respects a source restriction
+  ---
+  duration_ms: 13.560759
+  type: 'test'
+  ...
+# Subtest: the priority monitor uses bounded batches independently of the market sweep
+ok 32 - the priority monitor uses bounded batches independently of the market sweep
+  ---
+  duration_ms: 38.069233
+  type: 'test'
+  ...
+# Subtest: a full sweep coalesces scattered omissions without re-reading successful symbols
+ok 33 - a full sweep coalesces scattered omissions without re-reading successful symbols
+  ---
+  duration_ms: 103.853337
+  type: 'test'
+  ...
+# Subtest: 监控仅透传最终未救回的拒绝原因，旧价与冲突行不进入发布报价
+ok 34 - 监控仅透传最终未救回的拒绝原因，旧价与冲突行不进入发布报价
+  ---
+  duration_ms: 3.558723
+  type: 'test'
+  ...
+# Subtest: 已有过期证据在备用限频时仍能归因，拒绝不可变成正常空批
+ok 35 - 已有过期证据在备用限频时仍能归因，拒绝不可变成正常空批
+  ---
+  duration_ms: 2.931029
+  type: 'test'
+  ...
+# Subtest: 未选择监控诊断的调用不写入拒绝归因
+ok 36 - 未选择监控诊断的调用不写入拒绝归因
+  ---
+  duration_ms: 3.232014
+  type: 'test'
+  ...
+# Subtest: 重点监控按供应商最终发布时钟计数，备用救回、冲突和过期分列，不泄漏名单
+ok 37 - 重点监控按供应商最终发布时钟计数，备用救回、冲突和过期分列，不泄漏名单
+  ---
+  duration_ms: 12.761438
+  type: 'test'
+  ...
+# Subtest: 重点监控只保留最近128批且无返回不计成功
+ok 38 - 重点监控只保留最近128批且无返回不计成功
+  ---
+  duration_ms: 51.595626
+  type: 'test'
+  ...
+# Subtest: 重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟
+ok 39 - 重点时效区分实收间隔、重复原时点、复用回执、时间回退和真正零延迟
+  ---
+  duration_ms: 12.125936
+  type: 'test'
+  ...
+# Subtest: 重点当前时段分别核对读取时效、实收间隔、源时点推进与接收延迟
+ok 40 - 重点当前时段分别核对读取时效、实收间隔、源时点推进与接收延迟
+  ---
+  duration_ms: 7.299721
+  type: 'test'
+  ...
+# Subtest: 重点当前时段随官方交易日和连续时段切换，历史批次仍保留
+ok 41 - 重点当前时段随官方交易日和连续时段切换，历史批次仍保留
+  ---
+  duration_ms: 13.723274
+  type: 'test'
+  ...
+# Subtest: 重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对
+ok 42 - 重点时效不会跨无样本批、源切换、午休、交易日或未知日历配对
+  ---
+  duration_ms: 5.832444
+  type: 'test'
+  ...
+# Subtest: 重点时效排除矛盾、未核、撤下、过期、未来时点和拒发，保留原各批结果
+ok 43 - 重点时效排除矛盾、未核、撤下、过期、未来时点和拒发，保留原各批结果
+  ---
+  duration_ms: 5.520026
+  type: 'test'
+  ...
+# Subtest: 重点时效的成对样本两端都须位于 128 批窗口内
+ok 44 - 重点时效的成对样本两端都须位于 128 批窗口内
+  ---
+  duration_ms: 52.889019
+  type: 'test'
+  ...
+# Subtest: an unresolved primary conflict blocks older and equal backup ticks including research fallback
+ok 45 - an unresolved primary conflict blocks older and equal backup ticks including research fallback
+  ---
+  duration_ms: 6.826522
+  type: 'test'
+  ...
+# Subtest: same-clock turnover, capitalization, speed and funds disagreements never enter monitor output
+ok 46 - same-clock turnover, capitalization, speed and funds disagreements never enter monitor output
+  ---
+  duration_ms: 21.223199
+  type: 'test'
+  ...
+# Subtest: observation-only conflict witnesses expire during the remaining fallback reads
+ok 47 - observation-only conflict witnesses expire during the remaining fallback reads
+  ---
+  duration_ms: 2.592271
+  type: 'test'
+  ...
+# Subtest: monitor forwards disputed source endpoints even on failure or successful repair without leaking prices
+ok 48 - monitor forwards disputed source endpoints even on failure or successful repair without leaking prices
+  ---
+  duration_ms: 23.648163
+  type: 'test'
+  ...
+# Subtest: source correction survives latest-per-code reduction and expiration on both monitor suppliers
+ok 49 - source correction survives latest-per-code reduction and expiration on both monitor suppliers
+  ---
+  duration_ms: 18.827985
+  type: 'test'
+  ...
+# Subtest: expiry while waiting for another Tencent block is not a source correction
+ok 50 - expiry while waiting for another Tencent block is not a source correction
+  ---
+  duration_ms: 31.721746
+  type: 'test'
+  ...
+# Subtest: focused receipt separates unavailable, skipped, withheld and omitted symbols without granting a partial restricted batch
+ok 51 - focused receipt separates unavailable, skipped, withheld and omitted symbols without granting a partial restricted batch
+  ---
+  duration_ms: 58.150647
+  type: 'test'
+  ...
+# Subtest: a newly expired primary cannot reopen a restricted spare during the same acquisition
+ok 52 - a newly expired primary cannot reopen a restricted spare during the same acquisition
+  ---
+  duration_ms: 4.138787
+  type: 'test'
+  ...
+# Subtest: same-tick contradiction remains a conflict even after waiting past the time limit
+ok 53 - same-tick contradiction remains a conflict even after waiting past the time limit
+  ---
+  duration_ms: 3.971557
+  type: 'test'
+  ...
+# Subtest: a restricted spare retains independently completed full-market blocks and rechecks their publication time
+ok 54 - a restricted spare retains independently completed full-market blocks and rechecks their publication time
+  ---
+  duration_ms: 88.650078
+  type: 'test'
+  ...
+# Subtest: a primary trading flag cannot create a missing or malformed notification flag during full assembly
+ok 55 - a primary trading flag cannot create a missing or malformed notification flag during full assembly
+  ---
+  duration_ms: 171.589877
+  type: 'test'
+  ...
+# Subtest: focus retry refused locally cannot erase a completed block, a real missing row or an earlier transport failure
+ok 56 - focus retry refused locally cannot erase a completed block, a real missing row or an earlier transport failure
+  ---
+  duration_ms: 19.50963
+  type: 'test'
+  ...
+# Subtest: a held full-market spare still vetoes the supplement but cannot claim a new upstream denial
+ok 57 - a held full-market spare still vetoes the supplement but cannot claim a new upstream denial
+  ---
+  duration_ms: 3.350655
+  type: 'test'
+  ...
+# Subtest: source warnings preserve failure class and size without disclosing watched identities
+ok 58 - source warnings preserve failure class and size without disclosing watched identities
+  ---
+  duration_ms: 3.013096
+  type: 'test'
+  ...
+# Subtest: private-only quotes are not counted in the shared focus diagnostics
+ok 59 - private-only quotes are not counted in the shared focus diagnostics
+  ---
+  duration_ms: 2.440382
+  type: 'test'
+  ...
+# Subtest: sparse repeated monitor receipts recover only verified native observations, in either order
+ok 60 - sparse repeated monitor receipts recover only verified native observations, in either order
+  ---
+  duration_ms: 33.6774
+  type: 'test'
+  ...
+# Subtest: a single late supplier correction can retract a retained endpoint but never enters observations
+ok 61 - a single late supplier correction can retract a retained endpoint but never enters observations
+  ---
+  duration_ms: 51.967814
+  type: 'test'
+  ...
+# Subtest: a conflicting retained tick cannot be re-admitted by another supplier at that same time
+ok 62 - a conflicting retained tick cannot be re-admitted by another supplier at that same time
+  ---
+  duration_ms: 6.783465
+  type: 'test'
+  ...
+# Subtest: monitor batches keep a disputed original tick out until its source clock advances
+ok 63 - monitor batches keep a disputed original tick out until its source clock advances
+  ---
+  duration_ms: 58.497962
+  type: 'test'
+  ...
+# Subtest: raw quote envelopes, diff rows and normalized monitor rows cannot launder simulated prices
+ok 64 - raw quote envelopes, diff rows and normalized monitor rows cannot launder simulated prices
+  ---
+  duration_ms: 283.961819
+  type: 'test'
+  ...
+# Subtest: route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size
+ok 65 - route evidence is pinned before acquisition, stripped of private symbols and never inferred from an equal size
+  ---
+  duration_ms: 5.184535
+  type: 'test'
+  ...
+# Subtest: a partial sweep gives missing roster members the next spare blocks without reusing a quote
+ok 66 - a partial sweep gives missing roster members the next spare blocks without reusing a quote
+  ---
+  duration_ms: 380.621626
+  type: 'test'
+  ...
+# Subtest: C03 spare sweep positions preserve watch suffix, original roster and ten requests
+ok 67 - C03 spare sweep positions preserve watch suffix, original roster and ten requests
+  ---
+  duration_ms: 932.097084
+  type: 'test'
+  ...
+# Subtest: parses two complete pages and produces sourced breadth
+ok 68 - parses two complete pages and produces sourced breadth
+  ---
+  duration_ms: 16.4153
+  type: 'test'
+  ...
+# Subtest: rejects incomplete pagination without inventing breadth
+ok 69 - rejects incomplete pagination without inventing breadth
+  ---
+  duration_ms: 0.882625
+  type: 'test'
+  ...
+# Subtest: rejects changing universe size across pages
+ok 70 - rejects changing universe size across pages
+  ---
+  duration_ms: 4.704375
+  type: 'test'
+  ...
+# Subtest: rejects malformed gateway payload and invalid prices
+ok 71 - rejects malformed gateway payload and invalid prices
+  ---
+  duration_ms: 2.005393
+  type: 'test'
+  ...
+# Subtest: rejects gateway HTTP errors
+ok 72 - rejects gateway HTTP errors
+  ---
+  duration_ms: 2.363447
+  type: 'test'
+  ...
+# Subtest: rejects duplicate codes across pages instead of overstating completeness
+ok 73 - rejects duplicate codes across pages instead of overstating completeness
+  ---
+  duration_ms: 1.852364
+  type: 'test'
+  ...
+# Subtest: rejects short intermediate page even when later pages might compensate
+ok 74 - rejects short intermediate page even when later pages might compensate
+  ---
+  duration_ms: 0.985974
+  type: 'test'
+  ...
+# Subtest: does not interpret missing percent change as zero
+ok 75 - does not interpret missing percent change as zero
+  ---
+  duration_ms: 1.68647
+  type: 'test'
+  ...
+# Subtest: opening price evidence uses original f17 and f18 and leaves missing or invalid values absent
+ok 76 - opening price evidence uses original f17 and f18 and leaves missing or invalid values absent
+  ---
+  duration_ms: 1.162978
+  type: 'test'
+  ...
+# Subtest: fixed-scope breadth joins outstanding reads only and retries after sync or network errors
+ok 77 - fixed-scope breadth joins outstanding reads only and retries after sync or network errors
+  ---
+  duration_ms: 7.606597
+  type: 'test'
+  ...
+# Subtest: a report published after 16 seconds downgrades all initially fresh sources
+ok 78 - a report published after 16 seconds downgrades all initially fresh sources
+  ---
+  duration_ms: 95.123166
+  type: 'test'
+  ...
+# Subtest: at the exact freshness boundary both sources remain research-only fresh
+ok 79 - at the exact freshness boundary both sources remain research-only fresh
+  ---
+  duration_ms: 5.579253
+  type: 'test'
+  ...
+# Subtest: a regressed publication clock cannot preserve fresh statuses
+ok 80 - a regressed publication clock cannot preserve fresh statuses
+  ---
+  duration_ms: 18.21259
+  type: 'test'
+  ...
+# Subtest: EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge
+ok 81 - EM uses fixed unadjusted daily parameters, real CNY amount, lots to shares and response-time knowledge
+  ---
+  duration_ms: 10.822702
+  type: 'test'
+  ...
+# Subtest: auto makes one EM attempt then one TX; TX original day has no manufactured amount
+ok 82 - auto makes one EM attempt then one TX; TX original day has no manufactured amount
+  ---
+  duration_ms: 3.937363
+  type: 'test'
+  ...
+# Subtest: actual 120-bar TX dividend annotation shape retains extras only in exact raw evidence
+ok 83 - actual 120-bar TX dividend annotation shape retains extras only in exact raw evidence
+  ---
+  duration_ms: 4.539739
+  type: 'test'
+  ...
+# Subtest: parsed but rejected responses retain the same supplier raw bytes, identity and SHA
+ok 84 - parsed but rejected responses retain the same supplier raw bytes, identity and SHA
+  ---
+  duration_ms: 3.585525
+  type: 'test'
+  ...
+# Subtest: source outages are unknown and are never retried
+ok 85 - source outages are unknown and are never retried
+  ---
+  duration_ms: 0.643781
+  type: 'test'
+  ...
+# Subtest: actual raw UTF8 bytes determine SHA; conflicting injected json is ignored
+ok 86 - actual raw UTF8 bytes determine SHA; conflicting injected json is ignored
+  ---
+  duration_ms: 3.292199
+  type: 'test'
+  ...
+# Subtest: selected raw evidence reconstructs exact response bytes and hash including unsupported units
+ok 87 - selected raw evidence reconstructs exact response bytes and hash including unsupported units
+  ---
+  duration_ms: 6.148433
+  type: 'test'
+  ...
+# Subtest: response code, mandatory security identity and raw day identity are strict
+ok 88 - response code, mandatory security identity and raw day identity are strict
+  ---
+  duration_ms: 1.141971
+  type: 'test'
+  ...
+# Subtest: malformed OHLCV, missing fields, impossible ranges and invalid dates reject the response
+ok 89 - malformed OHLCV, missing fields, impossible ranges and invalid dates reject the response
+  ---
+  duration_ms: 4.518431
+  type: 'test'
+  ...
+# Subtest: missing real amount stays absent, actual zero volume and amount are preserved
+ok 90 - missing real amount stays absent, actual zero volume and amount are preserved
+  ---
+  duration_ms: 1.009522
+  type: 'test'
+  ...
+# Subtest: duplicate identical dates are deduplicated; conflicting or descending dates reject
+ok 91 - duplicate identical dates are deduplicated; conflicting or descending dates reject
+  ---
+  duration_ms: 1.965337
+  type: 'test'
+  ...
+# Subtest: future bars are excluded without changing dates; history length selects trailing actual sessions
+ok 92 - future bars are excluded without changing dates; history length selects trailing actual sessions
+  ---
+  duration_ms: 0.391559
+  type: 'test'
+  ...
+# Subtest: same-day bars wait until 15:10 China time; retain unclosed raw rows and receipt time
+ok 93 - same-day bars wait until 15:10 China time; retain unclosed raw rows and receipt time
+  ---
+  duration_ms: 0.573927
+  type: 'test'
+  ...
+# Subtest: an unclosed EM observation survives a failed fallback without entering research bars
+ok 94 - an unclosed EM observation survives a failed fallback without entering research bars
+  ---
+  duration_ms: 0.737641
+  type: 'test'
+  ...
+# Subtest: late historical bars are first observed at current receipt time, never at historical close
+ok 95 - late historical bars are first observed at current receipt time, never at historical close
+  ---
+  duration_ms: 1.458514
+  type: 'test'
+  ...
+# Subtest: old TX endpoint unverified STAR/BSE units remain unsupported, source identity retained
+ok 96 - old TX endpoint unverified STAR/BSE units remain unsupported, source identity retained
+  ---
+  duration_ms: 2.446147
+  type: 'test'
+  ...
+# Subtest: Beijing EM market zero and A-share input validation reject B shares/URLs/CDR/index codes
+ok 97 - Beijing EM market zero and A-share input validation reject B shares/URLs/CDR/index codes
+  ---
+  duration_ms: 4.946823
+  type: 'test'
+  ...
+# Subtest: transport rejects arbitrary endpoints, adjusted data and bad identity before any network
+ok 98 - transport rejects arbitrary endpoints, adjusted data and bad identity before any network
+  ---
+  duration_ms: 1.226492
+  type: 'test'
+  ...
+# Subtest: oversized/invalid raw bytes and backwards completion clock remain unknown
+ok 99 - oversized/invalid raw bytes and backwards completion clock remain unknown
+  ---
+  duration_ms: 1.830315
+  type: 'test'
+  ...
+# Subtest: adverse history payloads preserve raw evidence but publish no unadjusted bars
+ok 100 - adverse history payloads preserve raw evidence but publish no unadjusted bars
+  ---
+  duration_ms: 6.458948
+  type: 'test'
+  ...
+# Subtest: one click archives real bytes and current shapes without inventing historical eligibility
+ok 101 - one click archives real bytes and current shapes without inventing historical eligibility
+  ---
+  duration_ms: 234.841673
+  type: 'test'
+  ...
+# Subtest: duplicate capture keeps original knownAt/revision, while correction cannot change earlier reads
+ok 102 - duplicate capture keeps original knownAt/revision, while correction cannot change earlier reads
+  ---
+  duration_ms: 339.956749
+  type: 'test'
+  ...
+# Subtest: unchanged source observations can repair failed research publication without backdating a prediction
+ok 103 - unchanged source observations can repair failed research publication without backdating a prediction
+  ---
+  duration_ms: 141.746074
+  type: 'test'
+  ...
+# Subtest: missing or unsupported calendar still stores prices, never derives open dates from their rows
+ok 104 - missing or unsupported calendar still stores prices, never derives open dates from their rows
+  ---
+  duration_ms: 38.881863
+  type: 'test'
+  ...
+# Subtest: unsupported units retain source bytes without forging a usable bar or memory
+ok 105 - unsupported units retain source bytes without forging a usable bar or memory
+  ---
+  duration_ms: 7.719388
+  type: 'test'
+  ...
+# Subtest: invalid inputs never fetch and tampered raw bytes or public/symlink paths never publish
+ok 106 - invalid inputs never fetch and tampered raw bytes or public/symlink paths never publish
+  ---
+  duration_ms: 4.963084
+  type: 'test'
+  ...
+# Subtest: automatic history worker cannot publish under revoked authority, including rapid re-promotion
+ok 107 - automatic history worker cannot publish under revoked authority, including rapid re-promotion
+  ---
+  duration_ms: 5017.467126
+  type: 'test'
+  ...
+# Subtest: each observation store checks the original authority immediately before publishing its staged bytes
+ok 108 - each observation store checks the original authority immediately before publishing its staged bytes
+  ---
+  duration_ms: 905.885213
+  type: 'test'
+  ...
+# Subtest: 研究观察拒绝指定来源错配、双证券标识冲突、复权口径及来源凭据冲突
+ok 109 - 研究观察拒绝指定来源错配、双证券标识冲突、复权口径及来源凭据冲突
+  ---
+  duration_ms: 43.448004
+  type: 'test'
+  ...
+1..109
+# tests 109
+# suites 0
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11169.621716

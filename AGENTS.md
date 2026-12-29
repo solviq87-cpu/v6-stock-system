@@ -1,5 +1,9 @@
 # V6 AI 开发总准则（所有 AI 编程助手先读）
 
+## 个人治理分支优先规则
+
+先读 [#168](https://github.com/solviq87-cpu/v6-stock-system/issues/168) 最新正文和[原 40 卡去留](docs/validation/fayo-1151-personal-governance/scope.md)。个人工作台以 2026-12-29 北京时间 18:11 和 18:19 的所有者要求及后续有效补充为准。下文与此冲突的旧任务书均退役，1229 项仅存档。不缩减 22 池、因子或风险门槛。各列表共享后台报价，不把历史变化当现价。无正式上游凭证和授权不得开放即时通知。原完整回退点 f70ee23781e88556096b0f6855b3511302681466 保持不动。
+
 ## 绯曜 #1149 接续必读规范
 
 任何账号或 AI 接手个股、自动研究、策略证据、风险及卡片工作前，必须读取并继承[个股深度分析与策略证据](docs/requirements/fayo-stock-deep-analysis.md)、[内部量化与联网AI联合分析、统一集成及自动分发](docs/requirements/fayo-online-ai-integration.md)和[最新跨账号交接](docs/validation/fayo-1149-handoff-latest.md)。不得遗漏、擅改或重复开发。两份要求归入[原1229项](docs/validation/fayo-168-20261217/items.csv)，推进按[五类状态](docs/validation/fayo-1149-development.json)，不扩项，保留冻结UI及策略阈值。一次异步研究供现有卡片复用，严格区分量化、外部事实、推断与未核实内容。延续下方运行和费用边界。
