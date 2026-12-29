@@ -1,0 +1,255 @@
+diff --git a/V6_BO/src/core/market-breadth.js b/V6_BO/src/core/market-breadth.js
+--- a/V6_BO/src/core/market-breadth.js
++++ b/V6_BO/src/core/market-breadth.js
+@@ -320,6 +320,52 @@
+   marketCapCoverage:null,marketCapBiasStatus:'unknown-independent-denominator-unavailable',
+   fullMarketCertified:false,decisionEligible,decisionMissingReason}};
+ }
++
++// Display-only contemporaneous breadth from the *published* ten-minute batch.
++// Never substitute this sample for currentMarketRows, risk or decision inputs.
++function baseMarketBreadth(input,now,{publishedAt,snapshotVersion,measureSession,blocked=new Map()}={}){
++ const {baseQuoteEligibility,quoteChangePercent,BASE_QUOTE_MAX_AGE_MS}=require('./quote-observation-view');
++ const {continuousDeadline}=require('./market-snapshot-quote-time');
++ if(!Array.isArray(input)||!Number.isSafeInteger(now)||now<1||now>MAX_MARKET_INSTANT||
++    !Number.isSafeInteger(publishedAt)||publishedAt<1||publishedAt>now||
++    !/^[a-f0-9]{64}$/.test(snapshotVersion||'')||typeof measureSession!=='function'||
++    !continuousDeadline(now)||measureSession(aShareCalendarDate(now))!==true)return null;
++ const groups=new Map();
++ for(const row of input){
++  if(typeof row?.code!=='string'||!CODE.test(row.code))continue;
++  const group=groups.get(row.code)||[];group.push(row);groups.set(row.code,group);
++ }
++ const rows=[],byDirection={up:0,down:0,flat:0},sources=new Set();
++ let expiry=continuousDeadline(now)+1;
++ for(const group of groups.values()){
++  if(group.length!==1)continue;
++  const row=group[0];
++  if(row.symbol!=null&&row.symbol!==row.code||
++     row.securityType!=null&&!['stock','a-share','A股'].includes(row.securityType)||
++     row.priceBasis!=null&&row.priceBasis!=='unadjusted'||
++     row.suspended===true||row.halt===true||row.tradable===false||
++     !positiveTradeVolume(row)||quoteChangePercent(row)===null||row.pct < -100||
++     row.vendorQuoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||
++     row.quoteTimestamp!=null&&row.quoteTimestamp!==row.quoteAt)continue;
++  const q=baseQuoteEligibility(row,now,publishedAt);
++  if(!q.eligible)continue;
++  const denial=blocked.get(row.code);
++  if(denial&&denial.through>=q.quoteAt&&(!Number.isSafeInteger(denial.validUntil)||denial.validUntil<now))continue;
++  expiry=Math.min(expiry,q.quoteAt+BASE_QUOTE_MAX_AGE_MS+1,
++   q.validUntil!=null?q.validUntil+1:Infinity,
++   Number.isSafeInteger(denial?.validUntil)?denial.validUntil+1:Infinity);
++  rows.push(row);sources.add(q.quoteSource);
++  byDirection[row.pct>0?'up':row.pct<0?'down':'flat']++;
++ }
++ if(!rows.length||expiry<=now)return null;
++ return {schemaVersion:1,kind:'base-breadth-observation',scope:'collected-A-share-quote-sample',
++  tradeDate:aShareCalendarDate(now),publishedAt,snapshotVersion,evaluatedAt:now,
++  observed:rows.length,inputRows:input.length,byDirection,sources:[...sources].sort(),
++  oldestQuoteAt:Math.min(...rows.map(row=>row.quoteAt)),newestQuoteAt:Math.max(...rows.map(row=>row.quoteAt)),
++  quoteWindowMs:BASE_QUOTE_MAX_AGE_MS,expiresAt:expiry,
++  verifiedLive:false,decisionEligible:false,canTrade:false,canNotify:false,canTrain:false,fullMarketCertified:false};
++}
++
+ // FD139 is a descriptive percentage for this one sample. The roster, when
+ // present, is an independent coverage denominator, never the ratio divisor.
+ function publishedBreadthCount(mood,observedAt,snapshotVersion){
+@@ -373,4 +419,4 @@
+    amountCny:amountCount&&Number.isFinite(amountCny)?amountCny:null,
+    volumeLots:volumeCount&&Number.isFinite(volumeLots)?volumeLots:null};
+ }
+-module.exports={observedRows,publishedBreadthCount,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows};
++module.exports={observedRows,publishedBreadthCount,turnoverSample,analyzeMarketBreadth,summarizeRecentStructure,currentMarketRows,baseMarketBreadth};
+diff --git a/V6_BO/src/core/dashboard-view.js b/V6_BO/src/core/dashboard-view.js
+--- a/V6_BO/src/core/dashboard-view.js
++++ b/V6_BO/src/core/dashboard-view.js
+@@ -8,7 +8,7 @@
+ const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
+ const {publicationDenials}=require('./quote-publication-order');
+ const {aShareCalendarDate}=require('./a-share-calendar');
+-const {publishedBreadthCount}=require('./market-breadth');
++const {publishedBreadthCount,baseMarketBreadth}=require('./market-breadth');
+ const {boundedIndexObservation}=require('./session-index-feed');
+ const {linkIssuerEvents}=require('../strategy/issuer-event-linkage');
+ const {evaluatePlaybooks}=require('../strategy/research-playbook-engine');
+@@ -630,12 +630,15 @@
+  const up=number(mood?.upN),down=number(mood?.downN),flat=number(mood?.flatN);
+  const total=publishedBreadthCount(mood,observed?state.stocksAt:null,snapshotVersionFor(state));
+  const rules=state.myrules;
++ const baseBreadthSample=baseMarketBreadth(state.stocks,now,{publishedAt:publishedAtFor(state,now),
++  snapshotVersion:snapshotVersionFor(state),measureSession:meta.measureSession||state.measureSession,
++  blocked:publicationDenials(state,now,true)});
+  return {sixPhotoBackups:require('./six-photo-backups').readSixPhotoBank(process.env.V6_SIX_PHOTO_FILE),publicQuoteProbe:require('./public-quote-probe').readPublicQuoteProbe(process.env.V6_PUBLIC_QUOTE_PROBE_FILE),parallelMarket:require('./parallel-market').readParallelMarket(process.env.V6_PARALLEL_MARKET_FILE),riskEvidence,schemaVersion:1,observedAt:observed?state.stocksAt:null,indexObservedAt:number(state.idxRt?.at),
+    snapshotVersion:snapshotVersionFor(state),
+    source:'现有行情快照 · 未完成供应商认证',verifiedLive:false,
+    indices:dashboardIndices(state.idxRt?.items).map(x=>({...quoteObservationView(x,now),validUntil:quoteConstraints(x).validUntil,code:text(x.code),name:text(x.name),price:number(x.price),pct:number(x.pct),
+      turnoverAmountYuan:Number.isSafeInteger(x.turnoverAmountYuan)&&x.turnoverAmountYuan>0?x.turnoverAmountYuan:null})),
+-   mood:{turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:total?100*up/total:null,
++   mood:{baseBreadthSample,turnoverSample:observed&&mood?.turnoverSample?{...mood.turnoverSample,observedAt:number(mood?.snapAt)||number(state.stocksAt)}:null,label:text(mood?.mood),advice:text(mood?.advice),note:text(mood?.why||mood?.note),verdict:text(mood?.verdict),why:text(mood?.why),avgPct:number(mood?.avgPct),medPct:number(mood?.medPct),mktFlow:number(mood?.mktFlow),dtSrc:text(mood?.dtSrc||''),upN:up,downN:down,flatN:flat,ztN:number(mood?.ztN),dtN:number(mood?.dtN),upRatio:total?100*up/total:null,
+     scope:{market:'已采集有效报价样本',sample:total||null,snapAt:number(mood?.snapAt),method:'已核验国内输入，原涨跌比/资金相对权重',quality:mood?.breadthQuality||null,dtSource:text(mood?.dtSrc||''),idxAt:number(mood?.idxAt)||number(state?.idxRt?.at)}},
+    sectors:(Array.isArray(state.sectors)?state.sectors:[]).slice(0,40).map(s=>({name:text(s?.name),pct:number(s?.pct),mainInflow:number(s?.mainInflow),fundsQuality:fundsObservationView(s,now),ztCount:sectorCounts.has(s?.name)?sectorCounts.get(s?.name):null})),
+    ...(state.candidateDisplay?{candidateDisplay:state.candidateDisplay}:{}),
+diff --git a/V6_BO/public/nova/market-evidence.js b/V6_BO/public/nova/market-evidence.js
+--- a/V6_BO/public/nova/market-evidence.js
++++ b/V6_BO/public/nova/market-evidence.js
+@@ -766,6 +766,34 @@
+   quality:q||null};
+ }
+ 
++
++// The base sample is a separate descriptive receipt, never a substitute for
++// currentBreadthSample's independently qualified risk evidence.
++export function currentBaseBreadthSample(state,day,now=Date.now()){
++ const d=state?.dashboard,m=d?.mood,b=m?.baseBreadthSample;
++ if(!b||!m||state.marketFrozen||state.isSnapshot||state.snapshotRetained||
++    d.marketFrozen||d.isSnapshot||d.snapshotRetained||badQuote(m)||badQuote(b)||rejectedCurrent(b)||
++    (state.marketClock?.trading??state.trading)!==true||state.trading===false)return null;
++ const n=b.observed,x=b.byDirection,at=b.oldestQuoteAt,latest=b.newestQuoteAt;
++ const dayStart=validDay(day)?Date.parse(day+'T00:00:00+08:00'):null;
++ if(dayStart===null||b.tradeDate!==day||b.schemaVersion!==1||b.kind!=='base-breadth-observation'||
++    b.scope!=='collected-A-share-quote-sample'||b.quoteWindowMs!==600000||
++    ![b.verifiedLive,b.decisionEligible,b.canTrade,b.canNotify,b.canTrain,b.fullMarketCertified].every(v=>v===false)||
++    !fingerprint(b.snapshotVersion)||b.snapshotVersion!==d.snapshotVersion||b.publishedAt!==d.observedAt||
++    ![at,latest,b.publishedAt,b.evaluatedAt,b.expiresAt].every(priceTime)||
++    at>latest||latest>b.publishedAt||b.publishedAt>b.evaluatedAt||b.evaluatedAt>now||
++    !intradayMarketTime(at,day,now)||!intradayMarketTime(latest,day,now)||now-at>600000||
++    now>=b.expiresAt||b.expiresAt>at+600001||
++    !Number.isSafeInteger(n)||n<=0||!Number.isSafeInteger(b.inputRows)||b.inputRows<n||
++    ![x?.up,x?.down,x?.flat].every(v=>Number.isSafeInteger(v)&&v>=0)||x.up+x.down+x.flat!==n||
++    !Array.isArray(b.sources)||!b.sources.length||!b.sources.every(v=>typeof v==='string'&&v.trim()&&v.length<=100))return null;
++ // At 11:30 or 14:57 continuous quotes no longer describe the present session.
++ const afternoon=now>=dayStart+780*60000;
++ if(now>=dayStart+(afternoon?897:690)*60000)return null;
++ return {at,knownAt:b.publishedAt,count:n,adv:x.up,dec:x.down,flat:x.flat,ratio:100*x.up/n,
++  source:'同批基础报价 · '+b.sources.join('/'),expiresAt:b.expiresAt,decisionEligible:false};
++}
++
+ // The distribution and the locally screened sample have separate clocks, universes and risk evidence.
+ export function pulseBreadth(state,closeDay,now=Date.now()){
+  const trading=state?.marketClock?.trading??state?.trading;
+@@ -774,7 +802,14 @@
+  if(!validDay(day))return null;
+  // server.js attaches a separately clocked marketDistribution even when the stock list is retained.
+  const dist=trading?currentDistribution(state.marketDistribution,day,now):closeDistribution(state.marketRecovery,day,now);
+- const sample=trading?currentBreadthSample(state,now):null;
++ const base=trading?currentBaseBreadthSample(state,day,now):null;
++ const instant=trading?currentBreadthSample(state,now):null;
++ // Canonical dashboards carry the independent base receipt. Keep the
++ // instant sample on its original 15-second clock; an expired or invalid
++ // non-null base receipt cannot authorize keeping a cached sample alive.
++ const canonical=Object.hasOwn(state.dashboard?.mood||{},'baseBreadthSample');
++ const sample=instant&&(!canonical||now-instant.at<=15000&&
++  (!state.dashboard.mood.baseBreadthSample||base))?instant:null;
+  const mood=state.dashboard?.mood;
+  const riskReady=sample?.decisionEligible===true&&now-sample.at<=15000;
+  const risk=riskReady?quoteText(mood.verdict):null;
+@@ -789,6 +824,15 @@
+   separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
+   scope:{day,market:dist.scope,source:dist.source,sample:dist.observed,total:dist.total,snapAt:dist.quoteAt,knownAt:dist.knownAt}
+  };
++ if(base&&(!sample||base.count>sample.count))return {
++  expiresAt:base.expiresAt,riskFrom:risk?sample.knownAt:null,riskUntil:risk?riskUntil:null,
++  up:base.adv,down:base.dec,flat:base.flat,pct:compactBreadthRatio(base.ratio),
++  limitUp:null,limitDown:null,dtSrc:'基础报价不代涨跌停池',
++  risk:'未判定',judge:'10分钟基础报价仅作样本观察，环境风险按独立即时证据核验',
++  separateRisk:risk?{label:risk,at:sample.at,count:sample.count}:null,
++  scope:{day,market:'10分钟基础报价样本（非全市场）',source:base.source,sample:base.count,total:null,
++    snapAt:base.at,knownAt:base.knownAt,quoteWindowMs:600000}
++ };
+  if(!sample)return null;
+  const q=sample.quality,universe=q?.universeSize;
+  const count=(v,max)=>Number.isSafeInteger(v)&&v>=0&&v<=max?v:null;
+@@ -797,7 +841,7 @@
+  const turnover=mood.turnoverSample;
+  const total=Number.isSafeInteger(universe)&&universe>=sample.count&&q?.scope==='roster-bound-A-share-publication'?universe:null;
+  return {
+-  expiresAt:expiry,riskUntil,up:sample.adv,down:sample.dec,flat:mood.flatN??null,pct:compactBreadthRatio(sample.ratio),
++  expiresAt:base?Math.min(expiry,base.expiresAt):expiry,riskUntil,up:sample.adv,down:sample.dec,flat:mood.flatN??null,pct:compactBreadthRatio(sample.ratio),
+   limitUp:count(mood.ztN,sample.adv),limitDown:external?null:count(mood.dtN,sample.dec),
+   separateLimitDown:external?count(mood.dtN,Number.MAX_SAFE_INTEGER):null,
+   turnover:turnover?.observedAt===sample.at?turnover:null,dtSrc:quoteText(mood.dtSrc)||'来源未提供',
+diff --git a/V6_BO/tests/base-breadth-display.test.mjs b/V6_BO/tests/base-breadth-display.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/V6_BO/tests/base-breadth-display.test.mjs
+@@ -0,0 +1,80 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import fs from 'node:fs';
++import vm from 'node:vm';
++import {createRequire} from 'node:module';
++import {pulseBreadth,currentBaseBreadthSample} from '../public/nova/market-evidence.js';
++const require=createRequire(import.meta.url);
++const {dashboardView}=require('../src/core/dashboard-view');
++const {baseMarketBreadth,currentMarketRows}=require('../src/core/market-breadth');
++const day='2026-12-29',start=Date.parse(day+'T10:17:00+08:00'), version='b'.repeat(64);
++const row=(code='600000',pct=1,age=1500,patch={})=>({code,name:'受控样本',tradeDate:day,price:10+pct/10,pct,
++ preClose:10,volume:2000,amount:2e6,volumeUnit:'lots',priceBasis:'unadjusted',quoteSource:'tencent',
++ quoteAt:start-age,receivedAt:start-100,canTrade:true,canNotify:true,priceStatus:'reported',...patch});
++const normal=[row(),row('000001',-1,1000)];
++const opts={publishedAt:start,snapshotVersion:version,measureSession:d=>d===day};
++function sample(rows,now,changes={}){return baseMarketBreadth(rows,now,{...opts,...changes});}
++// Actual marketMood source copied by the existing independent audit, no server startup or external request.
++const serverPath=require.resolve('../server.js'),js=fs.readFileSync(serverPath,'utf8');
++const source=js.slice(js.indexOf('function marketMood()'),js.indexOf('let _envColdCache='));
++function project(rows,now){
++ const S={stocks:rows,stocksAt:start,stocksVersion:version,candidatePool:[]};
++ const context=vm.createContext({S,Date:class extends Date{static now(){return now}},require:createRequire(serverPath),
++  A:{isLimitUp:()=>false,limitPctOf:()=>10},sectorMktFlow:()=>null,idxRtLine:()=>null,boardQualityOf:()=>({}),todayStr:()=>day.replaceAll('-','')});
++ vm.runInContext(source,context);
++ const mood=context.marketMood(),dashboard=dashboardView(S,mood,now,{measureSession:d=>d===day});
++ return {mood,state:{marketClock:{day,trading:true},trading:true,dashboard}};
++}
++test('actual homepage pipeline keeps a separate complete 10-minute observation at 16 seconds with no independent distribution',()=>{
++ for(const delay of [0,14000,16000,300000]){
++  const now=start+delay,{mood,state}=project(normal,now),p=pulseBreadth(state,null,now);
++  assert.equal(p.up,1,delay);assert.equal(p.down,1,delay);assert.equal(p.pct,50);
++  assert.equal(p.scope.sample,2);assert.equal(p.scope.total,null);assert.equal(p.risk,'未判定');
++  assert.equal(mood.breadthQuality.decisionEligible,false);
++  if(delay>=14000)assert.equal(p.scope.quoteWindowMs,600000);
++  if(delay>=16000)assert.equal(mood.upN,null);
++ }
++ assert.equal(pulseBreadth(project(normal,start+600001).state,null,start+600001),null);
++ const cached=project(normal,start).state;
++ assert.equal(pulseBreadth(cached,null,start+16000).scope.quoteWindowMs,600000);
++ assert.equal(pulseBreadth(cached,null,start+600001),null);
++ const short=project([row('600000',1,1500,{validUntil:start+500})],start).state;
++ assert.equal(pulseBreadth(short,null,start+501),null);
++});
++test('only current original same-session evidence is accepted; sample does not confer source/decision/notify access',()=>{
++ const b=sample(normal,start+16000);
++ assert.deepEqual(b.byDirection,{up:1,down:1,flat:0});
++ assert.deepEqual([b.verifiedLive,b.decisionEligible,b.canTrade,b.canNotify,b.canTrain,b.fullMarketCertified],[false,false,false,false,false,false]);
++ assert.equal(b.expiresAt,start-1500+600001);
++ assert.equal(currentMarketRows(normal,start+16000).quality.observed,0);
++ const partial=sample(normal,start+598501);assert.deepEqual(partial.byDirection,{up:0,down:1,flat:0});
++ for(const patch of [{quoteAt:null},{quoteAt:start+1},{receivedAt:start+1},{tradeDate:'2026-12-28'},
++  {sourceConflict:true},{priceBasis:'qfq'},{symbol:'000001'},{securityType:'index'},{quoteTimestamp:start-1},
++  {volume:0},{volumeUnitConflict:true},{pctStatus:'conflict'},{validUntil:start-1},{quoteSource:'fixture'}]){
++  assert.equal(sample([row('600000',1,1500,patch)],start),null,JSON.stringify(patch));
++ }
++ assert.equal(sample([normal[0],normal[0]],start),null);
++ assert.equal(sample(normal,start,{measureSession:()=>false}),null);
++ assert.equal(sample(normal,start,{snapshotVersion:'invalid'}),null);
++ assert.equal(sample(normal,start,{blocked:new Map([['600000',{through:normal[0].quoteAt}],['000001',{through:normal[1].quoteAt}]])}),null);
++ assert.equal(sample([row('600000',1,1500,{quoteAt:Date.parse(day+'T11:29:59+08:00'),receivedAt:Date.parse(day+'T11:29:59.100+08:00')})],
++  Date.parse(day+'T13:00:00+08:00'),{publishedAt:Date.parse(day+'T11:29:59.100+08:00')}),null);
++});
++test('client rejects stale aggregate, invalid publication, forged coverage, cross-session and retained state without changing independent distribution priority',()=>{
++ const now=start+16000,{state}=project(normal,now);
++ const b=state.dashboard.mood.baseBreadthSample;
++ assert.ok(currentBaseBreadthSample(state,day,now));
++ assert.equal(pulseBreadth(state,null,b.expiresAt),null);
++ for(const change of [{decisionEligible:true},{canTrade:true},{verifiedLive:true},{fullMarketCertified:true},
++  {snapshotVersion:'a'.repeat(64)},{publishedAt:start+1},{observed:3},{expiresAt:start+900000},{tradeDate:'2026-12-28'},
++  {oldestQuoteAt:now+1},{byDirection:{up:3,down:0,flat:0}},{quoteWindowMs:900000}]){
++  const v={...state,dashboard:{...state.dashboard,mood:{...state.dashboard.mood,baseBreadthSample:{...b,...change}}}};
++  assert.equal(currentBaseBreadthSample(v,day,now),null,JSON.stringify(change));
++ }
++ assert.equal(currentBaseBreadthSample({...state,marketFrozen:true},day,now),null);
++ assert.equal(currentBaseBreadthSample({...state,trading:false},day,now),null);
++ const dist={kind:'market-distribution-intraday',day,scope:'沪深京A股',source:'independent',quoteAt:now-5000,
++  knownAt:now-1000,adv:3,dec:0,flat:0,upLimit:0,downLimit:0,observed:3,total:4};
++ assert.equal(pulseBreadth({...state,marketDistribution:dist},null,now).scope.source,'independent');
++});
++
