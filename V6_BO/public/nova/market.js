@@ -2542,11 +2542,29 @@ export function poolStateResult(pool,state,now=Date.now()) {
   key==='ztPool'?state.ztDay:dates.length>1?null:dates[0]||state.snapshotFieldDays?.[field];
  return {items,snapshotDay:reviewDate(day)||null,isSnapshot};
 }
+export {invalidPoolObservation};
 // A withdrawal, risk veto or changed source day can arrive without a new tick.
 export function pickRevision(row){
  if(!row)return null;
  return [invalidPoolObservation(row),eligiblePick(row),row.poolDay,row.tradeDate,row.sourceTradeDate,
   row.vendorQuoteAt,row.quoteTimestamp,row.name,row.sector,row.paths,row.pathWhy,row.reasons,row.why,row.hit];
+}
+// Both selection-backed pools and the index-independent home read must
+// observe changes to the same publication. Exclude live quote overlays:
+// those have their own ordering, conflict checks and repaint path.
+export function selectionRevision(state,membershipOnly=false){
+ const d=state.dashboard,rows=Array.isArray(d?.rows)&&d.rows.length?d.rows:state.pool;
+ return [state.authenticated,state.isSnapshot,state.marketFrozen,state.snapshotRetained,
+  d?.observedAt,d?.snapshotVersion,d?.candidateDisplay?.pending,d?.candidateDisplay?.finishedAt,
+  d?.counts?.focused,d?.counts?.candidates,d?.isSnapshot,d?.marketFrozen,d?.snapshotRetained,
+  state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,
+  state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool??d?.snapshotDay,d?.snapshotDay,
+  state.marketRecovery?.closeWatch?.knownAt,state.review?.date,state.ztReviewPoolMeta?.tradeDate,
+  // A quote becoming stale alone does not withdraw the selected security.
+  // pickRevision still rejects any source-status or risk veto.
+  Array.isArray(rows)&&rows.map(r=>[r?.code,r?.quoteAt,r?.price,r?.score,r?.focused,r?.blocked,
+   membershipOnly?null:r?.quoteStatus,membershipOnly&&r?.missingReason==='stale-original-time'?null:r?.missingReason,
+   r?.sourceConflict,r?.signals,r?.explanation,pickRevision(r)])];
 }
 export function systemPicks(state={}) {
  if(selectionUnconfirmed(state))return {items:[],snapshotDay:null};

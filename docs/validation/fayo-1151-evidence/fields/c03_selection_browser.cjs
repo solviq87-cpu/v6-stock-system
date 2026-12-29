@@ -1,0 +1,262 @@
+'use strict';
+// #168 POOL01 / POOL10 / C03. Synthetic inputs over the original isolated
+// server, real routes, no provider access. Never a new acceptance or live tick.
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const root=path.resolve(process.argv[2]||'V6_BO');
+const {createFixture}=require(path.join(root,'tests/helpers/v6-studio-fixture'));
+const {scanCoverage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence}=require(path.join(root,'src/core/candidate-scan-coverage'));
+const source=fs.readFileSync(path.join(root,'server.js'),'utf8'),anchor='const HD = createHoldings(';
+assert(source.includes(anchor));
+const now=Date.parse('2026-12-28T10:03:00+08:00'),day='2026-12-28';
+const wait=n=>new Promise(resolve=>setTimeout(resolve,n));
+const original=fs.readFileSync(path.join(__dirname,'../c03-boundary/replay/readback.cjs'),'utf8');
+const start=original.indexOf('const setup='),end=original.indexOf('\n(async()=>',start);
+assert(start>0&&end>start);
+// Reuse the existing local input channel and actual scan-evidence producer.
+const readSource=Function('scanCoverage','reconcileScanCoverage','buildScanEvidence','validateScanEvidence','assert','day',
+ original.slice(start,end)+'\nreturn {setup,changes};');
+const forDay=tradeDay=>readSource(scanCoverage,reconcileScanCoverage,buildScanEvidence,validateScanEvidence,assert,tradeDay);
+const {setup:baseSetup}=forDay(day);
+const setup=baseSetup.replace('Object.assign(S,changes);','const {quotes=[],...fields}=changes;Object.assign(S,fields);')
+ .replace('S.lastPx.clear();','if(!quotes.length)S.lastPx.clear();')
+ .replace('ingestPx(S.stocks);','ingestPx(S.stocks);if(quotes.length)ingestPx(quotes);');
+assert(setup.includes('if(!quotes.length)')&&setup.includes('ingestPx(quotes)')&&setup.includes('...fields'));
+function batch(n,t,code='600000'){
+ const b=forDay(new Date(t+28800000).toISOString().slice(0,10)).changes(n,t,code);
+ for(const row of b.candidatePool)Object.assign(row,{score:89,paths:['交易量确认'],pathWhy:['原始成交额充足']});
+ return b;
+}
+function checkNetwork(){
+ const network=os.networkInterfaces();
+ assert.deepEqual(Object.keys(network),['lo'],'requires unshare -rn and only an isolated loopback');
+ assert(network.lo.every(n=>n.internal));
+}
+async function main(){
+ checkNetwork();
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'c03-pair-'));
+ const clockFile=path.join(dir,'clock');
+ const clock=t=>{fs.writeFileSync(clockFile+'.new',String(t));fs.renameSync(clockFile+'.new',clockFile);};
+ clock(now);
+ const x=await createFixture({count:0,enrolled:['pair'],clockFile,serverSource:source.replace(anchor,()=>setup+anchor)});
+ let seq=0;
+ async function supply(t,input){
+  clock(t);
+  const file=path.join(x.tmp,'test-input');
+  fs.writeFileSync(file+'.tmp',JSON.stringify({seq:++seq,changes:input}));fs.renameSync(file+'.tmp',file);
+  const ack=path.join(x.tmp,'ack-'+seq);
+  for(let i=0;i<150&&!fs.existsSync(ack);i++)await wait(20);
+  assert(fs.existsSync(ack));
+ }
+ const bad=[];
+ const url='http://127.0.0.1:'+x.port;
+ try{
+  const login=await x.relogin('pair');assert(login.body?.ok);
+  const initial=batch(1,now);
+  await supply(now,initial);
+  const browser=await chromium.launch({executablePath:process.env.FAYO_CHROME||'/usr/bin/chromium'});
+  try{
+   const views=await Promise.all([390,1440].map(async width=>{
+    const mobile=width===390;
+    const c=await browser.newContext({viewport:{width,height:mobile?844:920},hasTouch:mobile,isMobile:mobile,timezoneId:'Asia/Shanghai',serviceWorkers:'block'});
+    await c.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
+    const p=await c.newPage(),responses=[],errors=[];
+    await p.addInitScript(tok=>{if(sessionStorage.pair)return;sessionStorage.pair='yes';localStorage.setItem('qd_device',tok);localStorage.setItem('qd_role','edit')},login.body.deviceToken);
+    p.on('pageerror',e=>errors.push(e.name+': '+e.message.slice(0,70)));
+    p.on('response',async r=>{
+     if(new URL(r.url()).pathname!=='/api/state')return;
+     try{const j=await r.json(),d=j.dashboard;
+      responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,
+        retained:j.snapshotRetained,frozen:j.marketFrozen,at:d?.observedAt,finished:d?.candidateDisplay?.finishedAt,pending:d?.candidateDisplay?.pending,
+        count:d?.counts?.focused,index:d?.indices?.length,
+        version:d?.snapshotVersion?.slice(0,5),
+        rows:d?.rows?.map(row=>({code:row.code,focused:row.focused,confirmed:row.currentSourceConfirmed,
+         price:row.price,current:row.currentQuote?.price,review:row.quoteReview?.status,
+         base:row.baseQuote?.price,quoteAt:row.currentQuote?.quoteAt}))});
+     }catch{responses.push({status:r.status(),invalid:true});}
+    });
+    await p.clock.setFixedTime(now);p.setDefaultTimeout(8000);
+    await p.goto(url+(mobile?'/m':'/'));
+    await p.locator('#refreshCapsule').waitFor({state:'visible'});
+    await p.waitForTimeout(450);
+    const activate=async el=>mobile?el.tap():el.click();
+    await activate(p.locator('[data-go="opp"]:visible').first());
+    async function tab(id){
+     const el=p.locator('#poolTabs [data-pool-key="'+id+'"]').first();
+     if(!await el.isVisible())await activate(el.locator('xpath=ancestor::details').locator('summary'));
+     await activate(el);await p.waitForTimeout(270);
+     assert(await p.locator('#poolList').isVisible());
+    }
+    async function read(label){
+     const shown=await p.evaluate(mobile=>{
+      const text=selector=>(document.querySelector(selector)?.textContent||'').replace(/\s+/gu,' ').trim();
+      const face=document.querySelector('#poolList .face-quote');
+      return {stamp:text('#poolStamp'),detail:text('#poolList').slice(0,360),
+       home:text(mobile?'#homeStockList':'#dashOppRows').slice(0,180),count:text('#homeFocusNote'),
+       error:document.querySelector('#degradeNote.show')?text('#degradeNote'):'',
+       quote:text('#poolList [data-pool-observation]'),record:text('#poolList .sf-price .pr'),
+       overflow:face?face.scrollWidth-face.clientWidth:0,
+       active:document.querySelector('#poolTabs [data-pool-key].active')?.dataset.poolKey};
+     },mobile);
+     const live=responses.at(-1),row=live?.rows?.[0]||{};
+     const failures=[];
+     const check=(ok,name)=>{if(!ok){failures.push(name);bad.push(width+' '+label+' '+name)}};
+     check(!errors.length,'page error');
+     check(live?.status===200&&live.auth&&live.edit,'session');
+     check(shown.overflow<=1,'card overflow');
+     return {label,width,live,row,shown,check,failures};
+    }
+    async function advance(t,auto=false){
+     const r=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/state',{timeout:14000});
+     await p.clock.setFixedTime(t);
+     if(!auto)await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+     await r;await p.waitForTimeout(420);
+    }
+    return {width,p,c,read,tab,advance,responses,errors};
+   }));
+   const both=(fn)=>Promise.all(views.map(fn));
+
+   async function verify(label,inspect){
+    await both(async v=>{
+     const result=await v.read(label);
+     inspect(result);
+     const {width,live,shown,failures}=result;
+     console.log(JSON.stringify({label,width,live,shown,failures}));
+    });
+   }
+   async function update(t,input,auto=false){
+    await supply(t,input);
+    await both(v=>v.advance(t,auto));
+   }
+
+   // One published selection, changing display-only prices. Preserve the
+   // actual cache order on retries and never overwrite the original record.
+   function tick(t,price,pct,withdraw=false){
+    const q={...initial.stocks[0],price,pct,quoteAt:t-1000,receivedAt:t-100,volume:200,amount:Math.round(price*20000)};
+    return {...initial,quotes:withdraw?[q,{...q,withdrawn:true}]:[q]};
+   }
+   await both(v=>v.tab('focused'));
+   const plus=tick(now+7000,10.5,5),minus=tick(now+14000,9.8,-2),revoke=tick(now+14000,9.8,-2,true),restore=tick(now+28000,10.9,9);
+   for(const [label,offset,input,price] of [
+    ['base',0,initial,10.2],['higher',7000,plus,10.5],['lower',14000,minus,9.8],
+    ['conflict',21000,revoke,null],['conflict-retry',23000,minus,null],
+    ['restored',28000,restore,10.9],['age-15000',42000,restore,10.9],
+    ['age-15001',42001,restore,'base'],['age-600000',599000,restore,'base']
+   ]){
+    if(offset)await update(now+offset,input,offset===7000);
+    await verify(label,({shown,live,row,check})=>{
+     check(live.day===day&&live.at===initial.stocksAt&&live.count===1&&row.focused&&row.price===10.2,'same selection');
+     check(shown.active==='focused'&&shown.record==='10.20'&&shown.detail.includes('原记录价 · 非即时确认'),'record');
+     check(shown.count.includes('重点 1 只'),'retained membership');
+     if(price===null){
+      check(row.review==='conflict'&&row.current==null&&row.base==null,'withdrawal');
+      check(!/10\.20|10\.50|9\.80/.test(shown.quote+shown.home),'withheld');
+     }else if(price==='base'){
+      check(row.current==null&&row.base===10.2,'source expiry');
+      check(shown.quote.includes('10 分钟基础价 10.20')&&!shown.quote.includes('10.90')&&shown.home.includes('非即时'),'base only');
+     }else{
+      check(row.current===price&&now+offset-row.quoteAt<=15000,'original clock');
+      check(shown.quote.includes('独立观察 '+price.toFixed(2))&&shown.quote.includes('未完成多源核验'),'independent price');
+      check(shown.home.includes(price.toFixed(2))&&shown.home.includes('15 秒内 · 仅观察'),'home price');
+     }
+    });
+   }
+   function held({shown,live,check}){
+    check(live.retained&&live.frozen,'retained batch');
+    check(!/60000[01]/.test(shown.home+shown.detail)&&!shown.quote,'prior selection withheld');
+    check(shown.stamp==='未判定'&&shown.count.includes('重点只数未判定'),'unknown');
+   }
+   await update(now+599001,restore);
+   await verify('age-600001',held);
+
+   // Test the index-independent branch and a valid index with no change
+   // to the batch, code or quote timestamp. The ranked pool survives an
+   // unfocus alone and loses the stock only when its source is withdrawn.
+   const start=now+625000;
+   for(const [n,t,tag,code] of [[2,start,'unindexed','600000'],[6,start+21000,'indexed','600001']]){
+    const input=batch(n,t,code);
+    await update(t,input);
+    await both(v=>v.tab('focused'));
+    const expect=(label,tab,focusCount,member)=>verify(tag+'-'+label,({shown,live,row,check})=>{
+     check(live.day===day&&live.at===input.stocksAt&&live.version===input.stocksVersion.slice(0,5)&&
+      live.index===(n===6?1:0)&&live.rows?.length===1&&row.code===code,'publication');
+     check(live.count===focusCount&&row.focused===(focusCount===1)&&(row.confirmed!==false)===member,'supply');
+     check(shown.active===tab&&shown.detail.includes(code)===(member&&(tab==='ranked'||focusCount===1)),'pool');
+     check(shown.home.includes(code)===member,'home');
+     check(shown.count.includes(focusCount==null?'重点只数未判定':'重点 '+focusCount+' 只'),'count');
+     if(tab==='focused'&&focusCount===0)check(shown.stamp==='零命中','completed empty');
+     if(!member)check(shown.stamp==='未判定'&&!shown.quote,'unverified');
+    });
+    await expect('initial','focused',1,true);
+    const changed=structuredClone(input);changed.candidatePool[0].focused=false;
+    if(n===2)changed.candidateScanReceipt.finishedAt=t+600;
+    await update(t+7000,changed,true);
+    await expect('unfocus','focused',0,true);
+    await both(v=>v.tab('ranked'));
+    await expect('ranked','ranked',0,true);
+    const withdrawn=structuredClone(changed);withdrawn.candidatePool[0].withdrawn=true;
+    if(n===2)withdrawn.candidateScanReceipt.finishedAt=t+7100;
+    await update(t+14000,withdrawn);
+    await expect('revoke','ranked',null,false);
+    await both(v=>v.tab('focused'));
+    await expect('reopened','focused',null,false);
+   }
+
+   // Transport loss, automatic reconnect, then carry an old selection across
+   // the next Shanghai open. A denied service response must retire both DOMs.
+   const disconnect=start+45000;
+   await update(disconnect,batch(9,disconnect));
+   await verify('connected',({live,shown,row,check})=>{
+    check(live.day===day&&row.code==='600000'&&shown.detail.includes(row.code)&&shown.home.includes(row.code),'visible');
+   });
+   await both(async v=>{
+    await v.c.setOffline(true);
+    const fail=v.p.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/state'});
+    await v.p.clock.setFixedTime(disconnect+17000);
+    await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await fail;await v.p.waitForTimeout(480);
+   });
+   await verify('offline',({shown,check})=>{
+    check(shown.error.includes('无法连接服务')&&!shown.quote.includes('独立观察')&&shown.home.includes('非即时'),'not live');
+   });
+   const reconnect=disconnect+62000,fresh=batch(7,reconnect,'600001');
+   await both(v=>v.c.setOffline(false));
+   await update(reconnect,fresh,true);
+   await verify('reconnected',({live,row,shown,check})=>{
+    check(live.at===fresh.stocksAt&&row.code==='600001'&&shown.detail.includes(row.code)&&
+      shown.home.includes(row.code)&&!/(?:600000)/.test(shown.home+shown.detail),'new publication');
+   });
+   const next=now+86400000;
+   await update(next,fresh);
+   await verify('next-open',r=>{
+    held(r);
+    r.check(r.live.day==='2026-12-29'&&r.live.at===fresh.stocksAt,'prior day preserved');
+   });
+   await both(v=>v.tab('ranked'));
+   await verify('ranked-prior',held);
+   const today=batch(8,next+12000);
+   await update(next+12000,today);
+   await verify('next-live',({row,shown,live,check})=>{
+    check(live.day==='2026-12-29'&&live.at===today.stocksAt&&row.code==='600000'&&
+     shown.detail.includes(row.code)&&shown.home.includes(row.code)&&!/(?:600001)/.test(shown.home+shown.detail),'new day');
+   });
+   const owner=await x.relogin();assert(owner.body?.ok);
+   const id=require('node:crypto').createHash('sha256').update(login.body.deviceToken).digest('hex');
+   const denied=await x.request('/api/lock/revoke','POST',{confirm:true,id},owner.body.token);
+   assert.equal(denied.body?.revoked,1);
+   await both(async v=>{
+    const denied=v.p.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===403);
+    await v.p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+    await denied;
+    await v.p.getByText('进入绯曜',{exact:true}).first().waitFor();
+    const locked=await v.p.evaluate(()=>!localStorage.getItem('qd_device')&&!document.querySelector('#poolList')&&
+     !/60000[01]/.test(document.body.textContent));
+    assert(locked);assert.deepEqual(v.errors,[]);
+    console.log(JSON.stringify({label:'retired',width:v.width,status:403,locked}));
+   });
+  }finally{await browser.close();}
+  assert(!fs.existsSync(path.join(x.tmp,'deny-collection')));
+ }finally{await x.close();fs.rmSync(dir,{recursive:true,force:true});}
+ assert.deepEqual(bad,[]);
+}
+main().catch(e=>{console.error(e.stack?.slice(0,800));process.exitCode=1;});

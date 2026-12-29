@@ -3628,6 +3628,7 @@ window.TIANSHU_CLUES = [
     function registerStocks(code){
       var picks=retainedPicks?[]:arr(dash.rows).length?dash.rows:arr(d.pool);
       picks.forEach(function(x){
+        if(trading===true&&nativeMarket.invalidPoolObservation(x))return;
         var i=regStock(x,"机会池重点股");if(i>=0&&home.indexOf(i)<0)home.push(i);
       });
       radar=mapRadar(d);
@@ -3798,6 +3799,7 @@ window.TIANSHU_CLUES = [
         field==="ztPool"?[state.ztDay,state.limitMapReceipt]:null,state.isSnapshot,state.marketFrozen];
     },
     pickRevision:function(row){return nativeMarket?.pickRevision(row)},
+    selectionRevision:function(state){return nativeMarket?.selectionRevision(state)},
     focusFacts:function(d,provider){
       if(!focusReadout)return [];
       return provider?focusReadout.focusReceipt(d,provider):focusReadout.comparisonReceipt(d);
@@ -3930,6 +3932,9 @@ window.TIANSHU_CLUES = [
             }
             if(poolId!=="focused"&&poolId!=="ranked"&&d[sp[1]]==null)pool.note="后端未下发该池字段";
             var rows=result.items,seen={};
+            // In-session focus watches retain their original observation.
+            // Only the independent price follows later ticks or withdrawal.
+            if(poolId==="focused"&&d.marketClock?.trading===true)pool.splitQuotes=true;
             if(poolId==="ranked"){
               var parts=nativeMarket.partitionResearchPicks(result);
               rows=parts.selected;
@@ -3940,7 +3945,7 @@ window.TIANSHU_CLUES = [
             }
             rows.forEach(function(raw){
               var i=regStock(raw,pool.name+"池",pool.evidence);
-              if(i>=0&&poolId==="ranked"){
+              if(i>=0&&pool.splitQuotes){
                 // The registry follows C03. Keep the selected observation in
                 // its own card and let the independent quote repaint on ticks.
                 const record=marketEvidence.projectCardPrices(raw).record;
@@ -6062,8 +6067,9 @@ window.TIANSHU_CLUES = [
         dash.candidateDisplay?.pending===true&&dash.counts?.candidates===null)&&
       (!prior?.observedAt||dash.observedAt>prior.observedAt||
         dash.observedAt===prior.observedAt&&dash.snapshotVersion===prior.snapshotVersion&&
-        (!current||dash.rows.length!==market.home.length||(!dash.rows.length&&dash.candidateDisplay?.finishedAt!==market.focusSample?.finishedAt)||
-          dash.rows.some((row,i)=>row?.code!==LIVE_STOCKS[market.home[i]]?.code)));
+        (!current||dash.rows.length!==market.home.length||
+          JSON.stringify(nativeMarket.selectionRevision(prior.selection||market.raw,true))!==
+          JSON.stringify(nativeMarket.selectionRevision(receipt,true))));
     if(!current&&!replace)return null;
     const rows=new Map(),changed=new Set();
     for(const row of arr(dash.rows))if(row?.code)rows.set(row.code,rows.has(row.code)?null:row);
@@ -6140,7 +6146,7 @@ window.TIANSHU_CLUES = [
     for(const r of rows)if(r?.code)counts.set(r.code,(counts.get(r.code)||0)+1);
     for(const row of rows){
       if(counts.get(row?.code)!==1||row.tradeDate!==tradeDate||row.historicalOnly||row.historicalClose||
-         row.currentSourceConfirmed===false||row.quoteReview?.status==="conflict")continue;
+         nativeMarket.invalidPoolObservation(row)||row.quoteReview?.status==="conflict")continue;
       const focus=usableFocusPrice(row,now);
       if(!focus&&!nativeMarket.independentCardBaseQuote(receipt,row,now))continue;
       const i=regStock(focus?row:{...row,currentQuote:null},"机会池重点股");
@@ -7570,16 +7576,7 @@ var curPool=0,poolReqSeq=0,lastPool=null,poolController=null;
 function poolGeneration(state){
   var key=POOLS[curPool]?.id,inputs=null;
   if(state&&key!=="ranked"&&key!=="focused")inputs=TianShuAPI.statePoolRevision(state,key);
-  if(state&&(key==="ranked"||key==="focused")){
-    var rows=Array.isArray(state.dashboard?.rows)&&state.dashboard.rows.length?state.dashboard.rows:state.pool;
-    inputs=[state.authenticated,state.isSnapshot,state.marketFrozen,state.snapshotRetained,
-      state.dashboard?.observedAt,state.dashboard?.snapshotVersion,state.dashboard?.candidateDisplay?.pending,
-      state.dashboard?.candidateDisplay?.finishedAt,state.dashboard?.isSnapshot,state.dashboard?.marketFrozen,state.dashboard?.snapshotRetained,
-      state.closeSession?.day,state.trading,state.poolDay,state.snapshotFieldDays?.pool,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool,state.dashboard?.snapshotDay,
-      state.marketRecovery?.closeWatch?.knownAt,state.review?.date,state.ztReviewPoolMeta?.tradeDate,
-      Array.isArray(rows)&&rows.map(r=>[r?.code,r?.quoteAt,r?.price,r?.score,r?.focused,r?.blocked,
-        r?.quoteStatus,r?.missingReason,r?.sourceConflict,r?.signals,r?.explanation,TianShuAPI.pickRevision(r)])];
-  }
+  if(state&&(key==="ranked"||key==="focused"))inputs=TianShuAPI.selectionRevision(state);
   return JSON.stringify([inputs,state?.sessionRole,state?.marketClock?.trading,state?.marketClock?.day,
     state?.marketClock?.nextOpenAt,state?.closeScan?.day,state?.closeScan?.snapshotId,state?.closeInputGap]);
 }
