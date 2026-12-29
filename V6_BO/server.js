@@ -7319,14 +7319,20 @@ function ztDayTag(d) {
 // 昨日涨停角色映射（板块归属 / 龙头地位 / 连板高度）—— 竞价分与涨停推断共用
 function buildZTRoleMap() {
   const roleOf = new Map();
+  if(S.ztPoolSourceStatus&&S.ztGroupingSource!==S.ztPoolSourceStatus)return roleOf;
   try {
     for (const [sec, arr] of Object.entries(S.ztBySector || {})) {
+      if(!Array.isArray(arr))continue;
       const { map } = classifySectorRoles(arr);
       // ⛔ secZTDay 必须跟着 secZT 一起带出去：数量词和它所数的那批涨停不能分开走，
       //    否则下游拿到一个裸数字，只能靠猜（猜的结果就是写死"昨日"）。
-      for (const z of arr) roleOf.set(z.code, { role: map.get(z.code), lb: boardHeight(z), secZT: arr.length, secZTDay: S.ztDay || '', sector: sec });
+      for (const z of arr) {
+        if(!z?.code)continue;
+        roleOf.set(z.code,roleOf.has(z.code)?{role:null,lb:null,secZTDay:S.ztDay||''}:
+          {role:map.get(z.code)??null,lb:boardHeight(z),secZT:arr.length,secZTDay:S.ztDay||'',sector:sec});
+      }
     }
-  } catch {}
+  } catch {roleOf.clear();}
   return roleOf;
 }
 
@@ -7338,15 +7344,29 @@ let _ztRoleCache = { t: 0, day: '', map: null };
 function ztFollowOf(code) {
   if (!code) return null;
   const now = Date.now(), ds = (typeof todayStr === 'function') ? todayStr() : '';
-  if (!_ztRoleCache.map || now - _ztRoleCache.t > 60000 || _ztRoleCache.day !== ds) {
-    let m = null;
-    try { m = buildZTRoleMap(); } catch (e) { m = null; }
-    _ztRoleCache = { t: now, day: ds, map: m };
+  if(!ds||S.ztDay!==ds)return null;
+  const cache=_ztRoleCache,prior=cache.map?.get(code);
+  const group=prior?.sector&&S.ztBySector?.[prior.sector];
+  const changed=prior?.sector&&(!Array.isArray(group)||!cache.current?.get(prior.sector)?.(group));
+  if (!cache.map||now<cache.t||now-cache.t>=60000||cache.day!==ds||changed||
+      cache.groups!==S.ztBySector||cache.sourceDay!==S.ztDay||cache.pool!==S.ztPool||
+      cache.source!==S.ztPoolSourceStatus||cache.grouping!==S.ztGroupingSource||
+      !prior&&Array.isArray(S.ztPool)&&S.ztPool.some(z=>z?.code===code)) {
+    const current=new Map();
+    for(const [sector,rows] of Object.entries(S.ztBySector||{})){
+      if(!Array.isArray(rows))continue;
+      const proof=rows.map(x=>[x?.code,boardHeight(x),x?.amount]);
+      current.set(sector,next=>next===rows&&next.length===proof.length&&proof.every(([c,h,a],i)=>
+        next[i]?.code===c&&boardHeight(next[i])===h&&Object.is(next[i]?.amount,a)));
+    }
+    _ztRoleCache={t:now,day:ds,map:buildZTRoleMap(),groups:S.ztBySector,sourceDay:S.ztDay,
+      pool:S.ztPool,source:S.ztPoolSourceStatus,grouping:S.ztGroupingSource,current};
   }
-  const r = _ztRoleCache.map && _ztRoleCache.map.get(code);
-  if (!r) return null;                          // 不在今日涨停池：与跟风无关，不拦
-  if ((r.secZTDay || '') !== ds) return null;   // 角色数据非今日：判不出 → 不拦
-  return r.role || null;
+  const r=_ztRoleCache.map.get(code);
+  // Outside this risk rule's population there is no inference to make.
+  if(!r)return Array.isArray(S.ztPool)&&S.ztPool.some(z=>z?.code===code)?'unresolved':null;
+  if(r.secZTDay!==ds)return null;
+  return r.role||'unresolved';
 }
 // ①-2 竞价分层闸门（纯函数，可单测）：把「环境/结构」约束从阈值调参里抽出来
 // 普跌环境负向闸：竞价信号对市场环境极敏感，普跌日次日涨停率系统性塌方。
@@ -7420,7 +7440,7 @@ function auctionScoreOf(x, ctx) {
   // ①-3 撤单陷阱拒识：9:20 前冲高→9:20 后回落的诱多形态强降权（x.trap 由 captureAuction 补拉竞价分时判定）
   if (x.trap) { s -= 22; risk.push(x.trapWhy || '竞价指示价冲高回落'); factors.push('竞价指示价冲高回落'); }
   const r = (c.roleOf && c.roleOf.get(x.code));
-  if (r) {
+  if (r&&Number.isSafeInteger(r.secZT)&&r.secZT>0) {
     // ⛔ 日子由池子的归属日决定，不许写死"昨日"（竞价时段与盘中补抓时它指的不是同一批涨停，见 ztDayTag）
     s += Math.min(r.secZT * 3, 12); why.push(`${r.sector}${ztDayTag(r.secZTDay)}${r.secZT}只涨停`);
     // ⛔ 学习库的因子名也必须跟着走：名字说的是"昨日"，喂进去的就必须真是昨日的那批涨停。
@@ -11976,8 +11996,8 @@ function govTake(code, type, strong, prob, row) {
   // ⛔ go 轮 C3（用户 2026-10-12 决策「不推跟风股」）：当日涨停池里被角色分类判为
   //    「跟风 follow」（板块内除龙头/龙二/中军之外的涨停股）的票，一律不推送。
   //    理由：跟风票的空间高度与持续性最差，推它等于拉低整体命中率 —— 与胜率门同一目的。
-  // ⛔ 只拦「今天涨停池里有角色记录」的票；角色分类依赖 S.ztBySector，拿不到分类
-  //    （早盘未刷新/数据源降级/角色数据不是今天的）一律放行 —— 判不出 ≠ 判了不行。
+  // 仅对今日池内的票核验角色。换批未完成、同额或证据不足时暂缓通知，
+  // 不以旧板块角色代替今天的记录，也不把未判定写成跟风。
   // ⛔ 与 H7「撤单陷阱不绝对」不同，C3 决策没有备注例外，这里不做个案豁免；
   //    一进二/连板两个模块不走 govTake（候选以首板为主，跟风一刀切会掏空榜单），不受影响。
   // ⛔ typeof 守卫（与 loadPushGov 里 todayStr 同款约定）：govTake 会被守门测试切进
@@ -11985,6 +12005,9 @@ function govTake(code, type, strong, prob, row) {
   //    **崩掉整个套件**（gn 轮 two_instance_parity 踩过同款）。生产环境这些函数必然在。
   const _follow = (typeof ztFollowOf === 'function') ? ztFollowOf(code) : null;
   trace.followRole = text(_follow) || null;
+  if (_follow === 'unresolved') {
+    return finish({ok:false,why:'今日涨停池板块角色待核验，暂缓通知'},'FOLLOW_ROLE_UNRESOLVED');
+  }
   if (_follow === 'follow') {
     return finish({ ok: false, why: '板块内跟风涨停（非龙头/龙二/中军），按你的设置不推送' }, 'FOLLOW_ROLE_REJECTED');
   }
@@ -19392,7 +19415,7 @@ function buildDashboardState(_stEdit = false) {
         return {
           sector: k, count: v.length,
           stocks: [...v, ...ext].map(x => ({ code:x.code, name: x.name, lb: boardHeight(x), role: map.get(x.code) ?? null, strong: !!x.strong }))
-            .sort((a, b) => rank[a.role] - rank[b.role] || b.lb - a.lb).slice(0, 10)
+            .sort((a,b)=>(rank[a.role]??4)-(rank[b.role]??4)||b.lb-a.lb||String(a.code).localeCompare(String(b.code))).slice(0,10)
         };
       }).sort((a, b) => b.count - a.count),
       pool,
@@ -22807,14 +22830,29 @@ function classifySectorRoles(arr) {
   if (!arr || !arr.length) return { map, leader: null, mid: null, deputy: null };
   // 连板高度：涨停池≥1板；扩展的题材强势股显式0板（未涨停但带动性强，同样可评龙一/龙二/中军）
   const lbOf = boardHeight;
-  if (arr.some(x=>lbOf(x)===null)) return {map, leader:null, mid:null, deputy:null, incomplete:true};
-  const sorted = [...arr].sort((a, b) =>
-    lbOf(b) - lbOf(a) || (b.amount || 0) - (a.amount || 0));
-  const leader = sorted[0];
-  const deputy = sorted.slice(1).find(x => lbOf(x) >= 2) || null; // 龙二：除龙头外最高连板且≥2板
-  const rest = sorted.slice(1).filter(x => x !== deputy);
-  const mid = rest.sort((a, b) => (b.amount || 0) - (a.amount || 0))[0] || null;
-  for (const x of arr) map.set(x.code, x === leader ? 'leader' : (x === deputy ? 'deputy' : (x === mid ? 'mid' : 'follow')));
+  if (arr.some(x=>!x?.code||lbOf(x)===null)||new Set(arr.map(x=>x.code)).size!==arr.length) return {map, leader:null, mid:null, deputy:null, incomplete:true};
+  // Ordering in the provider response is not a measure of sector leadership.
+  function uniqueBest(rows, byHeight) {
+    if (!rows.length) return null;
+    const height = byHeight ? Math.max(...rows.map(lbOf)) : null;
+    const peers = byHeight ? rows.filter(x => lbOf(x) === height) : rows;
+    if (peers.length === 1) return peers[0];
+    if (peers.some(x => !Number.isFinite(x.amount) || x.amount <= 0)) return null;
+    const max = Math.max(...peers.map(x => x.amount));
+    const winners = peers.filter(x => x.amount === max);
+    return winners.length === 1 ? winners[0] : null;
+  }
+  const leader = uniqueBest(arr, true);
+  if (!leader) return {map, leader, mid:null, deputy:null, incomplete:true};
+  map.set(leader.code, 'leader');
+  const seconds = arr.filter(x => x !== leader && lbOf(x) >= 2);
+  const deputy = uniqueBest(seconds, true);
+  if (seconds.length && !deputy) return {map, leader, mid:null, deputy, incomplete:true};
+  if (deputy) map.set(deputy.code, 'deputy');
+  const rest = arr.filter(x => x !== leader && x !== deputy);
+  const mid = uniqueBest(rest, false);
+  if (rest.length && !mid) return {map, leader, mid, deputy, incomplete:true};
+  for (const x of rest) map.set(x.code, x === mid ? 'mid' : 'follow');
   return { map, leader, mid, deputy };
 }
 // 板块强势股扩展（题材带动性评定）：未涨停但涨幅≥2%或主力净流入>0 的成分股，limitUpCount=0 参与角色评定
@@ -23210,7 +23248,7 @@ function scanYiEr(state=S,trace=null) {
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
       sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
       breakCount: z.breakCount ?? null, sealAmount: observedSeal,
-      turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
+      turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role ?? null,
       ..._funds,
       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
       probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
@@ -23243,7 +23281,7 @@ function buildYiErMessage(items) {
   } catch {}
   let msg = `═══ 🎯 一进二 · 次日连板潜力榜 ═══\n${dstr} 生成 · 盘后研究观察，非即时交易推荐\n从 ${(S.ztPool || []).filter(z => z.limitUpCount === 1 && z.streakCont !== false).length} 只首板中筛出 ${items.length} 只${statLine}\n`;
   items.forEach((x, i) => {
-    const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
+    const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : x.role === 'follow' ? '跟风' : '角色待核验';
     msg += `\n${i + 1}️⃣ ${x.name}(${x.code}) ${x.sector} ${roleTag}\n`;
     msg += `   数据日期 ${x.researchEvidence && x.researchEvidence.tradeDate || '未知'}\n`;
     msg += `   🎯 次日封板研究排序值 ${x.fused}/100（原模型估值${x.prob}%；未独立校准）\n`;
@@ -23428,7 +23466,7 @@ function scanLianbanRelay(state=S,trace=null) {
       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
         sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
         breakCount: z.breakCount ?? null, sealAmount: observedSeal,
-        turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
+        turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role ?? null,
         ..._funds,
         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
         probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
@@ -23470,7 +23508,7 @@ function buildLianbanRelayMessage(items) {
   if (er.length) {
     msg += `\n【二进三】从 ${(S.ztPool || []).filter(z => z.limitUpCount === 2 && z.streakCont !== false).length} 只2板中筛出 ${er.length} 只\n`;
     er.forEach((x, i) => {
-      const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
+      const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : x.role === 'follow' ? '跟风' : '角色待核验';
       const reasons = (x.why || '连板基础分').split('·');
       msg += `${i + 1}️⃣ ${x.name}(${x.code}) ${x.sector} ${roleTag} · 数据日期${x.researchEvidence && x.researchEvidence.tradeDate || '未知'} · 次日封板研究排序值${x.fused}/100（未独立校准）\n`;
       msg += fuseLine(x) + '\n';
@@ -23486,7 +23524,7 @@ function buildLianbanRelayMessage(items) {
   if (san.length) {
     msg += `\n【三进四】从 ${(S.ztPool || []).filter(z => z.limitUpCount === 3 && z.streakCont !== false).length} 只3板中筛出 ${san.length} 只（最高板≥7触发）\n`;
     san.forEach((x, i) => {
-      const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : '跟风';
+      const roleTag = x.role === 'leader' ? '🟥龙头' : x.role === 'deputy' ? '🟧龙二' : x.role === 'mid' ? '🟨中军' : x.role === 'follow' ? '跟风' : '角色待核验';
       const reasons = (x.why || '连板基础分').split('·');
       msg += `${i + 1}️⃣ ${x.name}(${x.code}) ${x.sector} ${roleTag} · 数据日期${x.researchEvidence && x.researchEvidence.tradeDate || '未知'} · 次日封板研究排序值${x.fused}/100（未独立校准）\n`;
       msg += fuseLine(x) + '\n';
@@ -23604,7 +23642,7 @@ function scanYiErAuction() {
   const yest = (S.yierYesterday && S.yierYesterday.items) || [];
   // jn 轮：回退路径同样挂 ST 闸门（yest 来自已过滤的 toPush，这条是兜底）
   const pool = yest.length ? yest : (S.ztPool || []).filter(z => z.limitUpCount === 1 && z.streakCont !== false && !A.isJunkName(z.name))
-    .map(z => ({ code: z.code, name: z.name, sector: z.sector, role: 'follow', prob: 0 }));
+    .map(z => ({ code: z.code, name: z.name, sector: z.sector, role: null, prob: 0 }));
   if (!pool.length) return [];
   const out = [];
   const map = au.ztProbMap || {};

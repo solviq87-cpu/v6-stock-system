@@ -16,7 +16,7 @@ export function groupRoles(rows,group,total=rows.length){
  for(const r of rows)if(r.code&&recordedRole(r,group))result.set(r.code,recordedRole(r,group));
  if(rows.length<2||total!==rows.length||seen.size!==rows.length||rows.some(r=>!/^\d{6}$/.test(r.code)))return result;
  // The dated supplier classification may include non-limit sector members.
- if(result.size)return result;
+ if(result.size||rows.some(r=>Object.hasOwn(r,'role')))return result;
  const heights=rows.map(level),max=Math.max(...heights);
  if(heights.every(x=>Number.isInteger(x)&&x>=1)){
   const top=rows.filter(r=>level(r)===max),lower=rows.filter(r=>level(r)<max);
@@ -53,10 +53,16 @@ const compactDay=s=>typeof s==='string'?s.replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2
 const cache=new WeakMap();
 export function sectorRoles(state,day,sector){
  if(!state||!day)return new Map();
- const existing=cache.get(state);if(existing?.day===day)return sector?existing.groups.get(sector)||new Map():existing.roles;
- const watch=state.marketRecovery?.closeWatch,rows=watch?.day===day&&watch.complete?watch.items:[];
+ const watch=state.marketRecovery?.closeWatch,rows=watch?.day===day&&watch.complete?watch.items:null;
+ const sourceDay=state.snapshotFieldDays?.ztBySector||state.ztDay;
+ const existing=cache.get(state);
+ if(existing?.day===day&&existing.sourceDay===sourceDay&&existing.input===state.ztBySector&&
+    existing.rows===rows&&existing.version===state.stocksVersion&&
+    (!existing.direct||existing.input.length===existing.parts.length)&&
+    existing.parts.every(([g,list],i)=>g.stocks===list&&(!existing.direct||existing.input[i]===g)))
+  return sector?existing.groups.get(sector)||new Map():existing.roles;
  const dataByCode=new Map((rows||[]).map(r=>[r.code,r]));
- let groups=compactDay(state.snapshotFieldDays?.ztBySector||state.ztDay)===day?state.ztBySector:null;
+ let groups=compactDay(sourceDay)===day?state.ztBySector:null;
  if(!groups?.length){
   const sectors=new Map();
   for(const r of rows||[])if(r.sector){if(!sectors.has(r.sector))sectors.set(r.sector,[]);sectors.get(r.sector).push(r);}
@@ -69,7 +75,8 @@ export function sectorRoles(state,day,sector){
   byGroup.set(group.sector,groupMap);
   for(const [code,info] of groupMap)if(!roles.has(code))roles.set(code,info);
  }
- cache.set(state,{day,roles,groups:byGroup});return sector?byGroup.get(sector)||new Map():roles;
+ cache.set(state,{day,roles,groups:byGroup,sourceDay,input:state.ztBySector,rows,version:state.stocksVersion,
+   direct:groups===state.ztBySector,parts:(groups||[]).map(g=>[g,g.stocks])});return sector?byGroup.get(sector)||new Map():roles;
 }
 export function roleBadge(info){
  if(!info)return null;
