@@ -69,7 +69,8 @@ async function main(){
       responses.push({status:r.status(),edit:j.sessionRole==='edit',auth:j.authenticated,day:j.marketClock?.day,trading:j.marketClock?.trading,close:j.closeSession?.day,
         retained:j.snapshotRetained,frozen:j.marketFrozen,at:d?.observedAt,finished:d?.candidateDisplay?.finishedAt,pending:d?.candidateDisplay?.pending,
         count:d?.counts?.focused,index:d?.indices?.length,
-        version:d?.snapshotVersion?.slice(0,5),
+        version:d?.snapshotVersion?.slice(0,5),snapshotDay:d?.snapshotDay,
+        bound:d?.candidateDisplay?.snapshotVersion===d?.snapshotVersion&&d?.candidateDisplay?.receivedAt===d?.observedAt,
         rows:d?.rows?.map(row=>({code:row.code,focused:row.focused,confirmed:row.currentSourceConfirmed,
          price:row.price,current:row.currentQuote?.price,review:row.quoteReview?.status,
          base:row.baseQuote?.price,quoteAt:row.currentQuote?.quoteAt}))});
@@ -94,6 +95,7 @@ async function main(){
       const text=selector=>(document.querySelector(selector)?.textContent||'').replace(/\s+/gu,' ').trim();
       const face=document.querySelector('#poolList .face-quote');
       return {desk:text('#deskStampC03'),kpi:text('#kpiRow').slice(0,112),stamp:text('#poolStamp'),detail:text('#poolList').slice(0,360),
+       poolDay:text('#poolSrc').match(/新鲜度 (\d{4}-\d{2}-\d{2})/)?.[1],
        home:text(mobile?'#homeStockList':'#dashOppRows').slice(0,180),count:text('#homeFocusNote'),
        error:document.querySelector('#degradeNote.show')?text('#degradeNote'):'',
        quote:text('#poolList [data-pool-observation]'),record:text('#poolList .sf-price .pr'),
@@ -131,7 +133,13 @@ async function main(){
     await both(v=>v.advance(t,auto));
    }
 
-   await verify('home-entry',({shown,check})=>{
+   function sameDay({shown,live,check}){
+    check(live.bound&&live.snapshotDay===live.day.replaceAll('-','')&&shown.poolDay===live.day,'selection day');
+    check(shown.desk.includes('池日 '+live.day),'desktop day');
+   }
+   await verify('home-entry',r=>{
+    const {shown,check}=r;
+    sameDay(r);
     check(shown.active==='focused'&&shown.detail.includes('重点跟踪池'),'home destination');
    });
    await both(async v=>{
@@ -266,7 +274,9 @@ async function main(){
    // batch can publish to the still-open card, even before the index.
    const beforeLunch=Date.parse(day+'T11:29:58+08:00'),morning=batch(6,beforeLunch);
    await update(beforeLunch,morning);
-   await verify('morning',({live,shown,check})=>{
+   await verify('morning',r=>{
+    const {live,shown,check}=r;
+    sameDay(r);
     check(live.trading&&!live.frozen&&shown.detail.includes('600000'),'morning selection');
    });
    await update(beforeLunch+60000,morning);
@@ -313,7 +323,9 @@ async function main(){
    await verify('ranked-prior',held);
    const today=batch(8,next+12000);
    await update(next+12000,today);
-   await verify('next-live',({row,shown,live,check})=>{
+   await verify('next-live',r=>{
+    const {row,shown,live,check}=r;
+    sameDay(r);
     check(live.day==='2026-12-29'&&live.at===today.stocksAt&&row.code==='600000'&&
      shown.detail.includes(row.code)&&shown.home.includes(row.code)&&!/600001/.test(shown.home+shown.detail),'new day');
    });

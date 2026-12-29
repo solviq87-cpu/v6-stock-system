@@ -3637,6 +3637,7 @@ window.TIANSHU_CLUES = [
     }
     if(!deferStocks)registerStocks();
     return {indices:indices,home:home,focusCounts:counts,focusSample:sample,quoteAt:at,turnover:turnover,
+      focusDay:trading===true?nativeMarket.publishedSelectionDay(d):undefined,
       closeBreadthAt:useClose?b.quoteAt:null,
       partial:!at||dated.length!==indices.length||dated.some(function(x){return dayAt(x.quoteAt)!==dayAt(at)}),
       sectorDay:d.sectorsDay||(d.snapshotFieldDays||{}).sectors||null,
@@ -6094,6 +6095,7 @@ window.TIANSHU_CLUES = [
       market.focusRetired=false;
       market.home=next?.home||[];
       market.focusPublication={day,observedAt:dash.observedAt,snapshotVersion:dash.snapshotVersion,selection:receipt};
+      market.focusDay=next?.focusDay??null;
       market.focusSample=selectionSample(receipt,now);
       market.focusCounts=next?.home.length?dash.counts:{}; // An empty list alone does not prove zero hits.
       if(market.dashboard?.kpis?.length)market.dashboard.kpis[0]=candidateKpi(market.focusCounts);
@@ -6153,7 +6155,8 @@ window.TIANSHU_CLUES = [
       const i=regStock(focus?row:{...row,currentQuote:null},"机会池重点股");
       if(i>=0)home.push(i);
     }
-    return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt}:null;
+    return home.length?{home,tradeDate,trading:true,partial:true,raw:receipt,
+      focusDay:nativeMarket.publishedSelectionDay(receipt,now)}:null;
   };
   // No reply is needed to know that a live batch now belongs to another
   // Shanghai day or is ahead of the clock. Leave the original receipt intact.
@@ -9755,7 +9758,7 @@ function renderDeskStamps(){
   else setStamp("#deskStampC02","C02 · 未判定 · 涨跌家数未取得","warn");
   const focus=homeIndices(),checkedAt=Date.now();
   const within=focus.filter(i=>TianShuAPI.focusClock(STOCKS[i],_mkt,checkedAt)!==null).length;
-  var poolDay=_opp&&_opp.pool&&_opp.pool.snapshotDay?_opp.pool.snapshotDay:null;
+  var poolDay=_mkt.focusDay===undefined?_opp?.pool?.snapshotDay:_mkt.focusDay;
   var poolNote=poolDay?" · 池日 "+poolDay:" · 池日未判定";
   const tracked=(_mkt.focusCounts||_mkt.raw?.dashboard?.counts)?.focused;
   if(focus.length)setStamp("#deskStampC03","C03 · 显示 "+focus.length+" 只"+

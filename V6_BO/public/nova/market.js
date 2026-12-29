@@ -2566,6 +2566,21 @@ export function selectionRevision(state,membershipOnly=false){
    membershipOnly?null:r?.quoteStatus,membershipOnly&&r?.missingReason==='stale-original-time'?null:r?.missingReason,
    r?.sourceConflict,r?.signals,r?.explanation,pickRevision(r)])];
 }
+// C03 displays the current dashboard selection. The quant tab may have
+// been opened on a different day and has a separate publication clock.
+export function publishedSelectionDay(state,now=Date.now()){
+ const d=state?.dashboard,p=d?.candidateDisplay,day=poolArchiveDate(d?.snapshotDay);
+ if(!day||state.authenticated!==true||state.sessionRole!=='edit'||state.marketClock?.trading!==true||
+    state.trading===false||d.trading===false||state.marketClock.day!==day||selectionUnconfirmed(state,now)||
+    !p||p.receivedAt!==d.observedAt||!Number.isSafeInteger(p.receivedAt)||!Number.isSafeInteger(p.finishedAt)||
+    !/^[a-f0-9]{64}$/.test(d.snapshotVersion)||p.snapshotVersion!==d.snapshotVersion||
+    !Array.isArray(d.rows)||!d.rows.length||p.published!==d.rows.length||d.counts?.candidates!==p.published||
+    new Date(p.receivedAt+28800000).toISOString().slice(0,10)!==day||
+    new Date(now+28800000).toISOString().slice(0,10)!==day)return null;
+ if([state.snapshotDay,state.snapshotFieldDays?.dashboard,state.snapshotFieldDays?.candidatePool]
+    .some(v=>v!=null&&poolArchiveDate(v)!==day))return null;
+ return d.rows.every(r=>r&&systemPickDay(r,day,now)===day)?day:null;
+}
 export function systemPicks(state={}) {
  if(selectionUnconfirmed(state))return {items:[],snapshotDay:null};
  const dashboardRows=rowsFrom(state.dashboard?.rows),useDashboard=dashboardRows.length>0;
