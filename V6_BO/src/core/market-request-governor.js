@@ -798,7 +798,7 @@ function createMarketRequestGovernor({
       // While queued, cancellation releases only this reservation. After
       // dispatch the transport owns the signal until its body is consumed.
       let listener;
-      const item={task,resolve,signal,history,focus:focus===true&&provider==='tencent',
+      const item={task,resolve,signal,history,focus:focus===true&&(provider==='tencent'||provider==='eastmoney'&&!history),
         detach(){listener?.[Symbol.dispose]();listener=null;},
         cancel(){item.reject(Object.assign(Error('行情请求在发送前已取消'),
           {name:'AbortError',code:'MARKET_QUEUE_ABORTED'}));},

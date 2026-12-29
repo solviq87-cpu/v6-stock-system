@@ -77,7 +77,9 @@ function markWire(value,mark){
 // per-transport timeouts for all background and on-demand consumers.
 function focusAdmission(ms,queueMs=1500) {
   const focusStartedAt=Date.now();
-  return {focusStartedAt,deadline:focusStartedAt+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
+  // Both quote routes can share a provider with a five-worker sweep.
+  // Request the next fair slot without changing its rate or queue deadline.
+  return {focus:true,focusStartedAt,deadline:focusStartedAt+ms,signal:AbortSignal.timeout(Math.min(ms,queueMs))};
 }
 function wireBudget(ms,admission) {
   if(!admission)return ms;
@@ -2909,7 +2911,7 @@ function txGet(url, referer = 'https://gu.qq.com', monitor = false) {
   // two one-second slots ahead of it, still within a single focus period.
   const timeout=monitor?4000:8000;
   return nodeGetBytes(url,timeout,{ 'User-Agent': 'Mozilla/5.0', 'Referer': referer },
-    monitor?{...focusAdmission(timeout,2800),focus:true}:undefined);
+    monitor?focusAdmission(timeout,2800):undefined);
 }
 function requestQuoteBytes(url, {withReceipt=false,focusWire=false}={}) {
   // The server's index consumers share this same transport and supplier budget.

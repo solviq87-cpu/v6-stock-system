@@ -1109,3 +1109,73 @@ test('isolated opening evidence archives primary and only required fallback at r
  assert.equal(indicator(q,t+50),null);
  assert.equal(indicator({...q,tradeDate:'2026-12-25'},t+200),null);
 });
+
+test('MD10 MD13 MD36 22 focus quotes use fair slots while five Eastmoney page workers share the same budget',async()=>{
+ const codes=Array.from({length:22},(_,i)=>String(600000+i)),options=[];
+ const h=fixture({respond:(url,_n,wire)=>{
+  const u=new URL(url),pn=Number(u.searchParams.get('pn'));
+  const focus=u.pathname==='/api/qt/ulist.np/get';
+  if(focus)options.push(wire.timeout);
+  const items=focus?u.searchParams.get('secids').split(',').map(id=>id.slice(2)):
+    Array.from({length:100},(_,i)=>String(600000+100*(pn-1)+i));
+  const diff=items.map(f12=>({f12,f13:1,f14:'sample',f2:focus?10.1:10,f3:focus?1:0,
+   f5:300000,f6:3e8,f18:10,f124:h.now()/1000}));
+  return {body:JSON.stringify({rc:0,data:{total:focus?items.length:1000,diff}})};
+ }});
+ const sweep=h.api.fetchAllStocksEM({probeFirst:true});
+ await h.advance(1200);
+ const read=()=>h.api.fetchBatchSnapshot(codes,{monitor:true}).catch(e=>({code:e.code}));
+ const first=read();await h.advance(5000);
+ const next=read();await h.advance(10000);
+ // Both calls used the next free slot, still charging their waiting time.
+ assert.deepEqual(options,[1700,1700]);
+ assert.deepEqual(h.starts.map(x=>x.at),Array.from({length:12},(_,i)=>i*1000));
+ assert.deepEqual(h.starts.map(x=>new URL(x.url).searchParams.get('pn')),
+  ['1','2',null,'3','4','5','6',null,'7','8','9','10']);
+ const base=await sweep;
+ assert.equal(base.length,1000);
+ for(const [rows,offset] of [[await first,2000],[await next,7000]]){
+  assert.deepEqual(Array.from(rows,q=>[q.code,q.quoteSource,q.price,q.receivedAt,q.quoteAt]),
+   codes.map(c=>[c,'eastmoney',10.1,epoch+offset,epoch+offset]));
+ }
+ assert.ok(base.every(q=>q.price===10));
+ const m=h.api.backoffStats().focusQuotes.eastmoney.currentSession;
+ assert.equal(m.requested,44);
+ assert.equal(m.timing.advancedReceived5To10,22);
+ assert.equal(m.notDispatched,0);
+});
+
+test('MD10 an active focus read yields to queued pages and the next focus still expires after 1500 ms',async()=>{
+ const h=fixture({respond:()=>({body:JSON.stringify({data:{diff:[]}})})});
+ const read=c=>h.api.fixture.fetchBatchSnapshotEM([c],{monitor:true});
+ const initial=read('600001');
+ const pages=[1,2].map(n=>h.api.fixture.getPaged('https://push2.eastmoney.com/api/qt/clist/get?pn='+n));
+ const expired=rejected(read('600002'));
+ await h.advance(1499);
+ assert.deepEqual(h.starts.map(x=>x.at),[0,1000]);
+ assert.equal(new URL(h.starts[1].url).searchParams.get('pn'),'1');
+ await h.advance(1);
+ const error=await expired;
+ assert.equal(error.code,'MARKET_QUEUE_ABORTED');
+ assert.equal(error.rejectedBeforeStart,true);
+ await h.advance(2000);
+ await Promise.all([initial,...pages]);
+ assert.deepEqual(h.starts.map(x=>x.at),[0,1000,2000]);
+ assert.equal(new URL(h.starts[2].url).searchParams.get('pn'),'2');
+});
+
+for(const status of [429,403])test('MD10 queued Eastmoney focus shares the page restriction '+status,async()=>{
+ const h=fixture({respond:()=>({status,headers:{'retry-after':'65'}})});
+ const page=rejected(h.api.fixture.getPaged('https://72.push2.eastmoney.com/api/qt/clist/get?pn=1'));
+ const read=()=>rejected(h.api.fixture.fetchBatchSnapshotEM(['600001'],{monitor:true}));
+ const first=read();
+ await h.advance(5000);
+ for(const error of await Promise.all([page,first,read()])){
+  assert.equal(error.code,'MARKET_RESTRICTED');
+  assert.equal(error.status,status);
+  assert.equal(error.resumeAt,epoch+(status===429?65000:900000));
+ }
+ assert.equal((await first).rejectedBeforeStart,true);
+ assert.equal(h.starts.length,1);
+ assert.equal(h.starts[0].transport,'node');
+});
