@@ -24389,7 +24389,9 @@ async function init() {
   })();
 
   // 高频涨跌停记录与慢节奏板块资金分开。午休或休市保留快照。
-  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime()) return tick(); }, TICK_MS, require('./src/core/refresh-cadence').scheduleFocus);
+  // The shared calendar gate includes the full 11:30 minute for other producers.
+  // Focus refreshes stop at the lunch boundary. Auction collection is unchanged.
+  tracedInterval('market-tick',() => { if (isDataWindow() && isTradingTime() && require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint(Date.now()).window!=='lunch-break') return tick(); }, TICK_MS, require('./src/core/refresh-cadence').scheduleFocus);
   tracedInterval('sectorszt',guard('sectorsZT', async () => {
     if (isTradingTime()) await refreshSectorsZT();
     else if(require('./src/core/limit-review-verification').limitReviewVerificationDue(S.ztReviewPoolMeta,S.ztReviewVerification,Date.now()))

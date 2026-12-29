@@ -2044,11 +2044,16 @@ async function fetchBatchSnapshot(codes) {
     if(Object.hasOwn(quality,provider)&&quality[provider].has(row.code))mark(quality[provider]);
   };
   const blockedByDispute=new Set();
+  // A request may cross 11:30, and a restart at 13:00 can receive a
+  // timestamp from lunch. Neither is a continuous-session observation.
+  const marketWindow=fastMonitor&&require('./src/core/market-snapshot-quote-time').chinaMarketWindowHint;
+  const inLunch=at=>fastMonitor&&marketWindow(at).window==='lunch-break';
   let lastError, restriction, tencentRestricted=false,eastmoneyRestricted=false;
   const refresh = now => {
     for (const [code, row] of chosen) {
       const current = batchQuoteAtPublication(row, now);
-      if (current.quoteFreshness === 'recent-unverified') chosen.set(code, current);
+      if (current.quoteFreshness === 'recent-unverified'&&!inLunch(now)&&!inLunch(row.quoteAt)&&
+          !(fastMonitor&&row.validUntil!=null&&row.validUntil<now)) chosen.set(code, current);
       else {reject(current);chosen.delete(code);}
     }
   };
@@ -2162,7 +2167,7 @@ async function fetchBatchSnapshot(codes) {
   // quotes. Keep the callback local to this batch and out of monitor results.
   const evidenceOptions = typeof arguments[1]?.recordBytes==='function' ? {recordBytes:arguments[1].recordBytes} : undefined;
   const fetchMissing = async (provider, fetchRows, wanted) => {
-    if (!wanted.length) return;
+    if (!wanted.length||inLunch(Date.now())) return;
     const spare=provider==='tencent',report=quality?.[provider];
     if(spare?tencentRestricted:eastmoneyRestricted){
       if(report)for(const code of wanted)report.set(code,'notDispatched');
@@ -2211,7 +2216,7 @@ async function fetchBatchSnapshot(codes) {
   await fetchMissing(...second,missing().filter(code=>!attempted.has(code)));
   refresh(Date.now());
   const remaining = missing().filter(code=>!disputedAt.has(code));
-  if (remaining.length) {
+  if (remaining.length&&!inLunch(Date.now())) {
     try {
       const rows = require('./src/core/six-photo-backups').photoQuoteFallback(remaining);
       const now = Date.now();
@@ -2296,7 +2301,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
   const pairToken=quality.eastmoney.size&&quality.eastmoney.size===quality.tencent.size&&
     [...quality.eastmoney.keys()].every(code=>quality.tencent.has(code))?Symbol():null;
   const {MONITOR_CAPACITY}=require('./src/core/monitor-capacity');
-  const {quoteObservationView,QUOTE_NOTIFY_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+  const {quoteObservationView,QUOTE_NOTIFY_MAX_AGE_MS,quoteConstraints}=require('./src/core/quote-observation-view');
   const session=officialFocusSession(asOf);
   const sameSession=at=>{
     const observed=session&&focusTradingSession(at);
@@ -2316,6 +2321,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     // Keep only expiry counts for the latest provider batch. Reading cannot
     // renew an observation or infer permission from a valid original clock.
     const expiries=new Map(),receipts=new Map();
+    let validUntil=Infinity;
     for(const [code,reason] of current){
       counts[reason]++;
       if(reason!=='inWindow')continue;
@@ -2336,6 +2342,8 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
       timing.eligible++;
       const receiveDelay=receivedAt-quoteAt;
       mergeFocusRange(receiptDelayMs,1,receiveDelay,receiveDelay);
+      // This limit is for route selection, not a substitute quote clock.
+      validUntil=Math.min(validUntil,quoteConstraints(row).validUntil??Infinity);
       const expiry=quoteAt+QUOTE_NOTIFY_MAX_AGE_MS;
       expiries.set(expiry,(expiries.get(expiry)??0)+1);
       receipts.set(receivedAt,(receipts.get(receivedAt)??0)+1);
@@ -2367,7 +2375,7 @@ function recordFocusQuotes(quality,asOf,blockedByDispute,chosen,timingRows,route
     if(asOf<window.at(-1)?.asOf)window.length=0;
     const batch={asOf,counts,timing,session,receiptDelayMs,pairToken,routeDecision};
     window.push(batch);
-    latestFocusExpiry[provider]={batch,expiries,receipts};
+    latestFocusExpiry[provider]={batch,expiries,receipts,validUntil};
     if(window.length>128)window.shift();
   }
   // Adjacent quote timings skip empty rounds. Pair only identical public
@@ -2417,7 +2425,7 @@ function preferFocusBackup(now,trace){
   // neither an original quote clock nor the receipt for every constituent.
   if(priorFocusBatch.asOf!==null){
     const expiry=latestFocusExpiry.tencent;
-    if(!officialFocusSession(now)||expiry?.batch!==last||priorFocusBatch.asOf!==last.asOf||
+    if(!officialFocusSession(now)||expiry?.batch!==last||expiry.validUntil<now||priorFocusBatch.asOf!==last.asOf||
        priorFocusBatch.rows.tencent?.size!==last.counts.requested)return decide('backup-timing-unverified');
     const {eligible15s,ages}=focusAgesAt(expiry,now);
     if(eligible15s!==last.counts.requested||ages.receiptAgeMs.count!==last.counts.requested||
@@ -2506,7 +2514,7 @@ async function fetchBatchSnapshotEM(codes) {
   const u = `${EM}/api/qt/ulist.np/get?secids=${secids}&fltt=2&invt=2&np=1` +
     `&fields=f12,f13,f14,f2,f3,f5,f6,f8,f15,f16,f17,f18,f20,f21,f22,f62,f66,f184,f124,f10,f11,f69,f72,f75,f78,f81,f84,f87`;
   // 普通传输故障可试现有 curl；限制响应直接退出，不切换传输。
-  const {data, receivedAt, wire} = await dedup('em-batch-quote|' + u, async () => {
+  const {data, receivedAt, wire, envelope} = await dedup('em-batch-quote|' + u, async () => {
     let j = null;
     const deadline=monitor?Date.now()+2500:null;
     try {
@@ -2529,10 +2537,35 @@ async function fetchBatchSnapshotEM(codes) {
     if (!j || !j.data || !j.data.diff) throw new Error('snapshot EM+curl 双通道均无数据');
     if (!Array.isArray(j.data.diff)) throw new Error('Eastmoney batch quote shape unavailable');
     if (invalidSpotPayload(j)||invalidSpotPayload(j.data)) throw new Error('Eastmoney quote rejected');
-    return {data:j.data.diff, receivedAt:Date.now(),wire:typeof wireMarks!=='undefined'&&wireMarks.get(j)};
+    return {data:j.data.diff, envelope:[j,j.data],receivedAt:Date.now(),wire:typeof wireMarks!=='undefined'&&wireMarks.get(j)};
   });
-  return data.filter(d => typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
+  const matches=d=>typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d);
+  if(!monitor)return data.filter(d=>matches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
     .map(d=>{const row=normalizeStock(d,{receivedAt});return wire?markWire(row,wire):row;});
+  const rows=[],deadlines=new Map(),denied=new Set();
+  const {quoteConstraints,quoteConstraintsBlock}=require('./src/core/quote-observation-view');
+  const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
+  for(const d of data){
+    if(!matches(d))continue;
+    const key=d.f12+'|'+sourceQuoteTimeSeconds(d.f124);
+    if(invalidSpotPayload(d,'eastmoney',receivedAt)){
+      denied.add(key);
+      continue;
+    }
+    const row=normalizeStock(d,{receivedAt});
+    // One supplier instant can appear more than once. Keep its strictest
+    // original receipt across copies and before projecting to spot fields.
+    for(const source of [...envelope,d]){
+      const limits=quoteConstraints({...source,code:row.code,quoteAt:row.quoteAt,quoteSource:row.quoteSource});
+      if(quoteConstraintsBlock(limits,receivedAt))denied.add(key);
+      if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
+    }
+    rows.push({key,row});
+  }
+  return rows.filter(({key})=>!denied.has(key)).map(({key,row})=>{
+    if(deadlines.has(key))row.validUntil=deadlines.get(key);
+    return wire?markWire(row,wire):row;
+  });
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
