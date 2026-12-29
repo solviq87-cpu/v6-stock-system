@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {pulseBreadth} from '../public/nova/market-evidence.js';
+import {pulseBreadth,missingLocalMarket} from '../public/nova/market-evidence.js';
 
 const day='2026-11-16', now=Date.parse(day+'T10:30:00+08:00');
 const html=fs.readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
@@ -36,6 +36,44 @@ const state={trading:true,marketClock:{day,trading:true},dashboard:{observedAt:n
     observed:3,decisionEligible:true,oldestQuoteAt:now-14000,newestQuoteAt:now-1000,
     excludedSymbols:0,invalidIdentityRows:0,universeSize:3,scope:'roster-bound-A-share-publication'}}}}};
 const distribution=(age,adv)=>pulseBreadth({trading:true,marketDistribution:dist(now-age,adv)},null,now);
+
+test('C01 a verified local gap allows one timely boundary read without treating the index as received',async()=>{
+ for(const time of ['11:30','13:00','15:00'])for(const seconds of [1,8,45]){
+  const until=Date.parse(day+'T'+time+':00+08:00'),at=until-seconds*1000,trading=time!=='13:00';
+  const receipt={authenticated:true,sessionRole:'edit',snapshotSchemaVersion:1,now:at-100,
+   marketClock:{day,openDay:true,trading,nextOpenAt:trading?null:until},trading,stocksAt:0,
+   localMarket:{syncEnabled:false,reviewConfigured:false}};
+  const gap=missingLocalMarket(receipt,at);
+  assert.equal(gap.until,until);
+  const ui=screen(null);ui.Date=class extends Date{static now(){return at}};
+  ui._mkt={quoteAt:0};ui.lastTick=at;ui.degradeLevel=1;
+  let reads=0;
+  const reply=async(change={},message=gap.detail)=>{
+   ui.TianShuAPI.refresh=async()=>{reads++;return {status:'error',error:{code:'SHAPE_TODO',message},
+    stateReceipt:{...receipt,marketGap:gap,...change}}};
+   await ui.fetchChan(ui.chKey);
+   assert.equal(ui.chKey.lastOk,undefined);assert.equal(ui._mkt.quoteAt,0);
+  };
+  await reply();
+  assert.equal(reads,1);
+  assert.equal(ui.chKey.left,Math.min(30,Math.max(5,seconds)));
+  assert.equal(ui.chKey.fails,1);
+  assert.equal(ui.currentReceipt.marketClock.trading,trading);
+  // A transport failure with an earlier good clock cannot reuse that clock.
+  ui.TianShuAPI.refresh=async()=>{throw Error('offline')};
+  await ui.fetchChan(ui.chKey);assert.equal(ui.chKey.left,30);
+  for(const change of [{authenticated:false},{sessionRole:'view'},{snapshotSchemaVersion:2},
+   {marketClock:{...receipt.marketClock,openDay:false}},{marketGap:{...gap,until:at}},
+   {marketGap:{...gap,from:at+1}},{now:at+1}]){
+   await reply(change);assert.equal(ui.chKey.left,30);
+  }
+  await reply({},'permission denied');assert.equal(ui.chKey.left,30);
+  ui._mkt.quoteAt=at-1000;
+  ui.TianShuAPI.refresh=async()=>({status:'error',error:{code:'SHAPE_TODO',message:gap.detail},
+   stateReceipt:{...receipt,marketGap:gap}});
+  await ui.fetchChan(ui.chKey);assert.equal(ui.chKey.left,30);
+ }
+});
 
 test('C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock',async()=>{
   const ui=screen(distribution(70000,1100));

@@ -6897,7 +6897,12 @@ function renderCapsule(){
   $("#capSector").textContent=chSector.fetching?"…":Math.ceil(chSector.left);
   $("#capMarket").textContent=chMarket.fetching?"…":Math.ceil(chMarket.left);
   var state="",cls="refresh-capsule"+(cap.classList.contains("open")?" open":"");
-  $("#capKeyLabel").textContent=chKey.fails&&!paused&&!document.body.classList.contains("mobi")?"重点重试":"重点";
+  const retrying=chKey.fails&&!paused;
+  $("#capKeyLabel").textContent=retrying?(document.body.classList.contains("mobi")?"重试":"重点重试"):"重点";
+  if(isLive()&&cap.dataset.readMode!==(retrying?"retry":"read")){
+    cap.dataset.readMode=retrying?"retry":"read";
+    cap.setAttribute("aria-label",(retrying?"重点页面读取失败，等待重试。":"")+cap.title+"点开查看回执");
+  }
   if(receiptAhead()){cls+=" failed";state="行情时点异常"}
   else if(chKey.fetching)state="读取中";
   else if(gap){cls+=" warn";state="暂无行情"}
@@ -7121,6 +7126,19 @@ function acceptFocusFallback(receipt){
      poolGeneration(before)!==poolGeneration(poolSelectionState()))renderPools();
   return change;
 }
+// Only a fresh local absence receipt (validated by missingLocalMarket)
+// can advance the next page read to a session boundary. A failed transport
+// cannot reuse the previous clock. No additional timer or source request.
+function localClockRetry(env,reason,period,basePeriod){
+  const receipt=env?.stateReceipt,gap=receipt?.marketGap,now=Date.now();
+  if(!gap||receipt!==currentReceipt||env.status!=="error"||env.error?.code!=="SHAPE_TODO"||
+     !reason||reason!==gap.detail||!isLive()||_mkt.quoteAt||receipt.authenticated!==true||
+     receipt.sessionRole!=="edit"||receipt.snapshotSchemaVersion!==1||receipt.marketClock?.openDay!==true||
+     !Number.isSafeInteger(receipt.now)||receipt.now>now||
+     !Number.isSafeInteger(gap.from)||!Number.isSafeInteger(gap.until)||gap.from>now||gap.until<=now||
+     !["盘中","午休"].includes(gap.session))return period;
+  return Math.min(period,Math.max(basePeriod,Math.ceil((gap.until-now)/1000)));
+}
 async function fetchChan(c,manual){
   if(c.fetching)return;
   const order=isLive()&&(c===chKey||c===chMarket)?++breadthRead:0;
@@ -7208,6 +7226,7 @@ async function fetchChan(c,manual){
       // Keep the existing failure receipt and transport backoff. A validated
       // C03 clock uses the normal read interval even if the index went stale.
       c.period=focusOnly&&_mkt.home.length?c.basePeriod:c.basePeriod*[1,3,6][degradeLevel];
+      c.period=localClockRetry(env,err.message,c.period,c.basePeriod);
       if(focusOnly&&(focusOnly.size||!_mkt.home.length)){
         if(_mkt.focusPublication||!_mkt.quoteAt){homeKey="";renderHomeExtras()}
         renderHomeStocks();renderDashboard();
