@@ -1,0 +1,918 @@
+{
+  "date": "2026-12-29",
+  "timeZone": "Asia/Shanghai",
+  "sourceBase": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+  "checkedCode": "83f6053832633990790754ac6c87cbd3b3f14e70",
+  "officialAcceptanceChanged": false,
+  "verifiedLive": false,
+  "ownerDeviceTested": false,
+  "deliveredNotifications": 0,
+  "calendar": {
+    "planned": true,
+    "day": "2026-12-29",
+    "exchangeNotices": [
+      {
+        "sourceUrl": "https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml",
+        "status": 200,
+        "sentAt": "2026-12-29T10:53:30.283975+08:00",
+        "receivedAt": "2026-12-29T10:53:32.980053+08:00",
+        "date": "Tue, 29 Dec 2026 02:53:32 GMT",
+        "bytes": 29180,
+        "sha256": "8adf4e5e2c283c886c169bc95f89b23a25c82f8e74bb94520d7e308a5723959d",
+        "exchange": "sse",
+        "annualClosureClausesSha256": "7097ddca744796f7f7430a8fa595506f3faba727da36b3551ade9482e1092c43",
+        "sameBytesAsEarlierArchive": false
+      },
+      {
+        "sourceUrl": "https://www.szse.cn/disclosure/notice/general/t20251222_618087.html",
+        "status": 200,
+        "sentAt": "2026-12-29T10:42:23.577147+08:00",
+        "receivedAt": "2026-12-29T10:42:26.764443+08:00",
+        "date": "Tue, 29 Dec 2026 02:42:26 GMT",
+        "bytes": 24946,
+        "sha256": "1656d8708d5faed33c7588538639d96128f39fdface02cfa6eb66d796c40f14e",
+        "exchange": "szse_canonical",
+        "annualClosureClausesSha256": "7097ddca744796f7f7430a8fa595506f3faba727da36b3551ade9482e1092c43",
+        "sameBytesAsEarlierArchive": true
+      }
+    ],
+    "annualClosures": [
+      [
+        "2026-01-01",
+        "2026-01-03"
+      ],
+      [
+        "2026-02-15",
+        "2026-02-23"
+      ],
+      [
+        "2026-04-04",
+        "2026-04-06"
+      ],
+      [
+        "2026-05-01",
+        "2026-05-05"
+      ],
+      [
+        "2026-06-19",
+        "2026-06-21"
+      ],
+      [
+        "2026-09-25",
+        "2026-09-27"
+      ],
+      [
+        "2026-10-01",
+        "2026-10-07"
+      ]
+    ],
+    "annualCalendar": "013dbddcd5b60175000d82c18051ccaebcf7476c72a13d9a6da7c48942d8e00f",
+    "verified": 365,
+    "actualOpenVerified": false
+  },
+  "roster": {
+    "checks": {
+      "scope": "Same-day, original exchange archives, current official readers in local temp copy. Old file is historical, not a prior live reading. No original records in this receipt.",
+      "files": {
+        "V6_BO/src/server/exchange-roster.js": "101bb627540c4e57a90940fb374e753f86530df7113a4c75e6a21dda0952be30",
+        "V6_BO/scripts/exchange-roster.py": "fa0c9bea3766d578a8a3929e36ce771214423cca498f72e9bddc821112203449",
+        "V6_BO/src/core/dated-market-coverage.js": "6ab96f4de11ed8bdc7e01fdd50c3e19dc53dfb0fa1e9615d93452eb6d25c10f2"
+      },
+      "run": "2026-12-29T04:26:17.957Z",
+      "day": "2026-12-29",
+      "receipt": 1798514310475,
+      "membership": "a71ce0aa26cc210fb4f0ad3300e1180716133eaa95ea399b6ec7af176b5f57cb",
+      "rosterFileHash": "c0df25d5beb7963fcda27fd954426f9496f8cfee9043b86d8693e24602bb134d",
+      "total": 5584,
+      "boards": {
+        "创业板": 1413,
+        "沪市主板": 1700,
+        "科创板": 618,
+        "北交所": 360,
+        "深市主板": 1493
+      },
+      "identity": {
+        "st": 111,
+        "starSt": 85,
+        "newListings": 0,
+        "excludedDepositary": 1,
+        "archiveCount": 22,
+        "verifiedMembership": true
+      },
+      "priorReadRejected": true,
+      "emptyQuoteBatchUnclaimed": true,
+      "replacedPageRejected": true,
+      "restoredRead": 5584
+    },
+    "independentRead": {
+      "day": "2026-12-29",
+      "checkedAt": "2026-12-29T11:20:20.899978+08:00",
+      "archiveReceivedAt": 1798514310475,
+      "sourceCount": 22,
+      "boards": {
+        "深市主板": 1493,
+        "创业板": 1413,
+        "北交所": 360,
+        "沪市主板": 1700,
+        "科创板": 618
+      },
+      "membership": 5584,
+      "excluded": 1,
+      "floatShares": 3266,
+      "totalVersusFloatDiffer": 2986,
+      "missingFloat": 2318,
+      "sha256": {
+        "szse": "ec7eadb983734c6a2afb6b36a9ccdfec57b4cf5af3c1d98b5a35685adf51f6b7",
+        "bse": "af6690352485e58e59c911ee67368e2e9a8864e6aa85d98e14b15ae21121d2ba",
+        "float": "6ee76b172d137b4b26fb439d488c80e4c23c63a3142b4a0fc60ee667cb2487bb",
+        "total": "987bfda53dbc4f09a4cce95214b1e48b0e3fc676ea0485ad4f936bdc08a69278",
+        "sse": "1e819287aea46b2480bf5f9c75ea5138e8127985a48058808f358068ed3574e4",
+        "all": "a71ce0aa26cc210fb4f0ad3300e1180716133eaa95ea399b6ec7af176b5f57cb",
+        "manifest": "c0df25d5beb7963fcda27fd954426f9496f8cfee9043b86d8693e24602bb134d"
+      },
+      "verifiedQuotes": 0
+    },
+    "files": [
+      {
+        "label": "sse-main",
+        "receivedAt": "2026-12-29T11:18:27.460449+08:00",
+        "bytes": 1944425,
+        "sha256": "76288cf61f80b63e558a9bbf8b5cbdfbe4b3e93aaff7f536aeb1849db7524248"
+      },
+      {
+        "label": "sse-star",
+        "receivedAt": "2026-12-29T11:18:30.124806+08:00",
+        "bytes": 716338,
+        "sha256": "96907f9b4cd9f0f8e2802f3318d53fbd83facf21ac83b20c99748d1c1f67cda3"
+      },
+      {
+        "label": "szse-meta",
+        "receivedAt": "2026-12-29T10:21:59.801140+08:00",
+        "bytes": 21479,
+        "sha256": "d97f8385750878a006cc89ca4a0f9a615448d42a056b3b323db845436a7856b4"
+      },
+      {
+        "label": "szse",
+        "receivedAt": "2026-12-29T10:22:04.242941+08:00",
+        "bytes": 545291,
+        "sha256": "bdefe5881fc83904a673de7b970db7d935fdf5a5b7d5a5ce8804c957efb0ed4b"
+      },
+      {
+        "label": "bse",
+        "receivedAt": "2026-12-29T10:22:07.065954+08:00",
+        "bytes": 15820,
+        "sha256": "3dd3b8f442e7c54ba168b7ed5f0ba3c1c95dffedf5b9a11b8fa34f5b1d15fbb2"
+      },
+      {
+        "label": "bse-1",
+        "receivedAt": "2026-12-29T10:22:10.101670+08:00",
+        "bytes": 15731,
+        "sha256": "08a26eb40a29b90df1c997c1cec6b2f70c5b7a2d2092d4ec16f54f490fa675c4"
+      },
+      {
+        "label": "bse-2",
+        "receivedAt": "2026-12-29T10:22:13.711624+08:00",
+        "bytes": 15587,
+        "sha256": "c9736264c67767483667e607f69a355c9f2d1440f7947cdcf288371e40612111"
+      },
+      {
+        "label": "bse-3",
+        "receivedAt": "2026-12-29T10:22:16.919079+08:00",
+        "bytes": 15564,
+        "sha256": "0a6b8776278c7900c88d97a685dcecc11f7eead3c04c29a5f41e612eb7627989"
+      },
+      {
+        "label": "bse-4",
+        "receivedAt": "2026-12-29T10:22:19.333504+08:00",
+        "bytes": 15707,
+        "sha256": "0d70cbad7d7b7bbb81fb60bf5fc863e83e8e75e2cdc39ab387c84d6f7bda50ee"
+      },
+      {
+        "label": "bse-5",
+        "receivedAt": "2026-12-29T10:22:21.215743+08:00",
+        "bytes": 15630,
+        "sha256": "7a2a0c3b43ea0c1d4d326949c0e04832ac7f9840afae0abcb7fd5af58dcbeba7"
+      },
+      {
+        "label": "bse-6",
+        "receivedAt": "2026-12-29T10:22:23.215493+08:00",
+        "bytes": 15706,
+        "sha256": "2a9a331b5eb9af39974dbd1e95d75ba9acb24ee4c99a882779384551ea16c222"
+      },
+      {
+        "label": "bse-7",
+        "receivedAt": "2026-12-29T10:22:25.299112+08:00",
+        "bytes": 15575,
+        "sha256": "621da8eb66e29a886b456ae77fd83b237bcfbc8370ceb47e7a210840ee076756"
+      },
+      {
+        "label": "bse-8",
+        "receivedAt": "2026-12-29T10:22:27.409847+08:00",
+        "bytes": 15564,
+        "sha256": "bda302225c33dc8e487b19082b538011668738bb2e20339c0ac755997184acdb"
+      },
+      {
+        "label": "bse-9",
+        "receivedAt": "2026-12-29T10:22:29.502707+08:00",
+        "bytes": 15703,
+        "sha256": "22288d3f7104ffe980d40c141c50cf066648e89cce77bef12897b5be159d5e8b"
+      },
+      {
+        "label": "bse-10",
+        "receivedAt": "2026-12-29T10:22:30.976030+08:00",
+        "bytes": 15673,
+        "sha256": "5f1e4da9b647d8523e9c9ffad95a209b48d6146da2871c2804354b7033abc691"
+      },
+      {
+        "label": "bse-11",
+        "receivedAt": "2026-12-29T10:22:32.490673+08:00",
+        "bytes": 15686,
+        "sha256": "cc054651419c186d1029bffaa9c5404169d9eab56670332a4d45d1c38b219c8c"
+      },
+      {
+        "label": "bse-12",
+        "receivedAt": "2026-12-29T10:22:34.260884+08:00",
+        "bytes": 15659,
+        "sha256": "be9ef9cd1d0a3b8226bc22f4faaa6417ac9f064c7ef24d2b67da1db04f8eb18d"
+      },
+      {
+        "label": "bse-13",
+        "receivedAt": "2026-12-29T10:22:36.322780+08:00",
+        "bytes": 15681,
+        "sha256": "4bdb36ac755b5f3c81fd4c39de030a5e0c87232bed0f83d017e34782a9b35aba"
+      },
+      {
+        "label": "bse-14",
+        "receivedAt": "2026-12-29T10:22:37.840975+08:00",
+        "bytes": 15618,
+        "sha256": "ee50b9e3d88fa2bb11a95eae5d008b466009ba924319b65c0f32961fed12a432"
+      },
+      {
+        "label": "bse-15",
+        "receivedAt": "2026-12-29T10:22:40.142753+08:00",
+        "bytes": 15739,
+        "sha256": "a70cd94fcd1fca27a01df8cdeaf2b0886da6b25dda4530a544301f923c2bd6f2"
+      },
+      {
+        "label": "bse-16",
+        "receivedAt": "2026-12-29T10:22:41.615460+08:00",
+        "bytes": 15772,
+        "sha256": "3dac9bd2ad5103fa680bb345290898a86ab471f98b81db66bd77348f549d4bde"
+      },
+      {
+        "label": "bse-17",
+        "receivedAt": "2026-12-29T10:22:43.080059+08:00",
+        "bytes": 15755,
+        "sha256": "4e42191305f6e38a6e65a1d75447800d72a10fdae9f8b3281743129ffab80e71"
+      }
+    ],
+    "privateOriginalsPublished": false
+  },
+  "readOnlyGates": {
+    "outcome": "permission-pending",
+    "checks": [
+      {
+        "at": "2026-12-29T10:41:48.566+08:00",
+        "window": "morning-continuous-window",
+        "source": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+        "inHistory": true,
+        "sha256": "066480bae3744626bacc8597726cd21a0f7b4348cedb676805b4ae94afa0b6cc"
+      },
+      {
+        "at": "2026-12-29T10:49:56.062+08:00",
+        "window": "morning-continuous-window",
+        "source": "7929de3adfedd208f5ec77e2d989279eff68c9e7",
+        "inHistory": true,
+        "sha256": "2727b4292a5cbfc168d969d7abddd3ba9e86372d966729269392a338d0ab649a"
+      },
+      {
+        "at": "2026-12-29T10:55:05.428+08:00",
+        "window": "morning-continuous-window",
+        "source": "d025cda9ea35177c3c0aeba99a9bed822b955953",
+        "inHistory": true,
+        "sha256": "4764badf5036e3ae824369c06417960f9986122a833c78027da7b5c0a7d94291"
+      },
+      {
+        "at": "2026-12-29T11:00:04.355+08:00",
+        "window": "morning-continuous-window",
+        "source": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+        "inHistory": true,
+        "sha256": "c1fac7c9b808361467df777deacd0ea11e2cab5bcde3057294817ec349eebd06"
+      },
+      {
+        "at": "2026-12-29T11:08:09.281+08:00",
+        "window": "morning-continuous-window",
+        "source": "27252ddc0bf27d5fc7f3ef3107c938704e444a7e",
+        "inHistory": false,
+        "sha256": "8b28e1639542d282585145bcc31d4ba1cdb54314f0239f94c3a02e31c340a8f2"
+      },
+      {
+        "at": "2026-12-29T11:10:23.247+08:00",
+        "window": "morning-continuous-window",
+        "source": "1c2d745c416837eeaac092e278f3f93c01b1b8e2",
+        "inHistory": true,
+        "sha256": "a0af414ebb2d8778015366e9da69110f882c2e12205fa3e462ee2f97dc723cca"
+      },
+      {
+        "at": "2026-12-29T11:14:23.080+08:00",
+        "window": "morning-continuous-window",
+        "source": "f70bc64935e2da3b76395581e89b4fc8e6166611",
+        "inHistory": true,
+        "sha256": "5376cb02c0db24c68a61a256c345c135cec382daf7949a58343bec23450aac3a"
+      },
+      {
+        "at": "2026-12-29T11:16:34.240+08:00",
+        "window": "morning-continuous-window",
+        "source": "4529fc4bd11f9eda5bd8bae2295e06f429c191a0",
+        "inHistory": true,
+        "sha256": "e5f5698e86e239a020eeb009e9caa0e720e11c3e015d0b24d515cea51c1a0b62"
+      },
+      {
+        "at": "2026-12-29T11:17:51.584+08:00",
+        "window": "morning-continuous-window",
+        "source": "bfb15b5e9db15ad054c27c8e196aa5d8239aa868",
+        "inHistory": true,
+        "sha256": "d68d4fa622a327d34172e586baaf3d1cab9f7ab201c6d86fdd96c0beb1795148"
+      },
+      {
+        "at": "2026-12-29T11:22:38.002+08:00",
+        "window": "morning-continuous-window",
+        "source": "90813d777fce984e30e7053b9b1a5268da47b592",
+        "inHistory": true,
+        "sha256": "528472c1211619cf11ebd66674e5057b3bdd0856a9a81cbe8fd9f2aadb0840e1"
+      },
+      {
+        "at": "2026-12-29T11:25:58.760+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "122682fa36f229e885bf56d9c38f17447e1ddd6618d2ecb8114d0248d03d5b8d"
+      },
+      {
+        "at": "2026-12-29T11:27:12.688+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "45c57ff691e62dd051beb8a964fef4593461e608323c2368a2dd1642633633ce"
+      },
+      {
+        "at": "2026-12-29T11:27:59.751+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "80c8057061e40f934be38d1026156ad12ad8187beda80504a9e921b92279b3f5"
+      },
+      {
+        "at": "2026-12-29T11:29:04.491+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "eb7bd720fe54a6d915e2c7a6d8eec690e07030c8b8746304deb185cc6b3aa831"
+      },
+      {
+        "at": "2026-12-29T11:29:44.384+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "35064d345355433ec5704663c923ab4702ca2be5cc1e4b48356e9dd30951e8c7"
+      },
+      {
+        "at": "2026-12-29T11:29:56.540+08:00",
+        "window": "morning-continuous-window",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "9c5e24a69ae2845863d758d3c055d300e1fcf67d75cc80e5ceeedc0a5eb8268b"
+      },
+      {
+        "at": "2026-12-29T11:30:00.023+08:00",
+        "window": "lunch-break",
+        "source": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+        "inHistory": true,
+        "sha256": "a4f84cd6e9394034042c33cdc15153d2cba1b0392f84bdb5a71cf0cb22fb74f9"
+      },
+      {
+        "at": "2026-12-29T11:38:46.496+08:00",
+        "window": "lunch-break",
+        "source": "ebd1bca3f57d2077cb5b3331782c2aadea707be9",
+        "inHistory": true,
+        "sha256": "e2031758300586c5382370393a08d6da2ac339e00fd535af58f0a21c769b1566"
+      },
+      {
+        "at": "2026-12-29T11:45:33.012+08:00",
+        "window": "lunch-break",
+        "source": "0cca739de421326cba768493e1c8a9f47e9a50d9",
+        "inHistory": true,
+        "sha256": "74b69814339939ca41226ef0ea5dc2cc4911c7b4c7182c8d9b391b875bb3df92"
+      },
+      {
+        "at": "2026-12-29T11:54:09.077+08:00",
+        "window": "lunch-break",
+        "source": "46f3761103add9e4b9c1b589e713fd1f332d39cd",
+        "inHistory": true,
+        "sha256": "092b107b07a771c129d400f9f288d5d512988cbbb815e16e1ebd45fd6f82124a"
+      },
+      {
+        "at": "2026-12-29T12:02:18.045+08:00",
+        "window": "lunch-break",
+        "source": "6e8a293e11909b2a3230e2641bac4e6646d17c07",
+        "inHistory": true,
+        "sha256": "550b56bf47f62c5713102b46e81a3872797f6c6fea0c812bff07371ea49fb30d"
+      },
+      {
+        "at": "2026-12-29T12:11:50.962+08:00",
+        "window": "lunch-break",
+        "source": "cf2bb9abd22a3078de08c83ab71f5d2884f5f3e7",
+        "inHistory": true,
+        "sha256": "ef65a7d6a2f22dee79fabf72852c4400831a070a37d46eaeef2bde5b3cbe6db0"
+      },
+      {
+        "at": "2026-12-29T12:24:49.711+08:00",
+        "window": "lunch-break",
+        "source": "0fb716dc372b694fa5676cd1ba7062a6ecdb359b",
+        "inHistory": true,
+        "sha256": "71c8c5e4732da8e1bd13e3f423fb4fa0d0eba961c76f331b49a9d8b2a1fefe11"
+      },
+      {
+        "at": "2026-12-29T12:26:47.831+08:00",
+        "window": "lunch-break",
+        "source": "83f6053832633990790754ac6c87cbd3b3f14e70",
+        "inHistory": true,
+        "sha256": "080bda9304174c9145331b1667a3a823728f9afa2b5cd87a7be01c103a0218ee"
+      }
+    ],
+    "program": "12ed3a9a3b9db944abbb2b3d3b5ccabb98c53e0ee21551ee80b3da0951bda408",
+    "catalog": "9db5b9e7e489e5d7e88832b9685a52d4c7e042cd2ba2ae125d74ecdec9cdb5c9",
+    "allowed": [],
+    "publicSources": {
+      "tencent": "permission-pending",
+      "eastmoney": "permission-pending",
+      "sina": "permission-pending"
+    },
+    "dispatched": 0,
+    "observations": 0,
+    "configuredMs": {
+      "primary": 600000,
+      "focusMax": 10000,
+      "focus": 5000,
+      "ttl": 15000
+    },
+    "privateResearchCalendar": {
+      "source": "baostock",
+      "use": "enabled-private-research",
+      "responseAt": "2026-12-29T10:22:41.463+08:00",
+      "wireAttempts": 1,
+      "loginCode": "10002007",
+      "calendarRequests": 0,
+      "quoteCertified": false
+    }
+  },
+  "midday": {
+    "clock": {
+      "candidate": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "count": 649,
+      "before": {
+        "now": 1798514999902,
+        "elapsed": 28490.914266,
+        "display": true,
+        "hint": "morning-continuous-window",
+        "deadline": 1798514999999
+      },
+      "after": {
+        "now": 1798515000002,
+        "elapsed": 28591.112771,
+        "display": false,
+        "hint": "lunch-break",
+        "deadline": null
+      },
+      "sha256": "25124d8e19e584461cc7207956f86f6f5ed13d034b0354a842c07e00f277cfb9"
+    },
+    "primary": {
+      "candidate": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "bundle": "1e998efe063906a24879b2ce0d46d26306c1c736af1943c343a4755515550a91",
+      "rawHash": "b95522db1362b54e44237112866ade77a36a9619581ed548b315facb93860494",
+      "start": "2026-12-29T11:28:17.280+08:00",
+      "end": "2026-12-29T11:31:13.430+08:00",
+      "successfulStateAndDigest": {
+        "morning": 104,
+        "lunch": 76
+      },
+      "denied": 8,
+      "scope": "local temporary owner, genuine wall clock and same-day exchange roster, no external data connection",
+      "inspectedBrowserFrames": 90,
+      "sourceTicks": 0,
+      "verifiedLive": false,
+      "phone503": 0,
+      "visibleTransitions": {
+        "390": [
+          [
+            "11:28:17.280",
+            "morning",
+            "盘中",
+            true,
+            true,
+            true
+          ],
+          [
+            "11:30:01.271",
+            "lunch",
+            "时段待核",
+            false,
+            false,
+            false
+          ],
+          [
+            "11:30:05.271",
+            "lunch",
+            "午休",
+            true,
+            true,
+            true
+          ]
+        ],
+        "1440": [
+          [
+            "11:28:17.600",
+            "morning",
+            "盘中",
+            true,
+            true,
+            true
+          ],
+          [
+            "11:30:01.390",
+            "lunch",
+            "时段待核",
+            false,
+            false,
+            false
+          ],
+          [
+            "11:30:09.331",
+            "lunch",
+            "午休",
+            true,
+            true,
+            true
+          ]
+        ]
+      },
+      "digestBrowserRequests": 0,
+      "focusCallbacksObserved": 37,
+      "callbackOnlyRangeMs": [
+        5000,
+        5007
+      ],
+      "failures": {},
+      "http200": 192,
+      "pageErrors": 0
+    },
+    "phoneForced503": {
+      "candidate": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "bundle": "1e998efe063906a24879b2ce0d46d26306c1c736af1943c343a4755515550a91",
+      "rawHash": "a2faf280c8f547d1189a861907c0fe3f1766db2042ccb6abae4107baa21c2575",
+      "start": "2026-12-29T11:28:19.819+08:00",
+      "end": "2026-12-29T11:31:15.948+08:00",
+      "successfulStateAndDigest": {
+        "morning": 104,
+        "lunch": 76
+      },
+      "denied": 8,
+      "scope": "local temporary owner, genuine wall clock and same-day exchange roster, no external data connection",
+      "inspectedBrowserFrames": 90,
+      "sourceTicks": 0,
+      "verifiedLive": false,
+      "phone503": 15,
+      "visibleTransitions": {
+        "390": [
+          [
+            "11:28:19.819",
+            "morning",
+            "盘中",
+            true,
+            true,
+            true
+          ],
+          [
+            "11:30:03.819",
+            "lunch",
+            "时段待核",
+            false,
+            false,
+            false
+          ],
+          [
+            "11:30:07.819",
+            "lunch",
+            "午休",
+            true,
+            true,
+            true
+          ]
+        ],
+        "1440": [
+          [
+            "11:28:19.997",
+            "morning",
+            "盘中",
+            true,
+            true,
+            true
+          ],
+          [
+            "11:30:03.930",
+            "lunch",
+            "时段待核",
+            false,
+            false,
+            false
+          ],
+          [
+            "11:30:11.871",
+            "lunch",
+            "午休",
+            true,
+            true,
+            true
+          ]
+        ]
+      },
+      "digestBrowserRequests": 8,
+      "focusCallbacksObserved": 37,
+      "callbackOnlyRangeMs": [
+        5000,
+        5005
+      ],
+      "failures": {},
+      "http200": 192,
+      "pageErrors": 0
+    }
+  },
+  "controlledInputs": {
+    "turnover": {
+      "scope": "private verified identities and independent exchange float denominators with isolated synthetic prices/volumes",
+      "expected": 5584,
+      "rows": 3266,
+      "capChecks": 9798,
+      "missingDen": 2318,
+      "conflictingWithTotal": 2552,
+      "denominatorMismatch": 0,
+      "quantityMismatch": 0,
+      "prior": 0,
+      "turnoverFlag": 0,
+      "volFlag": 0,
+      "ratioFlag": 0,
+      "halfUp": 0,
+      "halfBelow": 0,
+      "overrides": 0,
+      "wrongUnit": 0,
+      "mixing": 0,
+      "blocked": 0,
+      "verifiedQuotes": 0,
+      "canTrade": false,
+      "canNotify": false,
+      "canTrain": false,
+      "counts": {
+        "matched": 5584,
+        "absent": 0,
+        "conflict": 0,
+        "unknown": 0,
+        "priorDay": 0,
+        "dated": 5584,
+        "rising": 0,
+        "falling": 0,
+        "flat": 5584,
+        "changeUnknown": 0
+      },
+      "bases": [
+        [
+          0,
+          5584
+        ],
+        [
+          479999,
+          5584
+        ],
+        [
+          480000,
+          null
+        ]
+      ],
+      "input": "5a20a6d79ecfab9dde494f2f75ac6dd76cd937363bf07b10dc7348083c083440"
+    },
+    "allMarketQuotesVerified": 0,
+    "syntheticPricesAndVolumes": true,
+    "nativeTimersWithOffsetClock": [
+      {
+        "symbols": 2,
+        "identityAndSourceChecked": true,
+        "dispatchIntervalsMs": [
+          4986,
+          5000,
+          5006
+        ],
+        "receivedGapMs": {
+          "count": 6,
+          "minimum": 5085,
+          "maximum": 5108
+        },
+        "sourceAdvanceMs": {
+          "count": 6,
+          "minimum": 5000,
+          "maximum": 5000
+        },
+        "syntheticDelayMs": {
+          "count": 8,
+          "minimum": 302,
+          "maximum": 1593
+        },
+        "pairedAdvancesInWindow": 6,
+        "externalCalls": 0
+      },
+      {
+        "symbols": 22,
+        "identityAndSourceChecked": true,
+        "dispatchIntervalsMs": [
+          4993,
+          4999,
+          5002
+        ],
+        "receivedGapMs": {
+          "count": 66,
+          "minimum": 5092,
+          "maximum": 5106
+        },
+        "sourceAdvanceMs": {
+          "count": 66,
+          "minimum": 5000,
+          "maximum": 5000
+        },
+        "syntheticDelayMs": {
+          "count": 88,
+          "minimum": 293,
+          "maximum": 2589
+        },
+        "pairedAdvancesInWindow": 66,
+        "externalCalls": 0
+      }
+    ],
+    "testFileSHA256": "42c577d4c48545773fc423667bc77695dde207c567bb05181c44959906ad4798",
+    "capitalModel": {
+      "isolated": true,
+      "rounds": 2,
+      "latest": 10,
+      "retained": [
+        29,
+        200,
+        500
+      ],
+      "trainingRows": 260,
+      "priceModelsAndOriginalUnchanged": true,
+      "chinaValueStandalonePercentile": true
+    },
+    "browser": {
+      "direct": [
+        {
+          "indexSequence": false,
+          "steps": 90,
+          "widths": [
+            390,
+            1440
+          ],
+          "failedSteps": 0,
+          "sha256": "701ab46182883f3de20232cb6b07087679fabd676e968bc86e1b771b782d6630"
+        },
+        {
+          "indexSequence": true,
+          "steps": 28,
+          "widths": [
+            390,
+            1440
+          ],
+          "failedSteps": 0,
+          "sha256": "4a270c43bfa3f8e3c4240ad0268ad5a108eaf9777506880f49d82237e1d38265"
+        }
+      ],
+      "digest": [
+        {
+          "indexSequence": false,
+          "steps": 90,
+          "widths": [
+            390,
+            1440
+          ],
+          "failedSteps": 0,
+          "sha256": "1c157b605471516e9c9eeeb30995bdef5105c3a474bf4af9f16dc1d12d751e06"
+        },
+        {
+          "indexSequence": true,
+          "steps": 28,
+          "widths": [
+            390,
+            1440
+          ],
+          "failedSteps": 0,
+          "sha256": "f5fa6327df69002d7f183c13360ed57fdfa292a844bd45a6355ecfc31f8e15a3"
+        }
+      ]
+    }
+  },
+  "targetedTests": {
+    "indexLimitBefore": {
+      "tests": 33,
+      "pass": 26,
+      "fail": 7,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "62cd52463f69aded701edbbfabc242cea51106fc6ae33f6a0e32ebd1cea0bf10"
+    },
+    "indexVetoBefore": {
+      "tests": 38,
+      "pass": 33,
+      "fail": 5,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "7f3076403bf08a4393af30ab9411e59e281f0381eba6424c9e1e97b414bcbb0d"
+    },
+    "indexAfter": {
+      "tests": 365,
+      "pass": 365,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "48a05252b02fcd2413ab61b1f16f935e2403d7a7220de69e1590c38b622bc923"
+    },
+    "paperAndDisplayBefore": {
+      "tests": 19,
+      "pass": 2,
+      "fail": 17,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "6d5238abdda32493474af8cf75a20dae71d050db8b91a65c2c709a717ee3c21d"
+    },
+    "uiBefore": {
+      "tests": 86,
+      "pass": 65,
+      "fail": 21,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "b3031a4e9070c11607ca26d2519e0ff3365da7e71d928e9f42647ccc6dac9437"
+    },
+    "rawWireBefore": {
+      "tests": 20,
+      "pass": 17,
+      "fail": 3,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "59d0f23981567b943d15ba570ef6426e6d5efd9713f45f64e87756b2f259d8e5"
+    },
+    "focusedJointBeforePin": {
+      "tests": 1146,
+      "pass": 1145,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "bebd60bbb2c63c802e211ef6b9e0dd1de3b1f6c7c18859022290c88f6bfa3769"
+    },
+    "strictPinAfter": {
+      "tests": 41,
+      "pass": 41,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "193704fd75f833e191900ef59ab0909d050a0ab4c172ad8fa5d07bf768183299"
+    },
+    "timers": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "516749d1e065ba65625e856b7c87fd530cabecaa99468917cc17f7b5ab6ba423"
+    },
+    "capAndSelection": {
+      "tests": 57,
+      "pass": 57,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "sha256": "bb5734c67e4c8a4a701f995ded66160a04f67c24bd37fc197152666b5df3e033"
+    },
+    "releaseCompatibility": {
+      "passed": 37,
+      "failures": 0,
+      "skipped": 0,
+      "sha256": "c9d68415d3b11992be64218e6b1f83102b07a9b08f02af821d61774c2c25089a"
+    }
+  },
+  "additionalChecksCommit": "b9a46bf0968099d93b7aaffbe7cd3756d730db8b"
+}
