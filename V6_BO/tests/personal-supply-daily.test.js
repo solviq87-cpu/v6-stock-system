@@ -82,3 +82,32 @@ test('lease lost mid-response prevents publication, new owner pauses on a suppli
  assert.equal(calls.length,2);
  assert.equal(fs.existsSync(path.join(root,'data','stock-research-evidence')),false);
 });
+
+test('the existing owner market poll starts the dated pass without a page or a continuous-session fetch',async t=>{
+ const {root,calls,response}=workspace(t);
+ // Replace only this test's provider wire and permission reader. Keep the
+ // real scheduler, storage, daily window, receipt replay and scan function.
+ t.mock.method(access,'permitted',()=>true);
+ const moduleUnderTest=require('../src/selection/supply-daily');
+ t.mock.method(moduleUnderTest,'createDailySupply',(app,options)=>
+  createDailySupply(app,{...options,requestJson:async url=>response(url)}));
+ const {marketCycle}=require('../src/server/personal-market');
+ let owner=false,offHoursRequests=0;
+ const reject=async()=>{offHoursRequests++;throw Error('unexpected continuous session');};
+ const scheduler=marketCycle(root,{clock:()=>now,owner:()=>owner,permission:()=>true,
+  baseRead:reject,focusRead:reject,focus:()=>['300001']});
+ const progress=[];
+ const changed=()=>progress.push(scan(root,now).steadyUp.scope);
+ scheduler.poll(()=>true,changed);
+ await scheduler.settled();
+ assert.equal(calls.length,0);
+ owner=true;
+ scheduler.poll(()=>true,changed);
+ scheduler.poll(()=>true,changed);
+ await scheduler.settled();
+ assert.equal(offHoursRequests,0);
+ assert.equal(calls.length,5);
+ assert.equal(calls[0],'300001');
+ assert.deepEqual(progress,[1,5]);
+ assert.equal(scheduler.status().daily.archived,5);
+});

@@ -137,9 +137,12 @@ async function simulate(){
  // Browser-only presentation checks. No fixture is posted to an API or
  // written to a producer, checkpoint or learning journal.
  async function priceFixture(){
-  const target='**/api/selection/pools';
-  const route=async request=>{
-   const reply=await request.fetch();
+  await p.evaluate(()=>{
+   const original=window.fetch;
+   window.restoreTestFetch=()=>{window.fetch=original;};
+   window.fetch=async(url,...args)=>{
+   const reply=await original(url,...args);
+   if(new URL(url,location.href).pathname!=='/api/selection/pools'||!reply.ok)return reply;
    const body=await reply.json();
    const at=Date.now()-1500,day=new Date(at+28800000).toISOString().slice(0,10);
    const demo=[['600007','隔离上涨',10.4],['688981','隔离下跌',9.8],['600000','隔离平盘',10]];
@@ -152,14 +155,15 @@ async function simulate(){
      entry:{price:10.1,changePct:1},sourceAt:at-11500,receivedAt:at-11000,score:70,scoreBasis:['隔离显示'],
      canNotify:false,canTrade:false,canRecommend:false,reasons:['验证价格分时点显示'],risks:['非真实信号'],invalidation:['仅用于界面测试']}));
    }
-   await request.fulfill({response:reply,json:body});
-  };
-  await p.route(target,route);
+   return Response.json(body);
+   };
+  });
   await go('home');await p.locator('#reload').click();
   await p.locator('#allPools').click();
   await p.locator('[data-selection-pool="ranked"]').click();
   const panel=p.locator('#selectionDetail');
-  await panel.getByText('隔离上涨').first().waitFor();
+  try{await panel.getByText('隔离上涨').first().waitFor();}
+  catch(e){console.error(await p.locator('#selectionPools').innerText(),faults);throw e;}
   for(const width of [375,390,402,430,1366]){
    await p.setViewportSize({width,height:900});await fit();
    assert.match(await panel.innerText(),/涨 \+4\.00% · \+0\.40 元/);
@@ -175,7 +179,7 @@ async function simulate(){
   await p.locator('#searchBtn').click();await p.locator('#searchInput').fill('隔离下跌');
   assert.match(await p.locator('#searchResults').innerText(),/跌 -2\.00%/);
   await p.keyboard.press('Escape');
-  await p.unroute(target,route);await go('home');await p.locator('#reload').click();
+  await p.evaluate(()=>window.restoreTestFetch());await go('home');await p.locator('#reload').click();
   await panel.locator('.price-line').first().waitFor({state:'detached'});
   report.priceDisplay='isolated response in browser only';
  }

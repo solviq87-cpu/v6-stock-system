@@ -131,6 +131,8 @@ async function run(){
 
  const daily='/api/selection/daily',watch='/api/fast-stock-moves/watch';
  await api(daily+'?view=preferences',null,'wrong',403);
+ await api(daily+'?view=preferences',null,null,403);
+ await api(daily+'?view=rules',null,randomBytes(32).toString('hex'),403);
  assert.equal((await api(daily+'?view=rules')).rules.length,36);
  const prefs={action:'preferences',preferences:{paused:true,pausedPools:['auction','plan'],revision:0}};
  await api(daily,prefs,'wrong',403);
