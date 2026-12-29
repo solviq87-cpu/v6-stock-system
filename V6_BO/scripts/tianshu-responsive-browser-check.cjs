@@ -197,9 +197,19 @@ async function exercise(browser,engine,fixture,width,theme){
   }
   await layout(page,label+' home');
   if(output)await page.screenshot({path:path.join(output,engine+'-'+width+'-'+theme+'.png')});
+  if(!mobile){
+   assert.equal(await link('#deskPeriods').isVisible(),false);
+   if(!studio){
+    const kpi=link('#kpiRow .kpi').first();
+    assert.equal(await kpi.locator('.lb').innerText(),'机会池候选');
+    assert.doesNotMatch(await kpi.innerText(),/机会池命中/);
+    assert.equal((await link('#deskStampC02').innerText()).split('15:00:01').length,2);
+   }
+  }
   const source=link('#idxStripCard .idx-source>summary');
   await source.click();
   await link('#idxStripMeta').waitFor();
+  if(!mobile)await link('#deskPeriods').waitFor();
   if(!studio)assert.match(await link('#idxStripMeta').innerText(),/tencent-index/);
   await source.click();
   await link('#refreshCapsule').click();

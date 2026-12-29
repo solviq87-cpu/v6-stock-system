@@ -1162,6 +1162,7 @@ body.desk .desk-identity{flex:none}
         <summary>指数来源与读取详情</summary>
         <span class="small muted">重点行情 <span id="pulsePeriod">5</span> 秒拉取 · 指数时点 <span class="num" id="pulseTime">—</span></span>
         <div class="idx-strip-meta" id="idxStripMeta">指数来源与时点读取中…</div>
+        <div class="small muted desk-only" id="deskPeriods">重点行情 5 秒 · 板块 60 秒 · 全市场 90 秒，倒计时见顶栏胶囊；未接真实行情 / 账户 / 飞书</div>
       </details>
     </article>
 
@@ -1170,7 +1171,6 @@ body.desk .desk-identity{flex:none}
       <div class="dash-head">
         <h1>量化<em>盯盘台</em></h1>
         <span class="stamp ready" id="deskPulseStamp">演示快照</span>
-        <span class="small muted" id="deskPeriods">重点行情 5 秒 · 板块 60 秒 · 全市场 90 秒，倒计时见顶栏胶囊；未接真实行情 / 账户 / 飞书</span>
       </div>
       <div class="kpi-row" id="kpiRow"></div>
       <div class="dash-grid">
@@ -3622,9 +3622,13 @@ window.TIANSHU_CLUES = [
     return result;
   }
   function candidateKpi(counts){
-    return ["机会池命中",counts.candidates!=null?counts.candidates+" 只":"未知",
-      counts.focused!=null?"重点 "+counts.focused+" 只":counts.candidates!=null?"候选池真实计数":"候选池计数未判定","",
-      "信号 "+fmtNum(counts.signals)+" · 风险标记 "+fmtNum(counts.risk)];
+    // dashboard.counts.candidates is the size of the candidate list. It
+    // cannot certify the result of an incomplete strategy scan.
+    const valid=n=>Number.isSafeInteger(n)&&n>=0;
+    const count=n=>valid(n)?fmtNum(n):"待核验";
+    return ["机会池候选",valid(counts.candidates)?count(counts.candidates)+" 只":"待核验",
+      valid(counts.focused)?"重点 "+count(counts.focused)+" 只":valid(counts.candidates)?"按候选名单统计":"缺少有效候选计数","",
+      "信号 "+count(counts.signals)+" · 风险标记 "+count(counts.risk)];
   }
   function mapMarket(d,strat,deferStocks){
     if(!d||typeof d!=="object")return null;
@@ -9840,8 +9844,9 @@ function renderDeskStamps(){
   var snapAge=snapAt?Date.now()-snapAt:null;
   var fullScope=SENTIMENT?.scope?.total!=null&&SENTIMENT.scope.sample===SENTIMENT.scope.total;
   var sentimentFresh=fresh&&fullScope&&snapAt&&snapAge>=0&&snapAge<=90000&&!_mkt.partial;
-  var sentimentNote=!snapAt?" · 情绪时点未判定":sentimentFresh?" · 情绪 "+timeText(snapAt):
-    " · 情绪快照 "+timeText(snapAt)+"（非实时/部分覆盖）";
+  var sentimentTime=snapAt===quoteAtMs?"与指数同一时点":timeText(snapAt);
+  var sentimentNote=!snapAt?" · 情绪时点未判定":sentimentFresh?" · 情绪 "+sentimentTime:
+    " · 情绪快照 "+sentimentTime+(fullScope?"（非实时）":"（非实时/部分覆盖）");
   if(SENTIMENT&&typeof SENTIMENT.up==="number"&&typeof SENTIMENT.down==="number")
     setStamp("#deskStampC02","C02 · 涨 "+SENTIMENT.up+" / 跌 "+SENTIMENT.down+quoteNote+sentimentNote,
       sentimentFresh?"ready":"warn");

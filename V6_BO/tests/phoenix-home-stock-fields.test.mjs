@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {stockCardFieldLines,stockStrategyNames,homeCommandReadout,
  readPoolGroupOpen,writePoolGroupOpen,POOL_GROUP_STORAGE_KEY}
  from '../public/nova/market.js';
@@ -145,4 +146,24 @@ test('home stops the morning statistic at the session boundary and labels retain
  const snapshot=homeCommandReadout({isSnapshot:true,dashboard:{counts:{signals:12}}},{now});
  assert.match(snapshot.headlineSummary,/快照命中 12 只/);
  assert.doesNotMatch(snapshot.headline,/盘中命中/);
+});
+
+test('TianShu candidate list sizes do not claim a strategy hit and keep verified zeros',()=>{
+ const html=read('tianshu.html');
+ const block=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)));
+ const candidateKpi=runInNewContext(block('  function num(v){','  function str(')+
+  block('  function fmtNum(','  function fmtPct(')+
+  block('  function candidateKpi(','  function mapMarket(')+'\ncandidateKpi');
+ const values=candidateKpi({candidates:0,signals:0,risk:0});
+ assert.equal(values[0],'机会池候选');
+ assert.equal(values[1],'0 只');
+ assert.doesNotMatch(values.join(' '),/命中/);
+ assert.equal(values[4],'信号 0 · 风险标记 0');
+ for(const value of [undefined,null,false,'0',-1,1.5,NaN,Number.MAX_SAFE_INTEGER+1]){
+  const missing=candidateKpi({candidates:value,focused:value,signals:value,risk:value});
+  assert.equal(missing[1],'待核验');
+  assert.equal(missing[4],'信号 待核验 · 风险标记 待核验');
+  assert.doesNotMatch(missing[2],/重点/);
+ }
+ assert.equal(candidateKpi({candidates:7,focused:2})[2],'重点 2 只');
 });

@@ -6,6 +6,7 @@ const {createFixture}=require('../tests/helpers/v6-studio-fixture');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const out=process.env.FAYO_RESPONSIVE_DIR;
+const actions=process.argv.includes('--actions');
 const widths=[375,390,402,430,1024,1280,1440];
 const pages=['pulse/market-overview','pulse/stock','pulse/chart','pulse/sectors','assets/risk','assets/holdings',
  'inbox/all','lab/learning','pulse/review','inbox/push'];
@@ -36,14 +37,103 @@ async function geometry(page,route){
  });
  assert.deepEqual(errors,[],route+' '+JSON.stringify(errors));
 }
+// Exercise the header and recovery paths separately from the full directory.
+// The only accepted write is a favorite change on this temporary fixture,
+// immediately followed by the opposite change through the same control.
+async function headerActions(p,mobile,state){
+ const button=name=>p.getByRole('button',{name,exact:true});
+ const identity=p.getByRole('dialog',{name:'身份与访问'});
+ await button('账户与授权').click();
+ await identity.waitFor();
+ await identity.getByRole('button',{name:'关闭',exact:true}).click();
+ await identity.waitFor({state:'detached'});
+ if(mobile){
+  const menu=p.getByRole('dialog',{name:'全部中心'});
+  await button('收起或展开导航').click();
+  await menu.getByRole('button',{name:'关闭'}).click();
+  await menu.waitFor({state:'hidden'});
+ }
+ const favorite=p.locator('.fy-workspace-actions>button[aria-pressed]');
+ const original=await favorite.getAttribute('aria-pressed');
+ assert.ok(['true','false'].includes(original));
+ for(const pressed of [String(original!=='true'),original]){
+  const response=p.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/config');
+  await favorite.click();
+  assert.ok((await response).ok());
+  await p.locator('.fy-workspace-actions>button[aria-pressed="'+pressed+'"]:enabled').waitFor();
+  assert.equal(await favorite.innerText(),pressed==='true'?'已收藏':'收藏工作区');
+  await geometry(p,'pulse/overview');
+ }
+ const refresh=button('刷新云端数据'),updated=p.locator('.fy-topbar-updated');
+ const lastRead=await updated.innerText();
+ assert.match(lastRead,/^读取 \d{2}:\d{2}:\d{2}$/);
+ state.fail=true;
+ await refresh.click();
+ await p.locator('.fy-topbar-market[data-state=offline]').waitFor();
+ assert.equal(await updated.innerText(),lastRead);
+ await geometry(p,'pulse/overview');
+ if(out&&state.name.endsWith('375-light'))await p.screenshot({path:path.join(out,state.name+'-offline.png')});
+ state.fail=false;
+ await refresh.click();
+ await p.locator('.fy-topbar-market:not([data-state=offline])').waitFor();
+ await geometry(p,'pulse/overview');
+ await button('资讯与通知').click();
+ await geometry(p,'inbox/all');
+ const filter=p.getByLabel('筛选资讯');
+ await filter.fill('隔离资讯样本');
+ await p.locator('.fy-news-feed .fy-news-item').filter({hasText:'隔离资讯样本'}).waitFor();
+ await filter.fill('无匹配项ABC');
+ await p.locator('.fy-news-feed').getByText('当前没有匹配的资讯',{exact:true}).waitFor();
+ await filter.clear();
+ await button('查看投递记录').click();
+ await geometry(p,'inbox/push');
+ await p.goBack();
+ await geometry(p,'inbox/all');
+ await p.evaluate(()=>location.hash='#/lab/learning');
+ await geometry(p,'lab/learning');
+ await button('已有学习进度').click();
+ const select=p.getByLabel('学习日报日期切换');
+ assert.deepEqual(await select.locator('option').allTextContents(),['2026-12-28','2026-12-25']);
+ const daily=select.locator('xpath=../..');
+ for(const [day,match,other] of [['2026-12-25','样本乙','样本甲'],['2026-12-28','样本甲','样本乙']]){
+  await select.selectOption(day);
+  const text=await daily.innerText();
+  assert.ok(text.includes(match)&&!text.includes(other)&&!text.includes('无效日期样本'),text);
+  assert.ok(text.includes('完整日报尚未提供'));
+ }
+ await geometry(p,'lab/learning');
+ if(out&&state.name.endsWith('390-dark')){
+  await select.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  await p.screenshot({path:path.join(out,state.name+'-daily.png')});
+ }
+ return {identityClosed:true,menuClosed:mobile||undefined,favoriteRestored:true,retainedReadOn503:true,
+  refreshRecovered:true,newsFilter:['matched','empty','cleared'],deliveryBack:true,learningDates:['2026-12-25','2026-12-28']};
+}
 async function run(browser,fixture,engine,width,scheme){
  const mobile=width<820,origin='http://127.0.0.1:'+fixture.port;
  const c=await browser.newContext({viewport:{width,height:880},isMobile:mobile,hasTouch:mobile,
   colorScheme:scheme,serviceWorkers:'block',reducedMotion:'reduce'});
  const name=engine+'-'+width+'-'+scheme,errors=[],external=[];
  try{
-  await c.route('**/*',r=>{
+  const state={name,fail:false};
+  await c.route('**/*',async r=>{
    const url=new URL(r.request().url());
+   if(actions&&url.origin===origin){
+    const request=r.request();
+    if(request.method()!=='GET'){
+     if(request.method()==='POST'&&url.pathname==='/api/config'&&
+        Object.keys(request.postDataJSON()).sort().join(',')==='expectedRevision,favoriteWorkspaces')return r.continue();
+     errors.push('unexpected write '+url.pathname);
+     return r.abort();
+    }
+    if(url.pathname==='/api/state'){
+     if(state.fail)return r.fulfill({status:503,json:{error:'隔离读取失败'}});
+     const response=await r.fetch(),data=await response.json();
+     data.learnHistory=[{date:'20261228',item:'样本甲'},{date:'2026-12-25',item:'样本乙'},{date:'2026-02-30',item:'无效日期样本'}];
+     data.goodNews={items:[{title:'隔离资讯样本',source:'临时测试',codes:['600000']}]};
+     return r.fulfill({response,json:data});
+    }
+   }
    if(url.pathname==='/api/review-digest'&&r.request().method()==='POST'){
     errors.push('unexpected digest submission');return r.abort();
    }
@@ -81,6 +171,11 @@ async function run(browser,fixture,engine,width,scheme){
   await status.click();await p.locator('.fy-topbar-countdown').waitFor();
   assert.match(await p.locator('.fy-topbar-diagnostics').innerText(),/行情观察时间/);
   await status.click();
+  if(actions){
+   const results=await headerActions(p,mobile,state);
+   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+   return {name,version:browser.version(),results,errors,external};
+  }
   await p.getByRole('button',{name:'搜索股票与功能',exact:true}).click();
   const search=p.getByRole('dialog',{name:'全局搜索'});
   await search.locator('input').fill('板块');
@@ -157,7 +252,7 @@ async function run(browser,fixture,engine,width,scheme){
     for(const width of widths)for(const scheme of ['light','dark']){
      console.log(engine,width,scheme);
      report.push(await run(b,fixture,engine,width,scheme));
-     if(out)fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));
+     if(out)fs.writeFileSync(path.join(out,actions?'actions.json':'report.json'),JSON.stringify(report,null,2));
     }
    }finally{await b.close()}
   }
