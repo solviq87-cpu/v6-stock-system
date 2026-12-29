@@ -85,6 +85,8 @@ a{color:inherit} button{font-family:inherit;cursor:pointer}
   background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);
   border:1px solid var(--line);border-radius:999px;padding:8px 16px 8px 10px;color:var(--text);
   font-size:13.5px;box-shadow:var(--shadow);white-space:nowrap;max-width:calc(100vw - 24px)}
+/* Keep a press on the button while its countdown and timestamps update. */
+.refresh-capsule *{pointer-events:none}
 .refresh-capsule:hover{border-color:var(--muted)}
 .refresh-capsule.warn{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--surface))}
 .refresh-capsule.failed{border-color:var(--scarlet);background:color-mix(in srgb,var(--scarlet) 16%,var(--surface))}
@@ -6809,14 +6811,17 @@ function currentMarketGap(){
   return gap;
 }
 function renderCapsule(){
+  const writeLabel=(node,text)=>{
+    if(node&&node.textContent!==String(text))node.textContent=text;
+  };
   var gap=currentMarketGap();
   var cap=$("#refreshCapsule");
-  $("#capKey").textContent=chKey.fetching?"…":Math.ceil(chKey.left);
-  $("#capSector").textContent=chSector.fetching?"…":Math.ceil(chSector.left);
-  $("#capMarket").textContent=chMarket.fetching?"…":Math.ceil(chMarket.left);
+  writeLabel($("#capKey"),chKey.fetching?"…":Math.ceil(chKey.left));
+  writeLabel($("#capSector"),chSector.fetching?"…":Math.ceil(chSector.left));
+  writeLabel($("#capMarket"),chMarket.fetching?"…":Math.ceil(chMarket.left));
   var quoteAge=isLive()&&_mkt.quoteAt?(Date.now()-_mkt.quoteAt)/1000:chKey.age;
   var state="",cls="refresh-capsule"+(cap.classList.contains("open")?" open":"");
-  $("#capKeyLabel").textContent=chKey.fails&&!paused&&!document.body.classList.contains("mobi")?"重点重试":"重点";
+  writeLabel($("#capKeyLabel"),chKey.fails&&!paused&&!document.body.classList.contains("mobi")?"重点重试":"重点");
   if(receiptAhead()){cls+=" failed";state="行情时点异常"}
   else if(chKey.fetching)state="读取中";
   else if(gap){cls+=" warn";state="暂无行情"}
@@ -6825,10 +6830,11 @@ function renderCapsule(){
   else if(isLive()&&(!_mkt.quoteAt||_mkt.partial||_mkt.trading!==true))state="行情待核验";
   else if(quoteAge>15){cls+=" failed";state=(isLive()?"指数已过期 ":"行情已过期 ")+Math.floor(quoteAge)+" 秒"}
   if(paused){cls+=" warn";state="已暂停"+(state?" · "+state:"")}
-  cap.className=cls;$("#capState").textContent=state;
+  if(cap.className!==cls)cap.className=cls;
+  writeLabel($("#capState"),state);
   var ms=$("#capMarketState"),up=$("#capUpdated");
-  if(ms)ms.textContent=!isLive()?"演示":gap?gap.session:_mkt.trading===true?"盘中":_mkt.trading===false?"休市":"市场状态未判定";
-  if(up)up.textContent=gap?"目标日 "+gap.target:receiptAhead()?"指数时点待核验":"指数时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未判定");
+  writeLabel(ms,!isLive()?"演示":gap?gap.session:_mkt.trading===true?"盘中":_mkt.trading===false?"休市":"市场状态未判定");
+  writeLabel(up,gap?"目标日 "+gap.target:receiptAhead()?"指数时点待核验":"指数时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未判定"));
   cap.setAttribute("aria-label",[ms?.textContent,up?.textContent,state,"查看刷新状态与详情"].filter(Boolean).join("，"));
 }
 function setDrawer(open){

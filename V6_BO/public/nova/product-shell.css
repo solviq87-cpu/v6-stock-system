@@ -2227,7 +2227,7 @@ details.fy-fold-detail>.fy-fold-body{padding:0 10px 10px;min-width:0}
  flex:none;flex-wrap:wrap;max-width:100%;overflow:visible;gap:6px
 }
 .fy-workspace-actions>button{flex:none;white-space:nowrap}
-.fy-product-shell .fy-topbar-status>span{overflow:visible;flex:none}
+.fy-product-shell .fy-topbar-status>span{overflow:visible;flex:none;pointer-events:none}
 .fy-topbar-diagnostics>.fy-topbar-countdown{font-variant-numeric:tabular-nums}
 .fy-radar-content{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .fy-radar-content>.fy-button{justify-self:start}

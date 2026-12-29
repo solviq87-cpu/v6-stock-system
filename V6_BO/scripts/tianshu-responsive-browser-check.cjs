@@ -126,16 +126,45 @@ async function catalog(page,mobile){
 }
 
 const charts=process.argv.includes('--charts');
+// Only after verifying that missing minute intervals clear the previous chart,
+// replay a full isolated trading day in this test tab. These records carry an
+// explicit test source and never enter any market store.
+async function replayMinutes(page,day){
+ const knownAt=Date.parse(day+'T15:01:00+08:00'),code='600000';
+ await page.clock.setFixedTime(new Date(knownAt+60000));
+ const minuteBars=[570,780].flatMap(start=>Array.from({length:24},(_,i)=>{
+  const minute=start+(i+1)*5,stamp=new Date(minute*60000).toISOString().slice(11,16);
+  const open=10+i/100,close=open+(i%2?0.04:-0.03);
+  return {date:day+' '+stamp,code,role:'stock',period:'5m',source:'隔离图表样本',
+   volumeUnit:'shares',priceBasis:'unadjusted',knownAt,open,high:open+0.06,low:open-0.05,close,volume:100};
+ }));
+ const origin=new URL(page.url()).origin;
+ await page.route(url=>url.origin===origin&&url.pathname==='/api/kline'&&
+  url.searchParams.get('code')===code&&url.searchParams.get('day')===day&&
+  url.searchParams.get('period')==='minute',r=>r.request().method()==='GET'?
+   r.fulfill({json:{ok:true,code,day,status:'observed',minuteBars,canTrade:false,canNotify:false}}):r.fallback());
+}
 async function stockPeriods(p,name,mobile){
   const q=s=>p.locator(s);
   await q('#searchBtn').click();await q('#searchInput').fill('600000');
   await q('#searchResults [data-stock]').first().click();
   await q('#view-stock').waitFor();await p.waitForFunction(()=>document.querySelector('#stockName').innerText.includes('600000')||document.querySelector('#chartReadout').innerText.includes('最新一根'));
-  const reads={};
-  for(const period of ['day','week','month','year','5m','15m','30m','60m']){
+  const reads={},replay={};
+  async function check(period,sample=false){
    await q('#kTabs [data-k="'+period+'"]').click();
    await p.waitForFunction(()=>{const t=document.querySelector('#chartReadout').innerText;return t&&!t.includes('正在读取')});
-   const drawn=['day','week','month','year'].includes(period);
+   const drawn=sample||['day','week','month','year'].includes(period);
+   if(sample){
+    const candles=q('#kline [data-candle]'),step=parseInt(period,10);
+    assert.match(await q('#chartReadout').innerText(),/隔离图表样本/);
+    assert.equal(await candles.count(),240/step);
+    if(mobile)await candles.last().tap();
+    else await candles.last().click();
+    const selected=await q('#chartReadout').innerText();
+    assert.match(selected,/15:00 .*收 10[.]27 元/);
+    assert.ok(selected.includes('成交量 '+step*20+' 股'),selected);
+    assert.ok(!selected.includes('最新一根'),selected);
+   }
    if(drawn)await p.waitForFunction(()=>{const s=document.querySelector('#kline');return s.childElementCount&&Math.abs(s.clientWidth-s.viewBox.baseVal.width)<=1;});
    await q('#chartReadout').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
    const info=await p.evaluate(()=>{
@@ -147,17 +176,23 @@ async function stockPeriods(p,name,mobile){
     return {ticks:ticks.length,bad,kb:style.getPropertyValue('--kb-inset').trim(),header:document.querySelector('.topbar').getBoundingClientRect().bottom,top:r.top,bottom:r.bottom,viewport:innerHeight,
      readout:document.querySelector('#chartReadout').innerText,overflow:document.documentElement.scrollWidth-innerWidth};
    });
-   reads[period]=info;
+   if(sample)info.candles=await q('#kline [data-candle]').count();
+   (sample?replay:reads)[period]=info;
    assert.deepEqual(info.bad,[],name+' '+period+' '+JSON.stringify(info));
    if(drawn)assert.ok(info.ticks>=6);
    else {assert.equal(info.ticks,0);assert.match(info.readout,/缺少完整.*分钟区间/)}
 
    if(mobile){assert.equal(info.kb,'0px');assert.ok(info.top>=info.header&&info.bottom<info.viewport,JSON.stringify(info))}
    assert.ok(info.overflow<=1);
-   if(output&&['day','5m'].includes(period))await p.screenshot({path:path.join(output,name+'-'+period+'.png')});
+   if(output&&['day','5m'].includes(period))await p.screenshot({path:path.join(output,name+'-'+period+(sample?'-sample':'')+'.png')});
   }
+  const minutes=['5m','15m','30m','60m'];
+  for(const period of ['day','week','month','year',...minutes])await check(period);
+  const day=reads.day.readout.match(/\d{4}-\d{2}-\d{2}/)[0];
+  await replayMinutes(p,day);
+  for(const period of minutes)await check(period,true);
   await q('#stockBack').click();await q('#view-home').waitFor();
-  return {reads,returned:true};
+  return {reads,replay,returned:true};
 }
 
 async function exercise(browser,engine,fixture,width,theme){
@@ -212,7 +247,16 @@ async function exercise(browser,engine,fixture,width,theme){
   if(!mobile)await link('#deskPeriods').waitFor();
   if(!studio)assert.match(await link('#idxStripMeta').innerText(),/tencent-index/);
   await source.click();
-  await link('#refreshCapsule').click();
+  // Keep a press across at least one 250ms countdown repaint. WebKit can
+  // otherwise miss a click when a nested timestamp node is replaced.
+  const capsule=link('#refreshCapsule');
+  assert.ok(await capsule.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+  }));
+  await capsule.click({delay:320});
+  await link('#refreshDrawer.open').waitFor({timeout:5000});
+  assert.equal(await link('#refreshCapsule').getAttribute('aria-expanded'),'true');
   const header=await link('.topbar').boundingBox(),drawer=await link('#refreshDrawer').boundingBox();
   assert.ok(drawer.y>=header.y+header.height,label+' drawer top');
   if(mobile){
