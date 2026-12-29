@@ -85,3 +85,32 @@ test('FD139 chart and historical readout preserve true tails and reject a contra
   assert.equal(pulseBreadth(packet(d),null,now),null);
  }
 });
+
+test('FD139 MD13 rejected percentage fields stay out of both the numerator and denominator on every current view',()=>{
+ const {quoteCounts}=require('../src/server/exchange-roster');
+ const {quoteNumbers}=require('../src/core/stock-measurements');
+ const {quoteScreenMeasures,quoteMeasureFields}=require('../src/core/quote-observation-view');
+ const roster={day,codes:new Set(rows.map(r=>r.code))};
+ const broken=[];
+ const categories={wire:'invalid',invalid:'invalid',conflict:'conflict',estimate:'estimated'};
+ for(const [label,patch]of Object.entries({wire:{fieldIssues:{f3:'malformed'}},conflict:{pctConflict:true},invalid:{pctStatus:'invalid'},estimate:{pctStatus:'estimated'}})){
+  const input=rows.map((r,i)=>i===0?{...r,...patch}:r);
+  const copy=structuredClone(input),bad=input[0];
+  assert.equal(quoteScreenMeasures(bad).pct,null);
+  const {quality,rows:accepted}=currentMarketRows(input,now,{stockSnapshotAt:now,snapshotVersion:version});
+  const {totals,measurements}=quoteCounts(roster,input,now);
+  const projected={...rows[0],...quoteMeasureFields(bad)};
+  const seen={direction:quality.byDirection,excluded:quality.excluded.invalidChange,
+   accepted:accepted.length,rising:totals.rising,flat:totals.flat,unknown:totals.changeUnknown,
+   fields:measurements[0].fields.pct,pct:quoteNumbers(bad).pct,retained:quoteNumbers(projected).pct};
+  const expected={direction:{up:0,down:2,flat:1},excluded:1,accepted:3,rising:0,flat:1,unknown:1,
+   fields:{present:2,zero:1,missing:0,invalid:0,estimated:0,conflict:0,[categories[label]]:1},pct:null,retained:null};
+  if(!require('node:util').isDeepStrictEqual(seen,expected))broken.push({label,seen});
+  assert.equal(totals.dated,4);
+  assert.equal(quoteNumbers(bad).price,10);
+  assert.deepEqual(input,copy);
+ }
+ assert.deepEqual(broken,[]);
+ const valid=rows.map(r=>({...r,pctStatus:'reported',pctConflict:false}));
+ assert.deepEqual(currentMarketRows(valid,now).quality.byDirection,{up:1,down:2,flat:1});
+});

@@ -230,3 +230,60 @@ test('MD13 a deeper receipt may restrict screening without becoming a trade veto
   assert.equal(baseQuoteEligibility(row(bad),at).eligible,false,JSON.stringify(bad));
  }
 });
+test('MD23 decimal comparison at half a hundredth matches exchange whole shares, above and below remain distinct',t=>{
+ const {roster}=verified(t);
+ for(const [code,key] of [['000586','szseTurnover'],['920001','bseTurnover']]){
+  const close={tradeDate:day,code,availableAt:end,checkedAt:end+3000,scope:'market-close',source:'tencent',
+   canTrade:false,canTrain:false,canNotify:false,retrospective:true,turnoverUnit:'percent'};
+  for(const [volume,rate,expected,equal] of [[201,1.005,1.01,true],[201,1.0049999999999997,1.01,false],
+    [201,1.0050000000000001,1.01,true],[200,1.005,1,false],[1,.005,.01,true],
+    [1,1e-7,.01,false],[101,.505,.51,true],[201,1.02,1.01,false]]){
+   const row={...tick(code,end),volume,turnover:rate};
+   const packet={...close,turnover:rate,volumeShares:volume};
+   for(const result of [quoteTurnover(roster,row,end),exchangeTurnover(packet,roster)]){
+    assert.equal(result.recomputedTurnover,expected);
+    assert.equal(result.comparison,equal?'consistent':'different',String(rate));
+    assert.equal(result.canTrade||result.canTrain||result.canNotify,false);
+   }
+   const measure=quoteCounts(roster,[row],end).measurements[0][key];
+   assert.equal(measure.consistent,+equal);
+   assert.equal(measure.different,+!equal);
+   assert.equal(row.turnover,rate);
+  }
+  assert.equal(exchangeTurnover({...close,volumeShares:201,turnover:1.01,fieldIssues:{f8:'invalid'}},roster),null);
+ }
+});
+test('MD02 MD13 MD23 individual declared measurement errors stay unavailable across projections and board counts',t=>{
+ const {roster,display}=verified(t);
+ const {quoteMeasureFields,quoteScreenMeasures}=require('../src/core/quote-observation-view');
+ const {quoteNumbers}=require('../src/core/stock-measurements');
+ const clean={...tick('000586'),amount:1010,amountMethod:'reported',amountUnit:'CNY',floatCap:13e8,mktcap:200e8};
+ const rows=[{...clean,fieldIssues:{}}];
+ const expected={volumeShares:101,amountYuan:1010,turnover:.51,floatCap:13e8};
+ const fields={f5:'volumeShares',f6:'amountYuan',f8:'turnover',f21:'floatCap'};
+ const readBoard=()=>read(display,rows).measurements[0];
+ assert.equal(readBoard().fields.turnover.present,1);
+ for(const [raw,field]of Object.entries(fields)){
+  rows[0].fieldIssues[raw]='malformed';
+  const row=structuredClone(rows[0]);
+  const projected={...clean,...quoteMeasureFields(row)};
+  for(const candidate of [row,projected]){
+   const values=quoteNumbers(candidate);
+   for(const [k,v]of Object.entries(expected))assert.equal(values[k],k===field?null:v,raw+' '+k);
+   assert.equal(values.mktcap,200e8);
+   const screen=quoteScreenMeasures(candidate);
+   if(raw!=='f5')assert.equal(screen[raw==='f6'?'amount':field],null);
+   const compared=quoteTurnover(roster,candidate,at);
+   if(raw==='f5'||raw==='f8')assert.equal(compared,null);
+   else assert.equal(compared.comparison,'consistent');
+  }
+  const summary=readBoard();
+  assert.equal(summary.fields[field].invalid,1);
+  assert.equal(summary.fields[field].present,0);
+  const board=summary.boardCoverage.rows.find(r=>r.board==='深市主板');
+  assert.deepEqual([board.withVolume,board.withAmount,board.withTurnover],[+(raw!=='f5'),+(!['f5','f6'].includes(raw)),+(raw==='f21')]);
+  assert.deepEqual(rows[0],row);
+  delete rows[0].fieldIssues[raw];
+  assert.equal(readBoard().fields[field].present,1);
+ }
+});

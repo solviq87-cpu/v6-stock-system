@@ -323,9 +323,13 @@ const volumeUnits=new Map([['share',1],['shares',1],['股',1],['lots',100],['手
 // public measurements. Never carry arbitrary supplier strings into the UI.
 const rejectedFlag=flag=>flag!==undefined&&flag!==false;
 const rejectedStatus=(status,consistent=false)=>status!=null&&status!=='reported'&&!(consistent&&status==='consistent');
-const turnoverRejected=row=>rejectedFlag(row.turnoverConflict)||rejectedStatus(row.turnoverStatus,true)||
+const changeRejected=row=>!!row.fieldIssues?.f3||rejectedFlag(row.pctConflict)||rejectedStatus(row.pctStatus,true);
+function quoteChangePercent(row){
+ return Number.isFinite(row.pct)&&!changeRejected(row)?row.pct:null;
+}
+const turnoverRejected=row=>!!row.fieldIssues?.f8||rejectedFlag(row.turnoverConflict)||rejectedStatus(row.turnoverStatus,true)||
  row.turnoverUnit!=null&&row.turnoverUnit!=='percent'&&row.turnoverUnit!=='%';
-const floatCapRejected=row=>rejectedFlag(row.floatCapConflict)||rejectedStatus(row.floatCapStatus,true)||
+const floatCapRejected=row=>!!row.fieldIssues?.f21||rejectedFlag(row.floatCapConflict)||rejectedStatus(row.floatCapStatus,true)||
  row.floatCapUnit!=null&&row.floatCapUnit!=='CNY';
 function issueLabel(status,conflict){
  if(conflict||status==='conflict'||status==='different')return 'conflict';
@@ -333,10 +337,11 @@ function issueLabel(status,conflict){
 }
 function measurementIssues(row){
  const issues={};
- if(rejectedFlag(row.volumeConflict)||rejectedStatus(row.volumeStatus))
+ if(changeRejected(row))issues.pctStatus=issueLabel(row.pctStatus,row.pctConflict===true);
+ if(row.fieldIssues?.f5||rejectedFlag(row.volumeConflict)||rejectedStatus(row.volumeStatus))
   issues.volumeStatus=issueLabel(row.volumeStatus,row.volumeConflict===true);
  const amountConflict=rejectedFlag(row.amountConflict)||row.amountYuan!=null&&row.amount!=null&&row.amountYuan!==row.amount;
- if(amountConflict||rejectedStatus(row.amountStatus))issues.amountStatus=issueLabel(row.amountStatus,amountConflict);
+ if(row.fieldIssues?.f6||amountConflict||rejectedStatus(row.amountStatus))issues.amountStatus=issueLabel(row.amountStatus,amountConflict);
  else if(row.amountUnit!=null&&row.amountUnit!=='CNY'||row.amountMethod!=null&&row.amountMethod!=='reported')
   issues.amountStatus=['market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?'estimated':'invalid';
  if(turnoverRejected(row))issues.turnoverStatus=issueLabel(row.turnoverStatus,row.turnoverConflict===true);
@@ -406,7 +411,7 @@ function amountReadout(row,volumeShares,amountUnit,amountMethod,receiptConflict=
  const amountConflict=receiptConflict||row.amountStatus==='conflict'||row.amountConflict!==undefined&&row.amountConflict!==false||
    row.amountYuan!=null&&(row.amountYuan!==row.amount||amountUnit!=='CNY'||amountMethod!=='reported')||
    amountMethod==='reported'&&(volumeShares>0&&row.amount===0||volumeShares===0&&row.amount>0);
- const amountStatus=amountConflict?'conflict':row.amount==null?'missing':
+ const amountStatus=amountConflict?'conflict':row.fieldIssues?.f6?'invalid':row.amount==null?'missing':
    !Number.isFinite(row.amount)||row.amount<0?'invalid':amountUnit!=='CNY'?'unknown-unit':
    amountMethod==='close-times-volume-estimate'||amountMethod==='market-cap-times-turnover-estimate'?'estimate':
    amountMethod!=='reported'?'unknown-method':
@@ -430,7 +435,7 @@ function quoteFloatCapCny(row){
 function quoteScreenMeasures(row){
  const issues=measurementIssues(row),flags=row.fieldIssues;
  return {
-  pct:!flags?.f3&&!rejectedStatus(row.pctStatus,true)&&!rejectedFlag(row.pctConflict)&&Number.isFinite(row.pct)?row.pct:null,
+  pct:quoteChangePercent(row),
   turnover:flags?.f8?null:quoteTurnoverPercent(row),
   amount:!flags?.f6&&!issues.amountStatus&&Number.isFinite(row.amount)&&row.amount>=0?row.amount:null,
   floatCap:!flags?.f21&&row.floatCap>0?quoteFloatCapCny(row):null
@@ -817,4 +822,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={nestedScreeningVeto,quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={nestedScreeningVeto,quoteChangePercent,quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

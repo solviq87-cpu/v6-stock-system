@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {quoteTurnoverPercent,quoteFloatCapCny,providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {quoteTurnoverPercent,quoteChangePercent,quoteFloatCapCny,providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent,sameQuotedPrice}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -67,7 +67,7 @@ function quoteNumbers(row){
  const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
   ...amount,amountRangeStatus:amountRangeStatus(row,m.volumeShares,amount.amountYuan),
-  price,pct:finite(row.pct)?row.pct:null,preClose,change:price&&preClose?rounded(price-preClose):null,
+  price,pct:quoteChangePercent(row),preClose,change:price&&preClose?rounded(price-preClose):null,
   amplitudePct:price&&preClose&&positive(row.low)&&positive(row.high)&&
    row.low<=price&&row.high>=price&&(!positive(row.open)||row.open>=row.low&&row.open<=row.high)
    ?quoteAmplitude(row.high,row.low,preClose):null,
@@ -251,7 +251,7 @@ function closingBasisReview(row,history,now,session){
  if(!recordId||!day||!session?.(day)||row.tradeDate!==day||!retainableQuote(row)||
     contaminated(row,row.code,now)||!dailyEvidenceAvailable(row,now)||row.receivedAt>now||
     row.quoteAt<Date.parse(day+'T15:00:00+08:00')||!positive(row.preClose)||
-    row.suspended||row.halt||row.tradable===false||!finite(row.pct))return null;
+    row.suspended||row.halt||row.tradable===false||quoteChangePercent(row)===null)return null;
  const src=row.quoteSource==='tencent'?'tx':row.quoteSource==='eastmoney'?'em':null;
  if(!src||history?.src!==src||history.adjust!=='qfq'||history.rows?.length<2||
     dailySecurityIdentity(history,row.code)!=='matched'||!dailyKlineMetadataValid(history,{expectedBasis:'qfq'}))return null;

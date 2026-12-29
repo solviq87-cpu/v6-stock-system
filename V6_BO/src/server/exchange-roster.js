@@ -5,7 +5,7 @@ const {execFile,execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {closingReceiptOK}=require('../core/closing-market-receipt');
 const {watchQuoteBatch}=require('../core/quote-batch-watch');
-const {quoteConstraints,quoteConstraintsBlock,positiveTradeVolume,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
+const {quoteConstraints,quoteChangePercent,quoteConstraintsBlock,positiveTradeVolume,quoteTurnoverPercent,closePublicationWindow,providerQuoteEvidence,baseMainFlowAtTick,observedPercentOnly,baseQuoteEligibility,BASE_QUOTE_MAX_AGE_MS,quoteObservationView,quoteMeasureFields,retainableQuote,QUOTE_NOTIFY_MAX_AGE_MS}=require('../core/quote-observation-view');
 const dayAt=at=>new Date(at+28800000).toISOString().slice(0,10);
 const {MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const boards=new Set(['沪市主板','科创板','深市主板','创业板','北交所']);
@@ -135,7 +135,7 @@ function exchangeTurnover(m,roster){
     m.volumeShares<=0||m.turnoverUnit!=='percent'||m.turnover!==null&&(!Number.isFinite(m.turnover)||m.turnover<0))return null;
  const close=Date.parse(m.tradeDate+'T15:00:00+08:00');
  if(!closingReceiptOK(m,m.availableAt,m.code)||!stamp(close)||m.availableAt<close||
-    m.volumeConflict||m.volumeUnitConflict||m.turnoverConflict||m.fieldIssues?.f5||
+    m.volumeConflict||m.volumeUnitConflict||m.turnoverConflict||m.fieldIssues?.f5||m.fieldIssues?.f8||
     m.volumeStatus!=null&&m.volumeStatus!=='reported'||
     m.quoteAt!=null&&(!stamp(m.quoteAt)||m.quoteAt<close||dayAt(m.quoteAt)!==m.tradeDate)||
     m.receivedAt!=null&&(!stamp(m.receivedAt)||m.receivedAt<(m.quoteAt??close))||
@@ -145,12 +145,21 @@ function exchangeTurnover(m,roster){
  if(!capital)return null;
  return compareShares(capital,m.volumeShares,m.turnover,m.availableAt);
 }
+// Match the whole-share ratio's half-up rounding at the reported decimal
+// precision. Multiplying a binary float by 100 can turn 1.005 into 100.499…
+// Values in this interval have a non-exponential decimal representation.
+function reportedHundredths(rate){
+ if(rate<0.005)return 0n;
+ if(rate>Number.MAX_SAFE_INTEGER)return null;
+ const [whole,part='']=String(rate).split('.');
+ return BigInt(whole)*100n+BigInt((part+'00').slice(0,2))+(part[2]>='5'?1n:0n);
+}
 function compareShares(capital,volumeShares,turnover,availableAt){
  const den=BigInt(capital.floatShares);
- const hundredths=Number((BigInt(volumeShares)*10000n+den/2n)/den);
- if(!Number.isSafeInteger(hundredths))return null;
- return {...capital,volumeShares,recomputedTurnover:hundredths/100,
-    comparison:turnover===null?'missing':Math.round(turnover*100)===hundredths?'consistent':'different',
+ const hundredths=(BigInt(volumeShares)*10000n+den/2n)/den;
+ if(!Number.isSafeInteger(Number(hundredths)))return null;
+ return {...capital,volumeShares,recomputedTurnover:Number(hundredths)/100,
+    comparison:turnover===null?'missing':reportedHundredths(turnover)===hundredths?'consistent':'different',
     availableAt:Math.max(availableAt,capital.receivedAt),canTrade:false,canNotify:false,canTrain:false};
 }
 
@@ -299,7 +308,8 @@ function observeMeasurements(sources,row,q,batchAt,roster,base,observeBoard){
    amountStatus==='reported'||amountStatus==='missing'?null:'invalid');
  field('turnover',row.turnover,m.turnoverStatus==='conflict'?'conflict':m.turnoverStatus==='estimated'?'estimated':
    row.turnover!=null&&quoteTurnoverPercent(row)===null?'invalid':null);
- field('pct',row.pct);
+ field('pct',row.pct,m.pctStatus==='conflict'?'conflict':m.pctStatus==='estimated'?'estimated':
+   m.pctStatus==='invalid'?'invalid':null);
  field('price',row.price);
  field('floatCap',row.floatCap,m.floatCapStatus==='conflict'?'conflict':m.floatCapStatus==='estimated'?'estimated':
    row.floatCap!=null&&m.floatCap==null?'invalid':null);
@@ -375,7 +385,7 @@ function quoteCounts(roster,rows,batchAt){
    if(base.validUntil<q.quoteAt+BASE_QUOTE_MAX_AGE_MS)earlyLimits.push({quoteAt:q.quoteAt,until:base.validUntil});
   }
   const traded=observeMeasurements(sources,row,q,batchAt,roster,base,observeBoard);
-  if(!Number.isFinite(row.pct)||!traded||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
+  if(quoteChangePercent(row)===null||!traded||row.suspended===true||row.halt===true||row.tradable===false)totals.changeUnknown++;
   else if(row.pct>0)totals.rising++;else if(row.pct<0)totals.falling++;else totals.flat++;
  }
  return {totals,absentCodes,earlyLimits,baseTimes:baseTimes.sort((a,b)=>a-b),times:times.sort((a,b)=>a-b),measurements:[...sources.values()]};

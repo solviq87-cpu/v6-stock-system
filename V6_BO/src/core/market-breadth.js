@@ -254,7 +254,7 @@ function currentMarketUniverse(scope,now){
  return {valid:true,reason:null,minCoverage,roster,acquisition:a};
 }
 function currentMarketRows(input,now=Date.now(),scope=null){
- const {quoteUseEligibility}=require('./quote-observation-view');
+ const {quoteUseEligibility,quoteChangePercent}=require('./quote-observation-view');
  const universe=currentMarketUniverse(scope,now),raw=Array.isArray(input)?input:[];
  const scoped=universe.valid?raw.filter(row=>universe.roster.codes.has(row?.code)):raw;
  const outsideUniverseRows=universe.valid?raw.length-scoped.length:null;
@@ -269,7 +269,7 @@ function currentMarketRows(input,now=Date.now(),scope=null){
   const row=group[0];let reason=null;
   if(group.length!==1)reason='duplicate';
   else if(row.symbol!=null&&row.symbol!==row.code||row.securityType!=null&&!['stock','a-share','A股'].includes(row.securityType))reason='identity';
-  else if(typeof row.pct!=='number'||!Number.isFinite(row.pct)||row.pct < -100)reason='invalidChange';
+  else if(quoteChangePercent(row)===null||row.pct < -100)reason='invalidChange';
   else if(row.suspended===true||row.halt===true||row.tradable===false||!positiveTradeVolume(row))reason='untraded';
   else{
    const q=quoteUseEligibility(row,now);
