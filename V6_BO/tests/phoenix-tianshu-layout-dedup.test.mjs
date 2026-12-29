@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 
 const html=readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
 const dedupCss=html.slice(html.indexOf('布局去重（22:10）'),html.indexOf('</style>'));
@@ -23,6 +24,24 @@ test('home indices are one compact horizontal strip card, shared by desk and mob
   // Source/day/time/reason unified into one meta line under the strip.
   assert.match(html,/id="idxStripMeta"/);
   assert.match(renderIdx,/交易日 "\+days\.join\(" \/ "\)\+" · 来源 "\+sources\.join\(" \/ "\)/);
+});
+
+test('C02 index warnings compact identical reasons without hiding which index needs review',()=>{
+  const from=html.indexOf('function indexWarningSummary(');
+  const end=html.indexOf('function renderIndices()',from);
+  assert.ok(from>0&&end>from);
+  const summary=vm.runInNewContext(html.slice(from,end)+'\nindexWarningSummary');
+  const expired='该指数观测已失效',rows=['上证','深证成指','创业板指','科创50'].map(name=>({name,reason:expired}));
+  assert.equal(summary(rows),'4 项指数报价已失效，仅供回看');
+  assert.equal(summary(rows.slice(0,1)),'上证报价已失效，仅供回看');
+  rows[1].reason=null;
+  rows[3].reason='交易日冲突';
+  assert.equal(summary(rows),'上证、创业板指报价已失效，仅供回看；科创50：交易日冲突');
+  assert.equal(summary([{name:'上证'}]),'');
+  assert.equal(summary([]),'');
+  assert.match(renderIdx,/meta\.textContent="交易日 "[\s\S]*reasons\.join\("；"\)/);
+  assert.match(html,/读快照 <b class="num" id="capMarket">90<\/b>s/);
+  assert.match(html,/全市场每 10 分钟扫描一轮/);
 });
 
 test('KPI row no longer铺 per-index or sentiment duplicate cards',()=>{

@@ -1096,7 +1096,7 @@ body.desk .desk-identity{flex:none}
       <span class="cap-sep cap-hide-fail cap-rail-hide">·</span>
       <span class="cap-seg cap-hide-fail cap-rail-hide cap-hide-m"><i class="c-sector"></i>板块 <b class="num" id="capSector">60</b>s</span>
       <span class="cap-sep cap-hide-fail cap-rail-hide">·</span>
-      <span class="cap-seg cap-hide-fail cap-rail-hide cap-hide-m"><i class="c-market"></i>全市场 <b class="num" id="capMarket">90</b>s</span>
+      <span class="cap-seg cap-hide-fail cap-rail-hide cap-hide-m"><i class="c-market"></i>读快照 <b class="num" id="capMarket">90</b>s</span>
       <span class="cap-state" id="capState"></span>
       <span class="cap-chev">▾</span>
     </button>
@@ -2463,8 +2463,8 @@ var TIANSHU_MOCK = {
    [编号, 数据入口, 刷新层, 权限, 写操作确认, 后端线索] */
 window.TIANSHU_BINDINGS = [
  ["C01","diagnostics() + market()","重点 5s","只读","无","/api/diag · /api/system/readiness · /api/state"],
- ["C02","market()","重点 5s / 全市场 90s","只读","无","/api/state · /api/mobile-digest · /api/strategy/dashboard"],
- ["C03","opportunities(pool)","重点 5s / 全市场 90s","只读","无","/api/quant-picks · /api/auction-resonance · /api/intraday-strong · /api/wash-trend · /api/preseal · /api/shortline · /api/v6/matches"],
+ ["C02","market()","页面读取 · 重点 5s / 全市场快照 90s","只读","无","/api/state · /api/mobile-digest · /api/strategy/dashboard"],
+ ["C03","opportunities(pool)","页面读取 · 重点 5s / 全市场快照 90s","只读","无","/api/quant-picks · /api/auction-resonance · /api/intraday-strong · /api/wash-trend · /api/preseal · /api/shortline · /api/v6/matches"],
  ["C04","auctionReview()","手动","只读","无","/api/auction-log · /api/auction-review"],
  ["C05","search(q)","手动","只读","无","/api/search"],
  ["C06","stock(code) + kline(code,period)","重点 5s","只读","无","/api/analyze · /api/kline · /api/kline-marks · /api/stock-news-risk"],
@@ -7919,6 +7919,20 @@ function renderIndexChart(){
     stamp.className="stamp "+(stale?"warn":"ready");
   }
 }
+function indexWarningSummary(rows){
+  const groups=new Map();
+  for(const {name,reason} of rows){
+    if(!reason)continue;
+    if(!groups.has(reason))groups.set(reason,[]);
+    groups.get(reason).push(name);
+  }
+  return Array.from(groups,([reason,names])=>{
+    const all=names.length>1&&names.length===rows.length;
+    const scope=all?names.length+" 项指数":names.join("、");
+    if(reason==="该指数观测已失效")return scope+"报价已失效，仅供回看";
+    return scope+"："+reason;
+  }).join("；");
+}
 function renderIndices(){
   accumulateIndexTrail(INDICES);
   $("#indexRow").innerHTML=INDICES.length?INDICES.map(function(ix){
@@ -7939,12 +7953,12 @@ function renderIndices(){
       var reasons=INDICES.filter(function(ix){return ix.reason})
         .map(function(ix){return ix.name+"："+ix.reason});
       if(reasons.length){
-        warning.textContent=reasons.join("；");
+        warning.textContent=indexWarningSummary(INDICES);
         warning.hidden=false;
       }
       meta.textContent="交易日 "+days.join(" / ")+" · 来源 "+sources.join(" / ")+
         " · 报价时点 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):_mkt.archivedIndexAt?timeText(_mkt.archivedIndexAt)+"（历史）":"未核实")+
-        (isLive()?"":" · 演示数据");
+        (isLive()?"":" · 演示数据")+(reasons.length?" · "+reasons.join("；"):"");
     }
   }
   $("#pulseTime").textContent=_mkt.quoteAt?timeText(_mkt.quoteAt):
