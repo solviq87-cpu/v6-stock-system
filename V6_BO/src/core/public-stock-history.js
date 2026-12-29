@@ -59,7 +59,7 @@ function checkResponse(governor,target,response){
   throw Object.assign(failure('invalid-http-response','行情网关响应状态或最终地址无效'),{response});
  return response;
 }
-async function requestPublicStockJson(target,{requestGovernor=marketRequests}={}){
+async function requestPublicStockJson(target,{requestGovernor=marketRequests,assertCurrent}={}){
  const u=new URL(target),provider=Object.keys(ENDPOINTS).find(p=>ENDPOINTS[p]===u.origin+u.pathname);
  if(!provider||u.protocol!=='https:'||u.username||u.password||u.hash||u.port)throw failure('invalid-endpoint','禁止任意URL');
  const params=u.searchParams;
@@ -83,6 +83,8 @@ async function requestPublicStockJson(target,{requestGovernor=marketRequests}={}
    // the governor owning the reservation, so sustained 5xx/socket failures
    // reach the existing transport circuit instead of an endless fallback loop.
    let stdout,wireError;
+   // An owner can lose its lease while queued behind the provider governor.
+   assertCurrent?.();
    receipt?.start?.('curl');
    try{({stdout}=await run('curl',['--silent','--show-error','--max-time','12','--max-filesize',String(MAX_BYTES),'--proto','=https','--user-agent','Mozilla/5.0','--header','Accept: application/json','--dump-header','-','--output',body,target],{timeout:13000,maxBuffer:MAX_HEADER_BYTES,encoding:'buffer'}));}
    catch(error){wireError=error;stdout=error.stdout;}
@@ -172,6 +174,28 @@ function normalize(rows,{provider,symbol,receivedAt,historyDays}){
  }
  return {bars:bars.slice(-historyDays),unclosedObservations,futureCount,duplicateCount,unitSupported:multiplier!==null,units:{price:'CNY',volume:multiplier===null?'unknown':'shares',sourceVolume:multiplier===null?'unverified-board-unit':'lots-of-100-shares',volumeMultiplier:multiplier,amount:provider==='eastmoney'?'CNY':null}};
 }
+function requestedDays(requestUrl,provider,symbol){
+ const url=new URL(requestUrl),param=url.searchParams.get('param')||'';
+ const days=provider==='eastmoney'?Number(url.searchParams.get('lmt')):Number(/^(?:sh|sz|bj)\d{6},day,,,(\d+),$/.exec(param)?.[1]);
+ return Number.isSafeInteger(days)&&days>=1&&days<=500&&requestUrl===targetFor(provider,symbol,days)?days:null;
+}
+// The caller has already checked the private receipt and SHA-256 of these
+// bytes. Reuse the intake parser. f59 and f61 are supplier measurements,
+// not values inferred from adjacent closes, share counts or market cap.
+function parseEastmoneyDailyReport(json,ref,symbol){
+ if(!symbolOK(symbol)||ref?.source!=='eastmoney'||!Number.isSafeInteger(ref.receivedAt))return null;
+ const historyDays=requestedDays(ref.url,ref.source,symbol);
+ if(!historyDays)return null;
+ const {rows,name}=rowsFor(json,ref.source,symbol);
+ if(!rows.length||rows.length>historyDays)return null;
+ const parsed=normalize(rows,{provider:ref.source,symbol,receivedAt:ref.receivedAt,historyDays});
+ if(!parsed.unitSupported||parsed.bars.length!==rows.length)return null;
+ const bars=parsed.bars.map((bar,i)=>{
+  const fields=rows[i].split(',');
+  return {...bar,pct:numeric(fields[8]),turnover:numeric(fields[10])};
+ });
+ return {name,units:parsed.units,bars};
+}
 // Re-read an original unadjusted daily response before using it as close evidence.
 // A digest over caller-authored metadata is not accepted here: the digest must
 // seal the exact response bytes, and the close price/volume must parse from them.
@@ -190,9 +214,8 @@ function parsePublicStockCloseEvidence(close,{symbol=close?.symbol,sourceId=clos
   if(!p||p.source!==sourceId||p.provider!==sourceId||p.hashBasis!=='raw-response-bytes'||
    p.sourceTimestamp!==null||p.supplierFinalityConfirmed!==false||p.retrievedAt!==receivedAt||
    p.firstObservedAt!==firstKnownAt||p.endpoint!==ENDPOINTS[sourceId]||typeof p.requestUrl!=='string')fail();
-  const url=new URL(p.requestUrl),param=url.searchParams.get('param')||'';
-  const days=sourceId==='eastmoney'?Number(url.searchParams.get('lmt')):Number(/^(?:sh|sz|bj)\d{6},day,,,(\d+),$/.exec(param)?.[1]);
-  if(!Number.isSafeInteger(days)||days<1||days>500||p.requestUrl!==targetFor(sourceId,symbol,days))fail();
+  const days=requestedDays(p.requestUrl,sourceId,symbol);
+  if(!days)fail();
   if(!e||e.encoding!=='base64'||typeof e.data!=='string'||!Number.isSafeInteger(e.byteLength)||
    e.byteLength<1||e.byteLength>MAX_BYTES||e.data.length!==4*Math.ceil(e.byteLength/3))fail();
   const raw=Buffer.from(e.data,'base64'),decoded=rawResponse({raw});
@@ -214,7 +237,7 @@ function parsePublicStockCloseEvidence(close,{symbol=close?.symbol,sourceId=clos
    sourceAuthenticated:false,supplierFinalityConfirmed:false,verifiedIndependent:false,canTrade:false,canNotify:false});
  }catch(error){if(error?.code==='invalid-close-evidence')throw error;fail();}
 }
-async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}={}, {now=Date.now,requestJson=requestPublicStockJson,requestGovernor}={}){
+async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}={}, {now=Date.now,requestJson=requestPublicStockJson,requestGovernor,assertCurrent}={}){
  if(!symbolOK(symbol))throw Error('A股代码无效');
  if(!Number.isSafeInteger(historyDays)||historyDays<1||historyDays>500)throw Error('历史长度须为1至500');
  if(!['auto','eastmoney','tencent'].includes(provider))throw Error('历史供应商无效');
@@ -234,8 +257,9 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
   try{
    if(attempts.length)readClock();
    const request=async receipt=>{
+    assertCurrent?.();
     receipt?.fetchStart?.();
-    const response=await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor});
+    const response=await requestJson(target,{maxBytes:MAX_BYTES,timeoutMs:12000,requestGovernor:governor,assertCurrent});
     receipt?.fetchStatus?.(response?.status);
     return checkResponse(governor,target,response);
    };
@@ -264,4 +288,4 @@ async function fetchPublicStockHistory({symbol,historyDays=120,provider='auto'}=
  // No received raw bytes means no successful observation clock to publish.
  return {...base,retrievedAt:null};
 }
-module.exports={fetchPublicStockHistory,requestPublicStockJson,parsePublicStockCloseEvidence,isPublicAshareSymbol:symbolOK};
+module.exports={fetchPublicStockHistory,requestPublicStockJson,parsePublicStockCloseEvidence,parseEastmoneyDailyReport,isPublicAshareSymbol:symbolOK};

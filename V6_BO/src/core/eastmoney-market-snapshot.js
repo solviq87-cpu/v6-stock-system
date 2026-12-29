@@ -61,6 +61,50 @@ function toStock(item){
 // and wall clock across the three workbench actions. Never share a replay,
 // custom universe, or tracker output. Each consumer owns its mutable rows.
 const readDefaultSnapshot=singleFlight(()=>collectEastmoneySnapshot({}));
+async function requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,physicalFetch,governed,original}){
+ const request=async receipt=>{
+   // Queue time counts toward the sampling span, but never consumes a wire
+   // timeout. Recheck after waiting so an expired snapshot sends no new page.
+   verifyClock();
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+   try{
+    // Report the physical native-fetch dispatch and its observed HTTP status to
+    // the governor owning this reservation. Without the receipt, 5xx/socket
+    // failures never reach the existing circuit and the backoff never opens.
+    receipt?.fetchStart?.();
+    const response=await fetchImpl(target,{signal:controller.signal,redirect:'manual',headers:{'Accept':'application/json'}});
+    receipt?.fetchStatus?.(response?.status);
+    if(hasQuoteRedirect(response,target))throw Error('行情网关重定向，拒绝非原始来源响应');
+    governor.checkResponse(target,response?.status,response?.headers);
+    // Only the legacy injected transport may omit its HTTP status.
+    if(response?.ok!==true||(physicalFetch||response.status!==undefined)&&response.status!==200)
+     throw Error('行情网关HTTP '+(response?.status??'未知'));
+    if(!original)return {page:parsePage(await response.json())};
+    const raw=Buffer.from(await response.arrayBuffer());
+    if(raw.length>4*1024*1024)throw Error('行情原件过大');
+    const envelope=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+    return {page:parsePage(envelope),original:raw.toString('base64')};
+   }finally{clearTimeout(timer);controller.abort();}
+  };
+  return (governed?governor.run(target,request):request());
+}
+// Same monitored contract as em.fetchBatchSnapshotEM, sharing the page
+// governor, HTTP restriction checking, wire timeout and origin policy.
+async function fetchFocusPage(codes,{check,clock=Date.now,fetchImpl=globalThis.fetch,requestGovernor=marketRequests}){
+ if(!Array.isArray(codes)||!codes.length||codes.length>220||new Set(codes).size!==codes.length||
+    codes.some(c=>typeof c!=='string'||!/^\d{6}$/.test(c)))throw Error('重点范围无效');
+ const secids=[...codes].sort().map(c=>(c.startsWith('6')?'1.':'0.')+c).join(',');
+ const target='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+secids+'&fltt=2&invt=2&np=1&fields='+FIELDS;
+ const start=clock();
+ const verifyClock=()=>{
+  if(!check()||clock()<start||clock()-start>5000)throw Error('重点行情时点或权限失效');
+ };
+ const {page,original}=await requestPage(target,{verifyClock,timeoutMs:2500,governor:requestGovernor,
+   fetchImpl,physicalFetch:fetchImpl===globalThis.fetch,governed:true,original:true});
+ verifyClock();
+ if(page.items.some(r=>!codes.includes(r.f12))||page.total!==page.items.length)throw Error('重点股回显异常');
+ return {original,receivedAt:clock(),requested:codes,target};
+}
 async function fetchEastmoneySnapshot(options){
  if(options!==undefined)return collectEastmoneySnapshot(options);
  return structuredClone(await readDefaultSnapshot());
@@ -87,6 +131,7 @@ async function collectEastmoneySnapshot(options){
  // A backwards step within the span is still causally invalid.
  let lastSampleAt=now;
  const verifyClock=()=>{
+  if(options.check&&!options.check())throw Error('行情采集权限失效');
   const instant=clock();
   if(!Number.isSafeInteger(instant)||instant<lastSampleAt)throw Error('行情采样时间无效或倒退');
   if(instant-now>maxSamplingMs)throw Error('行情分页采样跨度超过限制，拒绝混合快照');
@@ -100,27 +145,9 @@ async function collectEastmoneySnapshot(options){
   const url=new URL(ENDPOINT);url.searchParams.set('pn',String(pn));url.searchParams.set('pz',String(pageSize));
   url.searchParams.set('po','1');url.searchParams.set('np','1');url.searchParams.set('fltt','2');
   url.searchParams.set('fid','f3');url.searchParams.set('fs',includeBeijing?BEIJING_FS:DEFAULT_FS);url.searchParams.set('fields',FIELDS);
-  const target=url.toString(),request=async receipt=>{
-   // Queue time counts toward the sampling span, but never consumes a wire
-   // timeout. Recheck after waiting so an expired snapshot sends no new page.
-   verifyClock();
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
-   try{
-    // Report the physical native-fetch dispatch and its observed HTTP status to
-    // the governor owning this reservation. Without the receipt, 5xx/socket
-    // failures never reach the existing circuit and the backoff never opens.
-    receipt?.fetchStart?.();
-    const response=await fetchImpl(target,{signal:controller.signal,redirect:'manual',headers:{'Accept':'application/json'}});
-    receipt?.fetchStatus?.(response?.status);
-    if(hasQuoteRedirect(response,target))throw Error('行情网关重定向，拒绝非原始来源响应');
-    governor.checkResponse(target,response?.status,response?.headers);
-    // Only the legacy injected transport may omit its HTTP status.
-    if(response?.ok!==true||(physicalFetch||response.status!==undefined)&&response.status!==200)
-     throw Error('行情网关HTTP '+(response?.status??'未知'));
-    return parsePage(await response.json());
-   }finally{clearTimeout(timer);controller.abort();}
-  };
-  const data=await (physicalFetch||options.requestGovernor?governor.run(target,request):request());
+  const target=url.toString();
+  const {page:data,original}=await requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,physicalFetch,
+   governed:physicalFetch||options.requestGovernor,original:!!options.onBatch});
   if(total===null){
    total=data.total;
    if(total>pageSize*maxPages)throw Error('行情分页未完整抓取：股票总数超出分页上限');
@@ -140,7 +167,8 @@ async function collectEastmoneySnapshot(options){
    if(stock)stocks.push(stock);
   }
   pages++;
-  verifyClock();
+  const receivedAt=verifyClock();
+  if(options.onBatch)await options.onBatch({target,original,receivedAt,pn,total,last:pn*pageSize>=total});
   if(pn*pageSize>=total)break;
  }
  if(pages*pageSize<total)throw Error('行情分页未完整抓取');
@@ -181,4 +209,4 @@ function singleFlight(load){
   return pending;
  };
 }
-module.exports={createDefaultBreadthReader,parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};
+module.exports={fetchFocusPage,createDefaultBreadthReader,parsePage,toStock,fetchEastmoneySnapshot,fetchEastmoneyBreadth};

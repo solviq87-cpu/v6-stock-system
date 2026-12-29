@@ -54,7 +54,7 @@ async function checkpoint(kind,day){
 // homes. No program, guard, PID, setup credential or manifest is transferred.
 function copyTestRecords(from,to,receipts){
  const paths=['access.json','data/fast-stock-watch.json','data/personal-daily.json',
-  'data/personal-inbox.json','data/personal-inbox/a.csv','data/personal-inbox/b.csv',
+  'data/personal-push-preferences.json','data/personal-inbox.json','data/personal-inbox/a.csv','data/personal-inbox/b.csv',
   ...receipts.map(r=>'data/personal-originals/'+r.sha256),
   ...['archive-2026-12-25','local-2026-12-24','local-2026-12-25'].map(k=>'data/personal-observations/'+k+'.json')];
  for(const name of paths){
@@ -130,6 +130,14 @@ async function run(){
  report.checks.push('isolated-retained-relay-before-get','shared-relay-identity','archive-withdrawal');
 
  const daily='/api/selection/daily',watch='/api/fast-stock-moves/watch';
+ await api(daily+'?view=preferences',null,'wrong',403);
+ assert.equal((await api(daily+'?view=rules')).rules.length,36);
+ const prefs={action:'preferences',preferences:{paused:true,pausedPools:['auction','plan'],revision:0}};
+ await api(daily,prefs,'wrong',403);
+ assert.equal((await api(daily,prefs)).preferences.revision,1);
+ await api(daily,prefs,token,409);
+ assert.equal((await api(daily+'?view=preferences')).preferences.paused,true);
+ report.checks.push('private-pause-revision-conflict','36-original-research-rules');
  await api(daily,{action:'inbox',enabled:true,confirmed:true},'wrong',403);
  await api(daily,{action:'inbox',enabled:true,confirmed:true},randomBytes(32).toString('hex'),403);
  await api(daily,{action:'inbox',enabled:true},token,422);
@@ -210,6 +218,11 @@ async function run(){
    assert.equal(migrated.engine,versions.appVersion);
    assert.equal(migrated.review.previous.comparisons[0].signalId,outcome.signalId);
    assert.deepEqual((await api(watch)).items.map(i=>i.code).sort(),expected);
+   if(source===bundle){
+    const saved=await api(daily+'?view=preferences');
+    assert.equal(saved.preferences.paused,true);
+    assert.deepEqual(saved.preferences.pausedPools,['auction','plan']);
+   }
    if(stage==='upgrade'){
     assert.ok((await api(watch,{code:'688981',enabled:true})).ok);
     expected.push('688981');

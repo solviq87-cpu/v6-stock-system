@@ -8,8 +8,7 @@ const {closeAt,closeWindow,nextDay}=require('./personal-daily-store');
 const hash=x=>createHash('sha256').update(x).digest('hex');
 
 // Keep the original f70ee237 trend scheduler's exclusion and fault boundary.
-// This timer only reconciles settled observation files. It has no right to run
-// a recommendation, mutate a learning sample or claim the primary push role.
+// One timer reconciles the owner files and the independently gated provider.
 const _taskBusy = new Map();   // name -> { startedAt, warned }
 function guard(name, fn) {
   const invoke = async (observed, ...a) => {
@@ -72,7 +71,7 @@ function stale(day){
  const next=nextDay(day);
  return next?Date.now()>=closeAt(next):null;
 }
-function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onChange=()=>{},interval=15000}){
+function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onChange=()=>{},market,interval=require('../core/refresh-cadence').REFRESH_LAYERS.focus.producerMs}){
  const dir=path.dirname(file);
  const empty={day:null,kind:null,count:null,completedAt:null,fullMarket:false,canNotify:false};
  let state={...empty,status:'idle'},fd,timer,observed=null,closed=false,dirty=false;
@@ -156,9 +155,9 @@ function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onCh
  });
  function start(){
   if(timer||closed)return;
-  timer=setInterval(run,interval);
+  timer=setInterval(()=>{if(primary())market?.poll(primary,changed);void run();},interval);
   timer.unref();
-  return run();
+  return run().then(()=>{if(primary())market?.poll(primary,changed);});
  }
  function changed(){dirty=true;return run();}
  function close(){
@@ -166,6 +165,6 @@ function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onCh
   if(fd!=null)fs.closeSync(fd);
   fd=null;
  }
- return {start,changed,close,primary,status:()=>({...state,stale:stale(state.day),inbox:inbox?.view()})};
+ return {start,changed,close,primary,status:()=>({...state,stale:stale(state.day),market:market?.status(),inbox:inbox?.view()})};
 }
 module.exports={createDailyScheduler,restoreFor,readCheckpoint};

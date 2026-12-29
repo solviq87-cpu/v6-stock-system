@@ -216,3 +216,22 @@ html[data-fy-keyboard] #searchFold{margin:0 auto;top:var(--fy-visible-top);max-h
  #selectionShortcuts button{font-size:12px}
  .selection-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* A single compact price readout across the 22 pools, search and watch list. */
+.stock-prices{font-variant-numeric:tabular-nums;line-height:1.5;margin:.45rem 0}
+.price-line,.entry-line{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:1em}
+.price-line{font-size:15px;font-weight:600}
+.price-line strong{font-size:17px}
+.stock-prices .up{color:#ff7578}
+.stock-prices .down{color:#49d3a1}
+[data-theme="light"] .stock-prices .up{color:#ba2533}
+[data-theme="light"] .stock-prices .down{color:#067349}
+.search-row{flex-wrap:wrap;gap:5px}
+.search-row>.stock-link{flex:1 1 115px}
+.search-detail{flex:0 0 100%;min-width:0;overflow-wrap:anywhere}
+.search-detail p{margin:3px 0;font-size:13px}
+.entry-line{margin-top:3px}
+#preferences label{display:flex;align-items:center;min-height:44px;gap:6px}
+#preferences input{inline-size:18px;block-size:18px}
+#researchRules,#dailyLearning,#deliveryRows,#marketBrief{overflow-wrap:anywhere}
+#researchPanel,#deliveryPanel,#view-review>details{margin-block:12px}

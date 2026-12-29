@@ -17,7 +17,8 @@ const {chinaMarketWindowHint}=require('../core/market-snapshot-quote-time');
 const {verifiedBoardCoverage}=require('./ranked-roster');
 const {chinaDay,stamp,closeTime,usableBoardReceipt}=require('../core/limit-receipt-gates');
 const {BASE_QUOTE_MAX_AGE_MS}=require('../core/quote-observation-view');
-const files=Object.freeze(['data/stock-research-evidence','data/stock-observations/source-responses','breadth.json']);
+const {files:supplyFiles,attachReports}=require('./supply');
+const files=Object.freeze([...supplyFiles,'breadth.json']);
 const restrictions=Object.freeze({researchOnly:true,verifiedLive:false,providerAuthenticated:false,
   canNotify:false,canRecommend:false,canTrade:false,learningEligible:false});
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -62,7 +63,8 @@ function latestCapture(bundles){
     const refs=b.sourceRefs.filter(r=>r.source==='eastmoney:sealed');
     if(!refs.length)continue;
     if(refs.length!==1)return null;
-    candidates.push({ref:refs[0],market:b.marketContext,decisionAt:b.decisionAt,hash:b.hash});
+    candidates.push({ref:refs[0],market:b.marketContext,decisionAt:b.decisionAt,hash:b.hash,
+      archiveRecordedAt:b.recordedAt});
   }
   candidates.sort((a,b)=>b.ref.receivedAt-a.ref.receivedAt);
   const best=candidates[0];
@@ -124,7 +126,7 @@ function members(body,capture,day){
   const poolEvidence={source:'em',scope:'eastmoney-limit-up-pool',tradeDate:requestedDay,
     requestedDay,receivedAt,reportedCount:body.tc,returnedCount:body.pool.length,
     uniqueCount:new Set(body.pool.map(d=>d.c)).size,rawHash:capture.ref.sha256,
-    evidenceHash:capture.hash,...restrictions};
+    evidenceHash:capture.hash,archiveRecordedAt:capture.archiveRecordedAt,...restrictions};
   return body.pool.map(d=>{
     const row={poolEvidence,code:d.c,name:d.n,price:number(d.p)>0?Number(d.p)/1000:null,pct:number(d.zdp),
       amount:number(d.amount),floatCap:number(d.ltsz),totalCap:number(d.tshare),turnover:number(d.hs),
@@ -216,6 +218,7 @@ function attachLimits(S,root,now=Date.now()){
     if(breadth)S={...S,breadth};
     const bundles=dailyCaptures(root,day,now);
     if(!bundles?.length)return S;
+    S=attachReports(S,root,now,bundles,readResponse);
     S=require('./fund-input').attachFunds(S,root,now,bundles,readResponse);
     const capture=latestCapture(bundles);
     if(!capture||S.ztPoolFetchedAt>=capture.ref.receivedAt)return S;

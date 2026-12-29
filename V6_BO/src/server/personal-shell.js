@@ -5,7 +5,7 @@ const path=require('node:path'),fs=require('node:fs');
 const root=path.resolve(__dirname,'../../public');
 const files=['manifest.json','sw.js',...[
  'index.html','app.js','tianshu.html','tianshu-session.mjs','client.js','ui.js','access-receipts.mjs',
- 'access-state.mjs','mobile-viewport.mjs','pool-receipt.mjs','market.js','home-layout.js','selection-pools.js',
+ 'access-state.mjs','mobile-viewport.mjs','pool-receipt.mjs','market.js','home-layout.js','selection-pools.js','selection-prices.js','selection-reports.js',
  'mark.svg','fayo.css','personal.css'
 ].map(name=>'nova/'+name)];
 const allowed=new Set(files.map(f=>'/'+f));

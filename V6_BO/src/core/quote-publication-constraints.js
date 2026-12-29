@@ -64,4 +64,19 @@ function publicationDenials(state,now,includePending=false){
  }
  return byCode;
 }
-module.exports={denials,noticeLimits,displayLimits,QuotePriceCache,vetoKey,deniedAt,deniedTick,retainDisplayLimit,publicationDenials};
+function noticeKey(row){
+ const mode=row.quoteMode??row.mode;
+ return JSON.stringify([row.code,row.quoteSource,row.quoteAt,mode,row.mode!=null&&row.mode!==mode?row.mode:null]);
+}
+function notificationDenied(cache,row,now){
+ if(!cache||!row||!Number.isSafeInteger(row.quoteAt)||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return false;
+ if(noticeLimits.get(cache)?.get(noticeKey(row))?.until<now||deniedTick(cache,row,now))return true;
+ // Review snapshots may retain just quoteMode, or both aliases. Inspect
+ // the equivalent original keys without relaxing the shared cache gate.
+ const mode=row.quoteMode??row.mode;
+ if(!denials.has(cache)||!mode||row.mode!=null&&row.mode!==mode)return false;
+ const base={code:row.code,quoteSource:row.quoteSource,quoteAt:row.quoteAt};
+ return deniedTick(cache,{...base,quoteMode:mode},now)||deniedTick(cache,{...base,mode},now)||
+   deniedTick(cache,{...base,quoteMode:mode,mode},now);
+}
+module.exports={notificationDenied,noticeKey,denials,noticeLimits,displayLimits,QuotePriceCache,vetoKey,deniedAt,deniedTick,retainDisplayLimit,publicationDenials};

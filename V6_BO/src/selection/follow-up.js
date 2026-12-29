@@ -6,23 +6,27 @@ const {previousDay}=require('./auction-common');
 const {settledSeries}=require('./daily-models');
 const {relative}=require('../server/personal-review');
 const {restrictions}=require('./directory');
-function index(view){
+const {firstObservations,publishedGroups}=require('./learning-observations');
+function index(view,first=false){
  const items=new Map();
- for(const p of view?.pools||[]){
-  if(!['partial','complete'].includes(p.status))continue;
-  for(const row of p.items){
-   if(row.day!==view.day||row.canNotify!==false||row.learningEligible!==false)continue;
-   const key=row.strategyVersion+'|'+row.code;
-   if(!items.has(key))items.set(key,{row,labels:[]});
-   items.get(key).labels.push(p.label);
-  }
+ function add(row,label){
+  if(row.day!==view.day||row.canNotify!==false||row.learningEligible!==false)return;
+  const key=row.strategyVersion+'|'+row.code;
+  if(!items.has(key))items.set(key,{row,labels:[]});
+  const labels=items.get(key).labels;
+  if(!labels.includes(label))labels.push(label);
+ }
+ if(first&&Array.isArray(view.firstObservations)){
+  for(const row of firstObservations(view))add(row,row.label);
+ }else{
+  for(const p of publishedGroups(view))for(const row of p.items)add(row,p.label);
  }
  return items;
 }
 function followUp(current,prior,state,now){
  const preceding=previousDay(current.day);
  if(!prior||prior.day!==preceding||prior.completedAt>=now)return [];
- const active=index(current),old=index(prior),rows=[];
+ const active=index(current),old=index(prior,true),rows=[];
  const settled=createSettledDailyResearchFilter(now),checked=new Map();
  for(const [key,{row,labels}] of old){
   const {code,name,signalId,day,selectedAt,score,strategyVersion}=row;
@@ -40,12 +44,15 @@ function followUp(current,prior,state,now){
   }
   const next=active.get(key)?.row;
   const successor=next?.name===name?next:null;
-  const complete=prior.pools.filter(p=>labels.includes(p.label)).every(p=>
-   current.pools.some(x=>x.id===p.id&&x.status==='complete'));
+  const complete=labels.every(label=>current.pools.some(p=>p.label===label&&p.status==='complete'));
+  const comparison=snapshot?.name===name?checked.get(code):null;
+  const entry=row.entry??null;
+  const sinceEntryPct=comparison&&Number.isFinite(entry?.price)?relative(comparison.close,entry.price):null;
   rows.push({code,name,labels,signalId,day,selectedAt,score,strategyVersion,next:current.day,
    category:'observation',nextSignalId:successor?.signalId??null,
    state:successor?'observed':complete?'absent':'unknown',
-   comparison:snapshot?.name===name?checked.get(code):null,
+   comparison,entry,sinceEntryPct,reasons:row.reasons,scoreBasis:row.scoreBasis,
+   risks:row.risks,invalidation:row.invalidation,sourceAt:row.sourceAt,receivedAt:row.receivedAt,
    newRisks:successor?successor.risks.filter(r=>!row.risks.includes(r)):[],...restrictions});
  }
  return rows;

@@ -37,7 +37,7 @@ function paperEvidenceBlocked(row,limitPctFor){
  try{requireConsistentExecutionQuote(row);return false;}
  catch(error){if(error.reasonCodes?.includes('EXECUTION_QUOTE_CONFLICT'))return true;throw error;}
 }
-const {denials,noticeLimits,displayLimits,QuotePriceCache,vetoKey,deniedAt,deniedTick,retainDisplayLimit,publicationDenials}=require('./quote-publication-constraints');
+const {notificationDenied,noticeKey,denials,noticeLimits,displayLimits,QuotePriceCache,vetoKey,deniedAt,deniedTick,retainDisplayLimit,publicationDenials}=require('./quote-publication-constraints');
 function streamWithdrawal(row,now){
  if(declaredDelayedQuote(row))return false;
  const limits=quoteConstraints(row);
@@ -65,10 +65,6 @@ function streamWithdrawal(row,now){
  }
  return false;
 }
-function noticeKey(row){
- const mode=row.quoteMode??row.mode;
- return JSON.stringify([row.code,row.quoteSource,row.quoteAt,mode,row.mode!=null&&row.mode!==mode?row.mode:null]);
-}
 // A later receipt may shorten, but never extend, this provider tick's deadline.
 // Canonicalise the two mode spellings like quoteSnapshotFields. Never index
 // other symbols, historical copies or noncausal receipts under a live tick.
@@ -94,17 +90,6 @@ function retainNoticeLimit(cache,row,limits,now){
  }
  seen.set(key,{at:now,until});
  return cache;
-}
-function notificationDenied(cache,row,now){
- if(!cache||!row||!Number.isSafeInteger(row.quoteAt)||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return false;
- if(noticeLimits.get(cache)?.get(noticeKey(row))?.until<now||deniedTick(cache,row,now))return true;
- // Review snapshots may retain just quoteMode, or both aliases. Inspect
- // the equivalent original keys without relaxing the shared cache gate.
- const mode=row.quoteMode??row.mode;
- if(!denials.has(cache)||!mode||row.mode!=null&&row.mode!==mode)return false;
- const base={code:row.code,quoteSource:row.quoteSource,quoteAt:row.quoteAt};
- return deniedTick(cache,{...base,quoteMode:mode},now)||deniedTick(cache,{...base,mode},now)||
-   deniedTick(cache,{...base,quoteMode:mode,mode},now);
 }
 function rememberVeto(cache,row,now){
  if(!cache||typeof row.quoteSource!=='string'||!row.quoteSource.trim()||row.quoteSource.length>240||

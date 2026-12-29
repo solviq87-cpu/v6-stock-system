@@ -66,6 +66,6 @@ function runProducers(input,now,onFailure=()=>{}){
  });
  try{if(candidates?.length)plan=plans(shared,now,candidates);}
  catch(error){onFailure(['plans'],error);}
- return {results,plans:plan};
+ return {results,plans:plan,context:require('./context').context(S,results,now)};
 }
 module.exports={runProducers};

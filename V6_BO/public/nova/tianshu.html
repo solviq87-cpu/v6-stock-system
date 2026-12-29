@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="application-version" content="20261229-personal.4">
-<meta name="frontend-revision" content="personal-selection.4">
+<meta name="application-version" content="20261229-personal.5">
+<meta name="frontend-revision" content="personal-selection.5">
 <link rel="manifest" href="/manifest.json">
 <title>绯曜 FAYO · 个人策略选股工作台</title>
 <link rel="icon" href="/nova/mark.svg" type="image/svg+xml">
@@ -201,6 +201,7 @@ body.desk .bottomnav{display:none!important}
      <p id="selectionStatus" class="small muted" role="status">正在核对选股结果…</p>
      <button id="selectionPlan" disabled class="text-btn" aria-controls="selectionDetail" aria-pressed="false">次日计划 ›</button>
     </div>
+    <div id="marketBrief" class="small muted" hidden></div>
     <div id="selectionShortcuts" role="group" aria-label="竞价共振与连板接力"></div>
     <div id="selectionDetail" tabindex="-1" hidden></div>
    </section>
@@ -227,6 +228,7 @@ body.desk .bottomnav{display:none!important}
   <section class="view" id="view-strategies">
    <div class="mkt-head"><h1>策略管理</h1><span class="stamp" id="selectionDay"></span></div>
    <div id="selectionGroups" aria-label="22 个选股池"></div>
+   <details id="researchPanel" class="card"><summary>36 条研究规则与命中</summary><div id="researchRules"></div></details>
    <h2 class="card-title divided">历史日线规则</h2>
    <div id="ruleControls"></div>
    <div class="grid home-top">
@@ -242,9 +244,11 @@ body.desk .bottomnav{display:none!important}
   <section class="view" id="view-push">
    <div class="mkt-head"><h1>重点跟踪</h1><button id="addWatch" class="text-btn">搜索添加 ＋</button></div>
    <p id="watchCount" class="muted"></p><div id="watchList"></div>
+   <details id="deliveryPanel" class="card"><summary>私密推送记录与回执</summary><div id="deliveryRows"></div></details>
   </section>
   <section class="view" id="view-review">
    <div class="mkt-head"><h1>复盘学习</h1></div>
+   <details class="card"><summary>竞价复盘</summary><div id="auctionReview"></div></details>
    <article id="selectionReview" class="card" hidden></article>
    <div class="grid home-top">
     <article class="card">
@@ -253,7 +257,7 @@ body.desk .bottomnav{display:none!important}
     </article>
     <article class="card"><h2 class="card-title">策略学习</h2>
      <p>历史档案和本人导入只供回看，不计入正式学习样本。</p>
-     <div id="learningStatus" class="muted"></div>
+     <div id="learningStatus" class="muted"></div><div id="dailyLearning"></div>
     </article>
    </div>
   </section>
@@ -266,12 +270,12 @@ body.desk .bottomnav{display:none!important}
      <details><summary>口令与应急恢复</summary>
       <p>退出将清除本浏览器保存的登录凭据。再次登录需要私密飞书验证，或在本机通过一次性凭证重设口令。</p>
       <p>在本机应用目录的交互终端运行 <code>node scripts/issue-owner-recovery.js reset-password</code>，在登录页选择「找回访问口令」中的「应急恢复」。</p></details>
-     <details id="privatePanel"><summary>私密飞书与投递记录</summary><div id="privateStatus"></div></details>
+     <details id="privatePanel"><summary>私密飞书与推送偏好</summary><div id="privateStatus"></div><div id="preferences"></div></details>
      <button class="btn" id="logout">退出本机登录</button>
     </article>
     <article class="card"><h2 class="card-title">显示与数据</h2>
      <div id="themeBar" class="tabs"><button data-theme="system">跟随系统</button><button data-theme="dark">深色</button><button data-theme="light">浅色</button></div>
-     <div id="accountSource"></div>
+     <div id="accountSource"></div><details><summary>数据与版本</summary><div id="health"></div></details>
      <button class="btn" id="manageSource">日线来源与导入</button>
     </article>
    </div>

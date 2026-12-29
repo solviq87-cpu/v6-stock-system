@@ -36,7 +36,7 @@ function _clampInt(v, lo, hi, dflt) {
   if (!Number.isFinite(n)) return dflt;
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
-const APP_VER = '20261229-personal.4';
+const APP_VER = '20261229-personal.5';
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile } = require('./src/server/settings-paths');
 const { openUserConfigStore } = require('./src/server/user-config-store');
@@ -341,6 +341,7 @@ const personalDaily=require('./src/server/personal-daily-route').createDailyRout
   userConfigStore.verify();
   return _hmac(['daily-inbox',device,saved.hash,saved.gen].join('/'));
  },
+ marketOwner:()=>hasDev()&&!isReplica()&&S.config?.pushRole!=='replica',
  engine:APP_VER,consume:dailyDelivery.consume,onChange:()=>sseSendEdit('close-snapshot',{changed:true})
 });
 // ---------------- 6 位授权码登录：给"粘贴不了密码"的设备一条不用粘贴的路 ----------------

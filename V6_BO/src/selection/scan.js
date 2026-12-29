@@ -17,7 +17,10 @@ const {savedView,readCheckpoint}=require('./checkpoint');
 const {previousDay}=require('./auction-common');
 const {publication}=require('./publication');
 const {dailyCoverage}=require('./daily-coverage');
-const files=[...new Set([...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
+const {priceBook,lastSession}=require('./prices');
+const supply=require('./supply');
+const {intake,location}=require('./market-intake');
+const files=[...new Set([location,'data/auction-observations','stats.json','data/signal-evidence',...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
  '.kline_cache','data/news-evidence'])];
 const privateFile={requireMode600:true,localOnly:true,rejectPublic:true,maxBytes:4*1024*1024};
 function model(root,name,reader,now){
@@ -76,13 +79,14 @@ function quoteOrder(S,previous=[]){
 }
 function scan(root,now){
  const day=aShareCalendarDate(now);
- const raw=loadInputs(root,now);
- const quotes=quoteOrder(raw,readCheckpoint(path.join(root,'data'),day)?.quotes);
+ const raw=intake(root,loadInputs(root,now),now);
+ const existing=readCheckpoint(path.join(root,'data'),day);
+ const quotes=quoteOrder(raw,existing?.quotes);
  const state=attachLimits(raw,root,now);
  if(state.day!==day)throw Error('批次日期冲突');
- const inputs={...state,klines:bars(root,state,now),
+ const inputs=supply.attachSupply({...state,auctionObservationRoot:root,klines:bars(root,state,now),
   model:model(root,'learnall.json',require('../../learnall'),now),
-  ztModel:model(root,'ztpre.json',require('../../ztpre'),now)};
+  ztModel:model(root,'ztpre.json',require('../../ztpre'),now)},root,now);
  inputs.dailyCoverageComplete=dailyCoverage(inputs,now);
  const news=openNews({root,readJsonSafe:f=>readBoundedJson(f,privateFile)});
  const reviews=new Map();
@@ -106,11 +110,27 @@ function scan(root,now){
    row.newsStatus=receipt?.status??'unknown';
    if(row.newsStatus!=='available')row.risks.push(row.newsStatus==='blocked'?'原资讯审核拦截':'当日资讯风险尚未核实');
    row.riskReviewedAt=receipt?.checkedAt??null;
+   const refs=[...(receipt?.matches||[]),...(receipt?.issuerDisclosureReview?.documents||[])];
+   row.references=refs.filter(r=>/^[a-f0-9]{64}$/.test(r.eventHash)&&Number.isSafeInteger(r.knownAt)&&r.knownAt<=now)
+     .slice(0,12).map(r=>({hash:r.eventHash,at:r.knownAt,kind:r.sourceRevisionId?'公告':'资讯'}));
   }
  }
+ try{output.learning=require('./learning').learningBatch(root,inputs,now);}
+ catch{output.view.learningUnavailable=true;}
+ require('./learning-observations').rememberFirst(output.view,existing?.view,now);
+ try{output.view.research=require('./research').researchSummary(inputs,output.view,now);}
+ catch{output.view.research=null;}
  const prior=previousDay(day);
+ let priorView;
+ const last=lastSession(day);
+ if(last){
+  try{priorView=savedView(path.join(root,'data'),last);}catch{output.view.reviewUnavailable=true;}
+ }
+ output.view.prices=priceBook(inputs,now,quotes,priorView);
+ output.view.coverage={round:inputs.round??null,quotes:inputs.stockCoverage??null,completeDaily:inputs.dailyCoverageComplete===true,
+   warnings:inputs.inputWarnings.slice(0,12),roster:inputs.dailyRoster?.names?.size??null};
  if(prior){
-  try{output.view.followUp=followUp(output.view,savedView(path.join(root,'data'),prior),inputs,now);}
+  try{output.view.followUp=followUp(output.view,priorView,inputs,now);}
   catch{output.view.reviewUnavailable=true;}
  }
  return {...output,quotes};

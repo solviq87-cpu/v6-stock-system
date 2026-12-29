@@ -13,7 +13,7 @@ function rootOf(file){
 }
 function slot(now){
  const minute=Math.floor(now/60000+480)%1440;
- return [555,560,565,570,690,780,900,950].filter(x=>x<=minute).length;
+ return [555,560,565,570,690,780,900,910,930,945,950,955].filter(x=>x<=minute).length;
 }
 function fingerprint(root,names,deep){
  const hash=createHash('sha256');
@@ -41,7 +41,7 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
  const dir=path.dirname(file);
  const paths=now=>{
   const day=aShareCalendarDate(now);
-  const prior=require('../selection/auction-common').previousDay(day);
+  const prior=require('../selection/prices').lastSession(day);
   const names=[...require('../selection/scan').files,'data/exchange-roster/'+day];
   if(prior)names.push(path.relative(root,targetFor(dir,prior)));
   return names;
@@ -105,8 +105,10 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
     next=current({...batch.view,version,completedAt:clock()},clock());
     if(!next)throw Error('批次时点无效');
     const pool=next.pools.find(p=>p.id==='steady');
-    batch.eligible=pool?.status==='complete'&&pool.items.length>0&&
+    const steadyEligible=pool?.status==='complete'&&pool.items.length>0&&
      pool.items.every((r,i)=>r.signalId===batch.steadyUp?.items[i]?.signalId&&r.newsStatus==='available');
+    if(!steadyEligible)batch.steadyUp=null;
+    batch.eligible=steadyEligible||batch.admission?.length>0;
     next.deliveryReview=batch.eligible?'pending':'blocked';
     if(!valid()||versionAt()!==version){void changed();return;}
     batch.persist=view=>{
@@ -115,19 +117,20 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
      if(Buffer.byteLength(bytes)>options.maxBytes)throw Error('选股批次过大');
      writePrivateSettings(target,bytes,{beforeRename(){if(!valid())throw Error('输入已更新');}});
     };
+    try{if(batch.learning)require('./personal-review').saveLearning(root,batch.learning,valid);}
+    catch{next.learningUnavailable=true;}
     batch.persist(next);
    }
    if(!valid())return;
    const update=result?.completedAt!==next.completedAt||result?.version!==version;
    result=next;signature=expected;failed=false;
    if(update)onChange();
-   if(batch&&next.pools.some(p=>p.items.length)){
-    // No channel or approval comes from a source file. Only the original
-    // closed, fully verified steady observation may reach the dated gate.
+   if(batch&&(batch.eligible||next.pools.some(p=>p.items.length))){
+    // Private admission proofs stay out of both the view and checkpoint.
     let outcome;
     try{
      outcome=await consume?.({...structuredClone(next),kind:batch.eligible?'provider':'observation',
-      steadyUp:batch.eligible?batch.steadyUp:null});
+      steadyUp:batch.steadyUp,admission:batch.admission});
     }catch{console.error('[selection] 通知审核异常，保留原观察，不自动重发');}
     // Only a pending *review* is recomputed on restart. The original
     // delivery ledger independently vetoes any uncertain reservation.
@@ -156,6 +159,11 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
   return empty(day,'expired');
  }
  function close(){closed=true;for(const {w} of watchers.values())w.close();watchers.clear();}
- return {poll,view,close};
+ function focus(){
+  const currentView=current(result,clock());
+  return currentView?.pools.filter(p=>['ranked','auction','movement','focused','preseal','shortline'].includes(p.id)&&
+    ['partial','complete'].includes(p.status)).flatMap(p=>p.items.map(r=>r.code))??[];
+ }
+ return {poll,view,close,focus};
 }
 module.exports={createPools,rootOf};

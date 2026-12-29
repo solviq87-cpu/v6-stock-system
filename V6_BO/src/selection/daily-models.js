@@ -24,7 +24,7 @@ function settledSeries(k,code,day,now,settled){
  if(!w||w.validUntil<=now)return null;
  const researchEvidence=projectResearchSnapshot(k,last,day,now);
  if(!reviewRecommendationEvidence({code,price:last.close,researchEvidence},{purpose:'dated-observation',now}).canObserve)return null;
- return {researchEvidence,validUntil:w.validUntil};
+ return {researchEvidence,validUntil:w.validUntil,sourceAt:k.sourceAt??null,priceBasis:k.priceBasis??k.adjust??null};
 }
 function trend(S,row,k,db){
  const {code,name,price}=row,{rows}=k;

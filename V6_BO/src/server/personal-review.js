@@ -1,5 +1,7 @@
 'use strict';
-const {readBoundedJson}=require('../core/bounded-evidence-json');
+const path=require('node:path');
+const {writePrivateSettings}=require('./settings-paths');
+const {readSamples,location,priorHistory,learningReport}=require('../selection/learning-history');
 const {nextDay}=require('./personal-daily-store');
 const integrity=require('../core/learning-outcome-integrity');
 const audit=require('../core/learning-sample-audit');
@@ -31,16 +33,25 @@ function nextReview(book,scan,following){
 // Preserve old evidence verbatim. Never publish legacy aggregate hits as
 // verified outcomes, never insert a historical replay into stats.json.
 function learningView(file,now=Date.now()){
- let learn;
- try{
-  learn=readBoundedJson(file,{maxBytes:64*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
- }catch(error){
-  if(error.code==='ENOENT')return {ok:true,availability:'missing',status:null};
-  throw error;
- }
- if(!Array.isArray(learn?.signals))throw Error('学习档案不完整');
+ const samples=readSamples(file);
+ if(!samples)return {ok:true,availability:'missing',status:null,learning:null};
+ const learn=samples.data;
  const status=integrity.status(learn.signals,{state:'idle'},now);
  status.quality=audit.summary(learn,now);
- return {ok:true,availability:learn.signals.length?'available':'empty',status};
+ const result={ok:true,availability:learn.signals.length?'available':'empty',status,learning:null};
+ try{result.learning=learningReport(path.dirname(file),now,samples.sourceHash);}
+ catch{result.learningUnavailable=true;}
+ return result;
 }
-module.exports={nextReview,relative,learningView};
+// Called only by the single owner scheduler. A stale worker may neither
+// replace a newer report nor publish once its input generation changed.
+function saveLearning(root,batch,valid){
+ if(!batch)return;
+ const check=()=>{
+  if(!valid()||(priorHistory(root,batch.asOf)?.sha256??null)!==batch.previous)
+   throw Error('学习批次已更新');
+ };
+ check();
+ writePrivateSettings(location(root),batch.bytes,{beforeRename:check});
+}
+module.exports={nextReview,relative,learningView,saveLearning};

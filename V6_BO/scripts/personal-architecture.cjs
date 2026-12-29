@@ -8,8 +8,9 @@ const root=path.resolve(__dirname,'..');
 // it from a shared quote, identity or strategy helper.
 const retired=/^(?:src\/core\/(?:paper-|research-workspace-|research-job-|research-curl-|public-stock-financials\.|stock-measurements\.)|src\/strategy\/rule-comparison\.|public\/nova\/(?:terminal-workbench|linked-stock-chart|stock-chart-periods)\.)/;
 const layer={
- 'personal-pools':[],
- 'personal-daily-route':['personal-pools','personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
+ 'personal-pools':['personal-review'],
+ 'personal-market':[],
+ 'personal-daily-route':['personal-market','personal-delivery','personal-pools','personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
  'personal-daily':['personal-daily-store','personal-steady','personal-risk','personal-review'],
  'personal-steady':['personal-daily-store','personal-risk'],
  'personal-risk':[], 'personal-review':['personal-daily-store'],
@@ -99,7 +100,7 @@ if(require.main===module){
   const pinned=['scripts/exchange-roster.py','package.json','package-lock.json','strategies/a-share-strategy-pack.json',
    'strategies/PUBLIC_FACTOR_SOURCES_NOTICE.txt','config/personal-names-20261229.json.gz',
    'config/personal-archive-20261225.json.gz','config/research-calendar-2026.json',
-   'config/research-calendar-2027.json','config/data-source-registry-2026.json'];
+   'config/research-calendar-2027.json','config/data-source-catalog.json','config/data-source-registry-2026.json'];
   process.stdout.write(JSON.stringify([...new Set([...files,...assets,...pinned])].sort()));
  }else console.log('FAYO · '+files.length+' reachable dependencies');
 }

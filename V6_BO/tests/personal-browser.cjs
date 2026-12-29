@@ -69,6 +69,9 @@ async function simulate(){
  await stock.waitFor();
  assert.match(await stock.innerText(),/中国国贸/);
  assert.match(await stock.innerText(),/人民币成交额/);
+ assert.match(await stock.innerText(),/报价未知/);
+ assert.match(await stock.innerText(),/历史 2026-12-25 收盘 21.24 元/);
+ assert.match(await stock.innerText(),/历史观察 · 无正式入选/);
  await p.locator('#selectionShortcuts button').first().waitFor();
  await p.locator('#allPools').click();
  await p.locator('#selectionGroups [data-selection-pool="relay-next"]').waitFor();
@@ -99,7 +102,10 @@ async function simulate(){
   await go('home');await fit();await capture('daily-'+width);
   await p.locator('#searchBtn').tap();await p.locator('#searchInput').fill('中国国贸');
   const found=p.locator('#searchResults .stock-link');
-  assert.equal(await found.count(),1);await found.tap();
+  assert.equal(await found.count(),1);
+  assert.match(await p.locator('#searchResults .stock-prices').innerText(),/报价未知/);
+  assert.equal(await p.locator('#searchResults .copy').count(),1);
+  await found.tap();
   await stock.locator('.copy').tap();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'600007');
   await stock.locator('summary').click();assert.match(await stock.innerText(),/策略版本/);
   await go('strategies');await fit();
@@ -115,7 +121,66 @@ async function simulate(){
  await go('home');
  await stock.locator('.star').click();
  await go('push');await p.locator('#watchList [data-code="600007"]').waitFor();
+ assert.match(await p.locator('#watchList .stock-prices').first().innerText(),/历史观察/);
  await capture('tracking-1366');
+ await p.locator('#deliveryPanel>summary').click();
+ await p.locator('#deliveryRows p').first().waitFor();
+ await go('strategies');await p.locator('#researchPanel>summary').click();
+ await p.locator('#researchRules details').first().waitFor();
+ assert.equal(await p.locator('#researchRules details').count(),36);
+ await go('account');await p.locator('#privatePanel>summary').click();
+ const pause=p.locator('#preferences input').first();
+ await pause.check();await p.locator('#preferences button').click();
+ await p.locator('#preferences').getByText(/偏好已保存/).waitFor();
+ report.privacy='paused in isolated replica';
+ report.rules=36;
+ // Browser-only presentation checks. No fixture is posted to an API or
+ // written to a producer, checkpoint or learning journal.
+ async function priceFixture(){
+  const target='**/api/selection/pools';
+  const route=async request=>{
+   const reply=await request.fetch();
+   const body=await reply.json();
+   const at=Date.now()-1500,day=new Date(at+28800000).toISOString().slice(0,10);
+   const demo=[['600007','隔离上涨',10.4],['688981','隔离下跌',9.8],['600000','隔离平盘',10]];
+   body.status='partial';body.day=day;body.completedAt=at+500;
+   body.prices=demo.map(([code,name,price])=>({code,name,price,preClose:10,day,quoteAt:at,change:+(price-10).toFixed(2),
+    changePct:Math.round((price-10)*10),status:'base',expiresAt:at+600000}));
+   for(const pool of body.pools){
+    pool.status='partial';pool.count=null;pool.day=day;pool.missing=['隔离样例 · 仅验证显示，非市场行情'];
+    pool.items=demo.map(([code,name],i)=>({code,name,signalId:(i+1).toString().repeat(64),day,selectedAt:at-10000,
+     entry:{price:10.1,changePct:1},sourceAt:at-11500,receivedAt:at-11000,score:70,scoreBasis:['隔离显示'],
+     canNotify:false,canTrade:false,canRecommend:false,reasons:['验证价格分时点显示'],risks:['非真实信号'],invalidation:['仅用于界面测试']}));
+   }
+   await request.fulfill({response:reply,json:body});
+  };
+  await p.route(target,route);
+  await go('home');await p.locator('#reload').click();
+  await p.locator('#allPools').click();
+  await p.locator('[data-selection-pool="ranked"]').click();
+  const panel=p.locator('#selectionDetail');
+  await panel.getByText('隔离上涨').first().waitFor();
+  for(const width of [375,390,402,430,1366]){
+   await p.setViewportSize({width,height:900});await fit();
+   assert.match(await panel.innerText(),/涨 \+4\.00% · \+0\.40 元/);
+   assert.match(await panel.innerText(),/跌 -2\.00% · -0\.20 元/);
+   assert.match(await panel.innerText(),/平 0\.00% · 0\.00 元/);
+   assert.match(await panel.innerText(),/入选价 10\.10 元/);
+   assert.match(await panel.innerText(),/入选后 \+2\.97%/);
+   const colors=await panel.locator('.price-line').evaluateAll(rows=>rows.map(e=>getComputedStyle(e).color));
+   assert.equal(new Set(colors).size,3);
+   if(width===390||width===1366){await p.evaluate(()=>window.scrollTo(0,0));await capture('isolated-prices-'+width);}
+  }
+  await go('push');assert.match(await p.locator('#watchList').innerText(),/涨 \+4\.00%/);
+  await p.locator('#searchBtn').click();await p.locator('#searchInput').fill('隔离下跌');
+  assert.match(await p.locator('#searchResults').innerText(),/跌 -2\.00%/);
+  await p.keyboard.press('Escape');
+  await p.unroute(target,route);await go('home');await p.locator('#reload').click();
+  await panel.locator('.price-line').first().waitFor({state:'detached'});
+  report.priceDisplay='isolated response in browser only';
+ }
+ await priceFixture();
+
  await go('home');await p.locator('#poolTabs button').nth(1).click();
  await p.locator('#poolList .warn').first().waitFor();await capture('risk-1366');
  await p.locator('#prevDay').click();
@@ -184,7 +249,7 @@ async function simulate(){
  const worker=fs.readFileSync(path.join(app,'public/sw.js'),'utf8');
  const suffix=/APP_VER \+ '(-h-[a-f0-9]{12})'/.exec(worker);
  assert(suffix);
- assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.4'+suffix[1]]);
+ assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.5'+suffix[1]]);
  assert.deepEqual(faults,[]);
  assert(!fs.existsSync(deny),'server attempted external access');
  fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));

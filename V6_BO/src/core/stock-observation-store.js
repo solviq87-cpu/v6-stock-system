@@ -207,4 +207,25 @@ function readObservedStock(root,symbol,{provider,priceBasis,asOf=Date.now(),unti
    rows:(latest?.stock?.bars||[]).map(bar=>({date:bar.date,status:state.sampleClasses.get(bar.date)||'unknown'}))},...flags};
 }
 const observationLimits=Object.freeze({bars:MAX_BARS,revisions:MAX_REVISIONS});
-module.exports={retainStockObservation,readObservedStock,observationLimits};
+function archiveRawEvidence(root,evidence,assertCurrent){
+ if(!evidence||evidence.encoding!=='base64'||typeof evidence.data!=='string'||evidence.data.length>3*1024*1024||!/^[a-f0-9]{64}$/.test(evidence.sha256||''))throw Error('缺少有界原始响应证据');
+ const raw=Buffer.from(evidence.data,'base64');
+ if(raw.length>2*1024*1024||raw.length!==evidence.byteLength||crypto.createHash('sha256').update(raw).digest('hex')!==evidence.sha256)throw Error('原始响应哈希或大小不一致');
+ const dir=privatePath(path.join(privatePath(root,{create:true}),'source-responses'),{create:true}),file=path.join(dir,evidence.sha256+'.json');
+ const verify=()=>{const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));try{const st=fs.fstatSync(fd);if(!st.isFile()||st.mode&0o077||st.size!==raw.length||!fs.readFileSync(fd).equals(raw))throw Error('已有原始响应证据不一致');}finally{fs.closeSync(fd);}};
+ if(fs.existsSync(file)){verify();return {sha256:evidence.sha256,byteLength:raw.length,reused:true};}
+ const files=fs.readdirSync(dir).filter(n=>!/^\.[a-f0-9]{64}\.[a-f0-9]{16}\.tmp$/.test(n));let bytes=0;
+ if(files.length>=2000||files.some(n=>! /^[a-f0-9]{64}\.json$/.test(n)))throw Error('原始响应档案达到上限或目录损坏');
+ for(const name of files){const st=fs.lstatSync(path.join(dir,name));if(!st.isFile()||st.isSymbolicLink())throw Error('原始响应文件类型无效');bytes+=st.size;}
+ if(bytes+raw.length>128*1024*1024)throw Error('原始响应档案超过128MiB，需要人工归档');
+ const temp=path.join(dir,'.'+evidence.sha256+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');let fd;
+ try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
+  try{assertCurrent?.();fs.linkSync(temp,file);}catch(e){if(e.code!=='EEXIST')throw e;verify();}
+  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
+ }finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch{}}
+ return {sha256:evidence.sha256,byteLength:raw.length,reused:false};
+}
+function historySummary(history){
+ return Object.fromEntries(['status','source','provider','priceBasis','retrievedAt','sourceTimestamp','rawHash','units','errors','attempts','metadataAvailability','finality','completeness'].map(k=>[k,history[k]??null]));
+}
+module.exports={retainStockObservation,readObservedStock,observationLimits,archiveRawEvidence,historySummary};

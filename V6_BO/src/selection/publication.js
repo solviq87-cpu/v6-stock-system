@@ -2,6 +2,7 @@
 const {createHash}=require('node:crypto');
 const {directory,restrictions,empty}=require('./directory');
 const {runProducers}=require('./engine');
+const {entryPrice}=require('./prices');
 const {security}=require('../server/personal-daily-store');
 const {tradeDay}=require('../core/settled-calendar');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
@@ -14,7 +15,12 @@ const words=(...a)=>[...new Set(a.flat(2).filter(s=>typeof s==='string'&&s.trim(
 const numeric=(label,n,suffix='')=>Number.isFinite(n)?label+' '+n+suffix:null;
 function basis(r){
  const conditions=Array.isArray(r.conditionEvidence)?r.conditionEvidence:[];
- return words(r.scoreBasis,r.scoreNote,r.trendText,r.feat,
+ const fourteen=Array.isArray(r.items)?r.items.filter(x=>Number.isInteger(x.i)).map(x=>
+   [x.i,x.name,x.unknown?'未知':x.ok?'命中':'未中',x.note].join(' ')):[];
+ return words(fourteen,r.scoreBasis,r.basis,
+  typeof r.sector==='string'&&r.sector!=='未知'?'板块 '+r.sector:null,
+  typeof r.role==='string'?'板块角色 '+r.role:null,
+  numeric('换手率',r.turnover,'%'),numeric('量比',r.volumeRatio),numeric('板块涨停',r.sectorZT,' 只'),r.scoreNote,r.trendText,r.feat,
   numeric('原始分',r.rawScore),numeric('原模型涨停估计（未经校准）',r.ztP,'%'),numeric('原模型排序值',r.prob),
   numeric('竞价涨幅',r.auctionPct,'%'),numeric('连续收涨',r.run,' 天'),numeric('累计涨幅',r.cum,'%'),
   conditions.map(x=>typeof x?.label==='string'&&Number.isFinite(x.value)?
@@ -22,7 +28,8 @@ function basis(r){
 }
 function notes(r){
  const hits=[r.hit,r.hits,r.conditions].filter(Array.isArray).flat();
- return words(r.reasons,r.why,r.reason,r.pathWhy,typeof r.pathWhy==='object'?Object.values(r.pathWhy??{}):null,r.paths,r.signal,r.trigger,r.rule,
+ const factors=Array.isArray(r.items)?r.items.filter(x=>x.ok&&!x.unknown).map(x=>x.name):[];
+ return words(factors,r.reasons,r.why,r.reason,r.pathWhy,typeof r.pathWhy==='object'?Object.values(r.pathWhy??{}):null,r.paths,r.signal,r.trigger,r.rule,
   hits.map(h=>typeof h==='string'?h:h?.pass===false?null:[h?.label||h?.name||h?.id,h?.reason||h?.why||h?.text].filter(Boolean).join(' ')),
   numeric('近 8 日小阳',r.yang8,' 根'),numeric('近 8 日累计',r.sum8,'%'),numeric('板位',r.level),numeric('连涨天数',r.run),numeric('首次封板前触发次数',r.preN));
 }
@@ -44,10 +51,11 @@ function rowOf(r,id,day,now,state,retained){
  const strategyVersion=id==='steady'&&r.strategyVersion||'f70ee237/'+(roots[id]??id);
  const signalId=id==='steady'&&/^[a-f0-9]{64}$/.test(r.signalId)?r.signalId:createHash('sha256')
   .update(JSON.stringify([strategyVersion,code,day,sourceAt,r.quoteSource??null])).digest('hex');
- const risks=words(r.risks,r.risk,r.warning,r.riskTips,r.highRisk?'涨停接力风险较高':null,
+ const gap=r.overnightRisk,levels={low:'低',high:'高',elevated:'偏高'};
+ const risks=words(gap?'隔夜低开风险 · '+(gap.status==='evaluated'&&levels[gap.level]||'待核实'):null,r.risks,r.risk,r.warning,r.riskTips,r.highRisk?'涨停接力风险较高':null,
   '尚未通过正式选股风险复核');
  const score=[r.score,r.trendScore,r.fused,['pre','buzhang'].includes(id)?r.prob:null].find(Number.isFinite)??null;
- return {signalId,strategyVersion,code,name:expected,day,sourceAt,receivedAt,selectedAt,
+ return {signalId,strategyVersion,code,name:expected,day,sourceAt,receivedAt,selectedAt,entry:entryPrice(r,sourceAt,retained),
   validUntil:Number.isFinite(validUntil)?validUntil:null,score,scoreBasis:basis(r),reasons:notes(r),risks,
   invalidation:words(r.invalidation,r.invalid,r.invalidReasons,r.invalidWhen,'原始依据撤回、过期或出现冲突'),
   ...restrictions};
@@ -87,8 +95,8 @@ function projectPlans(plan,state,now){
  return {day,applyDate,main,relay,missing:words(missing),...restrictions};
 }
 function publication(state,now,archives={},onFailure){
- const {results,plans}=runProducers(state,now,onFailure);
- const out=empty(state.day);
+ const {results,plans,context}=runProducers(state,now,onFailure);
+ const out={...empty(state.day),...context};
  out.pools=directory.map(def=>{
   try{return pool(def,results[def.id],archives[def.id],state,now);}
   catch(error){
@@ -101,6 +109,6 @@ function publication(state,now,archives={},onFailure){
  out.status=progress.every(s=>s==='complete')?'ready':
   progress.some(s=>['complete','partial','retained'].includes(s))||out.plans?'partial':
   progress.includes('error')?'error':progress.includes('expired')?'expired':'unavailable';
- return {view:out,steadyUp:results.steady};
+ return {view:out,steadyUp:require('./admission').steadySource(results.steady,state,now),admission:require('./admission').admission(out,results,plans,state,now)};
 }
 module.exports={publication};

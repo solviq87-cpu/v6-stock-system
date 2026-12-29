@@ -1,9 +1,9 @@
 'use strict';
 // Public observations flow into isolated research archives, never the quote or order cache.
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const path=require('node:path'),crypto=require('node:crypto');
 const {fetchPublicStockHistory}=require('./public-stock-history');
 const {fetchPublicContext}=require('./public-market-context');
-const {retainStockObservation,readObservedStock,observationLimits}=require('./stock-observation-store');
+const {retainStockObservation,readObservedStock,observationLimits,archiveRawEvidence,historySummary}=require('./stock-observation-store');
 const {analyzeStockHistory,appendSnapshot,readStockMemory}=require('./stock-intelligence-memory');
 const {studyPatternOutcomes}=require('../strategy/pattern-outcome-study');
 const {detectPatterns}=require('../strategy/a-share-patterns');
@@ -39,35 +39,6 @@ async function currentPublicSectors(root,{now=Date.now,assertCurrent}={}){
 const flags={researchOnly:true,canTrade:false,canNotify:false,verifiedLive:false,productionWeightsChanged:false,autoPromotion:false};
 const symbolOK=s=>typeof s==='string'&&/^(?:(?:600|601|603|605|688|000|001|002|003|300|301)\d{3}|302132|(?:43|83|87|88|92)\d{4})$/.test(s);
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
-function privateDirectory(dir){
- if(typeof dir!=='string'||!path.isAbsolute(dir)||dir.includes('\0'))throw Error('需要私有绝对存储路径');
- const full=path.resolve(dir);if(full===path.parse(full).root||full.split(path.sep).some(p=>p.toLowerCase()==='public'))throw Error('禁止公开存储');
- let part=path.parse(full).root;for(const p of full.slice(part.length).split(path.sep).filter(Boolean)){
-  part=path.join(part,p);try{if(fs.lstatSync(part).isSymbolicLink())throw Error('禁止符号链接存储');}catch(e){if(e.code!=='ENOENT')throw e;}
- }
- fs.mkdirSync(full,{recursive:true,mode:0o700});if(fs.statSync(full).mode&0o077)throw Error('需要私有0700目录');return full;
-}
-function archiveRawEvidence(root,evidence,assertCurrent){
- if(!evidence||evidence.encoding!=='base64'||typeof evidence.data!=='string'||evidence.data.length>3*1024*1024||!/^[a-f0-9]{64}$/.test(evidence.sha256||''))throw Error('缺少有界原始响应证据');
- const raw=Buffer.from(evidence.data,'base64');
- if(raw.length>2*1024*1024||raw.length!==evidence.byteLength||hash(raw)!==evidence.sha256)throw Error('原始响应哈希或大小不一致');
- const dir=privateDirectory(path.join(privateDirectory(root),'source-responses')),file=path.join(dir,evidence.sha256+'.json');
- const verify=()=>{const fd=fs.openSync(file,fs.constants.O_RDONLY|(fs.constants.O_NOFOLLOW||0));try{const st=fs.fstatSync(fd);if(!st.isFile()||st.mode&0o077||st.size!==raw.length||!fs.readFileSync(fd).equals(raw))throw Error('已有原始响应证据不一致');}finally{fs.closeSync(fd);}};
- if(fs.existsSync(file)){verify();return {sha256:evidence.sha256,byteLength:raw.length,reused:true};}
- const files=fs.readdirSync(dir).filter(n=>!/^\.[a-f0-9]{64}\.[a-f0-9]{16}\.tmp$/.test(n));let bytes=0;
- if(files.length>=2000||files.some(n=>! /^[a-f0-9]{64}\.json$/.test(n)))throw Error('原始响应档案达到上限或目录损坏');
- for(const name of files){const st=fs.lstatSync(path.join(dir,name));if(!st.isFile()||st.isSymbolicLink())throw Error('原始响应文件类型无效');bytes+=st.size;}
- if(bytes+raw.length>128*1024*1024)throw Error('原始响应档案超过128MiB，需要人工归档');
- const temp=path.join(dir,'.'+evidence.sha256+'.'+crypto.randomBytes(8).toString('hex')+'.tmp');let fd;
- try{fd=fs.openSync(temp,'wx',0o600);fs.writeFileSync(fd,raw);fs.fsyncSync(fd);fs.closeSync(fd);fd=undefined;
-  try{assertCurrent?.();fs.linkSync(temp,file);}catch(e){if(e.code!=='EEXIST')throw e;verify();}
-  const d=fs.openSync(dir,'r');try{fs.fsyncSync(d);}finally{fs.closeSync(d);}
- }finally{if(fd!==undefined)fs.closeSync(fd);try{fs.unlinkSync(temp);}catch{}}
- return {sha256:evidence.sha256,byteLength:raw.length,reused:false};
-}
-function historySummary(history){
- return Object.fromEntries(['status','source','provider','priceBasis','retrievedAt','sourceTimestamp','rawHash','units','errors','attempts','metadataAvailability','finality','completeness'].map(k=>[k,history[k]??null]));
-}
 function priceFormation(stock,asOf){
  const bars=stock.bars.filter(b=>b.knownAt<=asOf&&Date.parse(b.date+'T15:10:00+08:00')<=asOf);
  return {status:'price-only-unverified',date:bars.at(-1)?.date||null,availableAt:bars.length?Math.max(...bars.map(b=>b.knownAt)):null,

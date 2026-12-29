@@ -1,3 +1,4 @@
+import {createReports,renderLearning} from './selection-reports.js';
 import {createSelectionPools} from './selection-pools.js';
 import {h,icon,createThemePreference} from './ui.js';
 import {createTianshuSession} from './tianshu-session.mjs';
@@ -16,7 +17,12 @@ const status={idle:'未扫描',running:'扫描中',complete:'已扫描',partial:
 let page='home',authority,scan,review,reviewTab='previous',filter='positive',rule=null;
 let watchItems=null,watchGeneration=0,changingWatch=false,request=0,reading=false,refreshPending=false;
 let selection={},timer;
-const pools=createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,renderWatch});
+const pools=createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,onPrices(){
+ reports.context();reports.diagnostic(authority);renderWatch();
+ if(scan)renderResults();
+ if($('searchFold').open)renderSearch();
+}});
+const reports=createReports({api,active,$,pools,stamp,daily});
 function toast(message){
  if(!active())return;
  text('toast',message);$('toast').classList.add('show');
@@ -60,6 +66,8 @@ function setupShell(){
  $('closeAccount').onclick=()=>navigate('home');
  $('logout').onclick=()=>{if(confirm('退出后需要私密验证或一次性恢复凭证才能再次登录。确认退出本机？'))end();};
  $('devicePanel').ontoggle=()=>{if($('devicePanel').open)void loadDevices();};
+ $('researchPanel').ontoggle=()=>{if($('researchPanel').open)void reports.research();};
+ $('deliveryPanel').ontoggle=()=>{if($('deliveryPanel').open)void reports.deliveries();};
  $('privatePanel').ontoggle=()=>{if($('privatePanel').open)void loadPrivate();};
  $('reload').onclick=()=>void refresh();
  $('allPools').onclick=()=>navigate('strategies');
@@ -158,18 +166,23 @@ function resultCard(row){
  }
  return h('article',{class:'card pick-row',dataset:{code}},
   h('div',{class:'pool-head'},symbol(row),copyButton(code),watchButton(code)),
+  pools.prices(row,!!row.day),
   h('div',{class:'badges'},h('span',{class:'tag'+(positive(row)?'':' amber')},stage(row)),
    h('span',{},row.day||scan?.day||'日期待核'),s&&h('strong',{class:'score'},Number.isFinite(s.score)?s.score+' 分':'未评分')),
   s?h('p',{class:'reason'},[...new Set(s.reasons.map(x=>x.label))].join(' · ')||'当日未命中观察规则'):
    line(row.unavailable||'所选日缺少这只股票的日线','muted'),
+  !s&&line('策略与因子评分未核实 · 风险待核实','warn'),
   s&&line('风险 · '+(s.risks.join('、')||'仍需核实公告和风险资料'),'warn'),
   s&&line('失效 · '+(s.invalidation.slice(0,s.invalidation[0]?.length>10?1:3).join('、')||'条件未提供'),'muted'),
   s&&s.stage!=='none'&&line(change?.close!=null?'次日收盘 '+fmt(change.close)+' 元 · 未复权变化 '+pct(change.changePct):'次日表现待核实','muted'),
   s&&details);
 }
 function renderWatch(){
- text('watchCount',watchItems?'共 '+watchItems.size+' 只 · 按所选日线核对':'跟踪名单暂时无法核实');
- $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>pools.watchCard(r.code)||resultCard(scan?.rows.get(r.code)||r)));
+ text('watchCount',watchItems?'共 '+watchItems.size+' 只':'跟踪名单暂时无法核实');
+ $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>{
+  const q=pools.view()?.prices.get(r.code);
+  return pools.watchCard(r.code)||resultCard(scan?.rows.get(r.code)||(q?{code:q.code,name:q.name}:r));
+ }));
 }
 function renderResults(){
  if(!scan)return;
@@ -219,10 +232,11 @@ function renderReview(){
  if(!group.comparisons.length)$('reviewList').append(line(group.status==='complete'?'所选范围未命中观察规则':'资料不足，无法判定','empty'));
 }
 async function loadReview(){
- renderReview();
+ renderReview();$('dailyLearning').replaceChildren();
  text('learningStatus','读取历史学习记录…');
  try{
   const result=await api('/api/learn-status');
+  renderLearning($('dailyLearning'),result);
   const counts=result?.status?.counts;
   const absent=result.availability==='missing'?'尚未接入原学习档案。':'学习档案暂无记录。';
   text('learningStatus',counts?.total>0?
@@ -232,6 +246,7 @@ async function loadReview(){
  }catch{text('learningStatus','学习记录暂时无法核实。');}
 }
 function renderAccount(){
+ reports.diagnostic(authority);
  text('accountInfo',authority?.replica?'个人副本 · 私密选股推送未开放':'个人工作台 · 历史观察不推送');
  text('accountSource',scan?scan.source+' · '+scan.day+' · 未复权':'来源待核实');
 }
@@ -254,32 +269,42 @@ async function loadPrivate(){
   }catch{/* Delivery history is independent of current channel availability. */}
  }
  if(!active())return;
- try{
-  const result=await api('/api/push-log?n=5');
-  if(!result.ok||!Array.isArray(result.log))throw Error();
-  $('privateStatus').replaceChildren(line(binding),...(result.log.length?result.log.map(r=>line(stamp(r.ts)+' · '+(r.deliveryLabel||'回执待核实'))):[line('暂无投递记录')]));
- }catch{text('privateStatus',binding+' · 投递记录暂时无法核实');}
+ text('privateStatus',binding);
+ await reports.preferences();
 }
 function openSearch(){
  $('searchInput').value='';renderSearch();$('searchFold').showModal();$('searchInput').focus();
 }
+function searchDetails(row,hit){
+ const s=row.signal;
+ const historical=!hit&&!!row.day;
+ const reasons=hit?row.reasons:s?.reasons?.map(x=>x.label);
+ const score=hit?row.score:s?.score;
+ const risks=hit?row.risks:s?.risks;
+ return h('div',{class:'search-detail'},pools.prices(row,historical),
+  line((Number.isFinite(score)?score+' 分':'未评分')+' · '+(reasons?.join('、')||'无已核实命中')),
+  line('风险 · '+(risks?.join('、')||'待核实'),'warn'));
+}
 function renderSearch(){
  const keyword=$('searchInput').value.replace(/\s/g,'').toUpperCase();
  const published=pools.searchable();
- const rows=[...[...published.values()].map(v=>v.row),...(scan?.market||[]).filter(r=>!published.has(r.code))]
+ const rows=[...[...published.values()].filter(v=>!v.quoteOnly||!scan?.rows.has(v.row.code)).map(v=>v.row),
+   ...(scan?.market||[]).filter(r=>!published.has(r.code)||published.get(r.code).quoteOnly)]
   .filter(r=>r.code.includes(keyword)||r.name.replace(/\s/g,'').toUpperCase().includes(keyword));
  text('searchHint',published.size||scan?(published.size?'选股池与历史日线':'当前档案 '+scan.day)+' · '+rows.length+' 只匹配'+(rows.length>30?'，仅展示前 30 只':''):'档案待核实');
  $('searchResults').replaceChildren(...rows.slice(0,30).map(row=>h('div',{class:'search-row'},
-  action([symbol(row),h('span',{class:'muted'},published.get(row.code)?.label??stage(row))],()=>{
+  action([symbol(row),h('span',{class:'muted'},row.signal?stage(row):published.get(row.code)?.label??stage(row))],()=>{
    const hit=published.get(row.code);
-   if(hit){if(hit.show())$('searchFold').close();else renderSearch();return;}
+   if(hit?.quoteOnly&&!row.day){$('searchResults').querySelector('[data-watch="'+row.code+'"]')?.focus();return;}
+   if(hit?.show){if(hit.show())$('searchFold').close();else renderSearch();return;}
    if(!scan||scan.rows.get(row.code)!==row){renderSearch();return;}
    $('searchFold').close();navigate('home');
    filter=positive(row)?'positive':row.signal?.stage==='risk'?'risk':'rest';rule=null;
    renderResults();
    const el=$('poolList').querySelector('[data-code="'+row.code+'"]');
    el?.scrollIntoView({block:'center'});el?.querySelector('.copy')?.focus({preventScroll:true});
-  },'stock-link'),watchButton(row.code))));
+  },'stock-link'),copyButton(row.code),watchButton(row.code),
+   searchDetails(row,!!published.get(row.code)?.show))));
 }
 let uploading=false,importVersion=null;
 async function toggleInbox(){

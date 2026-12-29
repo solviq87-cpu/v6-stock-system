@@ -1,5 +1,6 @@
 import {h,updateReadout,scrubSensitiveString} from './ui.js';
 import {poolArchiveDate} from './pool-receipt.mjs';
+import {pricePanel,priceIndex} from './selection-prices.js';
 import {checkPlanSummary} from './market.js';
 
 const quick=['auction','relay-first','relay-second','relay-next'];
@@ -66,7 +67,7 @@ export function checkedPools(data,now=Date.now()){
    ['observed','unknown','absent'].includes(r.state)&&(!r.comparison||
    [r.comparison.close,r.comparison.before].every(x=>Number.isFinite(x)&&x>0)&&
    Number.isFinite(r.comparison.changePct)&&time(r.comparison.receivedAt,now))):[];
- return {day,completedAt:data.completedAt,status,active:published,pools:rows,followUp,
+ return {day,prices:priceIndex(data.prices,day,now),market:data.market,coverage:data.coverage,research:data.research,auction:data.auction,completedAt:data.completedAt,status,active:published,pools:rows,followUp,
   plans:published?checkedPlans(data.plans,day,now):{issue:'当前批次未确认，暂无适用计划。'}};
 }
 export function resultLabel(pool){
@@ -84,12 +85,21 @@ const groupButtons=(rows)=>{
  return groups;
 };
 
-export function createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,renderWatch}){
+export function createSelectionPools({api,active,$,navigate,action,symbol,copyButton,watchButton,stamp,line,onPrices}){
  let snapshot=null,selected=null,generation=0,limit=4;
+ let expiry;
+ const prices=(row,history=false)=>pricePanel(row,snapshot?.prices??new Map(),stamp,history);
+ function expire(){
+  clearTimeout(expiry);
+  if(!snapshot||!active())return;
+  const times=[...snapshot.prices.values()].map(q=>q.expiresAt).filter(t=>Number.isSafeInteger(t)&&t>Date.now());
+  if(times.length)expiry=setTimeout(()=>{if(active()){renderDetail();onPrices();expire();}},Math.max(1,Math.min(...times)-Date.now()+1));
+ }
  function card(item,label){
   const score=item.score==null?'评分待核实':item.score+' 分';
   return h('article',{class:'card pick-row',dataset:{code:item.code,signalId:item.signalId}},
    h('div',{class:'pool-head'},symbol(item),copyButton(item.code),watchButton(item.code)),
+   prices(item),
    h('div',{class:'badges'},h('span',{class:'tag'},label),item.day,h('strong',{class:'score'},score)),
    line(describe(item.reasons)||'入选依据待核实','reason'),
    line('风险 · '+(describe(item.risks)||'风险资料待核实'),'warn'),
@@ -99,12 +109,13 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
     line(describe(item.scoreBasis)||'评分依据待核实'),
     line('源端时间 · '+stamp(item.sourceAt)+'（北京时间）'),
     line('后台接收 · '+stamp(item.receivedAt),'small muted'),
-    line('后续表现待核实','muted')));
+    line('信号编号 '+item.signalId,'small muted'),
+    ...(item.references||[]).map(ref=>line(ref.kind+' · '+stamp(ref.at)+' · '+ref.hash,'small muted'))));
  }
  function watchCard(code){
   if(!snapshot?.active)return null;
   for(const pool of snapshot.pools){
-   if(pool.id==='focused'||!hasRows(pool))continue;
+   if(!hasRows(pool))continue;
    const row=pool.items.find(r=>r.code===code);
    if(row)return card(row,pool.label);
   }
@@ -125,6 +136,9 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
      return true;
     }});
    }
+  }
+  for(const q of snapshot?.prices.values()??[]){
+   if(!entries.has(q.code))entries.set(q.code,{quoteOnly:true,row:{name:q.name,code:q.code},label:'无已核实命中'});
   }
   return entries;
  }
@@ -190,6 +204,9 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
    const result=r?r.before.toFixed(2)+' → '+r.close.toFixed(2)+' · '+(r.changePct>0?'+':'')+r.changePct+'%':'缺可比收盘价';
    return h('div',{class:'pick-row'},h('div',{class:'pool-head'},symbol(row),copyButton(row.code)),
     line(describe(row.labels)+' · '+states[row.state]),line(result,'muted'),
+    line('首次入池 '+stamp(row.selectedAt)+' · '+(row.entry?.price?row.entry.price+' 元':'价格待核实')+
+     (Number.isFinite(row.sinceEntryPct)?' · 至次日收盘 '+row.sinceEntryPct+'%':'')),
+    Array.isArray(row.reasons)&&line(describe(row.reasons),'small muted'),
     ...(row.newRisks.length?[line(describe(row.newRisks),'warn')]:[]));
   });
   if(reviewLimit<rows.length)cards.push(action('继续查看 · 剩余 '+(rows.length-reviewLimit)+' 条',()=>{
@@ -239,7 +256,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
    if(!active()||request!==generation)return;
    snapshot=null;
   }
-  render();review();renderWatch();
+  render();review();onPrices();expire();
  }
- return {read,watchCard,searchable,showPlan:()=>select('plan')};
+ return {read,prices,watchCard,searchable,view:()=>snapshot,showPlan:()=>select('plan')};
 }
