@@ -1,0 +1,342 @@
+{
+  "normalLocalHost": true,
+  "origin": "http://127.0.0.1:18786",
+  "network": "loopback only",
+  "live": false,
+  "receipts": [
+    {
+      "route": "/api/lock/setup",
+      "http": 403,
+      "ok": false,
+      "ms": 9.26
+    },
+    {
+      "route": "/api/lock/setup",
+      "http": 200,
+      "ok": true,
+      "ms": 132.16
+    },
+    {
+      "route": "/api/lock/unlock",
+      "http": 200,
+      "ok": true,
+      "ms": 104.95
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 200,
+      "ok": false,
+      "ms": 5.22
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 403,
+      "ok": false,
+      "ms": 7.1
+    },
+    {
+      "route": "/api/state",
+      "http": 200,
+      "ok": true,
+      "count": null,
+      "ms": 6.65
+    },
+    {
+      "route": "/api/mobile-digest",
+      "http": 200,
+      "ok": true,
+      "count": null,
+      "ms": 3.87
+    },
+    {
+      "route": "/api/learn-status",
+      "http": 200,
+      "ok": true,
+      "status": {
+        "counts": {
+          "total": 0,
+          "pending": 0,
+          "matured": 0,
+          "live": 0,
+          "backtest": 0,
+          "posthoc": 0,
+          "void": 0,
+          "invalid": 0,
+          "malformed": 0
+        },
+        "byType": {},
+        "operation": {
+          "state": "idle",
+          "kind": null,
+          "startedAt": null,
+          "finishedAt": null,
+          "beforeMatured": null,
+          "afterMatured": null,
+          "fetched": 0,
+          "attempted": 0,
+          "newOutcomes": 0,
+          "error": null
+        },
+        "outcomeVersion": "calendar-final-ohlcv-v1",
+        "evidenceReview": {
+          "scope": "legacy-label-and-calendar-integrity",
+          "relayBase": {
+            "postClose": 0,
+            "sealed": 0,
+            "notSealed": 0,
+            "unknown": 0,
+            "notSealedWithNext": 0,
+            "otherOrUnknownClock": 0
+          },
+          "maturedLabels": 0,
+          "invalidRetainedLabels": 0,
+          "independentlyVerifiedStrategyEffect": null,
+          "verifiedProductionImprovement": null,
+          "sourceAuthenticityCertified": false,
+          "autoPromotionApproved": false,
+          "canTrade": false,
+          "note": "标签时序及结构完整不等于真实收益或独立样本外改善；原失败、旧标签及缺口保留"
+        },
+        "quality": {
+          "duplicates": 0,
+          "conflicts": 0,
+          "missing": 0,
+          "cohorts": []
+        }
+      },
+      "ms": 9.47
+    },
+    {
+      "route": "/api/nextplan",
+      "http": 200,
+      "ok": true,
+      "status": "not-run",
+      "ms": 8.57
+    },
+    {
+      "route": "/api/holdings?view=declared",
+      "http": 200,
+      "ok": true,
+      "ms": 3.6
+    },
+    {
+      "route": "/api/push-log",
+      "http": 200,
+      "ok": true,
+      "count": 0,
+      "ms": 11.95
+    },
+    {
+      "route": "/api/stock-news-risk?code=600007",
+      "http": 200,
+      "ok": true,
+      "status": "unknown",
+      "scope": "direct-security-and-explicit-sector",
+      "ms": 6.26
+    },
+    {
+      "route": "/api/selection/daily?day=2026-12-24",
+      "http": 200,
+      "ok": true,
+      "status": "complete",
+      "scope": 24,
+      "day": "2026-12-24",
+      "count": 8,
+      "assessed": 24,
+      "ms": 591.41
+    },
+    {
+      "route": "/api/kline?period=day&code=600007&scope=daily&kind=archive&day=2026-12-24&version=0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+      "http": 200,
+      "ok": true,
+      "day": "2026-12-24",
+      "ms": 4.74
+    },
+    {
+      "route": "/api/selection/daily?view=review&kind=archive&day=2026-12-24&version=0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+      "http": 200,
+      "ok": true,
+      "day": "2026-12-24",
+      "ms": 332.91
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 403,
+      "ok": false,
+      "ms": 4.25
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 403,
+      "ok": false,
+      "ms": 2.65
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 403,
+      "ok": false,
+      "ms": 2.09
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 200,
+      "ok": true,
+      "ms": 16.6
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 200,
+      "ok": true,
+      "ms": 2.85
+    },
+    {
+      "route": "/api/holdings?view=declared",
+      "http": 200,
+      "ok": true,
+      "ms": 2.08
+    },
+    {
+      "route": "/api/holdings",
+      "http": 200,
+      "ok": true,
+      "ms": 21.19
+    },
+    {
+      "route": "/api/paper",
+      "http": 404,
+      "ok": false,
+      "ms": 1.04
+    },
+    {
+      "route": "/api/release/requests",
+      "http": 404,
+      "ok": false,
+      "ms": 1.04
+    },
+    {
+      "route": "/api/source",
+      "http": 404,
+      "ok": false,
+      "ms": 1.13
+    },
+    {
+      "route": "/api/scan-now",
+      "http": 404,
+      "ok": false,
+      "ms": 1.21
+    },
+    {
+      "route": "/api/research/workspace",
+      "http": 404,
+      "ok": false,
+      "ms": 1.27
+    },
+    {
+      "route": "/api/admin/industry-file",
+      "http": 404,
+      "ok": false,
+      "ms": 1.45
+    },
+    {
+      "route": "/api/fayo/phoenix-contract",
+      "http": 404,
+      "ok": false,
+      "ms": 1.13
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 403,
+      "ok": false,
+      "ms": 2.36
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 200,
+      "ok": true,
+      "ms": 24.82
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 200,
+      "ok": true,
+      "status": "complete",
+      "scope": 1,
+      "day": "2026-12-24",
+      "count": 1,
+      "assessed": 1,
+      "ms": 19.14
+    },
+    {
+      "route": "/api/lock/unlock",
+      "http": 200,
+      "ok": true,
+      "ms": 83.44
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 200,
+      "ok": true,
+      "ms": 2.49
+    },
+    {
+      "route": "/api/holdings?view=declared",
+      "http": 200,
+      "ok": true,
+      "ms": 2.01
+    },
+    {
+      "route": "/api/selection/daily",
+      "http": 200,
+      "ok": true,
+      "status": "complete",
+      "scope": 1,
+      "day": "2026-12-24",
+      "count": 1,
+      "assessed": 1,
+      "ms": 115.48
+    },
+    {
+      "route": "/api/fast-stock-moves/watch",
+      "http": 200,
+      "ok": true,
+      "ms": 10.87
+    }
+  ],
+  "bootMs": 161.5,
+  "observation": {
+    "code": "600007",
+    "name": "中国国贸",
+    "day": "2026-12-24",
+    "price": 21,
+    "next": "2026-12-25",
+    "stage": "observe",
+    "reasons": [
+      "缩量支撑企稳候选",
+      "低位收敛蓄势观察",
+      "MACD 靠近零轴观察"
+    ],
+    "risks": [
+      "缺少可核对的人民币成交额"
+    ],
+    "close": 21.24,
+    "open": 20.82,
+    "changePct": 1.1429,
+    "openGapPct": -0.8571
+  },
+  "passed": true,
+  "added": [
+    ".holdings_ops.json",
+    "access.json",
+    "access.json.guard",
+    "config.json.guard",
+    "data",
+    "holdings.json",
+    "holdings.json.guard",
+    "data/fast-stock-watch.json",
+    "data/personal-daily.json"
+  ],
+  "runtimeEvents": [
+    "interval 600000 at Object.<anonymous> (<APP>/server.js:2171:1)",
+    "interval 600000 at Object.<anonymous> (<APP>/server.js:2171:1)"
+  ]
+}

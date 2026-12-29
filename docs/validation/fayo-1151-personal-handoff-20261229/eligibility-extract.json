@@ -1,0 +1,728 @@
+{
+  "scope": "China wall clock, trading calendar and permission checks only. No quote capture. Fields absent in an earlier check were not assessed.",
+  "received": 0,
+  "authorizedForRealtime": 0,
+  "checks": 79,
+  "counts": {
+    "morning-continuous-window": 16,
+    "lunch-break": 22,
+    "afternoon-continuous-window": 35,
+    "closing-auction-window": 3,
+    "post-market": 3
+  },
+  "originalSha256": "b52b69b23815855a91e81fc94828483c1c9fee559eba48f939f3f63e399ccc98",
+  "note": "Selected fields only. These are clock and permission checks, not vendor replies.",
+  "records": [
+    {
+      "at": "2026-12-29T10:41:48.566+08:00",
+      "head": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+      "recordSHA256": "066480bae3744626bacc8597726cd21a0f7b4348cedb676805b4ae94afa0b6cc",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T10:49:56.062+08:00",
+      "head": "7929de3adfedd208f5ec77e2d989279eff68c9e7",
+      "recordSHA256": "2727b4292a5cbfc168d969d7abddd3ba9e86372d966729269392a338d0ab649a",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T10:55:05.428+08:00",
+      "head": "d025cda9ea35177c3c0aeba99a9bed822b955953",
+      "recordSHA256": "4764badf5036e3ae824369c06417960f9986122a833c78027da7b5c0a7d94291",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:00:04.355+08:00",
+      "head": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+      "recordSHA256": "c1fac7c9b808361467df777deacd0ea11e2cab5bcde3057294817ec349eebd06",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:08:09.281+08:00",
+      "head": "27252ddc0bf27d5fc7f3ef3107c938704e444a7e",
+      "recordSHA256": "8b28e1639542d282585145bcc31d4ba1cdb54314f0239f94c3a02e31c340a8f2",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:10:23.247+08:00",
+      "head": "1c2d745c416837eeaac092e278f3f93c01b1b8e2",
+      "recordSHA256": "a0af414ebb2d8778015366e9da69110f882c2e12205fa3e462ee2f97dc723cca",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:14:23.080+08:00",
+      "head": "f70bc64935e2da3b76395581e89b4fc8e6166611",
+      "recordSHA256": "5376cb02c0db24c68a61a256c345c135cec382daf7949a58343bec23450aac3a",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:16:34.240+08:00",
+      "head": "4529fc4bd11f9eda5bd8bae2295e06f429c191a0",
+      "recordSHA256": "e5f5698e86e239a020eeb009e9caa0e720e11c3e015d0b24d515cea51c1a0b62",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:17:51.584+08:00",
+      "head": "bfb15b5e9db15ad054c27c8e196aa5d8239aa868",
+      "recordSHA256": "d68d4fa622a327d34172e586baaf3d1cab9f7ab201c6d86fdd96c0beb1795148",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:22:38.002+08:00",
+      "head": "90813d777fce984e30e7053b9b1a5268da47b592",
+      "recordSHA256": "528472c1211619cf11ebd66674e5057b3bdd0856a9a81cbe8fd9f2aadb0840e1",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:25:58.760+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "122682fa36f229e885bf56d9c38f17447e1ddd6618d2ecb8114d0248d03d5b8d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:27:12.688+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "45c57ff691e62dd051beb8a964fef4593461e608323c2368a2dd1642633633ce",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:27:59.751+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "80c8057061e40f934be38d1026156ad12ad8187beda80504a9e921b92279b3f5",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:29:04.491+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "eb7bd720fe54a6d915e2c7a6d8eec690e07030c8b8746304deb185cc6b3aa831",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:29:44.384+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "35064d345355433ec5704663c923ab4702ca2be5cc1e4b48356e9dd30951e8c7",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:29:56.540+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "9c5e24a69ae2845863d758d3c055d300e1fcf67d75cc80e5ceeedc0a5eb8268b",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:30:00.023+08:00",
+      "head": "07bf8ea3ec02ce2fe11f06f20bce73d40ab120db",
+      "recordSHA256": "a4f84cd6e9394034042c33cdc15153d2cba1b0392f84bdb5a71cf0cb22fb74f9",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:38:46.496+08:00",
+      "head": "ebd1bca3f57d2077cb5b3331782c2aadea707be9",
+      "recordSHA256": "e2031758300586c5382370393a08d6da2ac339e00fd535af58f0a21c769b1566",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:45:33.012+08:00",
+      "head": "0cca739de421326cba768493e1c8a9f47e9a50d9",
+      "recordSHA256": "74b69814339939ca41226ef0ea5dc2cc4911c7b4c7182c8d9b391b875bb3df92",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T11:54:09.077+08:00",
+      "head": "46f3761103add9e4b9c1b589e713fd1f332d39cd",
+      "recordSHA256": "092b107b07a771c129d400f9f288d5d512988cbbb815e16e1ebd45fd6f82124a",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:02:18.045+08:00",
+      "head": "6e8a293e11909b2a3230e2641bac4e6646d17c07",
+      "recordSHA256": "550b56bf47f62c5713102b46e81a3872797f6c6fea0c812bff07371ea49fb30d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:11:50.962+08:00",
+      "head": "cf2bb9abd22a3078de08c83ab71f5d2884f5f3e7",
+      "recordSHA256": "ef65a7d6a2f22dee79fabf72852c4400831a070a37d46eaeef2bde5b3cbe6db0",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:24:49.711+08:00",
+      "head": "0fb716dc372b694fa5676cd1ba7062a6ecdb359b",
+      "recordSHA256": "71c8c5e4732da8e1bd13e3f423fb4fa0d0eba961c76f331b49a9d8b2a1fefe11",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:26:47.831+08:00",
+      "head": "83f6053832633990790754ac6c87cbd3b3f14e70",
+      "recordSHA256": "080bda9304174c9145331b1667a3a823728f9afa2b5cd87a7be01c103a0218ee",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:39:05.792+08:00",
+      "head": "72539400fd016c3fbb8112fe151789719ee5a2a9",
+      "recordSHA256": "1446eadcc1440550313c5a318d968cb452137368b6bf746bc1147977546cda8f",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:46:19.656+08:00",
+      "head": "72539400fd016c3fbb8112fe151789719ee5a2a9",
+      "recordSHA256": "4d7ae2ebab2c8552239c2ae57b14aedd581c2cfdfc9685cc443adcb5169ee4a6",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:54:33.862+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "7a17dbd5e6363aa06422772008e531213d1aabafd5314df67383f55bcd9a1360",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:55:03.602+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "e3769ff800de49090397e263520c65a43aedd790b215125cd778a3b40bd4071c",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:56:38.505+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "4838dc665c7774ac8a4fd9f4d5966fdabb825778cfb36875e4f502758c9a9812",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:57:15.367+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "2cc637ddfc1701814c06c2e342f91ec7a011b7a3d8ddf31edc9e6a5c3b87db71",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:57:52.520+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "2b8baf05f64afd37363578616173eeec84975f41f3b119b8fbd9afd9aeabda36",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:58:12.850+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "ce15fefdaefd039f386864de56b46f6ac6fc834206f6426d076cbb8993dba312",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:01.001+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "33cab034127f28730b3c7f38ea62a9666b6e3fdea04435819ceeff2c1a5ab77d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:24.807+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "11ba664940fcccd67d71c32e9cad642b5d2bb96266dbf7a670c969cf4be64eb0",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:40.158+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "dc83ddfafdffd155ccb0fabbbb3425eaa5f452d9f8514ed5111efae755209413",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:52.261+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "f4cb3fac673b68c8290b4660874d44af615d69480245ae4f8c61dadb744c98e8",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:55.191+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "c4b61ee1f6c6a3264351ae6594bbe8c998fe28d5143ae7f7b45c1f4074fa1d33",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T12:59:57.962+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "5a70e0ef9f51c78954dec2df505ceff87559f46ab9a555392ca9153ec9d61bfb",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:00:01.261+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "5deb810724c50ac11661b02d266aae35a8521bbf7c98543e127896469a9a3cf5",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:00:08.741+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "db1a0e7fdd1c0f396433757136fd0ffb594abd2741d054de9c3ee15704f31bdf",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:00:12.769+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "eddaab977ddcec5347b6ba15cdc1a46d2bb717ab73635adabfd62f0a23fe64f2",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:02:37.714+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "e825f079d07cc419aacca8c67a085ade515b7e6f96286442119e5edddc28eb26",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:10:01.062+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "aa77d44309a36c7a10100980ce56683c8676cf6d3af9ec1b025026f2f48e281d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:19:59.261+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "16f0ec4b1ac8f7b22b3e97265d1379caadfe74f863334e88a9f0e9de7dde2f3d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:20:03.208+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "20bb5097da4383a45ed21be15ea91090391e6c8183cb8a6b751f1bb0d94b437e",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:29:55.944+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "3a9f6490723b14e9c5d64e8c49d6273ba23a06a78c9b2b94480a5eb780c6c885",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:30:02.072+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "5f1a59566ac66352c263815ce0cf5f4f971d6741c73bc7dd19013e638dd33913",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:39:57.088+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "331fbe74c3f2abee80d38daf0c9fc01e5601ba3d4bb4a05edc0ebff1df560a8e",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:40:05.224+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "bef9177d71d0be7a47c93f61f8cb0b8ca82345d86ca58f052d52d42099d772cf",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:51:40.836+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "bde1c49e7836d25a866ea667f1b1ced1ffb795729f3f797ec70579308b8bae7d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T13:59:57.004+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "fbf6f40cc77b95e8783931286a9a4dda7a8125567d336b830a152665542d1e9b",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:00:01.949+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "53a5991a6d87d2ca21ad3373d4092581e737aecbb880676dffa0a7a0dbf57b49",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:09:56.883+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "0128185b4b1421b8777fbc623a3f30e38531cde5239e6a7f859f9da53f56e866",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:10:00.702+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "2576a628a04f189dee2ca9033eaa757898a211a3c8221306abef9331372a2e50",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:15:02.409+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "fc284630e0376a25691ef0dca8cf2cbe1fc25ccfd2d14d6f17f198b114759afe",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:15:07.354+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "71dda570995c10d4b9d01d28a5a00e846c5a533e79cc600fde1ed58e144df8b1",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:19:53.048+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "407fe7177189d8fc277f38e3d301a7729af36ee775225253b373fa245ff61e3e",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:19:59.280+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "f1c166c5157b2b4911168369938d9258652b13142b1b21d4561fd7f3a1aaeea2",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:20:03.736+08:00",
+      "head": "703d2a147b83b36ebe9b658eb524b7900c8c9f4f",
+      "recordSHA256": "b89fbc38ad0835e131eab71c81642f90c4089c2ad9b371de4e771242ad7d01b3",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:29:48.225+08:00",
+      "head": "35de302122a2b9df754615564d4e4150bb953d44",
+      "recordSHA256": "8760b30f26bc134e9453d88c60dd1f33cd8117bb680a9d6a86531707d19ebd29",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:29:57.493+08:00",
+      "head": "35de302122a2b9df754615564d4e4150bb953d44",
+      "recordSHA256": "e5e6056c66b60c4161b35d821925d90afdd34c0e4a28d2c41af55c72d2f51103",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:30:02.454+08:00",
+      "head": "35de302122a2b9df754615564d4e4150bb953d44",
+      "recordSHA256": "4baa193d24cbf633bd081149bf3b695d0eadddb21b833cddf79676f2cdf23a5d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:39:54.433+08:00",
+      "head": "2c3c79d4e13377075783167a4d80bff293db9823",
+      "recordSHA256": "1a703dcd97b9c58ddb13f1d010285f5c177ab9ff0bc8638fcb671598b67ffe5b",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:39:59.029+08:00",
+      "head": "2c3c79d4e13377075783167a4d80bff293db9823",
+      "recordSHA256": "b98e35d85bb82f280338777c917ea950fa31d32b3aa545db486b619e392a1673",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:40:06.582+08:00",
+      "head": "2c3c79d4e13377075783167a4d80bff293db9823",
+      "recordSHA256": "4410cf30c7d42c9cb0a195353fa214bfbb5cc4a800eb017f217261c0ee0e5932",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:49:51.561+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "211c2229e159c39dc7b6a222264814c62a4d3ecc7781e3b870e33a0c62857b1b",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:49:57.566+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "ced49424660b3295ba85a8efd59593c65cd148c7aedfd660e6d0830e3abba96d",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:50:01.287+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "14c2f4f84d3844812ea79a310ce42b8d0e99e4523315d2f4f97f220978026fdf",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:54:48.381+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "4760cf0d8d9f2d7916cb3e7b9b51c3d85410bf7b7814015ca7c22065c2e9f7b3",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:55:07.026+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "82affc230ad767b12fd16e32a93c65f05f38c642341d335992b639f32d8a1457",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:56:46.135+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "e006e3bd7e7c8992cef3d03f0eeaaecf572dbba0b75d6aa5f129b66e382e86c2",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:56:53.221+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "1d4b5665c08144b356517b5f5860ed381d23886cd1694d3daf5c6ce9a7bc4f98",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:56:57.101+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "0037011d05ad38c2ba813f5e994bf967703e51996e28529921921f42bd445ff3",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:57:01.431+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "552afc1774e2645c3944be4a203524bf3a3142bd6f1af4c596dbeda2d15fc645",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:59:49.917+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "72d05392de95e73685245842d764ded2d6b93701de9e2659f24a66e892923c02",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T14:59:56.180+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "2ae7f735e56cbb619be92598923b6bfd5a47b6132bcc55d4d6223371b0b31cf0",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T15:00:01.354+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "9d23d91731ee9348cbba46f5c03f87798b747e769e17ecaf08023361ab9e9d95",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T15:00:05.165+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "8683012215ebcf5b01cc3c64aeb1389ee058694a4895aeab06e77a200110a179",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    },
+    {
+      "at": "2026-12-29T15:05:02.428+08:00",
+      "head": "bc27f41915c0f505ea23e495727110668c99cb18",
+      "recordSHA256": "ee8026b65c0f05fa6382fa58af9f3ab88632dd058b139accd4bd92241130fc05",
+      "plannedOpen": true,
+      "allowed": [],
+      "dispatched": 0,
+      "verifiedLive": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+绯曜 FAYO ｜跨账号接续单｜2026-12-29 北京时间 17:05
+本次只接续 #168 16:43 所有者决策。禁止把本交接点用作安装包或生产版本。
+
+仓库 https://github.com/solviq87-cpu/v6-stock-system
+正式台账 https://github.com/solviq87-cpu/v6-stock-system/issues/168
+精简开发分支 integration/fayo-1151-personal-daily-20261229
+本次固定代码 77f4216229521c644f9a32970206aa79e8ddc168
+完整原版及回退基线 integration/fayo-1151-intraday-20261229
+f70ee23781e88556096b0f6855b3511302681466
+PR #1151 仍打开，原头 554b66550c9ab3e52bdbde89db7db4b74081f179。没有合并、上线、实发飞书或操作资金。
+
+接手第一步
+先读取 #168 最新所有者决定、远端精简分支和完整分支。只在精简分支上接续。若有后续提交，比较差异后保留有效修复，禁止用本文固定版本覆盖新进展。
+git fetch origin integration/fayo-1151-personal-daily-20261229 integration/fayo-1151-intraday-20261229
+git log -3 --oneline origin/integration/fayo-1151-personal-daily-20261229
+git diff --stat f70ee23781e88556096b0f6855b3511302681466..origin/integration/fayo-1151-personal-daily-20261229
+在新的工作目录检出远端精简分支。仓库根和 V6_BO 下的 AGENTS.md 均要读，旧范围和新决定冲突时按所有者最新决定处理。下文代码路径相对 V6_BO，证据路径相对仓库根。
+
+当前到底能做什么
+已经保留登录、设备、恢复和私密通道的部分基础能力。src/server/personal-daily-store.js 核验历史包、证券身份和本人 CSV／通达信 .day 导入。personal-daily-route.js 用 worker 处理 /api/selection/daily，personal-daily.js 已接原 scanUniverseWithRationale、流动性风险核查和相邻交易日回看。
+当前由请求触发。没有证据表明关掉页面能自动找到合格股票。工作台页面改到一半，后台主调度和普通选股通知尚未接回，不能把原版已有的能力算作精简版验收。未生成精简安装包。
+固定代码在仅回环环境用随机临时身份运行两次，取得 37 次 HTTP 请求记录，覆盖初始化、登录、越权拒绝、历史观察、导入、自选和重启持久化，未外联。37 是请求数，含预期拒绝，未做成品页面及实机验收。同目录 observed.json 和 daily-harness.cjs 是原记录与用例，含当时尚未删除的持仓和图表接口，日后作为历史对照。Linux、Node 22、iproute2 和允许独立用户及网络命名空间的环境可在仓库根运行 bash docs/validation/fayo-1151-personal-handoff-20261229/replay.sh。仅限此固定代码，完成后自行保管输出目录中的临时账户文件，不得提交。
+真实历史档仅 24 只，2026 年可用 238 个交易日。12 月 24 日有 8 条形态观察，25 日有 12 条，28 日缺数据为 null。600007 中国国贸 24 日收盘 21.00，25 日 21.24，未复权变化 +1.1429%，缺可核人民币成交额。这些都没有正式推送和学习资格。5,584 只交易所名册只验证证券身份，不能证明行情覆盖。crosscheck-ohlcv.json 仅对照 600000 的 120 根历史日线，119 根成交量不完全相同，涉及信号时须继续核实。
+
+接下来按此顺序收口（以下是工作顺序，不新增任务号）
+
+一、接通可用数据及自动扫描
+从原版还原策略真正依赖的日线、量价、板块、资金、风险及证券状态输入。核对授权、代码、交易日、复权口径、源端时间、实际接收时间、撤回和冲突，保存原始回执及覆盖范围。不得将收盘标签当成收到时间。后台新合格批次到达即触发，启动补查、单实例调度、去重、持久化，页面关闭和重启均要验证。已完成零命中、未完成、缺数据、过期要分开。部分批次不能算全市场。
+重点核查 personal-daily.js 的 stockFor 和 snapshot-normalizer.js。当前展示能计算的涨跌幅、量比未全传给原评估器。按真实收盘、前收和原 barsToIndicators 核验 price、close、pctChange、volumeRatio，避免缺值落到默认 0 或 1。可用 688981 的 12 月 24 日和 25 日作对照。前后未复权收盘变化仅是历史指标，未核公司行动时不得替代供应商涨跌幅。不得为通过评分补造成交额、换手或市值。历史包、本人导入和 close-market-scan.js 仍保留观察限制，不要改 canNotify 或把历史结果转成正式信号。
+
+二、接回原选股和风险审核
+建议先接原版“连续收涨”的完整路径，验证能离线完成合格与拒绝两种判断，再逐池核对。完整原版 server.js 中 dailyScanReceipt、scanDayReader（3307、3339 行附近）先核范围、代码和结算，scanSteadyUp（4046）依赖至少 25 根日线、原趋势和量价风控。pushSteadyUp（4165）只按日期观察，经 reviewedRows 复核后取前 6 条。看原 25126 行附近调度，它要求主实例、交易日、避开盘中和学习库就绪，15:50 后按日去重，不能把时间或门槛改掉来制造成功。不凭空生成概率。
+用 git show f70ee23781e88556096b0f6855b3511302681466:V6_BO/server.js 查看原 nextPlanUniverse、computeNextPlan、nextPlanNewsOptions 和 prepareRecommendationDelivery。逐一确认有效池及因子输入、主推和高风险接力分级、参与条件、新闻、角色、失效位、交易日和证券身份校验。原主推 minScore 55、最多 6 只，接力单列，不能当成全部策略的统一阈值。总市值 50–300 亿只作偏好，用 29、200、500 亿同质样本复核。保留各策略自己的流通市值门槛（analysis.js 的 trendHygiene 按 50 亿核验，close-market-scan.js 部分筛选按 40 亿核验），流通市值缺失不算过关。保留其他正式条件及绝对风险，不改权重。每个结果持久保存同一 signalId、实际时间、原命中证据和策略版本。不能把形态观察数、名单缺失或未判定当作正式结果。
+
+三、仅接本人私密飞书
+原版按日期的次日条件观察走 newsRecommendationSendOptions → prepareRecommendationDelivery，明确 dated-stock-observation、canRecommend=false。只有达到原完整审核条件才可发相应观察，不能改成盘中即时推荐。完整原版 server.js 中 pushAll → feishuSendPrivate → feishuq.js 和 feishu-transport-scheduler.js 是可复用的主链。保留 privateOwnerRoute、feishu-settings.js、原规则和配额、持久日志、归档及 feishu-receipt.js。禁止直接调用探针、裸 webhook、持仓风险专用发送器或公共通道。不能把副本改成主实例来通过测试。
+发送前和出队时均重查本人、主实例、绑定及撤权版本、有效期、撤销、重复、资讯及风险。来源、入库、计算、审核、排队、请求、回执应能沿同一 ID 对账。网关接受不能记作本人收到，结果未知不盲重试。只做断网替身验证，覆盖正常准入、重复、迟到、撤回、权限变化、重启和回执未知。实发及真实送达须另有明确授权。
+
+四、收完工作台与跟踪复盘
+在 public/nova/tianshu.html、home-layout.js、market.js、app.js、tianshu-session.mjs、personal.css 接完本人登录、策略管理、结果列表、复制六位代码、跟踪与复盘。显示名称、交易日/时间、真实理由、评分、风险和失效条件，缺失字段如实标明。把信号变化及后续有效表现关联原 ID，只对证据合格的记录做复盘学习，禁止使用未来数据、自动改权重和重复计样。
+同花顺承担看图与交易。核实依赖后删除残留行情终端、独立图表、资产操作、无关研究运营页面、接口、后台任务和打包内容。核对静态路径及升级后旧缓存，别留下旧地址绕过。保留原策略依赖、认证、私密通知、调度、备份、恢复、历史证据和安全回退。
+
+五、同一版本验收再交付
+重新生成并核验 service worker。隔离安装后验证首启、登录、页面关闭时自动扫描、结果复制、重启不重发、跟踪复盘、备份恢复、升级回退、手机和桌面。保留历史断言，新版逐项核实差异再独立冻结，不放宽断言。只针对受影响内容回归，固定候选做一次必要完整验证。交付确切远端 SHA、安装物及校验值、保留删除清单、实际证据和回退方法。通过后才标 FAYO-1151-RECHECK。完整回退可在独立目录 git worktree add --detach ../fayo-full-rollback f70ee23781e88556096b0f6855b3511302681466。恢复用户数据必须另核备份、格式和版本，禁止覆盖现有私有卷。
+
+外部核查与第二阶段
+独立账号负责合法来源和复验。本次 12 月 29 日 10:41–15:05 的 79 次时钟及授权检查，获准实时源 0，发起行情采集 0。见 eligibility-extract.json。独立来源分支存在日级对账样本，尚无足够原始时钟、复权及一致性依据，不能作推送依据。AllTick 最多 5 只仅待验证。不得重复碰源、付费、假称覆盖或补造时点。
+真实盘中达标后再开放即时推荐。保留 10 分钟全市场分批、重点股目标 5 秒且正常不超过 10 秒、即时信号源端 15 秒内复核。基础展示和日线不能套此 15 秒规则。分段实测源端、接收、审核、飞书及可核实的本人收件耗时，报告 P50、P95 与超时比例。本人真机、真实送达和盘中性能均未验。无需等第二阶段才交付可靠日线版。
+
+已完成的对照，避免重复开发
+原版已吸收独立验收 8 份差异的必要逻辑。ff11a4931 处理次日计划身份日期、复盘分路和切股搜索，0e3aa1238 处理预览及增量，27e698a80 处理分钟读取，ecd306e45 处理竞价未判定、日期及详情返回，f70ee2378 处理换批角色和缺失并列拦截。精简版只复验仍使用的链路，严禁重套 historical-62173e76.patch。不得重启停止 35 项、暂缓 39 项或把 1229 项当作交付条件。不合并 dev/main，不部署，不实发，不新增费用，不交易。
+原独立验收 cd3c8792a2beb284c03661e7d2dcb4d15d9d10db  docs/validation/fayo-1151-acceptance/README.md
+原界面 f9761245db85ce0c1e768acb6c8510c262c35987  docs/validation/fayo-1151-ui/README.md
+来源核查 6966a4a12bfeef76d874a28b1a0b050880198d64  docs/validation/fayo-sources-20261229/README.md
+来源交接 3c9425a7a419bb88928a908b765de554cf5cdb2b  docs/validation/fayo-real-market-20261229/README.md

@@ -1,0 +1,17 @@
+{
+  "sources": {
+    "docs/validation/fayo-wb122-real-market-input-20261225.json": "0f46bfe8afa7c0b72eb5c8e6a05e205039d5fbe149c3a897b36566f8bb40ebe6",
+    "docs/validation/fayo-intelligence-quality-20261130/live-intake/history-response.json": "26132842d5b3568f8c8b9a6e195ea893faf0cb2895153299915ad52d11c6647b"
+  },
+  "archiveInSpecifiedApp": true,
+  "code": "600000",
+  "from": "2026-06-05",
+  "through": "2026-11-30",
+  "sameOHLC": 120,
+  "volumeDeltaMaxShares": 50,
+  "exactVolume": 1,
+  "disputedIfSignalSensitive": 119,
+  "unknownAuthorizationForRedistribution": true,
+  "verifiedLive": false,
+  "scope": "仅 600000 两份历史档交叉校验，成交量股与手按原实现比较。无盘中、当日及其他股票确认，未更新原始档案。"
+}
