@@ -111,7 +111,11 @@ async function headerActions(p,mobile,state){
  }
  // Re-enter with no dated history. A blank date must not mean no learning.
  state.emptyHistory=true;
- await p.reload();
+ await button('资讯与通知').click();
+ await geometry(p,'inbox/all');
+ await refresh.click();
+ await success.waitFor();
+ await p.goBack();
  await geometry(p,'lab/learning');
  await button('已有学习进度').click();
  await select.waitFor();
