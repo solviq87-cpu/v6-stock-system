@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {validateInputProvenance,executionPreClose,executionVolume}=require('./paper-input-provenance');
 const {candidateReceiptOf,validateCandidateReceipt}=require('./paper-candidate-receipt');
-const {snapshotSourceConflict,conflictingQuoteIdentity,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock}=require('./quote-observation-view');
+const {snapshotSourceConflict,conflictingQuoteIdentity,declaredDelayedQuote,quoteConstraints,quoteConstraintsBlock,quoteReceiptLayers}=require('./quote-observation-view');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const {researchInstant}=require('./observed-market-timing');
 const fingerprint = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -53,14 +53,15 @@ const unusableStatus=/^(?:blocked|failed|rejected|pending|partial|invalid|halt|h
 const basisKeys=['priceBasis','adjustment','adjust','priceAdjustment'];
 const declaresUnadjustedBasis=part=>basisKeys.some(k=>part?.[k]==='unadjusted');
 function executionQuoteLayers(quote) {
-  return [quote,quote?.quality,quote?.feed,quote?.feed?.quality,quote?.sourceReceipt,quote?.sourceReceipt?.quality]
-    .filter(part=>part!=null);
+  const layers=quoteReceiptLayers(quote);
+  return layers?layers.map(({part})=>part):[{executionEvidenceVeto:true}];
 }
 // A supplier can repeat the volume in a different unit. Compare complete
 // declarations in shares. No supplementary quantity can fill a missing field.
 function inconsistentVolume(quote,part) {
   // Sparse packets supply no capacity. A stray quantity unit on a packet
   // without volume cannot withdraw a complete quote from the same tick.
+  if (part.fieldIssues?.f5) return true;
   if (quote.volume==null) return false;
   if (part.volumeConflict!==undefined&&part.volumeConflict!==false||
       part.volumeUnitConflict!==undefined&&part.volumeUnitConflict!==false||
@@ -73,7 +74,7 @@ function inconsistentVolume(quote,part) {
   const volumeUnit=part.volumeUnit??(expected.rawUnit==='engine-100-share-lot'?'lots':expected.rawUnit);
   return executionVolume({volume,volumeUnit,sharesPerLot:part.sharesPerLot})?.value!==expected.value;
 }
-function inconsistentReceipt(quote,part) {
+function inconsistentReceipt(quote,part,parents) {
   if (!part||typeof part!=='object'||Array.isArray(part)||
       ['executionEvidenceVeto','atUpperLimit','atLowerLimit','isSuspended','halted','blocked','pending','failed','rejected']
         .some(k=>part[k]!==undefined&&part[k]!==false)||
@@ -81,6 +82,7 @@ function inconsistentReceipt(quote,part) {
       part.error!=null&&part.error!==false&&part.error!==''||
       receiptStatusFields.some(k=>typeof part[k]==='string'&&unusableStatus.test(part[k].trim()))||
       part!==quote&&basisKeys.some(k=>part[k]!=null&&part[k]!=='unadjusted')||
+      part.fieldIssues?.f2||part.fieldIssues?.f18||part.fieldIssues?.f124||
       inconsistentVolume(quote,part)) return true;
   const at=quote.quoteAt??quote.timestamp;
   if (part.sourceTradeDate!=null) {
@@ -89,9 +91,8 @@ function inconsistentReceipt(quote,part) {
   }
   if (part.sourceObservedAt!=null) {
     const observed=researchInstant(part.sourceObservedAt);
-    const parent=part===quote.feed?.quality?quote.feed:part===quote.sourceReceipt?.quality?quote.sourceReceipt:null;
     if (observed===null||!timestamp(at)||observed<at||aShareCalendarDate(observed)!==aShareCalendarDate(at)||
-        [quote.receivedAt,parent?.receivedAt,part.receivedAt].some(value=>value!=null&&observed>researchInstant(value))) return true;
+        [...parents,part].some(p=>p.receivedAt!=null&&observed>researchInstant(p.receivedAt))) return true;
   }
   if (part.preClose!=null) {
     const previous=executionPreClose(part.preClose);
@@ -126,7 +127,8 @@ function requireConsistentExecutionQuote(quote) {
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;
   }
-  if (executionQuoteLayers(quote).some(part=>inconsistentReceipt(quote,part))) {
+  const layers=quoteReceiptLayers(quote);
+  if (!layers||layers.some(({part,parents})=>inconsistentReceipt(quote,part,parents))) {
     const error=Error('成交报价证据来源、口径或原时点冲突');
     error.reasonCodes = ['EXECUTION_QUOTE_CONFLICT'];
     throw error;

@@ -2796,7 +2796,7 @@ window.TIANSHU_CLUES = [
     var price=firstNum(raw,["price","lastPrice","close","currentPrice"]);
     if(price!=null&&price<=0)price=null;
 
-    var pct=firstNum(raw,["pct","changePct","pctChange","changePercent"]);
+    var pct=marketEvidence.cardMeasure(raw,"pct",firstNum(raw,["pct","changePct","pctChange","changePercent"]));
 
     var score=firstNum(raw,["score","evidenceScore","totalScore","rankScore"]);
     var vol=firstNum(raw,["volRatio","volumeRatio"]);
@@ -2812,12 +2812,13 @@ window.TIANSHU_CLUES = [
       price=null;pct=null;source=null;
     }
     if(observation.code===code&&observedAt&&observedAt<=Date.now()&&(!quoteAt||observedAt>=quoteAt)){
+      var observedPct=marketEvidence.cardMeasure(observation,"pct");
       var sameTick=observedAt===quoteAt&&price!=null&&num(observation.price)>0;
       if(disputedQuote(observation)||sameTick&&(price!==num(observation.price)||
-          pct!=null&&num(observation.pct)!=null&&pct!==num(observation.pct))){
+          pct!=null&&observedPct!=null&&pct!==observedPct)){
         dispute={status:"conflict",code:code,quoteAt:observedAt};
       }else if(!invalidDisplayReceipt(observation,observedAt)&&num(observation.price)>0&&str(observation.quoteSource)){
-        price=num(observation.price);pct=num(observation.pct);quoteAt=observedAt;source=str(observation.quoteSource);
+        price=num(observation.price);pct=observedPct;quoteAt=observedAt;source=str(observation.quoteSource);
       }
     }
     if(withdrawnAt&&withdrawnAt>=quoteAt)price=null;
@@ -2830,10 +2831,10 @@ window.TIANSHU_CLUES = [
       pool:poolName||firstStr(raw,["pool","poolName","source"])||"机会池",
       score:score!=null?score:firstNum(raw,["finalScore"]),
       vol:vol!=null?String(vol):null,
-      amount:firstNum(raw,["amount","turnoverAmount","amt"]),
-      volume:firstNum(raw,["volume","volShares","hands"]),
+      amount:marketEvidence.cardMeasure(raw,"amount",firstNum(raw,["amount","turnoverAmount","amt"])),
+      volume:marketEvidence.cardMeasure(raw,"volume",firstNum(raw,["volume","volShares","hands"])),
       volumeUnit:raw.volumeUnit==="lots"?"手":["shares","share"].includes(raw.volumeUnit)?"股":"（单位未提供）",
-      turnover:firstNum(raw,["turnover","turnoverRate","hs"]),
+      turnover:marketEvidence.cardMeasure(raw,"turnover",firstNum(raw,["turnover","turnoverRate","hs"])),
       pickMeasures:nativeMarket?.candidateMeasures(raw),
       poolCap:raw.code===code&&raw.mktcapUnit==="CNY"&&capSummary?
         capSummary({code:code,totalCap:nativeMarket.candidateCapCny(raw)}):"",
@@ -2869,8 +2870,9 @@ window.TIANSHU_CLUES = [
       observation.canTrade===false&&observation.canNotify===false;
     const cleared={measurement:null,vol:null,amount:null,volume:null,turnover:null};
     const measures=focus?{measurement:observation,vol:observation.volRatio==null?null:String(observation.volRatio),
-      amount:num(observation.amountYuan),volume:num(observation.volumeShares),volumeUnit:"股",
-      turnover:num(observation.turnover),canTrade:false,canNotify:false}:null;
+      amount:marketEvidence.cardMeasure(observation,"amount",observation.amountYuan??null),
+      volume:marketEvidence.cardMeasure(observation,"volume",observation.volumeShares??null),volumeUnit:"股",
+      turnover:marketEvidence.cardMeasure(observation,"turnover"),canTrade:false,canNotify:false}:null;
     if(focus)Object.assign(st,measures);
     var i=LIVE_BY_CODE[code];
     if(withdrawnAt&&withdrawnAt>=quoteAt){

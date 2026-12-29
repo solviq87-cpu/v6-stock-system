@@ -480,7 +480,7 @@ async function fetchAllStocksEM() {
     }
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
       const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row)&&!invalidSpotPayload(row,'eastmoney',receivedAt))
-        .map(row=>normalizeStock(row,{receivedAt}));
+        .map(row=>normalizeStock(row,{receivedAt,envelope:[j,j.data]}));
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
       if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
@@ -760,11 +760,35 @@ function invalidSpotPayload(value,provider='eastmoney',receivedAt) {
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
   const receivedAt = receipt?.receivedAt ?? Date.now();
-  const quoteAt = require('./src/core/market-snapshot-quote-time').sourceQuoteTimeSeconds(d.f124);
+  let quoteAt = require('./src/core/market-snapshot-quote-time').sourceQuoteTimeSeconds(d.f124);
   // The fltt=2 contract supplies JSON numbers. Preserve nulls and real zeroes;
   // record only the registered field name and observed type for unexpected shapes.
   let fieldIssues;
+  // The original fltt=2 row is authoritative. A wrapper may veto a
+  // measurement but cannot provide a missing value, unit, clock or price.
+  const {quoteReceiptLayers,measurementIssues}=require('./src/core/quote-observation-view');
+  const flag=(field,reason)=>{(fieldIssues ||= {})[field]=reason;};
+  for(const source of [...(receipt?.envelope||[]),d]){
+    const layers=quoteReceiptLayers(source);
+    if(!layers){flag('f2','invalid');continue;}
+    const m=measurementIssues(source);
+    if(m.pctStatus)flag('f3',m.pctStatus);
+    if(m.volumeStatus)flag('f5',m.volumeStatus);
+    if(m.amountStatus)flag('f6',m.amountStatus);
+    if(m.turnoverStatus)flag('f8',m.turnoverStatus);
+    if(m.floatCapStatus)flag('f21',m.floatCapStatus);
+    for(const {part} of layers){
+      if(part.fieldIssues?.f2||part.priceConflict!==undefined&&part.priceConflict!==false||
+         [part.price,part.currentPrice].some(v=>v!=null&&v!==d.f2))flag('f2','conflict');
+      if(part.fieldIssues?.f124){flag('f124','invalid');quoteAt=null;}
+      if(part.fieldIssues?.f18||part.preClose!=null&&part.preClose!==d.f18)flag('f18','conflict');
+      if(part.volumeUnitConflict===true||part.volume!=null&&part.volume!==d.f5||
+         part.volumeShares!=null&&(!Number.isFinite(d.f5)||part.volumeShares!==d.f5*100))flag('f5','conflict');
+      if([part.amount,part.amountYuan].some(v=>v!=null&&v!==d.f6))flag('f6','conflict');
+    }
+  }
   function numeric(field) {
+    if(fieldIssues?.[field])return null;
     const raw = d[field];
     if (raw == null || raw === '-') return null;
     if (Number.isFinite(raw)) return raw;
@@ -2572,9 +2596,9 @@ async function fetchBatchSnapshotEM(codes) {
   });
   const matches=d=>typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d);
   if(!monitor)return data.filter(d=>matches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
-    .map(d=>{const row=normalizeStock(d,{receivedAt});return wire?markWire(row,wire):row;});
+    .map(d=>{const row=normalizeStock(d,{receivedAt,envelope});return wire?markWire(row,wire):row;});
   const rows=[],deadlines=new Map(),denied=new Set(),noteInvalid=arguments[1]?.noteInvalid;
-  const {quoteConstraints,quoteConstraintsBlock}=require('./src/core/quote-observation-view');
+  const {quoteConstraints,quoteConstraintsBlock,quoteReceiptLayers}=require('./src/core/quote-observation-view');
   const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
   const {aShareCalendarDate}=require('./src/core/a-share-calendar');
   const declaredLimits=(source,row)=>{
@@ -2585,8 +2609,7 @@ async function fetchBatchSnapshotEM(codes) {
        source.quoteAt!=null&&source.quoteAt!==quoteAt)return null;
     const limits=quoteConstraints({code,quoteAt,quoteSource,...source});
     if(quoteConstraintsBlock(limits,receivedAt)||limits.canNotify===false)return null;
-    for(const part of [source,source.quality,source.feed,source.feed?.quality,source.sourceReceipt,source.sourceReceipt?.quality]){
-      if(!part||typeof part!=='object')continue;
+    for(const {part} of quoteReceiptLayers(source)){
       if(part!==source&&invalidSpotPayload({quoteAt,...part},quoteSource,receivedAt))return null;
       if(['authorized','available','usable','valid','complete','currentSourceConfirmed']
           .some(k=>part[k]===false)||part.quoteScreeningVeto===true||
@@ -2613,7 +2636,10 @@ async function fetchBatchSnapshotEM(codes) {
       denied.add(key);
       continue;
     }
-    const row=normalizeStock(d,{receivedAt});
+    const row=normalizeStock(d,{receivedAt,envelope});
+    if(['f2','f5','f6','f18','f124'].some(k=>row.fieldIssues?.[k])){
+      noteInvalid?.(d.f12);denied.add(key);continue;
+    }
     // One supplier instant can appear more than once. Keep its strictest
     // original receipt across copies and before projecting to spot fields.
     for(const source of [...envelope,d]){

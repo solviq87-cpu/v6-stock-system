@@ -241,3 +241,139 @@ for(const source of ['direct','digest']){
   }
  });
 }
+
+// C03 / POOL01 / POOL10. Exercise the real market modules and the original
+// ingestPx -> authenticated dashboard -> /m registry. Synthetic rows only.
+const uiMarket=await import(pathToFileURL(path.join(root,'public/nova/market.js')));
+const uiPrices=await import(pathToFileURL(path.join(root,'public/nova/market-evidence.js')));
+const fieldsById={f3:'pct',f5:'volume',f6:'amount',f8:'turnover',f21:'floatCap'};
+const selected={...quote,price:10.4,pct:4,volume:30,amount:31200,amountUnit:'CNY',
+ amountMethod:'reported',turnover:.03,floatCap:13e8,focused:true};
+const disputed=(key,kind)=>kind==='wire'?{fieldIssues:{[key]:'invalid'}}:
+ kind==='conflict'?{[fieldsById[key]+'Conflict']:true}:{[fieldsById[key]+'Status']:'invalid'};
+const heldOrValue=(text,label,allowed,value)=>{
+ if(allowed)assert.ok(text.includes(label+' '+value),text);
+ else assert.doesNotMatch(text,new RegExp(label+'\\s*(?:估算\\s*)?[0-9]'));
+};
+for(const kind of ['wire','conflict','status'])for(const key of Object.keys(fieldsById)){
+ test('C03 POOL01 invalid '+kind+' '+key+' only retires its displayed measure',()=>{
+  const issue=disputed(key,kind),row={...selected,...issue,totalCap:200e8};
+  const before=structuredClone(row);
+  const compact=uiMarket.candidateMeasures(row);
+  for(const [id,label,val] of [['f5','成交量','30手'],['f6','成交额','3.12 万元'],['f8','换手','0.03%']])
+   assert.ok(compact.includes(label+' '+(id===key?'待核':val)),compact);
+  const lines=uiMarket.stockCardFieldLines(row,now).join(' ');
+  heldOrValue(lines,'成交额',key!=='f6','3.12 万');
+  heldOrValue(lines,'换手率',key!=='f8','0.03%');
+  heldOrValue(lines,'流通市值',key!=='f21','13.00 亿');
+  heldOrValue(lines,'总市值',true,'200.00 亿');
+  const q={...row,quoteStatus:'recent-unverified',publishedAt:now};
+  const prices=uiPrices.projectCardPrices(row,q,now);
+  for(const slot of [prices.record,prices.current]){
+   assert.equal(slot.price,row.price);
+   assert.equal(slot.pct,key==='f3'?null:4);
+  }
+  assert.deepEqual(row,before);
+ });
+}
+test('C03 POOL01 valid zero, estimate and original total caps keep their own meanings',()=>{
+ const zero={...selected,volume:0,volumeShares:0,amount:0,turnover:0,pct:0};
+ assert.match(uiMarket.candidateMeasures(zero),/0手 · 成交额 0\.00元 · 换手 0\.00%/);
+ assert.equal(uiPrices.projectCardPrices(zero,null,now).record.pct,0);
+ const est={...selected,amountMethod:'market-cap-times-turnover-estimate'};
+ assert.match(uiMarket.candidateMeasures(est),/估算 3\.12 万元/);
+ for(const n of [29,200,500]){
+  const line=uiMarket.stockCardFieldLines({...selected,totalCap:n*1e8},now).join(' ');
+  heldOrValue(line,'总市值',true,n+'.00 亿');
+  heldOrValue(line,'流通市值',true,'13.00 亿');
+ }
+});
+
+for(const source of ['direct','digest'])for(const kind of ['control','wire','conflict','status']){
+ test('C03 POOL10 '+source+' '+kind+' focus and selection fields remain independent',async tc=>{
+  const {api,read,requests}=await init(tc),v=setup();
+  const clean=kind==='control';
+  const mixed=clean?{...selected}:{...selected,...disputed('f3',kind),turnoverStatus:'invalid',volumeStatus:'invalid',amountStatus:'invalid'};
+  v.state.stocks=[mixed];v.state.candidatePool=[mixed];
+  const original=structuredClone(mixed);
+  const sample=async(t)=>{
+   const packet={...v.read(t),snapshotSchemaVersion:1};
+   const row=packet.dashboard.rows[0];
+   packet.dashboard.indices=[{code:'1.000001',name:'上证',quoteAt:t-100,receivedAt:t-50,
+    price:3000,pct:1,tradeDate:day,quoteSource:'tencent-index',quoteStatus:'recent-unverified'}];
+   const env=await read(t,packet,source);
+   assert.equal(env.status,source==='direct'?'ok':'stale');
+   if(source==='digest')assert.equal(env.error.code,'PARTIAL');
+   env.data.acceptStocks();
+   const st=api.registry().stocks[env.data.home[0]];
+   assert.equal(st.code,code);
+   assert.equal(st.pickMeasures,clean?'成交量 30手 · 成交额 3.12 万元 · 换手 0.03%':'成交量 待核 · 成交额 待核 · 换手 待核');
+   assert.equal(row.price,10.4);
+   assert.equal(row.baseQuote.price,10.4);assert.equal(row.baseQuote.pct,clean?4:null);
+   assert.deepEqual(mixed,original);
+   return {row,st,market:env.data};
+  };
+  const first=await sample(now);
+  assert.equal(first.st.price,10.4);assert.equal(first.st.pct,clean?4:null);
+  const ids=clean?[null]:['f3','f5','f6','f8',null];
+  for(const [i,id] of ids.entries()){
+   const t=now+500*(i+1);
+   const fast={...selected,price:10.5,pct:5,volume:50,amount:52500,turnover:.05,
+    quoteAt:t-200,receivedAt:t-20,...(id?disputed(id,kind):{})};
+   const saved=structuredClone(fast);
+   v.ingest(t,fast);
+   const {row,st,market}=await sample(t);
+   assert.deepEqual(fast,saved);
+   const q=row.currentQuote;
+   assert.equal(q.focus,true);assert.equal(q.quoteAt,fast.quoteAt);
+   assert.deepEqual([q.canTrade,q.canNotify,q.verifiedLive],[false,false,false]);
+   assert.equal(api.focusClock(st,market,t),fast.quoteAt);
+   const values=[10.5,id==='f3'?null:5,id==='f5'?null:5000,id==='f6'?null:52500,id==='f8'?null:.05];
+   assert.deepEqual([q.price,q.pct,q.volumeShares,q.amountYuan,q.turnover],values,String(id));
+   assert.deepEqual([st.price,st.pct,st.volume,st.amount,st.turnover],values,String(id));
+  }
+  const routes=source==='direct'?['/api/state']:['/api/state','/api/mobile-digest'];
+  assert.deepEqual(requests,Array.from({length:ids.length+1},()=>routes).flat());
+ });
+}
+
+// No accepted index. Only the focus publication may move the original owner card.
+const uiVolume=await import(pathToFileURL(path.join(root,'public/nova/stock-close-binding.mjs')));
+for(const source of ['direct','digest']){
+ test('C03 POOL10 '+source+' no-index ignores one invalid focus measurement and restores it on a new print',async tc=>{
+  const {api,read,requests}=await init(tc),v=setup();
+  v.state.stocks=[selected];v.state.candidatePool=[selected];
+  let market;
+  const ids=[null,'f3','f5','f6','f8',null];
+  for(const [i,id] of ids.entries()){
+   const t=now+500*(i+1);
+   const fast={...selected,price:10.5,pct:5,volume:50,amount:52500,turnover:.05,
+     quoteAt:t-200,receivedAt:t-20,...(id?disputed(id,'wire'):{})};
+   v.ingest(t,fast);
+   const packet={...v.read(t),snapshotSchemaVersion:1};
+   assert.equal(packet.dashboard.indices.length,0);
+   const env=await read(t,packet,source);
+   assert.equal(env.status,'error');
+   assert.ok(env.stateReceipt);
+   if(!market)market=api.focusHome(env.stateReceipt,t);
+   else api.acceptFocusPrices(env.stateReceipt,market,t);
+   const st=api.registry().stocks[market.home[0]];
+   assert.equal(st.code,code);
+   assert.equal(st.pickMeasures,'成交量 30手 · 成交额 3.12 万元 · 换手 0.03%');
+   assert.equal(api.focusClock(st,market,t),fast.quoteAt);
+   assert.deepEqual([st.price,st.pct,st.volume,st.amount,st.turnover],
+    [10.5,id==='f3'?null:5,id==='f5'?null:5000,id==='f6'?null:52500,id==='f8'?null:.05],String(id));
+   const text=uiVolume.stockVolumeText(st,t);
+   if(id==='f5')assert.doesNotMatch(text,/5000 股/);
+   else{
+    assert.match(text,/成交量 5000 股/);
+    if(id==='f8')assert.doesNotMatch(text,/0\.05%/);
+    else assert.match(text,/换手率 0\.05%/);
+   }
+   assert.equal(packet.dashboard.rows[0].price,10.4);
+   assert.equal(packet.dashboard.rows[0].pct,4);
+  }
+  const routes=source==='direct'?['/api/state']:['/api/state','/api/mobile-digest'];
+  assert.deepEqual(requests,Array.from({length:ids.length},()=>routes).flat());
+ });
+}

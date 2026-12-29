@@ -141,6 +141,7 @@ function unplannedHoldingAction({book, code, quotes, now, day, session, continuo
     const quote = quotes[code];
     if (quote?.sourceConflict === true || quote?.conflict === true) throw Error('当前报价来源冲突');
     const evidence = observer.quoteEvidence(quote, code, day, now);
+    observer.assertPostEntryQuote({entry}, evidence.quoteAt);
     item.constraints.price = observedPrice(code, evidence);
     const used = book.account.events.filter(e => String(e.symbol) === String(code) && e.tradeDate === day).reduce((sum,e) => sum + e.quantity, 0);
     if (qty(used)) { item.constraints.liquidity.usedVolume = used; item.constraints.liquidity.capacityQuantity = Math.max(0, Math.floor((quote.volume * .01 - used) / 100) * 100); }

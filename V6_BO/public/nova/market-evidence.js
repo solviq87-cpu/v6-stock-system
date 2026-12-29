@@ -637,6 +637,20 @@ const badQuote=r=>['sourceConflict','quoteSourceConflict','conflict','synthetic'
 const rejectedCurrent=q=>q.delayed===true||q.isDelayed===true||!!q.missingReason||!!q.quoteMissingReason||
  [q.quoteMode,q.mode,q.evidenceStatus,q.quoteFreshness,q.freshness,q.quoteSource,q.quoteProvider].some(v=>
   typeof v==='string'&&/(?:^|[-_:/\.\s])(?:delay|delayed|stale|expired)(?:$|[-_:/\.\s])/i.test(v.trim()));
+// A supplier's negative measurement survives a row with a numeric raw value.
+// Keep independent fields and real zeroes. Estimates need an explicit label.
+const spotKeys={pct:'f3',volume:'f5',amount:'f6',turnover:'f8',floatCap:'f21'};
+export function cardMeasure(row,key,value=row?.[key]){
+ const conflict=row?.[key+'Conflict'],status=row?.[key+'Status'];
+ if(!finite(value)||row?.fieldIssues?.[spotKeys[key]]||conflict!==undefined&&conflict!==false||
+    status!=null&&status!=='reported'&&!(status==='consistent'&&['pct','turnover','floatCap'].includes(key)))return null;
+ if(key==='amount'&&(row.amountUnit!=null&&row.amountUnit!=='CNY'||row.amountMethod!=null&&row.amountMethod!=='reported'||
+    row.amountYuan!=null&&row.amount!=null&&row.amountYuan!==row.amount)||
+    key==='volume'&&row.volumeUnitConflict===true||
+    key==='turnover'&&row.turnoverUnit!=null&&!['percent','%'].includes(row.turnoverUnit)||
+    key==='floatCap'&&row.floatCapUnit!=null&&row.floatCapUnit!=='CNY')return null;
+ return value;
+}
 export function projectCardPrices(row={},q=null,now=Date.now()){
  const at=row.vendorQuoteAt??row.quoteAt??row.quoteTimestamp;
  const t=priceTime(at)&&at<=now?at:null;
@@ -648,7 +662,7 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
   row.vendorQuoteAt!=null&&row.quoteAt!=null&&row.vendorQuoteAt!==row.quoteAt||
   row.quoteTimestamp!=null&&row.quoteTimestamp!==t||
   row.receivedAt!=null&&(!priceTime(row.receivedAt)||row.receivedAt>now||row.receivedAt<t);
- const record={price,pct:!bad&&price!==null&&finite(row.pct)?row.pct:null,quoteAt:t,
+ const record={price,pct:!bad&&price!==null?cardMeasure(row,'pct'):null,quoteAt:t,
   receivedAt:priceTime(row.receivedAt)&&row.receivedAt<=now?row.receivedAt:null,day:validDay(day)?day:null,source,priceBasis:basis,
   status:bad?'原记录待核验':row.historicalClose||row.pickSource||now-t>15000?'历史/入选快照（非当前行情）':'原记录（非独立当前行情）'};
  let reason='尚无独立当前源端报价';
@@ -662,7 +676,7 @@ export function projectCardPrices(row={},q=null,now=Date.now()){
   else if(!(cardQuoteExpiry(q)>now))reason='独立报价的来源有效期已过或无法核实';
   else if(t!==null&&t>q.quoteAt)reason='独立报价早于原记录';
   else if(t===q.quoteAt&&price!==null&&price!==q.price&&(!basis||!currentBasis||basis===currentBasis||basis==='unknown'))reason='同证券同时点价格冲突';
-  else return {record,current:{price:q.price,pct:finite(q.pct)?q.pct:null,quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+  else return {record,current:{price:q.price,pct:cardMeasure(q,'pct'),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    day:q.tradeDate,source:q.quoteSource,priceBasis:currentBasis,status:'近15秒源端报价（未完成多源核验）'},reason:null};
  }
  return {record,current:null,reason};

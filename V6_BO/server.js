@@ -20351,7 +20351,7 @@ function ingestPx(rows) {
     }
     // C03 display only. Keep the optional figures of this exact receipt
     // outside the execution wire and its completeness/eligibility checks.
-    const display={};
+    const display=require('./src/core/quote-observation-view').measurementIssues(s);
     for(const key of ['pct','amount','turnover','open','high','low'])
       if(Number.isFinite(s[key]))display[key]=s[key];
     if(s.amountUnit==='CNY')display.amountUnit=s.amountUnit;

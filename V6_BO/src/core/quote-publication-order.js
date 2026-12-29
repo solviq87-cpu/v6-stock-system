@@ -2,7 +2,7 @@
 const {executionVolume,executionPreClose,executionLimits}=require('./paper-input-provenance');
 const {boardOf,priceToTickCents}=require('./a-share-price-limit');
 const {executionQuoteLayers,requireConsistentExecutionQuote}=require('./paper-fill-evidence');
-const {quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
+const {conflictingReceiptPrice,quoteReceiptLayers,quoteConstraints,quoteConstraintsBlock,QUOTE_NOTIFY_MAX_AGE_MS,declaredDelayedQuote,negativeQuoteDeclaration,nonMarketQuote,conflictingQuoteIdentity,snapshotSourceConflict}=require('./quote-observation-view');
 
 // Bounded comparison witnesses only. Never complete an order input with
 // another packet's values, even when both prices and clocks agree.
@@ -80,21 +80,49 @@ function streamWithdrawal(row,now){
  if(declaredDelayedQuote(row))return false;
  const limits=quoteConstraints(row);
  if(limits.quoteAvailableAt>now)return false;
- for(const p of [row,row.quality,row.feed]){
-  if(!p||typeof p!=='object'||Array.isArray(p)||nonMarketQuote(p)||declaredDelayedQuote(p)||
-     p.code!=null&&p.code!==row.code||p.symbol!=null&&p.symbol!==row.code||
-     p.quoteSource!=null&&p.quoteSource!==row.quoteSource||p.quoteAt!=null&&p.quoteAt!==row.quoteAt)continue;
-  if(p.tradable===false||p.canTrade===false||
+ const layers=quoteReceiptLayers(row);
+ // The outer tick already passed the original time and identity checks in
+ // withdrawRejected. A broken receipt must not expose an older fill merely
+ // because the older packet arrived after this one.
+ if(!layers)return true;
+ const day=require('./a-share-calendar').aShareCalendarDate(row.quoteAt);
+ const unrelated=p=>nonMarketQuote(p)||declaredDelayedQuote(p)||
+    [p.code,p.symbol].some(v=>v!=null&&v!==row.code)||
+    [p.day,p.tradeDate,p.sourceTradeDate].some(v=>v!=null&&v!==day)||
+    p.quoteSource!=null&&p.quoteSource!==row.quoteSource||
+    conflictingQuoteIdentity({...p,quoteSource:row.quoteSource,quoteAt:row.quoteAt,code:row.code})||
+    p.quoteAt!=null&&p.quoteAt!==row.quoteAt||
+    p.receivedAt!=null&&(!Number.isSafeInteger(p.receivedAt)||p.receivedAt<row.quoteAt||p.receivedAt>now);
+ for(const {part:p,parents} of layers){
+  if(unrelated(p)||parents.some(unrelated))continue;
+  if(p.tradable===false||p.canTrade===false||conflictingReceiptPrice(p,row)||
      ['suspended','halt','retracted','withdrawn','revoked','invalidated','superseded','expired'].some(k=>p[k]===true)||
      ['status','state','quoteStatus','feedStatus','evidenceStatus','quoteMissingReason'].some(k=>
         typeof p[k]==='string'&&/^(suspended|halted|halt|retracted|withdrawn|revoked|invalidated|superseded|expired)$/i.test(p[k].trim())))return true;
  }
  return false;
 }
-function deniedTick(cache,row,now){
+function deniedAt(cache,row,now){
  const seen=denials.get(cache);
- return !!seen&&seen.size>0&&now-row.quoteAt<=QUOTE_NOTIFY_MAX_AGE_MS&&
-   (seen.has(vetoKey(row))||seen.get(vetoKey(row,true))?.through>=row.quoteAt);
+ if(!seen?.size||now-row.quoteAt>QUOTE_NOTIFY_MAX_AGE_MS)return null;
+ const through=seen.get(vetoKey(row,true))?.through;
+ return through>=row.quoteAt?through:seen.has(vetoKey(row))?row.quoteAt:null;
+}
+function deniedTick(cache,row,now){
+ return deniedAt(cache,row,now)!==null;
+}
+// Project the denial from the actual stored publication (including its
+// provider mode). No new price, supplier metadata or receipt is persisted.
+function publicationDenials(state,now){
+ const byCode=new Map();
+ if(!denials.has(state.lastPx)||!Array.isArray(state.stocks))return byCode;
+ for(const row of state.stocks){
+  if(!row||!Number.isSafeInteger(row.quoteAt))continue;
+  const through=deniedAt(state.lastPx,row,now);
+  if(through!==null&&through>(byCode.get(row.code)?.through??0))
+   byCode.set(row.code,{quoteAt:row.quoteAt,source:row.quoteSource,through});
+ }
+ return byCode;
 }
 function noticeKey(row){
  const mode=row.quoteMode??row.mode;
@@ -262,4 +290,4 @@ function guardFocus(cache,rows,now,rejected,ticks){
   return false;
  });
 }
-module.exports={QuotePriceCache,deniedTick,retainNoticeLimit,notificationDenied,withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};
+module.exports={QuotePriceCache,publicationDenials,deniedTick,retainNoticeLimit,notificationDenied,withdrawRejected,paperEvidenceBlocked,redundantRetry,executionFacts,contradicts,cacheAction,quarantine,guardFocus,complete,select};

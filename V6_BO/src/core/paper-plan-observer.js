@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const {aShareCalendarDate} = require('./a-share-calendar');
 const {quoteObservationView, quoteSourceAllowsUse, quoteConstraints} = require('./quote-observation-view');
 const {validateInputProvenance} = require('./paper-input-provenance');
-const {executionTimeOf} = require('./paper-fill-evidence');
+const {executionTimeOf,requireConsistentExecutionQuote} = require('./paper-fill-evidence');
 const {tradingFees} = require('./trading-fees');
 const {validatePlan, planIdOf} = require('./paper-decision-plan');
 
@@ -112,6 +112,7 @@ function quoteEvidence(quote, code, day, now) {
   if (!quote || quote.symbol !== code || quote.tradeDate !== day || quote.timestamp !== quote.quoteAt ||
       quote.provider !== quote.quoteSource || !textOk(quote.quoteSource, 80) || !textOk(quote.mode, 80))
     throw Error('缺少同股同日原始报价来源');
+  requireConsistentExecutionQuote(quote);
   const view = quoteObservationView(quote, now);
   if (view.missingReason !== null || view.quoteStatus !== 'recent-unverified' || view.tradeDate !== day ||
       !quoteSourceAllowsUse(quote) || !inSession(quote.quoteAt, day)) throw Error('原始报价未通过15秒、时段或来源门禁');

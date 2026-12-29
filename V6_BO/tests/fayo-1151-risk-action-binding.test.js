@@ -74,3 +74,32 @@ test('EV05 account, stock, source, receipt and time must match before rendering 
  const contradictory=structuredClone(r);contradictory.actions.items[0].condition={status:'triggered',source:'sina',quoteAt:now-1500,observedAt:now,price:10.1};
  assert.deepEqual(display(contradictory),{checkedAt:now,price:null});
 });
+
+test('EV05 an unplanned holding uses only post-entry quotes and independently confirmed execution volume',t=>{
+ const app=fixture(t),symbol='600000',accountId='pool',book=app.buy(symbol,300,10),now=app.now+3000,tradeDate=aShareCalendarDate(now);
+ const before=structuredClone(book);
+ const read=(at,extra={})=>{
+  const raw={code:symbol,price:10.1,preClose:10,volume:100000,quoteSource:'tencent',quoteMode:'public-live-unverified',
+   quoteAt:at,receivedAt:at,canTrade:true,suspended:false,tradable:true};
+  const row={...app.quote(symbol,raw.price),tradeDate,quoteAt:at,timestamp:at,receivedAt:at,volumeUnit:'shares',
+   volume:raw.volume*100,upperLimit:11,lowerLimit:9,
+   inputProvenance:createAutomaticInputProvenance({stock:raw,observation:raw,stockOrigin:'S.lastPx.wireQuote',
+    priceOrigin:'S.lastPx.wireQuote',limitPct:.1}),...extra};
+  const args={book,accountId,now,quotes:{[symbol]:row},calendar:{isOpen:d=>d===tradeDate},continuous:true};
+  const actions=buildRiskActionEvidence(args),equity=buildAccountEquityEvidence(args);
+  return buildRiskWorkbench({accountId,now,actions,equity}).actions.items[0];
+ };
+ for(const at of [app.now,app.now+1]){
+  const row=read(at);
+  assert.equal(row.constraints.price.current,10.1);
+  assert.equal(row.constraints.liquidity.capacityQuantity,99700);
+  assert.equal(row.execution.allowed,false);
+ }
+ for(const row of [read(app.now-1),read(app.now-6000),read(now-100,{fieldIssues:{f5:'invalid'}}),
+   read(now-100,{volumeConflict:true}),read(now-100,{provenance:{price:9}}),read(now-100,{feed:{quality:{volumeConflict:true}}})]){
+  assert.equal(row.constraints.price.current,null);
+  assert.equal(row.constraints.liquidity.capacityQuantity,null);
+  assert.notEqual(row.execution.allowed,true);
+ }
+ assert.deepEqual(book,before);
+});

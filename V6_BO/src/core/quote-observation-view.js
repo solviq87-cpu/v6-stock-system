@@ -38,6 +38,26 @@ const declaredDelayedQuote=row=>row?.delayed===true||row?.isDelayed===true||dela
 const extraQuoteClocks=['firstKnownAt','recordedAt','availableAt','capturedAt','revisedAt','knownAt','retrievedAt','quoteAvailableAt','observedAt','asOf','publishedAt'];
 const extraQuoteStatus=/^(?:partial|incomplete|unavailable|missing|invalid|invalidated|pending|unknown|failed|not-realtime|denied|rejected|error)$/i;
 const receiptBranches=['quality','feed','sourceReceipt','provenance'];
+function conflictingReceiptPrice(part,row){
+ return !!(part.fieldIssues?.f2||part.fieldIssues?.f124||
+  part.priceConflict!==undefined&&part.priceConflict!==false||
+  Number.isFinite(row.price)&&[part.price,part.currentPrice].some(v=>v!=null&&v!==row.price));
+}
+// Every consumer inspects the same bounded receipt tree. Malformed or
+// over-deep evidence cannot disappear just because one projection is flat.
+function visitQuoteReceipts(part,inspect,parents=[]){
+ if(parents.length>4||!part||typeof part!=='object'||Array.isArray(part))return false;
+ inspect(part,parents);
+ let valid=true;
+ for(const key of receiptBranches){
+  if(part[key]!=null&&!visitQuoteReceipts(part[key],inspect,[...parents,part]))valid=false;
+ }
+ return valid;
+}
+function quoteReceiptLayers(row){
+ const layers=[];
+ return visitQuoteReceipts(row,(part,parents)=>layers.push({part,parents}))?layers:null;
+}
 const receiptClocks=[...extraQuoteClocks,'receivedAt'];
 function inconsistentReceiptSource(part,row){
  const original=providerFamily(row?.quoteSource)||row?.quoteSource;
@@ -57,9 +77,8 @@ function quoteConstraints(row,prior){
  // Keep negative declarations on the original source receipt, including
  // its own quality envelope, before projecting the row to a smaller view.
  const day=validObservationTime(row?.quoteAt)?aShareCalendarDate(row.quoteAt):null;
- function inspect(part,depth){
-  if(depth>4||typeof part!=='object'||Array.isArray(part)){invalid=true;return;}
-  const nested=depth>0;
+ function inspect(part,parents){
+  const nested=parents.length>0;
   if(nested&&(negativeQuoteDeclaration(part)||declaredDelayedQuote(part)||inconsistentReceiptSource(part,row)||
     ['complete','valid','baseAnalysisAllowed'].some(k=>part[k]!==undefined&&part[k]!==true)||
     ['code','symbol'].some(k=>part[k]!=null&&part[k]!==code)||
@@ -70,7 +89,8 @@ function quoteConstraints(row,prior){
     part.canTrade!==undefined&&part.canTrade!==true||part.tradable!==undefined&&part.tradable!==true||
     ['withdrawn','retracted','revoked','expired','superseded','invalidated','conflict','sourceConflict','quoteSourceConflict',
      'quoteConflict','suspended','halt','readOnlyBackup','imported'].some(k=>part[k]!==undefined&&part[k]!==false)))invalid=true;
-  if(['authorized','available','currentSourceConfirmed','ok','success'].some(k=>part[k]!==undefined&&part[k]!==true)||
+  if(conflictingReceiptPrice(part,row)||
+     ['authorized','available','currentSourceConfirmed','ok','success'].some(k=>part[k]!==undefined&&part[k]!==true)||
      part.rc!==undefined&&part.rc!==0||part.partial!==undefined&&part.partial!==false||
      ['status','state','evidenceStatus','feedStatus','quoteStatus'].some(k=>typeof part[k]==='string'&&extraQuoteStatus.test(part[k].trim())))invalid=true;
   if(part.canNotify!==undefined&&part.canNotify!==true)denyNotify=true;
@@ -98,12 +118,9 @@ function quoteConstraints(row,prior){
    if(at===null)invalid=true;
    else end=Math.min(end,at);
   }
-  // Limit recursion as in historicalReceiptOK. A malformed envelope is
-  // evidence about one instrument only, never grounds to drop its peers.
-  for(const key of receiptBranches)if(part[key]!=null)inspect(part[key],depth+1);
  }
- if(row&&typeof row==='object')inspect(row,0);
- if(prior&&typeof prior==='object')inspect(prior,0);
+ if(row&&typeof row==='object'&&!visitQuoteReceipts(row,inspect))invalid=true;
+ if(prior&&typeof prior==='object'&&!visitQuoteReceipts(prior,inspect))invalid=true;
  return {...(start?{quoteAvailableAt:start}:{}),...(end!==Infinity?{validUntil:end}:{}),
   ...(invalid||start>end?{evidenceStatus:'invalidated'}:{}),...(denyNotify?{canNotify:false}:{})};
 }
@@ -325,7 +342,7 @@ const rejectedFlag=flag=>flag!==undefined&&flag!==false;
 const rejectedStatus=(status,consistent=false)=>status!=null&&status!=='reported'&&!(consistent&&status==='consistent');
 const changeRejected=row=>!!row.fieldIssues?.f3||rejectedFlag(row.pctConflict)||rejectedStatus(row.pctStatus,true);
 function quoteChangePercent(row){
- return Number.isFinite(row.pct)&&!changeRejected(row)?row.pct:null;
+ return Number.isFinite(row.pct)&&!measurementIssues(row).pctStatus?row.pct:null;
 }
 const turnoverRejected=row=>!!row.fieldIssues?.f8||rejectedFlag(row.turnoverConflict)||rejectedStatus(row.turnoverStatus,true)||
  row.turnoverUnit!=null&&row.turnoverUnit!=='percent'&&row.turnoverUnit!=='%';
@@ -335,7 +352,7 @@ function issueLabel(status,conflict){
  if(conflict||status==='conflict'||status==='different')return 'conflict';
  return status==='estimated'||status==='estimate'?'estimated':'invalid';
 }
-function measurementIssues(row){
+function directMeasurementIssues(row){
  const issues={};
  if(changeRejected(row))issues.pctStatus=issueLabel(row.pctStatus,row.pctConflict===true);
  if(row.fieldIssues?.f5||rejectedFlag(row.volumeConflict)||rejectedStatus(row.volumeStatus))
@@ -346,6 +363,20 @@ function measurementIssues(row){
   issues.amountStatus=['market-cap-times-turnover-estimate','close-times-volume-estimate'].includes(row.amountMethod)?'estimated':'invalid';
  if(turnoverRejected(row))issues.turnoverStatus=issueLabel(row.turnoverStatus,row.turnoverConflict===true);
  if(floatCapRejected(row))issues.floatCapStatus=issueLabel(row.floatCapStatus,row.floatCapConflict===true);
+ return issues;
+}
+// Retain only typed negative labels. Nested receipts never fill in a number
+// or promote a field to reported, regardless of which copy came first.
+const issuePriority={estimated:1,invalid:2,conflict:3};
+function measurementIssues(row){
+ const issues=directMeasurementIssues(row);
+ if(!receiptBranches.some(key=>row[key]!=null))return issues;
+ visitQuoteReceipts(row,(part,parents)=>{
+  if(!parents.length)return;
+  for(const [key,value] of Object.entries(directMeasurementIssues(part))){
+   if(!issues[key]||issuePriority[value]>issuePriority[issues[key]])issues[key]=value;
+  }
+ });
  return issues;
 }
 function quoteMeasureFields(row){
@@ -424,10 +455,10 @@ function amountReadout(row,volumeShares,amountUnit,amountMethod,receiptConflict=
 // yuan. Never substitute total capitalization, nor silently rescale a
 // contradictory unit. These checks do not alter the raw provider record.
 function quoteTurnoverPercent(row){
- return Number.isFinite(row.turnover)&&row.turnover>=0&&!turnoverRejected(row)?row.turnover:null;
+ return Number.isFinite(row.turnover)&&row.turnover>=0&&!measurementIssues(row).turnoverStatus?row.turnover:null;
 }
 function quoteFloatCapCny(row){
- return Number.isFinite(row.floatCap)&&row.floatCap>=0&&!floatCapRejected(row)?row.floatCap:null;
+ return Number.isFinite(row.floatCap)&&row.floatCap>=0&&!measurementIssues(row).floatCapStatus?row.floatCap:null;
 }
 // Pool gates consume these four independent wire fields. Absent optional
 // metadata is allowed. A disputed field stays unknown, never zero or an
@@ -822,4 +853,4 @@ function supplementQuoteFields(row,other,now,purpose='instant'){
  }
  return result;
 }
-module.exports={nestedScreeningVeto,quoteChangePercent,quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};
+module.exports={conflictingReceiptPrice,quoteReceiptLayers,measurementIssues,nestedScreeningVeto,quoteChangePercent,quoteConstraints,quoteConstraintsBlock,quoteScreenMeasures,positiveTradeVolume,maskRejectedMultiples,quoteTurnoverPercent,quoteFloatCapCny,fundsSourceDeclarations,publicationQuote,nonMarketQuote,closePublicationWindow,orderSizeInputsAtTick,tencentQuoteCheck,observedPercentOnly,mainFlowAtTick,baseMainFlowAtTick,baseQuoteEligibility,baseProviderQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,supplementQuoteFields,providerQuoteEvidence,nativeSpeedEvidence,amountReadout,dailyMeasureFields,quoteRecordId,negativeQuoteDeclaration,declaredDelayedQuote,conflictingQuoteIdentity,snapshotSourceConflict,volumeAtRead,quantVolumeAtRead,retainableQuote,quoteMeasureFields,QUOTE_NOTIFY_MAX_AGE_MS,quoteObservationView,quoteSnapshotFields,quoteSourceIsLiveObservation,quoteSourceAllowsUse,quoteSourceIsLiveAttempt,quoteUseEligibility,fundsObservationView,klineObservation,valuationObservation};

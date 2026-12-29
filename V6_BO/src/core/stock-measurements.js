@@ -63,7 +63,7 @@ function amountRangeStatus(row,shares,yuan){
 }
 function quoteNumbers(row){
  const m=quoteMeasureFields(row);
- const amount=amountReadout(row,m.volumeShares,m.amountUnit,m.amountMethod);
+ const amount=amountReadout(m.amountStatus?{...row,amountStatus:m.amountStatus}:row,m.volumeShares,m.amountUnit,m.amountMethod);
  const price=positive(row.price)?row.price:null,preClose=positive(row.preClose)?row.preClose:null;
  return {...m,volumeShares:m.volumeShares??null,volumeLots:m.volumeShares==null?null:m.volumeShares/100,
   ...amount,amountRangeStatus:amountRangeStatus(row,m.volumeShares,amount.amountYuan),

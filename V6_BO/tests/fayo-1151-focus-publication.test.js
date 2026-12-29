@@ -311,3 +311,41 @@ test('MD36 invalid private identities never enter the aggregate window',async()=
  }
  assert.equal(tx.currentSession.latest,null);
 });
+
+test('MD36 nested metadata cannot override the contacted quote or report rejected capacity',async()=>{
+ for(const path of ['','provenance','quality.feed','sourceReceipt.feed','feed.quality.provenance','sourceReceipt.quality.feed.provenance']){
+  const wrap=part=>path?path.split('.').reduceRight((v,k)=>({[k]:v}),part):part;
+  const control=wire('row',wrap({price:10,volumeUnit:'lots',volume:200,volumeShares:20000,usable:true,day:'2026-12-29'}));
+  assert.deepEqual(Array.from(await trigger(control),q=>q.code),ids,path);
+  for(const denial of [{usable:false},{quoteScreeningVeto:true},{day:'2026-12-28'},{volumeUnit:'shares'},
+   {price:10.2},{currentPrice:10.1},{priceConflict:true},{volumeConflict:true},{amountConflict:true},
+   {volume:210},{volumeShares:11000},{fieldIssues:{f5:'invalid'}},{fieldIssues:{f2:'invalid'}},{fieldIssues:{f124:'invalid'}}]){
+   const h=wire('row',wrap(denial));
+   const matches=await trigger(h);
+   assert.deepEqual(Array.from(matches,q=>q.code),[ids[1]],path+JSON.stringify(denial));
+   const r=view(h);
+   assert.deepEqual([r.requested,r.inWindow,r.invalid,r.noRow],[2,1,1,0]);
+  }
+ }
+});
+test('MD36 independent optional fields are not restored by the spot adapter',async()=>{
+ for(const [key,field,extra] of [['f3','pct',{}],['f8','turnover',{f8:3}],['f21','floatCap',{f21:100000000}]]){
+  const patch={...extra,quality:{feed:{fieldIssues:{[key]:'invalid'}}}};
+  for(const monitor of [true,false]){
+   const h=wire('row',patch);
+   const rows=await h.api.fetchBatchSnapshot(ids,{monitor});
+   assert.equal(rows.length,2);
+   assert.equal(rows[0][field],null,key);
+   assert.ok(rows[0].fieldIssues[key]);
+   assert.equal(rows[0].price,10);
+   assert.equal(rows[1].pct,0);
+  }
+ }
+});
+test('MD36 an explicitly rejected common wrapper cannot be repaired by a clean child row',async()=>{
+ for(const level of ['root','data']){
+  const h=wire(level,{sourceReceipt:{feed:{provenance:{usable:false}}}});
+  const rows=await trigger(h).catch(e=>{assert.match(e.message,/Eastmoney quote rejected/);return []});
+  assert.equal(rows.length,0);assert.equal(view(h).latest.eligible15s,0);
+ }
+});

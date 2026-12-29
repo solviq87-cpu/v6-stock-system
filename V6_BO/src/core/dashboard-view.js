@@ -4,8 +4,9 @@ const {isDeepStrictEqual}=require('node:util');
 const number=v=>typeof v==='number'&&Number.isFinite(v)?v:null;
 const text=v=>typeof v==='string'?v.slice(0,200):'';
 const isCode=v=>typeof v==='string'&&/^\d{6}$/.test(v);
-const {baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields,quoteConstraints}=require('./quote-observation-view');
+const {quoteChangePercent,baseQuoteEligibility,negativeQuoteDeclaration,declaredDelayedQuote,snapshotSourceConflict,quoteRecordId,quoteObservationView,quoteUseEligibility,fundsObservationView,quoteMeasureFields,quoteConstraints}=require('./quote-observation-view');
 const {quoteNumbers,stockMeasurements,comparisonWitnesses}=require('./stock-measurements');
+const {publicationDenials}=require('./quote-publication-order');
 const {aShareCalendarDate}=require('./a-share-calendar');
 const {publishedBreadthCount}=require('./market-breadth');
 const {boundedIndexObservation}=require('./session-index-feed');
@@ -363,7 +364,7 @@ function cardQuoteFields(row,q,publishedAt){
  // Keep the supplier's original bound across the display projection. No
  // provider payload, new quote timestamp or new permission leaves here.
  const {validUntil}=quoteConstraints(row);
- return {code:row.code,price:row.price,pct:number(row.pct),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
+ return {code:row.code,price:row.price,pct:quoteChangePercent(row),quoteAt:q.quoteAt,receivedAt:q.receivedAt,
    tradeDate:q.tradeDate,quoteSource:q.quoteSource,priceBasis:row.priceBasis??null,publishedAt,
    ...(validUntil!=null?{validUntil}:{}),
    canTrade:false,canNotify:false,verifiedLive:false};
@@ -421,6 +422,13 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
 // The owner's focus clock is independent of the 10-minute batch. Only
 // decorate stocks already present in this publication. An explicit veto
 // quarantines the older live price instead of reviving it as a fallback.
+function withoutWithdrawnQuote(card,blocked){
+ const base=card.baseQuote,stop=base&&blocked.get(base.code);
+ if(!stop||stop.quoteAt!==base.quoteAt||stop.source!==base.quoteSource)return card;
+ const current=card.currentQuote;
+ if(current&&(current.quoteAt>stop.through||current.quoteSource!==stop.source))return {...card,baseQuote:null};
+ return {...card,...emptyCardQuotes,quoteReview:{code:base.code,status:'conflict',quoteAt:stop.through}};
+}
 function projectDashboardFocus(dashboard,state,now,session){
  const day=aShareCalendarDate(now);
  if(!dashboard||dashboard.trading!==true||dashboard.marketFrozen||dashboard.isSnapshot||dashboard.snapshotRetained||
@@ -441,7 +449,7 @@ function projectDashboardFocus(dashboard,state,now,session){
   const row={...tick.display,...wire};
   if([row,tick].some(r=>negativeQuoteDeclaration(r)||declaredDelayedQuote(r)||snapshotSourceConflict(r))||
      at===card.quoteAt&&(card.price!=null&&row.price!==card.price||
-       card.pct!=null&&row.pct!=null&&card.pct!==row.pct))return veto();
+       card.pct!=null&&quoteChangePercent(row)!=null&&card.pct!==row.pct))return veto();
   const limits=quoteConstraints(row);
   if(limits.evidenceStatus==='invalidated'||limits.quoteAvailableAt>tick.t)return veto();
   if(at===base.quoteAt){
@@ -464,7 +472,8 @@ function projectDashboardFocus(dashboard,state,now,session){
      !baseQuoteEligibility(row,now).eligible||!quoteUseEligibility({...row,...tick},now).canNotify)return card;
   return {...card,currentQuote:{...q,...stockMeasurements(row,state.klines?.get?.(code),{now,session}),quoteUse:'display-only',focus:true}};
  });
- return {...dashboard,rows};
+ const blocked=publicationDenials(state,now);
+ return {...dashboard,rows:blocked.size?rows.map(r=>withoutWithdrawnQuote(r,blocked)):rows};
 }
 function candidatePrice(c,now,currentQuotes){
    const observation=quoteObservationView(c,now);
@@ -472,7 +481,7 @@ function candidatePrice(c,now,currentQuotes){
    // withdrawn observation as an active watch. A risk veto alone is not a withdrawal.
    const invalid=c.currentSourceConfirmed===false||observation.quoteStatus==='future'||
      ['conflicting-quote-evidence','observation-only-source','future-original-time','invalid-reception-time'].includes(observation.missingReason);
-   return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:number(c.pct)};
+   return {...observation,...(invalid?{currentSourceConfirmed:false}:{}),priceBasis:recordedPriceBasis(c),...(currentQuotes.get(c.code)||emptyCardQuotes),code:text(c.code),name:text(c.name),price:number(c.price),pct:quoteChangePercent(c)};
 }
 // Share the C03 veto and exact wire with owner-only current security reads.
 // Limit this lookup to a single already-published candidate.
@@ -495,10 +504,10 @@ function projectMarketCardQuotes(kind,value,state,now=Date.now()){
  if(!['quant','auction','intraday'].includes(kind)||!publishedAt||!snapshotVersion||!Array.isArray(items)||!items.length||items.length>50||
     value.locked||value.needAuth||value.ok===false||value.error||value.marketFrozen||value.snapshotRetained||
     value.status!=null&&value.status!=='ready')return value;
- const quotes=currentCardQuotes(state,items,now);
+ const quotes=currentCardQuotes(state,items,now),blocked=publicationDenials(state,now);
  return {...value,items:items.map(row=>{
   if(!isCode(row?.code))return row;
-  const {currentQuote,baseQuote}=quotes.get(row.code)||emptyCardQuotes;
+  const {currentQuote,baseQuote}=withoutWithdrawnQuote(quotes.get(row.code)||emptyCardQuotes,blocked);
   return {...row,currentCardObservation:{publishedAt,snapshotVersion,quote:currentQuote,baseQuote}};
  })};
 }

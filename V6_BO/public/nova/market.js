@@ -37,7 +37,7 @@ import {renderSourceReviewPool} from './review-pool.js';
 import {renderParticipationLifecycle} from './participation-lifecycle.js';
 import { stockTactics } from './tactics-view.js';
 import {archivedDividendPanel} from './dividend-evidence-view.mjs';
-import {dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,cardQuoteExpiry,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
+import {cardMeasure,dashboardBreadthRatio,breadthPercentLabel,aggregateCandles,projectForwardTracking,projectDecisionBrief,stockReasons,requirePoolReady,sectorLeadershipEvidence,dailyReviewEvidence,newsRows,reviewSupplier,recoveredMetric,marketPhaseName,observedCoverage,coverageValues,coverageCount,turnoverLabel,closeDistribution,limitReasonEvidence,projectCardPrices,cardQuoteExpiry,currentDistribution,currentBreadthSample,intradayMarketTime} from './market-evidence.js';
 export {projectDecisionBrief};
 import {h,updateReadout,createExpiryRepaint,button,empty,section,field,format,money,percent,direction,dateTime,dayLabel,note,icon,safeLink,table,plainResearchMeaning,professionalDetails} from './ui.js';
 
@@ -225,16 +225,17 @@ export function candidateMeasures(row){
  const r=row||{},valid=n=>Number.isFinite(n)&&n>=0;
  const units=new Map([['lots','手'],['手','手'],['shares','股'],['share','股'],['股','股'],
   ['万股','万股'],['万手','万手'],['亿股','亿股']]);
- const size=valid(r.volume)&&r.volumeUnitConflict!==true&&units.has(r.volumeUnit)
+ const size=valid(cardMeasure(r,'volume'))&&units.has(r.volumeUnit)
   ?String(r.volume)+units.get(r.volumeUnit):'待核';
  const estimate=['close-times-volume-estimate','market-cap-times-turnover-estimate'].includes(r.amountMethod);
  const report=r.amountMethod==='reported';
- const mismatch=r.amountStatus==='conflict'||r.amountYuan!=null&&(!report||r.amountYuan!==r.amount)||
-  r.amountStatus!=null&&r.amountStatus!==(estimate?'estimate':'reported')||
+ const mismatch=r.fieldIssues?.f6||r.amountConflict!==undefined&&r.amountConflict!==false||
+  r.amountYuan!=null&&(!report||r.amountYuan!==r.amount)||
+  r.amountStatus!=null&&!(estimate?['estimate','estimated'].includes(r.amountStatus):r.amountStatus==='reported')||
   report&&(r.amount===0&&r.volumeShares!==0||r.amount>0&&r.volumeShares===0);
  const amount=valid(r.amount)&&r.amountUnit==='CNY'&&!mismatch&&(estimate||report)
   ?(estimate?'估算 ':'')+money(r.amount)+'元':'待核';
- const turnover=valid(r.turnover)?format(r.turnover)+'%':'待核';
+ const turnover=valid(cardMeasure(r,'turnover'))?format(r.turnover)+'%':'待核';
  return '成交量 '+size+' · 成交额 '+amount+' · 换手 '+turnover;
 }
 export function stockCardFieldLines(row,now=Date.now()){
@@ -258,8 +259,8 @@ export function stockCardFieldLines(row,now=Date.now()){
    r.blocked===true?'本股连板风险已触发排除':r.status==='observed-below-exclusion'&&r.blocked===false?
     '本股已知连板高度低于排除线':'本股连板风险待核实');
  }
- const flow=[['成交额',cardNum(source.amount),v=>money(v)+' 元'],
-  ['换手率',cardNum(source.turnover),v=>format(v,2)+'%'],
+ const flow=[['成交额',cardMeasure(source,'amount'),v=>money(v)+' 元'],
+  ['换手率',cardMeasure(source,'turnover'),v=>format(v,2)+'%'],
   ...(source.volRatioBasis==='reported-amount'
    ?[['量比',cardNum(source.volumeRatio),v=>format(v,2)],['成交额 / 前5日均额',cardNum(source.volRatio),v=>format(v,2)+' 倍']]
    :[['量比',cardNum(source.volumeRatio??source.volRatio),v=>format(v,2)]])]
@@ -279,7 +280,7 @@ export function stockCardFieldLines(row,now=Date.now()){
     ' 股 · 近5日均量'+(v.contracted?'缩小':'未缩小')+'，仅作观察':
    '历史缩量未判定 · 缺少同股、连续且已收盘的成交量依据');
  }
- const caps=[['总市值',source.totalCap==null?candidateCapCny(source,now):cardNum(source.totalCap)],['流通市值',cardNum(source.floatCap)]]
+ const caps=[['总市值',source.totalCap==null?candidateCapCny(source,now):cardNum(source.totalCap)],['流通市值',cardMeasure(source,'floatCap')]]
   .filter(([,v])=>v!==null&&v>0).map(([label,v])=>label+' '+money(v)+' 元');
  if(caps.length)lines.push(caps.join(' · '));
  const selectedAt=[source.selectedAt,source.firstSeenAt,source.at]
