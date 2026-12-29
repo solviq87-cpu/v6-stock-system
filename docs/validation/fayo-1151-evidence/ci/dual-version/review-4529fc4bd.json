@@ -1,0 +1,12 @@
+[
+  ["server.js", "8034041e73b6c943adf48ab2a4edebdb7b7d4a55c91211706f52fb116a9c2347", "ffb7c96c8b977924b3041be94cb04cc737a7e8032b13c7416a62e801e2674617", "MD36、C03、ACT15。核对手机摘要的本次所有者身份与禁存标志、原始快照元数据和缺值，拒绝用零代替未发布。重点采集在午休停，双端展示于 11:30 切换，保留收盘集合竞价。模拟委托状态绑定原单和读取时间。无新增交易权限。"],
+  ["src/core/closing-market-receipt.js", null, "674fe28a21834fcd5d05d03a11e45d1ab880d053faedbedb1b80db4e56f2850b", "MD23。复用历史时点检查，沿原始来源逐层比对证券、授权、失效和已知时间，禁止未来数据加入收盘复算。保留旧历史记录。"],
+  ["src/core/live-fourteen-evidence.js", "ff5704ed65e6d6e3991206afd6bf9a23ad07bd5afa2d75ffbcb5896c83bec5b7", "a1c5d270afbdbce187c0226980759eccb5769664d80e52c27afc80d5044af3b4", "EV04。对当期、前一日、日线和发布批次应用同一原件资格检查，成交量字段异常时不生成完整证据。策略阈值未变。"],
+  ["src/core/paper-account-readout.js", "b33f1f53f8887fd555d1651fce0558406bd7f9a7212c27a10c377a428047fcff", "bc68869d2eaacde93c19efe1ff39a2eb7dc4bd4cd58b8d9e70136393f439224f", "ACT15。按已核账户订单及其剩余状态调用原到期规则，单独标记核对时点，不改写订单事件和未成交数量。"],
+  ["src/core/paper-application-service.js", "feeb2c551c1ba4745411cc221a391ea59aded8ab0f22c5a58ee68993cefc72f9", "94dd7ddf2770dedbc6fc14c52a8f10cd93de557f950e571dcb94025157c071b6", "ACT15。显式未复权委托在新手工成交时仍校验整数分。证券、原报价日或时钟冲突时不为拒绝事件补日期。限价、时效、写入前复核和幂等重试仍执行。"],
+  ["src/core/paper-fill-evidence.js", "13ecd9a6e167d3eed36c776fbed79401a49d746ff700de40285a354c6ad92b53", "873fa5f2f86f2be6c5b5dd1f48d4a5ec743069bcbdf2cf2f2747381cdc0d5774", "ACT15。新手工成交继承原单明确声明的股票最小报价单位，对成交、委托和上下限同步检查。既有成交回执、ETF 和未声明口径不重算。"],
+  ["src/core/quote-batch-watch.js", null, "1339f46c8d272be85e8abf2da299327895456a9fa1e4c9e088d61ea4bf40588e", "MD13。名册读取缓存新增依赖，文件字节与 554b66550 完全相同。核对数组长度、键及嵌套字段，发生原地变化时不得复用旧结果。"],
+  ["src/core/quote-observation-view.js", "11b8d93e6e387755bf3ec881205e8d5b1558e731e4dc08df632bbdb03a0bb12e", "13ecf0cb6f8e558b1cfc044a01fdc804382476abfba860e787e872bca83b62b6", "MD36。逐层核验来源、证券、交易日、可知时点与最早截止时间，拒绝延迟、冲突及无效回执。维持原 15 秒和 10 分钟两个用途的有效期上限。"],
+  ["src/core/rejection-audit.js", "5be733726c9cc8dd39809d01646cf16ad59b6f0cc087434571acc5d75584a1b2", "80f682ad43f94ec488ea1af6e9f85549b4d015a0aaa2e9e304d97203c09cf5ce", "ACT15。仅对已通过原单校验的新成交拒绝带入证券与日期，保留输入指纹、风险投影、存储失败分流及历史只读处理。"],
+  ["src/server/exchange-roster.js", "664291e53be16652d3bb3f2dba0b6a60046c463b3ea952ef96ae479c58c00966", "c7ee6faa45c732b65ad6c9b8f1e56fce0f8d96d25431b36c31e78f4ee3162c21", "MD02、MD13、MD23。逐股检查批次变更与来源时钟，流通股本和量的同日换手率复算保留原盘中观察，收盘要求独立收盘证据。总市值未用作入池条件。"]
+]
