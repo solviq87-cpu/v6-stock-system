@@ -46,7 +46,7 @@ function analyze(entries,base=root){
    catch{errors.push('unresolved '+file+' '+spec);return;}
    if(next.startsWith('..')||ui!==next.startsWith('public/')){errors.push('boundary '+file+' '+next);return;}
    if(selection&&next.startsWith('src/server/')&&
-      !['personal-news','personal-risk','personal-steady','personal-daily-store','market-snapshot-runtime'].includes(path.basename(next,'.js')))
+      !['personal-news','personal-review','personal-risk','personal-steady','personal-daily-store','market-snapshot-runtime'].includes(path.basename(next,'.js')))
     errors.push('selection boundary '+file+' '+next);
    if(personal&&next.startsWith('src/server/personal-')&&!layer[name]?.includes(path.basename(next,'.js')))
     errors.push('layer '+file+' '+next);

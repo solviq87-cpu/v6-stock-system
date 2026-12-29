@@ -265,10 +265,14 @@ function openSearch(){
 }
 function renderSearch(){
  const keyword=$('searchInput').value.replace(/\s/g,'').toUpperCase();
- const rows=(scan?.market||[]).filter(r=>r.code.includes(keyword)||r.name.replace(/\s/g,'').toUpperCase().includes(keyword));
- text('searchHint',scan?'当前档案 '+scan.day+' · '+rows.length+' 只匹配'+(rows.length>30?'，仅展示前 30 只':''):'档案待核实');
+ const published=pools.searchable();
+ const rows=[...[...published.values()].map(v=>v.row),...(scan?.market||[]).filter(r=>!published.has(r.code))]
+  .filter(r=>r.code.includes(keyword)||r.name.replace(/\s/g,'').toUpperCase().includes(keyword));
+ text('searchHint',published.size||scan?(published.size?'选股池与历史日线':'当前档案 '+scan.day)+' · '+rows.length+' 只匹配'+(rows.length>30?'，仅展示前 30 只':''):'档案待核实');
  $('searchResults').replaceChildren(...rows.slice(0,30).map(row=>h('div',{class:'search-row'},
-  action([symbol(row),h('span',{class:'muted'},stage(row))],()=>{
+  action([symbol(row),h('span',{class:'muted'},published.get(row.code)?.label??stage(row))],()=>{
+   const hit=published.get(row.code);
+   if(hit){if(hit.show())$('searchFold').close();else renderSearch();return;}
    if(!scan||scan.rows.get(row.code)!==row){renderSearch();return;}
    $('searchFold').close();navigate('home');
    filter=positive(row)?'positive':row.signal?.stage==='risk'?'risk':'rest';rule=null;

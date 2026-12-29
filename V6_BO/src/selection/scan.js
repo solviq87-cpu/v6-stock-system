@@ -12,7 +12,11 @@ const {security}=require('../server/personal-daily-store');
 const {loadInputs,files:marketFiles}=require('./inputs');
 const {attachLimits,files:limitFiles}=require('./limit-input');
 const {retained,files:historyFiles}=require('./retained');
+const {followUp}=require('./follow-up');
+const {savedView,readCheckpoint}=require('./checkpoint');
+const {previousDay}=require('./auction-common');
 const {publication}=require('./publication');
+const {dailyCoverage}=require('./daily-coverage');
 const files=[...new Set([...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
  '.kline_cache','data/news-evidence'])];
 const privateFile={requireMode600:true,localOnly:true,rejectPublic:true,maxBytes:4*1024*1024};
@@ -38,7 +42,7 @@ function bars(root,state,now){
   if(size>256*1024*1024)throw Error('日线档案过大');
   try{
    const k=readBoundedJson(file,privateFile);
-   const name=state.roster?.names?.get(code)??security(code)?.name;
+   const name=(state.dailyRoster??state.roster)?.names?.get(code)??security(code)?.name;
    if(!name||!k||k.name!==name||k.code!==code||historicalInput(k)||
       !Number.isSafeInteger(k.receivedAt)||k.receivedAt>now||k.receivedAt<=0||
       k.kind!=null&&k.kind!=='provider'||marketEvidenceAdverse(k)||dailySecurityIdentity(k,code)!=='matched'||
@@ -49,13 +53,37 @@ function bars(root,state,now){
  }
  return klines;
 }
+// Persist only the original comparison witnesses. Never convert an old
+// price into an input or let an equal-clock dispute vanish on restart.
+function quoteOrder(S,previous=[]){
+ const {decision,executionFacts}=require('../core/quote-order');
+ const marks=new Map(previous);
+ S.stocks=S.stocks.filter(row=>{
+  const prior=marks.get(row.code);
+  const status=decision(prior,row);
+  if(status==='conflict')marks.set(row.code,{...prior,conflict:true});
+  if(status==='conflict'||status==='hold')return false;
+  marks.set(row.code,{quoteAt:row.quoteAt,price:row.price,
+   facts:executionFacts(row,status==='same'?prior?.facts:null)});
+  return true;
+ });
+ if(S.stockCoverage&&S.stockCoverage.accepted!==S.stocks.length){
+  S.inputWarnings.push('较旧或同刻冲突的报价已隔离');
+  S.stockCoverage.accepted=S.stocks.length;
+  S.stockCoverage.excluded=S.stockCoverage.received-S.stocks.length;
+ }
+ return [...marks];
+}
 function scan(root,now){
  const day=aShareCalendarDate(now);
- const state=attachLimits(loadInputs(root,now),root,now);
+ const raw=loadInputs(root,now);
+ const quotes=quoteOrder(raw,readCheckpoint(path.join(root,'data'),day)?.quotes);
+ const state=attachLimits(raw,root,now);
  if(state.day!==day)throw Error('批次日期冲突');
  const inputs={...state,klines:bars(root,state,now),
   model:model(root,'learnall.json',require('../../learnall'),now),
   ztModel:model(root,'ztpre.json',require('../../ztpre'),now)};
+ inputs.dailyCoverageComplete=dailyCoverage(inputs,now);
  const news=openNews({root,readJsonSafe:f=>readBoundedJson(f,privateFile)});
  const reviews=new Map();
  function check(stock){
@@ -80,6 +108,11 @@ function scan(root,now){
    row.riskReviewedAt=receipt?.checkedAt??null;
   }
  }
- return output;
+ const prior=previousDay(day);
+ if(prior){
+  try{output.view.followUp=followUp(output.view,savedView(path.join(root,'data'),prior),inputs,now);}
+  catch{output.view.reviewUnavailable=true;}
+ }
+ return {...output,quotes};
 }
 module.exports={files,scan,bars};

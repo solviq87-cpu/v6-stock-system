@@ -175,12 +175,17 @@ function loadInputs(root,now=Date.now()){
  const S={day,recovered:true,stocks:[],stocksAt:null,stocksVersion:null,sectors:[],sectorsInd:[],
   sectorsDay:null,sectorsAt:null,sectorHistory:{},stockBoards:new Map(),boardMembers:new Map(),
   fundDays:new Map(),flow5d:new Map(),flowByCode:new Map(),newsRisk:new Map(),
-  auction:null,auctionTicks:{},roster:null,inputWarnings:[]};
+  auction:null,auctionTicks:{},roster:null,dailyRoster:null,inputWarnings:[]};
  if(!tradeDay(day)){S.inputWarnings.push('非已确认交易日');return S;}
  const read=file=>evidence(root,file,S.inputWarnings);
  restoreStocks(S,root,read('stocks_snapshot.json'),now);
  const roster=readRoster(path.join(root,'data','exchange-roster'),day,{privateOnly:true});
- if(verifiedBoardCoverage(roster,S.stocksAt??now))S.roster=roster;
+ // Daily results are evaluated now. Do not retroactively bind a later
+ // exchange roster to the separate, earlier intraday publication.
+ if(verifiedBoardCoverage(roster,now)){
+  S.dailyRoster=roster;
+  if(S.stocksAt==null||roster.receivedAt<=S.stocksAt)S.roster=roster;
+ }
  restoreSectors(S,read('sectors.json'),read('sector_history.json'),now);
  restoreBoards(S,read('stock_industry.json'),read('stockBoards.json'),now);
  restoreAuction(S,root,read('auction_snapshot.json'),now);

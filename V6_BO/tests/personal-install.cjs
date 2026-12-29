@@ -99,6 +99,36 @@ async function run(){
  assert.equal(latest.pools.length,22);
  assert.ok(latest.version&&latest.pools.every(p=>p.count===null&&!p.items.length&&p.missing.length));
  report.checks.push('private-22-pools-no-false-zero');
+ // Offline regression input for this disposable install only. Observe
+ // the on-disk checkpoint before sending any request to the new route.
+ const fixture=require('./fixtures/personal-relay.cjs');
+ const legacy=require(path.join(app,'src/selection/relay')).evaluateRelay(fixture.fixture(),fixture.now);
+ const record={at:fixture.now,yierAsOf:fixture.compact,lianbanAsOf:fixture.compact,
+  yierList:legacy['relay-first'].items,lianbanList:legacy['relay-next'].items};
+ const archive=path.join(app,'strategy_cards.json');
+ const viewFile=file('personal-observations','pools-'+latest.day+'.json');
+ const pool=(v,id)=>v.pools.find(p=>p.id===id);
+ async function waitForSnapshot(last){
+  for(let i=0;i<200;i++){
+   const v=read(viewFile).view;
+   if(v.version!==last)return v;
+   await sleep(100);
+  }
+  throw Error('no background pool update');
+ }
+ fs.writeFileSync(archive,JSON.stringify(record),{flag:'wx',mode:0o600});
+ const replay=await waitForSnapshot(latest.version);
+ const subset=pool(replay,'relay-second'),all=pool(replay,'relay-next');
+ assert.equal(subset.status,'retained');assert.equal(subset.day,fixture.day);
+ assert.equal(subset.count,null);assert.equal(subset.items.length,3);
+ assert.ok(subset.items.every(s=>!s.canNotify&&!s.canRecommend&&all.items.some(r=>r.signalId===s.signalId)));
+ assert.deepEqual(pool(await api(pools),'relay-second'),subset);
+ fs.writeFileSync(archive,JSON.stringify({...record,withdrawn:true}));
+ const removed=await waitForSnapshot(replay.version);
+ assert.equal(pool(removed,'relay-next').items.length,0);
+ assert.equal(pool(removed,'relay-next').count,null);
+ report.checks.push('isolated-retained-relay-before-get','shared-relay-identity','archive-withdrawal');
+
  const daily='/api/selection/daily',watch='/api/fast-stock-moves/watch';
  await api(daily,{action:'inbox',enabled:true,confirmed:true},'wrong',403);
  await api(daily,{action:'inbox',enabled:true,confirmed:true},randomBytes(32).toString('hex'),403);

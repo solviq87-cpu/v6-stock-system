@@ -3,12 +3,10 @@
 // input changes. Reads serve a published, immutable generation.
 const fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
-const {readBoundedJson}=require('../core/bounded-evidence-json');
+const {targetFor,savedView,digest,options}=require('../selection/checkpoint');
 const {writePrivateSettings}=require('./settings-paths');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {empty}=require('../selection/directory');
-const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const options={localOnly:true,rejectPublic:true,requireMode600:true,maxBytes:32*1024*1024};
 function rootOf(file){
  const dir=path.dirname(file);
  return path.basename(dir)==='data'?path.dirname(dir):dir;
@@ -40,14 +38,20 @@ function fingerprint(root,names,deep){
 function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
  const root=rootOf(file),watchers=new Map();
  let result=null,signature=null,closed=false,working=false,revision=0,failed=false;
- const target=path.join(path.dirname(file),'personal-pools.json');
- const paths=now=>[...require('../selection/scan').files,'data/exchange-roster/'+aShareCalendarDate(now)];
+ const dir=path.dirname(file);
+ const paths=now=>{
+  const day=aShareCalendarDate(now);
+  const prior=require('../selection/auction-common').previousDay(day);
+  const names=[...require('../selection/scan').files,'data/exchange-roster/'+day];
+  if(prior)names.push(path.relative(root,targetFor(dir,prior)));
+  return names;
+ };
  function watch(names,changed){
   const interests=new Map();
   for(const name of names){
    const full=path.join(root,name),dir=path.dirname(full);
    if(!interests.has(dir))interests.set(dir,new Set());
-   interests.get(dir).add(path.basename(full));
+   interests.get(dir)?.add(path.basename(full));
    try{if(fs.lstatSync(full).isDirectory())interests.set(full,null);}catch{}
   }
   for(const [dir,entry] of watchers)if(!interests.has(dir)){entry.w.close();watchers.delete(dir);}
@@ -66,14 +70,18 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
   }
  }
  const mark=(now,names)=>digest([aShareCalendarDate(now),slot(now),revision,fingerprint(root,names,false)]);
- const usable=(view,now)=>view?.day===aShareCalendarDate(now)&&view.completedAt<=now&&
-  view.canNotify===false&&view.canRecommend===false&&view.pools?.length===22&&
-  view.pools.every(p=>p.validUntil==null||p.validUntil>now);
+ const expired=(p,now)=>p.validUntil!=null&&p.validUntil<=now;
+ function current(view,now){
+  if(!view||view.day!==aShareCalendarDate(now)||view.completedAt>now)return null;
+  const plans=view.plans&&[...view.plans.main,...view.plans.relay].some(p=>expired(p,now))?null:view.plans;
+  if(!view.pools.some(p=>expired(p,now))&&plans===view.plans)return view;
+  const pools=view.pools.map(p=>expired(p,now)?{...p,status:'expired',validUntil:null,items:[],count:null,
+   missing:['本池证据过期，等待新批次']}:p);
+  return {...view,pools,plans,status:pools.some(p=>['complete','partial'].includes(p.status))?'partial':'expired'};
+ }
  function restore(version,now){
-  if(!fs.existsSync(target))return null;
-  const {view,sha256}=readBoundedJson(target,options);
-  if(!view||sha256!==digest(view))throw Error('选股批次校验失败');
-  return view.version===version&&usable(view,now)?view:null;
+  const view=savedView(dir,aShareCalendarDate(now));
+  return view?.version===version&&view.deliveryReview!=='pending'&&current(view,now)===view?view:null;
  }
  async function poll(primary,changed){
   if(closed||!primary()||working)return;
@@ -81,7 +89,7 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
    const now=clock(),day=aShareCalendarDate(now),names=paths(now);
    watch(names,changed);
    const expected=mark(now,names);
-   if(expected===signature&&usable(result,now))return;
+   if(result&&expected===signature&&current(result,now)===result)return;
    working=true;
    const versionAt=()=>digest([engine,day,slot(now),fingerprint(root,names,true)]);
    const version=versionAt();
@@ -91,11 +99,23 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
     const reply=await read({operation:'pools',now,version});
     if(reply.status!==200)throw Error('选股未完成');
     batch=reply.result;
-    next={...batch.view,version,completedAt:clock()};
-    const bytes=JSON.stringify({view:next,sha256:digest(next)});
-    if(!usable(next,clock())||Buffer.byteLength(bytes)>options.maxBytes)throw Error('选股依据过期');
+    const target=targetFor(dir,day);
+    fs.mkdirSync(path.dirname(target),{recursive:true,mode:0o700});
+    if(!fs.lstatSync(path.dirname(target)).isDirectory())throw Error('选股记录目录无效');
+    next=current({...batch.view,version,completedAt:clock()},clock());
+    if(!next)throw Error('批次时点无效');
+    const pool=next.pools.find(p=>p.id==='steady');
+    batch.eligible=pool?.status==='complete'&&pool.items.length>0&&
+     pool.items.every((r,i)=>r.signalId===batch.steadyUp?.items[i]?.signalId&&r.newsStatus==='available');
+    next.deliveryReview=batch.eligible?'pending':'blocked';
     if(!valid()||versionAt()!==version){void changed();return;}
-    writePrivateSettings(target,bytes,{beforeRename(){if(!valid())throw Error('输入已更新');}});
+    batch.persist=view=>{
+     const data={view,quotes:batch.quotes};
+     const bytes=JSON.stringify({...data,sha256:digest(data)});
+     if(Buffer.byteLength(bytes)>options.maxBytes)throw Error('选股批次过大');
+     writePrivateSettings(target,bytes,{beforeRename(){if(!valid())throw Error('输入已更新');}});
+    };
+    batch.persist(next);
    }
    if(!valid())return;
    const update=result?.completedAt!==next.completedAt||result?.version!==version;
@@ -104,11 +124,19 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
    if(batch&&next.pools.some(p=>p.items.length)){
     // No channel or approval comes from a source file. Only the original
     // closed, fully verified steady observation may reach the dated gate.
-    const steadyUp=batch.steadyUp;
-    const pool=next.pools.find(p=>p.id==='steady');
-    const eligible=pool.status==='complete'&&pool.items.length>0&&
-     pool.items.every((r,i)=>r.signalId===steadyUp.items[i].signalId&&r.newsStatus==='available');
-    await consume?.({...next,kind:eligible?'provider':'observation',steadyUp:eligible?steadyUp:null});
+    let outcome;
+    try{
+     outcome=await consume?.({...structuredClone(next),kind:batch.eligible?'provider':'observation',
+      steadyUp:batch.eligible?batch.steadyUp:null});
+    }catch{console.error('[selection] 通知审核异常，保留原观察，不自动重发');}
+    // Only a pending *review* is recomputed on restart. The original
+    // delivery ledger independently vetoes any uncertain reservation.
+    if(batch.eligible&&valid()){
+     const settled={...next,deliveryReview:['blocked','accepted','rejected','duplicate'].includes(outcome?.status)?
+       outcome.status:'unknown'};
+     batch.persist(settled);
+     result=settled;
+    }
    }
   }catch{
    if(result)onChange();
@@ -118,10 +146,13 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
  function view(primary){
   const now=clock(),day=aShareCalendarDate(now);
   if(closed||!primary())return empty(day);
-  if(working)return empty(day,'running');
+  if(working&&!result)return empty(day,'running');
   if(failed)return empty(day,'error');
   if(!result)return empty(day);
-  try{if(usable(result,now)&&mark(now,paths(now))===signature)return result;}catch{}
+  try{
+   if(mark(now,paths(now))===signature)return current(result,now)??empty(day,'expired');
+  }catch{}
+  if(working)return empty(day,'running');
   return empty(day,'expired');
  }
  function close(){closed=true;for(const {w} of watchers.values())w.close();watchers.clear();}

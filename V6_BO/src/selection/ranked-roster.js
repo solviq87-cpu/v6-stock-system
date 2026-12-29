@@ -100,7 +100,8 @@ function readRoster(root,day,{privateOnly=false}={}){
    Object.defineProperty(roster,'names',{value:new Map(members.map(([code,fields])=>[code,fields[1]]))});
    const boardMap=new Map(members.map(([code,fields])=>[code,fields[0]]));
    Object.defineProperty(roster,'boards',{value:boardMap});
-   verifiedBoards.set(roster,{map:new Map(boardMap),day,sha256,receivedAt:roster.receivedAt});
+   verifiedBoards.set(roster,{map:new Map(boardMap),day,sha256,receivedAt:roster.receivedAt,
+    names:new Map(roster.names),listedDates:new Map(roster.listedDates),change:roster.changes?.status});
   }
   const capital=verifiedRosterHashes.get(sha256);
   if(!simplified&&capital)verifiedCapitals.set(roster,capital);
@@ -155,12 +156,14 @@ function verifiedBoardCoverage(roster,batchAt){
  // an externally supplied board label is not proof of exchange membership.
  const frozen=verifiedBoards.get(roster);
  if(!frozen||!roster.identity?.verifiedMembership||roster.changes?.status==='differences-pending'||
-    frozen.day!==roster.day||frozen.sha256!==roster.sha256||frozen.receivedAt!==roster.receivedAt||
+    frozen.change!==roster.changes?.status||roster.names?.size!==frozen.names.size||
+    roster.listedDates?.size!==frozen.listedDates.size||frozen.day!==roster.day||frozen.sha256!==roster.sha256||frozen.receivedAt!==roster.receivedAt||
     frozen.receivedAt>batchAt||!Number.isSafeInteger(batchAt)||batchAt>8e15||dayAt(batchAt)!==frozen.day||
     roster.codes.size!==frozen.map.size||roster.boards.size!==frozen.map.size)return null;
  const counts=new Map([...boards].map(board=>[board,0]));
  for(const [code,board] of frozen.map){
-  if(!roster.codes.has(code)||roster.boards.get(code)!==board)return null;
+  if(!roster.codes.has(code)||roster.boards.get(code)!==board||roster.names.get(code)!==frozen.names.get(code)||
+     roster.listedDates.get(code)!==frozen.listedDates.get(code))return null;
   counts.set(board,counts.get(board)+1);
  }
  for(const [board,n] of counts)if(n!==roster.counts?.[board])return null;

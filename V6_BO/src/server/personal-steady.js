@@ -12,6 +12,8 @@ const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const {levelWindow}=require('../core/decision-market-input');
 const {projectResearchSnapshot,reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
 const {historicalInput,candidateRisk}=require('./personal-risk');
+const {verifiedBoardCoverage}=require('../selection/ranked-roster');
+const {snapshotMatchesLast}=require('../selection/daily-coverage');
 
 const strategyVersion='steadyUp-f70ee23781e88556096b0f6855b3511302681466';
 const permissions=Object.freeze({canNotify:false,canTrade:false,canRecommend:false,learningEligible:false});
@@ -19,9 +21,8 @@ const unknown=new Set(['trNoCache','trNoKline','trBadKline','suMissing','suSourc
 
 // Port of scanDayReader for an immutable, synchronous per-batch read. Do
 // not substitute a receipt for a source clock, or yesterday's bar for today.
-function readDay(k,day,now,settled,next){
+function readDay(k,day,now,settled,next,identity){
  const {code,rows,sourceAt,receivedAt}=k;
- const identity=security(code);
  if(!identity||identity.name!==k.name||dailySecurityIdentity(k,code)!=='matched'||
     !barOwnersMatch(k,rows)||!dailyProviderRowsValid(rows,now)||rows.at(-1).date!==day||
     rows[0].date<identity.listed||k.priceBasis!=='unadjusted'||k.volumeUnit!=='shares'||
@@ -36,10 +37,7 @@ function readDay(k,day,now,settled,next){
  const window=levelWindow([k,...rows],code,receivedAt,now);
  if(!window||window.validUntil<=now)return null;
  const last=rows.at(-1);
- for(const [key,value] of Object.entries({price:last.close,close:last.close,pct:last.pct,pctChange:last.pct,
-    open:last.open,high:last.high,low:last.low,volume:last.volume})){
-  if(k[key]!=null&&k[key]!==value||last[key]!=null&&last[key]!==value)return null;
- }
+ if(!snapshotMatchesLast(k,last))return null;
  const researchEvidence=projectResearchSnapshot(k,last,day,now);
  if(!reviewRecommendationEvidence({...k,price:last.close,researchEvidence},{purpose:'dated-observation',now}).canObserve)return null;
  return {researchEvidence,validUntil:window.validUntil};
@@ -98,7 +96,7 @@ function steadyRule({code,name,rows,floatCap},model){
   ma20:+ma20.toFixed(2),ztP,why,lb,capYi:hg.capYi,amp20:hg.amp20};
 }
 
-function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,kind,model}){
+function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,kind,model,dailyRoster}){
  if(!Number.isSafeInteger(scope)||scope<snapshots.length)throw Error('连续收涨扫描范围无效');
  const seen=new Set(),duplicates=new Set(),dates=new Map(),skipped={},items=[];
  const next=date=>{
@@ -117,6 +115,11 @@ function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,ki
  }
  const settled=createSettledDailyResearchFilter(now);
  const historical=kind==='local'||kind==='archive';
+ // A supplied roster must be the original exchange replay. Never fall
+ // back to a pinned label when a current name conflicts or disappears.
+ const replay=dailyRoster?.day===day&&verifiedBoardCoverage(dailyRoster,now);
+ const identity=code=>dailyRoster==null?security(code):replay&&dailyRoster.codes.has(code)?
+  {name:dailyRoster.names.get(code),listed:dailyRoster.listedDates.get(code)}:null;
  const modelReady=!!(!historical&&LEARNALL.modelFingerprint(model)&&model.n>0&&
   Number.isSafeInteger(model.updatedAt)&&model.updatedAt>0&&model.updatedAt<=now&&aShareCalendarDate(model.updatedAt)<=day);
  for(const k of snapshots){
@@ -124,7 +127,7 @@ function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,ki
   if(historical||historicalInput(k)||
      typeof k.source!=='string'||!k.source.trim()||k.src!=null&&k.src!==k.source){skip('suSource');continue;}
   if(k.validUntil<=now||k.expiresAt<=now){skip('suExpired');continue;}
-  const receipt=duplicates.has(k.code)?null:readDay(k,day,now,settled,next);
+  const receipt=duplicates.has(k.code)?null:readDay(k,day,now,settled,next,identity(k.code));
   if(!receipt){skip('trBadKline');continue;}
   validUntil=Math.min(validUntil,receipt.validUntil??Infinity);
   const tail=k.rows.at(-1);

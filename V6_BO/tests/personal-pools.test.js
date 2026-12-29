@@ -88,3 +88,64 @@ test('private original -> scheduler -> projection -> same observation in deliver
  assert.equal(sent.length,2);
  assert.equal(b.view(()=>false).status,'idle');
 });
+test('a single auction timeout does not clear a valid sibling, even with no browser refresh',async t=>{
+ const root=isolated(t),file=path.join(root,'data/personal-daily.json');
+ let at=clock('09:25:30');
+ writeBatch(root,at);
+ const primary=()=>true;
+ const a=createPools({file,engine:'offline',clock:()=>at,read:async q=>{
+  const result=scan(root,q.now);
+  const other=byId(result.view,'steady');
+  Object.assign(other,{status:'complete',count:0,missing:[],validUntil:at+600000});
+  return {status:200,result};
+ }});
+ t.after(()=>a.close());await a.poll(primary,()=>{});
+ at+=16000;
+ const result=a.view(primary);
+ assert.equal(result.status,'partial');
+ assert.equal(byId(result,'auction').status,'expired');
+ assert.equal(byId(result,'steady').count,0);
+ assert.equal(byId(result,'steady').status,'complete');
+});
+test('adjacent review only uses verified unadjusted closes and never rewards an unjudged signal',()=>{
+ const {followUp}=require('../src/selection/follow-up');
+ const S=fixture(),signal=S.ztPool[0],code=signal.code;
+ const current=publication(S,now).view;
+ const prev='2026-12-24',at=Date.parse(prev+'T16:00:00+08:00');
+ const raw=byId(current,'limits').items.find(r=>r.code===code);
+ const prior={day:prev,completedAt:at,pools:[{id:'limits',label:'涨停图谱',status:'complete',
+  items:[{...raw,day:prev,selectedAt:at-5000,signalId:'earlier',risks:[]}]}]};
+ const k=S.klines.get(code);
+ Object.assign(k,{priceBasis:'unadjusted',volumeUnit:'shares',sourceAt:now-3600000});
+ const read=()=>followUp(current,prior,S,now)[0];
+ assert.equal(read().comparison.changePct,10);
+ assert.equal(read().learningEligible,false);
+ assert.equal(read().nextSignalId,raw.signalId);
+ assert.equal(read().state,'observed');
+ k.receivedAt=now+1;
+ assert.equal(read().comparison,null);
+ const empty=publication({day},now).view;
+ assert.equal(followUp(empty,prior,S,now)[0].state,'unknown');
+ prior.day='2026-12-23';assert.equal(read(),undefined);
+});
+test('restarting cannot revive older quotes or same-clock contradictory prices',async t=>{
+ const root=isolated(t),file=path.join(root,'data/personal-daily.json'),at=clock('10:00:00');
+ let offset=0;
+ async function cycle(batchTime,patch={}){
+  writeBatch(root,batchTime,patch);
+  const a=createPools({file,engine:'isolated',clock:()=>at+offset,
+   read:async q=>({status:200,result:scan(root,q.now)})});
+  try{
+   const primary=()=>true;
+   await a.poll(primary,()=>{});
+   const view=a.view(primary);assert.notEqual(view.status,'error');
+   return byId(view,'intraday').items.length;
+  }finally{a.close();}
+ }
+ assert.equal(await cycle(at),20);
+ assert.equal(await cycle(at-2000),0);
+ assert.equal(await cycle(at,{price:10.5}),0);
+ assert.equal(await cycle(at),0);
+ offset=5000;
+ assert.equal(await cycle(at+offset),20);
+});

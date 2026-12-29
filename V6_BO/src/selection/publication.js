@@ -31,7 +31,8 @@ function rowOf(r,id,day,now,state,retained){
  if(typeof code!=='string'||!/^\d{6}$/.test(code)||r.symbol!=null&&r.symbol!==code||r.invalid===true||
    ['withdrawn','revoked','invalidated','retracted','conflict','superseded','expired'].some(k=>r[k])||
    [r.day,r.tradeDate,r.snapshotDay,r.researchEvidence?.tradeDate].some(d=>d!=null&&normalizeDay(d)!==day))return null;
- const expected=(!retained&&state.roster?.names?.get(code))||security(code)?.name;
+ const roster=['steady','scan','ztpre'].includes(id)?state.dailyRoster??state.roster:state.roster;
+ const expected=retained||!roster?security(code)?.name:roster.names?.get(code);
  if(!expected||r.name!==expected)return null;
  const sourceAt=r.sourceAt??r.quoteAt??r.researchEvidence?.sourceAt??null;
  const receivedAt=r.receivedAt??r.researchEvidence?.receivedAt??null;

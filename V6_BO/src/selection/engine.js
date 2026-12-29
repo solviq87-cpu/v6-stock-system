@@ -26,7 +26,7 @@ function shortline(S,now){
 }
 function steady(S,now){
  const snapshots=Array.from(S.klines.values());
- const r=scanSteadyUp({kind:'provider',day:S.day,snapshots,model:S.model,now});
+ const r=scanSteadyUp({kind:'provider',day:S.day,snapshots,model:S.model,dailyRoster:S.dailyRoster??S.roster,now});
  const gap=r.status==='complete'&&S.dailyCoverageComplete!==true;
  return {...r,status:gap?'partial':r.status,missing:gap?['全市场已结算日线覆盖未核齐']:r.reason?[r.reason]:[]};
 }

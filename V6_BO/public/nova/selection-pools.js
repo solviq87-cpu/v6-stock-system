@@ -60,7 +60,13 @@ export function checkedPools(data,now=Date.now()){
   return p;
  });
  const status=malformed&&published?'partial':data.status;
- return {day,completedAt:data.completedAt,status,active:published,pools:rows,
+ const followUp=Array.isArray(data.followUp)?data.followUp.filter(r=>allowed(r)&&r.category==='observation'&&
+   r.learningEligible===false&&text(r.code)&&/^\d{6}$/.test(r.code)&&text(r.name)&&text(r.signalId)&&
+   words(r.labels)&&words(r.newRisks)&&r.next===day&&r.day<day&&poolArchiveDate(r.day)===r.day&&
+   ['observed','unknown','absent'].includes(r.state)&&(!r.comparison||
+   [r.comparison.close,r.comparison.before].every(x=>Number.isFinite(x)&&x>0)&&
+   Number.isFinite(r.comparison.changePct)&&time(r.comparison.receivedAt,now))):[];
+ return {day,completedAt:data.completedAt,status,active:published,pools:rows,followUp,
   plans:published?checkedPlans(data.plans,day,now):{issue:'当前批次未确认，暂无适用计划。'}};
 }
 export function resultLabel(pool){
@@ -88,10 +94,11 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
    line(describe(item.reasons)||'入选依据待核实','reason'),
    line('风险 · '+(describe(item.risks)||'风险资料待核实'),'warn'),
    line('失效 · '+(describe(item.invalidation)||'条件待核实'),'muted'),
-   line('入选 · '+stamp(item.selectedAt),'small muted'),
+   line('观察入池 · '+stamp(item.selectedAt),'small muted'),
    h('details',{},h('summary',{},'评分依据与数据时间'),
     line(describe(item.scoreBasis)||'评分依据待核实'),
     line('源端时间 · '+stamp(item.sourceAt)+'（北京时间）'),
+    line('后台接收 · '+stamp(item.receivedAt),'small muted'),
     line('后续表现待核实','muted')));
  }
  function watchCard(code){
@@ -103,8 +110,26 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
   }
   return null;
  }
- function select(id){
-  selected=id;limit=4;
+ function searchable(){
+  const entries=new Map();
+  for(const pool of snapshot?.pools||[]){
+   if(!hasRows(pool)&&pool.status!=='retained')continue;
+   for(const [i,row] of pool.items.entries()){
+    if(entries.has(row.code))continue;
+    const label=pool.label+(pool.status==='retained'?' · 留档':'');
+    entries.set(row.code,{row,label,show(){
+     if(!active()||!snapshot?.pools.includes(pool))return false;
+     select(pool.id,i+1);
+     const el=$('selectionDetail').querySelector('[data-code="'+row.code+'"]');
+     el?.scrollIntoView({block:'center'});el?.querySelector('.copy')?.focus({preventScroll:true});
+     return true;
+    }});
+   }
+  }
+  return entries;
+ }
+ function select(id,n=4){
+  selected=id;limit=Math.max(4,n);
   navigate('home');render();
   const detail=$('selectionDetail');
   if(!detail.hidden)detail.focus({preventScroll:true});
@@ -123,6 +148,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
   const p=snapshot.plans;
   if(p.issue)return [line(p.issue,'muted')];
   return [line('生成 '+p.day+' · 适用 '+p.applyDate+' · 收盘观察','small muted'),
+   ...(words(p.missing)&&p.missing.length?[line(describe(p.missing),'small warn')]:[]),
    ...[['main','主推'],['relay','高风险接力']].map(([key,label])=>
     h('section',{dataset:{plan:key}},
      h('h3',{class:key==='relay'?'warn':''},label),
@@ -154,6 +180,25 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
   updateReadout(host,h('div',{class:'pool-head'},h('h2',{class:'card-title'},title+extra),close),
    ...(plan?planNodes():poolNodes(pool)));
  }
+ function review(){
+  const host=$('selectionReview'),rows=snapshot?.followUp;
+  host.hidden=!rows?.length;
+  if(host.hidden){host.replaceChildren();return;}
+  const states={observed:'再次出现',absent:'本次完整名单中未见',unknown:'后续信号待核实'};
+  const cards=rows.slice(0,reviewLimit).map(row=>{
+   const r=row.comparison;
+   const result=r?r.before.toFixed(2)+' → '+r.close.toFixed(2)+' · '+(r.changePct>0?'+':'')+r.changePct+'%':'缺可比收盘价';
+   return h('div',{class:'pick-row'},h('div',{class:'pool-head'},symbol(row),copyButton(row.code)),
+    line(describe(row.labels)+' · '+states[row.state]),line(result,'muted'),
+    ...(row.newRisks.length?[line(describe(row.newRisks),'warn')]:[]));
+  });
+  if(reviewLimit<rows.length)cards.push(action('继续查看 · 剩余 '+(rows.length-reviewLimit)+' 条',()=>{
+   reviewLimit+=12;review();
+  }));
+  updateReadout(host,h('h2',{class:'card-title'},'原池观察变化'),
+    line(rows[0].day+' → '+snapshot.day+' · 未复权收盘变化，仅供回看','small muted'),...cards);
+ }
+ let reviewLimit=4;
  function render(){
   const groups=$('selectionGroups'),shortcuts=$('selectionShortcuts');
   $('selectionPlan').disabled=!snapshot;
@@ -194,7 +239,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
    if(!active()||request!==generation)return;
    snapshot=null;
   }
-  render();renderWatch();
+  render();review();renderWatch();
  }
- return {read,watchCard,showPlan:()=>select('plan')};
+ return {read,watchCard,searchable,showPlan:()=>select('plan')};
 }
