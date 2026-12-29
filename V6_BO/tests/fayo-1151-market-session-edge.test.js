@@ -39,3 +39,22 @@ test('MD36 C03 first lunch minute keeps today, schedules 13:00 and never freezes
  const weekend=display(false)(at('11:30:00','2026-12-27'));
  assert.equal(nextMarketOpenAt(weekend,calendar.next),at('09:15:00','2026-12-28'));
 });
+test('MD36 STATE01 an empty live display expires on the same boundary and accepts a fresh lunch receipt',async()=>{
+ const {missingLocalMarket}=await import('../public/nova/market-evidence.js');
+ const input=(time,trading)=>({authenticated:true,sessionRole:'edit',snapshotSchemaVersion:1,stocksAt:0,
+   now:at(time),trading,marketClock:{day,trading,openDay:true,nextOpenAt:trading?null:at('13:00:00')},
+   localMarket:{syncEnabled:false,reviewConfigured:false}});
+ const before=input('11:29:59',true);
+ assert.equal(missingLocalMarket(before,at('11:29:59.999')).until,at('11:30:00'));
+ const old=missingLocalMarket(before,at('11:30:00'));
+ assert.notEqual(old?.session,'盘中');
+ assert.equal(missingLocalMarket(before,at('11:31:00')),null);
+ const lunch=input('11:30:00',false);
+ for(const t of ['11:30:00','11:30:59.999','12:59:59.999']){
+  const r=missingLocalMarket(lunch,at(t));
+  assert.equal(r.session,'午休');assert.equal(r.from,lunch.now);
+  assert.equal(r.until,at('13:00:00'));assert.equal(r.target,day);
+ }
+ assert.equal(missingLocalMarket(lunch,at('13:00:00')),null);
+ assert.equal(missingLocalMarket(input('13:00:00',true),at('13:00:00')).session,'盘中');
+});

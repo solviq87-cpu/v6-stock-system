@@ -6820,7 +6820,7 @@ function renderCapsule(){
   if(paused){cls+=" warn";state="已暂停"+(state?" · "+state:"")}
   cap.className=cls;$("#capState").textContent=state;
   var ms=$("#capMarketState"),up=$("#capUpdated");
-  if(ms)ms.textContent=!isLive()?"演示":gap?gap.session:_mkt.trading===true?"盘中":_mkt.trading===false?"休市":"市场状态未判定";
+  if(ms)ms.textContent=!isLive()?"演示":gap?gap.session:currentReceipt?.marketGap?"时段待核":_mkt.trading===true?"盘中":_mkt.trading===false?"休市":"市场状态未判定";
   if(up)up.textContent=gap?"目标日 "+gap.target:receiptAhead()?"更新时点待核验":"更新 "+(_mkt.quoteAt?timeText(_mkt.quoteAt):"未判定");
 }
 function setDrawer(open){
