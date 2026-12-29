@@ -1,0 +1,133 @@
+[
+  {
+    "name": "chromium-375-dark-before",
+    "entry": "/m",
+    "version": "156.0.8078.79",
+    "errors": [],
+    "topbar": "☰\n天枢\n智策\n休市\n重点\n5\ns\n搜",
+    "width": 375,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "dark",
+    "mode": "mobi",
+    "firstKpi": "机会池命中0 只候选池真实计数信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 49,
+    "overlong": [
+      [
+        "idx-item",
+        78,
+        82
+      ],
+      [
+        "vl",
+        64,
+        75
+      ]
+    ]
+  },
+  {
+    "name": "chromium-375-dark-after",
+    "entry": "/m",
+    "version": "156.0.8078.79",
+    "errors": [],
+    "topbar": "☰\n天枢智策\n休市\n指数时点 2026-11-16 15:00:01 北京时间\n重点\n5\ns\n休市快照\n数据状态\n搜",
+    "width": 375,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "dark",
+    "mode": "mobi",
+    "firstKpi": "机会池候选0 只按候选名单统计信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 107.5,
+    "overlong": []
+  },
+  {
+    "name": "chromium-1024-dark-before",
+    "entry": "/",
+    "version": "156.0.8078.79",
+    "errors": [],
+    "topbar": "休市\n更新 2026-11-16 15:00:01 北京时间\n重点\n5\ns\n自动\n手机\n桌面\n当\n当前会话 · 所有者\n真实接口 · live\n搜",
+    "width": 1024,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "dark",
+    "mode": "desk",
+    "firstKpi": "机会池命中\n0 只\n候选池真实计数\n信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 67,
+    "overlong": []
+  },
+  {
+    "name": "chromium-1024-dark-after",
+    "entry": "/",
+    "version": "156.0.8078.79",
+    "errors": [],
+    "topbar": "休市\n指数时点 2026-11-16 15:00:01 北京时间\n重点\n5\ns\n休市快照\n自动\n手机\n桌面\n当\n当前会话 · 所有者\n数据状态\n搜",
+    "width": 1024,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "dark",
+    "mode": "desk",
+    "firstKpi": "机会池候选\n0 只\n按候选名单统计\n信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 67,
+    "overlong": []
+  },
+  {
+    "name": "webkit-390-light-before",
+    "entry": "/mobile.html",
+    "version": "26.5",
+    "errors": [],
+    "topbar": "☰\n天枢\n智策\n休市\n重点\n5\ns\n搜",
+    "width": 390,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "light",
+    "mode": "mobi",
+    "firstKpi": "机会池命中0 只候选池真实计数信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 49,
+    "overlong": []
+  },
+  {
+    "name": "webkit-390-light-after",
+    "entry": "/mobile.html",
+    "version": "26.5",
+    "errors": [],
+    "topbar": "☰\n天枢智策\n休市\n指数时点 2026-11-16 15:00:01 北京时间\n重点\n5\ns\n休市快照\n数据状态\n搜",
+    "width": 390,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "light",
+    "mode": "mobi",
+    "firstKpi": "机会池候选0 只按候选名单统计信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 107.5,
+    "overlong": []
+  },
+  {
+    "name": "webkit-1440-light-before",
+    "entry": "/",
+    "version": "26.5",
+    "errors": [],
+    "topbar": "休市\n更新 2026-11-16 15:00:01 北京时间\n重点\n4\ns\n·\n板块\n59\ns\n·\n全市场\n89\ns\n▾\n自动\n手机\n桌面\n当\n当前会话 · 所有者\nlive\n真实接口 · live\n搜",
+    "width": 1440,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "light",
+    "mode": "desk",
+    "firstKpi": "机会池命中\n0 只\n候选池真实计数\n信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 67,
+    "overlong": []
+  },
+  {
+    "name": "webkit-1440-light-after",
+    "entry": "/",
+    "version": "26.5",
+    "errors": [],
+    "topbar": "休市\n指数时点 2026-11-16 15:00:01 北京时间\n重点\n4\ns\n板块\n59\ns\n全市场\n89\ns\n休市快照\n自动\n手机\n桌面\n当\n当前会话 · 所有者\n数据状态\n搜",
+    "width": 1440,
+    "title": "天枢智策 · 绯曜 FAYO",
+    "theme": "light",
+    "mode": "desk",
+    "firstKpi": "机会池候选\n0 只\n按候选名单统计\n信号 0 · 风险标记 0",
+    "overflow": 0,
+    "headerHeight": 67,
+    "overlong": []
+  }
+]

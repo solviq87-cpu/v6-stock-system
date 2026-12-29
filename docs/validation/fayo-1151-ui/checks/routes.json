@@ -1,0 +1,369 @@
+{
+  "scope": "Isolated studio fixture. Anonymous entry checks followed by a fresh authenticated context. Navigation resizes one page between widths and clicks the last workspace tab and Back. GET only.",
+  "results": [
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "authenticated": false,
+      "events": [
+        {
+          "entry": "/m",
+          "width": 375,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/mobile.html",
+          "width": 390,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/nova/tianshu.html",
+          "width": 402,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/",
+          "width": 1024,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "engine": "webkit",
+      "version": "26.5",
+      "authenticated": true,
+      "events": [
+        {
+          "width": 375,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 390,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 402,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 430,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1024,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1280,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1440,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 375,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "authenticated": false,
+      "events": [
+        {
+          "entry": "/m",
+          "width": 375,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/mobile.html",
+          "width": 390,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/nova/tianshu.html",
+          "width": 402,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        },
+        {
+          "entry": "/",
+          "width": 1024,
+          "final": "/nova/index.html?fayoReturn=tianshu",
+          "title": "欢迎来到绯曜。",
+          "overflow": 0
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "authenticated": true,
+      "events": [
+        {
+          "width": 375,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 390,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 402,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 430,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1024,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1280,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 1440,
+          "countdown": "fy-topbar-status",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        },
+        {
+          "width": 375,
+          "countdown": "fy-topbar-diagnostics",
+          "target": "pulse/sectors",
+          "active": {
+            "text": "板块强度与资金",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          },
+          "back": {
+            "text": "首页总览",
+            "visible": true,
+            "clipped": 0,
+            "overflow": 0
+          }
+        }
+      ],
+      "errors": [],
+      "blocked": []
+    }
+  ]
+}

@@ -1,0 +1,1153 @@
+{
+  "report": [
+    {
+      "engine": "chromium",
+      "width": 325,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 160
+        }
+      ],
+      "viewport": 375
+    },
+    {
+      "engine": "chromium",
+      "width": 325,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 160
+        }
+      ],
+      "viewport": 375
+    },
+    {
+      "engine": "chromium",
+      "width": 340,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 167
+        }
+      ],
+      "viewport": 390
+    },
+    {
+      "engine": "chromium",
+      "width": 340,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 167
+        }
+      ],
+      "viewport": 390
+    },
+    {
+      "engine": "chromium",
+      "width": 352,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 173
+        }
+      ],
+      "viewport": 402
+    },
+    {
+      "engine": "chromium",
+      "width": 352,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 173
+        }
+      ],
+      "viewport": 402
+    },
+    {
+      "engine": "chromium",
+      "width": 380,
+      "theme": "light",
+      "height": 119.53125,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 123
+        }
+      ],
+      "viewport": 430
+    },
+    {
+      "engine": "chromium",
+      "width": 380,
+      "theme": "dark",
+      "height": 119.53125,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 123
+        }
+      ],
+      "viewport": 430
+    },
+    {
+      "engine": "chromium",
+      "width": 327.328125,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 161
+        }
+      ],
+      "viewport": 1024
+    },
+    {
+      "engine": "chromium",
+      "width": 327.328125,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 161
+        }
+      ],
+      "viewport": 1024
+    },
+    {
+      "engine": "chromium",
+      "width": 448.171875,
+      "theme": "light",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 145
+        }
+      ],
+      "viewport": 1280
+    },
+    {
+      "engine": "chromium",
+      "width": 448.171875,
+      "theme": "dark",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 145
+        }
+      ],
+      "viewport": 1280
+    },
+    {
+      "engine": "chromium",
+      "width": 523.6875,
+      "theme": "light",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 171
+        }
+      ],
+      "viewport": 1440
+    },
+    {
+      "engine": "chromium",
+      "width": 523.6875,
+      "theme": "dark",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 171
+        }
+      ],
+      "viewport": 1440
+    },
+    {
+      "engine": "webkit",
+      "width": 325,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 160
+        }
+      ],
+      "viewport": 375
+    },
+    {
+      "engine": "webkit",
+      "width": 325,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 160
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 160
+        }
+      ],
+      "viewport": 375
+    },
+    {
+      "engine": "webkit",
+      "width": 340,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 167
+        }
+      ],
+      "viewport": 390
+    },
+    {
+      "engine": "webkit",
+      "width": 340,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 167
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 167
+        }
+      ],
+      "viewport": 390
+    },
+    {
+      "engine": "webkit",
+      "width": 352,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 173
+        }
+      ],
+      "viewport": 402
+    },
+    {
+      "engine": "webkit",
+      "width": 352,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 173
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 173
+        }
+      ],
+      "viewport": 402
+    },
+    {
+      "engine": "webkit",
+      "width": 380,
+      "theme": "light",
+      "height": 119.53125,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 123
+        }
+      ],
+      "viewport": 430
+    },
+    {
+      "engine": "webkit",
+      "width": 380,
+      "theme": "dark",
+      "height": 119.53125,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 123
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 123
+        }
+      ],
+      "viewport": 430
+    },
+    {
+      "engine": "webkit",
+      "width": 327.328125,
+      "theme": "light",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 161
+        }
+      ],
+      "viewport": 1024
+    },
+    {
+      "engine": "webkit",
+      "width": 327.328125,
+      "theme": "dark",
+      "height": 177.703125,
+      "cols": 2,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 161
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 161
+        }
+      ],
+      "viewport": 1024
+    },
+    {
+      "engine": "webkit",
+      "width": 448.15625,
+      "theme": "light",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 145
+        }
+      ],
+      "viewport": 1280
+    },
+    {
+      "engine": "webkit",
+      "width": 448.15625,
+      "theme": "dark",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 145
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 145
+        }
+      ],
+      "viewport": 1280
+    },
+    {
+      "engine": "webkit",
+      "width": 523.671875,
+      "theme": "light",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 171
+        }
+      ],
+      "viewport": 1440
+    },
+    {
+      "engine": "webkit",
+      "width": 523.671875,
+      "theme": "dark",
+      "height": 124.875,
+      "cols": 3,
+      "overflow": [],
+      "ranges": [
+        {
+          "label": "上涨",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "下跌",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "平盘",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "涨停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "跌停",
+          "lines": 1,
+          "width": 171
+        },
+        {
+          "label": "成交额",
+          "lines": 1,
+          "width": 171
+        }
+      ],
+      "viewport": 1440
+    }
+  ],
+  "errors": []
+}
