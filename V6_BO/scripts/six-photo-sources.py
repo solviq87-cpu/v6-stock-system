@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Explicit six-photo small-sample runner. No account creation, paid requests or orders."""
+import base64,hashlib,runpy
 import argparse,contextlib,copy,datetime,errno,importlib.metadata,io,json,math,os,pathlib,re,signal,subprocess,sys,tempfile,threading,time,urllib.request
 ROOT=pathlib.Path(__file__).resolve().parent.parent
 CATALOG=json.loads((ROOT/'config/six-photo-sources.json').read_text())
@@ -29,7 +30,7 @@ def akshare_interface(sdk, preferred, legacy=None):
     if method is missing or not callable(method):raise AttributeError('unsupported-akshare-interface: '+preferred)
     return used,method
 
-def worker(ident,code,start,end,fund):
+def worker(ident,code,start,end,fund,minute_slot=None):
     e=ENTRIES[ident]
     if e['requires']!='public': return {'status':'client-required' if e['requires']=='client' else 'credentials-required','requestAttempted':False,'reason':'本批不创建账号、使用付费额度或连接交易客户端'}
     if e['provider']=='akshare':
@@ -77,6 +78,7 @@ def worker(ident,code,start,end,fund):
         from baostock_transport import install_baostock_transport
         install_baostock_transport()
         with contextlib.redirect_stdout(io.StringIO()):
+            if minute_slot and minute_gate(start)[0]!=minute_slot:raise ValueError('slot-changed')
             lg=bs.login()
             if lg.error_code!='0': raise ValueError('login-failed')
             try:
@@ -112,14 +114,20 @@ def worker(ident,code,start,end,fund):
         return {'status':'returned','data':{'records':rows,'columns':list(rows[0]),'truncated':False},'structuredApiTested':False}
     raise ValueError('unimplemented')
 
-def collect(ident,code,start,end,fund,timeout=25):
+def collect(ident,code,start,end,fund,timeout=25,minute_slot=None):
     entry=ENTRIES[ident];base={**entry,'instrument':{'kind':'fund' if entry['kind']=='fund-nav' else 'stock','code':fund if entry['kind']=='fund-nav' else code}}
     if entry['requires']!='public': return {**base,**worker(ident,code,start,end,fund),'observedAt':int(time.time()*1000)}
     try:
-        r=subprocess.run([sys.executable,str(pathlib.Path(__file__).resolve()),'--worker',ident,'--code',code,'--start',start,'--end',end,'--fund-code',fund],capture_output=True,timeout=timeout)
+        r=subprocess.run([sys.executable,str(pathlib.Path(__file__).resolve()),'--worker',ident,'--code',code,'--start',start,'--end',end,'--fund-code',fund,
+            *(['--minute-slot',minute_slot] if minute_slot else [])],capture_output=True,timeout=timeout)
+        received=int(time.time()*1000)
         if r.returncode or len(r.stdout)>2*1024*1024:raise ValueError('worker-failed')
         result=json.loads(r.stdout)
-        return {**base,**result,'requestAttempted':result.get('status')!='dependency-missing','observedAt':int(time.time()*1000)}
+        # Save the actual isolated SDK worker output, not a re-serialized bar
+        # or a claimed exchange network packet. Existing full banks are unchanged.
+        proof=({'workerBytes':base64.b64encode(r.stdout).decode('ascii'),
+                'workerSha256':hashlib.sha256(r.stdout).hexdigest()} if minute_slot and result.get('status')=='returned' else {})
+        return {**base,**result,**proof,'requestAttempted':result.get('status')!='dependency-missing','observedAt':received}
     except subprocess.TimeoutExpired:return {**base,'status':'timeout','requestAttempted':True,'observedAt':int(time.time()*1000)}
     except Exception:return {**base,'status':'unavailable','requestAttempted':True,'observedAt':int(time.time()*1000)}
 
@@ -178,8 +186,94 @@ def plan():
     # Publish the cheap timestamped quote last; a slow historical/market call must not age it out.
     return [ident for ident in ENTRIES if ident!='easyquotation.realtime']+['easyquotation.realtime']
 
+# Optional, explicit one-shot capture. No automatic loop, activation, network
+# roster refresh, other SDK or overwrite of the operator's multi-source bank.
+CHINA=datetime.timezone(datetime.timedelta(hours=8))
+def private_minutes_dir(directory):
+    p=safe_path(directory)
+    if not pathlib.Path(directory).is_absolute() or p!=p.resolve() or ROOT.parent in [p,*p.parents] or any(
+            part.lower() in ('public','www','htdocs') for part in p.parts):raise ValueError('private-root')
+    p.mkdir(mode=0o700,exist_ok=True)
+    st=p.stat()
+    if not p.is_dir() or hasattr(os,'getuid') and (st.st_mode&0o077 or st.st_uid!=os.getuid()):raise ValueError('private-mode')
+    return p
+
+def minute_gate(day):
+    if os.environ.get('V6_LOCAL_READONLY_MARKET')=='1' or os.environ.get('V6_ISOLATED_BOOT_SMOKE')=='1':
+        raise PermissionError('read-only')
+    for filename,scope,access,key in [
+            ('data-source-catalog.json','private-research','enabled-private-research','upstream'),
+            ('data-source-registry-2026.json','source-discovery-and-research-governance','guarded-research','upstreamGroup')]:
+        policy=json.loads(safe_path(ROOT/'config'/filename).read_text(encoding='utf8'))
+        rows=[r for r in policy['sources'] if r['id']=='baostock']
+        if (policy['schemaVersion']!=1 or policy['scope']!=scope or len(rows)!=1 or rows[0][key]!='baostock'
+            or rows[0]['access']!=access or key=='upstream' and rows[0]['adapter']!='optional-python'):
+            raise PermissionError('minute-permission')
+    e=ENTRIES['baostock.minute']
+    if (e['provider'],e['upstream'],e['requires'],e['kind'],e['interface'])!=('baostock','baostock','public','minute','query_history_k_data_plus'):
+        raise PermissionError('minute-adapter')
+    calendar_path=os.environ.get('V6_TRADING_CALENDAR_FILE') or ROOT/'config'/('research-calendar-'+day[:4]+'.json')
+    calendar=json.loads(safe_path(calendar_path).read_text(encoding='utf8'))
+    days=[r for r in calendar['sessions'] if r['date']==day]
+    if (calendar['schemaVersion']!=1 or not calendar['from']<=day<=calendar['to'] or
+        len(days)!=1 or days[0]['open'] is not True):raise ValueError('closed-day')
+    now=time.time_ns()//1000000
+    china=datetime.datetime.fromtimestamp(now/1000,CHINA)
+    minute=china.hour*60+china.minute
+    if china.date().isoformat()!=day or not (575<=minute<695 or 785<=minute<905):raise ValueError('not-closed-slot')
+    return f'{china.hour:02d}{china.minute//5*5:02d}',now
+
+def collect_minute(root,roster,code,day,fund):
+    slot,_=minute_gate(day)
+    directory=safe_path(pathlib.Path(roster)/day)
+    manifest=directory/'roster.json'
+    if not safe_path(manifest).is_file() or manifest.stat().st_size>8000000:raise ValueError('invalid-roster')
+    for file in directory.glob('*.gz'):
+        if not safe_path(file).is_file() or file.stat().st_size>8010000:raise ValueError('invalid-archive')
+    raw=manifest.read_bytes()
+    data=json.loads(raw)
+    archive=runpy.run_path(str(ROOT/'scripts/exchange-roster.py'))
+    members=archive['verified_archive'](directory,day)
+    if code not in members or (data.get('changes') or {}).get('status')=='differences-pending' or manifest.read_bytes()!=raw:
+        raise ValueError('membership')
+    target=private_minutes_dir(private_minutes_dir(root)/day)
+    dest=private_minutes_dir(target/code)/(slot+'.json')
+    guard=target/'.baostock-lock'
+    # A durable slot reservation survives a failed worker. Keep providers
+    # serialized across codes and retain failed attempts for diagnosis.
+    with guard.open('x'):pass
+    try:
+        current,started=minute_gate(day)
+        if current!=slot or type(data['receivedAt']) is not int or data['receivedAt']>started or dest.exists():
+            raise ValueError('slot-or-roster')
+        last=safe_path(target/'.baostock-last')
+        if last.exists() and (not last.is_file() or last.stat().st_size>32 or started-int(last.read_text())<15000):
+            raise ValueError('rate-limit')
+        publish(dest.with_suffix('.attempt'),{'day':day,'code':code,'slot':slot,'startedAt':started})
+        activate(last,started)
+        result=collect('baostock.minute',code,day,day,fund,minute_slot=slot)
+        report={'schemaVersion':1,'mode':'six-photo-source-backups','scope':CATALOG['scope'],'code':code,'start':day,'end':day,
+            'selection':'baostock.minute','slot':slot,'startedAt':started,'rosterHash':hashlib.sha256(raw).hexdigest(),
+            'generatedAt':time.time_ns()//1000000,'canTrade':False,'verifiedLive':False,'paidServicesUsed':False,'sources':[result]}
+        publish(dest,report)
+        print(json.dumps({'id':'baostock.minute','code':code,'day':day,'slot':slot,'status':result['status'],
+            'observedAt':result['observedAt'],'verifiedLive':False}),flush=True)
+    finally:guard.unlink()
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--code',required=True);p.add_argument('--fund-code',default='161725');p.add_argument('--start',required=True);p.add_argument('--end',required=True);p.add_argument('--output');p.add_argument('--refresh-quote-from');p.add_argument('--active-output');p.add_argument('--interval-seconds',type=int,default=0);p.add_argument('--worker',choices=list(ENTRIES));a=p.parse_args();validate(a.code,a.start,a.end,a.fund_code)
+    p=argparse.ArgumentParser();p.add_argument('--code',required=True);p.add_argument('--fund-code',default='161725');p.add_argument('--start',required=True);p.add_argument('--end',required=True);p.add_argument('--output');p.add_argument('--refresh-quote-from');p.add_argument('--active-output');p.add_argument('--interval-seconds',type=int,default=0);p.add_argument('--worker',choices=list(ENTRIES))
+    p.add_argument('--minute-only',metavar='PRIVATE_ROOT',help='单股当日已闭合的 BaoStock 五分钟研究回执，只写独立私有目录')
+    p.add_argument('--roster-root',help='已核实的本地交易所名册根目录')
+    p.add_argument('--minute-slot',help=argparse.SUPPRESS)
+    a=p.parse_args();validate(a.code,a.start,a.end,a.fund_code)
+    if a.minute_only is not None:
+        if not a.minute_only or a.start!=a.end or a.worker or a.minute_slot or a.output or a.active_output or a.refresh_quote_from or a.interval_seconds:
+            raise ValueError('minute-only-mode')
+        os.umask(0o077)
+        collect_minute(a.minute_only,a.roster_root or ROOT/'data/exchange-roster',a.code,a.start,a.fund_code)
+        return
+    if a.roster_root is not None or a.minute_slot is not None and (a.worker!='baostock.minute' or a.start!=a.end or minute_gate(a.start)[0]!=a.minute_slot):
+        raise ValueError('invalid-worker-slot')
     if a.interval_seconds!=0 and not 15<=a.interval_seconds<=3600:raise ValueError('interval')
     if a.refresh_quote_from:
         if a.worker or a.output or not a.active_output:raise ValueError('refresh-mode')
@@ -196,7 +290,7 @@ def main():
     if a.active_output or a.interval_seconds:raise ValueError('refresh-required')
     if a.worker:
         try:
-            with contextlib.redirect_stdout(io.StringIO()):r=worker(a.worker,a.code,a.start,a.end,a.fund_code)
+            with contextlib.redirect_stdout(io.StringIO()):r=worker(a.worker,a.code,a.start,a.end,a.fund_code,a.minute_slot)
         except ModuleNotFoundError:r={'status':'dependency-missing','error':'需要隔离环境安装对应SDK'}
         except Exception as e:r={'status':'unavailable','errorType':type(e).__name__}
         print(json.dumps(r,ensure_ascii=False,allow_nan=False));return

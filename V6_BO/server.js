@@ -16024,8 +16024,12 @@ function marketRecovery(){
   }
   return publicMarketRecovery;
 }
+const drawerAuthority=require('./src/research/shortline-notice-scheduler').noticeAuthorityVersion;
 const readDrawerMinutes=require('./src/research/drawer-minutes').createDrawerMinutes({
   archiveRoot:KLINE_CACHE,session:measureSession,
+  intraday:{rosterFor:day=>exchangeRoster.forDay(day),primary:researchPrimary,
+    localArchive:path.join(__dirname,'data','minute-receipts'),
+    authority:drawerAuthority,capitalOf:require('./src/server/exchange-roster').exchangeCapital},
   referenceOf(code,day){
     const dir=process.env.V6_LOCAL_BREADTH_DIR;
     if(!dir)return null;
@@ -28312,8 +28316,17 @@ function handle(req, res, u, body) {
     if(size!==null&&(!/^[1-9]\d*$/.test(size)||!Number.isSafeInteger(Number(size))))
       return json(res,{ok:false,error:'K线条数须为正整数'});
     if (period==='minute') {
-      return readDrawerMinutes(code,u.searchParams.get('day')).then(result=>json(res,{ok:true,...result,
-        offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null}));
+      const epoch=drawerAuthority();
+      // The isolated desktop owner may inspect a manually supplied local archive.
+      // This does not enable a supplier, a research write or a remote replica.
+      const localOwner=()=>process.env.V6_LOCAL_READONLY_MARKET==='1'&&windowsOwnerRecoveryRequest(req);
+      const localOnly=localOwner();
+      const canReadCurrent=()=>!res.destroyed&&!res.writableEnded&&roleOf(req.__tok,clientIp(req))==='edit'&&
+        (localOnly?localOwner():researchPrimary())&&epoch===drawerAuthority();
+      return readDrawerMinutes(code,u.searchParams.get('day'),canReadCurrent,localOnly).then(result=>{
+        if(result.sessionMode==='intraday'&&result.status==='observed')bindReadRole(req.__tok,canReadCurrent);
+        return json(res,{ok:true,...result,offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null});
+      });
     }
     (async () => {
       try {

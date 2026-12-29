@@ -8,7 +8,7 @@ import {turnoverDetails} from './exchange-turnover.mjs';
 import {checkedClosingPair,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
 import {indexReceiptRows} from './reference-index-read.mjs';
 import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
-import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
+import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,minuteSessionDay,minuteReadout,minuteRefreshAt,previousMinuteIsNewer,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
 import {computeOscillators} from './muse-oscillators.mjs';
 import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
 import {createPoolEvidence,originalRules,ruleCard,stateMovement} from './pool-evidence.mjs';
@@ -3783,8 +3783,9 @@ export function createStockDrawer(ctx) {
  const dailyReceipts=new Map();
  let rebuiltTail=false,precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
- let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false,historyPage=null;
+ let study=null,studyRequest=null,minuteData=null,minuteUntil=0,minuteRequest=0,historyError='',historyIdentity='',historyMore=false,historyPage=null;
  const minuteSlot=h('div',{class:'fy-minute-slot'});
+ let periodControls;
  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
  let dailyFacts=null,basisReview=null;
  const stockRisk=createRiskSummary(ctx,{title:'个股风险与执行约束',autoload:false});stockRisk.hidden=true;
@@ -3845,10 +3846,14 @@ export function createStockDrawer(ctx) {
  }
  function researchTimeline(){return projectStockRadarTimeline({radar:ctx.state?.opportunityRadar,selected:row,code,day:chartDay,canEdit:ctx.role==='edit'&&ctx.canEdit===true});}
  function intraday(){
+  const native=minuteData?.sessionMode==='intraday'?minuteReadout(minuteData,{code,day:chartDay,period:'line'}):null;
+  if(native?.points.length)return section('分时走势',native.basis,
+   priceLine(native.points,'原始分时价格',{timeLabel:p=>p.minute,events:archivedEvents(),maxGapMinutes:native.step}),
+   h('small',{class:'fy-muted'},native.message+' · 缺失分钟及午休不连线'));
   const groups=[...livePoints.values(),archived].filter(x=>x.size).sort((a,b)=>b.size-a.size);
   const points=groups.length?[...groups[0].values()].sort((a,b)=>a.at-b.at):[];
   return section('分时走势',chartDay||'',points.length?priceLine(points,'原始分时价格',{timeLabel:p=>p.minute,events:archivedEvents(),maxGapMinutes:points[0].source.endsWith(' / 5m')?5:1}):h('p',{class:'fy-muted'},minutesPending?'分时记录加载中…':minutesError||'该交易日尚无可核实的分时记录。'),
-   points.length?h('small',{class:'fy-muted'},points[0].source+' · '+points.length+' 个实际观测时点 · 缺失分钟及午休不连线'):null);
+   points.length?h('small',{class:'fy-muted'},points[0].source+' · '+points.length+' 个实际观测时点 · 缺失分钟及午休不连线'+(minutesError?' · '+minutesError:'')):null);
  }
  const overlay=h('div',{class:'fy-drawer-backdrop',hidden:true}),drawer=h('aside',{class:'fy-stock-drawer',role:'dialog','aria-modal':'true','aria-label':'股票研究面板',hidden:true,tabindex:'-1'}),title=h('h2',{class:'fy-drawer-title'}),quote=h('div',{class:'fy-drawer-quote'}),body=h('div',{class:'fy-drawer-body'}),meta=h('p',{class:'fy-quote-time'});
  const expiry=createExpiryRepaint({signal:ctx.signal,repaint:()=>{if(drawer.hidden)return;refreshQuoteLabel();paintSummary({localOnly:true});}});
@@ -3978,16 +3983,18 @@ export function createStockDrawer(ctx) {
     body.replaceChildren(study.host);
    }).catch(error=>{if(!scope.signal.aborted){body.replaceChildren(note(error.message));studyRequest=null;}});
   }else if(tab==='chart'){
-   const focusedPeriod=body.contains(document.activeElement)&&document.activeElement.dataset.period;
-   const controls=h('div',{class:'fy-tabs',role:'group','aria-label':'K线周期'},stockChartPeriods.map(([key,label])=>
+   // A late chart or research reply must not detach a button between pointerdown and click.
+   const controls=periodControls??=h('div',{class:'fy-tabs',role:'group','aria-label':'K线周期'},stockChartPeriods.map(([key,label])=>
     h('button',{type:'button','data-period':key,'aria-pressed':String(period===key),onClick:()=>{
-     if(period!==key)chartInspectionDate=null;
+     const repeat=period===key;
+     if(!repeat)chartInspectionDate=null;
      period=key;paint();body.querySelector('[aria-pressed="true"][data-period]')?.focus({preventScroll:true});
-     if(isMinuteChart(key)&&!minuteRows.length&&!minutesPending)void loadMinutes();
+     if(isMinuteChart(key)&&!minutesPending&&(repeat||!minuteData||Date.now()>=minuteUntil))void loadMinutes();
      if((key==='month'||key==='year')&&historyMore)void loadHistory(true);
     }},label)));
+   for(const control of controls.children)control.setAttribute('aria-pressed',String(period===control.dataset.period));
    const minute=isMinuteChart(period);
-   const intradaySeries=minute?stockMinutePeriod(minuteRows,{code,day:chartDay,period}):null;
+   const intradaySeries=minute&&minuteData?minuteReadout(minuteData,{code,day:chartDay,period}):{rows:[]};
    const bars=minute?intradaySeries.rows:historicalStockPeriod(daily,period);
    const markOutput=h('div',{class:'fy-stack','aria-live':'polite'});
    const events=archivedEvents();
@@ -3995,13 +4002,14 @@ export function createStockDrawer(ctx) {
    const chartTurn=generation,chartPeriod=period;
    const chartActive=()=>!drawer.hidden&&generation===chartTurn&&period===chartPeriod&&tab==='chart';
    const historyEvidence=h('p',{class:'fy-chart-provenance'},minute?
-    intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt):chartDay+' · 暂无可核实的完整分时 K 线':
+    intradaySeries.rows.length?intradaySeries.basis+' · '+intradaySeries.message:
+     intradaySeries.message||minutesError||(minutesPending?'正在读取分钟记录…':chartDay+' · 暂无可核实的完整分时 K 线'):
     '历史记录 · '+(historySource||'待核验')+' · '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'复权口径待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知'));
    if(!minute&&historyPage)historyEvidence.append(' · '+dailyPageLabel(historyPage));
    if(!minute&&rebuiltTail)historyEvidence.append(' · 末根按收盘快照校正，不作原始学习样本');
    else if(!minute&&daily.at(-1)?.sourceKind==='ths-realhead-close')
     historyEvidence.append(' · 末根为同花顺盘后快照，腾讯收盘交叉核对，仅供历史研究');
-   const status=minute?(minutesPending?'正在读取分时记录…':minutesError):historyPending?'正在读取日线记录…':historyError;
+   const status=minute?null:historyPending?'正在读取日线记录…':historyError;
    const indicatorView=period==='day'&&bars.length?h('p',{class:'fy-muted','data-stock-oscillators':code}):null;
    function updateIndicators(date){
     if(!indicatorView)return;
@@ -4022,7 +4030,7 @@ export function createStockDrawer(ctx) {
    maObserver?.disconnect();maObserver=null;
    const applyMa=()=>plot.querySelectorAll('polyline')
     .forEach(line=>{line.style.display=maVisible?'':'none';});
-   const maToggle=!minute&&bars.length?h('button',{type:'button',class:'fy-button quiet',
+   const maToggle=(!minute||bars.some(r=>Number.isFinite(r.ma5)))&&bars.length?h('button',{type:'button',class:'fy-button quiet',
     'data-ma-toggle':'','aria-pressed':String(maVisible),
     onClick:event=>{maVisible=!maVisible;
      event.currentTarget.setAttribute('aria-pressed',String(maVisible));
@@ -4042,14 +4050,15 @@ export function createStockDrawer(ctx) {
     h('p',{},'当日收盘 '+check.adjustedClose+' 元 · 报价 '+check.price+' 元 · 上报涨幅 '+check.reportedPct+'% · 按行情前收复算 '+check.changePct+'%'),
     h('p',{},check.source+' · 报价时点 '+dateTime(check.quoteAt)+' · 报价取得 '+dateTime(check.receivedAt)+' · 日线取得 '+dateTime(check.historyReceivedAt)),
     h('p',{},'仅供历史核对，证券简称标记不能证明分红金额。'));
-   body.replaceChildren(...[controls,maToggle,historyEvidence,comparison,status&&note(status),
+   if(body.firstChild!==controls)body.replaceChildren(controls);
+   else while(controls.nextSibling)controls.nextSibling.remove();
+   body.append(...[maToggle,historyEvidence,comparison,status&&note(status),
     ...(bars.length?[plot]:[]),indicatorView,markOutput,
     bars.length&&h('p',{class:'fy-muted'},bars.length+' 根 · '+(minute?'缺时点不补造；午休分开':period==='day'?'原始日线':'按原日线聚合；首末周期可能不完整')),
-    minute?(!minutesPending&&!bars.length&&button('重试分时周期',()=>loadMinutes(),'quiet')):
+    minute?(!minutesPending&&!bars.length&&!intradaySeries.waiting&&button('重试分时周期',()=>loadMinutes(),'quiet')):
      historyError?button('重试当前周期',()=>loadHistory(daily.length>0),'quiet'):
      historyMore&&button('加载更早的历史',()=>loadHistory(true),'quiet'),
     ...(!minute?[minuteSlot]:[])].filter(Boolean));
-   if(focusedPeriod===period)controls.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
    const timeline=researchTimeline();
    if(timeline.events.length)body.append(h('details',{class:'fy-details fy-stock-timeline-disclosure'},h('summary',{},'查看个股研究时间轴 · '+timeline.events.length+' 条原记录'),stockRadarTimelineView(timeline)));
    if(events.length)body.append(h('details',{class:'fy-details'},h('summary',{},'查看原图表归档标记 · '+events.length),
@@ -4165,24 +4174,48 @@ export function createStockDrawer(ctx) {
    body.replaceChildren(section('个股诊断','主动读取现有分析，不产生交易',empty('尚未读取诊断结果','点击读取后显示已有分析和风险。'),analyze));
   }
  }
- async function loadMinutes(){
-  const day=chartDay,turn=generation,request=controller;
-  if(!day||Date.parse(day+'T15:00:00+08:00')>Date.now()||minutesPending)return;
+ function clearMinuteRead(){
+  minuteRequest++;minutesPending=false;minuteData=null;minuteUntil=0;minutesError='';
+  archived=new Map();chartInspectionDate=null;
+ }
+ async function loadMinutes(background=false) {
+  const day=chartDay,turn=generation,request=controller,symbol=code;
+  if(!day||minutesPending||request.signal.aborted||drawer.hidden)return;
+  const serial=++minuteRequest,prior=minuteData;
+  const current=()=>serial===minuteRequest&&!request.signal.aborted&&turn===generation&&day===chartDay&&code===symbol&&!drawer.hidden;
   minutesPending=true;minutesError='';
-  if(tab==='chart'&&isMinuteChart(period))paint();
+  if(!background&&tab==='chart'&&isMinuteChart(period))paint();
+  let changed=true;
   try{
-   const query=new URLSearchParams({code,period:'minute',day});
+   const query=new URLSearchParams({code:symbol,period:'minute',day});
    const result=await ctx.api('/api/kline?'+query,{signal:request.signal,timeoutMs:25000});
-   if(request.signal.aborted||turn!==generation||day!==chartDay)return;
-   if(result.code===code&&result.day===day){
-    minuteRows=Array.isArray(result.minuteBars)?result.minuteBars:[];
-    const points=archivePoints(minuteRows,code,day);
+   if(!current())return;
+   const view=minuteReadout(result,{code:symbol,day,period:'line'});
+   if(previousMinuteIsNewer(prior,result))throw Error('分钟回执时间倒退');
+   if(result.code!==symbol||result.day!==day||!result.ok||result.sessionMode==='intraday'&&result.status==='observed'&&!view.rows.length)
+    throw Error('分时证券、日期或原始凭据不符');
+   minuteData=result;
+   minuteUntil=minuteRefreshAt(result);
+   if(result.sessionMode!=='intraday'&&result.status==='observed'){
+    const points=archivePoints(result.minuteBars,code,day);
     if(points.size>archived.size)archived=points;
-    if(result.offlineTheme){offlineTheme=result.offlineTheme;paintSummary();}
-    if(['busy','unavailable'].includes(result.status))minutesError='本次分时读取未完成，已保留现有观测。';
+   }else archived=new Map();
+   if(result.offlineTheme){offlineTheme=result.offlineTheme;paintSummary();}
+   if(result.status!=='observed')minutesError=view.message;
+   if(background&&prior?.rawHash&&prior.rawHash===result.rawHash&&prior.receivedAt===result.receivedAt&&
+      prior.expectedBars===result.expectedBars&&prior.refreshStatus===result.refreshStatus&&
+      prior.capital?.sourceHash===result.capital?.sourceHash)changed=false;
+  }catch(error){
+   if(current()){
+    minuteData=null;archived=new Map();minuteUntil=Date.now()+15000;
+    minutesError=error.status===401||error.status===403?'当前身份无权读取分钟记录。':'本次分时回执未通过核验，请重读。';
    }
-  }catch(error){if(turn===generation&&!request.signal.aborted&&day===chartDay)minutesError='分时来源本次未响应。';}
-  finally{if(turn===generation&&!request.signal.aborted&&day===chartDay){minutesPending=false;if(tab==='chart'){if(isMinuteChart(period))paint();else updateReadout(minuteSlot,intraday());}}}
+  }finally{
+   if(current()){
+    minutesPending=false;
+    if(changed&&tab==='chart'){if(isMinuteChart(period))paint();else updateReadout(minuteSlot,intraday());}
+   }
+  }
  }
  async function loadHistory(older=false) {
   const turn=generation,currentController=controller;if(!code||older&&daily.length&&!historyPage?.cursor)return;
@@ -4342,6 +4375,9 @@ export function createStockDrawer(ctx) {
   refreshQuoteLabel();
   paintSummary();
   if(row?.historicalClose)return;
+  if(tab==='chart'&&!document.hidden&&!minutesPending&&minuteUntil&&Date.now()>=minuteUntil&&
+     (minuteData?.sessionMode==='intraday'||!minuteData)&&
+     !row?.decisionPlan&&!row?.historicalStrategyArchive)void loadMinutes(true);
   const next=ctx.findStock(code);
   // A decision is pinned to its original symbol and trading date. Midnight or
   // an arriving next-session quote must not silently move the linked plan.
@@ -4364,7 +4400,8 @@ export function createStockDrawer(ctx) {
   const newDay=reviewDate(ctx.state?.marketClock?.day),stamp=quoteAt(next);
   if(newDay&&newDay!==chartDay&&ctx.state?.marketClock?.trading===true&&Number.isSafeInteger(stamp)&&stamp>0&&stamp<=Date.now()&&
     new Date(stamp+28800000).toISOString().slice(0,10)===newDay){
-   chartDay=newDay;livePoints=ctx.quoteTrail?.read(code,newDay)||new Map();archived=new Map();themes=[];minutesPending=false;minutesError='';paintResearchActions();
+   chartDay=newDay;livePoints=ctx.quoteTrail?.read(code,newDay)||new Map();clearMinuteRead();themes=[];paintResearchActions();
+   if(tab==='chart'){paint();void loadMinutes();}
   }
   displayQuote(next);
  }
@@ -4394,7 +4431,7 @@ export function createStockDrawer(ctx) {
   try{
    const [{stockCheckAt},{linkedPage,sampleFor},{activeBook}]=await Promise.all([import('./shortline-host.mjs'),import('./shortline/context.mjs'),import('./shortline/book-session.mjs')]);
    const book=activeBook();if(!current())return;
-   const snapshot=await stockCheckAt(ctx,symbol,sourceRow,signal);
+   const snapshot=await stockCheckAt(ctx,symbol,sourceRow,signal,chartDay);
    if(!current())return;
    if(activeBook()!==book||!snapshot||snapshot.code!==symbol){shortline.replaceChildren(note('本股没有当前研究账户的同期校验记录。'));return;}
    function openResearch(page,strategy){
@@ -4451,8 +4488,10 @@ export function createStockDrawer(ctx) {
     (pendingBinding??=stockCloseBinding(state,nextCode,url=>ctx.api(url,{signal}),selection).catch(error=>{pendingBinding=null;throw error;}));
   chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
    (Number.isSafeInteger(quoteDay)&&quoteDay>0&&quoteDay<=Date.now()?new Date(quoteDay+28800000).toISOString().slice(0,10):reviewDate(state.marketClock?.day))||'';
+  if(!row.historicalClose&&!row.historicalOnly&&!row.decisionPlan&&!row.historicalStrategyArchive&&!row.poolDay)
+   chartDay=minuteSessionDay(state,chartDay);
   paintResearchActions();expiry.watch([]);displayedQuoteAt=null;displayedObservation=null;quotePrefix='';
-  historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
+  historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;clearMinuteRead();offlineTheme='';themes=[];livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
   conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
   title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;

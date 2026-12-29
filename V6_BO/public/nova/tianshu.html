@@ -879,10 +879,16 @@ summary:focus-visible,button:focus-visible,.rowlink:focus-visible{outline:2px so
 #kMeta:empty,#kline:empty{display:none}
 #stockRetries:empty{display:none}
 #stockRetries{display:flex;gap:6px;flex-wrap:wrap}
-#kMeta{font-family:var(--sans)}
+#kMeta{font-family:var(--sans);white-space:normal;line-height:1.45;overflow-wrap:anywhere}
+#chartReadout{line-height:1.6;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 body.mobi #kTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 body.mobi #kTabs button{padding-inline:4px;border-radius:10px}
 body.mobi #kTabs span{grid-column:1/-1}
+body.mobi #kTabs:has([data-k="line"]){grid-template-columns:repeat(20,minmax(0,1fr));column-gap:4px}
+body.mobi #kTabs:has([data-k="line"]) button{grid-column:span 5;padding-inline:1px;min-width:0}
+body.mobi #kTabs:has([data-k="line"]) button:nth-of-type(n+5){grid-column:span 4}
+body.mobi #kTabs:has([data-k="line"]) span{display:none}
+body.mobi #kTabs button{scroll-margin-block:calc(var(--topbar-h) + 8px) var(--bottom-clear)}
 body.mobi #channelCard .kv{grid-template-columns:minmax(0,1fr)}
 body.mobi #channelCard .kv dd{text-align:left}
 body.mobi #view-more table,body.mobi #cardIndex{display:block}
@@ -1441,12 +1447,12 @@ body.desk .desk-identity{flex:none}
       <article class="card hero">
         <div class="card-head"><span class="card-title" style="font-size:16px">K线图</span>
           <span class="stamp ready" id="kMeta">日K · 前复权 · 单位：元</span></div>
-        <svg id="kline" viewBox="0 0 640 250" style="width:100%;height:auto" role="img" aria-label="演示K线图，带日期与价格刻度"></svg>
-        <div class="chart-readout" id="chartReadout">点选任意一根K线或琥珀策略标记，读取日期与开高低收（演示数据）。</div>
-        <div class="tabs" style="margin:12px 0 0" id="kTabs">
+        <div class="tabs" style="margin:0 0 10px" id="kTabs">
           <button class="active" data-k="day">日K</button><button data-k="month">月K</button><button data-k="year">年K</button>
           <span class="small muted" style="align-self:center">前复权 · 价格单位元 · 琥珀点为策略标记，可点选追溯信号 · 历史不足时明示缺口，不补造蜡烛</span>
         </div>
+        <svg id="kline" viewBox="0 0 640 250" style="width:100%;height:auto" role="img" aria-label="演示K线图，带日期与价格刻度"></svg>
+        <div class="chart-readout" id="chartReadout">点选任意一根K线或琥珀策略标记，读取日期与开高低收（演示数据）。</div>
         <div class="card-src">数据入口：TianShuAPI.stock() / kline() · 后端路径待核 · 冻结信号跟踪与公告在下方</div>
       </article>
 
@@ -4401,36 +4407,47 @@ window.TIANSHU_CLUES = [
       if (i < 0) return Promise.resolve(envelope(null, "empty", { code: "NOT_FOUND", message: "未找到该证券（演示名册）" }));
       return mockEnv({ index: i, stock: MOCK.stocks[i], status: MOCK.stockStatus[i], fresh: MOCK.stockFresh[i] });
     },
+    minuteSessionDay:function(receipt,fallback){return chartPeriods.minuteSessionDay(receipt,fallback)},
     kline: function(code, period,binding,selectedMarks,chartDay,page){
-      if(CFG.mode==="live"&&chartPeriods.isMinuteChart(period)){
+      if(CFG.mode==="live"&&(period==="line"||chartPeriods.isMinuteChart(period))){
         var day=binding?.day||chartDay;
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return Promise.resolve(envelope(null,"error",{message:"缺少已确认的日线日期，请先读取日K"}));
-        var cached=page?.minute?.data?.day===day&&!page.missingPeriods?.has(period);
-        var minute=cached?Promise.resolve(page.minute):
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return Promise.resolve(envelope(null,"error",{message:"交易日未核实，请先重读行情"}));
+        const prior=page?.minute?.data,cached=prior?.code===code&&prior.day===day&&Date.now()<page.minuteUntil&&!page.missingPeriods?.has(period);
+        const turn=page?(page.minuteTurn=(page.minuteTurn||0)+1):0;
+        const minute=cached?Promise.resolve(page.minute):
           selectedRead(CFG.endpoints.kline+"?code="+encodeURIComponent(code)+"&period=minute&day="+day,"分时K线",page?.owner);
         return minute.then(function(env){
-          if(env.status==="error")return env;
+          if(page&&(turn!==page.minuteTurn||page.owner?.aborted))
+            return envelope(null,"error",{code:"CANCELLED",message:"已切换分钟选择"});
+          if(page&&!cached&&!page.minute)page.minuteUntil=Date.now()+15000;
+          if(env.status==="error"){if(page)page.minute=null;return env;}
           var d=env.data;
-          if(!closeStock.stockReceiptMatches(d,code)||d.day!==day)
-            return envelope(null,"error",{message:"分时证券或交易日不符，已隔离"});
-          var series=chartPeriods.stockMinutePeriod(d.minuteBars,{code:code,day:day,period:period});
-          if(d.status!=="observed"||!series.rows.length){
-            // Keep the valid shorter periods, but allow a click on the
-            // incomplete interval to re-read only the minute archive.
-            if(cached&&page.minute===env)(page.missingPeriods??=new Set()).add(period);
-            return envelope(null,"error",{message:day+" 缺少完整"+parseInt(period,10)+"分钟区间，请点周期重试"});
+          if(!closeStock.stockReceiptMatches(d,code)||d.day!==day||chartPeriods.previousMinuteIsNewer(prior,d)){
+            if(page)page.minute=null;
+            return envelope(null,"error",{message:"分时证券、交易日或回执顺序不符，已隔离"});
+          }
+          var series=chartPeriods.minuteReadout(d,{code,day,period});
+          // A missing historical period is individually retryable. Do not
+          // discard a valid shorter period or replace it with an older read.
+          if(d.sessionMode!=="intraday"){
+            if(!series.rows.length){
+              if(cached&&page.minute===env)(page.missingPeriods??=new Set()).add(period);
+              return envelope(null,"error",{message:series.message});
+            }
+            if(prior?.day===day&&series.receivedAt<page.minuteAt)
+              return envelope(null,"error",{message:day+" 分钟档案时点倒退，请重读该周期"});
           }
           if(page&&!cached){
-            if(page.minute?.data?.day===day&&series.receivedAt<page.minuteAt)
-              return envelope(null,"error",{message:day+" 分钟档案时点倒退，请点周期重试"});
             page.minute=env;page.minuteAt=series.receivedAt;page.missingPeriods?.clear();
+            page.minuteUntil=chartPeriods.minuteRefreshAt(d);
           }
+          if(!series.rows.length)return envelope(null,series.waiting?"waiting":"empty",{message:series.message});
           var vmax=Math.max(...series.rows.map(x=>x.volume||0))||1;
-          var candles=series.rows.map(x=>({label:x.date,o:x.open,h:x.high,l:x.low,c:x.close,
-            volume:x.volume,v:x.volume==null?null:x.volume/vmax*1.3,pct:(x.close/x.open-1)*100}));
-          return envelope({code:code,period:period,unit:"元",candles:candles,
-            adjust:"未复权 · "+series.source+" · "+series.step+"分钟原档 · 完整区间 "+candles.length+"/"+(240/parseInt(period,10)),
-            marks:null},"ok",null,series.receivedAt);
+          var candles=series.rows.map(x=>({label:x.date,o:x.open,h:x.high,l:x.low,c:x.close,gap:x.gap,
+            volume:x.volume,v:x.volume==null?null:x.volume/vmax*1.3,pct:(x.close/x.open-1)*100,
+            amount:x.amount,turnover:x.turnover,ma5:x.ma5,ma10:x.ma10,ma20:x.ma20}));
+          return envelope({code,period,unit:"元",candles,adjust:series.basis,minuteNote:series.message,
+            marks:[]},"ok",null,series.receivedAt);
         });
       }
       if (CFG.mode === "live") {
@@ -7561,6 +7578,7 @@ async function fetchChan(c,manual){
       const codes=visibleQuoteTargets().map(t=>t.code).join(",");
       if(!c.fromStream||c.displayCodes!==codes)viewQuotes?.request(true);
       c.fromStream=false;
+      if(typeof refreshMinuteChart==='function')refreshMinuteChart();
     }
     if(c===chKey&&c.changedDuringRead){
       c.changedDuringRead=false;
@@ -8504,10 +8522,11 @@ renderSearch("");
 
 if(isLive()){
   var monthTab=$("#kTabs [data-k=month]");
-  [["week","周K"],["5m","5分钟"],["15m","15分钟"],["30m","30分钟"],["60m","60分钟"]].forEach(function(pair){
+  [["week","周K"],["line","分时"],["5m","5分钟"],["15m","15分钟"],["30m","30分钟"],["60m","60分钟"]].forEach(function(pair){
     var b=document.createElement("button");b.dataset.k=pair[0];b.textContent=pair[1];
     $("#kTabs").insertBefore(b,pair[0]==="week"?monthTab:$("#kTabs span"));
   });
+  $$("#kTabs button").forEach(function(b){b.setAttribute("aria-pressed",String(b.classList.contains("active")))});
   $("#kTabs span").textContent="价格单位元 · 分钟线未复权，仅显示完整区间 · 日线聚合口径见图上方";
   $("#kline").setAttribute("aria-label","个股K线图，带日期与价格刻度");
 }
@@ -8542,7 +8561,14 @@ function showSelectedChart(searchOnly=false){
   $("#kTabs").dataset.loaded="1";
   drawKline();
 }
-async function drawKline(marksOnly=false){
+function refreshMinuteChart(){
+  if(!kPage||!currentStock||kPage.code!==currentStock.code||!editorMenu()||paused||document.hidden||
+     !$("#view-stock").classList.contains("active")||kPage.owner?.aborted||kPage.minutesBusy||
+     !(kPeriod==="line"||kPeriod.endsWith("m"))||!kPage.minuteUntil||Date.now()<kPage.minuteUntil)return;
+  if(currentStock.binding||kPage.minute?.data?.sessionMode!=="intraday")return;
+  void drawKline(false,true);
+}
+async function drawKline(marksOnly=false,background=false){
   var today=new Date(Date.now()+28800000).toISOString().slice(0,10);
   var generation=currentStock?.binding?.snapshot||currentReceipt?.dashboard?.snapshotVersion;
   if(!kPage||kPage.code!==currentStock?.code||kPage.day!==today||kPage.generation!==generation){
@@ -8554,26 +8580,41 @@ async function drawKline(marksOnly=false){
       marksReady(){if(this===kPage&&this.code===currentStock?.code)drawKline(true)}};
   }
   var page=kPage;
-  if(marksOnly&&(!page.daily||!kCandles.length||kPeriod.endsWith("m")))return;
+  const minute=kPeriod==="line"||kPeriod.endsWith("m");
+  if(marksOnly&&(!page.daily||!kCandles.length||minute))return;
   var seq=++kReqSeq;
-  if(!marksOnly){
+  const shown=background&&minute&&page.minute?.data;
+  if(!marksOnly&&!shown){
     kCandles=[];kBasis="";
     $("#kline").replaceChildren();
     $("#kMeta").textContent="";
   }
   if(!currentStock){$("#chartReadout").textContent="个股未接通：暂无K线数据。";return}
   var code=currentStock.code,period=kPeriod;
-  function active(){return page===kPage&&seq===kReqSeq&&currentStock?.code===code&&period===kPeriod}
-  if(!marksOnly)$("#chartReadout").textContent="正在读取 "+code+" 的K线…";
-  // A minute selection can overtake its first daily read. Share the same
-  // receipt and use the confirmed trade date, never the previous symbol's.
-  if(isLive()&&period.endsWith("m")&&!currentStock.binding&&!kDay){
-    var daily=await TianShuAPI.kline(code,"day",null,currentStock.marks,null,page);
-    if(!active())return;
-    if(daily.status==="ok")kDay=daily.data?.raw?.rows?.at(-1)?.date||null;
+  function active(){return bootView.isConnected&&!page.owner?.aborted&&page===kPage&&seq===kReqSeq&&
+    currentStock?.code===code&&period===kPeriod}
+  if(!marksOnly&&!shown)$("#chartReadout").textContent="正在读取 "+code+" 的K线…";
+  // An active session has its own date. Do not substitute yesterday's daily
+  // close, and do not hold an observed interval behind a slow daily read.
+  var requestedDay=kDay;
+  if(isLive()&&minute&&!currentStock.binding){
+    requestedDay=TianShuAPI.minuteSessionDay(currentReceipt,kDay);
+    if(!requestedDay){
+      var daily=await TianShuAPI.kline(code,"day",null,currentStock.marks,null,page);
+      if(!active())return;
+      if(daily.status==="ok")kDay=daily.data?.raw?.rows?.at(-1)?.date||null;
+      requestedDay=TianShuAPI.minuteSessionDay(currentReceipt,kDay);
+    }
   }
-  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks,kDay,page);
+  if(!minute&&page.minutesBusy)page.minuteTurn++;
+  page.minutesBusy=minute;
+  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks,requestedDay,page);
   if(!active())return;
+  page.minutesBusy=false;
+  if(shown&&env.data?.candles?.length&&shown.rawHash&&shown.rawHash===page.minute?.data?.rawHash&&
+    shown.receivedAt===page.minute.data.receivedAt&&shown.through===page.minute.data.through&&
+    shown.refreshStatus===page.minute.data.refreshStatus&&env.data.minuteNote===page.minuteNote)return;
+  page.minuteNote=env.data?.minuteNote;
   var svg=$("#kline");
   if(marksOnly){
     // Supplemental algorithm marks may arrive after a candle was selected.
@@ -8590,7 +8631,8 @@ async function drawKline(marksOnly=false){
   if(env.status==="error"||!env.data||!env.data.candles||!env.data.candles.length){
     kCandles=[];svg.innerHTML="";
     $("#chartReadout").textContent=(env.error?env.error.message:"K线暂无数据（历史不足/缺K/停牌时明示，不补造蜡烛）");
-    $("#kMeta").textContent=env.status==="error"?"K 线读取失败":"暂无可用 K 线";$("#kMeta").className="stamp error";
+    $("#kMeta").textContent=env.status==="waiting"?"等待闭合":env.status==="error"?"K 线读取失败":minute?"分钟数据待核验":"暂无可用 K 线";
+    $("#kMeta").className=env.status==="error"?"stamp error":"stamp warn";
     return;
   }
   if(env.data.raw?.rows?.length)kDay=env.data.raw.rows.at(-1).date;
@@ -8599,19 +8641,28 @@ async function drawKline(marksOnly=false){
   paintKline(svg,raw,period);
   var last=kCandles[kCandles.length-1],pname=$("#kTabs [data-k='"+period+"']")?.textContent||period;
   kBasis=pname+" · "+env.data.adjust;
+  $("#chartReadout").dataset.period=period;
   $("#chartReadout").textContent="最新一根 "+last.label+" · 开 "+last.o.toFixed(2)+" 高 "+last.h.toFixed(2)+
     " 低 "+last.l.toFixed(2)+" 收 "+last.c.toFixed(2)+" "+env.data.unit+
-    (isLive()?(Number.isSafeInteger(last.volume)?" · 成交量 "+last.volume+" 股":" · 成交量未知"):"")+"（"+kBasis+(last.coverage||"")+
-    (TIANSHU_CONFIG.mode==="live"?"":" · 演示")+"）";
+    (isLive()?(Number.isSafeInteger(last.volume)?" · 成交量 "+last.volume+" 股":" · 成交量未知"):"")+
+    (minute?minuteNumbers(last)+" · "+env.data.minuteNote:"（"+kBasis+(last.coverage||"")+(isLive()?"":" · 演示")+"）");
   $("#kMeta").className="stamp";
-  $("#kMeta").textContent=kBasis+" · 单位："+env.data.unit+
+  $("#kMeta").textContent=kBasis+(minute?"":" · 单位："+env.data.unit)+
     (env.data.marks===null?" · 策略标记待核":"")+
     (env.data.raw?.rows?.at(-1)?.sourceKind==="ths-realhead-close"?" · 末根为同花顺盘后快照，腾讯核对，仅供研究":"")+
     (TIANSHU_CONFIG.mode==="live"?"":" · 演示");
 }
+function minuteNumbers(c){
+  const number=v=>Number.isFinite(v)?v.toLocaleString("zh-CN",{maximumFractionDigits:6}):"";
+  const ma=[5,10,20].filter(n=>Number.isFinite(c["ma"+n])).map(n=>"MA"+n+" "+number(c["ma"+n]));
+  return " · 成交额"+(number(c.amount)?" "+number(c.amount)+" 元":"未知")+
+    " · 换手"+(number(c.turnover)?" "+number(c.turnover)+"%":"未知")+(ma.length?" · "+ma.join(" · "):"");
+}
 function paintKline(svg,raw,period){
   kPlotWidth=svg.clientWidth||$("#chartReadout").offsetWidth;
+  const line=period==="line",minute=line||period.endsWith("m");
   var width=kPlotWidth||320,n=raw.length,i;
+  svg.setAttribute("aria-label",line?"个股分时，按原始区间收盘价显示":"个股K线图，带日期与价格刻度");
   var lo=Math.min.apply(null,raw.map(function(r){return r.l})),
       hi=Math.max.apply(null,raw.map(function(r){return r.h}));
   var padV=(hi-lo)*0.12||1;lo-=padV;hi+=padV;
@@ -8628,15 +8679,18 @@ function paintKline(svg,raw,period){
     html+="<line x1='"+X0+"' y1='"+y+"' x2='"+X1+"' y2='"+y+"' stroke='var(--line-soft)' stroke-width='1'/>";
     html+="<text x='"+(X0-6)+"' y='"+(y+4)+"' font-size='12' fill='var(--muted)' text-anchor='end' font-family='var(--mono)'>"+v.toFixed(2)+"</text>";
   }
-  var pts=[],hasVolume=raw.some(function(row){return row.v!=null});
+  var hasVolume=raw.some(function(row){return row.v!=null});
   raw.forEach(function(r,i2){
     var cx=X0+step*i2+step/2,x=cx-bw/2;
     var col=r.c>=r.o?"var(--scarlet)":"var(--mint)";
-    pts.push(cx+","+Y((r.o+r.c)/2));
     html+="<g data-candle='"+i2+"' style='cursor:pointer'>";
     html+="<rect x='"+(X0+step*i2)+"' y='"+Y0+"' width='"+step+"' height='"+(VY1-Y0)+"' fill='transparent'/>";
-    html+="<line x1='"+cx+"' y1='"+Y(r.h)+"' x2='"+cx+"' y2='"+Y(r.l)+"' stroke='"+col+"' stroke-width='1.4'/>";
-    html+="<rect x='"+x+"' y='"+Y(Math.max(r.o,r.c))+"' width='"+bw+"' height='"+Math.max(2,Math.abs(Y(r.o)-Y(r.c)))+"' fill='"+col+"' rx='1.5'/>";
+    if(line){
+      html+="<circle cx='"+cx+"' cy='"+Y(r.c)+"' r='"+(n>80?1.2:2.5)+"' fill='var(--sky)'/>";
+    }else{
+      html+="<line x1='"+cx+"' y1='"+Y(r.h)+"' x2='"+cx+"' y2='"+Y(r.l)+"' stroke='"+col+"' stroke-width='1.4'/>";
+      html+="<rect x='"+x+"' y='"+Y(Math.max(r.o,r.c))+"' width='"+bw+"' height='"+Math.max(2,Math.abs(Y(r.o)-Y(r.c)))+"' fill='"+col+"' rx='1.5'/>";
+    }
     if(hasVolume&&r.v==null&&step>=10)html+="<text x='"+cx+"' y='"+VY1+"' text-anchor='middle' font-size='10' fill='var(--muted)'><title>成交量未知</title>—</text>";
     else if(r.v!=null){
     var vh=(VY1-VY0)*Math.min(1,r.v/1.3);
@@ -8645,12 +8699,31 @@ function paintKline(svg,raw,period){
     if(r.mark)html+="<circle data-mark='"+i2+"' cx='"+cx+"' cy='"+(Y(r.h)-10)+"' r='4' fill='var(--amber)' stroke='var(--bg)' stroke-width='1.2'><title>策略标记"+(isLive()?"（/api/kline-marks）":"（演示）")+"</title></circle>";
     html+="</g>";
   });
-  html+="<polyline fill='none' stroke='var(--sky)' stroke-width='1.6' opacity='.7' points='"+pts.join(" ")+"' pointer-events='none'/>";
+  function pathFor(value,color){
+    let pts=[];
+    const finish=()=>{
+      if(pts.length>1)html+="<polyline fill='none' stroke='"+color+"' stroke-width='1.6' points='"+pts.join(" ")+"' pointer-events='none'/>";
+      pts=[];
+    };
+    raw.forEach((r,index)=>{
+      const v=value(r);
+      if(r.gap||!Number.isFinite(v))finish();
+      if(Number.isFinite(v))pts.push((X0+step*(index+.5))+","+Y(v));
+    });
+    finish();
+  }
+  // Never bridge unavailable periods or the lunch break.
+  if(line)pathFor(r=>r.c,"var(--sky)");
+  else if(minute){
+    pathFor(r=>r.ma5,"var(--sky)");
+    pathFor(r=>r.ma10,"var(--amber)");
+    pathFor(r=>r.ma20,"var(--muted)");
+  }else pathFor(r=>(r.o+r.c)/2,"var(--sky)");
   if(hasVolume)html+="<text x='"+(X0-6)+"' y='"+(VY1+4)+"' font-size='12' fill='var(--muted)' text-anchor='end'>量</text>";
   if(!hasVolume){
     html+="<text x='"+X0+"' y='"+VY1+"' font-size='12' fill='var(--muted)'>成交量未知</text>";
   }
-  var minute=period.endsWith("m"),labelWidth=minute?46:84;
+  var labelWidth=minute?46:84;
   function tickX(index){
     return Math.max(labelWidth/2,Math.min(width-labelWidth/2,X0+step*(index+0.5)));
   }
@@ -8674,16 +8747,18 @@ $("#kline").addEventListener("click",function(e){
     (Number.isFinite(c.previousPct)?" · 较前收 "+fmtPct(c.previousPct):"")+" · 开盘至收盘 "+fmtPct(c.pct)+
     (isLive()?(Number.isSafeInteger(c.volume)?" · 成交量 "+c.volume+" 股":" · 成交量未知"):
       (typeof c.volume==="number"&&c.volume?" · 量 "+c.volume.toLocaleString():""))+
-    "（"+kBasis+(c.coverage||"")+(isLive()?"":" · 演示")+"）";
+    (kPeriod==="line"||kPeriod.endsWith("m")?minuteNumbers(c)+" · "+(kPage?.minuteNote||kBasis):
+      "（"+kBasis+(c.coverage||"")+(isLive()?"":" · 演示")+"）");
 });
 if(!isLive())drawKline();
 $("#kTabs").addEventListener("click",function(e){
 var b=e.target.closest("[data-k]");if(!b)return;
-$$("#kTabs button").forEach(function(x){x.classList.toggle("active",x===b)});
+$$("#kTabs button").forEach(function(x){x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b))});
+if(kPeriod===b.getAttribute("data-k")&&kPage)kPage.minuteUntil=0;
 kPeriod=b.getAttribute("data-k");
 if(isLive()&&currentStock)$("#kTabs").dataset.loaded="1";
 drawKline();
-toast("已选择"+b.textContent+(TIANSHU_CONFIG.mode==="live"?"":"（演示数据）"));
+if(!isLive())toast("已选择"+b.textContent+"（演示数据）");
 });
 var returnCtx=null,stockReqSeq=0,stockOwner=null;
 // Browser history holds only opaque navigation keys. The list, selection
@@ -8791,9 +8866,9 @@ function beginStockSelection(cur,originY){
   // 同股隔日/换池重开也清除旧证据（M6）：每次 openStock 成功都作废研究卡旧读数。
   resetReads(["C17","C24","C26","C28","C29","C40"]);
   retireChart();
-  if(kPeriod.endsWith("m")){
+  if(kPeriod==="line"||kPeriod.endsWith("m")){
     kPeriod="day";
-    $$("#kTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.k==="day")});
+    $$("#kTabs button").forEach(function(b){b.classList.toggle("active",b.dataset.k==="day");b.setAttribute("aria-pressed",String(b.dataset.k==="day"))});
   }
 }
 function stopStockReads(){

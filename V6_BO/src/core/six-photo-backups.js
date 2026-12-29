@@ -129,7 +129,17 @@ function normalize(e, source, report, now) {
   }
   return out;
 }
-function buildBank(report, now=Date.now()) {
+function buildBank(report,now=Date.now()){
+  return validateBank(report,now,entries);
+}
+// Only the dedicated operator receipt permits one entry. The normal bank
+// must still contain every configured source exactly once.
+function buildBaoStockMinuteBank(report,now){
+  const id='baostock.minute';
+  if(report?.selection!==id||report.start!==report.end)throw Error('minute-selection');
+  return validateBank(report,now,new Map([[id,entries.get(id)]]));
+}
+function validateBank(report,now,entries) {
   if(!clock(now)||!report||negativeQuote(report)||report.schemaVersion!==1||report.mode!=='six-photo-source-backups'||report.scope!==catalog.scope||report.canTrade!==false||report.verifiedLive!==false||report.paidServicesUsed!==false||!clock(report.generatedAt)||report.generatedAt>now||!Array.isArray(report.sources)||report.sources.length!==entries.size||new Set(report.sources.map(x=>x?.id)).size!==entries.size||!/^(?:60|68|00|30)\d{4}$/.test(report.code))throw Error('bank');
   date(report.start);date(report.end);if(report.start>report.end||report.end>new Date(report.generatedAt+28800000).toISOString().slice(0,10))throw Error('range');
   const sources=report.sources.map(s=>{
@@ -195,4 +205,4 @@ function photoQuoteFallback(codes,file=process.env.V6_SIX_PHOTO_FILE,now=Date.no
   }
   return rows;
 }
-module.exports={buildBank,readSixPhotoBank,selectBackup,photoQuoteFallback};
+module.exports={buildBank,buildBaoStockMinuteBank,readSixPhotoBank,selectBackup,photoQuoteFallback};

@@ -1,6 +1,9 @@
 'use strict';
 
 const fs=require('node:fs');
+const path=require('node:path');
+const {privateRoot}=require('../core/research-workspace-store');
+const {createSessionMinutes}=require('./drawer-session-minutes');
 const {createShortlineQuoteFallback,checkReference}=require('./shortline-quote-fallback');
 const {normalizeDay}=require('../core/limit-reason-evidence');
 const {assessDailyBarFinality}=require('../core/a-share-calendar');
@@ -21,7 +24,7 @@ function completePacket(rows,code,day,period,reference){
 
 // Read-only view of the same public minutes used by shortline research. Never
 // read a private workbook, start a research capture, or touch holdings on GET.
-function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf,archiveRoot}={}){
+function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf,archiveRoot,intraday}={}){
  const cache=new Map();let active=0,epoch=0,lastClock=null;
  function sample(){
   let n;try{n=clock();}catch{n=null;}
@@ -31,16 +34,56 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
  }
  // Preserve cache identity and receipts without sharing mutable rows with readers.
  const copy=result=>structuredClone(result);
- return async function read(code,day){
+ // Both paths share one admission limit and single-flight map. A pending
+ // intraday job never writes a partial archive or reuses a prior day's data.
+ function run(key,now,work){
+  const previous=cache.get(key);
+  if(previous&&(previous.pending||previous.until>now))return previous.job.then(copy);
+  if(active>=2)return {status:'busy'};
+  for(const [k,v] of cache)if(!v.pending&&(v.until<=now||cache.size>=64))cache.delete(k);
+  const slot={pending:true,until:0,epoch};active++;
+  slot.job=Promise.resolve().then(work).then(data=>{
+   const finished=sample();
+   if(finished===null||slot.epoch!==epoch||finished<now)throw Error('分钟读取时间已变更');
+   slot.until=data?.minuteBars?.length?Math.floor(now/60000)*60000+60000:finished+15000;
+   return data;
+  }).finally(()=>{active--;slot.pending=false;});
+  cache.set(key,slot);
+  return slot.job.then(copy);
+ }
+ function historyRange(code,day,now){
+  // Report only verified, restorable sessions. A directory or an unrelated
+  // stock's file cannot attest to available history. Bound work on a miss.
+  try{
+   const dir=privateRoot(path.join(privateRoot(archiveRoot),'minutes-v1'));
+   const dates=fs.readdirSync(dir).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<day).sort().slice(-8);
+   const available=dates.filter(d=>{
+    try{
+     if(session(d)!==true)return false;
+     for(const period of ['1m','5m']){
+      const saved=readTurnoverSession(archiveRoot,{code,day:d,period,observedAtMs:now});
+      if(saved.status==='missing-session')continue;
+      return saved.status==='available'&&!!completePacket(saved.rows,code,d,period,referenceOf?.(code,d));
+     }
+    }catch{/* Incomplete or disputed dates are never advertised. */}
+    return false;
+   });
+   if(available.length)return {first:available[0],last:available.at(-1),days:available};
+  }catch{/* A missing or invalid archive is not a data source. */}
+ }
+ const current=intraday&&createSessionMinutes({session,sample,run,historyRange,intraday});
+ return async function read(code,day,authorized,localOnly=false){
   const empty=(status)=>({code,day,status,minuteBars:[]}),now=sample();
-  if(now===null||typeof code!=='string'||!/^(?:60|68|00|30|92)\d{4}$/.test(code)||typeof day!=='string'||!day||day!==normalizeDay(day)||
-     !assessDailyBarFinality(day,{observedAt:now,now}).usable)return empty('no-closed-session');
+  if(now===null||typeof code!=='string'||!/^(?:60|68|00|30|92)\d{4}$/.test(code)||typeof day!=='string'||!day||day!==normalizeDay(day))return empty('no-closed-session');
+  const finality=assessDailyBarFinality(day,{observedAt:now,now});
+  if(!finality.usable&&!(current&&session&&finality.status==='intraday-unfinished'))return empty('no-closed-session');
   // Finality only verifies a clock boundary. Check the same trading
   // calendar as the daily path before a cache hit or supplier dispatch.
   if(session!==undefined){
    try{if(session(day)!==true)return empty('no-closed-session');}
    catch{return empty('no-closed-session');}
   }
+  if(!finality.usable)return current(code,day,now,authorized,localOnly);
   // A corrected or withdrawn close cannot reuse an earlier corroboration.
   let reference;
   try{reference=referenceOf?.(code,day)??undefined;}

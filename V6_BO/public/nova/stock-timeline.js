@@ -92,10 +92,12 @@ export function stockDetailTabScrollDelta(left,right,itemLeft,itemRight){
 }
 
 // Read-only inspector for the exact normalized rows already drawn on the chart.
-export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selectedDate,onSelect,onIndex,active=()=>true}={}){
+export function createCandleInspector(rows,{readDailyReceipt,intraday=false,volumeUnit,selectedDate,onSelect,onIndex,active=()=>true}={}){
  const date=h('strong',{class:'fy-candle-date'});
  const metrics=[['开盘','open'],['最高','high'],['最低','low'],['收盘','close'],[volumeUnit==='shares'?'成交量（股）':volumeUnit==='lots'?'成交量（手）':'成交量（原单位）','volume']];
  if(readDailyReceipt)metrics.splice(-1,1);
+ if(intraday)metrics.push(['成交额（元）','amount'],['换手率（%）','turnover'],
+  ...[5,10,20].filter(n=>rows.some(r=>Number.isFinite(r['ma'+n]))).map(n=>['MA'+n,'ma'+n]));
  const receiptLine=readDailyReceipt?h('p',{class:'fy-muted','data-candle-receipt':true}):null;
  const measureLabels=[['前收','previous'],['涨跌额','change'],['涨跌幅','changePct'],['振幅','amplitude'],['成交量','shares']];
  const receiptValues=readDailyReceipt?measureLabels.map(([label,key])=>({key,label,node:h('strong',{})})):[];
@@ -105,7 +107,7 @@ export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selected
  const prev=h('button',{type:'button',class:'fy-button quiet','aria-label':'上一根K线',onClick:()=>select(index-1,true)},'上一根');
  const next=h('button',{type:'button',class:'fy-button quiet','aria-label':'下一根K线',onClick:()=>select(index+1,true)},'下一根');
  const count=h('small',{class:'fy-candle-count'});
- const host=h('section',{class:'fy-candle-inspector','aria-label':'历史K线逐根核对'},h('div',{class:'fy-candle-heading'},h('span',{},'历史观测'),date,count),
+ const host=h('section',{class:'fy-candle-inspector','aria-label':'历史K线逐根核对'},h('div',{class:'fy-candle-heading'},h('span',{},intraday?'区间观测':'历史观测'),date,count),
   h('dl',{class:'fy-candle-values'},[...values,...receiptValues].map(({label,key,node})=>h('div',{'data-candle-field':key},h('dt',{},label),h('dd',{},node)))),receiptLine,
   h('div',{class:'fy-candle-nav'},prev,slider,next));
  function select(i,user=false){
@@ -113,7 +115,11 @@ export function createCandleInspector(rows,{readDailyReceipt,volumeUnit,selected
   index=Math.max(0,Math.min(rows.length-1,Math.round(i)));
   const row=rows[index];date.textContent=row.date;
   count.textContent=(index+1)+' / '+rows.length;
-  for(const {key,node} of values){const value=row[key];node.textContent=Number.isFinite(value)?format(value,key==='volume'&&Number.isInteger(value)?0:2):'待核验';}
+  for(const {key,node} of values){
+   const value=row[key];
+   node.textContent=!Number.isFinite(value)?'待核验':intraday&&(key==='turnover'||key.startsWith('ma'))?
+    value.toLocaleString('zh-CN',{maximumFractionDigits:6}):format(value,key==='volume'&&Number.isInteger(value)?0:2);
+  }
   if(readDailyReceipt){
    const receipt=readDailyReceipt(row.date);
    const basis={qfq:'前复权',hfq:'后复权',unadjusted:'未复权'};

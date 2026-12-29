@@ -11,7 +11,8 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
  const visible=viewport<400?55:90;
  const samples=rows;
  let offset=Math.max(0,samples.length-visible),geometry;
- const allAverages=intraday?[]:[5,10,20].map(window=>movingAverages(samples,window));
+ const allAverages=[5,10,20].map(window=>intraday?
+  samples.map(r=>({date:r.date,value:r['ma'+window],gap:r.gap})):movingAverages(samples,window));
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+viewport+' 290');svg.setAttribute('role','img');svg.setAttribute('aria-label','实际历史K线与成交量');
  function paintWindow(){
   const rows=samples.slice(offset,offset+visible);
@@ -40,15 +41,33 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
     point.addEventListener('click',()=>onEvent(list));point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onEvent(list);}});
    }
   }
-  for(const [j,average]of averages.entries()){const points=average.map((item,i)=>item.value==null?null:(18+(i+.5)*width)+','+y(item.value)).filter(Boolean);if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',stroke:['var(--sf-chart-ma5,#f5b4d9)','var(--sf-chart-ma10,#b6a1ff)','var(--sf-chart-ma20,#88d0d8)'][j],'stroke-width':1.4});}
-  for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1]))add('text',{x:Math.min(viewport-90,18+i*width),y:289,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},intraday?rows[i].date.slice(11):rows[i].date);
+  for(const [j,average]of averages.entries()){
+   let points=[];
+   function finish(){
+    if(points.length>1)add('polyline',{points:points.join(' '),fill:'none',
+     stroke:['var(--sf-chart-ma5,#f5b4d9)','var(--sf-chart-ma10,#b6a1ff)','var(--sf-chart-ma20,#88d0d8)'][j],'stroke-width':1.4});
+    points=[];
+   }
+   average.forEach((item,i)=>{
+    if(item.gap||!Number.isFinite(item.value))finish();
+    if(Number.isFinite(item.value))points.push((18+(i+.5)*width)+','+y(item.value));
+   });
+   finish();
+  }
+  let labelEnd=-Infinity;
+  for(const i of new Set([0,Math.floor(rows.length/2),rows.length-1])){
+   const span=intraday?38:72,x=Math.min(viewport-span-6,18+i*width);
+   if(x<labelEnd)continue;
+   labelEnd=x+span;
+   add('text',{x,y:289,fill:'var(--sf-chart-muted,#bec4d5)','font-size':10},intraday?rows[i].date.slice(11):rows[i].date);
+  }
   const vertical=add('line',{y1:12,y2:275,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
   const horizontal=add('line',{x1:16,x2:viewport-50,stroke:'var(--sf-chart-accent,#c2b8ff)','stroke-dasharray':'3 3','pointer-events':'none'});
   const cursor=add('circle',{r:3.5,fill:'var(--sf-chart-accent,#c2b8ff)','pointer-events':'none'});
   geometry={vertical,horizontal,cursor,width,y};
  }
  paintWindow();
- const inspector=createCandleInspector(samples,{volumeUnit,readDailyReceipt,selectedDate,onSelect,active,onIndex:(absolute,row)=>{
+ const inspector=createCandleInspector(samples,{volumeUnit,intraday,readDailyReceipt,selectedDate,onSelect,active,onIndex:(absolute,row)=>{
   if(absolute<offset||absolute>=offset+visible){
    offset=Math.max(0,Math.min(samples.length-visible,absolute-Math.floor(visible/2)));
    paintWindow();
@@ -65,5 +84,5 @@ export function historicalCandleChart(rows,events=[],onEvent,{selectedDate,onSel
   const matrix=svg.getScreenCTM?.();if(!matrix||!svg.createSVGPoint)return;
   try{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;const x=p.matrixTransform(matrix.inverse()).x;const i=Math.floor((x-18)/geometry.width);if(i>=0&&i<visible)inspector.select(offset+i,true);}catch{/* noninvertible or detached chart */}
  });
- return h('figure',{class:'fy-candle-workbench'},h('div',{class:'fy-candle-legend'},h('span',{},'历史价格（元）'),!intraday&&h('span',{},'MA 5 / 10 / 20 根'),h('span',{},'阳线 / 阴线 / 平价 · 沿当前配色')),svg,inspector.host);
+ return h('figure',{class:'fy-candle-workbench'},h('div',{class:'fy-candle-legend'},h('span',{},intraday?'区间价格（元）':'历史价格（元）'),(!intraday||samples.some(r=>Number.isFinite(r.ma5)))&&h('span',{},'MA 5 / 10 / 20 根'),h('span',{},'阳线 / 阴线 / 平价 · 沿当前配色')),svg,inspector.host);
 }

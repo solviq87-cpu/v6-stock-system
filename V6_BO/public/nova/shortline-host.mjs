@@ -137,7 +137,7 @@ export function createResearchSession(ctx,state,book=activeBook()){
   }
   return {refresh,readView,save,loadEvidence};
 }
-export async function stockCheckAt(ctx,code,row,signal){
+export async function stockCheckAt(ctx,code,row,signal,chartDay){
   if(!ctx.canEdit||!stockCode(code)||signal.aborted)return null;
   // A public quote drawer is never hydrated from the synthetic workbook.
   if(activeBook()==='demo')return {code,date:day(row?.poolDay)||day(row?.tradeDate)||day(row?.quoteDate),demo:true};
@@ -145,8 +145,11 @@ export async function stockCheckAt(ctx,code,row,signal){
   Object.defineProperty(scoped,'signal',{value:signal});
   const api=createResearchSession(scoped,state);
   await api.refresh();
-  const sourceDate=day(row?.poolDay)||day(row?.tradeDate)||day(row?.quoteDate);
-  const result=await api.loadEvidence(code,sourceDate);
+  const sourceDate=day(row?.poolDay)||day(row?.tradeDate)||day(row?.quoteDate)||day(chartDay);
+  // The daily archive cannot be synchronised until the server's 15:10 close gate.
+  // The intraday drawer reads existing research without writing or starting a second collection.
+  const unfinished=sourceDate&&Date.parse(sourceDate+'T15:10:00+08:00')>Date.now();
+  const result=unfinished?{code,day:sourceDate,reused:true,replica:!state.permissions?.canWrite}:await api.loadEvidence(code,sourceDate);
   if(signal.aborted)return null;
   const checkedDay=sourceDate||day(result?.day)||(state.v6Observation?.code===code?day(state.v6Observation.day):'');
   // A read-only replica can display its latest dated assessment for this stock.

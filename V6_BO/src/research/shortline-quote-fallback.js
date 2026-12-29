@@ -94,7 +94,7 @@ function compactMinute(t) {
   if(typeof t!=='string'||!/^\d{12}$/.test(t))return '';
   return t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8)+' '+t.slice(8,10)+':'+t.slice(10,12);
 }
-function intradayRows(series,inst,day,step,provider,name) {
+function nativeMinuteRows(series,inst,day,provider) {
   requireThat(Array.isArray(series) && series.length<=1500,'分钟序列缺失');
   const rows=[], isStock=inst.role==='stock';
   // Tencent's STAR/BSE lot conversion is not independently established.
@@ -108,9 +108,39 @@ function intradayRows(series,inst,day,step,provider,name) {
     if(isStock && hasAmount) requireThat(['in-range','no-trades'].includes(assessDailyTurnoverBar(ohlcv).status),'原始价与成交量/额单位不匹配');
     rows.push({date:row[0],...ohlcv});
   }
+  return rows;
+}
+function intradayRows(series,inst,day,step,provider,name) {
+  const rows=nativeMinuteRows(series,inst,day,provider);
   const marks=timeline(step);
   requireThat(rows.length===marks.length && rows.every((r,i)=>r.date===day+' '+marks[i]),'缺少指定日期的完整交易时段或分钟间隔不符');
   return {rows,name,step};
+}
+// Identity-bearing native series only. Building the plans does not perform
+// I/O or relax the historical reader's complete-day + close requirements.
+function stockMinutePlans(secid,day) {
+  const inst=instrument(secid);
+  requireThat(dateOK(day)&&inst.role==='stock','仅支持当日个股分钟线');
+  const plans=[{provider:'eastmoney',step:1,target:emKline(inst,day,1,1000),
+    parse(raw,check){
+      const {name,data}=emData(inst,raw);
+      check(data);
+      requireThat(Array.isArray(data.klines)&&data.klines.every(s=>typeof s==='string'&&s.startsWith(day+' ')),'东财交易日不符');
+      return {name,rows:nativeMinuteRows(data.klines.map(s=>s.split(',')),inst,day,'eastmoney')};
+    }}];
+  if(!inst.key.startsWith('bj')&&!inst.code.startsWith('688'))for(const step of [1,5]){
+    const field='m'+step;
+    plans.push({provider:'tencent',step,target:url(TX_MINUTES,{param:[inst.key,field,'',step===1?320:240].join(',')}),
+      parse(raw,check){
+        const {name,data}=txData(inst,raw);
+        check(data);
+        requireThat(Array.isArray(data[field])&&data[field].every(r=>Array.isArray(r)&&r.length>=6&&
+          dateOK(compactMinute(r[0]).slice(0,10))&&compactMinute(r[0]).slice(0,10)<=day),'腾讯分钟日期不符');
+        const series=data[field].map(r=>[compactMinute(r[0]),...r.slice(1,6)]);
+        return {name,rows:nativeMinuteRows(series,inst,day,'tencent')};
+      }});
+  }
+  return plans;
 }
 function sinaRows(raw) {
   // Parse the observed bounded JSONP envelope as data; never evaluate JS.
@@ -251,4 +281,4 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
   }
   return {readIndex,readIntraday};
 }
-module.exports={createShortlineQuoteFallback,checkReference};
+module.exports={createShortlineQuoteFallback,checkReference,stockMinutePlans};

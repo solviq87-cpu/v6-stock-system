@@ -584,4 +584,4 @@ function observePublishedRegime(state,roster,session,payload,now=Date.now()){
   marketReceipt:p,asOf:now,providers,matched:quality.uniqueSymbols,missing:l.expected-quality.uniqueSymbols,
   outside:state.stocks.length-members.length,excluded:quality.excluded,unbound:rows.length-stocks.length,analysis};
 }
-module.exports={policyNames,observePublishedRegime,quoteTurnover,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
+module.exports={policyNames,observePublishedRegime,quoteTurnover,exchangeCapital,exchangeTurnover,baseCounts,createExchangeRoster,reconcile,readRoster,quoteCounts,createListingSupplement,announcementSummary};
