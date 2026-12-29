@@ -146,7 +146,7 @@ async function simulate(){
    if(new URL(url,location.href).pathname!=='/api/selection/pools'||!reply.ok)return reply;
    const body=await reply.json();
    const at=Date.now()-1500,day=new Date(at+28800000).toISOString().slice(0,10);
-   const demo=[['600007','隔离上涨',10.4],['688981','隔离下跌',9.8],['600000','隔离平盘',10]];
+   const demo=[['600007',window.sameIdentity?'中国国贸':'隔离上涨',10.4],['688981','隔离下跌',9.8],['600000','隔离平盘',10]];
    body.status='partial';body.day=day;body.completedAt=at+500;
    body.marketRisk={day,checkedAt:at+500,sourceAt:at,expiresAt:at+15000,level:'high',blocked:true,
     impact:'隔离界面样例，拦截机会提醒',coverage:'非真实行情',reasons:['仅验证风险显示'],missing:[]};
@@ -186,6 +186,12 @@ async function simulate(){
    assert.equal(new Set(colors).size,3);
    if(width===390||width===1366){await p.evaluate(()=>window.scrollTo(0,0));await capture('isolated-prices-'+width);}
   }
+  // A synthetic mismatched name cannot attach its price to the real
+  // watch identity. Repeat with the matching name for the positive check.
+  await go('push');assert.doesNotMatch(await p.locator('#watchList').innerText(),/隔离上涨|涨 \+4\.00%/);
+  await p.evaluate(()=>{window.sameIdentity=true;});
+  await go('home');await p.locator('#reload').click();
+  await panel.getByText('中国国贸').first().waitFor();
   await go('push');assert.match(await p.locator('#watchList').innerText(),/涨 \+4\.00%/);
   await p.locator('#searchBtn').click();await p.locator('#searchInput').fill('隔离下跌');
   assert.match(await p.locator('#searchResults').innerText(),/跌 -2\.00%/);

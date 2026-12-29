@@ -124,7 +124,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
   const v=stockRiskView(row,review);
   const brief=describe(v.reasons);
   return h('div',{class:'risk-readout',dataset:{riskLevel:v.level}},
-   h('div',{class:'risk-verdict'},h('strong',{},v.label),brief&&(v.expired?' · 上次记录 ':' · ')+brief),
+   h('div',{class:'risk-verdict'+(brief||v.level!=='unknown'?' warn':'')},h('strong',{},v.label),brief&&(v.expired?' · 上次记录 ':' · ')+brief),
    line('关键价位 · '+(describe(v.prices)||'待核实'),'small'),
    line('失效 · '+(describe(v.invalidation)||'条件待核实'),'small muted'),
    v.checkedAt&&line((v.at?'风险依据 '+stamp(v.at)+' · ':'')+'复核 '+stamp(v.checkedAt),'small muted'),
@@ -161,7 +161,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
    score:Number.isFinite(r.score)?r.score:null,entry:r.entry,scoreBasis:words(r.scoreBasis)?r.scoreBasis:[],
    reasons:r.originalReasons,risks:[],invalidation:r.invalidation,riskReview:r};
  }
- function watchCard(code,name){
+ function watchCard(code,name,archiveCard){
   if(!snapshot)return null;
   const watch=snapshot.monitors.find(r=>r.poolId==='watch'&&r.code===code&&(!name||r.name===name));
   for(const pool of snapshot.pools){
@@ -174,6 +174,7 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
     return el;
    }
   }
+  if(archiveCard)return archiveCard(watch);
   return watch?card(monitorRow(watch),watch.label):null;
  }
  function monitored(){

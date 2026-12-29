@@ -181,8 +181,11 @@ function renderWatch(){
  $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>{
   const q=pools.view()?.prices.get(r.code);
   const historical=scan?.rows.get(r.code);
-  return pools.watchCard(r.code,r.name)||resultCard(historical&&(!r.name||historical.name===r.name)?historical:
-   q&&(!r.name||q.name===r.name)?{code:q.code,name:q.name}:r);
+  // A private watch is not a new entry. Keep the dated close and its
+  // original basis, with the current monitor bound by code and name.
+  const archive=historical&&(!r.name||historical.name===r.name)?
+   monitor=>resultCard({...historical,riskReview:monitor?.name===historical.name?monitor:null}):null;
+  return pools.watchCard(r.code,r.name,archive)||resultCard(q&&(!r.name||q.name===r.name)?{code:q.code,name:q.name}:r);
  }));
  pools.monitored();
 }

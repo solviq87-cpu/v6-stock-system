@@ -6,7 +6,7 @@ const CACHE_PREFIX = 'quant-dashboard-m-';
 // (covers APP_VER, PRECACHE and every precached asset). Do not hand-edit it:
 // after touching public/ assets run `node scripts/sw-cache-version.js --write`;
 // `--check` fails when the hash is stale.
-const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-d9c74e66fa4d';
+const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-a87399e46485';
 const PRECACHE = ["/","/m","/manifest.json","/nova/index.html","/nova/app.js","/nova/tianshu.html","/nova/tianshu-session.mjs","/nova/client.js","/nova/ui.js","/nova/access-receipts.mjs","/nova/access-state.mjs","/nova/mobile-viewport.mjs","/nova/pool-receipt.mjs","/nova/market.js","/nova/home-layout.js","/nova/selection-pools.js","/nova/selection-prices.js","/nova/selection-reports.js","/nova/mark.svg","/nova/fayo.css","/nova/personal.css"];
 
 self.addEventListener('install', event => {
