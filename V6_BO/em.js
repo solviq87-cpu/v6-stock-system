@@ -454,7 +454,13 @@ async function fetchAllStocksEM() {
     return recordPage(i,data,startedAt,repairRound);
   }
   const validCode=c=>typeof c==='string'&&/^\d{6}$/.test(c);
-  const observed=new Map(),witnesses=new Map();
+  const observed=new Map(),witnesses=new Map(),denied=new Set(),deadlines=new Map();
+  const belongs=row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row);
+  function revoke(code,key){
+    denied.add(key);
+    const prior=observed.get(code);
+    if(prior&&code+'|'+prior.quoteAt===key){observed.delete(code);witnesses.delete(code);}
+  }
   const tick=x=>Number.isSafeInteger(x?.quoteAt)&&x.quoteAt>0&&x.quoteAt<=x.receivedAt?x.quoteAt:0;
   const stream=arguments[0];
   // Take the final primary observations only after all admitted pages drain.
@@ -475,12 +481,17 @@ async function fetchAllStocksEM() {
         ...(added?{repairRound,newCodes:rows.filter(r=>added.has(r.code)).map(r=>r.code)}:{}),
         sourceRows:Array.isArray(j?.data?.diff)?j.data.diff.length:null}):undefined;
     if (j && (invalidSpotPayload(j)||invalidSpotPayload(j.data))) {
+      // A later failed page can withdraw a duplicate, never a different tick.
+      if(Array.isArray(j.data?.diff)){
+        const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
+        for(const row of j.data.diff)if(belongs(row))revoke(row.f12,row.f12+'|'+sourceQuoteTimeSeconds(row.f124));
+      }
       if(++consecutiveFailures>=4)stopped=true;
       return receipt([],'invalid');
     }
     if (Array.isArray(j?.data?.diff) && j.data.diff.length) {
-      const batch=j.data.diff.filter(row=>validCode(row?.f12)&&eastmoneyQuoteMarketMatches(row)&&!invalidSpotPayload(row,'eastmoney',receivedAt))
-        .map(row=>normalizeStock(row,{receivedAt,envelope:[j,j.data]}));
+      const batch=eastmoneySpotRows(j.data.diff,{receivedAt,envelope:[j,j.data],denied,deadlines,
+        matches:belongs,noteInvalid:revoke});
       const reported=Number(j.data.total);
       if(Number.isSafeInteger(reported)&&reported>0)total=Math.max(total,reported);
       if(!batch.length){if(++consecutiveFailures>=4)stopped=true;return receipt([],'invalid');}
@@ -493,8 +504,10 @@ async function fetchAllStocksEM() {
           const pair=duplicateEvidence(witnesses,previous,row);
           if(pair||row.price!==previous.price||row.priceBasis!==previous.priceBasis)
            observed.set(row.code,{...previous,sourceConflict:true,quoteConflictEvidence:conflictPair(...(pair||[previous,row])),canTrade:false,canNotify:false});
-          else
-           observed.set(row.code,require('./src/core/quote-observation-view').supplementQuoteFields(previous,row,Date.now(),'base-analysis'));
+          else{
+            const merged=require('./src/core/quote-observation-view').supplementQuoteFields(previous,row,Date.now(),'base-analysis');
+            observed.set(row.code,row.validUntil<(merged.validUntil??Infinity)?{...merged,validUntil:row.validUntil}:merged);
+          }
         }
         if(previous!==observed.get(row.code))changed.add(row.code);
       }
@@ -557,7 +570,7 @@ async function fetchAllStocksEM() {
   }
   const codes=new Set();
   for(const page of pages)if(page)for(const code of page)codes.add(code);
-  const out=Array.from(codes,code=>observed.get(code));
+  const out=Array.from(codes,code=>observed.get(code)).filter(Boolean);
   // Each page has its own receipt. Waiting for page 60 must never renew page 1.
   const now=Date.now();
   const rows = out.map(row=>batchQuoteAtPublication(row,now));
@@ -756,6 +769,70 @@ function invalidSpotPayload(value,provider='eastmoney',receivedAt) {
   const wire=value.quoteSource==null&&(source!=null||value.quoteProvider!=null)
     ? {...value,quoteSource:source??provider} : value;
   return !quoteSourceAllowsUse(wire);
+}
+// Page, ordinary batch and monitored reads must enforce the same supplier
+// declarations before any projection drops the original envelope. A page
+// repair shares only the denied tick identities and their earliest deadlines.
+function eastmoneySpotRows(data,{matches,envelope,receivedAt,monitor=false,wire,noteInvalid,
+  denied=new Set(),deadlines=new Map()}) {
+  const rows=[];
+  const {quoteConstraints,quoteConstraintsBlock,quoteReceiptLayers}=require('./src/core/quote-observation-view');
+  const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
+  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
+  const declaredLimits=(source,row)=>{
+    const {code,quoteAt,quoteSource}=row;
+    // Bind the outer declarations before using the stock as the reference
+    // for its nested receipts. No wrapper may supply a different owner/time.
+    if(quoteAt==null||[source.code,source.symbol].some(v=>v!=null&&v!==code)||
+       source.quoteAt!=null&&source.quoteAt!==quoteAt)return null;
+    const limits=quoteConstraints({...source,code,quoteAt,quoteSource,receivedAt,price:row.price});
+    if(quoteConstraintsBlock(limits,receivedAt)||limits.canNotify===false)return null;
+    for(const {part} of quoteReceiptLayers(source)){
+      if(part!==source&&invalidSpotPayload({quoteAt,...part},quoteSource,receivedAt))return null;
+      if(['authorized','available','usable','valid','complete','currentSourceConfirmed']
+          .some(k=>part[k]===false)||part.quoteScreeningVeto===true||
+         [part.day,part.tradeDate,part.sourceTradeDate].some(v=>v!=null&&v!==aShareCalendarDate(quoteAt)))return null;
+      if([part.receivedAt,part.sourceAt,part.sourceTimestamp,part.firstObservedAt].some(v=>v!=null)){
+        const time=v=>quoteConstraints({quoteAt,observedAt:v}).quoteAvailableAt;
+        const receipt=part.receivedAt==null?receivedAt:time(part.receivedAt);
+        if(!(receipt>=quoteAt&&receipt<=receivedAt)||
+           part.receivedAt!=null&&part.knownAt!=null&&!(time(part.knownAt)>=receipt))return null;
+        for(const stamp of [part.sourceAt,part.sourceTimestamp,part.firstObservedAt]){
+          if(stamp==null)continue;
+          const at=time(stamp);
+          if(!(at>=quoteAt&&at<=receipt))return null;
+        }
+      }
+    }
+    return limits;
+  };
+  for(const d of data){
+    if(!matches(d))continue;
+    const key=d.f12+'|'+sourceQuoteTimeSeconds(d.f124);
+    if(invalidSpotPayload(d,'eastmoney',receivedAt)){
+      noteInvalid?.(d.f12,key);
+      denied.add(key);
+      continue;
+    }
+    const row=normalizeStock(d,{receivedAt,envelope});
+    if(monitor&&['f2','f5','f6','f18','f124'].some(k=>row.fieldIssues?.[k])){
+      noteInvalid?.(d.f12,key);denied.add(key);continue;
+    }
+    // One supplier instant can appear more than once. Keep its strictest
+    // original receipt across copies and before projecting to spot fields.
+    // Ordinary batch diagnostics retain undated observations as unknown.
+    // The monitored path still requires an original timestamp.
+    if(monitor||row.quoteAt!=null)for(const source of [...envelope,d]){
+      const limits=declaredLimits(source,row);
+      if(!limits){noteInvalid?.(d.f12,key);denied.add(key);break;}
+      else if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
+    }
+    rows.push({key,row});
+  }
+  return rows.filter(({key})=>!denied.has(key)).map(({key,row})=>{
+    if(deadlines.has(key))row.validUntil=deadlines.get(key);
+    return wire?markWire(row,wire):row;
+  });
 }
 function normalizeStock(d, receipt) {
   // Array.map passes an index here; only an explicit receipt object supplies the shared time.
@@ -2296,7 +2373,7 @@ function batchQuoteAtPublication(row, now) {
     else if (now - quoteAt > 15000 || day(quoteAt) !== day(now)) quoteFreshness = 'stale';
     else quoteFreshness = 'recent-unverified';
   }
-  const recent=quoteFreshness==='recent-unverified';
+  const recent=quoteFreshness==='recent-unverified'&&(row.validUntil==null||validTime(row.validUntil)&&row.validUntil>=now);
   // A later batch may outlive this tick. Never retain its original grant or
   // infer a fresh notification grant from trading eligibility.
   const published={ ...row, quoteFreshness, canTrade: row?.canTrade === true && recent,
@@ -2595,64 +2672,8 @@ async function fetchBatchSnapshotEM(codes) {
     return {data:j.data.diff, envelope:[j,j.data],receivedAt:Date.now(),wire:typeof wireMarks!=='undefined'&&wireMarks.get(j)};
   });
   const matches=d=>typeof d?.f12==='string'&&/^\d{6}$/.test(d.f12)&&requested.has(d.f12)&&eastmoneyQuoteMarketMatches(d);
-  if(!monitor)return data.filter(d=>matches(d)&&!invalidSpotPayload(d,'eastmoney',receivedAt))
-    .map(d=>{const row=normalizeStock(d,{receivedAt,envelope});return wire?markWire(row,wire):row;});
-  const rows=[],deadlines=new Map(),denied=new Set(),noteInvalid=arguments[1]?.noteInvalid;
-  const {quoteConstraints,quoteConstraintsBlock,quoteReceiptLayers}=require('./src/core/quote-observation-view');
-  const {sourceQuoteTimeSeconds}=require('./src/core/market-snapshot-quote-time');
-  const {aShareCalendarDate}=require('./src/core/a-share-calendar');
-  const declaredLimits=(source,row)=>{
-    const {code,quoteAt,quoteSource}=row;
-    // Bind the outer declarations before using the stock as the reference
-    // for its nested receipts. No wrapper may supply a different owner/time.
-    if(quoteAt==null||[source.code,source.symbol].some(v=>v!=null&&v!==code)||
-       source.quoteAt!=null&&source.quoteAt!==quoteAt)return null;
-    const limits=quoteConstraints({code,quoteAt,quoteSource,...source});
-    if(quoteConstraintsBlock(limits,receivedAt)||limits.canNotify===false)return null;
-    for(const {part} of quoteReceiptLayers(source)){
-      if(part!==source&&invalidSpotPayload({quoteAt,...part},quoteSource,receivedAt))return null;
-      if(['authorized','available','usable','valid','complete','currentSourceConfirmed']
-          .some(k=>part[k]===false)||part.quoteScreeningVeto===true||
-         [part.day,part.tradeDate,part.sourceTradeDate].some(v=>v!=null&&v!==aShareCalendarDate(quoteAt)))return null;
-      if([part.receivedAt,part.sourceAt,part.sourceTimestamp,part.firstObservedAt].some(v=>v!=null)){
-        const time=v=>quoteConstraints({quoteAt,observedAt:v}).quoteAvailableAt;
-        const receipt=part.receivedAt==null?receivedAt:time(part.receivedAt);
-        if(!(receipt>=quoteAt&&receipt<=receivedAt)||
-           part.receivedAt!=null&&part.knownAt!=null&&!(time(part.knownAt)>=receipt))return null;
-        for(const stamp of [part.sourceAt,part.sourceTimestamp,part.firstObservedAt]){
-          if(stamp==null)continue;
-          const at=time(stamp);
-          if(!(at>=quoteAt&&at<=receipt))return null;
-        }
-      }
-    }
-    return limits;
-  };
-  for(const d of data){
-    if(!matches(d))continue;
-    const key=d.f12+'|'+sourceQuoteTimeSeconds(d.f124);
-    if(invalidSpotPayload(d,'eastmoney',receivedAt)){
-      noteInvalid?.(d.f12);
-      denied.add(key);
-      continue;
-    }
-    const row=normalizeStock(d,{receivedAt,envelope});
-    if(['f2','f5','f6','f18','f124'].some(k=>row.fieldIssues?.[k])){
-      noteInvalid?.(d.f12);denied.add(key);continue;
-    }
-    // One supplier instant can appear more than once. Keep its strictest
-    // original receipt across copies and before projecting to spot fields.
-    for(const source of [...envelope,d]){
-      const limits=declaredLimits(source,row);
-      if(!limits){noteInvalid?.(d.f12);denied.add(key);}
-      else if(limits.validUntil!=null)deadlines.set(key,Math.min(deadlines.get(key)??Infinity,limits.validUntil));
-    }
-    rows.push({key,row});
-  }
-  return rows.filter(({key})=>!denied.has(key)).map(({key,row})=>{
-    if(deadlines.has(key))row.validUntil=deadlines.get(key);
-    return wire?markWire(row,wire):row;
-  });
+  return eastmoneySpotRows(data,{matches,receivedAt,envelope,monitor,wire,
+    noteInvalid:monitor?arguments[1]?.noteInvalid:undefined});
 }
 
 // 个股资金流历史（日K级），返回最近 n 天主力净流入
