@@ -23,10 +23,10 @@ const FROZEN = Object.freeze({
 // candidate cannot satisfy this check with any historical digest.
 const CANDIDATE = Object.freeze({
   diagnosticFiles: 486,
-  diagnosticFingerprint: '927198206808f874aa2ca62a38f737787e4a11aa1722e2b29bc185bedd87b5ec',
+  diagnosticFingerprint: '51fb9d7f82bd80ffd87e758cc9edc93d84ca5d896772d02dec131cab10d9e0d3',
   signalFiles: 25,
-  signalFingerprint: '88d8546d75df26739b18c601a10fe2b83c418864000900e37e3c694ee5fb4be1',
-  serverSha256: 'ffb7c96c8b977924b3041be94cb04cc737a7e8032b13c7416a62e801e2674617',
+  signalFingerprint: 'ccbe52d8ad0d9772f39e9a2790a96eb5439f3649ffbc06e8c5d4de64cdc370cd',
+  serverSha256: '04bb126119f21fe939005e4e6aff120e150f0c187156c578a8196cdc566d7bb8',
   seeds: 26,
 });
 

@@ -1,0 +1,7 @@
+[
+  ["server.js", "ffb7c96c8b977924b3041be94cb04cc737a7e8032b13c7416a62e801e2674617", "04bb126119f21fe939005e4e6aff120e150f0c187156c578a8196cdc566d7bb8", "C03、MD36。仅将重点股显示副本的初始空对象换为原报价的标准字段异常标签。原始对象不进入缓存，执行数据、价格、权限、采集时点和策略门槛不变。新摘要对应设备及通知两次独立隔离恢复。"],
+  ["src/core/paper-fill-evidence.js", "873fa5f2f86f2be6c5b5dd1f48d4a5ec743069bcbdf2cf2f2747381cdc0d5774", "efd586491b8542f0bd6c063676b7edb66ce377c9ad5a7ef2ba126bf83673ac81", "ACT15。新模拟成交按共同回执结构逐层核实价格、量、昨收、原时点和父层接收上界。错层和超深回执拒绝，原成交记录及其历史验签不变。"],
+  ["src/core/paper-plan-observer.js", "470a389726f789698f5577de21bf8cf7766f250b07b0e764e40d532db8aa21c4", "92c8041d983d0eef27be35606284a2e904a510cff61b5126be55a443e8fc9a09", "EV05。持仓观察复用原新成交前的一致性检查。证据冲突时禁止将数量当成可参与容量。未新增写入、下单和发送路径。"],
+  ["src/core/quote-observation-view.js", "e62343f4dc7aaa1cdf23b77f52a3407294fe8c6cd79c8aceda936f34b4db9431", "ab9c119dda1ff50636fb1b02ac75e58d278f9c1f3d89cde0dde09d908b26aae3", "MD13、MD36。统一四类回执的原四层上限，拒绝错误的原价及原时点声明。累计涨幅、量、额、换手、流通市值的单项异常，保留数值为零和单项有效信息，拒绝用子层补数。"],
+  ["src/core/stock-measurements.js", "f9cef773b8b0b5c39598fae0a1b59f4a697531a77db29ead736d8e0b1aeef848", "c63dc858bc81bd9a248e92443b20c7c1a601ea07bbf16fcb901ab2cbb46cec97", "MD23、C03。把前置核实的成交额状态交给原读数函数，防止嵌套回执里无效或估算的金额恢复成实报。未改股本和总市值规则。"]
+]
