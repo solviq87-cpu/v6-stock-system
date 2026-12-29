@@ -1,0 +1,840 @@
+diff --git a/V6_BO/public/nova/market.js b/V6_BO/public/nova/market.js
+index 3b54d4f0..dce89057 100644
+--- a/V6_BO/public/nova/market.js
++++ b/V6_BO/public/nova/market.js
+@@ -8,7 +8,7 @@ import {turnoverDetails} from './exchange-turnover.mjs';
+ import {checkedClosingPair,checkedSupplement,rankedReview} from './review-pool-contract.mjs';
+ import {indexReceiptRows} from './reference-index-read.mjs';
+ import {issuerNote,stockResearchLines,newsRiskFacts} from './news-risk-receipt.mjs';
+-import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,stockMinutePeriod,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
++import {stockChartPeriods,validDailyChartPage,isMinuteChart,historicalStockPeriod,stockMinutePeriod,minuteDisplayWindow,dailyCandleReceipt,dailyAmount,dailyPageReceipt,dailyPageLabel} from './stock-chart-periods.mjs';
+ import {computeOscillators} from './muse-oscillators.mjs';
+ import {stockCloseBinding,closeStockUrl,checkCloseStock,checkStockMarks} from './stock-close-binding.mjs';
+ import {createPoolEvidence,originalRules,ruleCard,stateMovement} from './pool-evidence.mjs';
+@@ -3729,7 +3729,7 @@ export function createStockDrawer(ctx) {
+  const dailyReceipts=new Map();
+  let rebuiltTail=false,precedingHistory=null,historyVolumeUnit='',historySource='',historyBasis='',historyReceivedAt=null,historyTimeIssue='',controller=null,code='',row=null,boundEvidence=false,displayedQuoteAt=null,displayedObservation=null,quotePrefix='',marketQuoteAtOpen=null,period='day',tab='chart',daily=[],generation=0,previousFocus=null,historyLoading=false,loadQueued=false;
+  let leadershipKey='',verifyingLeadership=false,historyPending=false,minutesPending=false,minutesError='',offlineTheme='',archived=new Map(),livePoints=new Map(),themes=[],chartDay='';
+- let study=null,studyRequest=null,minuteRows=[],historyError='',historyIdentity='',historyMore=false,historyPage=null;
++ let study=null,studyRequest=null,minuteRows=[],minuteWindow=null,historyError='',historyIdentity='',historyMore=false,historyPage=null;
+  const minuteSlot=h('div',{class:'fy-minute-slot'});
+  const overview=h('section',{class:'fy-drawer-summary','aria-label':'个股概况'});
+  let dailyFacts=null,basisReview=null;
+@@ -3929,7 +3929,7 @@ export function createStockDrawer(ctx) {
+     h('button',{type:'button','data-period':key,'aria-pressed':String(period===key),onClick:()=>{
+      if(period!==key)chartInspectionDate=null;
+      period=key;paint();body.querySelector('[aria-pressed="true"][data-period]')?.focus({preventScroll:true});
+-     if(isMinuteChart(key)&&!minuteRows.length&&!minutesPending)void loadMinutes();
++     if(isMinuteChart(key)&&!minutesPending&&(!minuteRows.length||minuteDisplayWindow(chartDay)!==minuteWindow))void loadMinutes();
+      if((key==='month'||key==='year')&&historyMore)void loadHistory(true);
+     }},label)));
+    const minute=isMinuteChart(period);
+@@ -3941,7 +3941,7 @@ export function createStockDrawer(ctx) {
+    const chartTurn=generation,chartPeriod=period;
+    const chartActive=()=>!drawer.hidden&&generation===chartTurn&&period===chartPeriod&&tab==='chart';
+    const historyEvidence=h('p',{class:'fy-chart-provenance'},minute?
+-    intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt):chartDay+' · 暂无可核实的完整分时 K 线':
++    intradaySeries.rows.length?intradaySeries.source+' · '+intradaySeries.step+' 分钟原始记录聚合 · 未复权 · 成交量（股） · 原取得 '+dateTime(intradaySeries.receivedAt)+(intradaySeries.displayOnly?' · 仅展示已闭合区间，非收盘档案':''):chartDay+' · 暂无可核实的完整分时 K 线':
+     '历史记录 · '+(historySource||'待核验')+' · '+({unadjusted:'未复权',qfq:'前复权',hfq:'后复权',forward:'前复权',backward:'后复权'}[historyBasis]||'复权口径待核验')+' · '+(historyReceivedAt?'原取得 '+dateTime(historyReceivedAt):historyTimeIssue||'原取得时点未知'));
+    if(!minute&&historyPage)historyEvidence.append(' · '+dailyPageLabel(historyPage));
+    if(!minute&&rebuiltTail)historyEvidence.append(' · 末根按收盘快照校正，不作原始学习样本');
+@@ -3991,7 +3991,7 @@ export function createStockDrawer(ctx) {
+    body.replaceChildren(...[controls,maToggle,historyEvidence,comparison,status&&note(status),
+     ...(bars.length?[plot]:[]),indicatorView,markOutput,
+     bars.length&&h('p',{class:'fy-muted'},bars.length+' 根 · '+(minute?'缺时点不补造；午休分开':period==='day'?'原始日线':'按原日线聚合；首末周期可能不完整')),
+-    minute?(!minutesPending&&!bars.length&&button('重试分时周期',()=>loadMinutes(),'quiet')):
++    minute?(!minutesPending&&(!bars.length||intradaySeries.displayOnly)&&button('刷新已闭合分时',()=>loadMinutes(),'quiet')):
+      historyError?button('重试当前周期',()=>loadHistory(daily.length>0),'quiet'):
+      historyMore&&button('加载更早的历史',()=>loadHistory(true),'quiet'),
+     ...(!minute?[minuteSlot]:[])].filter(Boolean));
+@@ -4113,7 +4113,9 @@ export function createStockDrawer(ctx) {
+  }
+  async function loadMinutes(){
+   const day=chartDay,turn=generation,request=controller;
+-  if(!day||Date.parse(day+'T15:00:00+08:00')>Date.now()||minutesPending)return;
++  const window=minuteDisplayWindow(day),today=new Date(Date.now()+28800000).toISOString().slice(0,10);
++  if(!day||day>today||day===today&&window===null||minutesPending)return;
++  minuteWindow=window;
+   minutesPending=true;minutesError='';
+   if(tab==='chart'&&isMinuteChart(period))paint();
+   try{
+@@ -4125,7 +4127,8 @@ export function createStockDrawer(ctx) {
+     const points=archivePoints(minuteRows,code,day);
+     if(points.size>archived.size)archived=points;
+     if(result.offlineTheme){offlineTheme=result.offlineTheme;paintSummary();}
+-    if(['busy','unavailable'].includes(result.status))minutesError='本次分时读取未完成，已保留现有观测。';
++    if(result.status==='permission-pending')minutesError='分钟线来源授权待确认，未请求行情。';
++    else if(['busy','unavailable'].includes(result.status))minutesError='本次分时读取未完成，缺失区间不补造。';
+    }
+   }catch(error){if(turn===generation&&!request.signal.aborted&&day===chartDay)minutesError='分时来源本次未响应。';}
+   finally{if(turn===generation&&!request.signal.aborted&&day===chartDay){minutesPending=false;if(tab==='chart'){if(isMinuteChart(period))paint();else updateReadout(minuteSlot,intraday());}}}
+@@ -4296,6 +4299,9 @@ export function createStockDrawer(ctx) {
+    if(!Number.isSafeInteger(nextAt)||new Date(nextAt+28800000).toISOString().slice(0,10)!==chartDay)return;
+   }
+   if(next?.code===code&&!boundEvidence){row=next;title.textContent=symbolName(next)+' / '+code;}
++  if(tab==='chart'&&!row?.historicalClose&&!row?.historicalStrategyArchive&&
++     minuteDisplayWindow(chartDay)!==null&&minuteDisplayWindow(chartDay)!==minuteWindow&&!minutesPending)
++   void loadMinutes();
+   if(tab==='visual')study?.update(ctx.state?.opportunityRadar?.revision);
+   if(tab==='leadership')paintLeadership();
+   if(next?.code!==code||focusComparisons.has(row))return;
+@@ -4310,7 +4316,7 @@ export function createStockDrawer(ctx) {
+   const newDay=reviewDate(ctx.state?.marketClock?.day),stamp=quoteAt(next);
+   if(newDay&&newDay!==chartDay&&ctx.state?.marketClock?.trading===true&&Number.isSafeInteger(stamp)&&stamp>0&&stamp<=Date.now()&&
+     new Date(stamp+28800000).toISOString().slice(0,10)===newDay){
+-   chartDay=newDay;livePoints=ctx.quoteTrail?.read(code,newDay)||new Map();archived=new Map();themes=[];minutesPending=false;minutesError='';paintResearchActions();
++   chartDay=newDay;livePoints=ctx.quoteTrail?.read(code,newDay)||new Map();archived=new Map();minuteRows=[];minuteWindow=null;themes=[];minutesPending=false;minutesError='';paintResearchActions();
+   }
+   displayQuote(next);
+  }
+@@ -4395,10 +4401,13 @@ export function createStockDrawer(ctx) {
+   let pendingBinding;
+   readBinding=()=>selection.historicalClose||selection.decisionPlan||selection.historicalStrategyArchive?null:
+     (pendingBinding??=stockCloseBinding(state,nextCode,url=>ctx.api(url,{signal}),selection).catch(error=>{pendingBinding=null;throw error;}));
+-  chartDay=reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
++  const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
++  const activeDay=!row.historicalClose&&!row.decisionPlan&&!row.historicalStrategyArchive&&!row.poolDay&&
++   state.marketClock?.openDay===true&&state.marketClock.day===today?today:null;
++  chartDay=activeDay||reviewDate(row.poolDay||row.tradeDate||row.quoteDate)||closeSessionDay(state)||
+    (Number.isSafeInteger(quoteDay)&&quoteDay>0&&quoteDay<=Date.now()?new Date(quoteDay+28800000).toISOString().slice(0,10):reviewDate(state.marketClock?.day))||'';
+   paintResearchActions();expiry.watch([]);displayedQuoteAt=null;displayedObservation=null;quotePrefix='';
+-  historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;minutesPending=false;minuteRows=[];minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
++  historyPending=true;historyError='';historyIdentity='';historyMore=false;historyPage=null;minutesPending=false;minuteRows=[];minuteWindow=null;minutesError='';offlineTheme='';themes=[];archived=new Map();livePoints=ctx.quoteTrail?.read(nextCode,chartDay)||new Map();paintSummary();
+   marketQuoteAtOpen=Number.isFinite(baseline?.price)&&baseline.price>0&&Number.isFinite(baselineAt)&&baselineAt>0&&baselineAt<=Date.now()?baselineAt:null;
+   conflictProof.hidden=true;conflictProof.open=false;conflictProof.replaceChildren();
+   title.textContent=symbolName(row)+' / '+nextCode;displayedQuoteAt=null;displayedObservation=null;quotePrefix='';quote.replaceChildren();meta.textContent='';quote.hidden=true;meta.hidden=true;
+diff --git a/V6_BO/public/nova/stock-chart-periods.mjs b/V6_BO/public/nova/stock-chart-periods.mjs
+index df2373a8..35cb560e 100644
+--- a/V6_BO/public/nova/stock-chart-periods.mjs
++++ b/V6_BO/public/nova/stock-chart-periods.mjs
+@@ -68,25 +68,58 @@ export function historicalStockPeriod(rows,period){
+  return [...weeks.values()].map(roll);
+ }
+ 
++// Local clock determines which original bar endpoints have already closed;
++// it cannot manufacture a provider timestamp or grant market permission.
++function minuteMarks(day,step,at){
++ const rows=[];
++ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isSafeInteger(at)||at<=0)return rows;
++ for(const origin of [570,780])for(let m=origin+step;m<=origin+120;m+=step){
++  const mark=day+' '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
++  if(Date.parse(mark.replace(' ','T')+':00+08:00')<=at)rows.push(m);
++ }
++ return rows;
++}
++// One cache identity per elapsed trading minute, plus a distinct after-close
++// receipt. Lunch and overnight do not cause repeated minute-source requests.
++export function minuteDisplayWindow(day,now=Date.now()){
++ if(!Number.isSafeInteger(now)||now<=0||new Date(now+28800000).toISOString().slice(0,10)!==day)return null;
++ if(now>=Date.parse(day+'T15:10:00+08:00'))return 'settled';
++ return minuteMarks(day,1,now).at(-1)??null;
++}
++export function minuteViewClock(row,day,now=Date.now()){
++ const close=Date.parse(day+'T15:00:00+08:00');
++ if(!Number.isFinite(close)||new Date(close+28800000).toISOString().slice(0,10)!==day||
++   !Number.isSafeInteger(row?.knownAt)||row.knownAt>now)return false;
++ if(row.displayOnly!==true)return row.knownAt>=close&&close<=now;
++ const endpoint=Date.parse(row.date?.replace(' ','T')+':00+08:00');
++ return Number.isSafeInteger(row.displayCutoffAt)&&row.displayCutoffAt<=row.knownAt&&
++   row.displayCutoffAt<Date.parse(day+'T15:10:00+08:00')&&
++   new Date(row.displayCutoffAt+28800000).toISOString().slice(0,10)===day&&
++   Number.isSafeInteger(endpoint)&&endpoint===row.barEndAt&&endpoint<=row.displayCutoffAt&&
++   ['V6/eastmoney','V6/tencent'].includes(row.source)&&/^[a-f0-9]{64}$/.test(row.rawHash)&&
++   row.priceBasis==='unadjusted'&&row.volumeUnit==='shares';
++}
+ export function stockMinutePeriod(raw,{code,day,period,now=Date.now()}){
+  if(!/^\d{6}$/.test(code)||!isMinuteChart(period)||!Array.isArray(raw))return {rows:[]};
+  const width=parseInt(period,10),groups=new Map();
+  const closeTime=Date.parse(day+'T15:00:00+08:00');
+- if(!Number.isFinite(closeTime)||closeTime>now||new Date(closeTime+28800000).toISOString().slice(0,10)!==day)return {rows:[]};
++ if(!Number.isFinite(closeTime)||new Date(closeTime+28800000).toISOString().slice(0,10)!==day)return {rows:[]};
+  const secid=(code.startsWith('6')?'1.':'0.')+code;
+  for(const row of raw){
+   if(row?.code!==code||row.role!=='stock'||row.priceBasis!=='unadjusted'||row.volumeUnit!=='shares'||
+      !['1m','5m'].includes(row.period)||(row.secid!=null&&row.secid!==secid)||
+      typeof row.date!=='string'||row.date.slice(0,10)!==day||!/^\d{4}-\d\d-\d\d \d\d:[0-5]\d$/.test(row.date)||
+-     typeof row.source!=='string'||!row.source.trim()||!Number.isSafeInteger(row.knownAt)||row.knownAt<closeTime||row.knownAt>now||
++     typeof row.source!=='string'||!row.source.trim()||!minuteViewClock(row,day,now)||
+      ![row.open,row.high,row.low,row.close].every(value=>Number.isFinite(value)&&value>0)||
+      row.low>Math.min(row.open,row.close)||row.high<Math.max(row.open,row.close))continue;
+   const [hours,mins]=row.date.slice(11).split(':').map(Number);
+   const minute=hours*60+mins,origin=minute>570&&minute<=690?570:minute>780&&minute<=900?780:null;
+   const step=parseInt(row.period,10);
+   if(origin===null||(minute-origin)%step)continue;
+-  const key=JSON.stringify([row.source,row.period,row.knownAt]);
+-  if(!groups.has(key))groups.set(key,{source:row.source,step,receivedAt:row.knownAt,byMinute:new Map(),conflicts:new Set()});
++  if(row.displayOnly===true&&(row.secid!==secid||!Number.isSafeInteger(row.volume)||row.volume<0))continue;
++  const key=JSON.stringify([row.source,row.period,row.knownAt,row.displayOnly===true?row.rawHash:null,row.displayCutoffAt??null]);
++  if(!groups.has(key))groups.set(key,{source:row.source,step,receivedAt:row.knownAt,byMinute:new Map(),conflicts:new Set(),
++    displayOnly:row.displayOnly===true,displayCutoffAt:row.displayCutoffAt??null});
+   const group=groups.get(key),prior=group.byMinute.get(minute);
+   const bar={...row,volume:Number.isSafeInteger(row.volume)&&row.volume>=0?row.volume:null};
+   if(prior&&['open','high','low','close','volume'].some(field=>prior[field]!==bar[field]))group.conflicts.add(minute);
+@@ -94,6 +127,11 @@ export function stockMinutePeriod(raw,{code,day,period,now=Date.now()}){
+  }
+  let best={rows:[]};
+  for(const group of groups.values()){
++  if(group.displayOnly){
++   const expected=minuteMarks(day,group.step,group.displayCutoffAt);
++   if(!expected.length||group.conflicts.size||group.byMinute.size!==expected.length||
++      expected.some(mark=>!group.byMinute.has(mark)))continue;
++  }
+   const rows=[];
+   for(const start of [570,780]){
+    for(let end=start+width;end<=start+120;end+=width){
+@@ -105,7 +143,9 @@ export function stockMinutePeriod(raw,{code,day,period,now=Date.now()}){
+     if(window.length===width/group.step)rows.push(roll(window));
+    }
+   }
+-  if(rows.length>best.rows.length)best={rows,source:group.source,step:group.step,receivedAt:group.receivedAt};
++  if(rows.length>best.rows.length||rows.length===best.rows.length&&rows.length&&group.receivedAt>best.receivedAt)
++   best={rows,source:group.source,step:group.step,receivedAt:group.receivedAt,
++     ...(group.displayOnly?{displayOnly:true,displayCutoffAt:group.displayCutoffAt}:{})};
+  }
+  return best;
+ }
+diff --git a/V6_BO/public/nova/stock-timeline.js b/V6_BO/public/nova/stock-timeline.js
+index 8ee1daab..92e7cd47 100644
+--- a/V6_BO/public/nova/stock-timeline.js
++++ b/V6_BO/public/nova/stock-timeline.js
+@@ -1,4 +1,5 @@
+ import {h,format,dateTime} from './ui.js';
++import {minuteViewClock} from './stock-chart-periods.mjs';
+ 
+ // Track the observations already delivered to this authenticated page. Keep the
+ // latest point per minute per provider. Never interpolate missing sessions.
+@@ -49,7 +50,7 @@ export function archivePoints(bars,code,day,now=Date.now()){
+  for(const b of Array.isArray(bars)?bars:[]){
+   if(!b||typeof b!=='object'||typeof b.date!=='string')continue;
+   if(b.code!==code||b.role!=='stock'||!['1m','5m'].includes(b.period)||!b.date?.startsWith(day+' ')||
+-     !Number.isSafeInteger(b.knownAt)||b.knownAt>now||b.knownAt<Date.parse(day+'T15:00:00+08:00')||typeof b.source!=='string'||!b.source.trim()||
++     !minuteViewClock(b,day,now)||typeof b.source!=='string'||!b.source.trim()||
+      (b.priceBasis!=null&&b.priceBasis!=='unadjusted')||(b.volumeUnit!=null&&b.volumeUnit!=='shares')||
+      (b.secid!=null&&b.secid!==(code.startsWith('6')?'1.':'0.')+code)||!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(b.date))continue;
+   const hm=b.date.slice(11),m=Number(hm.slice(0,2))*60+Number(hm.slice(3)),origin=m>570&&m<=690?570:m>780&&m<=900?780:null;
+@@ -57,11 +58,12 @@ export function archivePoints(bars,code,day,now=Date.now()){
+   const at=Date.parse(b.date.replace(' ','T')+':00+08:00');
+   const point=minutePoint({quoteAt:at,quoteSource:b.source,price:b.close},day,b.knownAt);
+   if(!point)continue;
+-  const key=b.source+' / '+b.period;
++  const label=b.source+' / '+b.period;
++  const key=b.displayOnly===true?JSON.stringify([label,b.knownAt,b.rawHash,b.displayCutoffAt]):label;
+   if(!groups.has(key))groups.set(key,new Map());
+   const series=groups.get(key),id=JSON.stringify([key,point.minute]),prior=series.get(point.minute);
+   if(prior&&prior.value!==point.value){conflicts.add(id);series.delete(point.minute);}
+-  if(!conflicts.has(id)&&!prior)series.set(point.minute,{...point,source:key});
++  if(!conflicts.has(id)&&!prior)series.set(point.minute,{...point,source:label});
+  }
+  return [...groups.values()].sort((a,b)=>b.size-a.size)[0]||new Map();
+ }
+diff --git a/V6_BO/public/nova/tianshu.html b/V6_BO/public/nova/tianshu.html
+index a727c54f..c3263a4f 100644
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -4399,7 +4399,9 @@ window.TIANSHU_CLUES = [
+       if(CFG.mode==="live"&&chartPeriods.isMinuteChart(period)){
+         var day=binding?.day||chartDay;
+         if(!/^\d{4}-\d{2}-\d{2}$/.test(day))return Promise.resolve(envelope(null,"error",{message:"缺少已确认的日线日期，请先读取日K"}));
+-        var cached=page?.minute?.data?.day===day&&!page.missingPeriods?.has(period);
++        var minuteWindow=chartPeriods.minuteDisplayWindow(day);
++        var cached=page?.minute?.data?.day===day&&!page.missingPeriods?.has(period)&&
++          (!page.minute.data.displayOnly||page.minuteWindow===minuteWindow);
+         var minute=cached?Promise.resolve(page.minute):
+           selectedRead(CFG.endpoints.kline+"?code="+encodeURIComponent(code)+"&period=minute&day="+day,"分时K线",page?.owner);
+         return minute.then(function(env){
+@@ -4408,6 +4410,7 @@ window.TIANSHU_CLUES = [
+           if(!closeStock.stockReceiptMatches(d,code)||d.day!==day)
+             return envelope(null,"error",{message:"分时证券或交易日不符，已隔离"});
+           var series=chartPeriods.stockMinutePeriod(d.minuteBars,{code:code,day:day,period:period});
++          if(d.status==='permission-pending')return envelope(null,"error",{message:day+' 分钟线来源授权待确认，未请求行情'});
+           if(d.status!=="observed"||!series.rows.length){
+             // Keep the valid shorter periods, but allow a click on the
+             // incomplete interval to re-read only the minute archive.
+@@ -4417,13 +4420,14 @@ window.TIANSHU_CLUES = [
+           if(page&&!cached){
+             if(page.minute?.data?.day===day&&series.receivedAt<page.minuteAt)
+               return envelope(null,"error",{message:day+" 分钟档案时点倒退，请点周期重试"});
+-            page.minute=env;page.minuteAt=series.receivedAt;page.missingPeriods?.clear();
++            page.minute=env;page.minuteAt=series.receivedAt;page.minuteWindow=minuteWindow;page.missingPeriods?.clear();
+           }
+           var vmax=Math.max(...series.rows.map(x=>x.volume||0))||1;
+           var candles=series.rows.map(x=>({label:x.date,o:x.open,h:x.high,l:x.low,c:x.close,
+             volume:x.volume,v:x.volume==null?null:x.volume/vmax*1.3,pct:(x.close/x.open-1)*100}));
+           return envelope({code:code,period:period,unit:"元",candles:candles,
+-            adjust:"未复权 · "+series.source+" · "+series.step+"分钟原档 · 完整区间 "+candles.length+"/"+(240/parseInt(period,10)),
++            adjust:"未复权 · "+series.source+" · "+series.step+"分钟"+(series.displayOnly?"原始记录":"原档")+" · 完整区间 "+candles.length+"/"+(240/parseInt(period,10))+
++              (series.displayOnly?" · 仅已闭合区间 · "+timeText(series.receivedAt):""),
+             marks:null},"ok",null,series.receivedAt);
+         });
+       }
+@@ -8534,12 +8538,15 @@ async function drawKline(marksOnly=false){
+   if(!marksOnly)$("#chartReadout").textContent="正在读取 "+code+" 的K线…";
+   // A minute selection can overtake its first daily read. Share the same
+   // receipt and use the confirmed trade date, never the previous symbol's.
+-  if(isLive()&&period.endsWith("m")&&!currentStock.binding&&!kDay){
++  var targetMinuteDay=null;
++  if(isLive()&&period.endsWith("m")&&!currentStock.binding&&currentReceipt?.marketClock?.openDay===true&&
++     currentReceipt.marketClock.day===today&&chartPeriods.minuteDisplayWindow(today)!==null)targetMinuteDay=today;
++  if(isLive()&&period.endsWith("m")&&!currentStock.binding&&!kDay&&!targetMinuteDay){
+     var daily=await TianShuAPI.kline(code,"day",null,currentStock.marks,null,page);
+     if(!active())return;
+     if(daily.status==="ok")kDay=daily.data?.raw?.rows?.at(-1)?.date||null;
+   }
+-  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks,kDay,page);
++  var env=await TianShuAPI.kline(code,period,currentStock.binding,currentStock.marks,targetMinuteDay||kDay,page);
+   if(!active())return;
+   var svg=$("#kline");
+   if(marksOnly){
+diff --git a/V6_BO/public/sw.js b/V6_BO/public/sw.js
+index 0abaf1fe..f225b02e 100644
+--- a/V6_BO/public/sw.js
++++ b/V6_BO/public/sw.js
+@@ -6,7 +6,7 @@ const CACHE_PREFIX = 'quant-dashboard-m-';
+ // (covers APP_VER, PRECACHE and every precached asset). Do not hand-edit it:
+ // after touching public/ assets run `node scripts/sw-cache-version.js --write`;
+ // `--check` fails when the hash is stale.
+-const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-639442ea7013';
++const CACHE_NAME = CACHE_PREFIX + APP_VER + '-h-25fe8289815a';
+ const PRECACHE = ["/","/m","/manifest.json","/nova/mark.svg","/nova/product-shell.css","/nova/decision-brief.css","/nova/product-workspaces.mjs","/nova/decision-brief.mjs","/nova/daily-pick-review.mjs","/nova/capital-policy-workspaces.mjs","/nova/fayo.css?v=20261217ao-unified-acceptance1","/nova/app.js?v=20261217ao-unified-acceptance1","/nova/client.js","/nova/ui.js","/nova/push-log-readout.mjs","/nova/mobile-viewport.mjs","/nova/account-readout.mjs","/nova/takeover-04.mjs","/nova/opportunity-radar.js","/nova/radar-card-check.mjs","/nova/radar-receipt-view.mjs","/nova/radar-cohort-view.mjs","/nova/discovery-map.mjs","/nova/treemap-binary.mjs","/nova/relative-charts.mjs","/nova/review-pool-contract.mjs","/nova/market.js","/nova/pool-receipt.mjs","/nova/market-batch-timing.mjs","/nova/market-display.mjs","/nova/exchange-turnover.mjs","/nova/reference-index-read.mjs","/nova/auction-review-summary.mjs","/nova/stock-daily-facts.mjs","/nova/market-evidence.js","/nova/search-evidence.mjs","/nova/review-pool.js","/nova/terminal-workbench.js","/nova/cockpit-centers.mjs","/nova/home-layout.js","/nova/home-session.mjs","/nova/home-pick-readout.mjs","/nova/system-picks.mjs","/nova/stock-timeline.js","/nova/close-review.js","/nova/tactics-view.js","/nova/tactics.js","/nova/evolution-view.js","/nova/research-status-card.mjs","/nova/deep-research.js","/nova/automatic-research.js","/nova/ledger-receipt.js","/nova/native-pattern-readout.mjs","/nova/research-card-archive.mjs","/nova/stock-roles.js","/nova/dabanke-view.js","/nova/shortline/context.mjs","/nova/decision-view.mjs","/nova/card-system.mjs","/nova/station-cards.mjs","/nova/published-research-contract.mjs","/nova/published-research-data.mjs","/nova/published-research-view.mjs","/nova/sealed-research-data.mjs","/nova/dividend-evidence-view.mjs","/nova/sealed-research-catalogue.mjs","/nova/similar-case-readout.mjs","/nova/mainline-readout.mjs","/nova/shortline-theme.css","/nova/review-day-series.mjs","/nova/frozen-opportunities.mjs","/nova/producer-review-readout.mjs","/nova/producer-review-contract.mjs","/nova/producer-strategy-evaluation.mjs","/nova/linked-stock-chart.mjs","/nova/historical-candle-chart.mjs","/nova/research-workbench.mjs","/nova/workbench-sync.mjs","/nova/workbench-editor.mjs","/nova/workbench-layout.mjs","/nova/daily-candle-chart.mjs","/nova/decision-sector-context.mjs","/nova/execution-evidence.mjs","/nova/shortline/sample-quality.js","/nova/shortline/sample-quality.mjs","/nova/shortline/pressure.js","/nova/shortline/pressure.mjs","/nova/shortline/numeric-factors.js","/nova/shortline/numeric-factors.mjs","/nova/decision-mini-kline.mjs","/nova/decision-model.mjs","/nova/command-selection.mjs","/nova/intelligence-view.mjs","/nova/evidence-workbench.mjs","/nova/forecast-horizon-view.mjs","/nova/event-research.mjs","/nova/research-review.mjs","/nova/risk-workbench-view.mjs","/nova/risk-workbench-read-scope.mjs","/nova/risk-position-evidence.mjs","/nova/index-continuity-view.mjs","/nova/market-expansion-view.mjs","/nova/turnover-crowding-view.mjs","/nova/participation-lifecycle.js","/nova/opportunity-map.mjs","/nova/opportunity-watch.mjs","/nova/index.html","/nova/tianshu.html","/nova/tianshu-session.mjs","/nova/stock-chart-periods.mjs","/nova/news-risk-receipt.mjs","/nova/muse-oscillators.mjs","/nova/muse-p3bc21-authority.mjs","/nova/account-write.mjs","/nova/close-scan-panel.mjs","/nova/close-fourteen.mjs","/nova/muse-wiring-batch10.mjs","/nova/muse-wiring-batch12.mjs","/nova/muse-wiring-sensitive.mjs","/nova/pool-evidence.mjs","/nova/strategy-match-history.mjs","/nova/strategy-match-history.css","/nova/fourteen-receipt.mjs","/nova/stock-close-binding.mjs","/nova/card-workspaces.mjs","/nova/muse-wiring-state.mjs","/nova/paper-maintenance.mjs","/nova/coverage-readout.mjs","/nova/learning-readout.mjs","/nova/risk-audit.mjs","/nova/access-receipts.mjs","/nova/attempt-coverage-readout.mjs","/nova/industry-horizon-readout.mjs","/nova/model-history-readout.mjs","/nova/phoenix-business-readouts.mjs","/nova/phoenix-sensitive.mjs"];
+ 
+ self.addEventListener('install', event => {
+diff --git a/V6_BO/server.js b/V6_BO/server.js
+index ae54ec83..e6acbdb5 100644
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -28281,7 +28281,13 @@ function handle(req, res, u, body) {
+     if(size!==null&&(!/^[1-9]\d*$/.test(size)||!Number.isSafeInteger(Number(size))))
+       return json(res,{ok:false,error:'K线条数须为正整数'});
+     if (period==='minute') {
+-      return readDrawerMinutes(code,u.searchParams.get('day')).then(result=>json(res,{ok:true,...result,
++      return readDrawerMinutes(code,u.searchParams.get('day'),{
++        // Display acquisition is limited to the authenticated owner on the
++        // existing primary. A replica/local read-only instance is not another
++        // collector. Recheck again on admission/publication inside the reader.
++        authorizeDisplay:()=>researchPrimary()&&process.env.V6_LOCAL_READONLY_MARKET!=='1'&&
++          process.env.V6_ISOLATED_BOOT_SMOKE!=='1'&&isEditorReq(req,req.__tok||'')
++      }).then(result=>json(res,{ok:true,...result,
+         offlineTheme:typeof S.themeMap?.[code]==='string'?S.themeMap[code]:null}));
+     }
+     (async () => {
+diff --git a/V6_BO/src/research/drawer-minutes.js b/V6_BO/src/research/drawer-minutes.js
+index 580e0a31..67a2f33a 100644
+--- a/V6_BO/src/research/drawer-minutes.js
++++ b/V6_BO/src/research/drawer-minutes.js
+@@ -1,15 +1,29 @@
+ 'use strict';
+ 
+ const fs=require('node:fs');
+-const {createShortlineQuoteFallback,checkReference}=require('./shortline-quote-fallback');
++const {createShortlineQuoteFallback,checkReference,closedMinuteStamps,partialSession}=require('./shortline-quote-fallback');
+ const {normalizeDay}=require('../core/limit-reason-evidence');
+-const {assessDailyBarFinality}=require('../core/a-share-calendar');
++const {assessDailyBarFinality,aShareCalendarDate}=require('../core/a-share-calendar');
+ const {minuteEnd,saveMinuteBars,readTurnoverSession}=require('./shortline-minute-archive');
+ 
++// Reuse the opening collector's exact provider authorization contract. A
++// publicly reachable endpoint, governor admission, or HTTP success is not
++// authorization. No new source/config is enabled by this patch.
++function permittedDisplaySource(provider){
++ try{
++  const file=require('node:path').join(__dirname,'../../config/data-source-catalog.json');
++  const stat=fs.lstatSync(file);
++  if(!stat.isFile()||stat.isSymbolicLink()||stat.size>1024*1024)return false;
++  const c=JSON.parse(fs.readFileSync(file,'utf8'));
++  if(c.schemaVersion!==1||c.scope!=='private-research')return false;
++  const rows=c.sources.filter(row=>row.id===provider);
++  return rows.length===1&&rows[0].adapter==='public-quotes'&&rows[0].upstream===provider&&rows[0].access==='enabled-private-research';
++ }catch{return false;}
++}
+ // Only complete, single-receipt sessions belong in the public chart cache.
+ // Keep native bars: derived periods can be rebuilt without another download.
+ function completePacket(rows,code,day,period,reference){
+- if(!['1m','5m'].includes(period)||rows.length!==(period==='1m'?240:48))return null;
++ if(!['1m','5m'].includes(period)||rows.length!==(period==='1m'?240:48)||rows.some(row=>row.displayOnly===true))return null;
+  const {source:src,knownAt:receivedAt,rawHash,secid}=rows[0];
+  if(!['V6/sina','V6/tencent','V6/eastmoney'].includes(src)||!/^[a-f0-9]{64}$/.test(rawHash)||
+     secid!==(code.startsWith('6')?'1.':'0.')+code||
+@@ -21,7 +35,9 @@ function completePacket(rows,code,day,period,reference){
+ 
+ // Read-only view of the same public minutes used by shortline research. Never
+ // read a private workbook, start a research capture, or touch holdings on GET.
+-function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf,archiveRoot}={}){
++function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.now,session,referenceOf,archiveRoot,
++ sourceAllowed=permittedDisplaySource}={}){
++ const permitted=provider=>{try{return sourceAllowed(provider)===true;}catch{return false;}};
+  const cache=new Map();let active=0,epoch=0,lastClock=null;
+  function sample(){
+   let n;try{n=clock();}catch{n=null;}
+@@ -31,10 +47,13 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
+  }
+  // Preserve cache identity and receipts without sharing mutable rows with readers.
+  const copy=result=>structuredClone(result);
+- return async function read(code,day){
++ return async function read(code,day,{authorizeDisplay}={}){
++  const authorized=()=>{try{return typeof authorizeDisplay==='function'&&authorizeDisplay()===true;}catch{return false;}};
++  const allowedSource=provider=>authorized()&&permitted(provider);
+   const empty=(status)=>({code,day,status,minuteBars:[]}),now=sample();
+-  if(now===null||typeof code!=='string'||!/^(?:60|68|00|30|92)\d{4}$/.test(code)||typeof day!=='string'||!day||day!==normalizeDay(day)||
+-     !assessDailyBarFinality(day,{observedAt:now,now}).usable)return empty('no-closed-session');
++  if(now===null||typeof code!=='string'||!/^(?:60|68|00|30|92)\d{4}$/.test(code)||typeof day!=='string'||!day||day!==normalizeDay(day))return empty('no-closed-session');
++  const settled=assessDailyBarFinality(day,{observedAt:now,now}).usable,displayOnly=!settled;
++  if(displayOnly&&!partialSession(day,now,session))return empty('no-closed-session');
+   // Finality only verifies a clock boundary. Check the same trading
+   // calendar as the daily path before a cache hit or supplier dispatch.
+   if(session!==undefined){
+@@ -43,15 +62,25 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
+   }
+   // A corrected or withdrawn close cannot reuse an earlier corroboration.
+   let reference;
+-  try{reference=referenceOf?.(code,day)??undefined;}
++  if(!displayOnly)try{reference=referenceOf?.(code,day)??undefined;}
+   catch{return empty('unavailable');}
+-  const key=code+'/'+day+'/'+(reference?JSON.stringify(reference):''),previous=cache.get(key);
+-  if(previous&&(previous.pending||previous.until>now))return previous.job.then(copy);
+-  if(active>=2)return empty('busy');
++  const allowed=displayOnly?['eastmoney','tencent'].filter(allowedSource):[];
++  if(displayOnly&&!allowed.length)return empty('permission-pending');
++  const progress=displayOnly?closedMinuteStamps(day,'1m',now).at(-1):null;
++  const key=code+'/'+day+'/'+(displayOnly?'display/'+progress+'/'+allowed.join(','):(reference?JSON.stringify(reference):'')),
++    previous=cache.get(key);
++  const deliver=result=>{
++    if(displayOnly&&result.minuteBars.length&&(!partialSession(day,now,session)||
++       !allowedSource(result.minuteBars[0].source.slice(3))))return empty('unavailable');
++    return copy(result);
++  };
++  if(previous&&(previous.pending||previous.until>now))return previous.job.then(deliver);
++  if(active>=2||displayOnly&&[...cache].some(([id,value])=>id.startsWith(code+'/'+day+'/display/')&&value.pending))
++   return empty('busy');
+   for(const [k,value] of cache)if(!value.pending&&(value.until<=now||cache.size>=64))cache.delete(k);
+   const slot={pending:true,until:0,epoch};active++;
+   let restored=false,durable=false;
+-  if(archiveRoot)try{
++  if(archiveRoot&&!displayOnly)try{
+     const dir=fs.lstatSync(archiveRoot);
+     durable=dir.isDirectory()&&!(dir.mode&0o077);
+   }catch{/* A missing mount is never created by a chart read. */}
+@@ -67,22 +96,35 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
+         return packet;
+       }
+     }
+-    return reader.readIntraday({secid:(code.startsWith('6')?'1.':'0.')+code,day,...(reference?{reference}:{})});
++    const input={secid:(code.startsWith('6')?'1.':'0.')+code,day,...(reference?{reference}:{})};
++    return displayOnly?reader.readIntradayDisplay(input,{cutoffAt:now,session,sourceAllowed:allowedSource}):reader.readIntraday(input);
+   })
+    .then(data=>{
+     const finished=sample();
+     if(finished===null||slot.epoch!==epoch||finished<now)return empty('unavailable');
+     const expectedSecid=(code.startsWith('6')?'1.':'0.')+code;
++    if(displayOnly&&(!data||data.displayOnly!==true||data.displayCutoffAt!==now||
++       data.secid!==expectedSecid||!['1m','5m'].includes(data.period)||
++       data.priceBasis!=='unadjusted'||data.volumeUnit!=='shares'||!['V6/eastmoney','V6/tencent'].includes(data.src)||
++       !allowedSource(data.src.slice(3))||!partialSession(day,now,session)||aShareCalendarDate(finished)!==day||
++       !/^[a-f0-9]{64}$/.test(data.rawHash)||!Number.isSafeInteger(data.receivedAt)||data.receivedAt<now||
++       data.receivedAt>finished||data.canTrain!==false||data.canTrade!==false||data.canNotify!==false)){
++      slot.until=finished+30000;return empty('unavailable');
++    }
+     if(data?.secid!=null&&data.secid!==expectedSecid||data?.period!=null&&!['1m','5m'].includes(data.period)||
+        data?.priceBasis!=null&&data.priceBasis!=='unadjusted'||data?.volumeUnit!=null&&data.volumeUnit!=='shares'||
+-       data?.receivedAt!=null&&(!Number.isSafeInteger(data.receivedAt)||data.receivedAt<Date.parse(day+'T15:00:00+08:00')||data.receivedAt>finished)||
++       data?.receivedAt!=null&&(!Number.isSafeInteger(data.receivedAt)||data.receivedAt<(displayOnly?now:Date.parse(day+'T15:00:00+08:00'))||data.receivedAt>finished)||
+        Array.isArray(data?.bars)&&data.bars.length>1500){
+       slot.until=finished+30000;return empty('unavailable');
+     }
+     const byKey=new Map(),conflicts=new Set();
+     for(const row of Array.isArray(data?.bars)?data.bars:[]){
++     const end=minuteEnd(row?.date,day,row?.period);
++     if(displayOnly?(!row||row.displayOnly!==true||row.displayCutoffAt!==now||row.barEndAt!==end||end>now||
++       row.secid!==expectedSecid||row.rawHash!==data.rawHash||row.volumeUnit!=='shares'||row.priceBasis!=='unadjusted'||
++       !Number.isSafeInteger(row.volume)||row.volume<0||!row.availableAt):row?.displayOnly===true)continue;
+      if(row?.role!=='stock'||row.code!==code||!Number.isSafeInteger(row.knownAt)||row.knownAt>finished||
+-       row.knownAt<Date.parse(day+'T15:00:00+08:00')||!Number.isFinite(minuteEnd(row.date,day,row.period))||
++       row.knownAt<(displayOnly?now:Date.parse(day+'T15:00:00+08:00'))||!Number.isFinite(end)||end>row.knownAt||
+        !Number.isFinite(row.close)||row.close<=0||typeof row.source!=='string'||!row.source.trim()||
+        (data.period!=null&&row.period!==data.period)||(row.priceBasis!=null&&row.priceBasis!=='unadjusted')||
+        (row.volumeUnit!=null&&row.volumeUnit!=='shares')||(row.secid!=null&&row.secid!==expectedSecid)||
+@@ -99,20 +141,33 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
+        Date.parse(row.availableAt.replace(' ','T')+':00+08:00'):NaN;
+       if(!Number.isSafeInteger(available)||available>row.knownAt||row.knownAt-available>=60000||
+         new Date(available+28800000).toISOString().slice(0,16).replace('T',' ')!==row.availableAt||
+-        available<Date.parse(day+'T15:00:00+08:00'))continue;
++        available<(displayOnly?Math.floor(now/60000)*60000:Date.parse(day+'T15:00:00+08:00')))continue;
+      }
+      const key=JSON.stringify([row.source,row.period,row.date]),previous=byKey.get(key);
+      if(previous&&['open','high','low','close','volume','amount','priceBasis','volumeUnit','secid'].some(k=>previous[k]!==row[k])){conflicts.add(key);byKey.delete(key);}
+      if(!conflicts.has(key)&&!previous)byKey.set(key,structuredClone(row));
+     }
+     const minuteBars=[...byKey.values()].sort((a,b)=>a.date.localeCompare(b.date));
+-    slot.until=finished+(minuteBars.length?900000:30000);
++    if(displayOnly){
++      const expected=closedMinuteStamps(day,data.period,now);
++      // One complete prefix as of the original request, from one provider
++      // receipt. No stale tail, interior gap, duplicate or partial bar.
++      if(!expected.length||minuteBars.length!==expected.length||minuteBars.length!==data.bars.length||
++        minuteBars.some((r,i)=>r.date!==expected[i]||![r.open,r.high,r.low,r.close].every(n=>Number.isFinite(n)&&n>0))){
++        slot.until=finished+30000;return empty('unavailable');
++      }
++    }
++    // The display key changes at every newly closed minute. A verified
++    // prefix is immutable for this cut; keep it through lunch rather than
++    // recapturing a session that cannot advance. Failures retain short retry.
++    slot.until=displayOnly&&minuteBars.length?Date.parse(day+'T15:10:00+08:00'):
++      finished+(minuteBars.length?900000:30000);
+     // A rejected packet (including an entire series of conflicting
+     // duplicates) cannot establish that the security had no observations.
+     const status=minuteBars.length?'observed':
+      !Array.isArray(data?.bars)||data.bars.length||data.attempts?.some(a=>a.status==='unavailable')?'unavailable':'empty';
+     let archiveStatus;
+-    if(archiveRoot&&minuteBars.length){
++    if(archiveRoot&&minuteBars.length&&!displayOnly){
+       archiveStatus=restored?'restored':'memory-only';
+       if(durable&&!restored&&minuteBars.length===data.bars.length&&completePacket(minuteBars,code,day,data.period,reference)){
+         try{
+@@ -125,11 +180,12 @@ function createDrawerMinutes({reader=createShortlineQuoteFallback(),clock=Date.n
+         }catch{/* A failed cache write must not erase the verified response. */}
+       }
+     }
+-    return {code,day,status,minuteBars,...(archiveStatus?{archiveStatus}:{})};
++    return {code,day,status,minuteBars,...(archiveStatus?{archiveStatus}:{}),
++      ...(displayOnly?{displayOnly:true,displayCutoffAt:now,canTrain:false,canTrade:false,canNotify:false}: {})};
+    }).catch(()=>{const finished=sample();if(finished!==null&&slot.epoch===epoch)slot.until=finished+30000;return empty('unavailable');})
+    .finally(()=>{active--;slot.pending=false;});
+   cache.set(key,slot);
+-  return slot.job.then(copy);
++  return slot.job.then(deliver);
+  };
+ }
+-module.exports={createDrawerMinutes};
++module.exports={createDrawerMinutes,permittedDisplaySource};
+diff --git a/V6_BO/src/research/shortline-minute-archive.js b/V6_BO/src/research/shortline-minute-archive.js
+index a1cbc026..f750f7cf 100644
+--- a/V6_BO/src/research/shortline-minute-archive.js
++++ b/V6_BO/src/research/shortline-minute-archive.js
+@@ -47,7 +47,7 @@ function minuteEnd(date,day,period){
+   return Number.isSafeInteger(at)&&origin!==null&&(m-origin)%step===0&&date.slice(11,13)<='23'&&date.slice(14,16)<='59'?at:NaN;
+ }
+ function validateBar(b,day,key){
+-  if(!b||typeof b!=='object')throw invalid();
++  if(!b||typeof b!=='object'||b.displayOnly===true)throw invalid();
+   const at=minuteEnd(b.date,day,b.period),available=cnTime(b.availableAt);
+   if(!shard.test(key)||key!==b.role+'-'+b.code+'-'+b.period||!b.date.startsWith(day+' ')||
+       !Number.isSafeInteger(at)||!Number.isSafeInteger(b.knownAt)||b.knownAt<at||
+diff --git a/V6_BO/src/research/shortline-quote-fallback.js b/V6_BO/src/research/shortline-quote-fallback.js
+index c0a7c853..bb98b38c 100644
+--- a/V6_BO/src/research/shortline-quote-fallback.js
++++ b/V6_BO/src/research/shortline-quote-fallback.js
+@@ -5,7 +5,7 @@
+ // similarly named sector in another provider's taxonomy.
+ const {createHash} = require('node:crypto');
+ const {createResearchRequest, requestResearchBytes} = require('../core/research-curl-bytes');
+-const {assessDailyBarFinality} = require('../core/a-share-calendar');
++const {assessDailyBarFinality,aShareCalendarDate} = require('../core/a-share-calendar');
+ const {assessDailyTurnoverBar} = require('../core/daily-turnover-sanity');
+ 
+ const EM = 'https://push2his.eastmoney.com/api/qt/stock/';
+@@ -90,11 +90,28 @@ function timeline(step) {
+     for (let m=origin+step;m<=origin+120;m+=step) marks.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));
+   return marks;
+ }
++// The existing research entry still requires the whole session. Only the
++// drawer may use an elapsed, confirmed-session display window. This cutoff
++// is a local request boundary; each bar's end timestamp is its original label.
++function closedMinuteStamps(day,period,cutoffAt) {
++  if(!dateOK(day)||!['1m','5m'].includes(period)||!Number.isSafeInteger(cutoffAt)||cutoffAt<=0)return [];
++  return timeline(parseInt(period,10)).map(mark=>day+' '+mark)
++    .filter(stamp=>Date.parse(stamp.replace(' ','T')+':00+08:00')<=cutoffAt);
++}
++function partialSession(day,cutoffAt,session) {
++  try{return typeof session==='function'&&session(day)===true&&aShareCalendarDate(cutoffAt)===day&&
++    !assessDailyBarFinality(day,{now:cutoffAt,observedAt:cutoffAt}).usable&&closedMinuteStamps(day,'1m',cutoffAt).length>0;}
++  catch{return false;}
++}
++function approved(sourceAllowed,provider) {
++  try{return typeof sourceAllowed==='function'&&sourceAllowed(provider)===true;}
++  catch{return false;}
++}
+ function compactMinute(t) {
+   if(typeof t!=='string'||!/^\d{12}$/.test(t))return '';
+   return t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8)+' '+t.slice(8,10)+':'+t.slice(10,12);
+ }
+-function intradayRows(series,inst,day,step,provider,name) {
++function intradayRows(series,inst,day,step,provider,name,displayCutoff) {
+   requireThat(Array.isArray(series) && series.length<=1500,'分钟序列缺失');
+   const rows=[], isStock=inst.role==='stock';
+   // Tencent's STAR/BSE lot conversion is not independently established.
+@@ -104,12 +121,19 @@ function intradayRows(series,inst,day,step,provider,name) {
+   for(const row of series){
+     requireThat(Array.isArray(row)&&typeof row[0]==='string'&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(row[0]),'无分钟结束时间');
+     if(row[0].slice(0,10)!==day || row[0].slice(11)==='09:30')continue;
++    if(displayCutoff!=null){
++      const end=Date.parse(row[0].replace(' ','T')+':00+08:00');
++      requireThat(Number.isSafeInteger(end)&&minuteStamp(end)===row[0],'分钟终点无效');
++      // Providers may label a still-forming bar by its future end. Never use it.
++      if(end>displayCutoff)continue;
++    }
+     const ohlcv=bar(row.slice(1,hasAmount?7:6),multiplier,hasAmount);
+     if(isStock && hasAmount) requireThat(['in-range','no-trades'].includes(assessDailyTurnoverBar(ohlcv).status),'原始价与成交量/额单位不匹配');
+     rows.push({date:row[0],...ohlcv});
+   }
+-  const marks=timeline(step);
+-  requireThat(rows.length===marks.length && rows.every((r,i)=>r.date===day+' '+marks[i]),'缺少指定日期的完整交易时段或分钟间隔不符');
++  const marks=displayCutoff==null?timeline(step).map(mark=>day+' '+mark):closedMinuteStamps(day,step+'m',displayCutoff);
++  requireThat(marks.length>0&&rows.length===marks.length&&rows.every((r,i)=>r.date===marks[i]),
++    '缺少指定日期的完整交易时段或分钟间隔不符');
+   return {rows,name,step};
+ }
+ function sinaRows(raw) {
+@@ -156,7 +180,7 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
+     }
+     return indexQuotes.task;
+   }
+-  async function collect(inst,day,plans,kind,reference) {
++  async function collect(inst,day,plans,kind,reference,display) {
+     const attempts=[];
+     const failure = () => ({rows:[],...(kind==='minutes'?{bars:[]}:{}),attempts,src:null,receivedAt:null});
+     let high=0,clockInvalid=false;
+@@ -164,13 +188,17 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
+       Number.isFinite(new Date(at+28800000).getTime())&&at>=high,'采集时钟无效或倒退');high=at;return at;}
+       catch{clockInvalid=true;indexQuotes=null;throw Error('采集时钟无效或倒退');}};
+     let start;try{start=readClock();}catch{return failure();}
+-    if(!assessDailyBarFinality(day,{observedAt:start,now:start}).usable)return failure();
++    const displayOnly=display!=null;
++    if(displayOnly){
++      if(display.cutoffAt>start||!partialSession(day,display.cutoffAt,display.session))return failure();
++    }else if(!assessDailyBarFinality(day,{observedAt:start,now:start}).usable)return failure();
+     for(const {provider,target,parse,timeoutMs=4000} of plans) {
++      if(displayOnly&&(!approved(display.sourceAllowed,provider)||!partialSession(day,display.cutoffAt,display.session)))continue;
+       const attempt={provider,requestUrl:target};
+       attempts.push(attempt);
+       try {
+         readClock();
+-        const response=await send(target,{timeoutMs,processTimeoutMs:timeoutMs+1000,maxBytes:600000,beforeStart:()=>{readClock();return {};}});
++        const response=await send(target,{timeoutMs,processTimeoutMs:timeoutMs+1000,maxBytes:600000,beforeStart:()=>{readClock();if(displayOnly)requireThat(approved(display.sourceAllowed,provider)&&partialSession(day,display.cutoffAt,display.session),'盘中展示来源未获许可或交易日失效');return {};}});
+         let receivedAt=readClock();const raw=response?.raw;
+         requireThat(Buffer.isBuffer(raw)&&raw.length>0&&raw.length<=600000,'无有效响应或采集时刻');
+         const rawHash=createHash('sha256').update(raw).digest('hex');
+@@ -182,14 +210,20 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
+         const {name,rows,step}=await parse(text,readClock);
+         const completed=readClock();
+         if(provider==='sina-tencent'){attempt.rawReceivedAt=receivedAt;receivedAt=completed;attempt.receivedAt=receivedAt;}
+-        if(kind==='minutes' && inst.role==='stock')checkReference(reference,inst,day,rows,receivedAt,provider==='sina');
++        if(displayOnly){
++          requireThat(aShareCalendarDate(completed)===day&&approved(display.sourceAllowed,provider)&&
++            partialSession(day,display.cutoffAt,display.session),'盘中展示来源许可或日期失效');
++        }else if(kind==='minutes' && inst.role==='stock')checkReference(reference,inst,day,rows,receivedAt,provider==='sina');
+         const src='V6/'+provider, period=step?step+'m':'日K';
+         const volumeUnit=inst.role==='stock'?'shares':provider+'-index-volume';
+         Object.assign(attempt,{status:'observed',count:rows.length});
+         const bars=kind==='minutes'?rows.map((r,i)=>({...r,code:inst.code,name,role:inst.role,period,secid:inst.secid,
+           ...(inst.role==='sector'?{sector:name}:{}),availableAt:minuteStamp(receivedAt),knownAt:receivedAt,source:src,
+-          sessionOpen:i===0,sessionClose:i===rows.length-1,volumeUnit,priceBasis:'unadjusted',rawHash})):null;
+-        return {name,src,secid:inst.secid,priceBasis:'unadjusted',volumeUnit,receivedAt,rawHash,period,rows:bars||rows,...(bars?{bars}:{}),attempts};
++          sessionOpen:i===0,sessionClose:displayOnly?r.date===day+' 15:00':i===rows.length-1,
++          ...(displayOnly?{displayOnly:true,displayCutoffAt:display.cutoffAt,barEndAt:Date.parse(r.date.replace(' ','T')+':00+08:00')}:{}),
++          volumeUnit,priceBasis:'unadjusted',rawHash})):null;
++        return {name,src,secid:inst.secid,priceBasis:'unadjusted',volumeUnit,receivedAt,rawHash,period,rows:bars||rows,...(bars?{bars}:{}),
++          ...(displayOnly?{displayOnly:true,displayCutoffAt:display.cutoffAt,canTrain:false,canTrade:false,canNotify:false}:{}),attempts};
+       } catch(error) {
+         attempt.status='unavailable';
+         attempt.reason=error.code==='MARKET_RESTRICTED'?'供应商限流，遵循重试时间':error.response?.status?'行情网关 HTTP '+error.response.status:
+@@ -224,11 +258,13 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
+       }});
+     return collect(inst,day,plans,'daily');
+   }
+-  function readIntraday({secid,day,name,reference}={}) {
++  function readIntraday({secid,day,name,reference}={},display) {
+     requireThat(dateOK(day),'请选择有效交易日期');
+     const inst=instrument(secid,name);
++    const displayCutoff=display?.cutoffAt;
++    if(display&&inst.role!=='stock')throw Error('盘中展示只接受个股');
+     const em = (target,key)=>({provider:'eastmoney',target,
+-      parse(raw){const {name,data}=emData(inst,raw);return intradayRows(data[key]?.map(s=>s.split(',')),inst,day,1,'eastmoney',name);}});
++      parse(raw){const {name,data}=emData(inst,raw);return intradayRows(data[key]?.map(s=>s.split(',')),inst,day,1,'eastmoney',name,displayCutoff);}});
+     const plans=[em(url(EM+'trends2/get',{secid,fields1:'f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11',
+       fields2:'f51,f52,f53,f54,f55,f56,f57,f58',iscr:'0',ndays:'5'}),'trends')];
+     const canUseTencent=inst.role!=='sector' && !inst.key.startsWith('bj') && !inst.code.startsWith('688');
+@@ -238,17 +274,22 @@ function createShortlineQuoteFallback({request=requestResearchBytes,clock=Date.n
+         parse(raw){
+           const {name,data}=txData(inst,raw);
+           const series=data[field]?.map(r=>[compactMinute(r[0]),...r.slice(1,6)]);
+-          return intradayRows(series,inst,day,step,'tencent',name);
++          return intradayRows(series,inst,day,step,'tencent',name,displayCutoff);
+         }};
+     }
+     if(canUseTencent)plans.push(tencentMinutes(1,320));
+     plans.push(em(emKline(inst,day,1,1000),'klines'));
+     if(canUseTencent)plans.push(tencentMinutes(5,240));
+-    if(inst.role==='stock' && reference && !inst.key.startsWith('bj'))plans.push({provider:'sina',
++    if(!display&&inst.role==='stock' && reference && !inst.key.startsWith('bj'))plans.push({provider:'sina',
+       target:url(SINA,{symbol:inst.key,scale:'5',ma:'no',datalen:'240'}),parse(raw){
+         return intradayRows(sinaRows(raw),inst,day,5,'sina',identityName(inst,reference.name));}});
+-    return collect(inst,day,plans,'minutes',reference);
++    return collect(inst,day,plans,'minutes',reference,display);
++  }
++  // Explicit display-only entry; never pass a partial cutoff through the
++  // existing research API or promote a partial packet into a complete receipt.
++  function readIntradayDisplay(input,{cutoffAt,session,sourceAllowed}={}) {
++    return readIntraday(input,{cutoffAt,session,sourceAllowed});
+   }
+-  return {readIndex,readIntraday};
++  return {readIndex,readIntraday:input=>readIntraday(input),readIntradayDisplay};
+ }
+-module.exports={createShortlineQuoteFallback,checkReference};
++module.exports={createShortlineQuoteFallback,checkReference,closedMinuteStamps,partialSession};
+diff --git a/V6_BO/tests/fayo-live-drawer-minutes.test.js b/V6_BO/tests/fayo-live-drawer-minutes.test.js
+new file mode 100644
+index 00000000..105b160a
+--- /dev/null
++++ b/V6_BO/tests/fayo-live-drawer-minutes.test.js
+@@ -0,0 +1,152 @@
++'use strict';
++// All response bytes, clocks, credentials, permissions and holdings are
++// synthetic fixtures. This is not proof of real supplier access or live data.
++const test=require('node:test'),assert=require('node:assert/strict');
++const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http');
++const {createDrawerMinutes,permittedDisplaySource}=require('../src/research/drawer-minutes');
++const {createShortlineQuoteFallback,closedMinuteStamps}=require('../src/research/shortline-quote-fallback');
++const {saveMinuteBars}=require('../src/research/shortline-minute-archive');
++const day='2026-12-29',code='600000',secid='1.'+code;
++const at=hm=>Date.parse(day+'T'+hm+':00+08:00');
++const synthetic=(stamp)=>[stamp,'10','10','11','9','10','10000'];
++function em(rows,symbol=code){
++ return {rc:0,data:{name:'隔离样本',code:symbol,market:1,trends:rows.map(r=>r.join(',')),klines:rows.map(r=>r.join(','))}};
++}
++function tx(rows,field='m5'){
++ return {code:0,data:{sh600000:{qt:{sh600000:['1','隔离样本',code]},[field]:rows.map(r=>[r[0].replace(/[- :]/g,''),...r.slice(1,6)])}}};
++}
++const input={secid,day};
++const wrap=o=>({status:200,raw:Buffer.from(JSON.stringify(o))});
++const auth={authorizeDisplay:()=>true},session=d=>d===day;
++function harness(now,{sourceAllowed=provider=>provider==='eastmoney',archiveRoot,respond}={}){
++ let clock=now;const calls=[];
++ const reader=createShortlineQuoteFallback({clock:()=>clock,request:async url=>{
++  const parsed=new URL(url);calls.push(parsed);
++  return wrap(respond?respond(parsed,clock):em(closedMinuteStamps(day,'1m',at('15:00')).map(synthetic)));
++ }});
++ const read=createDrawerMinutes({reader,clock:()=>clock,session,sourceAllowed,archiveRoot});
++ return {read,reader,calls,setClock:n=>clock=n};
++}
++test('the complete research read remains closed before 15:10; missing permission/session/owner never dispatches',async()=>{
++ const h=harness(at('10:30'),{sourceAllowed:()=>false});
++ assert.deepEqual((await h.reader.readIntraday(input)).bars,[]);
++ assert.equal((await h.read(code,day,auth)).status,'permission-pending');
++ assert.equal(h.calls.length,0);
++ const yes=harness(at('09:30'));
++ assert.equal((await yes.read(code,day,auth)).status,'no-closed-session');
++ yes.setClock(at('10:30'));
++ assert.equal((await yes.read(code,'2026-12-30',auth)).status,'no-closed-session');
++ assert.equal((await yes.read(code,day)).status,'permission-pending');
++ assert.equal((await yes.read(code,day,{authorizeDisplay:()=>false})).status,'permission-pending');
++ assert.equal(yes.calls.length,0);
++ // Repository catalogue is not permission to enable a source.
++ assert.equal(permittedDisplaySource('eastmoney'),false);
++ assert.equal(permittedDisplaySource('tencent'),false);
++});
++test('10:32 closed native minutes produce 5/15/30/60m candles without a future bar, archive write, trade or learning',async t=>{
++ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-display-only-'));
++ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
++ const now=at('10:32'),h=harness(now,{archiveRoot:root}),r=await h.read(code,day,auth);
++ assert.equal(r.status,'observed');assert.equal(r.minuteBars.length,62);
++ assert.equal(r.displayOnly,true);assert.equal(r.canTrain,false);assert.equal(r.canTrade,false);assert.equal(r.canNotify,false);
++ assert.equal(r.minuteBars[0].date,day+' 09:31');assert.equal(r.minuteBars.at(-1).date,day+' 10:32');
++ assert.equal(r.minuteBars.at(-1).sessionClose,false);assert.equal(r.minuteBars.at(-1).barEndAt,now);
++ assert.ok(r.minuteBars.every(b=>b.displayCutoffAt===now&&b.knownAt===now&&b.secid===secid&&b.rawHash===r.minuteBars[0].rawHash));
++ assert.deepEqual(fs.readdirSync(root),[]);
++ assert.equal(h.calls.length,1);
++ const {stockMinutePeriod}=await import('../public/nova/stock-chart-periods.mjs');
++ for(const [period,number,last] of [['5m',12,'10:30'],['15m',4,'10:30'],['30m',2,'10:30'],['60m',1,'10:30']]){
++  const c=stockMinutePeriod(r.minuteBars,{code,day,period,now});
++  assert.equal(c.rows.length,number);assert.equal(c.rows.at(-1).date,day+' '+last);
++  assert.equal(c.rows[0].volume,Number.parseInt(period)*1000);assert.equal(c.displayOnly,true);
++ }
++ const {archivePoints}=await import('../public/nova/stock-timeline.js');
++ assert.equal(archivePoints(r.minuteBars,code,day,now).size,62);
++ // A held pre-close display receipt can never be written to durable research,
++ // even if someone reads it after the session and alters its availability.
++ const attempted={...r.minuteBars[0],knownAt:at('16:00'),availableAt:day+' 16:00'};
++ assert.throws(()=>saveMinuteBars(root,{day,code,observedAtMs:at('16:00')},[attempted]));
++ assert.deepEqual(fs.readdirSync(root),[]);
++});
++test('lunch uses only the completed morning; no extra dispatch until an actual new afternoon minute',async()=>{
++ const h=harness(at('11:30')),first=await h.read(code,day,auth);
++ assert.equal(first.minuteBars.length,120);
++ h.setClock(at('11:45'));
++ assert.equal((await h.read(code,day,auth)).minuteBars.length,120);
++ h.setClock(at('12:30'));assert.equal((await h.read(code,day,auth)).minuteBars.length,120);
++ assert.equal(h.calls.length,1);
++ h.setClock(at('13:05'));const r=await h.read(code,day,auth);
++ assert.equal(r.minuteBars.length,125);assert.equal(r.minuteBars[119].date,day+' 11:30');
++ assert.equal(r.minuteBars[120].date,day+' 13:01');assert.equal(h.calls.length,2);
++ const {stockMinutePeriod}=await import('../public/nova/stock-chart-periods.mjs');
++ assert.deepEqual(stockMinutePeriod(r.minuteBars,{code,day,period:'60m',now:at('13:05')}).rows.map(b=>b.date),[day+' 10:30',day+' 11:30']);
++});
++test('stale tail, interior gap, other security/day, duplicated minute and lunch row are rejected, never synthetic',async()=>{
++ const end=at('10:00'),rows=closedMinuteStamps(day,'1m',end).map(synthetic);
++ for(const response of [em(rows.slice(0,-1)),em(rows.filter((_,i)=>i!==3)),em(rows,'600001'),
++  em(rows.map(r=>[r[0].replace(day,'2026-12-28'),...r.slice(1)])),em([...rows,rows[0]]),
++  em([...rows,synthetic(day+' 09:29')]),em(rows.map(r=>r[0].endsWith('09:35')?[...r.slice(0,5),'0.001',r[6]]:r))]){
++  const h=harness(end,{respond:()=>response});const p=await h.read(code,day,auth);
++  assert.deepEqual(p.minuteBars,[]);assert.equal(p.status,'unavailable');
++  assert.ok(h.calls.every(u=>u.hostname==='push2his.eastmoney.com'));
++ }
++});
++test('authorized native 5m fallback remains native; no synthetic 1m or amount',async()=>{
++ const now=at('10:32'),rows=closedMinuteStamps(day,'5m',now).map(synthetic);
++ const h=harness(now,{sourceAllowed:source=>source==='tencent',respond:u=>u.searchParams.get('param')?.includes('m5')?tx(rows):{}});
++ const r=await h.read(code,day,auth);
++ assert.equal(r.minuteBars.length,12);assert.ok(r.minuteBars.every(b=>b.period==='5m'&&b.amount===undefined&&b.source==='V6/tencent'));
++ assert.equal(h.calls.length,2);assert.ok(h.calls.every(u=>u.hostname==='ifzq.gtimg.cn'));
++ const {stockMinutePeriod}=await import('../public/nova/stock-chart-periods.mjs');
++ assert.equal(stockMinutePeriod(r.minuteBars,{code,day,period:'60m',now}).rows.length,1);
++});
++test('same closed-minute demand is coalesced; permission revocation rejects reuse and in-flight publication',async()=>{
++ let allowed=true,finish,now=at('10:00'),calls=0;
++ const reader=createShortlineQuoteFallback({clock:()=>now,request:()=>{calls++;return new Promise(resolve=>{finish=resolve;});}});
++ const read=createDrawerMinutes({reader,clock:()=>now,session,sourceAllowed:p=>p==='eastmoney'&&allowed});
++ const one=read(code,day,auth),two=read(code,day,auth);
++ while(!finish)await new Promise(resolve=>setImmediate(resolve));
++ assert.equal(calls,1);allowed=false;
++ finish(wrap(em(closedMinuteStamps(day,'1m',now).map(synthetic))));
++ assert.equal((await one).status,'unavailable');assert.equal((await two).status,'unavailable');
++ assert.equal((await read(code,day,auth)).status,'permission-pending');assert.equal(calls,1);
++});
++test('closed bars before 15:10 remain display only; the original settled path uses a distinct receipt',async()=>{
++ const h=harness(at('15:05'));
++ assert.equal((await h.read(code,day,auth)).displayOnly,true);
++ h.setClock(at('15:10'));
++ const r=await h.read(code,day,auth);
++ assert.equal(r.status,'observed');assert.equal(r.displayOnly,undefined);
++ assert.equal(r.minuteBars.length,240);assert.equal(h.calls.length,2);
++});
++test('front-end refuses forged/early endpoint, missing prefix, wrong identity and mixed receipt',async()=>{
++ const now=at('10:30'),h=harness(now),r=(await h.read(code,day,auth)).minuteBars;
++ const {stockMinutePeriod}=await import('../public/nova/stock-chart-periods.mjs');
++ for(const rows of [r.slice(1),[...r.slice(1),{...r[0],code:'600001'}],[...r.slice(1),{...r[0],displayOnly:false}],
++    [...r.slice(1),{...r[0],barEndAt:now+60000}], [...r.slice(1),{...r[0],rawHash:'a'.repeat(64)}]]){
++  assert.equal(stockMinutePeriod(rows,{code,day,period:'5m',now}).rows.length,0);
++ }
++});
++test('exact app /api/kline minute route over loopback; auth/replica gate is injected, not full production session test',async t=>{
++ const source=fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
++ const start=source.indexOf("    if (period==='minute') {"),end=source.indexOf('    (async () => {',start);
++ assert.ok(start>0&&end>start);
++ const h=harness(at('10:30'));let primary=true;
++ const route=new Function('period','code','u','req','res','json','readDrawerMinutes','S','researchPrimary','isEditorReq','process',
++  source.slice(start,end));
++ const server=http.createServer((req,res)=>{
++  const u=new URL(req.url,'http://127.0.0.1');
++  req.__tok=req.headers.authorization;
++  Promise.resolve(route(u.searchParams.get('period'),u.searchParams.get('code'),u,req,res,
++   (target,data)=>{target.statusCode=200;target.end(JSON.stringify(data));},
++   h.read,{themeMap:{}},()=>primary,(rq,tok)=>tok==='fixture-owner',{env:{}})).catch(e=>{res.statusCode=500;res.end(e.message);});
++ });
++ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>server.close());
++ const url='http://127.0.0.1:'+server.address().port+'/api/kline?code='+code+'&period=minute&day='+day;
++ // Only the extracted real route and synthetic provider are exercised.
++ const get=token=>fetch(url,{headers:{authorization:token}}).then(r=>r.json());
++ assert.equal((await get('fixture-other')).status,'permission-pending');assert.equal(h.calls.length,0);
++ primary=false;assert.equal((await get('fixture-owner')).status,'permission-pending');assert.equal(h.calls.length,0);
++ primary=true;const result=await get('fixture-owner');
++ assert.equal(result.ok,true);assert.equal(result.status,'observed');assert.equal(result.minuteBars.length,60);assert.equal(h.calls.length,1);
++});
