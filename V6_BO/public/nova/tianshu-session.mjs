@@ -1,8 +1,17 @@
 import {readableSection} from './muse-wiring-state.mjs';
-import {createClient,saveSession} from './client.js';
+import {ApiError,createClient,saveSession} from './client.js';
 
 export const TIANSHU_AUTH_ENTRY='/nova/index.html?fayoReturn=tianshu';
 export const TIANSHU_LIVE_ENTRY='/nova/tianshu.html?live=1';
+
+function deniedOwner(value){
+ return value?.authenticated===false||value?.sessionRole!=null&&value.sessionRole!=='edit'||
+   ['readOnly','denied','locked','hidden','needPassword','needAuth','invalid'].some(k=>value?.[k]===true);
+}
+function ownerReceipt(value){
+ return readableSection(value)&&value.sessionRole==='edit'&&value.authenticated===true&&
+   ['readOnly','needAuth','invalid'].every(k=>!Object.hasOwn(value,k)||value[k]===false);
+}
 
 // Keep the original same-origin token, revocation and in-flight identity guards.
 export function createTianshuSession({onExpired, ...options}={}){
@@ -36,12 +45,26 @@ export function createTianshuSession({onExpired, ...options}={}){
  // cannot be accepted. Retire the entire old view before any projection.
  async function api(path,options){
   if(retired)throw new DOMException('原会话已结束','AbortError');
-  const result=await client.api(path,options);
-  if(retired)throw new DOMException('原会话已结束','AbortError');
-  const route=new URL(path,location.origin).pathname;
-  if(route==='/api/state'&&(!readableSection(result)||result.sessionRole!=='edit'||result.authenticated!==true)||
+  const url=new URL(path,location.origin),route=url.pathname;
+  const digest=route==='/api/mobile-digest',authority=route==='/api/state'||digest;
+  let result;
+  try{result=await client.api(path,options);}
+  catch(error){
+   // The client rejects HTTP errors and ok:false before normal projection.
+   // A failed connection or a refusal of a single feature is not a logout.
+   if(!retired&&!client.changed()&&authority&&error instanceof ApiError&&
+      (error.status===403||error.status===200)&&deniedOwner(error.body))expire();
+   throw error;
+  }
+  if(retired||client.changed())throw new DOMException('原会话已结束','AbortError');
+  // The dated close endpoint has no authenticated field. It must never
+  // authorize a regular digest or promote its data to a live observation.
+  const dated=digest&&url.searchParams.get('scope')==='close'&&
+    result?.source==='dated-close-digest'&&result.historicalOnly===true&&
+    result.sessionRole==='edit'&&readableSection(result)&&!deniedOwner(result);
+  if(authority&&!dated&&!ownerReceipt(result)||
      route==='/api/lock/status'&&(!readableSection(result)||result.role!=='edit'||result.local!==false||result.hasPassword!==true)){
-   expire();
+   if(!digest||deniedOwner(result))expire();
    throw new DOMException('所有者身份未确认','AbortError');
   }
   return result;
@@ -53,7 +76,7 @@ export function createTianshuSession({onExpired, ...options}={}){
 export function returnToTianshu({url,snapshot,replace=path=>location.replace(path)}){
  const entry=new URL(url);
  if(entry.pathname!=='/nova/index.html'||entry.searchParams.get('fayoReturn')!=='tianshu'||
-    !readableSection(snapshot)||snapshot.sessionRole!=='edit'||snapshot.authenticated!==true)return false;
+    !ownerReceipt(snapshot))return false;
  replace(TIANSHU_LIVE_ENTRY);
  return true;
 }

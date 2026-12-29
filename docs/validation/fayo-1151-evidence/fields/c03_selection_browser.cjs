@@ -108,6 +108,27 @@ async function checkIndexSessions({views,both,supply,clock,supplyPath,viaDigest}
  await read('close',at('15:00:00'),'时段待核');
  await read('pastClose',at('15:00:20'),'时段待核');
  await read('readClose',at('15:00:21'),'休市',true);
+ // Inject a downgrade on this browser only. A successful HTTP status
+ // cannot keep the old owner's DOM or let another read resume it.
+ await both(async({p,width,errors})=>{
+  const local=new URL(supplyPath,p.url()).href;
+  let seen=false;
+  await p.route(local,r=>{
+   seen=true;
+   const value=width===390?{sessionRole:'view',authenticated:false}:
+     {sessionRole:'edit',authenticated:true,readOnly:true};
+   return r.fulfill({status:200,json:value});
+  });
+  const denied=p.waitForResponse(r=>r.url()===local&&r.status()===200);
+  await p.locator('#refreshNow').evaluate(el=>el.click());
+  await denied;
+  await p.getByText('进入绯曜',{exact:true}).first().waitFor();
+  assert(seen);
+  assert(await p.evaluate(()=>!localStorage.getItem('qd_device')&&!localStorage.getItem('qd_role')&&
+    !document.querySelector('#poolList,#homeFocusNote,#identityName')&&!/600000/.test(document.body.textContent)));
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({label:'retired200',width,source:supplyPath,status:200,synthetic:true,pass:true}));
+ });
 }
 function checkNetwork(){
  const network=os.networkInterfaces();
