@@ -11,8 +11,9 @@ const time=clock=>Date.parse('2026-12-29T'+clock+'+08:00');
 function interceptWire(wall){
  let rounds=0;
  const fs=require('node:fs'),{EventEmitter}=require('node:events'),{Readable}=require('node:stream');
- // No sockets. Abort every unexpected upstream, including the secondary.
- require('node:https').get=(url,options,cb)=>{
+ // The service selects the transport from its real environment. Provide
+ // identical, socket-free fixtures on both paths. Never invoke curl.
+ function respond(url,cb){
   const target=new URL(url);
   if(target.pathname!=='/api/qt/ulist.np/get')throw Error('unknown test wire');
   const ids=target.searchParams.get('secids').split(',').map(x=>x.split('.')[1]);
@@ -21,12 +22,32 @@ function interceptWire(wall){
   const diff=ids.map((f12,i)=>({f12,f13:1,f14:'sample',f2:10,f3:0,f5:200,f6:200000,f124:packet.quoteAt[i]/1000}));
   if(packet.first)Object.assign(diff[0],packet.first);
   const bytes=Buffer.from(JSON.stringify({rc:0,data:{diff}}));
-  const response=Readable.from([bytes]);response.statusCode=200;response.headers={};
   fs.appendFileSync('dispatches.jsonl',JSON.stringify({startedAt:Date.now(),requested:ids.length})+'\n');
+  if(wall)setTimeout(()=>cb(bytes),++rounds*100);
+  else setImmediate(()=>cb(bytes));
+ }
+ require('node:https').get=(url,options,cb)=>{
   const request=new EventEmitter();request.destroy=()=>{};
-  if(wall)setTimeout(()=>cb(response),++rounds*100);
-  else setImmediate(()=>cb(response));
+  respond(url,bytes=>{
+   const response=Readable.from([bytes]);response.statusCode=200;response.headers={};
+   cb(response);
+  });
   return request;
+ };
+ const child=require('node:child_process'),exec=child.execFile;
+ child.execFile=function(program,args,options,done){
+  if(program!=='curl')return exec.apply(this,arguments);
+  const file=flag=>{
+   const i=args.indexOf(flag);
+   if(i<0)throw Error('expected bounded response file');
+   return args[i+1];
+  };
+  const headers=file('--dump-header'),body=file('--output');
+  respond(args.at(-1),bytes=>{
+   fs.writeFileSync(headers,'HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 200\r\n\r\n');
+   fs.writeFileSync(body,bytes);
+   done(null,'200');
+  });
  };
 }
 async function service(t,start,wall=false){
