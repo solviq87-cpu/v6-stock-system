@@ -59,6 +59,21 @@ export function candidateObservationNotes(candidate,now=Date.now()){
   return notes.length?notes:[seen.runtime?unavailable:'同花顺候选源尚无观测回执'];
 }
 
+// An installed exchange roster can supply identities even when the local
+// device has never received a quote. It cannot certify a scan or zero hits.
+function gapListing(state,target){
+  const l=state.exchangeListing,boards=['沪市主板','深市主板','创业板','科创板','北交所'];
+  if(!l||l.day!==target||l.quotes!=null||l.reportedListed!=null||!fingerprint(l.sha256)||
+     l.identity?.verifiedMembership!==true||!Number.isSafeInteger(l.identity.archiveCount)||
+     l.identity.archiveCount<5||l.identity.archiveCount>504||
+     !['no-prior-archive','reconciled'].includes(l.changes?.status)||
+     !Number.isSafeInteger(l.receivedAt)||chinaDay(l.receivedAt)!==target||
+     !Number.isSafeInteger(state.now)||l.receivedAt>state.now||!Number.isSafeInteger(l.listed)||
+     !l.byBoard||Object.keys(l.byBoard).length!==boards.length||
+     !boards.every(k=>Object.hasOwn(l.byBoard,k)&&Number.isSafeInteger(l.byBoard[k])&&l.byBoard[k]>0)||
+     boards.reduce((n,k)=>n+l.byBoard[k],0)!==l.listed)return null;
+  return {at:l.receivedAt,text:'沪深北名册 '+l.listed+' 只，仅含证券身份，报价覆盖待核。'};
+}
 // A clock identifies the requested session, never the date of a missing quote.
 export function missingLocalMarket(state,now=Date.now()){
   const clock=state?.marketClock,local=state?.localMarket;
@@ -87,8 +102,10 @@ export function missingLocalMarket(state,now=Date.now()){
   const reason=clock.trading||lunch?'本机未启用行情同步，请核实授权和采集状态。':
     local.reviewConfigured?'本机未载入该日复盘，请核对原件日期和完整性。':
     '本机未启用行情同步，也未配置收盘复盘。请接入获准行情或导入该日复盘原件。';
-  return {session,target,from:pendingBreak?at(690):segmentStart,until:clock.trading?at(morning?690:pendingBreak?691:900):Math.min(at(1440),clock.nextOpenAt),
-    detail:'目标交易日 '+target+' · 暂无行情快照，无法判定选股命中数。'+reason+
+  const roster=gapListing(state,target);
+  return {session,target,from:Math.max(pendingBreak?at(690):segmentStart,roster?.at??0),
+    until:clock.trading?at(morning?690:pendingBreak?691:900):Math.min(at(1440),clock.nextOpenAt),
+    detail:'目标交易日 '+target+' · 暂无行情快照，无法判定选股命中数。'+(roster?.text||'')+reason+
       (local.publicQuotesPending===true?'腾讯、东方财富、新浪的报价许可待核实。':'')};
 }
 
