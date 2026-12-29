@@ -3758,6 +3758,21 @@ window.TIANSHU_CLUES = [
         envelope(null,"error",{code:"UNCONFIRMED",message:err.message||"自选回读失败，请刷新核对"});
     }finally{watchPending=false}
   }
+  // Reuse the same authenticated, read-only fallback at boot and on a
+  // focus refresh. A transport failure may permit one read, never a retry
+  // on an access denial, rate limit, malformed payload or stale session.
+  async function readMarketDigest(primary){
+    if(primary?.status!=="error"||primary.error?.allowDigest!==true)return null;
+    const result=await liveGet(CFG.endpoints.mobileDigest,"mobileDigest()");
+    if(result.status==="error")return result;
+    const d=result.data,clock=d?.marketClock,now=Date.now();
+    if(result.status!=="ok"||d?.authenticated!==true||d.sessionRole!=="edit"||d.snapshotSchemaVersion!==1||
+       !Number.isSafeInteger(d.now)||d.now<=0||d.now>now||clock?.day!==dayAt(now)||clock.day!==dayAt(d.now)||
+       typeof clock.trading!=="boolean"||typeof clock.openDay!=="boolean"||clock.trading!==d.trading||
+       clock.trading&&!clock.openDay||d.locked||d.denied||d.readOnly||d.hidden||d.needAuth||d.needPassword||d.invalid)
+      return envelope(null,"error",{code:"INVALID_RESPONSE",message:"备用行情摘要的身份或交易时点无法核验"});
+    return result;
+  }
   var API = {
     config: CFG,
     timeText: timeText,
@@ -3849,9 +3864,12 @@ window.TIANSHU_CLUES = [
         ]).then(async function(r){
           var state=r[0].status!=="error"?r[0].data:null;
           var strat=r[1].status!=="error"?r[1].data:null;
-          if(!state&&r[0].error?.allowDigest===true){
-            r[2]=await liveGet(CFG.endpoints.mobileDigest,"mobileDigest()");
-            if(r[2].status!=="error")state=r[2].data;
+          if(!state){
+            const digest=await readMarketDigest(r[0]);
+            if(!digest)return r[0];
+            if(digest.status==="error")return digest;
+            r[2]=digest;
+            state=digest.data;
           }
           if(!state)return r[0];
           var mapped=mapMarket(state,strat);
@@ -4711,10 +4729,16 @@ window.TIANSHU_CLUES = [
       opts = opts || {};
       if (CFG.mode === "live") {
         var label=layer==="focus"?"重点行情刷新":layer==="sector"?"板块刷新":"全市场刷新";
-        return liveGet(CFG.endpoints.state,label).then(function(env){
+        return liveGet(CFG.endpoints.state,label).then(async function(primary){
+          const digest=layer==="focus"?await readMarketDigest(primary):null;
+          const env=digest||primary;
           if(env.status==="error")return env;
           var mapped=mapMarket(env.data,opts.strategy,true);
           if(!mapped)return missingMarket(env.data,label+" 已连通但指数/板块/情绪均缺失，保留旧值标过期");
+          if(digest){
+            mapped.mobileDigest=digest.data;
+            return partialEnvelope(mapped,[primary,digest],mapped.quoteAt);
+          }
           return envelope(mapped,"ok",null,mapped.quoteAt);
         });
       }
@@ -7005,7 +7029,7 @@ async function fetchChan(c,manual){
     if(c===chKey){
       c.period=c.basePeriod;$("#keyPeriod").textContent=c.period;
       $("#degradeNote").classList.remove("show");
-      if(manual||degradeLevel>0)toast(!isLive()?"演示读取成功":data.trading===false?"已读取休市快照":"已读取后台快照，报价时点见详情");
+      if(manual||degradeLevel>0)toast(!isLive()?"演示读取成功":data.mobileDigest?"已读取备用摘要，完整行情接口待恢复":data.trading===false?"已读取休市快照":"已读取后台快照，报价时点见详情");
       degradeLevel=0;
     }
   }catch(err){

@@ -15386,7 +15386,7 @@ function sharedMarketRead(kind,edit) {
     state.systemReadiness=systemReadinessFor();
     // Local installation diagnostics are a read-time projection. They never
     // enable a provider or disclose credentials, file paths or remote URLs.
-    if(kind==='state'&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&process.env.HOST==='127.0.0.1'&&
+    if((kind==='state'||kind==='mobile')&&process.env.V6_LOCAL_READONLY_MARKET==='1'&&process.env.HOST==='127.0.0.1'&&
        state.systemReadiness?.instanceRole==='replica'&&S.config?.syncUpstream?.enabled===false){
       const {sourceLineage}=require('./src/core/data-source-lineage');
       state.localMarket={
@@ -19526,8 +19526,17 @@ function buildMobileDigest(includePrivate = false) {
       signals:require('./src/core/intraday-discoveries').publicSignals(display.state.signals)};
   const mood = display.mood;
   const auc = D.auction || {};
-  const zt = D.ztPool || [];
+  const zt = Array.isArray(D.ztPool) ? D.ztPool : [];
   const ztDay = D.ztDay || '';
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const asOf=aShareCalendarDate();
+  const dated=value=>{const day=normalizeDay(value);return !!day&&day<=asOf;};
+  const count=value=>Number.isSafeInteger(value)&&value>=0?value:null;
+  // An initial [] is not a collection. Keep a dated, explicitly empty
+  // result distinct from a missing or mismatched source.
+  const excluded=D.ztExcluded;
+  const poolDated=dated(ztDay)&&Array.isArray(D.ztPool)&&
+    (zt.length>0||D.ztDayProbed===true&&excluded?.day===ztDay&&count(excluded.count)!==null);
   const sectors = D.sectors || [];
   const {isSnapshot,snapshotDay}=display.meta;
   return {
@@ -19542,7 +19551,7 @@ function buildMobileDigest(includePrivate = false) {
     stocksAgeSec: D.stocksAt ? Math.max(0, Math.round((Date.now() - D.stocksAt) / 1000)) : null,
     mood: mood ? { advice: mood.advice, verdict: mood.verdict, why: mood.why, note: mood.note, mood: mood.mood, upN: mood.upN, downN: mood.downN, ztN: mood.ztN, dtN: mood.dtN, boardHard: mood.boardHard, boardWeak: mood.boardWeak, boardBrkMissing: mood.boardBrkMissing, boardHardRate: mood.boardHardRate } : null,
     auction: {
-      stage: auc.stage || '', validCount: auc.validCount || 0, time: auc.time || '',
+      date:dated(auc.date)?auc.date:null, stage: auc.stage || '', validCount:dated(auc.date)?count(auc.validCount):null, time: auc.time || '',
       strong: (auc.strong || []).slice(0, 5).map(x => ({
         name: x && x.name,
         pct: x && x.auctionPct != null ? +x.auctionPct : (x && x.pct != null ? +x.pct : null),
@@ -19550,8 +19559,8 @@ function buildMobileDigest(includePrivate = false) {
       }))
     },
     ztPool: {
-      day: ztDay, tag: ztDayTag(ztDay), count: zt.length,
-      excluded: (D.ztExcluded && +D.ztExcluded.count) || 0,   // 剔除的退市整理期股只数（不计入 count）
+      day: ztDay, tag: ztDayTag(ztDay), count: poolDated?zt.length:null,
+      excluded: poolDated&&excluded?.day===ztDay?count(excluded.count):null,
       top: zt.slice(0, 8).map(z => {
         const sec = ztDay && ztDay===D.sectorsDay ? sectors.find(s => s && s.name && s.name === (z && z.sector)) : null;
         return {
@@ -19566,7 +19575,7 @@ function buildMobileDigest(includePrivate = false) {
     sectorsDay: D.sectorsDay || '',
     // ⛔ D.mainline 是对象 {time, items:[...]}（computeMainline 返回），不是数组 —— 同 nextplan 一样
     //    误写 (D.mainline||[]).slice() 会在主线生成后抛 TypeError、/api/mobile-digest 无响应。
-    mainline: (() => { const _ml = D.mainline; return ((_ml && _ml.items) || []).slice(0, 3); })(),
+    mainline: Array.isArray(D.mainline?.items)?D.mainline.items.slice(0,3):null,
     // ⛔ D.nextplan 是对象（{date, plan:{picked:[...]}, cand, ...}），不是数组 ——
     //    ec 轮误写 (D.nextplan||[]).slice() 把对象当数组，.slice 不是函数 → TypeError →
     //    /api/mobile-digest 整条请求无响应（连接被关，线上"点了没反应"）。速览页「明日计划」卡片因此从未渲染成功。
@@ -19593,7 +19602,7 @@ function buildMobileDigest(includePrivate = false) {
       const _nc = (D.ztNameClans || []).filter(c => c && c.count >= 3);
       const _ztByCode = new Map((D.ztPool || []).map(z => [z.code, z]));
       return {
-        count: _nc.length,
+        count: poolDated&&Array.isArray(D.ztNameClans)?_nc.length:null,
         top: _nc.slice(0, 5).map(c => ({
           key: c.key, type: c.type || 'clan', count: c.count,
           items: (c.items || []).slice(0, 6).map(i => {
@@ -19606,7 +19615,7 @@ function buildMobileDigest(includePrivate = false) {
             };
           }),
           // nz-2：全市场同族扫描（涨停池外可能还有没启动的补涨票）
-          scanTotal: ((D.ztNameClanScans || {})[c.key] || {}).total || 0,
+          scanTotal: count(D.ztNameClanScans?.[c.key]?.total),
           scanHits: (((D.ztNameClanScans || {})[c.key] || {}).hits || []).slice(0, 6).map(h => ({
             name: h.name, code: h.code, pct: h.pct, isZT: !!h.isZT
           }))
@@ -31553,7 +31562,13 @@ function handle(req, res, u, body) {
         sessionRole:state.sessionRole,dashboard:{...dash,rows:dash.rows.slice(0,5)},marketClock:state.marketClock,
         historicalOnly:true,liveCertified:false,canTrade:false,canNotify:false,decisionUsable:false},req);
     }
-    return json(res, sharedMarketRead('mobile',isEditorReq(req, '')),req);
+    // Same request-only owner proof as /api/state. The digest may be used
+    // during a transport outage. Never promote an authorized replica token
+    // to the owner's role or persist this proof in a closing card.
+    const state=sharedMarketRead('mobile',isEditorReq(req,''));
+    const authenticated=state.sessionRole==='edit'&&roleOf(req.__tok,clientIp(req))==='edit';
+    res.setHeader('Cache-Control','private, no-store');
+    return json(res,{...state,authenticated},req);
   }
   // 手机速览页「量化选股」卡片数据源。
   // 行情结果读取和显式重算均需本人会话，GET 不触发扫描。
