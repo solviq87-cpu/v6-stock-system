@@ -126,7 +126,9 @@ test('verified miss vs missing, ambiguous, partial and expired batches',()=>{
 });
 test('identity, origin, finality, retrospective edits, units and risk cannot silently pass',()=>{
  for(const mutate of [
-  k=>k.name='错名',k=>k.exchange='SZSE',k=>k.priceBasis='qfq',k=>k.imported=true,k=>k.kind='archive',
+  k=>k.price=42,k=>k.close=42,k=>k.pctChange=-11,k=>k.volume=1,
+  k=>k.rows.at(-1).sourceAt=now+1,k=>k.rows[1].receivedAt=now,k=>k.rows.at(-1).price=42,
+  k=>k.rows.at(-1).tradable=false,k=>k.name='错名',k=>k.exchange='SZSE',k=>k.priceBasis='qfq',k=>k.imported=true,k=>k.kind='archive',
   k=>k.sourceAt=now,k=>k.receivedAt=now+1,k=>k.receivedAt=closeAt(day)+1,k=>k.source='fixture',
   k=>k.amountUnit='USD',k=>k.rows.at(-1).amount*=100,k=>k.volumeUnit='lots',k=>k.rows.at(-1).amount=null,
   k=>k.rows[5].pct=null,k=>k.rows[5].volume=null,k=>k.rows[3].sourceReceipt={quality:{revoked:true}},
@@ -136,6 +138,12 @@ test('identity, origin, finality, retrospective edits, units and risk cannot sil
  ]){
   const k=sample();mutate(k);
   assert.equal(scan(k).count,null,String(mutate));
+ }
+ for(const flags of [{st:true},{riskScore:99},{tradeStatus:'suspended'}]){
+  const k=sample();
+  Object.assign(k,{isST:false,riskScore:0,tradable:true,tradeStatus:'normal'});
+  Object.assign(k.rows.at(-1),flags);
+  assert.deepEqual(scan(k).skipped,{trRisk:1});
  }
  for(const patch of [{riskScore:85},{isST:true},{tradable:false},{riskWarning:true}]){
   const blocked=scan({...sample(),...patch});

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="application-version" content="20261229-personal.2">
-<meta name="frontend-revision" content="personal-daily.2">
+<meta name="application-version" content="20261229-personal.3">
+<meta name="frontend-revision" content="personal-daily.3">
 <link rel="manifest" href="/manifest.json">
 <title>绯曜 FAYO · 个人策略选股工作台</title>
 <link rel="icon" href="/nova/mark.svg" type="image/svg+xml">
@@ -72,7 +72,6 @@ main{padding-top:26px;min-width:0}
 
 .grid{display:grid;gap:16px}
 .grid.cols-2{grid-template-columns:repeat(2,1fr)}
-.grid.cols-3{grid-template-columns:repeat(3,1fr)}
 .grid.home-top{grid-template-columns:1.65fr 1fr}
 .card{background:linear-gradient(165deg,color-mix(in srgb,var(--surface2) 55%,var(--surface)),var(--surface) 62%);border:1px solid var(--line-soft);border-radius:var(--radius);padding:18px;min-width:0}
 .card.hero{border-color:var(--line);background:linear-gradient(150deg,var(--surface2),var(--surface) 55%)}
@@ -92,9 +91,6 @@ main{padding-top:26px;min-width:0}
   padding:6px 14px;font-size:13.5px}
 .tabs button.active{background:var(--text);color:var(--bg);font-weight:700;border-color:var(--text)}
 .list{display:flex;flex-direction:column}
-.list-item{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line-soft)}
-.list-item:last-child{border-bottom:0}
-.dot{width:9px;height:9px;border-radius:50%;flex:none;margin-top:7px}
 .dot.ok{background:var(--mint)} .dot.warn{background:var(--amber)} .dot.bad{background:var(--scarlet)} .dot.unk{background:var(--faint)}
 .notice{border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber) 9%,var(--surface));
   border-radius:12px;padding:12px 15px;font-size:13.5px}
@@ -122,12 +118,6 @@ main{padding-top:26px;min-width:0}
 .mkt-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .mkt-head h1{font-family:var(--serif);font-weight:900;font-size:26px;line-height:1.1}
 .mkt-head h1 em{font-style:normal;color:var(--accent)}
-.fold{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:0 16px}
-.fold summary{cursor:pointer;padding:14px 0;font-family:var(--serif);font-weight:900;font-size:16px;list-style:none}
-.fold summary::-webkit-details-marker{display:none}
-.fold summary::after{content:"▾";float:right;color:var(--muted)}
-.fold[open] summary::after{content:"▴"}
-.fold .fold-body{padding-bottom:16px}
 /* ===== 科技风配色细节：深空蓝黑 + 青蓝微光 + 北斗星枢 ===== */
 ::selection{background:color-mix(in srgb,var(--accent) 45%,transparent)}
 .topbar{border-bottom-color:color-mix(in srgb,var(--accent) 32%,var(--line));
@@ -136,10 +126,8 @@ main{padding-top:26px;min-width:0}
 html[data-theme="light"] body{background-image:radial-gradient(900px 420px at 85% -140px,rgba(56,189,248,.16),transparent 60%),
   radial-gradient(760px 420px at -10% 25%,rgba(99,102,241,.10),transparent 60%)}
 .card{box-shadow:var(--card-shadow)}
-.card.hero{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 10%,var(--surface2)),var(--surface) 58%)}
 .icon-btn:hover{border-color:var(--accent);color:var(--accent)}
 .tabs button.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.quote-row:hover{box-shadow:inset 3px 0 0 var(--accent)}
 body.mobi .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:50%;transform:translateX(-50%);
   width:min(428px,calc(100vw - 20px));z-index:80;background:color-mix(in srgb,var(--surface) 92%,transparent);
   backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
@@ -294,7 +282,7 @@ body.desk .bottomnav{display:none!important}
   <label class="checkline"><input type="checkbox" id="authorizedImport">本人有权使用，已收盘、未复权，量为股、金额为元</label>
   <button id="saveFiles" class="btn primary">导入并查看</button>
   <details><summary>自动读取本机日线</summary>
-   <p>启用后，每 15 秒检查安装目录的 app/data/personal-inbox。仅放入本人有权使用的未复权 CSV 或通达信 .day 文件。仅做历史观察。</p>
+   <p>启用后，文件变动时读取，每 15 秒补查安装目录的 app/data/personal-inbox。仅放入本人有权使用的未复权 CSV 或通达信 .day 文件。仅做历史观察。</p>
    <button type="button" id="inboxToggle" class="btn">启用自动读取</button>
   </details>
  </section>

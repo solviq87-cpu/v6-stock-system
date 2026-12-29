@@ -4,7 +4,7 @@ const {createHash}=require('node:crypto');
 const {acquireAccountGuard}=require('../core/account-process-lock');
 const {readBoundedJsonEvidence}=require('../core/bounded-evidence-json');
 const {writePrivateSettings}=require('./settings-paths');
-const {closeAt,nextDay}=require('./personal-daily-store');
+const {closeAt,closeWindow,nextDay}=require('./personal-daily-store');
 const hash=x=>createHash('sha256').update(x).digest('hex');
 
 // Keep the original f70ee237 trend scheduler's exclusion and fault boundary.
@@ -77,7 +77,15 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
  const empty={day:null,kind:null,count:null,completedAt:null,fullMarket:false,canNotify:false};
  let state={...empty,status:'idle'},fd,timer,observed=null,closed=false,dirty=false;
  const key='personal-daily:'+file;
- const source=()=>[stamp(file),stamp(path.join(__dirname,'../../config/personal-archive-20261225.json.gz')),
+ function originals(){
+  const target=path.join(dir,'personal-originals');
+  try{
+   if(!fs.lstatSync(target).isDirectory())throw Error('日线原件目录无效');
+   return hash(fs.readdirSync(target).sort().filter(n=>/^[a-f0-9]{64}$/.test(n))
+    .map(n=>n+':'+stamp(path.join(target,n))).join('/'));
+  }catch(error){if(error.code==='ENOENT')return '-';throw error;}
+ }
+ const source=()=>[closeWindow(Date.now()),stamp(file),originals(),stamp(path.join(__dirname,'../../config/personal-archive-20261225.json.gz')),
   stamp(path.join(__dirname,'../../config/personal-names-20261229.json.gz'))].join('/');
  const primary=()=>{
   if(fd==null||closed)return false;
@@ -88,8 +96,6 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
  };
  function capture(result,review,startedAt,expected){
   const {ok,kind,version,source:label,importedAt,days,localVersion,localAvailable,nameDay,priceBasis,...scan}=result;
-  const old=readCheckpoint(file,kind,scan.day);
-  if(old?.engine===engine&&old.version===version)return old;
   const body={engine,kind,version,source:label,receivedAt:importedAt,sourceAt:null,
    startedAt,completedAt:Date.now(),scan,review};
   const text=JSON.stringify({body,sha256:hash(JSON.stringify(body))});
@@ -112,28 +118,37 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
     fd=acquireAccountGuard(file);
    }
    if(!primary())throw Error('锁身份异常');
-   if(inbox?.poll(primary)){updated();dirty=true;}
+   // Recover the last committed batch before admitting any pending file.
+   if(observed===null&&inbox)dirty=true;
+   else if(inbox?.poll(primary,changed)){updated();dirty=true;}
    const current=source();
    if(current===observed)return;
    state={...empty,status:'running'};
    const startedAt=Date.now(),first=await read({});
    if(first.status!==200)throw Error('未能完成扫描');
    const r=first.result;
-   const review=await read({kind:r.kind,version:r.version,day:r.day,view:'review'});
-   if(review.status!==200)throw Error('复盘未完成');
+   let saved=readCheckpoint(file,r.kind,r.day);
+   const restored=saved?.engine===engine&&saved.version===r.version;
+   if(!restored){
+    const review=await read({kind:r.kind,version:r.version,day:r.day,view:'review'});
+    if(review.status!==200)throw Error('复盘未完成');
+    if(!primary()||current!==source()){dirty=true;return;}
+    saved=capture(r,review.result,startedAt,current);
+   }
    if(!primary()||current!==source()){dirty=true;return;}
-   const saved=capture(r,review.result,startedAt,current);
    observed=current;
    state={...empty,status:r.status,day:r.day,kind:r.kind,scope:r.scope,assessed:r.assessed,
-    count:r.count,completedAt:saved.completedAt,restored:saved.startedAt!==startedAt};
+    count:r.count,completedAt:saved.completedAt,restored};
    const publication={kind:saved.kind,day:saved.scan.day,completedAt:saved.completedAt,
     steadyUp:saved.scan.steadyUp};
    const result=await consume?.(publication);
    if(result)state.delivery={status:result.status,reason:result.reason,receiverConfirmed:false};
    onChange();
   }catch(error){
-   observed=null;
+   observed=null;dirty=false;
+   const wasReady=state.completedAt!=null;
    state={...empty,status:error.lockCode==='ACCOUNT_BUSY'?'standby':'error'};
+   if(wasReady)onChange();
   }
  }
  const run=guard(key,async()=>{
@@ -147,7 +162,7 @@ function createDailyScheduler({file,engine,read,consume,inbox,updated,onChange=(
  }
  function changed(){dirty=true;return run();}
  function close(){
-  closed=true;clearInterval(timer);
+  closed=true;clearInterval(timer);inbox?.close();
   if(fd!=null)fs.closeSync(fd);
   fd=null;
  }

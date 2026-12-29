@@ -12,7 +12,8 @@ const {createStockProducerGuard}=require('./assistant-stock-producer');
 const {verifyPrivateChannelOwnerBinding}=require('./assistant-principal-identity');
 const {noticeAuthorityVersion}=require('../core/notice-authority');
 const {classifyFeishuReceipt}=require('../core/feishu-receipt');
-const {reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
+const {reviewRecommendationEvidence,readDailyPublication}=require('../core/recommendation-evidence-review');
+const {conflictsWithObservation}=require('./personal-risk');
 const {security,closeAt}=require('./personal-daily-store');
 const {tradeDay}=require('../core/learning-outcome-integrity');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
@@ -71,8 +72,11 @@ function createPersonalDelivery({file,scheduler,authority,review,reserve,transpo
       !instant(completedAt)||aShareCalendarDate(completedAt)!==day)return result('blocked',{reason:'unconfirmed'});
    const rows=scan.items.slice(0,6),signalIds=rows.map(r=>r.signalId),codes=rows.map(r=>r.code);
    const labels=a=>Array.isArray(a)&&a.length>0&&a.every(s=>typeof s==='string'&&s.trim());
-   if(new Set(signalIds).size!==rows.length||new Set(codes).size!==rows.length||rows.some(r=>
-    r.type!==kind||r.day!==day||!r.strategyVersion||r.canRecommend!==false||r.imported||r.readOnlyBackup||
+   const all=scan.items;
+   const slate={daily:all,dailyBasis:{...scan,publication:{tradeDate:day,scannedAt:completedAt}}};
+   if(new Set(all.map(r=>r.signalId)).size!==all.length||new Set(all.map(r=>r.code)).size!==all.length||all.some(r=>
+    r.type!==kind||r.day!==day||!r.strategyVersion||r.canRecommend!==false||r.canNotify!==false||conflictsWithObservation(r)||
+    !Number.isFinite(r.price)||r.price<=0||
     typeof r.signalId!=='string'||!/^[a-f0-9]{64}$/.test(r.signalId)||typeof r.name!=='string'||security(r.code)?.name!==r.name||
     !instant(r.sourceAt)||r.sourceAt<closeAt(day)||!instant(r.receivedAt)||r.sourceAt>r.receivedAt||r.receivedAt>completedAt||
     r.researchEvidence?.tradeDate!==day||r.researchEvidence.code!==r.code||r.researchEvidence.receivedAt!==r.receivedAt||
@@ -88,6 +92,8 @@ function createPersonalDelivery({file,scheduler,authority,review,reserve,transpo
     const now=clock();
     if(!instant(now)||now<(entry.recheckedAt??completedAt)||now>=deadline||now<closeAt(day)+50*60000||
        transport.offline!==true||digest(publication)!==original)return false;
+    if(!readDailyPublication(slate,'daily',now).ok||
+       !all.every(row=>reviewRecommendationEvidence(row,{now,purpose:'dated-observation'}).canObserve))return false;
     const a=authority({now,eventAt:completedAt}),route=a?.route;
     if(a?.primary!==true||a.modelReady!==true||a.quiet!==false||!Number.isSafeInteger(route?.configRevision)||
        route.configRevision<0||!verifyPrivateChannelOwnerBinding(route.binding,route.identity,{
@@ -97,8 +103,7 @@ function createPersonalDelivery({file,scheduler,authority,review,reserve,transpo
     expected=version;settings=a;
     for(const row of rows){
      const v=review(structuredClone(row),now),news=v?.news;
-     if(!reviewRecommendationEvidence(row,{now,purpose:'dated-observation'}).canObserve||
-        v?.signalId!==row.signalId||v.current!==true||v.riskPassed!==true||!instant(v.expiresAt)||v.expiresAt<=now||
+     if(v?.signalId!==row.signalId||v.current!==true||v.riskPassed!==true||!instant(v.expiresAt)||v.expiresAt<=now||
         news?.code!==row.code||news.status!=='available'||news.canRecommend!==true||news.checkedAt!==now||
         !Array.isArray(news.matches)||news.matches.length)return false;
      deadline=Math.min(deadline,v.expiresAt,row.researchEvidence.validUntil??Infinity);

@@ -38,6 +38,8 @@ test('真实档案的日期、证券、权限和复盘信号在同一批内严�
  ])rejected(original,d=>checkedDay(d,requested),mutation);
  for(const mutation of [
   d=>d.selected.comparisons.pop(),d=>d.selected.comparisons[0].signalId='0'.repeat(64),
+  d=>d.previous.comparisons[0].nextSignalId='0'.repeat(64),
+  d=>d.previous.comparisons[0].newRisks=['不匹配'],
   d=>d.selected.comparisons[0].learningEligible=true,d=>d.selected.comparisons[0].changePct=42,
   d=>d.selected.comparisons[0].stage='none',d=>d.selected.comparisons[0].name='冲突名称'
  ])rejected(review,d=>checkedReview(d,scan),mutation);

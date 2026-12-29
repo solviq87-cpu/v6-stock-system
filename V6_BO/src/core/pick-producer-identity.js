@@ -2,7 +2,7 @@
 // One semantic input and signal identifier for the dated producer row.
 // The journal and the private paper receipt must use precisely the same
 // original projection. A later quote, position or trade never enters it.
-const store=require('./research-workspace-store');
+const store=require('./research-json-value');
 const {aShareCalendarDate,isAShareCalendarDate}=require('./a-share-calendar');
 const clock=x=>Number.isSafeInteger(x)&&x>0&&x<=8e15;
 

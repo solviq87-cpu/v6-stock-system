@@ -17,6 +17,9 @@ const CSV='code,date,open,high,low,close,volumeShares';
 const FIRST='2026-01-01';
 const MAX_BYTES=128*1024*1024;
 const closeAt=day=>Date.parse(day+'T15:00:00+08:00');
+// A-share close occurs at 07:00 UTC. A wall-clock rollback must not expose
+// outcomes from a cached archive loaded on a later session.
+const closeWindow=now=>Math.floor((now-7*3600000)/86400000);
 class DailyInputError extends Error {}
 function check(ok,reason){if(!ok)throw new DailyInputError(reason);}
 function pinned(key,hash){
@@ -55,7 +58,47 @@ function readLocal(file){
  if(schemaVersion!==1||!Array.isArray(receipts)||!receipts.length||!records||Array.isArray(records)||
     typeof records!=='object'||!Object.keys(records).length||receipts.some(r=>!Number.isSafeInteger(r.at)||
     !['tdx','csv'].includes(r.format)||!/^[a-f0-9]{64}$/.test(r.sha256)))throw Error('日线索引异常');
- return {version:sha(raw),records,receipts};
+ const version=sha(raw);
+ verifyOriginals(file,version,records,receipts);
+ return {version,records,receipts};
+}
+// Older receipts have no archived bytes and stay observation-only. For
+// receipts with an original, reparse that file and match its indexed rows.
+// A path change or metadata change invalidates the single-book cache.
+let verified;
+function verifyOriginals(file,version,records,receipts){
+ const dir=path.join(path.dirname(file),'personal-originals');
+ const inputs=receipts.map(r=>{
+  if(!Object.hasOwn(r,'filename'))return null;
+  const input=path.join(dir,r.sha256);
+  const stat=fs.lstatSync(input,{bigint:true});
+  check(stat.isFile()&&stat.nlink===1n&&stat.uid===BigInt(process.getuid()),'日线原件不可核实');
+  return {input,id:[stat.dev,stat.ino,stat.ctimeNs,stat.size].join(':')};
+ });
+ const key=JSON.stringify([file,version,inputs.map(x=>x?.id)]);
+ if(key===verified)return;
+ const byReceipt=inputs.map(x=>x&&new Map());
+ for(const [code,rows] of Object.entries(records))for(const row of rows){
+  const index=row[7];
+  check(Number.isSafeInteger(index)&&receipts[index],'日线索引缺少导入凭证');
+  byReceipt[index]?.set(code+'/'+row[0],row);
+ }
+ for(const [i,item] of inputs.entries()){
+  if(!item)continue;
+  const r=receipts[i],pending=byReceipt[i];
+  const {raw}=readBoundedEvidenceBytes(item.input,{maxBytes:5*1024*1024,localOnly:true,rejectPublic:true,requireMode600:true});
+  check(sha(raw)===r.sha256&&pending.size===r.count&&r.count>0,'日线原始凭证不匹配');
+  function accept(code,row){
+   const id=code+'/'+row[0],expected=pending.get(id);
+   if(!expected)return; // A file can repeat unchanged bars from older batches.
+   check(row.every((x,j)=>x===expected[j]),'原件与保存的日线不一致');
+   pending.delete(id);
+  }
+  if(r.format==='tdx')parseTdx(r.filename,raw,accept);
+  else parseCsv(raw,accept);
+  check(!pending.size,'日线记录无法追溯至原件');
+ }
+ verified=key;
 }
 function validateRow(code,bar,evidenceAt,now,dates){
  const listed=security(code)?.listed;
@@ -192,4 +235,4 @@ function mergeBatch(file,input,now,authorized=()=>true){
  }});
  return {added,unchanged,version:sha(text)};
 }
-module.exports={archiveBook,readLocal,localBook,mergeBatch,security,DailyInputError,check,closeAt,nextDay,CSV,ARCHIVE};
+module.exports={archiveBook,readLocal,localBook,mergeBatch,security,DailyInputError,check,closeAt,closeWindow,nextDay,CSV,ARCHIVE};

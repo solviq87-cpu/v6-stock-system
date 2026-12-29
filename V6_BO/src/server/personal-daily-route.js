@@ -18,7 +18,7 @@ if(!isMainThread&&workerData?.role==='owner-daily'){
  });
 }
 
-function createDailyRoute(file,{engine='personal.2',onChange,interval,consume,binding}={}){
+function createDailyRoute(file,{engine='personal.3',onChange,interval,consume,binding}={}){
  const inbox=require('./personal-inbox').createInbox(file,binding);
  const scheduler=createDailyScheduler({file,engine,read,onChange,interval,consume,inbox,updated:()=>epoch++});
  let worker,id=0,epoch=0;

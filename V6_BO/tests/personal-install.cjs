@@ -1,5 +1,5 @@
 'use strict';
-// Usage: node tests/personal-install.cjs /unpacked/tian-shu-windows-host
+// Usage: node tests/personal-install.cjs /current/tian-shu-windows-host [/previous/tian-shu-windows-host]
 // Ephemeral accounts, random loopback port. Proof of progress is a private
 // checkpoint on disk BEFORE querying the dashboard, not the response to GET.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),net=require('node:net');
@@ -13,16 +13,16 @@ const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 const report={source:read(path.join(bundle,'manifest.json')).sourceSha,node:process.version,checks:[]};
 const owner={password:randomBytes(32).toString('hex'),fp:'daily-workstation-test',name:'隔离验证'};
-let home=path.join(root,'first'),port,origin,dt,token;
-async function boot(){
- const result=await host.start({root:home},{port});
+let home=path.join(root,'first'),port,origin,dt,token,runtime=host;
+async function boot(expected=report.source){
+ const result=await runtime.start({root:home},{port});
  assert.equal(result.code,'started');
- assert.equal(result.sourceSha,report.source);
- assert.equal((await host.checkHost({root:home,entry:true},{port})).health,true);
+ assert.equal(result.sourceSha,expected);
+ assert.equal((await runtime.checkHost({root:home,entry:true},{port})).health,true);
  report.checks.push('start-and-check');
 }
 async function stop(){
- assert.equal((await host.stop({root:home})).code,'stopped');
+ assert.equal((await runtime.stop({root:home})).code,'stopped');
  token=null;
 }
 async function api(url,data,auth=token,status=200){
@@ -49,13 +49,32 @@ async function checkpoint(kind,day){
  }
  throw Error('no autonomous checkpoint for '+day);
 }
+// Isolated compatibility check, never an in-place update or release approval.
+// Only move this test's known owner records between independently initialized
+// homes. No program, guard, PID, setup credential or manifest is transferred.
+function copyTestRecords(from,to,receipts){
+ const paths=['access.json','data/fast-stock-watch.json','data/personal-daily.json',
+  'data/personal-inbox.json','data/personal-inbox/a.csv','data/personal-inbox/b.csv',
+  ...receipts.map(r=>'data/personal-originals/'+r.sha256),
+  ...['archive-2026-12-25','local-2026-12-24','local-2026-12-25'].map(k=>'data/personal-observations/'+k+'.json')];
+ for(const name of paths){
+  const input=path.join(from,'app',name),output=path.join(to,'app',name);
+  assert.ok(fs.lstatSync(input).isFile()&&fs.realpathSync(input)===input);
+  fs.mkdirSync(path.dirname(output),{recursive:true,mode:0o700});
+  fs.copyFileSync(input,output,fs.constants.COPYFILE_EXCL);
+  assert.equal(hash(output),hash(input));
+ }
+ for(const name of ['config.json','paper.json'])
+  assert.equal(hash(path.join(to,'app',name)),hash(path.join(from,'app',name)));
+}
 async function run(){
  const server=net.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
  port=server.address().port;origin='http://127.0.0.1:'+port;
  await new Promise(r=>server.close(r));
  await host.initialize({root:home,bundle});
  const app=path.join(home,'app'),provenance=require(path.join(app,'src/core/release-provenance'));
- const running=provenance.captureRunningRelease({appRoot:app,appVersion:'20261229-personal.2'});
+ report.appVersion=provenance.sourceVersions(app).appVersion;
+ const running=provenance.captureRunningRelease({appRoot:app,appVersion:report.appVersion});
  const verified=provenance.inspectReleaseProvenance({appRoot:app,running});
  assert.equal(verified.verifiedInstalled,true,verified.reason||verified.status);
  assert.equal(verified.sourceSha,report.source);report.checkedFiles=verified.checkedFiles;
@@ -104,13 +123,13 @@ async function run(){
  const backup=path.join(root,'backup');
  fs.cpSync(home,backup,{recursive:true});
  const original=hash(file('personal-daily.json'));
- await boot();await login();
+ await boot();token=dt;
  await checkpointReady();
- async function checkpointReady(){
+ async function checkpointReady(sameEngine=true){
   for(let i=0;i<100;i++){
    const state=(await api('/api/state')).dailyScan;
    if(state.status==='complete'){
-    assert.equal(state.restored,true);assert.equal(state.completedAt,b.completedAt);
+    if(sameEngine){assert.equal(state.restored,true);assert.equal(state.completedAt,b.completedAt);}
     assert.equal(state.delivery.status,'blocked');assert.equal(state.inbox.enabled,true);
     return;
    }
@@ -122,9 +141,53 @@ async function run(){
  assert.equal(fs.existsSync(file('personal-delivery.json')),false);
  assert.equal((await api(watch)).items[0].code,'600007');
  report.checks.push('restart-no-replay');
- await stop();home=path.join(root,'restored');fs.cpSync(backup,home,{recursive:true});
+ await stop();
+ if(process.argv[3]){
+  const prior=path.resolve(process.argv[3]);
+  report.previous=read(path.join(prior,'manifest.json')).sourceSha;
+  assert.notEqual(report.previous,report.source);
+  let from=backup;
+  const expected=['600007'];
+  for(const [stage,source] of [['previous',prior],['upgrade',bundle],['rollback',prior],['recovery',bundle]]){
+   home=path.join(root,stage);
+   runtime=require(path.join(source,'host-runtime.js'));
+   const release=source===prior?report.previous:report.source;
+   const init=await runtime.initialize({root:home,bundle:source});
+   assert.equal(init.sourceSha,release);
+   const versions=provenance.sourceVersions(path.join(home,'app'));
+   assert.ok(versions.compatible);
+   if(stage==='previous')report.previousVersion=versions.appVersion;
+   assert.equal(versions.appVersion,source===prior?report.previousVersion:report.appVersion);
+   copyTestRecords(from,home,local.receipts);
+   await boot(release);token=dt;
+   await checkpointReady(false);
+   assert.equal((await api(daily)).version,b.version);
+   assert.equal(hash(file('personal-daily.json')),original);
+   for(const r of local.receipts)assert.equal(hash(file('personal-originals',r.sha256)),r.sha256);
+   const migrated=await checkpoint('local',b.scan.day);
+   assert.equal(migrated.engine,versions.appVersion);
+   assert.equal(migrated.review.previous.comparisons[0].signalId,outcome.signalId);
+   assert.deepEqual((await api(watch)).items.map(i=>i.code).sort(),expected);
+   if(stage==='upgrade'){
+    assert.ok((await api(watch,{code:'688981',enabled:true})).ok);
+    expected.push('688981');
+   }
+   await stop();
+   assert.equal(fs.existsSync(file('personal-delivery.json')),false);
+   from=home;report.checks.push('isolated-state-'+stage);
+  }
+ }
+ home=path.join(root,'restored');fs.cpSync(backup,home,{recursive:true});
  assert.equal(hash(file('personal-daily.json')),original);
- await boot();await login();await checkpointReady();
+ await boot();token=dt;await checkpointReady();
+ // Password unlock replaces the old device. Do not let the new credential
+ // acquire a background grant merely because its client reuses the same fp.
+ await login();
+ const revoked=(await api('/api/state')).dailyScan.inbox;
+ assert.equal(revoked.enabled,false);
+ assert.equal(revoked.needsRenewal,true);
+ assert.ok((await api(daily,{action:'inbox',enabled:true,confirmed:true})).enabled);
+ report.checks.push('reissued-device-requires-new-grant');
  assert.equal((await api(watch)).items[0].name,'中国国贸');
  const disabled=await api(daily,{action:'inbox',enabled:false});assert.equal(disabled.enabled,false);
  report.checks.push('stopped-backup','separate-restore-login','disable-intake');
@@ -136,6 +199,6 @@ async function run(){
  console.log(JSON.stringify(report,null,2));
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
- try{await host.stop({root:home});}catch{}
+ try{await runtime.stop({root:home});}catch{}
  if(!process.exitCode)fs.rmSync(root,{recursive:true,force:true});
 });

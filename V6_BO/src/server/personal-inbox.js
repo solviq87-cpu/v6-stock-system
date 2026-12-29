@@ -11,13 +11,34 @@ const limits={localOnly:true,rejectPublic:true,requireMode600:true};
 function createInbox(file,binding){
  const root=path.dirname(file),dir=path.join(root,'personal-inbox'),grant=dir+'.json';
  const seen=new Map();
- let rejected=0;
- function permitted(){
-  if(!binding)return false;
+ let rejected=0,watcher;
+ function close(){
+  watcher?.close();
+  watcher=null;
+ }
+ function observe(wake){
+  if(!wake||watcher)return;
+  // Directory events are hints only. Reopen through the same bounded reader
+  // under a fresh owner check. Missed events use the scheduler's next sweep.
+  try{
+   watcher=fs.watch(dir,{persistent:false},(_,name)=>{
+    if(!name||/\.(?:csv|day)$/i.test(name))void wake();
+   });
+   watcher.once('error',close);
+  }catch{close();}
+ }
+ function grantState(){
+  if(!binding)return 'disabled';
   try{
    const g=readBoundedJson(grant,{...limits,maxBytes:4096});
-   return g.enabled===true&&typeof g.key==='string'&&g.key.length===64&&binding(g.device)===g.key;
-  }catch{return false;}
+   if(g.enabled!==true)return 'disabled';
+   return typeof g.key==='string'&&g.key.length===64&&binding(g.device)===g.key?'enabled':'renew';
+  }catch(e){return e.code==='ENOENT'?'disabled':'renew';}
+ }
+ function permitted(){return grantState()==='enabled';}
+ function view(){
+  const state=grantState();
+  return {enabled:state==='enabled',needsRenewal:state==='renew',rejected};
  }
  function ensure(){
   const s=fs.lstatSync(dir);
@@ -34,12 +55,12 @@ function createInbox(file,binding){
   writePrivateSettings(grant,JSON.stringify(enabled?{enabled,device,key}:{enabled}),{beforeRename(){
    check(authorized()&&(!enabled||binding(device)===key),'设备或授权已变化');
   }});
-  seen.clear();rejected=0;
+  close();seen.clear();rejected=0;
   return {ok:true,enabled};
  }
- function poll(current){
-  if(!permitted())return false;
-  ensure();rejected=0;
+ function poll(current,wake){
+  if(!permitted()){close();return false;}
+  ensure();observe(wake);rejected=0;
   const names=fs.readdirSync(dir).filter(n=>/^(?:[\w.-]{1,110}\.csv|(?:sh|sz|bj)\d{6}\.day)$/i.test(n)).sort();
   const active=new Set(names);
   for(const key of seen.keys())if(!active.has(key))seen.delete(key);
@@ -65,6 +86,6 @@ function createInbox(file,binding){
   }
   return false;
  }
- return {configure,poll,view:()=>({enabled:permitted(),rejected})};
+ return {configure,poll,view,close};
 }
 module.exports={createInbox};

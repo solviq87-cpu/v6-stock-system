@@ -1,6 +1,6 @@
 'use strict';
 /** Provenance-aware market-regime adapter. No synthetic breadth or hidden neutral fallback. */
-const {analyzeMarketBreadth}=require('./market-breadth');
+const {analyzeMarketBreadth}=require('./observed-breadth');
 const {classifyMarket}=require('./market-regime');
 const {researchInstant}=require('./observed-market-timing');
 const {assessResearchTiming}=require('./market-research-context');

@@ -9,20 +9,8 @@ const MAX_EVENTS=2000,MAX_EVENT=2*1024*1024,MAX_TOTAL=128*1024*1024;
 // Additive research projections share the original private hash chain and lock.
 // They never write the account ledger or alter the old preference contract.
 const EVENT_KINDS=['analysis','screen','preferences','preset','diagnostic','manual-loop','evolution-preferences','candidate-lifecycle'];
-function canonical(value,depth=0){
- if(depth>32)throw Error('研究记录嵌套超限');
- if(value===null||typeof value==='boolean'||typeof value==='string'||typeof value==='number'&&Number.isFinite(value))return value;
- if(Array.isArray(value)){if(value.length>10000)throw Error('研究记录数组超限');return value.map(v=>canonical(v,depth+1));}
- if(value&&typeof value==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(value))){
-  const out={};for(const k of Object.keys(value).sort()){
-   if(['__proto__','prototype','constructor'].includes(k))throw Error('研究字段无效');
-   if(value[k]!==undefined)out[k]=canonical(value[k],depth+1);
-  }return out;
- }throw Error('研究记录必须为有限JSON数据');
-}
+const {canonical,digest,digestCanonical}=require('./research-json-value');
 const encode=value=>JSON.stringify(canonical(value));
-const digestCanonical=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const digest=value=>digestCanonical(canonical(value));
 function privateRoot(root,create=false){
  if(typeof root!=='string'||!path.isAbsolute(root)||root.includes('\0'))throw Error('研究存储需要私有绝对路径');
  const full=path.resolve(root);if(full===path.parse(full).root||full.split(path.sep).some(p=>p.toLowerCase()==='public'))throw Error('禁止公开研究存储');

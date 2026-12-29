@@ -268,6 +268,6 @@ function inspectWindow({code,day,asOf,rows,calendarFile}={},read){
  if(!finite(total))return {...base,status:'rejected'};
  return {...base,...coverage,status:'historical-estimate',total,source:'eastmoney',
   receivedAt:Math.max(...window.map(r=>r.retrievedAt)),sourceTimes:window.map(r=>r.sourceTimestamp??null),
-  evidenceHash:require('./research-workspace-store').digest(window)};
+  evidenceHash:require('./research-json-value').digest(window)};
 }
 module.exports={createFundHistoryCache,verifiedRows,trendFundWindow,planFundWindow,consistentNetBuckets,inspectThreeSessionFunds,createThreeSessionInspector,REFRESH_MS,WINDOW};

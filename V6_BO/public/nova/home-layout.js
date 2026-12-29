@@ -203,10 +203,12 @@ function renderReview(){
  if(!group){text('reviewStats',!scan?'缺少日线':review?'缺少相邻交易日记录':'复盘资料待核实');return;}
  text('reviewStats',group.day+' → '+(group.next||'下一交易日待核实')+' · 未复权收盘变化');
  for(const r of group.comparisons){
+  const after=r.nextStage?stage({signal:{stage:r.nextStage}}):null;
   $('reviewList').append(h('div',{class:'review-row',dataset:{code:r.code}},
    symbol(r),h('span',{class:'num'},fmt(r.price)+' → '+fmt(r.close)),
    h('strong',{class:'num '+sign(r.changePct)},r.changePct==null?'待核实':pct(r.changePct)),copyButton(r.code),
-   line([r.stage==='risk'?'风险复核':'历史观察',...r.reasons].join(' · '),'muted')));
+   line([stage({signal:r})+(after?' → '+after:''),...r.reasons].join(' · '),'muted'),
+   r.newRisks.length>0&&line('新增风险 · '+r.newRisks.join('、'),'warn')));
  }
  if(!group.comparisons.length)$('reviewList').append(line(group.status==='complete'?'所选范围未命中观察规则':'资料不足，无法判定','empty'));
 }
@@ -216,8 +218,11 @@ async function loadReview(){
  try{
   const result=await api('/api/learn-status');
   const counts=result?.status?.counts;
-  text('learningStatus',result.ok&&Number.isSafeInteger(counts?.total)&&counts.total>0&&Number.isSafeInteger(counts.matured)?
-   '历史记录 '+counts.total+' 条，已到核验期 '+counts.matured+' 条。':'暂无可核验的正式学习记录。');
+  const absent=result.availability==='missing'?'尚未接入原学习档案。':'学习档案暂无记录。';
+  text('learningStatus',counts?.total>0?
+   '原档案 '+counts.total+' 条 · 标签已核验 '+counts.matured+' · 待核验 '+counts.pending+
+   ' · 事后与回测 '+(counts.backtest+counts.posthoc)+' · 失效或异常 '+(counts.void+counts.invalid+counts.malformed)+
+   '。标签核对不能证明策略收益。':absent);
  }catch{text('learningStatus','学习记录暂时无法核实。');}
 }
 function renderAccount(){
@@ -283,7 +288,8 @@ async function toggleInbox(){
 }
 function openSources(){
  text('inboxToggle',authority?.dailyScan?.inbox?.enabled?'停用自动读取':'启用自动读取');
- text('importStatus',authority?.dailyScan?.inbox?.rejected?'有文件未通过核对，请检查内容与权限。':'');
+ const inbox=authority?.dailyScan?.inbox;
+ text('importStatus',inbox?.needsRenewal?'原设备授权已失效，确认日线使用权后可重新启用自动读取。':inbox?.rejected?'有文件未通过核对，请检查内容与权限。':'');
  $('importPanel').hidden=authority?.canImport!==true;
  importVersion=scan?.localVersion;
  $('sources').replaceChildren(...[['local','本人导入日线'],['archive','新浪历史日线']].map(([kind,label])=>

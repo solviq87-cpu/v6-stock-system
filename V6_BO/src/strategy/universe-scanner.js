@@ -1,7 +1,7 @@
  'use strict';
 const {validateFeed,scanSymbol,scanSymbolCounts,applyScanIdentityGate}=require('./feed-quality');
 const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
-const {evaluateCandidate}=require('./strategy-service');
+const {evaluateCandidate}=require('./candidate-evaluation');
 const {classifyLimitLadder}=require('./limit-ladder-engine');
 const {detectPatterns,attachRps,buildPatternPools}=require('./a-share-patterns');
 const {linkIssuerEvents,buildIssuerLinkage,buildIssuerPools}=require('./issuer-event-linkage');

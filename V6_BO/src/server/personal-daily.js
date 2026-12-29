@@ -1,15 +1,14 @@
 'use strict';
 const {createHash}=require('node:crypto');
 const {scanSteadyUp}=require('./personal-steady');
-const {archiveBook,readLocal,localBook,mergeBatch,security,check,closeAt,nextDay}=require('./personal-daily-store');
+const {archiveBook,readLocal,localBook,mergeBatch,security,check,closeAt,closeWindow,nextDay}=require('./personal-daily-store');
 const {scanUniverseWithRationale}=require('../strategy/scan-with-rationale');
-const {normalizeStock}=require('../strategy/snapshot-normalizer');
-const {prepareCandidateRisk}=require('../strategy/risk-filter');
+const {candidateRisk}=require('./personal-risk');
 const {barsToIndicators}=require('../strategy/historical-indicators');
 const {tradeDay}=require('../core/learning-outcome-integrity');
 
 const sourceOf=b=>b.kind==='archive'?'新浪历史日线':'本人导入日线';
-const relative=(a,b)=>b>0&&Number.isFinite(a)?Math.round((a/b-1)*1e6)/1e4:null;
+const {relative,nextReview}=require('./personal-review');
 const strategyNames={momentum:'动量',breakout:'突破',trend:'趋势',quality:'质量',reversal:'反转'};
 const nextCache=new Map();
 function nextDate(day){
@@ -51,7 +50,7 @@ function explain(item,stock,kind){
  // late imports of other securities and the next session must not re-key it.
  const {symbol,bars}=stock;
  const {strategy,patterns,earlyResearch:early,rationale}=item;
- const strict=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence:true}).risk;
+ const strict=candidateRisk(stock);
  const riskReview=early?.stage==='risk-review'||item.blockedBySafety||patterns?.matched?.some(x=>x.side==='bearish');
  const ruleList=rationale.selection.rules;
  const reasons=ruleList.map(rule=>{
@@ -136,22 +135,8 @@ function scanDay(book,day){
  return {day,status,scope:coverage,market,assessed,missing,breadth,steadyUp,signalCodes:signals.map(x=>x.code),
   count:status==='complete'?hits.length:null,fullMarket:false,canTrade:false,canRecommend:false,canNotify:false,learningEligible:false};
 }
-function nextReview(book,scan){
- const next=nextDate(scan.day);
- const signals=new Map(scan.market.map(r=>[r.code,r]));
- const comparisons=scan.signalCodes.map(code=>{
-  const s=signals.get(code),bar=next&&book.stocks.get(code)?.find(b=>b.date===next);
-  return {code,name:s.name,day:scan.day,price:s.price,next,stage:s.signal.stage,
-   signalId:s.signal.signalId,category:s.signal.category,learningEligible:false,
-   reasons:s.signal.reasons.map(x=>x.label),risks:s.signal.risks,
-   close:bar?.close??null,open:bar?.open??null,changePct:bar?relative(bar.close,s.price):null,
-   openGapPct:bar?relative(bar.open,s.price):null};
- });
- return {day:scan.day,next,comparisons,count:scan.count,assessed:scan.assessed,status:scan.status,
-  observed:comparisons.filter(x=>x.close!=null).length};
-}
 function createPersonalDaily(file,{clock=Date.now,restore=()=>null}={}){
- let archive,local,version;
+ let archive,window,local,version;
  const scanned=new Map();
  function cached(b,d){
   const key=b.kind+'/'+b.version+'/'+d;
@@ -175,7 +160,9 @@ function createPersonalDaily(file,{clock=Date.now,restore=()=>null}={}){
    }
   }
   const useArchive=kind==='archive'||kind==null&&!local?.stocks.size;
-  if(useArchive&&!archive)archive=archiveBook(now);
+  if(useArchive&&(!archive||window!==closeWindow(now))){
+   archive=archiveBook(now);window=closeWindow(now);
+  }
   const b=useArchive?archive:local;
   const chosen=day??b.dates.at(-1);
   check(!expected||expected===b.version,'档案已经更新，请刷新后重试');
@@ -186,7 +173,7 @@ function createPersonalDaily(file,{clock=Date.now,restore=()=>null}={}){
   if(view==='review'){
    check(!!kind&&!!expected&&!!day,'请先读取当日日线');
    const prior=b.dates.filter(d=>d<chosen).at(-1);
-   const previous=prior&&nextDate(prior)===chosen?nextReview(b,cached(b,prior)):null;
+   const previous=prior&&nextDate(prior)===chosen?nextReview(b,cached(b,prior),scan):null;
    return {...identity,previous,selected:nextReview(b,scan)};
   }
   return {...identity,...scan,days:b.dates,localVersion:version??null,

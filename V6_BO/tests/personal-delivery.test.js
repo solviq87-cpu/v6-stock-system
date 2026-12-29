@@ -74,7 +74,8 @@ test('no roles, historical permissions, unavailable models and stale or incomple
  const deny=async(p=publication,changes={})=>assert.equal((await createPersonalDelivery({...opts,...changes}).consume(p)).status,'blocked');
  for(const kind of ['archive','local','backtest','research'])await deny({...publication,kind});
  for(const patch of [{modelReady:false},{status:'partial'},{unjudged:1},{count:0}])await deny({...publication,steadyUp:{...publication.steadyUp,...patch}});
- for(const patch of [{imported:true},{canRecommend:true},{withdrawn:true},{name:'错名'},{receivedAt:completedAt+1},
+ for(const patch of [{imported:true},{category:'historical-observation'},{kind:'local'},{canObserve:false},
+  {riskScore:100},{riskWarning:true},{isST:true},{tradable:false},{canNotify:true},{price:null},{canRecommend:true},{withdrawn:true},{name:'错名'},{receivedAt:completedAt+1},
   {sourceAt:sourceAt-1},{sourceConflict:true},{type:'intraday-recommendation'}]){
   await deny({...publication,steadyUp:{...publication.steadyUp,items:[{...sample(),...patch}]}});
  }
@@ -179,4 +180,14 @@ test('original ownerRoute rejects a changed persisted principal before the priva
  opts.scheduler=scheduler;
  assert.equal((await run()).status,'accepted');
  assert.equal(calls.length,1);
+});
+
+test('a withdrawn, duplicate or expired row outside the first six invalidates the ranking',async t=>{
+ for(const patch of [{withdrawn:true},{expiresAt:sourceAt+49*60000},{revoked:true},{riskScore:91},{code:'600000'}]){
+  const items=['600000','600007','600008','600009','600010','600028','600036'].map(sample);
+  Object.assign(items[6],patch);
+  const s=isolated(t,items);
+  assert.equal((await s.run()).status,'blocked');
+  assert.equal(s.calls.length,0);
+ }
 });

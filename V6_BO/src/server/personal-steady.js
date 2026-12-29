@@ -11,8 +11,7 @@ const {dailyProviderRowsValid,dailySecurityIdentity,createSettledDailyResearchFi
 const {barOwnersMatch}=require('../strategy/kline-bar-validation');
 const {levelWindow}=require('../core/decision-market-input');
 const {projectResearchSnapshot,reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
-const {normalizeStock}=require('../strategy/snapshot-normalizer');
-const {prepareCandidateRisk}=require('../strategy/risk-filter');
+const {candidateRisk}=require('./personal-risk');
 
 const strategyVersion='steadyUp-f70ee23781e88556096b0f6855b3511302681466';
 const permissions=Object.freeze({canNotify:false,canTrade:false,canRecommend:false,learningEligible:false});
@@ -30,10 +29,18 @@ function readDay(k,day,now,settled,next){
     !Number.isSafeInteger(receivedAt)||receivedAt<sourceAt||receivedAt>now||
     (k.sourceTimestamp!=null&&k.sourceTimestamp!==sourceAt)||settled(k).length!==rows.length||
     !rows.every((r,i)=>barValid(r)&&Number.isSafeInteger(r.volume)&&
+     [r.sourceAt,r.sourceTimestamp].every(t=>t==null||Number.isSafeInteger(t)&&t>=closeAt(r.date)&&t<=sourceAt)&&
+     (r.receivedAt==null||Number.isSafeInteger(r.receivedAt)&&r.receivedAt>=Math.max(closeAt(r.date),r.sourceAt??0,r.sourceTimestamp??0)&&r.receivedAt<=receivedAt)&&
+     (r.sourceAt==null||r.sourceTimestamp==null||r.sourceAt===r.sourceTimestamp)&&
      (r.volumeUnit==null||r.volumeUnit==='shares')&&(i?next(rows[i-1].date)===r.date:tradeDay(r.date))))return null;
  const window=levelWindow([k,...rows],code,receivedAt,now);
  if(!window||window.validUntil<=now)return null;
- const last=rows.at(-1),researchEvidence=projectResearchSnapshot(k,last,day,now);
+ const last=rows.at(-1);
+ for(const [key,value] of Object.entries({price:last.close,close:last.close,pct:last.pct,pctChange:last.pct,
+    open:last.open,high:last.high,low:last.low,volume:last.volume})){
+  if(k[key]!=null&&k[key]!==value||last[key]!=null&&last[key]!==value)return null;
+ }
+ const researchEvidence=projectResearchSnapshot(k,last,day,now);
  if(!reviewRecommendationEvidence({...k,price:last.close,researchEvidence},{purpose:'dated-observation',now}).canObserve)return null;
  return {researchEvidence,validUntil:window.validUntil};
 }
@@ -131,9 +138,13 @@ function scanSteadyUp({day,now=Date.now(),snapshots=[],scope=snapshots.length,ki
      tail.amount/tail.volume<tail.low-0.01||tail.amount/tail.volume>tail.high+0.01){
    skip('suAmount');continue;
   }
-  const stock={...k,amount:tail.amount,price:tail.close,pctChange:tail.pct};
-  const {risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence:true});
-  if(!risk.pass||k.riskWarning||k.halt||tail.isST||tail.riskWarning){skip('trRisk');continue;}
+  // Do not merge flags: an explicit false on one side cannot clear the
+  // other side's trading suspension, ST or high risk score.
+  const unsafe=[k,tail].some(source=>{
+   const stock={...source,amount:tail.amount,amountUnit:k.amountUnit,price:tail.close,pctChange:tail.pct};
+   return source.riskWarning||!candidateRisk(stock).pass;
+  });
+  if(unsafe){skip('trRisk');continue;}
   const hit=steadyRule(k,modelReady?model:null);
   if(typeof hit==='string'){skip(hit);continue;}
   const signalId=createHash('sha256').update(JSON.stringify([strategyVersion,day,k.code,k.source,k.sourceAt,k.floatCap,

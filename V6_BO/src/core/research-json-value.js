@@ -24,4 +24,18 @@ function snapshot(value){
  function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}}
  freeze(copy);return copy;
 }
-module.exports={snapshot};
+const crypto=require('node:crypto');
+function canonical(value,depth=0){
+ if(depth>32)throw Error('研究记录嵌套超限');
+ if(value===null||typeof value==='boolean'||typeof value==='string'||typeof value==='number'&&Number.isFinite(value))return value;
+ if(Array.isArray(value)){if(value.length>10000)throw Error('研究记录数组超限');return value.map(v=>canonical(v,depth+1));}
+ if(value&&typeof value==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(value))){
+  const out={};for(const k of Object.keys(value).sort()){
+   if(['__proto__','prototype','constructor'].includes(k))throw Error('研究字段无效');
+   if(value[k]!==undefined)out[k]=canonical(value[k],depth+1);
+  }return out;
+ }throw Error('研究记录必须为有限JSON数据');
+}
+const digestCanonical=value=>crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
+const digest=value=>digestCanonical(canonical(value));
+module.exports={snapshot,canonical,digest,digestCanonical};

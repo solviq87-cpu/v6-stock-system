@@ -4,13 +4,17 @@
 const ts=require('typescript'),fs=require('node:fs'),path=require('node:path');
 const {isBuiltin}=require('node:module');
 const root=path.resolve(__dirname,'..');
+// Never pull a retired subsystem into the installer simply by importing
+// it from a shared quote, identity or strategy helper.
+const retired=/^(?:src\/core\/(?:paper-|research-workspace-|research-job-|research-curl-|public-stock-financials\.|stock-measurements\.)|src\/strategy\/rule-comparison\.|public\/nova\/(?:terminal-workbench|linked-stock-chart|stock-chart-periods)\.)/;
 const layer={
  'personal-daily-route':['personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
- 'personal-daily':['personal-daily-store','personal-steady'],
- 'personal-steady':['personal-daily-store'],
+ 'personal-daily':['personal-daily-store','personal-steady','personal-risk','personal-review'],
+ 'personal-steady':['personal-daily-store','personal-risk'],
+ 'personal-risk':[], 'personal-review':['personal-daily-store'],
  'personal-daily-scheduler':['personal-daily-store'],
  'personal-inbox':['personal-daily-store'],
- 'personal-daily-store':[], 'personal-delivery':['personal-daily-store'], 'personal-log':[], 'personal-news':[],
+ 'personal-daily-store':[], 'personal-delivery':['personal-daily-store','personal-risk'], 'personal-log':[], 'personal-news':[],
  'personal-quota':[], 'personal-shell':[]
 };
 function analyze(entries,base=root){
@@ -19,6 +23,7 @@ function analyze(entries,base=root){
   if(stack.includes(file)){errors.push('cycle '+[...stack.slice(stack.indexOf(file)),file].join(' -> '));return;}
   if(visited.has(file))return;
   visited.add(file);
+  if(retired.test(file))errors.push('retired '+file);
   if(file.endsWith('.json'))return;
   const full=path.join(base,file),text=fs.readFileSync(full,'utf8');
   const ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS);
@@ -41,8 +46,9 @@ function analyze(entries,base=root){
    if(next.startsWith('..')||ui!==next.startsWith('public/')){errors.push('boundary '+file+' '+next);return;}
    if(personal&&next.startsWith('src/server/personal-')&&!layer[name]?.includes(path.basename(next,'.js')))
     errors.push('layer '+file+' '+next);
-   if(personal&&name!=='personal-daily'&&name!=='personal-steady'&&
-      /universe-scanner|scan-with-rationale|historical-indicators|risk-filter/.test(next))errors.push('evaluation '+file);
+   if(personal&&name!=='personal-risk'&&/risk-filter/.test(next))errors.push('risk '+file);
+   if(personal&&name!=='personal-daily'&&
+      /universe-scanner|scan-with-rationale|historical-indicators/.test(next))errors.push('evaluation '+file);
    load(next);
   }
   function visit(n){

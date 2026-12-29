@@ -88,6 +88,7 @@ async function simulate(){
   await stock.locator('.copy').tap();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'600007');
   await stock.locator('summary').click();assert.match(await stock.innerText(),/策略版本/);
   await go('strategies');await fit();
+  if(width===390)await capture('strategies-390');
   await p.locator('#ruleList button').first().click();
   await p.locator('#ruleFilter button').click();
   await go('review');await fit();
@@ -99,6 +100,7 @@ async function simulate(){
  await go('home');
  await stock.locator('.star').click();
  await go('push');await p.locator('#watchList [data-code="600007"]').waitFor();
+ await capture('tracking-1366');
  await go('home');await p.locator('#poolTabs button').nth(1).click();
  await p.locator('#poolList .warn').first().waitFor();await capture('risk-1366');
  await p.locator('#prevDay').click();
@@ -113,6 +115,16 @@ async function simulate(){
   await p.locator('#authorizedImport').check();await p.locator('#saveFiles').click();
   await p.locator('#sourceDialog').waitFor({state:'hidden'});
  }
+ await p.locator('#importBtn').click();
+ await p.locator('#importPanel details summary').click();
+ const automatic=p.locator('#inboxToggle');
+ await automatic.click();await p.locator('#importStatus').filter({hasText:'勾选'}).waitFor();
+ await p.locator('#authorizedImport').check();await automatic.click();
+ await automatic.filter({hasText:'停用自动读取'}).waitFor();
+ await fit();await capture('inbox-1366');
+ await automatic.click();await automatic.filter({hasText:'启用自动读取'}).waitFor();
+ report.inbox='consent required, enabled, disabled';
+ await p.keyboard.press('Escape');
  await ingest(rows.slice(-1));await p.locator('#dataNotice').filter({hasText:'资料不足'}).waitFor();
  await capture('missing-1366');
  await ingest(rows.slice(0,-1));await stock.waitFor();
@@ -157,7 +169,7 @@ async function simulate(){
  const worker=fs.readFileSync(path.join(app,'public/sw.js'),'utf8');
  const suffix=/APP_VER \+ '(-h-[a-f0-9]{12})'/.exec(worker);
  assert(suffix);
- assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.2'+suffix[1]]);
+ assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.3'+suffix[1]]);
  assert.deepEqual(faults,[]);
  assert(!fs.existsSync(deny),'server attempted external access');
  fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));

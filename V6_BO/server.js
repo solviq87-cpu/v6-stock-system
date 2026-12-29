@@ -17,8 +17,7 @@ const zlib = require('zlib');
 const {classifyFeishuReceipt} = require('./src/core/feishu-receipt');
 const feishuSettings = require('./src/server/feishu-settings');
 const {preparePrincipalIdentity}=require('./src/server/assistant-principal-identity');
-const LearningSampleAudit = require('./src/core/learning-sample-audit');
-const LearningIntegrity = require('./src/core/learning-outcome-integrity');
+const {learningView}=require('./src/server/personal-review');
 const PORT = process.env.PORT || 8787;
 const HOST = process.env.HOST || '0.0.0.0';
 // 请求体体积上限（字节）：超出直接回 413，不再往下走任何业务逻辑。
@@ -37,7 +36,7 @@ function _clampInt(v, lo, hi, dflt) {
   if (!Number.isFinite(n)) return dflt;
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
-const APP_VER = '20261229-personal.2';
+const APP_VER = '20261229-personal.3';
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile } = require('./src/server/settings-paths');
 const { openUserConfigStore } = require('./src/server/user-config-store');
@@ -66,14 +65,6 @@ function atomicWrite(file, text, onFailure) {
     console.error('[atomicWrite] 落盘失败:', file, (e && e.message) || e);
     return false;
   }
-}
-const _diskFailN = {};
-function _diskFail(tag, publicationPreserved = false) {
-  _diskFailN[tag] = (_diskFailN[tag] || 0) + 1;
-  console.error('[落盘失败] ' + tag + '（第 ' + _diskFailN[tag] + ' 次）：' + (publicationPreserved
-    ? '保存未确认，未推进全A数据发布；请核验私有存储与备份'
-    : '内存已改、磁盘未变 —— 重启后这部分改动会丢失'));
-  return false;
 }
 const CORRUPT_KEEP = 3;
 const CORRUPT_MAX_AGE = 7 * 24 * 3600 * 1000;
@@ -112,14 +103,6 @@ function readJsonSafe(file, tag) {
     return null;
   }
 }
-// ---------------- 机器学习校准：信号回验 → 命中率统计 → 概率/阈值自动修正 ----------------
-const STAT_FILE = path.join(__dirname, 'stats.json');
-S.learn = readJsonSafe(STAT_FILE, 'stats.json（信号样本/分桶校准/A-B 实验）') || { signals: [], buckets: {}, scoreThreshold: 75, samples: 0, hits: 0 };
-let learningOperation = {state:'idle',kind:null,startedAt:null,finishedAt:null,beforeMatured:null,afterMatured:null,fetched:0,attempted:0,newOutcomes:0,error:null};
-function learningStatus(){
-  const now=Date.now();
-  return {...LearningIntegrity.status(S.learn.signals,learningOperation,now),quality:LearningSampleAudit.summary(S.learn,now)};
-}
 const userConfigStore = openUserConfigStore(CFG_FILE, path.join(__dirname, 'config.json'));
 Object.assign(S.config, userConfigStore.initial);
 delete S.config.wecomWebhook;
@@ -151,12 +134,6 @@ const _govCfg = k => {
   if (!d) return Number.isFinite(n) && n >= 0 ? n : 0;      // 未登记的键：沿用旧行为，不改动语义
   return Number.isFinite(n) && n >= d.min && n <= d.max ? n : d.def;
 };
-// 「概率推送线」唯一读取口（量纲是 0~1 的比例，与上面那些 0~100 的百分数键不是一回事）：
-//   以前四处**裸读** S.config.probThreshold —— 键被删了或值坏了就是 undefined，
-//   `* 100` 之后变 NaN，判定式 `probC > NaN` 恒 false → 整个模块永久静默，日志一行不报；
-//   另一处 `(S.config && S.config.probThreshold) || null` 又把**合法的 0**（= 不限，CFG_RANGE
-//   明写下界就是 0）静默吞成 null —— 同一个键的"空值 / 零值"在两个入口下结论正好相反。
-const probThreshold = () => _govCfg('probThreshold');
 const { createFastStockWatch, isWatchCode, MAX_WATCH } = require('./src/core/fast-stock-watch');
 const fastStockWatch = createFastStockWatch(path.join(__dirname, 'data', 'fast-stock-watch.json'));
 // config.json 里 pushRole='replica' 的实例只更新面板、不外发（本机默认这么配）；
@@ -1193,8 +1170,9 @@ function handle(req, res, u, body) {
     if(!requireEditor(res,req.__tok,req))return;
     const reply=require('./src/server/research-read-reply').createResearchReadReply(res,owner);
     if(u.searchParams.size)return reply(400,{ok:false,error:'学习记录不接受链接参数'});
-    const response=extra=>{const status=learningStatus(),c=status.counts;return {ok:true,status,total:c.total,voided:c.void,resolved:c.matured,pending:c.pending,samples:S.learn.samples||0,hits:S.learn.hits||0,hitRate:S.learn.samples?Math.round(S.learn.hits/S.learn.samples*100):null,buckets:S.learn.buckets||{},groups:S.learn.groups||null,scoreThreshold:S.learn.scoreThreshold||null,probThreshold:probThreshold(),byType:status.byType,...extra};};
-    return reply(200,response());
+    if(req.method!=='GET')return reply(405,{ok:false,error:'仅支持读取学习记录'});
+    try{return reply(200,learningView(path.join(__dirname,'stats.json')));}
+    catch{return reply(503,{ok:false,error:'学习记录无法核实，原件已保留'});}
   }
   // 推送流水查询：验证「定时推送到底发没发出去」（竞价/复盘/新闻/盘中快报都记在这里）
   if (p === '/api/push-log' && req.method === 'GET') {

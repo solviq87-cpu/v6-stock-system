@@ -1,0 +1,68 @@
+'use strict';
+const {loadPack}=require('./strategy-pack');
+const {createHash}=require('node:crypto');
+const {normalizeStock}=require('./snapshot-normalizer');
+const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
+const {prepareCandidateRisk}=require('./risk-filter');
+const {evaluateMultiStrategy}=require('../core/multi-strategy-engine');
+const {scoreExtendedFactors,mergeLegacyAndExtended}=require('./extended-factor-engine');
+const {evaluatePlaybooks}=require('./research-playbook-engine');
+const {validateFeed}=require('./feed-quality');
+
+function evaluateCandidate({stock={},market={},strategies,factorOptions,researchContext,indicatorContext}={},supplement){
+  const ownedContext=indicatorContext===undefined;
+  if(ownedContext)indicatorContext=createHistoricalIndicatorContext();
+  try{
+  const opts=factorOptions||{};
+  const requireLiquidityEvidence=Boolean(opts.requireLiquidityEvidence||
+    opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates));
+  const {snapshot,risk}=prepareCandidateRisk(normalizeStock(stock),stock,{requireLiquidityEvidence});
+  const pack=strategies||require('./strategy-run').defaultPack(loadPack);
+  const list=Array.isArray(pack)?pack:(pack.strategies||[]);
+  const strategyVersion=!Array.isArray(pack)&&typeof pack.version==='string'&&pack.version.trim()&&pack.version.length<=160?pack.version:null;
+  // Identify the exact original strategy pack supplied to this evaluation.
+  // This is configuration provenance, not approval or a whole-model version.
+  let strategyConfigHash=null;
+  try{strategyConfigHash=createHash('sha256').update(JSON.stringify(pack)).digest('hex');}catch{}
+  const legacy=evaluateMultiStrategy({snapshot,market,strategies:list,researchContext,rawSnapshot:stock});
+  // 可选严格行情门禁：没有真实、有效且新鲜的行情，不允许扩展因子参与融合。
+  // 原始策略与风险过滤仍按旧逻辑计算，绝不静默改写原始阈值。
+  let feedQuality=null;
+  let evidenceOptions=opts;
+  if(opts.requireFeedValidation){
+    feedQuality=validateFeed(stock,{now:opts.asOf??Date.now(),maxAgeMs:opts.maxAgeMs??900000,requireReal:true,indicatorContext});
+    const trusted=feedQuality.usable&&feedQuality.fresh&&!feedQuality.simulated;
+    const supplied=opts.evidence||stock.factorEvidence||{};
+    // 严格行情模式下证据必须绑定当前标的；无标的字段的历史本地证据仍兼容。
+    const matching={};
+    if(trusted){
+      for(const [field,proof] of Object.entries(supplied)){
+        if(proof&&proof.source===feedQuality.source&&proof.simulated!==true&&proof.mode!=='simulation'&&
+           (!proof.code||String(proof.code)===String(stock.code))&&
+           (!proof.symbol||String(proof.symbol)===String(stock.code))){
+          const t=typeof proof.timestamp==='number'?proof.timestamp:Date.parse(proof.timestamp);
+          if(Number.isFinite(t)&&t<=feedQuality.timestamp+60000&&t<=Number(opts.asOf??Date.now())+60000&&Number(opts.asOf??Date.now())-t<=Number(opts.maxEvidenceAgeMs??opts.maxAgeMs??900000))matching[field]=proof;
+        }
+      }
+    }
+    evidenceOptions={...opts,requireEvidence:true,evidence:matching};
+  }
+  const result=mergeLegacyAndExtended(legacy,scoreExtendedFactors(stock,undefined,evidenceOptions));
+  const playbookAnalysis=evaluatePlaybooks(stock,{indicatorContext});
+  const feedBlocked=Boolean(opts.requireFeedValidation&&(opts.enforceFeedGate||opts.blockUntrustedCandidates)&&(!feedQuality.usable||!feedQuality.fresh||feedQuality.simulated));
+  return {
+    ...result,
+    strategyVersion,strategyConfigHash,
+    pass: !feedBlocked && risk.pass && result.pass,
+    ...(opts.requireFeedValidation?{feedBlocked,feedGateMode:opts.enforceFeedGate?'strict':(opts.blockUntrustedCandidates?'strict-compat':'evidence-only')}:{}),
+    blocked:risk.hardBlock,
+    riskFilter:risk,
+    ...(opts.requireFeedValidation?{feedQuality}:{}),
+    playbookAnalysis,
+    ...(supplement?supplement(stock,opts,pack):{}),
+    // 战法作为独立证据展示，不叠加未经回测验证的分数。
+    snapshot
+  };
+  }finally{if(ownedContext)releaseHistoricalIndicatorContext(indicatorContext);}
+}
+module.exports={evaluateCandidate};

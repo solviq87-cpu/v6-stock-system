@@ -140,6 +140,10 @@ export function checkedReview(d,s){
        s.rows.get(r.code).signal.signalId!==r.signalId||s.rows.get(r.code).name!==r.name)||
       group===d.previous&&s.rows.has(r.code)&&s.rows.get(r.code).name!==r.name||
       group===d.previous&&r.close!=null&&s.rows.get(r.code)?.price!==r.close)bad();
+   const later=group===d.previous&&r.close!=null?s.rows.get(r.code)?.signal:null;
+   if(r.nextStage!==(later?.stage??null)||r.nextSignalId!==(later?.signalId??null)||
+      !Array.isArray(r.risks)||!Array.isArray(r.newRisks)||
+      JSON.stringify(r.newRisks)!==JSON.stringify(later?.risks.filter(x=>!r.risks.includes(x))??[]))bad();
    for(const [price,value] of [[r.close,r.changePct],[r.open,r.openGapPct]])
     if(price==null?value!==null:!validDay(group.next)||!Number.isFinite(value)||
        Math.abs((price/r.price-1)*100-value)>0.000051)bad();
