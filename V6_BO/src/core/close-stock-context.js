@@ -3,8 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {readBoundedJson}=require('./bounded-evidence-json');
 const {isAShareCalendarDate}=require('./a-share-calendar');
 const {parseFinancials,fetchPublicStockFinancials,targetFor}=require('./public-stock-financials');
-const {stockFlowUrl,parseFlow}=require('./public-market-context');
-const {consistentNetBuckets}=require('./fund-history-cache');
+const {stockFlowUrl,parseFlow,flowMatchesClose}=require('./market-flow-parse');
 const {marketEvidenceAdverse}=require('./market-evidence-quality');
 const digest=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 const finance='eastmoney-financials';
@@ -81,16 +80,10 @@ function funds(ref,q,k,day,asOf){
  const target=stockFlowUrl(code);
  const data=JSON.parse(bytes(ref,target,'eastmoney',day,asOf));
  const flow=parseFlow(data,{date:day,historyDays:120,kind:'stock',receivedAt:ref.receivedAt,secid:new URL(target).searchParams.get('secid')});
- const last=flow.records.at(-1),bar=k?.rows?.at(-1);
- if(!flow.matchesRequestedDate||flow.partial===true||flow.invalidCount||flow.fetchedCount!==flow.records.length||
-    q.tradeDate!==day||k.code!==code||bar?.date!==day||bar.close!==q.price||last.close!==q.price||
-    k.amountMethod!=='reported'||k.amountUnit!=='CNY'||!(bar.amount>0)||!Number.isFinite(bar.amount)||
-    !Number.isFinite(last.mainNetInflowPct)||Math.abs(last.mainNetInflowPct)>100||
-    Math.abs(last.mainNetInflow/bar.amount*100-last.mainNetInflowPct)>.00501||
-    !flow.records.every(r=>{
-     const buckets={main:r.mainNetInflow,big:r.bigNetInflow,super:r.superNetInflow,mid:r.midNetInflow,small:r.smallNetInflow};
-     return Object.values(buckets).every(Number.isFinite)&&consistentNetBuckets(buckets);
-    }))throw Error('资金日期、净额分档、收盘价或占比不一致');
+ const bar=k?.rows?.at(-1);
+ if(k?.code!==code||bar?.date!==day||bar.close!==q.price||
+    k.amountMethod!=='reported'||k.amountUnit!=='CNY'||
+    !flowMatchesClose(flow,q,day,bar.amount))throw Error('资金日期、净额分档、收盘价或占比不一致');
  return {...flow,symbol:code,rawHash:ref.sha256,retrievedAt:ref.receivedAt};
 }
 function readContext(dirs,q,k,day,now){

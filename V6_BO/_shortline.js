@@ -11,6 +11,7 @@
 const {aShareCalendarDate}=require('./src/core/a-share-calendar');
 const {nextDay,tradeDay}=require('./src/core/learning-outcome-integrity');
 const {BASE_QUOTE_MAX_AGE_MS}=require('./src/core/quote-observation-view');
+const {watchShortline}=require('./src/core/shortline-screening-receipt');
 const {shortlineResult,strongPositiveRate,sentimentCycle,trendTiming}=require('./src/selection/shortline');
 async function fetchThsPool(date){
   const day=String(date).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');

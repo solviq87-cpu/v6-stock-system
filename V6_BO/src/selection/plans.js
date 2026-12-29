@@ -9,14 +9,43 @@ const {themeStrengthOf}=require('./relay-theme');
 const {tradeDay,nextDay,iso}=require('../core/settled-calendar');
 const {assessDailyBarFinality,aShareCalendarDate,MAX_MARKET_INSTANT}=require('../core/a-share-calendar');
 const {createSettledDailyResearchFilter,sameQuotedPrice}=require('../core/kline-source-continuity');
+const {currentClosedLimitPool}=require('../core/learning-outcome-integrity');
+const {limitMapReceipt}=require('../core/limit-review-pool');
 const {candidateRiskVeto}=require('../core/candidate-entry-receipt');
 const {planFundWindow}=require('../core/fund-history-cache');
 const {quoteScreenMeasures,quoteRecordId,retainableQuote}=require('../core/quote-evidence');
 const {projectResearchEvidence,reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
 const {verifyPlanIntegrity}=require('../core/participation-plan');
 
-function quoteReview(c,S,now){
-  const row=c.fourteenRaw;
+// A provider seal is a dated fact. It has no tick clock. A separate closing
+// quote can support the plan only where both original rows independently
+// pass their own review. The provider receipt remains attached as observed.
+function closingPairs(S,cands,now){
+  const pairs=new Map();
+  if(!cands.some(c=>c.from==='涨停'&&c.fourteenRaw?.src==='em'&&c.fourteenRaw.quoteAt==null)||
+    !currentClosedLimitPool(S,S.day,now)||!limitMapReceipt(S,now)||
+    !Number.isSafeInteger(S.stocksAt)||S.stocksAt>now)return pairs;
+  const facts=new Map(S.ztPool.map(r=>[r.code,r]));
+  const quotes=new Map();
+  for(const row of S.stocks||[]){
+    if(row?.code)quotes.set(row.code,quotes.has(row.code)?null:row);
+  }
+  for(const c of cands){
+    const f=facts.get(c.code),q=quotes.get(c.code),original=c.fourteenRaw;
+    if(!q||!f||f.src!=='em'||c.from!=='涨停'||!original||
+      original.poolEvidence!==f.poolEvidence||original.factEvidence!==f.factEvidence||
+      original.researchEvidence!==f.researchEvidence||original.quoteAt!=null||original.quoteSource!=null||
+      original.priceBasis!=null&&original.priceBasis!=='unadjusted'||candidateRiskVeto(original)||
+      !quoteRecordId(q)||q.receivedAt>S.stocksAt||q.quoteAt!==Date.parse(S.day+'T15:00:00+08:00')||
+      q.tradeDate!==S.day||q.name!==c.name||f.name!==c.name||!sameQuotedPrice(q.price,c.price)||
+      f.price!==c.price||f.pct!==c.pct||q.pct!==c.pct||f.floatCap!==c.floatCap||f.turnover!==c.turnover||
+      q.turnover!=null&&q.turnover!==c.turnover||q.floatCap!=null&&q.floatCap!==c.floatCap)continue;
+    pairs.set(c,{quote:q,fact:f});
+  }
+  return pairs;
+}
+
+function quoteReview(c,S,now,row){
   if(!row||candidateRiskVeto(row)||row.imported||row.readOnlyBackup||row.stale||
     !retainableQuote(row)||!quoteRecordId(c)||quoteRecordId(c)!==quoteRecordId(row)||
     c.quoteAt<Date.parse(S.day+'T15:00:00+08:00')||c.receivedAt>now||c.name!==row.name||
@@ -58,9 +87,18 @@ function plans(S,now=Date.now(),candidates){
   const settled=createSettledDailyResearchFilter(now),universe=[],origins=new Map();
   const frozen=[...(S.nextplan?.plan?.picked||[]),...(S.nextplan?.relay||[])]
     .map(row=>row.participationPlan).filter(p=>p&&Number.isSafeInteger(p.expiresAt)&&p.expiresAt>now);
-  for(const c of cands){
+  const pairs=closingPairs(S,cands,now);
+  for(const original of cands){
+    const pair=pairs.get(original);
+    const c=pair?{
+      ...reviewSnapshotFields(pair.quote,S,now),
+      code:pair.quote.code,name:pair.quote.name,price:pair.quote.price,pct:pair.quote.pct,
+      priceBasis:pair.quote.priceBasis,floatCap:pair.quote.floatCap,turnover:pair.quote.turnover,
+      from:original.from,reason:original.reason,limitUpCount:original.limitUpCount,
+      sealAmount:original.sealAmount,fourteenRaw:original.fourteenRaw
+    }:original;
     const k=S.klines.get(c.code),rows=k?.rows;
-    const researchEvidence=quoteReview(c,S,now);
+    const researchEvidence=quoteReview(c,S,now,pair?.quote??original.fourteenRaw);
     if(!researchEvidence){
       missing.add('同股收盘报价、换手、流通市值或原始凭证');continue;
     }
@@ -91,18 +129,20 @@ function plans(S,now=Date.now(),candidates){
       researchContext:raw.researchContext,history:raw.historyEvidence,market:raw.marketEvidence,
       confirmations:raw.researchSignal?.confirmations||raw.signal?.confirmations
     });
-    origins.set(c.code,{c,researchEvidence,k});
+    origins.set(c.code,{c,researchEvidence,k,fact:pair?.fact});
   }
   const participation=S.participationSettings;
   const primary=NP.buildPlan(universe,{maxPicks:6,minScore:55,participation});
   const limits=universe.filter(({stock})=>origins.get(stock.code).c.from==='涨停');
   const highRisk=NP.buildPlan(limits,{maxPicks:4,minScore:45,allowLimitUp:true,participation});
   function dated(row){
-    const {c,researchEvidence,k}=origins.get(row.code);
+    const {c,researchEvidence,k,fact}=origins.get(row.code);
     const relay=c.from==='涨停';
     return {...row,from:c.from,day,applyDate,category:'dated-stock-observation',researchEvidence,
       quoteAt:c.quoteAt,quoteSource:c.quoteSource,receivedAt:c.receivedAt,historyReceivedAt:k.receivedAt,
       historySource:k.src??k.source,historyThrough:k.rows.at(-1).date,
+      ...(fact?{poolResearchEvidence:fact.researchEvidence,factEvidence:fact.factEvidence,
+        poolEvidence:fact.poolEvidence}:{}),
       ...(relay?{limitUpCount:c.limitUpCount,sealAmount:c.sealAmount,highRisk:true,
         reason:row.reasons[0]||'',risk:row.risks[0]||''}:{}),
       canTrade:false,canRecommend:false,canNotify:false};

@@ -19,7 +19,7 @@ function trendPools(S,now,{ranked,t2}){
     const thsF = thsRow?.code===s.code&&thsRow.source==='ths'&&thsRow.upstream==='ths'&&
       thsRow.fundsMethod==='vendor-active-order-estimate'&&thsRow.providerTradeDate===tradeKey&&
       thsRow.sourceTimestamp===null&&currentThsSnapshot(thsRow,now)&&Number.isFinite(thsRow.netAmt)?thsRow:null;
-    const trendFunds=require('../core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows);
+    const trendFunds=require('../core/fund-history-cache').trendFundWindow(S.fundDays.get(s.code),s,k.rows,now);
     const t = A.trendPoolCheck({ rows: require('../core/kline-score-rows').reportedAmountRows(k.rows,k,2), fundDays: trendFunds, price: s.price, mainInflow: s.mainInflow, thsNetAmt: thsF?.netAmt??null, floatCap: s.floatCap, code: s.code, name: s.name });
     if (t && !t.ok && (t.capOk === false || t.jumpy)) {
       if (t.capOk === false) trendRej.cap++;
@@ -92,7 +92,7 @@ function trendPools(S,now,{ranked,t2}){
       trend.push({
       ...reviewSnapshotFields(s,S,now),
         code: s.code, name: s.name, price: s.price, pct: s.pct,
-        candidateFlow:s.candidateFlow,mainInflow:s.mainInflow,mainPct:s.mainPct,
+        turnover:s.turnover,floatCap:s.floatCap,candidateFlow:s.candidateFlow,mainInflow:s.mainInflow,mainPct:s.mainPct,
         ma5: t.ma5, dev: t.dev, fund3dSum: t.fund3dSum,
         trendEvidence:{code:s.code,quoteAt:s.quoteAt,computedAt:now,channel:t.channel,
           historyThrough:k.rows.at(-1)?.date,historyReceivedAt:k.receivedAt,historySource:k.src,

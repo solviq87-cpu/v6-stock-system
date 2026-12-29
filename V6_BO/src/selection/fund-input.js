@@ -3,7 +3,7 @@
 // f51–f56 daily fields can feed the dated history. Replay the archived
 // stockFlow endpoint (stock-observation-research.js 165, 206–222) with
 // its own parser. A daily estimate is never a klineFlowOf tick.
-const {parseFlow,stockFlowUrl}=require('../core/market-flow-parse');
+const {parseFlow,stockFlowUrl,flowMatchesClose}=require('../core/market-flow-parse');
 const {stockFundSessions,marketEvidenceAdverse}=require('../core/market-evidence-quality');
 const {stamp,chinaDay,rejected}=require('../core/limit-receipt-gates');
 const {verifiedRows,WINDOW}=require('../core/fund-history-cache');
@@ -16,7 +16,7 @@ function history(raw,ref,bundle,q,day){
  if(!raw||bundle.mode!=='research-evidence-bundle'||bundle.priceBasis!=='unadjusted'||
     bundle.researchOnly!==true||bundle.canTrade!==false||bundle.canNotify!==false||
     !stamp(at)||chinaDay(at)!==day||ref.url!==stockFlowUrl(code)||
-    at>Date.parse(day+'T23:59:59.999+08:00')||at<Date.parse(day+'T15:10:00+08:00')||
+    at<Date.parse(day+'T15:10:00+08:00')||
     market?.tradeDate!==day||market?.source!=='eastmoney'||market.status!=='observed-unverified'||
     !stamp(market.retrievedAt)||at>market.retrievedAt||market.retrievedAt>decisionAt||
     stock?.rawHash!==ref.sha256||stock.retrievedAt!==at||stock.symbol!==code||
@@ -27,15 +27,8 @@ function history(raw,ref,bundle,q,day){
  const parsed=parseFlow(raw,{date:day,historyDays:120,kind:'stock',receivedAt:at,
    secid:new URL(ref.url).searchParams.get('secid')});
  const records=parsed.records,last=records.at(-1);
- if(!parsed.matchesRequestedDate||parsed.partial||parsed.invalidCount||
-    records.length!==parsed.fetchedCount||records.length!==stock.records.length||
-    parsed.sourceTimestamp!==stock.sourceTimestamp||last?.tradeDate!==day||
-    q.tradeDate!==day||q.priceBasis!=='unadjusted'||last.close!==q.price)return null;
- // Original close-stock-context.js 79–95 reconciliation, with the published
- // unadjusted quote's reported CNY amount. Never calculate a missing amount.
- const {amount}=quoteScreenMeasures(q);
- if(!(amount>0)||!Number.isFinite(last.mainNetInflowPct)||Math.abs(last.mainNetInflowPct)>100||
-    Math.abs(last.mainNetInflow/amount*100-last.mainNetInflowPct)>.00501)return null;
+ if(records.length!==stock.records.length||parsed.sourceTimestamp!==stock.sourceTimestamp||
+    q.priceBasis!=='unadjusted'||!flowMatchesClose(parsed,q,day,quoteScreenMeasures(q).amount))return null;
  const dates=records.slice(-WINDOW).map(r=>r.tradeDate);
  const selected=stockFundSessions(market,code,dates,decisionAt);
  if(selected.length!==dates.length||selected.some(r=>r.dailyResearchEligible!==true||!tradeDay(r.tradeDate)))return null;
@@ -44,7 +37,7 @@ function history(raw,ref,bundle,q,day){
  for(const [i,row] of records.entries()){
   const projection=stock.records[i];
   if(projection.tradeDate!==row.tradeDate||values.some(k=>
-    !Number.isFinite(row[k+'NetInflow'])||projection[k+'NetInflow']!==row[k+'NetInflow']))return null;
+    projection[k+'NetInflow']!==row[k+'NetInflow']))return null;
   if(i<records.length-WINDOW)continue;
   rows.push({code,date:row.tradeDate,main:row.mainNetInflow,small:row.smallNetInflow,
     mid:row.midNetInflow,big:row.bigNetInflow,super:row.superNetInflow,

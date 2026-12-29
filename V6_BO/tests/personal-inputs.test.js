@@ -154,3 +154,73 @@ test('旧新闻缓存不能放行、缩略日志不能回填竞价分时、冲�
  assert.deepEqual(S.auctionTicks,{});
  assert.ok(S.inputWarnings.some(x=>x.includes('冲突')));
 });
+
+// Exercise both the original projection and the actual immutable on-disk
+// source/receipt pairing. No foreign HTTP response or live endpoint is used.
+const {freezeResearchEvidenceBundle}=require('../src/core/research-evidence-bundle');
+const {publicContextView}=require('../src/core/linked-market-intelligence');
+const {stockFlowUrl,parseFlow}=require('../src/core/market-flow-parse');
+const {attachLimits,files:rawFiles}=require('../src/selection/limit-input');
+const {planFundWindow}=require('../src/core/fund-history-cache');
+const code='600000',closeAt=clock('15:45:00'),receivedAt=closeAt-11000;
+const dates=['2026-11-24','2026-11-25','2026-11-26'];
+function archiveFunds(t,{patch={},alter=()=>{},at=receivedAt,recorded=closeAt-5000}={}){
+ const root=scratch(t);
+ const json={rc:0,data:{code,market:1,klines:dates.map(date=>
+  [date,4e6,-2e6,-2e6,1e6,3e6,1,-0.5,-0.5,0.25,0.75,10.4,4,0,0].join(','))}};
+ const raw=Buffer.from(JSON.stringify(json));
+ const sha256=require('node:crypto').createHash('sha256').update(raw).digest('hex');
+ const dir=path.join(root,rawFiles[1]),file=path.join(dir,sha256+'.json');
+ fs.mkdirSync(dir,{mode:0o700,recursive:true});
+ fs.writeFileSync(file,raw,{mode:0o600});
+ const ref={sha256,source:'eastmoney:stockFlow',receivedAt:at,url:stockFlowUrl(code),byteLength:raw.length};
+ const parsed=parseFlow(json,{date:day,historyDays:120,kind:'stock',receivedAt:at,secid:'1.600000'});
+ const marketContext=publicContextView({source:'eastmoney',tradeDate:day,retrievedAt:at+100,
+  stockFlow:{...parsed,symbol:code,retrievedAt:at,rawHash:sha256}},closeAt-8000);
+ alter(ref,marketContext);
+ t.mock.timers.setTime(recorded);
+ const bundle=freezeResearchEvidenceBundle(path.join(root,rawFiles[0]),{symbol:code,
+  provider:'tencent',priceBasis:'unadjusted',decisionAt:closeAt-8000,observationHash:'a'.repeat(64),
+  sourceRefs:[ref],marketContext,trigger:'manual-research'});
+ t.mock.timers.setTime(closeAt);
+ writeBatch(root,closeAt,patch);
+ const state=loadInputs(root,closeAt);
+ return {state,root,bundle,file,ref,read:()=>attachLimits(state,root,closeAt)};
+}
+test('原归档日资金字节与投影逐股核验，准入原日线窗口，不升格为盘中资金',t=>{
+ t.mock.timers.enable({apis:['Date'],now:closeAt});
+ const {state,read,bundle,ref}=archiveFunds(t);
+ const result=read(),rows=result.fundDays.get(code);
+ assert.equal(result.fundDays.size,1);
+ assert.deepEqual(rows.map(r=>r.date),dates);
+ assert.deepEqual(rows.map(r=>r.main),[4e6,4e6,4e6]);
+ assert.ok(rows.every(r=>r.sourceTimestamp===null&&r.retrievedAt===receivedAt&&
+  r.canTrade===false&&r.canTrain===false&&r.canNotify===false&&r.researchOnly===true&&
+  r.evidenceHash===bundle.hash&&r.rawHash===ref.sha256));
+ assert.equal(planFundWindow(rows,state.stocks[0],dates.map(date=>({date})),closeAt).length,3);
+ assert.equal(result.flowByCode.size,0);
+ assert.equal(state.fundDays.size,0);
+ assert.equal(result.ztPool,undefined);
+});
+test('资金跨股、占比或价格冲突、未结算、迟到、私有权限异常和原件损坏一律不恢复',t=>{
+ t.mock.timers.enable({apis:['Date'],now:closeAt});
+ for(const options of [
+  {alter:r=>r.url=stockFlowUrl('600007')},
+  {alter:(r,ctx)=>ctx.funds.stock.records[0].mainNetInflow++},
+  {alter:(r,ctx)=>ctx.funds.stock.records[0].dailyResearchEligible=false},
+  {alter:(r,ctx)=>ctx.funds.stock.partial=true},{alter:(r,ctx)=>ctx.funds.stock.sourceTimestamp=receivedAt},
+  {at:clock('15:09:59')},{recorded:closeAt-1000},
+  {patch:{amount:1e8}},{patch:{price:10.5}}
+ ]){
+  const {read}=archiveFunds(t,options);
+  const observed=read();
+  assert.equal(observed.fundDays.size,0);
+  assert.equal(observed.flowByCode.size,0);
+ }
+ const {read,file}=archiveFunds(t);
+ fs.chmodSync(file,0o644);
+ assert.equal(read().fundDays.size,0);
+ fs.chmodSync(file,0o600);
+ fs.appendFileSync(file,' ');
+ assert.equal(read().fundDays.size,0);
+});

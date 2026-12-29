@@ -116,3 +116,47 @@ test('incomplete four-pool coverage never certifies an empty plan',()=>{
   const result=plans(state,now);
   assert.equal(result.evaluated,0);assert.ok(result.missing.length);
 });
+
+function paired(){
+  const state=sample(0,3),receivedAt=close+60000;
+  const receipt={source:'em',requestedDay:'20261225',tradeDate:'20261225',receivedAt,
+    scope:'eastmoney-limit-up-pool',reportedCount:3,returnedCount:3,uniqueCount:3};
+  state.ztPool=state.stocks.map(q=>({
+    src:'em',code:q.code,name:q.name,price:q.price,pct:q.pct,sector:q.sector,turnover:q.turnover,
+    limitUpCount:q.limitUpCount,sealAmount:q.sealAmount,floatCap:q.floatCap,firstSeal:'095000',
+    tradeDate:day,sourceTradeDate:day,sourceDateStatus:'matched',receivedAt,
+    researchEvidence:{tradeDate:day,receivedAt,source:'em'},
+    factEvidence:{tradeDate:day,source:'em',kind:'provider-limit-up-pool-record',observedAt:receivedAt},
+    poolEvidence:receipt
+  }));
+  state.ztBySector={行业甲:state.ztPool};
+  Object.assign(state,{ztPoolSourceStatus:{status:'ready',requestedTradeDate:day,sourceTradeDate:day,receivedAt},
+    ztPoolFetchOk:true,ztPoolFetchedAt:receivedAt});
+  return state;
+}
+
+test('dated pool facts and exact closing quotes remain separate and require a unique one-to-one match',()=>{
+  const state=paired(),before=structuredClone(state);
+  const plan=plans(state,now);
+  assert.equal(plan.relay.length,3);assert.deepEqual(plan.main,[]);
+  const first=plan.relay[0];
+  assert.equal(first.quoteAt,close);
+  assert.equal(first.receivedAt,close+1000);
+  assert.equal(first.researchEvidence.source,'tencent');
+  assert.equal(first.poolResearchEvidence.receivedAt,close+60000);
+  assert.equal(first.factEvidence.observedAt,close+60000);
+  assert.equal(first.canNotify,false);assert.equal(first.canRecommend,false);
+  assert.deepEqual(state,before);
+  for(const change of [
+    (s,q)=>s.stocks.push({...q}),(s,q)=>q.symbol='000001',(s,q)=>q.name='别的证券',
+    (s,q)=>q.quoteAt--,(s,q)=>q.receivedAt=now,(s,q)=>q.price+=.01,(s,q)=>q.pct-=.5,
+    (s,q)=>q.turnover-=1,(s,q)=>q.floatCap+=1,(s,q)=>q.riskBlocked=true,(s,q)=>q.retracted=true,
+    s=>s.ztPoolSourceStatus.receivedAt++,s=>s.ztPool[0].poolEvidence.reportedCount++
+  ]){
+    const s=paired();
+    change(s,s.stocks[0]);
+    const result=plans(s,now);
+    assert.ok(result.missing.length,change.toString());
+    assert.ok(!result.relay.some(x=>x.code==='600000'),change.toString());
+  }
+});

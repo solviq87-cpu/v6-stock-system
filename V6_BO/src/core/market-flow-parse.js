@@ -45,4 +45,19 @@ function stockFlowUrl(symbol){
  return url(FLOW,flowParams((symbol.startsWith('6')?'1.':'0.')+symbol,120));
 }
 
-module.exports={FLOW,SOURCES,dateOK,number,url,empty,flowParams,parseFlow,stockFlowUrl};
+// f70ee237 close-stock-context.js 79–95. The funds adapter rounds
+// percentages to two decimals. The caller supplies a reported CNY amount,
+// never one reconstructed from close times volume.
+function flowMatchesClose(flow,q,day,amount){
+ const last=flow.records.at(-1);
+ if(!flow.matchesRequestedDate||flow.partial===true||flow.invalidCount||flow.fetchedCount!==flow.records.length||
+    q.tradeDate!==day||last?.tradeDate!==day||last.close!==q.price||!(amount>0)||!Number.isFinite(amount)||
+    !Number.isFinite(last.mainNetInflowPct)||Math.abs(last.mainNetInflowPct)>100||
+    Math.abs(last.mainNetInflow/amount*100-last.mainNetInflowPct)>.00501)return false;
+ const {consistentNetBuckets}=require('./fund-history-cache');
+ return flow.records.every(r=>{
+  const buckets={main:r.mainNetInflow,big:r.bigNetInflow,super:r.superNetInflow,mid:r.midNetInflow,small:r.smallNetInflow};
+  return Object.values(buckets).every(Number.isFinite)&&consistentNetBuckets(buckets);
+ });
+}
+module.exports={FLOW,SOURCES,dateOK,number,url,empty,flowParams,parseFlow,stockFlowUrl,flowMatchesClose};
