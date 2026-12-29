@@ -3236,7 +3236,12 @@ window.TIANSHU_CLUES = [
       "industry-flow":"行业资金","concept-flow":"概念资金","limit-down-count":"跌停统计"};
     var states={queued:"排队",collecting:"采集进行中","callback-fulfilled":"原回调结束（证据未认证）",
       "callback-rejected":"原回调失败","clock-unverified":"时钟待核验",unverified:"待核验"};
-    var c=state&&state.systemReadiness&&state.systemReadiness.sourceCadenceHealth;
+    var ready=state?.systemReadiness,c=ready?.sourceCadenceHealth;
+    if(ready&&Object.hasOwn(ready,"asOf")){
+      var now=Date.now();
+      if(!Number.isSafeInteger(ready.asOf)||ready.asOf<=0||ready.asOf>now||now-ready.asOf>15000)
+        return [["来源下次允许重试","未判定 · 回执已过期或时点待核验"]];
+    }
     if(!c||c.scope!=="existing-process-cadence-only"||c.sourceHealthCertified!==false||
        c.completeSourceCoverage!==false||c.canTrade!==false||!Array.isArray(c.rows))
       return [["来源下次允许重试","未判定 · state 未下发 sourceCadenceHealth 或口径不符，不自造重试时点"]];
@@ -3512,6 +3517,26 @@ window.TIANSHU_CLUES = [
       trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
       opportunityRadar:state.opportunityRadar,
       snapshotRetained:state.snapshotRetained,marketFrozen:state.marketFrozen};
+    // A missing index does not invalidate an independent process clock.
+    // Keep the read-only timing fields alone. Do not copy diagnostic payloads
+    // or substitute an HTTP arrival for the scheduler's own observation.
+    const ready=state.systemReadiness;
+    if(authenticated===true&&sessionRole==="edit"&&snapshotSchemaVersion===1&&ready&&
+       !state.locked&&!state.readOnly&&!state.denied&&!state.needPassword&&!state.needAuth&&!state.hidden&&!state.invalid){
+      const timing={asOf:ready.asOf},health=ready.sourceCadenceHealth;
+      if(Array.isArray(ready.callbackDeadlines))timing.callbackDeadlines=ready.callbackDeadlines
+        .filter(r=>["focus","sectorFlow","allMarket"].includes(r?.layer)&&r.businessSuccessCertified===false)
+        .map(({layer,lastStartedAt,nextDueAt,businessSuccessCertified,status})=>
+          ({layer,lastStartedAt,nextDueAt,businessSuccessCertified,status}));
+      if(health?.scope==="existing-process-cadence-only"&&health.sourceHealthCertified===false&&
+         health.completeSourceCoverage===false&&health.canTrade===false&&Array.isArray(health.rows)){
+        const {scope,sourceHealthCertified,completeSourceCoverage,canTrade}=health;
+        timing.sourceCadenceHealth={scope,sourceHealthCertified,completeSourceCoverage,canTrade,
+          rows:health.rows.filter(r=>r?.evidenceVerified===false&&r.canTrade===false)
+            .map(({key,status,nextRetryAt,evidenceVerified,canTrade})=>({key,status,nextRetryAt,evidenceVerified,canTrade}))};
+      }
+      result.stateReceipt.systemReadiness=timing;
+    }
     // A base batch receipt remains independently readable without an index
     // tick. The original batch panel verifies the day, version and clocks.
     if(authenticated===true&&sessionRole==="edit"&&state.marketAcquisition){
@@ -6855,7 +6880,9 @@ function chanRender(c){
         });
         var deadlines=TianShuAPI.callbackDeadlineRows(rawState,Date.now());
         deadlines.forEach(function(row){lines.push(row.join(" "))});
-        if(!deadlines.length)lines.push("分层刷新下一次时点未判定（后台未下发 nextDueAt，不自造倒计时）");
+        if(!deadlines.length)lines.push(rawState.systemReadiness?.callbackDeadlines?.length?
+          "分层刷新下一次时点未判定（回执已过期或时点待核验）":
+          "分层刷新下一次时点未判定（后台未下发 nextDueAt，不自造倒计时）");
       }
       if(receiptAhead())lines.push("行情时点异常 · 当前时间早于行情或收件时间");
       if(paused||c.fetching||c.fails>0)lines.push(s);
