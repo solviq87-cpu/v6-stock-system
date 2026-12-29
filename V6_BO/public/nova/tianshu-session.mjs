@@ -74,7 +74,7 @@ export function createTianshuSession({onExpired, ...options}={}){
  }
  // Use the same authenticated transport, duplicate gate and read queue as
  // Nova. A frame can request a read, never supply quotes or permission.
- function observeMarket({read,visible,preview}){
+ function observeMarket({read,visible,preview,readPersonal}){
   changes?.abort();
   if(retired||client.changed())return;
   const owner=changes=new AbortController(),signal=owner.signal;
@@ -97,6 +97,7 @@ export function createTianshuSession({onExpired, ...options}={}){
    },
    invalidate:(type,partial)=>{
     if(streamSignal.aborted||!active())return;
+    if(['watch','holding'].includes(type)){readPersonal?.(type);return;}
     if(partial&&type==='market'&&preview?.()===true)return;
     if(['market','close-snapshot','auction','resync','disconnect'].includes(type))void reload();
    }
