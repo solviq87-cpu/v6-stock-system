@@ -1,0 +1,74 @@
+{
+  "scope": "historical-order-events-only",
+  "url": "https://huggingface.co/datasets/cooronxon/AShareTickData/resolve/cf50faff46a1118524c83b386f32e47d710441f4/TickData/Transaction.parquet",
+  "bytes": 30095035,
+  "ranges": 15,
+  "symbol": "000651.XSHE",
+  "date": "2026-05-06",
+  "eventCounts": {
+    "4": 32290,
+    "F": 144733
+  },
+  "firstGroupOrderIdsChecked": {
+    "4": 3600,
+    "F": 12784
+  },
+  "excludedOpeningAuction": 560,
+  "includedClosingAuction": 580,
+  "priceScale": "source decimal as-is",
+  "quantityUnit": null,
+  "adjustment": null,
+  "receivedAt": null,
+  "emptyMinuteEndLabels": [
+    "14:58",
+    "14:59"
+  ],
+  "independentCoverageVerified": false,
+  "verifiedLive": false,
+  "canTrade": false,
+  "canNotify": false,
+  "directTradeWindows": {
+    "1": {
+      "bars": 238,
+      "sha256": "9d835420967cb77acd79d20b64e12ed7a78210334db3395341ab252d4f7c13c9"
+    },
+    "5": {
+      "bars": 48,
+      "sha256": "77f02467b1af4dd964e28887f2f5664f64a5c79762fbbc0f2708ec31a2ea8dda"
+    },
+    "15": {
+      "bars": 16,
+      "sha256": "7d2ff6f483b85d0035f1fa85c86cc72885220406407332e4291308fd34af8cf9"
+    },
+    "30": {
+      "bars": 8,
+      "sha256": "e754306a35407d66865fb38d747302d810dffa3f62346355f9e81265a0dfc25e"
+    },
+    "60": {
+      "bars": 4,
+      "sha256": "f0baae07025f6835e051346be970659bf5982306b377738a0df7917c5804e9ff"
+    }
+  },
+  "historicalTradeChanges": {
+    "nativeSpeed": false,
+    "distinctTradeMs": 52531,
+    "60000": {
+      "pairs": 2636,
+      "nonzero": 2218,
+      "example": {
+        "start": "9:30:00.080000",
+        "end": "9:31:00.080000",
+        "returnPct": -0.300375
+      }
+    },
+    "300000": {
+      "pairs": 2393,
+      "nonzero": 2232,
+      "example": {
+        "start": "9:30:00.020000",
+        "end": "9:35:00.020000",
+        "returnPct": -0.075019
+      }
+    }
+  }
+}

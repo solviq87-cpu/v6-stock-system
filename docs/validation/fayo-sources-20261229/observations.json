@@ -1,0 +1,235 @@
+[
+  {
+    "request": "https://api.ashareapi.com/v1/quote?code=sh600000",
+    "start": "2026-12-29T08:05:46.126+00:00",
+    "calls": 1,
+    "receivedAt": 1798531547628,
+    "elapsedMs": 1502,
+    "status": 200,
+    "serverDate": "Tue, 29 Dec 2026 08:05:47 GMT",
+    "bytes": 4253,
+    "sha256": "5589fc3f028c57297440e279d4156f65aa2999456b13dae81824dadaf7e69376",
+    "topLevelKeys": [
+      "ok",
+      "endpoint",
+      "tier",
+      "tier_name",
+      "elapsed_ms",
+      "source",
+      "data"
+    ],
+    "dataType": "list",
+    "verifiedLive": false,
+    "canTrade": false,
+    "canNotify": false,
+    "usableForDecision": false,
+    "provider": "ashareapi",
+    "day": "2026-12-29",
+    "rawSha256": "5589fc3f028c57297440e279d4156f65aa2999456b13dae81824dadaf7e69376",
+    "scope": "daily-comparison-only",
+    "missing": [],
+    "entries": [
+      {
+        "symbol": "sh600000",
+        "echoed": false,
+        "quoteAt": null,
+        "date": "2026-12-29",
+        "count": 30,
+        "currentDay": true,
+        "priceBasis": "unconfirmed",
+        "latestFields": [
+          "date",
+          "open",
+          "last",
+          "high",
+          "low",
+          "volumeHands",
+          "amountYuan",
+          "turnoverPct"
+        ]
+      }
+    ],
+    "versusArchivedSina": [
+      {
+        "symbol": "sh600000",
+        "echoed": false,
+        "overlap": 28,
+        "ohlcEqual": 28,
+        "disagreementDays": [],
+        "closeDifferences": [],
+        "volumeCompared": 28,
+        "maxVolumeGapInShares": 48
+      }
+    ]
+  },
+  {
+    "request": "https://api.ashareapi.com/v1/quote?code=sh600519,sz000001",
+    "start": "2026-12-29T08:07:17.164+00:00",
+    "calls": 1,
+    "receivedAt": 1798531638784,
+    "elapsedMs": 1620,
+    "status": 200,
+    "serverDate": "Tue, 29 Dec 2026 08:07:18 GMT",
+    "bytes": 9828,
+    "sha256": "5f9cbe5975cfe70480df3a9c8217b65f6e85a59640fe55f48415cc90cee44e3f",
+    "topLevelKeys": [
+      "ok",
+      "endpoint",
+      "tier",
+      "tier_name",
+      "elapsed_ms",
+      "source",
+      "data"
+    ],
+    "dataType": "list",
+    "verifiedLive": false,
+    "canTrade": false,
+    "canNotify": false,
+    "usableForDecision": false,
+    "provider": "ashareapi",
+    "day": "2026-12-29",
+    "rawSha256": "5f9cbe5975cfe70480df3a9c8217b65f6e85a59640fe55f48415cc90cee44e3f",
+    "scope": "daily-comparison-only",
+    "missing": [],
+    "entries": [
+      {
+        "symbol": "sh600519",
+        "echoed": true,
+        "quoteAt": null,
+        "date": "2026-12-29",
+        "count": 30,
+        "currentDay": true,
+        "priceBasis": "unconfirmed",
+        "latestFields": [
+          "date",
+          "open",
+          "last",
+          "high",
+          "low",
+          "volumeHands",
+          "amountYuan",
+          "turnoverPct"
+        ]
+      },
+      {
+        "symbol": "sz000001",
+        "echoed": true,
+        "quoteAt": null,
+        "date": "2026-12-29",
+        "count": 30,
+        "currentDay": true,
+        "priceBasis": "unconfirmed",
+        "latestFields": [
+          "date",
+          "open",
+          "last",
+          "high",
+          "low",
+          "volumeHands",
+          "amountYuan",
+          "turnoverPct"
+        ]
+      }
+    ],
+    "versusArchivedSina": [
+      {
+        "symbol": "sh600519",
+        "echoed": true,
+        "overlap": 28,
+        "ohlcEqual": 6,
+        "disagreementDays": [
+          "2026-12-17",
+          "2026-12-16",
+          "2026-12-15",
+          "2026-12-14",
+          "2026-12-11",
+          "2026-12-10",
+          "2026-12-09",
+          "2026-12-08",
+          "2026-12-07",
+          "2026-12-04",
+          "2026-12-03",
+          "2026-12-02",
+          "2026-12-01",
+          "2026-11-30",
+          "2026-11-27",
+          "2026-11-26",
+          "2026-11-25",
+          "2026-11-24",
+          "2026-11-23",
+          "2026-11-20",
+          "2026-11-19",
+          "2026-11-18"
+        ],
+        "closeDifferences": [
+          -25.6
+        ],
+        "volumeCompared": 28,
+        "maxVolumeGapInShares": 48
+      },
+      {
+        "symbol": "sz000001",
+        "echoed": true,
+        "overlap": 28,
+        "ohlcEqual": 28,
+        "disagreementDays": [],
+        "closeDifferences": [],
+        "volumeCompared": 28,
+        "maxVolumeGapInShares": 49
+      }
+    ]
+  },
+  {
+    "request": "https://www.mashangoffer.com/api/open/v1/a-share/stocks/quotes?codes=600519%2C000001",
+    "start": "2026-12-29T08:07:15.876+00:00",
+    "calls": 1,
+    "receivedAt": 1798531637164,
+    "elapsedMs": 1288,
+    "status": 200,
+    "serverDate": "Tue, 29 Dec 2026 08:07:17 GMT",
+    "bytes": 1397,
+    "sha256": "6e2ac4d989f48800dbc5a692edd06998c209be7b4ad881aaf2c3a752d46390a7",
+    "topLevelKeys": [
+      "code",
+      "msg",
+      "data"
+    ],
+    "dataType": "dict",
+    "verifiedLive": false,
+    "canTrade": false,
+    "canNotify": false,
+    "usableForDecision": false,
+    "provider": "radar",
+    "day": "2026-12-29",
+    "rawSha256": "6e2ac4d989f48800dbc5a692edd06998c209be7b4ad881aaf2c3a752d46390a7",
+    "scope": "delayed-comparison-only",
+    "quota": {
+      "limit": 15,
+      "left": 14
+    },
+    "gatewayClock": "2026-12-29T15:00:33",
+    "session": "CLOSED",
+    "flowClock": "2026-12-22T13:25:23.438149508",
+    "vendorUniverse": 2832,
+    "missing": [
+      "000001"
+    ],
+    "entries": [
+      {
+        "symbol": "sh600519",
+        "state": "closed",
+        "quoteAt": 1798527601000,
+        "ageMs": 4036164,
+        "granularity": "vendor-minute",
+        "fields": [
+          "price",
+          "previousClose",
+          "changePct",
+          "volumeRaw",
+          "amountYi"
+        ],
+        "volumeUnit": "unverified"
+      }
+    ]
+  }
+]

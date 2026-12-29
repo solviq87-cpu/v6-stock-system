@@ -1,0 +1,599 @@
+TAP version 13
+# Subtest: minute chart is anchored to complete same-source buckets on either side of lunch
+ok 1 - minute chart is anchored to complete same-source buckets on either side of lunch
+  ---
+  duration_ms: 3.703827
+  type: 'test'
+  ...
+# Subtest: foreign symbols, duplicate conflicts and source changes cannot fill gaps
+ok 2 - foreign symbols, duplicate conflicts and source changes cannot fill gaps
+  ---
+  duration_ms: 0.566343
+  type: 'test'
+  ...
+# Subtest: week bucket rolls across December and January and preserves unknown volume
+ok 3 - week bucket rolls across December and January and preserves unknown volume
+  ---
+  duration_ms: 13.578734
+  type: 'test'
+  ...
+# Subtest: daily provenance distinguishes negative, absent and conflicting learning evidence across pages
+ok 4 - daily provenance distinguishes negative, absent and conflicting learning evidence across pages
+  ---
+  duration_ms: 1.403277
+  type: 'test'
+  ...
+# Subtest: a clickable older page requires a bound exclusive cursor and continuity proof
+ok 5 - a clickable older page requires a bound exclusive cursor and continuity proof
+  ---
+  duration_ms: 0.998252
+  type: 'test'
+  ...
+# Subtest: stock lookup and chart bind a single generation without changing intraday requests
+ok 6 - stock lookup and chart bind a single generation without changing intraday requests
+  ---
+  duration_ms: 3.086613
+  type: 'test'
+  ...
+# Subtest: normal collector failure removes affected sections and keeps unrelated receipts
+ok 7 - normal collector failure removes affected sections and keeps unrelated receipts
+  ---
+  duration_ms: 22.427115
+  type: 'test'
+  ...
+# Subtest: prior-day marks retain the selected close generation and reject private viewer responses
+ok 8 - prior-day marks retain the selected close generation and reject private viewer responses
+  ---
+  duration_ms: 0.581879
+  type: 'test'
+  ...
+# Subtest: stale exchange quotes do not reject other authenticated market sections
+ok 9 - stale exchange quotes do not reject other authenticated market sections
+  ---
+  duration_ms: 2.931528
+  type: 'test'
+  ...
+# Subtest: 10:30 reads completed periods without provider requests or 15:10 archive writes
+ok 10 - 10:30 reads completed periods without provider requests or 15:10 archive writes
+  ---
+  duration_ms: 41.615241
+  type: 'test'
+  ...
+# Subtest: provider and time guards, source revocation, permissions, stale files, conflicts and missing point
+ok 11 - provider and time guards, source revocation, permissions, stale files, conflicts and missing point
+  ---
+  duration_ms: 38.858893
+  type: 'test'
+  ...
+# Subtest: disabled or closed session never invokes supplier
+ok 12 - disabled or closed session never invokes supplier
+  ---
+  duration_ms: 3.142917
+  type: 'test'
+  ...
+# Subtest: tencent binds native packet, ignores a bar still forming at dispatch and keeps shares
+ok 13 - tencent binds native packet, ignores a bar still forming at dispatch and keeps shares
+  ---
+  duration_ms: 32.09491
+  type: 'test'
+  ...
+# Subtest: eastmoney binds native packet, ignores a bar still forming at dispatch and keeps shares
+ok 14 - eastmoney binds native packet, ignores a bar still forming at dispatch and keeps shares
+  ---
+  duration_ms: 31.731282
+  type: 'test'
+  ...
+# Subtest: native fields retain their exact focused quote and original clock without entering saved moves
+ok 15 - native fields retain their exact focused quote and original clock without entering saved moves
+  ---
+  duration_ms: 22.230295
+  type: 'test'
+  ...
+# Subtest: native fields reject stale, unauthorized, disputed, dropped or regressing focused quotes
+ok 16 - native fields reject stale, unauthorized, disputed, dropped or regressing focused quotes
+  ---
+  duration_ms: 5.730992
+  type: 'test'
+  ...
+# Subtest: a focused quote with a witnessed same-tick supplement keeps both original receipt identifiers
+ok 17 - a focused quote with a witnessed same-tick supplement keeps both original receipt identifiers
+  ---
+  duration_ms: 13.377357
+  type: 'test'
+  ...
+# Subtest: 重点股在完整一分钟之前可显示涨速线索和真实覆盖
+ok 18 - 重点股在完整一分钟之前可显示涨速线索和真实覆盖
+  ---
+  duration_ms: 0.955637
+  type: 'test'
+  ...
+# Subtest: 回落后再快涨可用窗口内低位作比较，并保留同源简称
+ok 19 - 回落后再快涨可用窗口内低位作比较，并保留同源简称
+  ---
+  duration_ms: 0.636882
+  type: 'test'
+  ...
+# Subtest: 来源、竞价阶段、缺行和过期改变时重新开始观察
+ok 20 - 来源、竞价阶段、缺行和过期改变时重新开始观察
+  ---
+  duration_ms: 0.561549
+  type: 'test'
+  ...
+# Subtest: 覆盖之外、冲突重复和超过一分钟的基准不会生成异动
+ok 21 - 覆盖之外、冲突重复和超过一分钟的基准不会生成异动
+  ---
+  duration_ms: 0.925003
+  type: 'test'
+  ...
+# Subtest: 近期异动留存三分钟并保留事件时点，采集诊断区分失败与有效覆盖
+ok 22 - 近期异动留存三分钟并保留事件时点，采集诊断区分失败与有效覆盖
+  ---
+  duration_ms: 0.798491
+  type: 'test'
+  ...
+# Subtest: 同源更正异动终点或比较基准时撤销旧线索并重建观察窗口
+ok 23 - 同源更正异动终点或比较基准时撤销旧线索并重建观察窗口
+  ---
+  duration_ms: 1.16699
+  type: 'test'
+  ...
+# Subtest: 同源明确冲突和重复批次中的更正不能留下被推翻的异动
+ok 24 - 同源明确冲突和重复批次中的更正不能留下被推翻的异动
+  ---
+  duration_ms: 1.069684
+  type: 'test'
+  ...
+# Subtest: 独立来源变化和普通失败不撤销有效的历史线索
+ok 25 - 独立来源变化和普通失败不撤销有效的历史线索
+  ---
+  duration_ms: 0.363175
+  type: 'test'
+  ...
+# Subtest: 本地时钟回拨不展示未来异动或继承未来比较和计数
+ok 26 - 本地时钟回拨不展示未来异动或继承未来比较和计数
+  ---
+  duration_ms: 0.349632
+  type: 'test'
+  ...
+# Subtest: 缺少来源的行不能形成异动，也不撤销已留存的同源线索
+ok 27 - 缺少来源的行不能形成异动，也不撤销已留存的同源线索
+  ---
+  duration_ms: 0.362
+  type: 'test'
+  ...
+# Subtest: 重点股5秒观察区分新报价、重复时点和采集空档，不影响15秒门槛
+ok 28 - 重点股5秒观察区分新报价、重复时点和采集空档，不影响15秒门槛
+  ---
+  duration_ms: 0.496203
+  type: 'test'
+  ...
+# Subtest: 重点股拒绝重复、冲突和无时钟，分列到达过期与等待过期
+ok 29 - 重点股拒绝重复、冲突和无时钟，分列到达过期与等待过期
+  ---
+  duration_ms: 0.335258
+  type: 'test'
+  ...
+# Subtest: 切源、跨日、缺轮及零分母不产生5秒连续达标记录
+ok 30 - 切源、跨日、缺轮及零分母不产生5秒连续达标记录
+  ---
+  duration_ms: 0.428826
+  type: 'test'
+  ...
+# Subtest: 采集层丢弃的时效证据按公私名册投影且不覆盖成功报价
+ok 31 - 采集层丢弃的时效证据按公私名册投影且不覆盖成功报价
+  ---
+  duration_ms: 0.212835
+  type: 'test'
+  ...
+# Subtest: 撤回旧源线索只计一次且不重置另一来源的新窗口
+ok 32 - 撤回旧源线索只计一次且不重置另一来源的新窗口
+  ---
+  duration_ms: 0.358204
+  type: 'test'
+  ...
+# Subtest: a separate exact minute uses the true source endpoints rather than the low, including zero and negative returns
+ok 33 - a separate exact minute uses the true source endpoints rather than the low, including zero and negative returns
+  ---
+  duration_ms: 2.334181
+  type: 'test'
+  ...
+# Subtest: minute change cannot stretch seconds or switch source, identity, basis, day, missing, or conflicted endpoint
+ok 34 - minute change cannot stretch seconds or switch source, identity, basis, day, missing, or conflicted endpoint
+  ---
+  duration_ms: 4.921729
+  type: 'test'
+  ...
+# Subtest: a repeated endpoint cannot create another minute pair, and the closing minute cannot bridge lunch
+ok 35 - a repeated endpoint cannot create another minute pair, and the closing minute cannot bridge lunch
+  ---
+  duration_ms: 0.888246
+  type: 'test'
+  ...
+# Subtest: five-minute returns use both exact endpoints, without extending the 60s low or replacing a native field
+ok 36 - five-minute returns use both exact endpoints, without extending the 60s low or replacing a native field
+  ---
+  duration_ms: 2.994554
+  type: 'test'
+  ...
+# Subtest: no synthetic five-minute pair on source/phase gaps, missed endpoints, conflicts or stale data
+ok 37 - no synthetic five-minute pair on source/phase gaps, missed endpoints, conflicts or stale data
+  ---
+  duration_ms: 1.401125
+  type: 'test'
+  ...
+# Subtest: a late packet can only challenge a retained quote in its original identity, session and basis
+ok 38 - a late packet can only challenge a retained quote in its original identity, session and basis
+  ---
+  duration_ms: 0.605645
+  type: 'test'
+  ...
+# Subtest: a disputed original tick cannot seed a new window when either price is replayed
+ok 39 - a disputed original tick cannot seed a new window when either price is replayed
+  ---
+  duration_ms: 0.711092
+  type: 'test'
+  ...
+# Subtest: contradictory prices inside the first batch block only that original supplier instant
+ok 40 - contradictory prices inside the first batch block only that original supplier instant
+  ---
+  duration_ms: 0.382131
+  type: 'test'
+  ...
+# Subtest: morning close accepts only the exact final source clock in its own second for retrospective intervals
+ok 41 - morning close accepts only the exact final source clock in its own second for retrospective intervals
+  ---
+  duration_ms: 1.014523
+  type: 'test'
+  ...
+# Subtest: a late older low cannot seed a false rebound in observation-only focus seats
+ok 42 - a late older low cannot seed a false rebound in observation-only focus seats
+  ---
+  duration_ms: 0.867481
+  type: 'test'
+  ...
+# Subtest: mutating the returned cache object cannot alter later observations
+ok 43 - mutating the returned cache object cannot alter later observations
+  ---
+  duration_ms: 7.723628
+  type: 'test'
+  ...
+# Subtest: reader cannot mutate the retained cache input
+ok 44 - reader cannot mutate the retained cache input
+  ---
+  duration_ms: 0.680045
+  type: 'test'
+  ...
+# Subtest: numeric security must not dispatch a source request
+ok 45 - numeric security must not dispatch a source request
+  ---
+  duration_ms: 0.402871
+  type: 'test'
+  ...
+# Subtest: throwing clock fails closed without source request
+ok 46 - throwing clock fails closed without source request
+  ---
+  duration_ms: 0.306062
+  type: 'test'
+  ...
+# Subtest: explicit packet identity period and adjustment contradictions block all rows
+ok 47 - explicit packet identity period and adjustment contradictions block all rows
+  ---
+  duration_ms: 0.974062
+  type: 'test'
+  ...
+# Subtest: packet source and original receivedAt bind per-row evidence
+ok 48 - packet source and original receivedAt bind per-row evidence
+  ---
+  duration_ms: 4.150422
+  type: 'test'
+  ...
+# Subtest: malformed explicit OHLC, fractional shares and negative amount cannot display
+ok 49 - malformed explicit OHLC, fractional shares and negative amount cannot display
+  ---
+  duration_ms: 1.176347
+  type: 'test'
+  ...
+# Subtest: availability cannot postdate its receipt or masquerade as an earlier minute
+ok 50 - availability cannot postdate its receipt or masquerade as an earlier minute
+  ---
+  duration_ms: 2.339624
+  type: 'test'
+  ...
+# Subtest: legacy close-only display and true distinct periods remain supported
+ok 51 - legacy close-only display and true distinct periods remain supported
+  ---
+  duration_ms: 18.185383
+  type: 'test'
+  ...
+# Subtest: partial HTTP response cannot generate minutes
+ok 52 - partial HTTP response cannot generate minutes
+  ---
+  duration_ms: 10.597635
+  type: 'test'
+  ...
+# Subtest: explicit redirected response and non-UTF8 raw body remain rejected
+ok 53 - explicit redirected response and non-UTF8 raw body remain rejected
+  ---
+  duration_ms: 5.155145
+  type: 'test'
+  ...
+# Subtest: decimal lot conversion preserves exact whole shares
+ok 54 - decimal lot conversion preserves exact whole shares
+  ---
+  duration_ms: 7.714899
+  type: 'test'
+  ...
+# Subtest: noninteger shares cannot become a valid minute
+ok 55 - noninteger shares cannot become a valid minute
+  ---
+  duration_ms: 2.856241
+  type: 'test'
+  ...
+# Subtest: observed rollback aborts remaining fallback attempts
+ok 56 - observed rollback aborts remaining fallback attempts
+  ---
+  duration_ms: 0.819368
+  type: 'test'
+  ...
+# Subtest: same-day unfinished reference cannot certify collected minutes
+ok 57 - same-day unfinished reference cannot certify collected minutes
+  ---
+  duration_ms: 10.61598
+  type: 'test'
+  ...
+# Subtest: valid original 1-minute sequence remains independent of 5-minute fallback
+ok 58 - valid original 1-minute sequence remains independent of 5-minute fallback
+  ---
+  duration_ms: 20.119484
+  type: 'test'
+  ...
+# Subtest: minute drawer checks the trading calendar before both supplier dispatch and cache reuse
+ok 59 - minute drawer checks the trading calendar before both supplier dispatch and cache reuse
+  ---
+  duration_ms: 0.925193
+  type: 'test'
+  ...
+# Subtest: rejected and conflicting minutes do not masquerade as a confirmed empty series
+ok 60 - rejected and conflicting minutes do not masquerade as a confirmed empty series
+  ---
+  duration_ms: 1.580243
+  type: 'test'
+  ...
+# Subtest: minute receipts are shared only while their independent close reference is unchanged
+ok 61 - minute receipts are shared only while their independent close reference is unchanged
+  ---
+  duration_ms: 1.311801
+  type: 'test'
+  ...
+# Subtest: a complete minute archive survives restart, but damaged files and corrected references are isolated
+ok 62 - a complete minute archive survives restart, but damaged files and corrected references are isolated
+  ---
+  duration_ms: 51.468105
+  type: 'test'
+  ...
+# Subtest: partial or mixed minutes do not become durable and cannot recreate a removed volume
+ok 63 - partial or mixed minutes do not become durable and cannot recreate a removed volume
+  ---
+  duration_ms: 58.813535
+  type: 'test'
+  ...
+# Subtest: minute end boundaries preserve actual A-share 1m and 5m sessions
+ok 64 - minute end boundaries preserve actual A-share 1m and 5m sessions
+  ---
+  duration_ms: 2.149157
+  type: 'test'
+  ...
+# Subtest: archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write
+ok 65 - archive rejects wrong interval, identity, unit, adjustment and conflicting duplicate before any write
+  ---
+  duration_ms: 47.921093
+  type: 'test'
+  ...
+# Subtest: drawer refuses wrong period and duplicates with conflicting values, preserving authentic separate series
+ok 66 - drawer refuses wrong period and duplicates with conflicting values, preserving authentic separate series
+  ---
+  duration_ms: 3.467983
+  type: 'test'
+  ...
+# Subtest: drawer receipt clock rollback fences pending jobs and clears cached observations
+ok 67 - drawer receipt clock rollback fences pending jobs and clears cached observations
+  ---
+  duration_ms: 1.283556
+  type: 'test'
+  ...
+# Subtest: historical chart never overlays wrong interval or conflicting duplicate on a valid series
+ok 68 - historical chart never overlays wrong interval or conflicting duplicate on a valid series
+  ---
+  duration_ms: 13.024903
+  type: 'test'
+  ...
+# Subtest: partial response keeps individual time, not flow or cache time
+ok 69 - partial response keeps individual time, not flow or cache time
+  ---
+  duration_ms: 20.188531
+  type: 'test'
+  ...
+# Subtest: reject contradictory dates, identity, adverse flags and untrusted timestamps
+ok 70 - reject contradictory dates, identity, adverse flags and untrusted timestamps
+  ---
+  duration_ms: 18.443046
+  type: 'test'
+  ...
+# Subtest: dated rows require owner and preserve absent volume, amount and real zero
+ok 71 - dated rows require owner and preserve absent volume, amount and real zero
+  ---
+  duration_ms: 6.708565
+  type: 'test'
+  ...
+# Subtest: one owner per day, timeout and HTTP restriction never retried
+ok 72 - one owner per day, timeout and HTTP restriction never retried
+  ---
+  duration_ms: 6.502438
+  type: 'test'
+  ...
+# Subtest: bounded observations report repeated and late clocks, never promote them
+ok 73 - bounded observations report repeated and late clocks, never promote them
+  ---
+  duration_ms: 11.674441
+  type: 'test'
+  ...
+# Subtest: undated counts and timed sector attention have no per-stock timestamps
+ok 74 - undated counts and timed sector attention have no per-stock timestamps
+  ---
+  duration_ms: 3.760147
+  type: 'test'
+  ...
+# Subtest: exact pairs retain endpoint evidence without native claims
+ok 75 - exact pairs retain endpoint evidence without native claims
+  ---
+  duration_ms: 89.602852
+  type: 'test'
+  ...
+# Subtest: native zero and missing measurements are distinct
+ok 76 - native zero and missing measurements are distinct
+  ---
+  duration_ms: 1.989846
+  type: 'test'
+  ...
+# Subtest: reject source switches, wrong identity, stale receipts, gaps and rounding
+ok 77 - reject source switches, wrong identity, stale receipts, gaps and rounding
+  ---
+  duration_ms: 6.767267
+  type: 'test'
+  ...
+# Subtest: an older receipt cannot replace a newer endpoint
+ok 78 - an older receipt cannot replace a newer endpoint
+  ---
+  duration_ms: 1.279835
+  type: 'test'
+  ...
+# Subtest: a test wrapper does not promote a stored quote and a receipt clock never replaces source time
+ok 79 - a test wrapper does not promote a stored quote and a receipt clock never replaces source time
+  ---
+  duration_ms: 4.409581
+  type: 'test'
+  ...
+# Subtest: one-session compressed shards preserve first price/receipt and share the sector file across equities
+ok 80 - one-session compressed shards preserve first price/receipt and share the sector file across equities
+  ---
+  duration_ms: 155.936099
+  type: 'test'
+  ...
+# Subtest: period keys are distinct, unsafe paths, incomplete clocks and corrupt files fail closed
+ok 81 - period keys are distinct, unsafe paths, incomplete clocks and corrupt files fail closed
+  ---
+  duration_ms: 24.741635
+  type: 'test'
+  ...
+# Subtest: normal authenticated research sync projects current minutes and reopens older target/day without a provider minute feed
+ok 82 - normal authenticated research sync projects current minutes and reopens older target/day without a provider minute feed
+  ---
+  duration_ms: 380.199329
+  type: 'test'
+  ...
+# Subtest: three indices are keyed by market and verified provider name; preserve first receipt rather than exchange close
+ok 83 - three indices are keyed by market and verified provider name; preserve first receipt rather than exchange close
+  ---
+  duration_ms: 9.498519
+  type: 'test'
+  ...
+# Subtest: wrong Shanghai equity, absence of quote identity, adjusted-only and stale Tencent windows trigger a verified unadjusted Eastmoney retry
+ok 84 - wrong Shanghai equity, absence of quote identity, adjusted-only and stale Tencent windows trigger a verified unadjusted Eastmoney retry
+  ---
+  duration_ms: 5.941596
+  type: 'test'
+  ...
+# Subtest: daily input excludes future market rows; daily close unfinished in Beijing never calls the provider
+ok 85 - daily input excludes future market rows; daily close unfinished in Beijing never calls the provider
+  ---
+  duration_ms: 1.941628
+  type: 'test'
+  ...
+# Subtest: actual 1m OHLC retained, auction excluded, stock lots converted to shares; availability is receipt time
+ok 86 - actual 1m OHLC retained, auction excluded, stock lots converted to shares; availability is receipt time
+  ---
+  duration_ms: 5.108252
+  type: 'test'
+  ...
+# Subtest: Tencent supplies fallback real 1-minute stock and index OHLCV without mislabelling volume units
+ok 87 - Tencent supplies fallback real 1-minute stock and index OHLCV without mislabelling volume units
+  ---
+  duration_ms: 8.487124
+  type: 'test'
+  ...
+# Subtest: broken one-minute feed uses actual Tencent 5-minute bars; no fabricated one-minute bars/amount
+ok 88 - broken one-minute feed uses actual Tencent 5-minute bars; no fabricated one-minute bars/amount
+  ---
+  duration_ms: 4.58445
+  type: 'test'
+  ...
+# Subtest: Sina request-bound JSONP is admitted only with independent raw same-date OHLC corroboration
+ok 89 - Sina request-bound JSONP is admitted only with independent raw same-date OHLC corroboration
+  ---
+  duration_ms: 5.135154
+  type: 'test'
+  ...
+# Subtest: board uses only its own dated market/name; vendor aggregate volume does not become share volume
+ok 90 - board uses only its own dated market/name; vendor aggregate volume does not become share volume
+  ---
+  duration_ms: 2.965841
+  type: 'test'
+  ...
+# Subtest: wrong stock identity, bad share/amount scale, missing interval, duplicate, future-only and fabricated flat-close rows are unavailable
+ok 91 - wrong stock identity, bad share/amount scale, missing interval, duplicate, future-only and fabricated flat-close rows are unavailable
+  ---
+  duration_ms: 9.338307
+  type: 'test'
+  ...
+# Subtest: withdrawn, conflicting and simulated daily references cannot admit request-bound Sina or other minute series
+ok 92 - withdrawn, conflicting and simulated daily references cannot admit request-bound Sina or other minute series
+  ---
+  duration_ms: 8.349411
+  type: 'test'
+  ...
+# Subtest: committed sw.js hash matches precache content (stale-hash gate)
+ok 93 - committed sw.js hash matches precache content (stale-hash gate)
+  ---
+  duration_ms: 16.785457
+  type: 'test'
+  ...
+# Subtest: CLI --check passes on the committed tree and writes nothing
+ok 94 - CLI --check passes on the committed tree and writes nothing
+  ---
+  duration_ms: 57.045751
+  type: 'test'
+  ...
+# Subtest: changing a precached asset changes the cache hash; unchanged tree is deterministic
+ok 95 - changing a precached asset changes the cache hash; unchanged tree is deterministic
+  ---
+  duration_ms: 5.706076
+  type: 'test'
+  ...
+# Subtest: missing precache asset fails closed instead of hashing air
+ok 96 - missing precache asset fails closed instead of hashing air
+  ---
+  duration_ms: 2.972762
+  type: 'test'
+  ...
+# Subtest: assetPathFor maps entry aliases and strips cache-busting queries
+ok 97 - assetPathFor maps entry aliases and strips cache-busting queries
+  ---
+  duration_ms: 0.391788
+  type: 'test'
+  ...
+1..97
+# tests 97
+# suites 0
+# pass 97
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3177.351056
+OK authorization, single-code, host, ready guards before SDK import
+OK absent subscription, one read on error, no retry
+OK 09:30, 09:31, forming at start but closed at response, blank, prior day, missing quantity, receipt
+OK no rows, other security, duplicate, impossible OHLC, auction-only, future day
+OK 11:30, 13:01, 15:00 inclusive and lunch/outside rejected
+offline contract tests only. no SDK installed or connected
+sw cache hash current: 6239cbd03b26

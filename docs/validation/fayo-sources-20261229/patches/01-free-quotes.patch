@@ -1,0 +1,603 @@
+From db4b949bc0843252cf4dd3342b8b56c12238f805 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?=E6=9D=8E=E4=BF=9D?= <solviq87@gmail.com>
+Date: Tue, 29 Dec 2026 08:19:57 +0000
+Subject: [PATCH 1/2] feat(#168): isolate guest quote receipts and replay focus
+ speeds with original source clocks
+
+---
+ V6_BO/scripts/check-speed-archive.cjs   |  60 +++++++++++
+ V6_BO/scripts/compare-free-feed.mjs     |  38 +++++++
+ V6_BO/scripts/free-feed-sample.mjs      |  83 +++++++++++++++
+ V6_BO/scripts/replay-focus-speed.cjs    | 100 ++++++++++++++++++
+ V6_BO/src/research/free-feed-sample.mjs | 134 ++++++++++++++++++++++++
+ V6_BO/tests/free-feed-sample.test.mjs   |  72 +++++++++++++
+ V6_BO/tests/replay-focus-speed.test.js  |  51 +++++++++
+ 7 files changed, 538 insertions(+)
+ create mode 100644 V6_BO/scripts/check-speed-archive.cjs
+ create mode 100644 V6_BO/scripts/compare-free-feed.mjs
+ create mode 100644 V6_BO/scripts/free-feed-sample.mjs
+ create mode 100644 V6_BO/scripts/replay-focus-speed.cjs
+ create mode 100644 V6_BO/src/research/free-feed-sample.mjs
+ create mode 100644 V6_BO/tests/free-feed-sample.test.mjs
+ create mode 100644 V6_BO/tests/replay-focus-speed.test.js
+
+diff --git a/V6_BO/scripts/check-speed-archive.cjs b/V6_BO/scripts/check-speed-archive.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..20ece9e21b24c5da2a4b766e5dab578050adb49e
+--- /dev/null
++++ b/V6_BO/scripts/check-speed-archive.cjs
+@@ -0,0 +1,60 @@
++'use strict';
++// Run in V6_BO from the private repo. The public report is a projection,
++// so absent receipt time or eligibility flags stay absent, even on replay.
++const fs=require('node:fs'),assert=require('node:assert/strict');
++const {createFastStockMoves}=require('../src/core/fast-stock-moves');
++const {quoteUseEligibility}=require('../src/core/quote-observation-view');
++const {summary}=require('./replay-focus-speed.cjs');
++const hashes={};
++function read(name){
++ const path='../docs/validation/fayo-1149-'+name+'.json',data=fs.readFileSync(path);
++ hashes[path]=require('node:crypto').createHash('sha256').update(data).digest('hex');
++ return JSON.parse(data);
++}
++const d=read('focus-order'),{source,code,received}=d.order.example;
++assert.deepEqual(d.exampleColumns,['startedAt','dispatchAt','quoteAt','receivedAt','checkedAt','price']);
++const focus=received.map(tuple=>Object.fromEntries(d.exampleColumns.map((k,i)=>[k,tuple[i]])));
++const gap=k=>focus.slice(1).map((r,i)=>r[k]-focus[i][k]);
++assert(focus.length===4&&focus.every(r=>r.startedAt<=r.dispatchAt&&r.dispatchAt<=r.receivedAt&&r.receivedAt<=r.checkedAt&&r.quoteAt<=r.receivedAt));
++const sample={source,code,n:focus.length,sourceSpanMs:focus.at(-1).quoteAt-focus[0].quoteAt,
++ sourceGapsMs:gap('quoteAt'),receivedGapsMs:gap('receivedAt'),ageAtReceiptMs:summary(focus.map(r=>r.receivedAt-r.quoteAt)),
++ ageAtCheckMs:summary(focus.map(r=>r.checkedAt-r.quoteAt)),missing:['priceBasis','canTrade','canNotify','volume','amount']};
++const monitor=createFastStockMoves();
++for(const r of focus){
++ const result=monitor([code],[{code,quoteSource:source,...r}],r.checkedAt);
++ assert.equal(result.observed,0);
++}
++const seen=new Map(),pairs=[];
++for(const r of read('closing-window').updated.publicRadar){
++ const q=r.confirmedQuote;
++ if(!q||r.kind!=='observed')continue;
++ const key=r.code+'|'+q.source+'|';
++ if(seen.has(key+q.quoteAt))continue;
++ for(const spanMs of [60000,300000]){
++  const prev=seen.get(key+(q.quoteAt-spanMs));if(!prev)continue;
++  const ages=[prev,r].map(x=>{
++   const tick={...x.confirmedQuote,code:x.code,quoteSource:x.confirmedQuote.source};
++   assert.equal(tick.receivedAt,undefined);
++   assert.equal(quoteUseEligibility(tick,x.lastConfirmedAt).canNotify,false);
++   return x.lastConfirmedAt-tick.quoteAt;
++  });
++  pairs.push({code:r.code,source:q.source,spanMs,revisions:[prev.revision,r.revision],
++   endpoints:[prev.confirmedQuote.quoteAt,q.quoteAt],samePrice:prev.confirmedQuote.price===q.price,
++   confirmationAgeMs:ages,computedPercent:null,reason:'missing-received-time'});
++ }
++ seen.set(key+q.quoteAt,r);
++}
++assert.equal(pairs.length,2);
++const opening=read('opening180').before.results,follow=read('followup201').batches[0].points;
++const rejected=[];
++for(const a of opening){
++ const b=follow[a.code];
++ if(!b||b.source!==a.quoteSource||b.quoteAt-a.quoteAt!==300000)continue;
++ assert.equal(quoteUseEligibility(a,a.receivedAt).canNotify,false);
++ assert.equal(quoteUseEligibility(b,b.receivedAt).canNotify,false);
++ rejected.push({code:a.code,source:a.quoteSource,endpoints:[a.quoteAt,b.quoteAt],
++  ageAtReceiptMs:[a.receivedAt-a.quoteAt,b.receivedAt-b.quoteAt],hasRawVolumeAndAmount:Number.isFinite(a.volume)&&Number.isFinite(a.amount),
++  computedPercent:null,reason:'auction-to-open, stale base, observation only'});
++}
++assert.equal(rejected.length,2);
++console.log(JSON.stringify({mode:'historical-public-extracts',sample,pairs,rejected,hashes,canTrade:false,canNotify:false,verifiedLive:false},null,2));
+diff --git a/V6_BO/scripts/compare-free-feed.mjs b/V6_BO/scripts/compare-free-feed.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..c19e46fd1abd9dcebb5e6855efab411a74af9b9e
+--- /dev/null
++++ b/V6_BO/scripts/compare-free-feed.mjs
+@@ -0,0 +1,38 @@
++// Only aggregates and hashes leave the owner's sample directory.
++import {readFileSync} from 'node:fs';
++import {join} from 'node:path';
++import {createHash} from 'node:crypto';
++import assert from 'node:assert/strict';
++import {decodeSample,sampleUrl} from '../src/research/free-feed-sample.mjs';
++import {brief} from './free-feed-sample.mjs';
++import {readBoundedEvidenceBytes} from '../src/core/bounded-evidence-json.js';
++const input=process.argv[2];
++if(!input)throw Error('Expected private directory with .receipt and .private pairs');
++const history=JSON.parse(readFileSync(new URL('../../docs/validation/fayo-wb122-real-market-input-20261225.json',import.meta.url)));
++assert.equal(history.priceAdjustment.mode,'unadjusted');
++const entries=[];
++function compare(q){
++  const stock=history.stocks.find(s=>s.symbol===q.symbol.slice(2));
++  assert.equal(stock.priceBasis,'unadjusted');
++  const both=q.rows.map(d=>[d,stock.bars.find(b=>b.date===d.date)]).filter(([,b])=>b);
++  assert(both.length);
++  const mismatch=both.filter(([d,b])=>d.last!==b.close||d.high!==b.high||d.low!==b.low||d.open!==b.open);
++  const deltas=both.filter(([d,b])=>d.volumeHands!==null&&Number.isSafeInteger(b.volume))
++    .map(([d,b])=>Math.abs(d.volumeHands*100-b.volume));
++  return {symbol:q.symbol,echoed:q.echoed,overlap:both.length,ohlcEqual:both.length-mismatch.length,
++    disagreementDays:mismatch.map(([d])=>d.date),
++    closeDifferences:[...new Set(mismatch.map(([d,b])=>+(d.last-b.close).toFixed(3)))],
++    volumeCompared:deltas.length,maxVolumeGapInShares:deltas.length?Math.max(...deltas):null};
++}
++for(const [id,codes] of [['ashareapi',['600000']],['batch',['600519','000001']],['radar',['600519','000001']]]){
++  const base=join(input,id),receipt=JSON.parse(readFileSync(base+'.receipt'));
++  const {raw}=readBoundedEvidenceBytes(base+'.private',{maxBytes:131072,localOnly:true,rejectPublic:true});
++  const provider=id==='batch'?'ashareapi':id;
++  assert.equal(createHash('sha256').update(raw).digest('hex'),receipt.sha256);
++  assert.equal(receipt.request,sampleUrl(provider,codes));assert.equal(receipt.status,200);
++  const receivedAt=Date.parse(receipt.receivedAt);
++  assert(receivedAt>=Date.parse(receipt.start));
++  const x=decodeSample({provider,codes,receivedAt,raw});
++  entries.push({...receipt,...brief(x),...(provider==='ashareapi'?{versusArchivedSina:x.entries.map(compare)}:{})});
++}
++console.log(JSON.stringify(entries,null,2));
+diff --git a/V6_BO/scripts/free-feed-sample.mjs b/V6_BO/scripts/free-feed-sample.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..aadfdd77050da8eef6517ce21799631d46547309
+--- /dev/null
++++ b/V6_BO/scripts/free-feed-sample.mjs
+@@ -0,0 +1,83 @@
++// Run once in the sole collector, never on a page request. Raw data stays private.
++import {decodeSample,sampleUrl,existingGuestLimit} from '../src/research/free-feed-sample.mjs';
++import {createTradingCalendar} from '../src/core/trading-calendar.js';
++import {aShareCalendarDate} from '../src/core/a-share-calendar.js';
++import {mkdirSync,writeFileSync,readFileSync,lstatSync,realpathSync} from 'node:fs';
++import {isAbsolute,join} from 'node:path';
++import {setTimeout as delay} from 'node:timers/promises';
++import {createHash} from 'node:crypto';
++import {pathToFileURL} from 'node:url';
++const calendar=createTradingCalendar(JSON.parse(readFileSync(new URL('../config/research-calendar-2026.json',import.meta.url))));
++const symbols=['600519','000001'];
++function inSession(day,t){
++  const minute=Math.floor((t+28800000)%86400000/60000);
++  return day===aShareCalendarDate(t)&&calendar.isOpen(day)&&
++    ((minute>=575&&minute<=687)||(minute>=780&&minute<=897));
++}
++export function brief(x){
++  const {entries,...meta}=x;
++  return {...meta,entries:entries.map(e=>e.rows?{symbol:e.symbol,echoed:e.echoed,quoteAt:null,
++    date:e.date,count:e.rows.length,currentDay:e.currentDay,priceBasis:e.priceBasis,
++    latestFields:Object.keys(e.rows[0]).filter(k=>e.rows[0][k]!==null)}:
++    {symbol:e.symbol,state:e.state,quoteAt:e.quoteAt,ageMs:e.ageMs,granularity:e.granularity,
++      fields:['price','previousClose','changePct','volumeRaw','amountYi'].filter(k=>e[k]!=null),
++      volumeUnit:e.volumeUnit})};
++}
++export async function capture({provider,day,root,codes=symbols,request,clock=Date.now,wait=delay,repeat=false}){
++  const url=sampleUrl(provider,codes);
++  if(!isAbsolute(root)||!inSession(day,clock()))throw Error('wrong-date-session-or-private-root');
++  const dir=join(root,day);
++  mkdirSync(dir,{recursive:true,mode:0o700});
++  if(realpathSync(dir)!==dir||(lstatSync(dir).mode&0o077))throw Error('require-private-directory');
++  // The lease remains after failure. Never retry a timeout or a rejected request.
++  writeFileSync(join(dir,provider+'.lease'),String(clock()),{flag:'wx',mode:0o600});
++  const runs=[],prior=new Map();
++  for(let i=0;i<(provider==='radar'&&repeat?3:1);i++){
++    if(i)await wait(65000);
++    if(!inSession(day,clock()))break;
++    if(provider==='radar'&&existingGuestLimit(codes,i).remaining<1)break;
++    const record={provider,codes,request:url,startedAt:clock()};
++    const prefix=join(dir,provider+'-'+i);
++    try{
++      const response=await request(url,{maxBytes:131072,timeoutMs:8500,processTimeoutMs:9500,
++        beforeStart(){record.dispatchedAt=clock();if(!inSession(day,record.dispatchedAt))throw Error('session-ended');return {};}});
++      const receivedAt=clock(),{raw,status}=response;
++      Object.assign(record,{status,receivedAt,elapsedMs:receivedAt-record.startedAt});
++      if(status!==200||!Buffer.isBuffer(raw)||raw.length>131072||receivedAt<record.startedAt||
++         !inSession(day,receivedAt))throw Error('invalid-http-or-clock');
++      record.sha256=createHash('sha256').update(raw).digest('hex');
++      writeFileSync(prefix+'.private',raw,{mode:0o600,flag:'wx'});
++      const x=decodeSample({provider,codes,receivedAt,raw});
++      record.summary=brief(x);
++      for(const e of x.entries){
++        if(e.quoteAt===null)continue;
++        const prev=prior.get(e.symbol);
++        const marker=record.summary.entries.find(s=>s.symbol===e.symbol);
++        if(prev){
++          marker.receiptGapMs=receivedAt-prev.receivedAt;
++          marker.sourceGapMs=e.quoteAt-prev.quoteAt;
++          marker.advance=e.quoteAt<prev.quoteAt?'late':e.quoteAt===prev.quoteAt?
++            (e.price!==prev.price?'conflict':'repeat'):'advanced';
++        }
++        if(!prev||e.quoteAt>prev.quoteAt)prior.set(e.symbol,{...e,receivedAt});
++      }
++      if(!x.entries.length||x.entries.some(e=>e.currentDay===false))record.error='missing-current-sample';
++    }catch(error){
++      record.error=error.code==='MARKET_RESTRICTED'?'restricted':'read-or-validation-failed';
++      record.status??=error.response?.status??error.status??null;
++    }
++    writeFileSync(prefix+'.json',JSON.stringify(record,null,2),{flag:'wx',mode:0o600});
++    runs.push(record);
++    if(record.error||record.summary?.quota?.left<1||record.summary?.session==='CLOSED')break;
++  }
++  return runs;
++}
++if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
++  const [flag,provider,day,root,...extra]=process.argv.slice(2);
++  if(flag!=='--private-single-owner'||!['radar','ashareapi'].includes(provider)||!day||!root||extra.length)
++    throw Error('Usage: --private-single-owner radar|ashareapi YYYY-MM-DD /absolute/private/capture');
++  const {requestResearchBytes}=await import('../src/core/research-curl-bytes.js');
++  const runs=await capture({provider,day,root,repeat:true,request:requestResearchBytes});
++  console.log(JSON.stringify(runs,null,2));
++  if(!runs.length||runs.some(r=>r.error))process.exitCode=2;
++}
+diff --git a/V6_BO/scripts/replay-focus-speed.cjs b/V6_BO/scripts/replay-focus-speed.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..49b73204b34faf78e5f96b5cfdcc280df40259a7
+--- /dev/null
++++ b/V6_BO/scripts/replay-focus-speed.cjs
+@@ -0,0 +1,100 @@
++'use strict';
++// Read a copy of the public focus JSONL captured for verify-focus-order.cjs.
++// No requests, no writes, no access to server or account state. Run from V6_BO.
++const fs=require('node:fs');
++const {createHash}=require('node:crypto');
++const {createFastStockMoves,withNativeTicks}=require('../src/core/fast-stock-moves');
++const {quoteRecordId,quoteUseEligibility,quoteChangePercent,quoteMeasureFields,amountReadout,quoteSourceIsLiveObservation}=require('../src/core/quote-observation-view');
++const {barOwnersMatch}=require('../src/strategy/kline-bar-validation');
++const {REFRESH_LAYERS:{focus}}=require('../src/core/refresh-cadence');
++const {chinaMarketWindowHint}=require('../src/core/market-snapshot-quote-time');
++const {aShareCalendarDate}=require('../src/core/a-share-calendar');
++const {createTradingCalendar}=require('../src/core/trading-calendar');
++const calendar=createTradingCalendar(require('../config/research-calendar-2026.json'));
++const ms=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
++const denied=x=>!quoteSourceIsLiveObservation(x)||x.failed||x.rejected||
++ ['canTrade','canNotify'].some(k=>Object.hasOwn(x,k)&&x[k]!==true);
++function summary(values){
++ if(!values.length)return null;
++ const a=[...values].sort((a,b)=>a-b),n=a.length;
++ return {n,median:n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2,p95:a[Math.ceil(n*0.95)-1],max:a[n-1]};
++}
++const scope={mode:'offline-replay',verifiedLive:false,canTrade:false,canNotify:false};
++function replay(rounds){
++ if(!Array.isArray(rounds)||!rounds.length)throw Error('缺少重点股批次');
++ const observe=createFastStockMoves(),rejected={},ages=[],checkedAges=[],gaps=[],receipts=[],sourceGaps=[],starts=[];
++ const counts={requested:0,returned:0,observed:0,usableChange:0,usableVolume:0,reportedAmount:0,repeated:0,older:0};
++ const fields=['minuteSpeeds','fiveMinuteReturns','f22','f11'];
++ const results=Object.fromEntries(fields.map(k=>[k,{n:0,example:null}]));
++ const add=(k,v)=>{results[k].n++;results[k].example??=v;};
++ const reject=key=>{rejected[key]=(rejected[key]||0)+1;};
++ let previous=new Map(),at=0,start=0;
++ for(const t of rounds){
++  if(!ms(t?.now)||!ms(t.startedAt)||t.startedAt>t.now||t.now<=at||t.startedAt<start||
++     !Array.isArray(t.packets)||!t.packets.length)throw Error('批次时序或证券列表不完整');
++  const day=aShareCalendarDate(t.now);
++  if(!calendar.isOpen(day)||day!==aShareCalendarDate(t.startedAt))throw Error('非同一开市日');
++  const period=chinaMarketWindowHint(t.now);
++  if(!period.continuousTradingWindowHint||day!==aShareCalendarDate(at||t.now)||
++     period.window!==chinaMarketWindowHint(at||t.now).window)previous.clear();
++  const codes=new Set(),rows=[],current=new Map();
++  for(const p of t.packets){
++   const q=p?.raw,code=p?.code;
++   if(typeof code!=='string'||!/^(60|68|00|30)\d{4}$/.test(code)||codes.has(code))throw Error('仅接收不重复的沪深 A 股');
++   codes.add(code);counts.requested++;
++   if(!q){reject('missing');continue;}
++   counts.returned++;
++   if(code!==q.code||!barOwnersMatch({code,feed:{source:q.quoteSource}},[p,q])||
++      q.provider!=null&&q.provider!==q.quoteSource||q.timestamp!=null&&q.timestamp!==q.quoteAt||
++      q.secid!=null&&q.secid!==(code[0]==='6'?'1.':'0.')+code){reject('identity');continue;}
++   if(!ms(p.dispatchAt)||!ms(q.receivedAt)||!ms(q.quoteAt)||p.dispatchAt<t.startedAt||
++      p.dispatchAt>q.receivedAt||q.receivedAt>t.now||q.quoteAt>q.receivedAt){reject('clock');continue;}
++   if(!period.continuousTradingWindowHint||denied(t)||denied(p)||q.tradeDate!==day||typeof q.quoteSource!=='string'||
++      !/^[a-z][a-z0-9_-]{0,45}$/.test(q.quoteSource)){reject('unavailable');continue;}
++   const last=previous.get(code),same=last?.quoteSource===q.quoteSource;
++   ages.push(q.receivedAt-q.quoteAt);checkedAges.push(t.now-q.quoteAt);
++   if(same&&last.tradeDate===q.tradeDate){
++    if(q.receivedAt>last.receivedAt)receipts.push(q.receivedAt-last.receivedAt);
++    if(q.quoteAt===last.quoteAt)counts.repeated++;
++    else if(q.quoteAt<last.quoteAt)counts.older++;
++    else sourceGaps.push(q.quoteAt-last.quoteAt);
++   }
++   current.set(code,q);
++   const proof=quoteUseEligibility(q,t.now);
++   if(!proof.canNotify||!quoteRecordId(q)){reject(proof.missingReason||'missing-basis-or-use');continue;}
++   const m=quoteMeasureFields(q);
++   if(quoteChangePercent(q)!=null)counts.usableChange++;
++   if(m.volumeShares!=null)counts.usableVolume++;
++   if(!m.amountStatus&&amountReadout(q,m.volumeShares,m.amountUnit,m.amountMethod).amountStatus==='reported')counts.reportedAmount++;
++   rows.push(q);
++  }
++  const r=observe([...codes],rows,t.now,{startedAt:t.startedAt,failed:!!t.failed,conflictTicks:t.conflictTicks||[]});
++  counts.observed+=r.observed;
++  if(r.cadence?.intervalMs!=null){gaps.push(t.now-at);starts.push(t.startedAt-start);}
++  for(const k of ['minuteSpeeds','fiveMinuteReturns'])for(const x of r[k])add(k,x);
++  for(const x of withNativeTicks(r,t.now,true).nativeTicks||[]){
++   for(const k of ['speed','fiveMinuteChangePct']){
++    const f=x.sourceFields[k];
++    if(f)add(f.field,{code:x.code,quoteAt:x.quoteAt,recordId:x.quoteRecordId,value:f.value});
++   }
++  }
++  previous=current;at=t.now;start=t.startedAt;
++ }
++ return {...scope,batches:rounds.length,counts,rejected,results,targetsMs:{normal:focus.producerMs,max:focus.maxGapMs},
++  batchStartGapMs:summary(starts),batchFinishGapMs:summary(gaps),startsOverMax:starts.filter(x=>x>focus.maxGapMs).length,
++  receiptAgeMs:summary(ages),ageAtCheckMs:summary(checkedAges),receivedGapMs:summary(receipts),sourceAdvanceMs:summary(sourceGaps)};
++}
++if(require.main===module){
++ const file=process.argv[2];
++ if(!file||process.argv.length!==3)throw Error('用法 node scripts/replay-focus-speed.cjs FOCUS.jsonl');
++ const stat=fs.lstatSync(file);
++ if(!stat.isFile()||!stat.size||stat.size>64*1024*1024)throw Error('请提供非空、64 MiB 以内的单份本地公开行情采集副本');
++ const data=fs.readFileSync(file);
++ let rows;
++ try{rows=data.toString().trim().split(/\r?\n/).map(s=>JSON.parse(s));}
++ catch{throw Error('请逐行保留原始 JSON 批次');}
++ const result=replay(rows);
++ console.log(JSON.stringify({...result,sha256:createHash('sha256').update(data).digest('hex')},null,2));
++ if(!result.counts.observed)process.exitCode=2;
++}
++module.exports={replay,summary};
+diff --git a/V6_BO/src/research/free-feed-sample.mjs b/V6_BO/src/research/free-feed-sample.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..9970de981d866658fb123f44d12b14d5d9cf7b8e
+--- /dev/null
++++ b/V6_BO/src/research/free-feed-sample.mjs
+@@ -0,0 +1,134 @@
++import {parseAshareapiChangedist} from '../../public/nova/muse-source-wave9.mjs';
++// Read-only, personal research. A delayed snapshot must never enter the trade,
++// notification, focus-tick or daily unadjusted-bar stores.
++import {parseAshareQuote} from '../../public/nova/muse-source-cloud.mjs';
++import {guardRadarQuota,normalizeRadarQuote,normalizeRadarZzshareCode} from '../../public/nova/muse-source-radar-zzshare.mjs';
++import {payloadRejection} from '../../public/nova/muse-wiring-state.mjs';
++import {aShareCalendarDate,isAShareCalendarDate} from '../core/a-share-calendar.js';
++import {createHash} from 'node:crypto';
++const deny={verifiedLive:false,canTrade:false,canNotify:false,usableForDecision:false};
++function check(ok,reason){if(!ok)throw Error(reason);}
++function key(code){
++  check(typeof code==='string'&&/^(?:60|68|00|30)\d{4}$/.test(code),'invalid-stock');
++  return normalizeRadarZzshareCode(code).key;
++}
++export function sampleUrl(provider,codes){
++  check(Array.isArray(codes)&&new Set(codes).size===codes.length&&codes.length>0&&codes.length<=5,'invalid-batch');
++  const keys=codes.map(key);
++  if(provider==='ashareapi')return 'https://api.ashareapi.com/v1/quote?code='+keys.join(',');
++  check(provider==='radar','unknown-provider');
++  return 'https://www.mashangoffer.com/api/open/v1/a-share/stocks/quotes?codes='+encodeURIComponent(codes.join(','));
++}
++function reject(x){
++  return !x||typeof x!=='object'||Array.isArray(x)||x.stale||x.degraded||x.synthetic||x.retracted||x.mock||x.conflict||payloadRejection(x);
++}
++function decimal(x){
++  if(typeof x==='string'&&/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(x))x=Number(x);
++  return Number.isFinite(x)&&x>=0?x:null;
++}
++function daily(p,codes,day){
++  check(p.ok===true&&p.tier==='free'&&p.endpoint==='quote'&&p.source==='multi'&&
++    Array.isArray(p.data)&&p.data.length>0&&p.data.length<=30*codes.length,'daily-envelope');
++  const byKey=new Map(codes.map(c=>[key(c),[]]));
++  for(const r of p.data){
++    check(!reject(r),'bad-row');
++    const id=r.symbol===undefined&&codes.length===1?key(codes[0]):r.symbol;
++    check(byKey.has(id)&&(!('code' in r)||r.code===id.slice(2)),'unexpected-identity');
++    const rows=byKey.get(id);
++    check(rows.length<30&&isAShareCalendarDate(r.date)&&r.date<=day&&
++      (!rows.length||rows.at(-1).date>r.date),'daily-date-order');
++    check(['open','last','high','low'].every(k=>decimal(r[k])>0)&&
++      +r.high>=Math.max(+r.open,+r.last)&&+r.low<=Math.min(+r.open,+r.last),'invalid-ohlc');
++    rows.push(r);
++  }
++  const entries=[];
++  for(const [symbol,raw] of byKey){
++    if(!raw.length)continue;
++    const parsed=parseAshareQuote({...p,data:raw},symbol);
++    check(parsed.status==='ok'&&parsed.rows.length===raw.length,'original-parser-rejected');
++    const rows=parsed.rows.map(({date,open,last,high,low},i)=>{
++      const r=raw[i],lots=decimal(r.volume);
++      // The legacy parser coerces null and blank strings to zero. Preserve absence.
++      return {date,open,last,high,low,volumeHands:Number.isSafeInteger(lots)?lots:null,
++        amountYuan:decimal(r.amount),turnoverPct:decimal(r.turnover)};
++    });
++    entries.push({symbol,echoed:raw.every(r=>r.symbol===symbol),quoteAt:null,
++      priceBasis:'unconfirmed',date:rows[0].date,currentDay:rows[0].date===day,rows});
++  }
++  return {scope:'daily-comparison-only',entries};
++}
++function radar(p,codes,day,receivedAt){
++  const d=p.data?.data,m=p.data?.meta;
++  check(p.code===0&&!reject(d)&&!reject(m)&&m.tier==='GUEST'&&d.available===true&&
++    Number.isSafeInteger(m.dailyRemaining)&&m.dailyRemaining>=0&&m.dailyRemaining<=m.dailyQuota&&
++    Number.isSafeInteger(m.dailyQuota)&&m.dailyQuota>0&&Array.isArray(d.items)&&
++    d.items.length===d.matchedCount&&d.items.length<=codes.length,'radar-envelope');
++  check(isAShareCalendarDate(d.tradeDate)&&d.tradeDate===day,'wrong-session');
++  const seen=new Set();
++  const entries=d.items.map(r=>{
++    check(!reject(r)&&codes.includes(r.code)&&!seen.has(r.code),'unexpected-identity');
++    seen.add(r.code);
++    const symbol=key(r.code);
++    check((r.symbol==null||r.symbol===symbol)&&r.quoteStatus==='TRADED'&&
++      /^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(r.quoteTime),'missing-trade-clock');
++    const quoteAt=Date.parse(day+'T'+r.quoteTime+'+08:00');
++    check(quoteAt<=receivedAt&&r.price>0&&Number.isFinite(r.price),'invalid-quote');
++    const previousClose=decimal(r.previousClose),changePct=Number.isFinite(r.changePercent)?r.changePercent:null;
++    check(changePct===null||(previousClose>0&&Math.abs((r.price/previousClose-1)*100-changePct)<=0.011),'inconsistent-return');
++    const amountYi=decimal(r.amountYi);
++    const result=normalizeRadarQuote({tool:'get_a_share_realtime_quotes',code:r.code,
++      price:r.price,changePct,amplitudePct:r.amplitudePercent,asOf:quoteAt,amountUnit:'yuan',
++      amount:amountYi===null?null:Math.round(amountYi*1e8),themes:r.themes},
++      {now:receivedAt,expectedCode:symbol});
++    // Preserve the original timestamp even for closed/stale observations. Never
++    // substitute the gateway's update time or carry a fund-flow field into quotes.
++    return {symbol,echoed:true,quoteAt,ageMs:receivedAt-quoteAt,price:r.price,previousClose,
++      changePct,amountYi,volumeRaw:decimal(r.volume),volumeUnit:'unverified',speed:null,
++      state:d.quoteStatus==='CLOSED'?'closed':result.status,
++      fundFlow:null,quoteStatus:r.quoteStatus,granularity:'vendor-minute'};
++  });
++  return {scope:'delayed-comparison-only',entries,quota:{limit:m.dailyQuota,left:m.dailyRemaining},
++    gatewayClock:d.quoteUpdatedAt??null,session:d.quoteStatus??null,flowClock:d.fundFlowUpdatedAt??null,
++    vendorUniverse:d.snapshotStockCount??null};
++}
++export function decodeSample({provider,codes,receivedAt,raw}){
++  sampleUrl(provider,codes);
++  check(Number.isSafeInteger(receivedAt)&&receivedAt>0&&receivedAt<8e15&&Buffer.isBuffer(raw)&&raw.length<=131072,'invalid-receipt');
++  const p=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
++  check(!reject(p)&&!p.data?.stale&&!p.data?.degraded,'upstream-rejected');
++  const day=aShareCalendarDate(receivedAt),result=provider==='radar'?radar(p,codes,day,receivedAt):daily(p,codes,day);
++  return {...deny,provider,receivedAt,day,rawSha256:createHash('sha256').update(raw).digest('hex'),
++    ...result,missing:codes.filter(c=>!result.entries.some(r=>r.symbol===key(c)))};
++}
++export function existingGuestLimit(codes,callsToday){
++  return guardRadarQuota('guest',{callsToday,batchSize:codes.length});
++}
++
++// Only consumes the caller's original anonymous response. No fan-out.
++export function readMarketSupplement(payload,receivedAt){
++  check(Number.isSafeInteger(receivedAt)&&receivedAt>0&&receivedAt<8e15&&!reject(payload)&&payload.ok===true&&
++    payload.source==='multi'&&payload.tier==='free','bad-supplement');
++  const meta={...deny,source:'ashareapi-multi',receivedAt,quoteAt:null};
++  if(payload.endpoint==='changedist'){
++    const s=payload.structured?.[0];
++    check(!reject(s)&&payload.structured.length===1&&
++      ['上涨','下跌','停牌','平盘','涨停','跌停'].every(k=>Number.isSafeInteger(decimal(s[k]))),'missing-count');
++    const result=parseAshareapiChangedist(payload);
++    check(result.usable,'inconsistent-count');
++    const {up,down,flat,suspended,limitUp,limitDown,total}=result;
++    return {...meta,scope:'undated-breadth-only',up,down,flat,suspended,limitUp,limitDown,total};
++  }
++  check(payload.endpoint==='hot'&&Array.isArray(payload.data)&&payload.data.length>0&&payload.data.length<=50,'bad-sector-batch');
++  const seen=new Set();
++  const sectors=payload.data.map(r=>{
++    check(!reject(r)&&['BK','BK-HY-2'].includes(r.stock_type)&&/^pt[0-9A-Z]{4,14}$/.test(r.symbol)&&!seen.has(r.symbol)&&
++      typeof r.name==='string'&&r.name.trim().length>0&&Number.isSafeInteger(decimal(r.rank))&&decimal(r.rank)>0&&
++      /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(r.date),'invalid-sector');
++    seen.add(r.symbol);
++    const rankedAt=Date.parse(r.date.replace(' ','T')+'+08:00');
++    check(Number.isFinite(rankedAt)&&rankedAt<=receivedAt&&
++      aShareCalendarDate(rankedAt)===aShareCalendarDate(receivedAt),'wrong-ranking-time');
++    return {id:r.symbol,type:r.stock_type,name:r.name,rank:Number(r.rank),rankedAt};
++  });
++  return {...meta,scope:'sector-attention-only',sectors};
++}
+diff --git a/V6_BO/tests/free-feed-sample.test.mjs b/V6_BO/tests/free-feed-sample.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..4b6875c277a103507a7fdf46261eebb82175bcb7
+--- /dev/null
++++ b/V6_BO/tests/free-feed-sample.test.mjs
+@@ -0,0 +1,72 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtempSync,rmSync} from 'node:fs';
++import {tmpdir} from 'node:os';
++import {join} from 'node:path';
++import {decodeSample,sampleUrl} from '../src/research/free-feed-sample.mjs';
++import {capture,brief} from '../scripts/free-feed-sample.mjs';
++const day='2026-12-30',codes=['600519','000001'],t=Date.parse(day+'T10:32:05+08:00');
++const raw=p=>Buffer.from(JSON.stringify(p));
++const parse=(p,provider='radar')=>decodeSample({provider,codes,receivedAt:t,raw:raw(p)});
++function gateway(overrides={}){
++ const q={code:'600519',price:12,previousClose:10,quoteStatus:'TRADED',quoteTime:'10:32:00',
++   changePercent:20,amountYi:0.12,mainNetInflowWan:700};
++ return {code:0,data:{meta:{tier:'GUEST',dailyQuota:15,dailyRemaining:14},data:{
++  available:true,tradeDate:day,matchedCount:1,quoteUpdatedAt:day+'T10:32:04',fundFlowUpdatedAt:'2026-12-22T14:00:00',items:[q],...overrides}}};
++}
++const daily=(changes={})=>({ok:true,tier:'free',source:'multi',endpoint:'quote',
++ data:[{symbol:'sh600519',date:day,open:'10',last:'12',high:'12',low:'9',volume:null,amount:'',turnover:0,...changes}]});
++test('partial response keeps individual time, not flow or cache time',()=>{
++ const x=parse(gateway()),q=x.entries[0];
++ assert.deepEqual(x.missing,['000001']);assert.equal(q.quoteAt,t-5000);
++ assert.equal(q.fundFlow,null);assert.equal(q.speed,null);assert.equal(x.canTrade,false);assert.equal(x.usableForDecision,false);
++ assert.equal(brief(x).entries[0].price,undefined);
++ assert.equal(parse(gateway({quoteStatus:'CLOSED'})).entries[0].state,'closed');
++});
++test('reject contradictory dates, identity, adverse flags and untrusted timestamps',()=>{
++ const [q]=gateway().data.data.items;
++ for(const bad of [{tradeDate:'2026-12-28'},{matchedCount:2,items:[q,q]},{available:false},{stale:true},
++   ...[{quoteTime:'10:32:06'},{quoteTime:'25:00:00'},{code:'600001'},{changePercent:9},{synthetic:true}]
++       .map(b=>({items:[{...q,...b}]}))])assert.throws(()=>parse(gateway(bad)));
++ assert.throws(()=>sampleUrl('radar',['600000','600000']));
++ assert.throws(()=>sampleUrl('x',codes));
++});
++test('dated rows require owner and preserve absent volume, amount and real zero',()=>{
++ const e=parse(daily(),'ashareapi').entries[0];
++ assert.equal(e.quoteAt,null);assert.equal(e.echoed,true);
++ assert.equal(e.rows[0].volumeHands,null);assert.equal(e.rows[0].amountYuan,null);assert.equal(e.rows[0].turnoverPct,0);
++ for(const b of [{symbol:undefined},{symbol:'sz600519'},{date:'2026-12-31'},{high:1},{open:''},{stale:true}])
++  assert.throws(()=>parse(daily(b),'ashareapi'));
++ const d=daily();d.data.push({...d.data[0]});assert.throws(()=>parse(d,'ashareapi'));
++ assert.throws(()=>parse({...daily(),degraded:true},'ashareapi'));
++});
++const prepare=t=>{const root=mkdtempSync(join(tmpdir(),'free-feed-'));t.after(()=>rmSync(root,{force:true,recursive:true}));return root;};
++test('one owner per day, timeout and HTTP restriction never retried',async ctx=>{
++ let n=0;const options={root:prepare(ctx),provider:'radar',day,repeat:true,clock:()=>t,
++  request:async()=>{n++;throw Object.assign(Error('blocked'),{status:429});}};
++ const r=await capture(options);assert.equal(r[0].status,429);await assert.rejects(capture(options),/EEXIST/);assert.equal(n,1);
++ await assert.rejects(capture({...options,clock:()=>t+7200000}),/session/);
++});
++test('bounded observations report repeated and late clocks, never promote them',async ctx=>{
++ let clock=t,i=0;
++ const request=async(url,opts)=>{
++  assert.equal(url,sampleUrl('radar',codes));opts.beforeStart();const p=gateway();
++  if(++i===3)p.data.data.items[0].quoteTime='10:31:58';
++  return {status:200,raw:raw(p)};
++ };
++ const a=await capture({root:prepare(ctx),provider:'radar',day,request,repeat:true,clock:()=>clock,wait:async ms=>{clock+=ms;}});
++ assert.equal(a.length,3);assert.equal(a[1].summary.entries[0].advance,'repeat');assert.equal(a[2].summary.entries[0].advance,'late');
++ assert.equal(a[2].summary.entries[0].receiptGapMs,130000);
++ assert.ok(a.every(x=>!x.summary.verifiedLive));
++});
++import {readMarketSupplement} from '../src/research/free-feed-sample.mjs';
++test('undated counts and timed sector attention have no per-stock timestamps',()=>{
++ const p={ok:true,source:'multi',tier:'free',endpoint:'changedist',
++  structured:[{'上涨':'3','下跌':'4','平盘':'0','停牌':'0','涨停':'1','跌停':'0'}]};
++ assert.equal(readMarketSupplement(p,t).total,7);
++ p.structured[0]['上涨']=null;assert.throws(()=>readMarketSupplement(p,t));
++ const h={ok:true,source:'multi',tier:'free',endpoint:'hot',data:[
++   {stock_type:'BK',symbol:'pt1234',rank:'1',name:'测试行业',date:day+' 10:30:00'}]};
++ assert.equal(readMarketSupplement(h,t).quoteAt,null);h.data[0].date=day+' 10:35:00';
++ assert.throws(()=>readMarketSupplement(h,t));
++});
+diff --git a/V6_BO/tests/replay-focus-speed.test.js b/V6_BO/tests/replay-focus-speed.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..df2b8d722ba43786e0a000cdf8d69cdf6bc65072
+--- /dev/null
++++ b/V6_BO/tests/replay-focus-speed.test.js
+@@ -0,0 +1,51 @@
++'use strict';
++const test=require('node:test'),assert=require('node:assert/strict');
++const {replay}=require('../scripts/replay-focus-speed.cjs');
++// Controlled adapter cases only, never substitute these for captured JSONL.
++const start=Date.parse('2026-12-29T09:30:00+08:00');
++const tick=(dt,price=10,extra={})=>{
++ const quoteAt=start+dt;
++ return {startedAt:quoteAt+1,now:quoteAt+100,packets:[{code:'600000',dispatchAt:quoteAt+2,
++  raw:{code:'600000',price,quoteAt,receivedAt:quoteAt+10,quoteSource:'tencent',tradeDate:'2026-12-29',
++   priceBasis:'unadjusted',canTrade:true,volume:2,volumeUnit:'lots',amount:2000,amountMethod:'reported',amountUnit:'CNY',...extra}}]};
++};
++test('exact pairs retain endpoint evidence without native claims',()=>{
++ const r=replay(Array.from({length:61},(_,i)=>tick(i*5000,10+i/100)));
++ assert.equal(r.results.minuteSpeeds.n,49);
++ assert.equal(r.results.fiveMinuteReturns.n,1);
++ assert.equal(r.results.f22.n,0);
++ const x=r.results.fiveMinuteReturns.example;
++ assert.equal(x.quoteAt-x.baseAt,300000);
++ assert(Math.abs(x.value-6)<1e-10);
++ assert.equal(x.canTrade,false);assert.equal(x.canNotify,false);
++ assert.equal(r.batchStartGapMs.n,60);assert.equal(r.receiptAgeMs.median,10);
++ assert.equal(r.counts.usableVolume,61);assert.equal(r.counts.reportedAmount,61);
++});
++test('native zero and missing measurements are distinct',()=>{
++ const r=replay([tick(0,10,{quoteSource:'eastmoney',speed:0,fiveMinuteChangePct:0,amount:null,volumeUnit:null})]);
++ assert.equal(r.results.f22.example.value,0);assert.equal(r.results.f11.example.value,0);
++ assert.equal(r.results.minuteSpeeds.example,null);
++ assert.equal(r.counts.usableVolume,0);assert.equal(r.counts.reportedAmount,0);
++});
++test('reject source switches, wrong identity, stale receipts, gaps and rounding',()=>{
++ for(const extra of [{canTrade:false},{quoteAt:start+59999},{quoteAt:start+60001},{quoteSource:'sina'},
++   {code:'600001'},{exchange:'SZ'},{priceBasis:'adjusted'},{receivedAt:null},{quoteAt:start+44000},
++   {tradeDate:'2026-12-28'},{sourceConflict:true},{mode:'replay'}]){
++  assert.equal(replay([tick(0),tick(60000,11,extra)]).results.minuteSpeeds.n,0);
++ }
++ const lost=tick(30000);lost.packets[0].raw=null;
++ assert.equal(replay([tick(0),lost,tick(60000)]).results.minuteSpeeds.n,0);
++ assert.throws(()=>replay([]));assert.throws(()=>replay([tick(1),tick(0)]));
++});
++test('an older receipt cannot replace a newer endpoint',()=>{
++ const r=replay([tick(0),tick(5000),tick(10000,8,{quoteAt:start+2000}),tick(60000)]);
++ assert.equal(r.results.minuteSpeeds.n,0);assert.equal(r.counts.older,1);
++});
++test('a test wrapper does not promote a stored quote and a receipt clock never replaces source time',()=>{
++ const t=tick(60000);
++ for(const extra of [{simulated:true},{canTrade:false},{canNotify:false},{stale:true}]){
++  assert.equal(replay([tick(0),{...t,...extra}]).results.minuteSpeeds.n,0);
++ }
++ assert.equal(replay([tick(0),tick(60000,11,{quoteAt:null})]).results.minuteSpeeds.n,0);
++ assert.equal(replay([tick(0),tick(60000,11,{quoteAt:start+55000})]).results.minuteSpeeds.n,0);
++});

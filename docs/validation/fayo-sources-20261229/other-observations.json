@@ -1,0 +1,86 @@
+{
+  "breadth": {
+    "request": "https://api.ashareapi.com/v1/changedist",
+    "startedAt": 1798531896953,
+    "receivedAt": 1798531897930,
+    "status": 200,
+    "sha256": "e262cc927d1ac70144ab203a125feacbc69e321a7b14f7b5a862035e8047c180",
+    "ok": true,
+    "fields": [
+      "上涨",
+      "上涨占比",
+      "下跌",
+      "停牌",
+      "平盘",
+      "涨停",
+      "跌停"
+    ],
+    "count": 1,
+    "top": [
+      "ok",
+      "endpoint",
+      "tier",
+      "tier_name",
+      "elapsed_ms",
+      "source",
+      "data",
+      "structured",
+      "tables"
+    ],
+    "shapeValid": true,
+    "end": 1798531897940,
+    "scope": "undated-breadth-only",
+    "quoteAt": null
+  },
+  "sector": {
+    "request": "https://api.ashareapi.com/v1/hot?type=sector&limit=3",
+    "startedAt": 1798531897941,
+    "receivedAt": 1798531899086,
+    "status": 200,
+    "sha256": "1e8b97339ebd6a9841cb7f23f91efc78f80b33adfb963df044e5a2ff66efaf2c",
+    "ok": true,
+    "fields": [
+      "index",
+      "level",
+      "symbol",
+      "rank",
+      "rankdelta",
+      "date",
+      "stock_type",
+      "name",
+      "zdf",
+      "zxj"
+    ],
+    "count": 3,
+    "top": [
+      "ok",
+      "endpoint",
+      "tier",
+      "tier_name",
+      "elapsed_ms",
+      "source",
+      "data"
+    ],
+    "end": 1798531899086,
+    "scope": "sector-attention-only",
+    "quoteAt": null,
+    "distinctSymbols": 3,
+    "dates": [
+      "2026-12-29T08:10:00.000Z",
+      "2026-12-29T08:10:00.000Z",
+      "2026-12-29T08:10:00.000Z"
+    ]
+  },
+  "tickflow": {
+    "request": "https://free-api.tickflow.org/v1/klines?symbol=600000.SH&period=1d&count=3&adjust=none",
+    "start": "2026-12-29T08:05:45.567+00:00",
+    "calls": 1,
+    "receivedAt": "2026-12-29T08:05:46.125+00:00",
+    "elapsedMs": 558,
+    "status": 403,
+    "serverDate": "Tue, 29 Dec 2026 08:05:46 GMT",
+    "bytes": 17,
+    "sha256": "2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c",
+    "body": "error code: 1010"
+  }
+}

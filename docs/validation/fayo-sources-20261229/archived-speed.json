@@ -1,0 +1,121 @@
+{
+  "mode": "historical-public-extracts",
+  "sample": {
+    "source": "tencent",
+    "code": "605318",
+    "n": 4,
+    "sourceSpanMs": 18000,
+    "sourceGapsMs": [
+      6000,
+      3000,
+      9000
+    ],
+    "receivedGapsMs": [
+      5851,
+      4025,
+      5288
+    ],
+    "ageAtReceiptMs": {
+      "n": 4,
+      "median": 4413.5,
+      "p95": 5364,
+      "max": 5364
+    },
+    "ageAtCheckMs": {
+      "n": 4,
+      "median": 4421,
+      "p95": 5371,
+      "max": 5371
+    },
+    "missing": [
+      "priceBasis",
+      "canTrade",
+      "canNotify",
+      "volume",
+      "amount"
+    ]
+  },
+  "pairs": [
+    {
+      "code": "603955",
+      "source": "tencent",
+      "spanMs": 60000,
+      "revisions": [
+        8,
+        10
+      ],
+      "endpoints": [
+        1797921314000,
+        1797921374000
+      ],
+      "samePrice": true,
+      "confirmationAgeMs": [
+        3763,
+        3885
+      ],
+      "computedPercent": null,
+      "reason": "missing-received-time"
+    },
+    {
+      "code": "603955",
+      "source": "tencent",
+      "spanMs": 60000,
+      "revisions": [
+        17,
+        18
+      ],
+      "endpoints": [
+        1797921698000,
+        1797921758000
+      ],
+      "samePrice": true,
+      "confirmationAgeMs": [
+        7213,
+        3905
+      ],
+      "computedPercent": null,
+      "reason": "missing-received-time"
+    }
+  ],
+  "rejected": [
+    {
+      "code": "000573",
+      "source": "tencent",
+      "endpoints": [
+        1797816300000,
+        1797816600000
+      ],
+      "ageAtReceiptMs": [
+        15594,
+        3951
+      ],
+      "hasRawVolumeAndAmount": true,
+      "computedPercent": null,
+      "reason": "auction-to-open, stale base, observation only"
+    },
+    {
+      "code": "000888",
+      "source": "tencent",
+      "endpoints": [
+        1797816300000,
+        1797816600000
+      ],
+      "ageAtReceiptMs": [
+        15594,
+        3951
+      ],
+      "hasRawVolumeAndAmount": true,
+      "computedPercent": null,
+      "reason": "auction-to-open, stale base, observation only"
+    }
+  ],
+  "hashes": {
+    "../docs/validation/fayo-1149-focus-order.json": "d785cc8797968efb186a8924bf9b670202d878e8c8462eac4644229425caa44c",
+    "../docs/validation/fayo-1149-closing-window.json": "3c7cfdb802fba21247fe7991a37014ec2f00f0536a80142bf87adb0b28fbe19a",
+    "../docs/validation/fayo-1149-opening180.json": "5cff5c7454152c1d0d9b17a731c7cf1b9e42653c2ca29784b26186169661e2b6",
+    "../docs/validation/fayo-1149-followup201.json": "42d37597f52f11a91ed55f7801bf12ca72dc0839aa4faa610c4ea83f6790565d"
+  },
+  "canTrade": false,
+  "canNotify": false,
+  "verifiedLive": false
+}

@@ -1,0 +1,36 @@
+{
+  "symbol": "000651.XSHE",
+  "date": "2026-05-06",
+  "verifiedLive": false,
+  "scope": "historical-ohlc-only",
+  "checks": [
+    {
+      "width": 5,
+      "from1m": 47,
+      "from5m": 48,
+      "verifiedAgainstDirectTicks": 48,
+      "missingIn1m": "2026-05-06 15:00"
+    },
+    {
+      "width": 15,
+      "from1m": 15,
+      "from5m": 16,
+      "verifiedAgainstDirectTicks": 16,
+      "missingIn1m": "2026-05-06 15:00"
+    },
+    {
+      "width": 30,
+      "from1m": 7,
+      "from5m": 8,
+      "verifiedAgainstDirectTicks": 8,
+      "missingIn1m": "2026-05-06 15:00"
+    },
+    {
+      "width": 60,
+      "from1m": 3,
+      "from5m": 4,
+      "verifiedAgainstDirectTicks": 4,
+      "missingIn1m": "2026-05-06 15:00"
+    }
+  ]
+}
