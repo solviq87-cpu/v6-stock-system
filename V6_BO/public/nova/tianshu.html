@@ -8422,8 +8422,9 @@ async function renderSearch(q){
   searchOwner=isLive()&&q?new AbortController():null;
   var list=$("#searchResults"),matches=document.createElement("div");
   matches.textContent=q?"正在搜索股票…":"";
-  list.replaceChildren(matches);
-  // Local feature commands stay actionable even if the stock search stalls.
+  list.replaceChildren();
+  // Keep local commands above asynchronous stock results so a reply cannot
+  // move a command between pointerdown and pointerup.
   FEATURES.forEach(function(f){
     if(q&&(f[0].indexOf(q)>-1||(f[3]||"").indexOf(q)>-1)){
       var button=document.createElement("button");
@@ -8433,6 +8434,7 @@ async function renderSearch(q){
       list.append(button);
     }
   });
+  list.append(matches);
   if(isLive()&&!q)return;
   if(isLive()&&!/^\d{6}$/.test(q)){
     await new Promise(function(done){setTimeout(done,90)});

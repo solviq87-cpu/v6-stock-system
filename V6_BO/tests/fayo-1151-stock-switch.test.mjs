@@ -19,6 +19,35 @@ const endpoints={stock:'/api/analyze',kline:'/api/kline',klineMarks:'/api/kline-
 const state={sessionRole:'edit',marketClock:{trading:false},localCloseBreadth:{day},
  closeScan:{day,snapshotId:'a'.repeat(24),historicalOnly:true,decisionUsable:false,canTrade:false,canNotify:false}};
 const next=()=>new Promise(done=>setImmediate(done));
+
+test('C05 C23 a stock reply cannot displace the local search command between press and release',async()=>{
+ const children=[],list={
+   replaceChildren(...nodes){children.splice(0,children.length,...nodes)},
+   append(node){children.push(node)},
+   get childElementCount(){return children.length},
+   querySelectorAll:()=>[]
+ };
+ let reply;
+ const pending=new Promise(resolve=>{reply=resolve});
+ const ui={isLive:()=>true,AbortController,WeakMap,esc:String,setTimeout:done=>done(),viewQuotes:null,
+   FEATURES:[['学习日报','research','card-C23','']],$:()=>list,
+   TianShuAPI:{search:()=>pending},
+   document:{createElement:()=>({dataset:{},childNodes:[],
+     remove(){const i=children.indexOf(this);if(i>=0)children.splice(i,1)},
+     replaceWith(...nodes){const i=children.indexOf(this);if(i>=0)children.splice(i,1,...nodes)}
+   })}};
+ runInNewContext(section('var searchSeq=0,','$("#searchInput").addEventListener("input"'),ui);
+ const done=ui.renderSearch('学习日报');
+ await next();
+ assert.equal(children.length,2);
+ const pressed=children[0];
+ assert.equal(pressed.dataset.anchor,'card-C23');
+ assert.equal(children[1].textContent,'正在搜索股票…');
+ reply({status:'ok',data:{hits:[]}});
+ await done;
+ assert.equal(children.length,1);
+ assert.equal(children[0],pressed);
+});
 const bar={code,date:day,open:10,high:12,low:9,close:11,volumeShares:40,period:'day'};
 const chart={ok:true,code,rows:[bar],dataQuality:{source:'isolated',securityIdentity:'matched',tradeDate:day,receivedAt:at,priceBasis:'qfq'}};
 const marks={ok:true,code,asOf:day,historySource:'isolated',historyReceivedAt:at,focusBar:bar,priceBasis:'qfq',algo:{buy:[],t:[],lock:[]}};

@@ -7,7 +7,8 @@ const html=readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'
 const evidence=await import('data:text/javascript;base64,'+
   readFileSync(new URL('../public/nova/market-evidence.js',import.meta.url)).toString('base64'));
 const text=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
-const stamps=text('function renderDeskStamps(){','\nrenderDashboard();');
+const stamps=text('function writeChanged(node,value){','function showMarketProgress()')+
+  text('function renderDeskStamps(){','\nrenderDashboard();');
 const at=Date.parse('2026-12-28T10:00:35+08:00');
 const day='2026-12-28';
 const stock=(age,extra={})=>{

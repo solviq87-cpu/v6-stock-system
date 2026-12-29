@@ -107,7 +107,9 @@ test('a failed index cannot freeze C03, bypass a withdrawal or accept a rejected
  const desk={observedAt:publication,snapshotVersion:version,rows:[base]};
  const initial={authenticated:true,sessionRole:'edit',dashboard:desk,marketClock:{trading:true,day}};
  const indexAt=now-40000,market={raw:initial,trading:true,home:[0],tradeDate:day,quoteAt:indexAt};
- const c=vm.createContext({Date:class extends Date{static now(){return now;}},API:{},LIVE_STOCKS:[],LIVE_BY_CODE:{},
+ const {displaySession,progressOf}=await import('../public/nova/market-display.mjs');
+ const c=vm.createContext({Date:class extends Date{static now(){return now;}},clearTimeout,
+   API:{marketDisplaySession:r=>displaySession(r,now),marketProgress:r=>progressOf(r,now)},LIVE_STOCKS:[],LIVE_BY_CODE:{},
    LIVE_STATUS:{},LIVE_FRESH:{},marketEvidence:await import('../public/nova/market-evidence.js'),
    nativeMarket:{...await import('../public/nova/market.js')},capSummary:null,bootView:{isConnected:true},isLive:()=>true,
    chKey,chMarket:{},chSector:{},breadthRead:0,breadthAccepted:0,currentReceipt:initial,currentStock:null,SENTIMENT:null,
@@ -119,6 +121,9 @@ test('a failed index cannot freeze C03, bypass a withdrawal or accept a rejected
     ';nativeMarket.quarantineDisplayQuote=quarantineDisplayQuote;'+text('  function num(v){','  function liveStockArrays(')+
     (html.includes('  API.acceptFocusPrices=')?text('  API.acceptFocusPrices=','  API.focusClock='):'')+
     text('  API.focusClock=','  API.poolObservation=')+text('function publishedBatch(state){','var _mkt = bootData(')+
+    text('function currentIndexSession()', 'function renderCapsule()')+
+    text('var viewQuotes,progressTimer;', 'function observationLabel(')+
+    text('function visibleQuoteTargets()', 'if(isLive()){\n  finishBootCards();')+
     text('function replaceBreadth(','if(isLive()){\n  if(boot.market.status'),c);
  c.TianShuAPI=c.API;c.regStock(base,'机会池重点股');
  const card=c.LIVE_STOCKS[0],q={...quote,quoteStatus:'recent-unverified',quoteRecordId:quoteRecordId(quote),publishedAt:now,

@@ -2,14 +2,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {pulseBreadth,missingLocalMarket} from '../public/nova/market-evidence.js';
+import {pulseBreadth,missingLocalMarket,indexDisplaySession} from '../public/nova/market-evidence.js';
+import {displaySession,progressOf} from '../public/nova/market-display.mjs';
 
 const day='2026-11-16', now=Date.parse(day+'T10:30:00+08:00');
 const html=fs.readFileSync(new URL('../public/nova/tianshu.html',import.meta.url),'utf8');
 const start=html.indexOf('function replaceBreadth(');
 const stop=html.indexOf('if(isLive()){\n  if(boot.market.status',start);
 assert.ok(start>0&&stop>start);
-const clockScript=new vm.Script(html.slice(start,stop));
+// Run the real display and session dependencies of the clock handler too.
+// A missing binding inside fetchChan's catch block would mask its reason.
+function snippet(begin,end){
+  const i=html.indexOf(begin),j=html.indexOf(end,i);
+  assert.ok(i>=0&&j>i,begin);
+  return html.slice(i,j);
+}
+const clockScript=new vm.Script([
+  snippet('function currentIndexSession()', 'function renderCapsule()'),
+  snippet('var viewQuotes,progressTimer;', 'function observationLabel('),
+  snippet('function visibleQuoteTargets()', 'if(isLive()){\n  finishBootCards();'),
+  html.slice(start,stop)
+].join('\n'));
 function screen(sentiment){
   const noop=()=>{}, chKey={fails:0,basePeriod:5};
   const ui=vm.createContext({Date:class extends Date {static now(){return now;}},
@@ -18,7 +31,9 @@ function screen(sentiment){
     _mkt:{quoteAt:now-36000},breadthRead:0,breadthAccepted:0,batchFailure:()=>null,
     poolController:null,currentReceipt:undefined,scanReads:[],renderScanRows(){ui.scanReads.push(ui.currentReceipt);},
     renderStateDisclosures:noop,lastPool:null,degradeLevel:0,toast:noop,
-    $:()=>({classList:{add:noop,remove:noop}}),TianShuAPI:{},
+    $:()=>({classList:{add:noop,remove:noop}}),clearTimeout,
+    TianShuAPI:{indexSession:indexDisplaySession,marketDisplaySession:r=>displaySession(r,ui.Date.now()),
+      marketProgress:r=>progressOf(r,ui.Date.now())},
     applyQuoteData(data){ui.SENTIMENT=data.sentiment;ui._mkt=data;}
   });
   clockScript.runInContext(ui);
@@ -73,6 +88,36 @@ test('C01 a verified local gap allows one timely boundary read without treating 
    stateReceipt:{...receipt,marketGap:gap}});
   await ui.fetchChan(ui.chKey);assert.equal(ui.chKey.left,30);
  }
+});
+
+test('C01 a partial market page keeps its own clock and clears on revocation without a successful index read',async()=>{
+  const ui=screen(null),progress={},original=ui.$;
+  const view=[];
+  ui.$=s=>s==='#marketProgress'?progress:original(s);
+  ui.viewQuotes={clear:()=>view.push('clear'),request:force=>view.push(force)};
+  ui.timeText=t=>new Date(t+28800000).toISOString().slice(0,19);
+  const expiry=[];
+  ui.setTimeout=(_,ms)=>{expiry.push(ms);return 1};
+  const receipt={now,authenticated:true,sessionRole:'edit',marketClock:{day,trading:true,openDay:true},
+    marketPreview:{day,status:'collecting',observed:22,expected:5584,revision:2,completeForScope:false,
+      startedAt:now-5000,receivedAt:now-1000,publishedAt:now-400,canTrade:false,canNotify:false,verifiedLive:false}};
+  const run=async stateReceipt=>{
+    ui.TianShuAPI.refresh=async()=>({status:'error',stateReceipt,error:{message:'指数未就绪'}});
+    await ui.fetchChan(ui.chKey);
+    assert.equal(ui.chKey.lastOk,undefined);
+    assert.equal(ui._mkt.quoteAt,now-36000);
+  };
+  await run(receipt);
+  assert.equal(ui.chKey.left,5);
+  assert.equal(progress.hidden,false);
+  assert.equal(progress.textContent,'分批接收 22 / 5584 只 · 10:29:59 收到 · 非入选数');
+  assert.deepEqual(expiry,[595001]);
+  assert.deepEqual(view,[true]);
+  await run({...receipt,authenticated:false});
+  assert.equal(ui.chKey.left,30);
+  assert.equal(progress.hidden,true);
+  assert.equal(progress.textContent,'');
+  assert.deepEqual(view,[true,'clear',true]);
 });
 
 test('C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock',async()=>{
