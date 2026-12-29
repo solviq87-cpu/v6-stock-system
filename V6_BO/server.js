@@ -14675,6 +14675,8 @@ function nextPlanNewsOptions(){
 function buildNextPlanMessage() {
   const np = S.nextplan || {};
   const p = np.plan;
+  if(!np.date||!Array.isArray(p?.picked))return np.empty&&np.date&&np.cand===0?
+    '当次无候选，未进行次日计划评分。':'次日计划尚未取得可核实的计算记录。';
   // ⛔ 标题写【适用日】不写生成日（见 nextTradeDay 注释）：这份计划是给下一个交易日用的。
   //    生成日保留在尾部"生成于 …"，两个日期各自说清楚，不再让一个日期同时代表两件事。
   const _ad = np.applyDate || (p && p.applyDate) || '';
@@ -14682,7 +14684,8 @@ function buildNextPlanMessage() {
   const tail = `\n生成于 ${_gd || '-'} ${np.time || '-'} · 适用于 ${_ad || '下一交易日'}（候选${np.cand || 0}只 · K线充足${np.universeN || 0}只${np.missKline ? ` · 缺K线${np.missKline}只` : ''}）`;
   const body = (p && p.picked && p.picked.length)
     ? NP.formatPlan(p)
-    : `今日无可操作标的：候选 ${np.cand || 0} 只里没有一只达到 55 分门槛。\n宁可空仓，也不凑数。`;
+    : np.universeN===0&&np.cand>0?'候选资料或日线样本不足，未取得可评估名单。':
+      '今日无可操作标的，原计划未列主推，未入选原因以计算记录为准。';
   const relay = (np.relay || []).length ? '\n' + relaySection(np.relay) : '';
   return `═══ 🗓️ 次日作战计划 · ${_ad || '下一交易日'} ═══\n研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n${body}${relay}${tail}`;
 }
@@ -19162,6 +19165,12 @@ function pushAuctionResonanceTop3(items) {
   pushAll(text, false, recommendationSendOptions(top3, { newsCoverageRequired:false, private: true }));
 }
 
+function displayNextPlan(display) {
+  // A retained market can predate the independently generated plan. If a
+  // newer list is corrupt or withdrawn, never resurrect a previous one.
+  const source=S.nextplan;
+  return NP.planReadout(source?.date!=null||source?.plan!=null?source:display.nextplan);
+}
 function buildDashboardState(_stEdit = false) {
     if(LA_DB&&!LEARNALL.isCurrent(LA_DB))LA_DB=null;
     if(ZP_DB&&!ZTPRE.isCurrent(ZP_DB))ZP_DB=null;
@@ -19402,7 +19411,7 @@ function buildDashboardState(_stEdit = false) {
       trendRej: D.trendRej || null,   // 趋势池淘汰计数：拦下多少只小市值 / 上蹿下跳
       breadth: todayBreadth(),        // 市场宽度：个股真实涨跌 + 市值分层（看穿"护指数拉权重"）
       smallyang: D.smallyang || null, // 全市场「连续小阳线拉升」扫描结果（系统自己找的）
-      nextplan: D.nextplan || null,   // 次日作战计划：明天买谁 / 多少钱进 / 止损 / 怎么验证
+      nextplan: displayNextPlan(D),   // 次日作战计划：明天买谁 / 多少钱进 / 止损 / 怎么验证
       myrules: D.myrules || null,     // 用户的「十四条」选股体系：逐条判定 + 命中清单
       signals: D.signals.slice(0, 50),
       poolSize: D.candidatePool.length,
@@ -19694,12 +19703,17 @@ function buildMobileDigest(includePrivate = false) {
     // lc 轮（用户：速览也要能看明日计划）：从 top3 裸名扩成对象——picked 6 只带档位/分项/进场/止损/目标/依据，
     // 另带涨停接力 3 只、适用日和候选数。
     nextplan: (() => {
-      const _np = D.nextplan; const _pk = (_np && _np.plan && _np.plan.picked) || [];
+      const _np = displayNextPlan(D),_pk=_np.plan?.picked;
+      if(!_pk)return _np;
+      const terms=x=>({code:x.code,name:x.name,referenceUnavailable:x.referenceUnavailable,
+        referenceExpiresAt:x.referenceExpiresAt,price:x.price,score:x.score,entry:x.entry,stop:x.stop,target:x.target});
       return {
-        date: _np && _np.date, applyDate: _np && _np.applyDate, time: _np && _np.time,
-        cand: _np && _np.cand, count: _np && _np.plan && _np.plan.count,
-        picked: _pk.slice(0, 6).map(x => ({ name: x && x.name, code: x && x.code, price: x && x.price, pct: x && x.pct, grade: x && x.grade, score: x && x.score, sector: x && x.sector, entry: x && x.entry, stop: x && x.stop, target: x && x.target, dims: x && x.dims, reasons: ((x && x.reasons) || []).slice(0, 3), confirm: ((x && x.confirm) || []).slice(0, 2) })),
-        relay: ((_np && _np.relay) || []).slice(0, 3).map(x => ({ name: x && x.name, code: x && x.code, score: x && x.score, limitUpCount: x && x.limitUpCount, price: x && x.price, reason: x && x.reason, risk: x && x.risk, entry: x && x.entry, stop: x && x.stop, target: x && x.target }))
+        date:_np.date,applyDate:_np.applyDate,time:_np.time,status:_np.status,message:_np.message,
+        cand:_np.cand,count:_np.plan.count,
+        picked:_pk.slice(0,6).map(x=>({...terms(x),pct:x.pct,grade:x.grade,sector:x.sector,dims:x.dims,
+          reasons:(Array.isArray(x.reasons)?x.reasons:[]).slice(0,3),
+          confirm:(Array.isArray(x.confirm)?x.confirm:[]).slice(0,2)})),
+        relay:_np.relay.slice(0,3).map(x=>({...terms(x),limitUpCount:x.limitUpCount,reason:x.reason,risk:x.risk}))
       };
     })(),
     // jn 轮：涨幅异动速览（只取前 5 只）
@@ -27964,10 +27978,12 @@ function handle(req, res, u, body) {
     try { npTok = req.method === 'POST' ? ((JSON.parse(body || '{}') || {}).token || '') : ((u.searchParams && u.searchParams.get('token')) || ''); } catch {}
     if (!requireEditor(res, npTok, req)) return;
     const _npSend = () => {
-      const np = S.nextplan || {};
+      const np = NP.planReadout(S.nextplan);
       // ⛔ applyDate（适用日）必须一并下发：面板与推送都靠它说清"这份计划是给哪天的"，
       //    只发 date（生成日）会让两个接口对同一份计划给出两种日期 —— 前后端字段不许分叉。
-      json(res, { ok: true, date: np.date, applyDate: np.applyDate || null, time: np.time, cand: np.cand || 0, universeN: np.universeN || 0, missKline: np.missKline || 0, plan: np.plan || null, text: np.text || null, message: buildNextPlanMessage() });
+      const message=np.message||np.text||(!np.applyDate||np.applyDate==='下一交易日'?
+        '适用交易日待核验，仅可查阅原记录。':'生成于 '+np.date+'，适用 '+np.applyDate+'。请按原名单逐项核验参与条件。');
+      json(res,{ok:true,...np,message});
     };
     // ⚠️ createServer 的回调不是 async，直接 await 会 SyntaxError。重算是重活（要补拉K线），
     //    走 IIFE 异步：算完再回包，避免把整个请求处理阻塞住。

@@ -383,4 +383,80 @@ function formatPlan(p) {
   return L.join('\n');
 }
 
-module.exports = { volumeRatio, volumeVerdict, techOf, fundOf, evaluate, buildPlan, formatPlan, maOf, localDate };
+// For authenticated readers, verify the full evidence before compacting aliases
+// or truncating the relay list. The original plan and its terms are immutable.
+function planReadout(np,now=Date.now()) {
+  const {normalizeDay}=require('./src/core/limit-reason-evidence');
+  const day=value=>typeof value==='string'?normalizeDay(value):null;
+  const date=day(np?.date),p=np?.plan,apply=day(np?.applyDate);
+  const empty=(status,message)=>({date,applyDate:null,status,message,time:null,cand:null,
+    universeN:null,missKline:null,plan:null,relay:null,text:null});
+  if(!date)return empty(np?.date==null&&!p?'not-run':'unavailable',
+    np?.date==null&&!p?'次日计划尚未运行，未取得计算记录。':'计划生成日未核实，暂不展示。');
+  const malformed=v=>v!=null&&v!==''&&v!=='下一交易日'&&!day(v);
+  if(date>localDate(new Date(now))||p?.date!=null&&day(p.date)!==date||
+     [np,p].some(r=>r?.sourceDay!=null&&day(r.sourceDay)!==date)||
+     malformed(np.applyDate)||malformed(p?.applyDate)||p?.applyDate!=null&&day(p.applyDate)!==apply||
+     apply&&(apply<=date||[0,6].includes(new Date(apply).getUTCDay())))
+    return empty('unavailable','计划日期冲突，暂不展示。');
+  if([np,p].some(r=>r&&(r.invalid===true||r.withdrawn===true||r.revoked===true||r.conflict===true||
+     ['unavailable','withdrawn','retracted','invalid','conflict','stale'].includes(r.status))))
+    return empty('unavailable','原计划已暂停或证据冲突，暂不展示。');
+  if(!Array.isArray(p?.picked)||Object.hasOwn(np,'picked')||np.relay!=null&&!Array.isArray(np.relay)){
+    if(!p&&np.empty&&np.cand===0&&!np.relay?.length&&!Object.hasOwn(np,'picked'))
+      return {...empty('no-candidates','当次候选池未提供计划标的，尚未进行计划评分。'),cand:0};
+    return empty('unavailable','计划名单未核实，不能判定为零命中。');
+  }
+  const rows=[...p.picked,...(np.relay||[])],seen=new Set();
+  const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+  if(np.cand!=null&&(count(np.cand)===null||np.cand<rows.length)||
+     p.count!=null&&(count(p.count)===null||p.count<p.picked.length||
+       p.count>0&&!p.picked.length||np.cand!=null&&np.cand<p.count))
+    return empty('unavailable','候选数与计划名单不符。');
+  for(const row of rows){
+    const code=row?.code,q=row?.participationPlan;
+    if(typeof code!=='string'||!/^\d{6}$/.test(code)||seen.has(code)||
+       [row,q,q?.signal].some(r=>r!=null&&(typeof r!=='object'||Array.isArray(r)||
+        r.symbol!=null&&r.symbol!==code||r.code!=null&&r.code!==code||
+        r.sourceDay!=null&&day(r.sourceDay)!==date||r.applyDate!=null&&(!apply||day(r.applyDate)!==apply)))||
+       q!=null&&(q.code!==code||q.schema!=null&&!verifyPlanIntegrity(q)))
+      return empty('unavailable','计划证券身份或原始证据冲突，暂不展示。');
+    seen.add(code);
+  }
+  // The digest may omit terms, but it cannot invent a positive decision or
+  // forget an expiry. An older record without a decision is a reference only.
+  const display=row=>{
+    const q=row.participationPlan,e=row.entry;
+    const reference=apply&&typeof row.name==='string'&&row.name.trim()&&row.referenceUnavailable!==true&&
+      ![row,q,q?.signal].some(r=>r&&(r.withdrawn||r.revoked||r.invalid===true||r.conflict||
+        ['withdrawn','retracted','unavailable','invalid','conflict','expired','stale'].includes(r.status)))&&
+      Array.isArray(e)&&e.length===2&&e.every(n=>Number.isFinite(n)&&n>0)&&e[0]<=e[1]&&
+      Number.isFinite(row.stop)&&row.stop>0&&row.stop<e[0]&&
+      (q==null?row.canParticipate==null:
+       row.canParticipate!==false&&q.state==='ready'&&q.canParticipate===true&&!q.monitoringDegraded&&
+       q.schema!=null&&Number.isSafeInteger(q.expiresAt)&&q.expiresAt>now&&
+       Array.isArray(q.missing)&&!q.missing.length&&q.entry?.low===e[0]&&q.entry?.high===e[1]&&
+       q.risk?.initialStop===row.stop);
+    if(!reference)return {code:row.code,name:row.name,sector:row.sector,grade:'仅查阅，价位待核',
+      score:row.score,dims:row.dims,reasons:row.reasons,risks:row.risks,reason:row.reason,risk:row.risk,
+      invalid:row.invalid,confirm:row.confirm,entry:null,stop:null,target:null,price:null,
+      referenceUnavailable:true,canParticipate:false,canTrade:false,canNotify:false};
+    return {...row,target:Number.isFinite(row.target)&&row.target>0&&(!q||row.target===q.targets?.[0]?.high)?
+      row.target:null,referenceExpiresAt:q?.expiresAt,canTrade:false,canNotify:false};
+  };
+  const plan={...p,picked:p.picked.map(display)},relay=(np.relay||[]).map(display);
+  const declared={date,applyDate:apply??(np.applyDate==='下一交易日'?np.applyDate:null),
+    time:np.time??null,cand:count(np.cand),universeN:count(np.universeN),missKline:count(np.missKline)};
+  const status=rows.length?'listed':np.universeN===0&&np.cand>0?'insufficient-inputs':
+    p.count===0&&np.universeN>0?'empty-list':'unverified-list';
+  const message=({'insufficient-inputs':'候选资料或日线样本不足，未取得可评估名单。',
+    'empty-list':'本次计算未列入选股票，不据此推断未入选原因。',
+    'unverified-list':'本次未列入选股票，扫描范围待核实。'})[status];
+  // Never reuse persisted free text after checking a different set of rows.
+  const printable=plan.picked.length&&count(plan.count)!==null&&plan.applyDate&&plan.picked.every(row=>
+    !row.referenceUnavailable&&Number.isFinite(row.price)&&Number.isFinite(row.score)&&row.grade&&
+    ['reasons','invalid','confirm','risks'].every(k=>Array.isArray(row[k]))&&(!row.rules||Array.isArray(row.rules)));
+  return {...declared,plan,relay,text:printable?formatPlan(plan):null,status,message};
+}
+
+module.exports = { planReadout, volumeRatio, volumeVerdict, techOf, fundOf, evaluate, buildPlan, formatPlan, maOf, localDate };

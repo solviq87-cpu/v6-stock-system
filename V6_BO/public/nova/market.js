@@ -715,39 +715,93 @@ export function sectorRoleCards(state,day,ctx) {
    return row.code?button(label,()=>ctx.selectStock(row.code,{...row,poolDay:day,sector:group.sector}),'quiet'):label;
   }))))):empty('本期无板块分类记录');
 }
-export function nextPlanCards(state,day,ctx) {
- const plan=state.nextplan,sourceDay=poolArchiveDate(plan?.date);
- if(!sourceDay)return note('未取得可核验的计划生成日，不能判定为零命中。需补同日扫描及计划记录后核对。');
+function nextPlanWindow(plan) {
+ const sourceDay=poolArchiveDate(plan?.date);
+ if(!sourceDay)return {issue:'未取得可核验的计划生成日，不能判定为零命中。需补同日扫描及计划记录后核对。'};
  // Missing calendar coverage is represented by the server's 下一交易日 marker.
  // Never reinterpret a corrupt date as that marker or guess the next open day.
  const apply=poolArchiveDate(plan.applyDate),nested=plan.plan?.applyDate;
  const malformed=value=>value!=null&&value!==''&&value!=='下一交易日'&&!poolArchiveDate(value);
- if(plan.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
+ if(sourceDay>new Date(Date.now()+28800000).toISOString().slice(0,10)||
+    [plan,plan.plan].some(r=>r?.sourceDay!=null&&poolArchiveDate(r.sourceDay)!==sourceDay)||
+    plan.plan?.date!=null&&poolArchiveDate(plan.plan.date)!==sourceDay||
     malformed(plan.applyDate)||malformed(nested)||
     nested!=null&&poolArchiveDate(nested)!==apply||
     apply&&(apply<=sourceDay||[0,6].includes(new Date(apply).getUTCDay())))
-  return note('计划日期冲突，暂停展示，待核对原计划。');
- if(!day||sourceDay!==day)return note('次日计划生成日 '+(sourceDay||'未知')+'，未与本次复盘一致，暂不混入。');
- const picked=plan.plan?.picked??plan.picked;
- const rows=[...(Array.isArray(picked)?picked:[]),...(Array.isArray(plan.relay)?plan.relay:[])];
+  return {issue:'计划日期冲突，暂停展示，待核对原计划。'};
+ return {sourceDay,apply};
+}
+// Both the full state and the compact digest are display inputs. Never
+// combine rows from different lists or recover an explicitly missing list.
+function planIdentityMatches(row,window){
+ const p=row?.participationPlan;
+ const agrees=v=>v==null||v===row.code;
+ const datesMatch=r=>(r?.applyDate==null||!!window.apply&&poolArchiveDate(r.applyDate)===window.apply)&&
+  (r?.sourceDay==null||poolArchiveDate(r.sourceDay)===window.sourceDay);
+ return typeof row?.code==='string'&&/^\d{6}$/.test(row.code)&&agrees(row.symbol)&&datesMatch(row)&&
+  (p==null||typeof p==='object'&&!Array.isArray(p)&&p.code===row.code&&agrees(p.symbol)&&datesMatch(p)&&
+    (p.signal==null||typeof p.signal==='object'&&!Array.isArray(p.signal)&&
+     agrees(p.signal.code)&&agrees(p.signal.symbol)&&datesMatch(p.signal)));
+}
+function unavailablePlan(r){
+ return r&&(r.invalid===true||r.withdrawn||r.revoked||r.conflict||
+   ['unavailable','withdrawn','retracted','expired','invalid','conflict','stale'].includes(r.status));
+}
+export function checkPlanSummary(plan){
+ const stamp=nextPlanWindow(plan);
+ if(stamp.issue)return stamp;
+ const full=Object.hasOwn(plan,'plan'),picked=full?plan.plan?.picked:plan.picked;
+ if(!Array.isArray(picked)||full&&Object.hasOwn(plan,'picked')||
+    plan.relay!=null&&!Array.isArray(plan.relay)||unavailablePlan(plan)||unavailablePlan(plan.plan))
+  return {issue:'计划名单未核实，不能判定为零命中。'};
+ const rows=[...picked,...(plan.relay||[])];
+ if(!rows.every(row=>planIdentityMatches(row,stamp))||
+    new Set(rows.map(r=>r.code)).size!==rows.length)
+  return {issue:'证券编号缺失或冲突，请核对原计划。'};
+ const count=full?plan.plan.count:plan.count;
+ if(plan.cand!=null&&(!Number.isSafeInteger(plan.cand)||plan.cand<rows.length)||
+    count!=null&&(!Number.isSafeInteger(count)||count<picked.length||count>0&&!picked.length||
+      plan.cand!=null&&plan.cand<count))
+  return {issue:'计划名单与候选数不符，暂不展示。'};
+ if(!rows.length)return {issue:'本次记录未列入选股票，需核实扫描范围。'};
+ return {...stamp,picked,rows};
+}
+// A historical name remains useful for investigation. Missing date, price
+// terms, risk stop or a revoked participation assessment cannot imply entry.
+export function planReference(row,apply){
+ const p=row.participationPlan,range=row.entry;
+ const expired=t=>!Number.isSafeInteger(t)||t<=Date.now();
+ if(!apply||typeof row.name!=='string'||!row.name.trim()||[row,p,p?.signal].some(unavailablePlan)||
+    row.referenceUnavailable||row.referenceExpiresAt!=null&&expired(row.referenceExpiresAt)||
+    row.canParticipate===false||!p&&row.canParticipate!=null||
+    !Array.isArray(range)||range.length!==2||!range.every(n=>Number.isFinite(n)&&n>0)||
+    range[0]>range[1]||!Number.isFinite(row.stop)||row.stop<=0||row.stop>=range[0]||
+    p!=null&&(p.schema!=='fayo-participation-plan/v1'||p.state!=='ready'||p.canParticipate!==true||
+      p.monitoringDegraded||expired(p.expiresAt)||!Array.isArray(p.missing)||p.missing.length||
+      p.entry?.low!==range[0]||p.entry?.high!==range[1]||p.risk?.initialStop!==row.stop))return null;
+ return {entry:range,stop:row.stop,target:Number.isFinite(row.target)&&row.target>0&&
+  (!p||p.targets?.[0]?.high===row.target)?row.target:null};
+}
+export function nextPlanCards(state,day,ctx) {
+ const {sourceDay,apply,issue,picked,rows}=checkPlanSummary(state.nextplan);
+ if(issue)return note(issue);
+ if(!day||sourceDay!==day)return note('次日计划生成日 '+sourceDay+'，未与本次复盘一致，暂不混入。');
  const values=(arr,alt)=>Array.isArray(arr)&&arr.length?arr.join('；'):alt||'未返回';
  return h('div',{class:'fy-stack'},h('p',{},'生成日 '+sourceDay+' · 适用 '+(apply||'下一交易日（日期待核验）')),
-  rows.length?rows.map(row=>{
-   const p=row?.participationPlan;
+  rows.map(row=>{
+   const p=row.participationPlan,ref=planReference(row,apply);
    const stop=p?.state==='invalid'||p?.state==='over-limit'||p?.monitoringDegraded||
     Number.isSafeInteger(p?.expiresAt)&&p.expiresAt<=Date.now();
    const dims=['板块','资金','量比','技术','纪律'].map(k=>k+' '+(Number.isFinite(row?.dims?.[k])?row.dims[k]:'未判定'));
-   if(!row||typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||row.symbol!=null&&row.symbol!==row.code||p?.code!=null&&p.code!==row.code)
-    return note('证券编号缺失或冲突，不展示该条计划。');
    return h('article',{class:'fy-item'},button(symbolName(row)+' '+row.code,()=>ctx.selectStock(row.code,row),'quiet'),
     h('p',{},(Array.isArray(picked)&&picked.includes(row)?'主计划':'涨停接力')+' · 评分 '+(Number.isFinite(row.score)?row.score:'未判定')+' · '+dims.join(' / ')),
     candidateIdentityNode(row),
-    h('p',{},stop?'已失效或暂停，仅供历史核查':'生成时状态 · '+(p?.stateLabel||row.grade||'未核验')),
-    p?.stateReason&&h('p',{},'原判定：'+p.stateReason),
-    h('p',{},'历史参考区间 '+(Array.isArray(row.entry)&&row.entry.length===2&&row.entry.every(Number.isFinite)?row.entry.map(x=>format(x)).join(' ～ '):'未知')+' · 失效参考 '+format(row.stop)+' · 目标参考 '+format(row.target)),
+    h('p',{},stop?'已失效或暂停，仅供历史核查':!ref?'依据待核，仅供查阅':'生成时状态 · '+(p?.stateLabel||row.grade||'未核验')),
+    ref&&p?.stateReason&&h('p',{},'原判定：'+p.stateReason),
+    h('p',{},'历史参考区间 '+(ref?ref.entry.map(x=>format(x)).join(' ～ ')+' · 失效参考 '+format(ref.stop)+' · 目标参考 '+format(ref.target):'未核实，不提供价位')),
     h('p',{},'依据：'+values(row.reasons,row.reason)),h('p',{},'风险：'+values(row.risks,row.risk||'未返回风险，不代表无风险')),
     h('p',{},'确认条件：'+values(row.confirm)),h('p',{},'失效条件：'+values(row.invalid)));
-  }):empty(Array.isArray(picked)&&plan.empty==null?'本次记录未列入选股票，需核实扫描范围':'缺少可核验计划，不能判定为零命中'),
+  }),
   note('展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。'));
 }
 const indexProvider=source=>({'tencent-index':'腾讯指数','tencent-qt':'腾讯行情','sina-index':'新浪指数'})[source]||source;
@@ -1057,21 +1111,14 @@ export function homeCommandReadout(state,{role,positions,now=Date.now()}={}){
   names:focus.items.slice(0,6).map(row=>(row.name||row.code)+' '+row.code),
   detail:focus.count==null?'未判定 · '+(focus.note||'尚未核实重点跟踪名单'):
    focus.reported?'服务端 focused 计数已与名单核对':'按当前名单内 focused 标记计数'};
- const plan=source.nextplan,planDay=poolArchiveDate(plan?.date);
- const picked=plan?.plan?.picked??plan?.picked;
- const planRows=[...(Array.isArray(picked)?picked:[]),
-  ...(Array.isArray(plan?.relay)?plan.relay:[])]
-  .filter(row=>row&&typeof row.code==='string'&&/^\d{6}$/.test(row.code));
+ const {sourceDay:planDay,apply,rows:planRows=[],issue}=checkPlanSummary(source.nextplan);
  const invalid=[...new Set(planRows.flatMap(row=>[row.invalid,row.invalidWhen]
   .flatMap(v=>Array.isArray(v)?v:[v])
   .filter(v=>typeof v==='string'&&v.trim()).map(v=>v.trim())))];
- const stops=planRows.map(row=>[row.stop,row.invalidPrice].map(cardNum)
-  .find(v=>v!==null&&v>0)).filter(v=>v!==undefined);
- const nextplan={summary:planDay?'生成日 '+planDay+' · 适用 '+
-   (poolArchiveDate(plan.applyDate||plan.plan?.applyDate)||'下一交易日（日期待核验）')+
-   ' · 计划 '+planRows.length+' 只'+(planRows.length?'：'+planRows.slice(0,6)
-     .map(row=>(row.name||row.code)+' '+row.code).join('、'):'（未列入选或未返回名单，待核验）'):
-   '未判定 · 未取得可核验的次日计划生成日',
+ const stops=planRows.map(row=>planReference(row,apply)?.stop).filter(Number.isFinite);
+ const nextplan={summary:issue?'未判定 · '+issue:'生成日 '+planDay+' · 适用 '+
+   (apply||'下一交易日（日期待核验）')+' · 计划 '+planRows.length+' 只：'+
+   planRows.slice(0,6).map(row=>(row.name||row.code)+' '+row.code).join('、'),
   invalid:invalid.length?'失效条件：'+invalid.slice(0,3).join('；'):
    stops.length?'失效位（原计划参考）：'+stops.slice(0,6).map(v=>format(v)+' 元').join(' / '):
    '失效条件未判定 · 原计划未提供条件或价位，仍需注意风险'};

@@ -3683,6 +3683,10 @@ window.TIANSHU_CLUES = [
       trading:state.trading,isSnapshot:state.isSnapshot,closeSession:state.closeSession,dashboard:state.dashboard,
       opportunityRadar:state.opportunityRadar,
       snapshotRetained:state.snapshotRetained,marketFrozen:state.marketFrozen};
+    if(authenticated===true&&sessionRole==="edit"){
+      result.stateReceipt.nextplan=state.nextplan;
+      result.stateReceipt.learnHistory=state.learnHistory;
+    }
     // A missing index does not invalidate an independent process clock.
     // Keep the read-only timing fields alone. Do not copy diagnostic payloads
     // or substitute an HTTP arrival for the scheduler's own observation.
@@ -4057,6 +4061,8 @@ window.TIANSHU_CLUES = [
         var row=document.createElement("div");row.textContent=line;box.append(row);
       }
     },
+    checkPlanSummary:function(plan){return nativeMarket.checkPlanSummary(plan)},
+    planReference:function(row,apply){return nativeMarket.planReference(row,apply)},
     bindResearchSelection:function(read){readSelection=read},
     statusText: statusText,
     registry: liveStockArrays,
@@ -4649,7 +4655,7 @@ window.TIANSHU_CLUES = [
       report.rows=report.rows.map(function(row){return {...row,capSummary:mod.capSummary(row)}});
       return envelope({report:report,issue:response.error&&response.error.message});
     },
-    review: function(date){
+    review: function(date,allowLearningOnly=false){
       if (CFG.mode === "live") {
         return Promise.all([
           liveGet(CFG.endpoints.review+(date?"?day="+encodeURIComponent(date):""),"review()"),
@@ -4661,7 +4667,19 @@ window.TIANSHU_CLUES = [
           import("/nova/daily-pick-review.mjs"),
           liveGet(CFG.endpoints.agentStatus,"agentStatus()")
         ]).then(function(r){
-          if(r[0].status==="error")return r[0];
+          const refused=r.find(e=>["LOCKED","READ_ONLY"].includes(e.error?.code));
+          if(refused)return refused;
+          const learn={status:r[3].status!=="error"?r[3].data:null,
+            learnall:r[4].status!=="error"?r[4].data:null,
+            fused:r[5].status!=="error"?r[5].data:null,
+            agent:r[7].status!=="error"?r[7].data:null,
+            agentError:r[7].status==="error"?(r[7].error&&r[7].error.message||"研究代理状态未取得"):null};
+          if(r[0].status==="error"){
+            const unavailable=["SERVICE_ERROR","TIMEOUT","UNREACHABLE","RATE_LIMITED"].includes(r[0].error?.code);
+            if(!allowLearningOnly||!unavailable||!learn.status||readSelection().stateRole!=="edit")return r[0];
+            const warnings=[r[0],r[4],r[5]].filter(e=>e.status==="error").map(e=>e.error.message);
+            return envelope({learningOnly:true,learn,partialErrors:["复盘未取得，入选数未知",...warnings]},"stale");
+          }
           var d=r[0].data,res=d.result||d;
           var rows=r[6].selectedCardRows(res,date);
           if(!rows)return envelope(null,"error",{code:"IDENTITY",message:"复盘日期、入选名单或冻结记录未能核对"});
@@ -4706,11 +4724,7 @@ window.TIANSHU_CLUES = [
           return envelope({days:days,cases:cases,raw:d,
             decisionCenter:decisionCenter,
             accountSummary:accountSummary,
-            learn:{status:r[3].status!=="error"?r[3].data:null,
-              learnall:r[4].status!=="error"?r[4].data:null,
-              fused:r[5].status!=="error"?r[5].data:null,
-              agent:r[7].status!=="error"?r[7].data:null,
-              agentError:r[7].status==="error"?(r[7].error&&r[7].error.message||"研究代理状态未取得"):null},
+            learn,
             partialErrors:partialErrors},
             r[6].reviewEnvelopeState({selectedCount:counts?counts.selected:null,
               decisionCenter:decisionCenter,accountSummary:accountSummary,
@@ -5963,7 +5977,7 @@ window.TIANSHU_CLUES = [
         C20:function(){return API.research.strategies()},
         C21:function(){return API.research.factors()},
         C22:function(){return API.research.backtest()},
-        C23:function(){return API.review(document.getElementById("reviewDay").value||undefined)},
+        C23:function(){return API.review(document.getElementById("reviewDay").value||undefined,true)},
         C24:function(){return API.research.archive()},
         C25:async function(){
           var read=await liveGet(CFG.endpoints.feishuSettings,"feishuSettings()");
@@ -6068,11 +6082,13 @@ window.TIANSHU_CLUES = [
         var rows=[];
         if(cardId==="C25"||cardId==="C24"||cardId==="C17"||cardId==="C20"||cardId==="C27"&&env.data?.card==="C27")return env;
         if(cardId==="C28"&&env.data?.card==="C28")return env;
-        if((cardId==="C23"||cardId==="C37")&&env.data?.cases){
+        if((cardId==="C23"||cardId==="C37")&&(env.data?.cases||env.data?.learningOnly)){
           const {cases,learn,days}=env.data;
-          rows=cases.identity.map(line=>["原始复盘",line]);
-          rows.push(["入选",cases.empty||days[0].rows.length+" 只"]);
-          rows.push(["独立发布",cases.independent]);
+          if(cases){
+            rows=cases.identity.map(line=>["原始复盘",line]);
+            rows.push(["入选",cases.empty||days[0].rows.length+" 只"]);
+            rows.push(["独立发布",cases.independent]);
+          }
           if(cardId==="C23"&&learn.status){
             try{
               const {projectLearningProgress}=await import("/nova/learning-readout.mjs");
@@ -6083,7 +6099,7 @@ window.TIANSHU_CLUES = [
             }catch{partialErrors.push("学习进度待核对")}
           }
           rows.push(["查阅范围","以下为当前状态，不计入冻结日表现"]);
-          try{
+          if(cases)try{
             const {decisionAccountReviewRows}=await import("/nova/daily-pick-review.mjs");
             rows=rows.concat(decisionAccountReviewRows({decisionCenter:env.data.decisionCenter,
               accountSummary:env.data.accountSummary}));
@@ -6091,7 +6107,7 @@ window.TIANSHU_CLUES = [
           var learnDates=[],learnSelectedDate="",historyRowFor=null;
           try{
             const {learningDailyRows,learnHistoryDates,learningHistoryRow}=await import("/nova/phoenix-business-readouts.mjs");
-            var learnHistory=readSelection().market?.raw?.learnHistory;
+            var selection=readSelection(),learnHistory=selection.stateRole==="edit"?selection.clockReceipt?.learnHistory:null;
             learnDates=learnHistoryDates(learnHistory);
             var wantedLearnDate=cardId==="C23"?document.getElementById("cardData-C23")?.dataset.learnDate:"";
             learnSelectedDate=learnDates.includes(wantedLearnDate)?wantedLearnDate:"";
@@ -6852,7 +6868,8 @@ function go(view,anchor,restoring,searchOnly=false){
   if(DRAWER_VIEWS[view]){bb.classList.add("show");$("#backTitle").textContent=DRAWER_VIEWS[view]}
   else bb.classList.remove("show");
   var reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!restoring||view==="stock")window.scrollTo({top:0,behavior:restoring||returnCtx?.id||reduceMotion?"instant":"smooth"});
+  var stockSearch=view==="stock"&&(searchOnly||$("#searchFold")?.open);
+  if(!restoring||view==="stock")window.scrollTo({top:0,behavior:restoring||returnCtx?.id||reduceMotion||stockSearch?"instant":"smooth"});
   requestAnimationFrame(function(){if(typeof fitAllTracks==="function")fitAllTracks()});
   // 直接定位时先展开目标卡，不改本机的折叠偏好，也不覆盖后续手动折叠。
   if(anchor)document.getElementById(anchor)?.closest(".card.folded")?.dispatchEvent(new Event("reveal"));
@@ -8902,7 +8919,7 @@ $("#stockBack").addEventListener("click",function(){
   else go("home");
 });
 $("#searchFold").addEventListener("toggle",function(){
-  if(this.open)setTimeout(function(){$("#searchInput").focus()},60);
+  if(this.open)$("#searchInput").focus();
   else if($("#view-stock").classList.contains("active"))showSelectedChart();
 });
 document.addEventListener("click",function(e){
@@ -10239,7 +10256,7 @@ $("#logoutBtn").addEventListener("click",function(){setSideDrawer(false)});
 $("#searchBtn").addEventListener("click",function(){
   go("stock",null,false,true);
   $("#searchFold").open=true;
-  setTimeout(function(){$("#searchInput").focus()},140);
+  $("#searchInput").focus();
 });
 $("#backBtn").addEventListener("click",function(){go("home")});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")setSideDrawer(false)});
@@ -10304,6 +10321,11 @@ if(window.visualViewport){
 }
 document.addEventListener("focusin",function(e){
   if(!e.target.matches||!e.target.matches("input,textarea,select"))return;
+  // Touch keeps the field focused until pointerup. Finish positioning before a result can be pressed.
+  if(e.target.id==="searchInput"){
+    e.target.scrollIntoView({block:"center",behavior:"instant"});
+    return;
+  }
   setTimeout(function(){if(document.activeElement===e.target)e.target.scrollIntoView({block:"center",behavior:"smooth"})},260);
 });
 $("#deskIdentity").addEventListener("click",function(){go("account")});
@@ -11195,6 +11217,7 @@ function renderStateReceipt(anchor,card,state,observations){
   if(box.textContent!==summary.textContent+rows.map(x=>x.textContent).join(""))box.replaceChildren(summary,...rows);
 }
 function renderStateDisclosures(state){
+  renderPlanSummary(state);
   renderCloseLanding(state);
   const observations=stateObservationLines(state);
   var row=TianShuAPI.marginFacts(state);
@@ -11274,15 +11297,26 @@ function renderHomeExtras(){
   $("#sentRisk").textContent="环境风险 · "+(SENTIMENT?.risk||"未判定");
   var focused=(_mkt.focusCounts||_mkt.raw?.dashboard?.counts)?.focused;
   $("#homeFocusNote").textContent="机会池重点池入口"+(typeof focused==="number"?(_mkt.trading===false?" · 快照重点 ":" · 重点 ")+focused+" 只":" · 重点只数未判定")+"，点开看重点跟踪标的与证据";
-  var np=_mkt.raw?.nextplan,body=$("#homeNextPlanBody"),stamp=$("#homeNextPlanStamp");
+  if(!isLive())renderPlanSummary(_mkt.raw);
+}
+function renderPlanSummary(receipt){
+  var body=$("#homeNextPlanBody"),stamp=$("#homeNextPlanStamp");
+  const np=receipt?.authenticated===true&&receipt.sessionRole==="edit"?receipt.nextplan:null;
   if(!np||(!np.plan&&!np.date)){stamp.textContent="未判定";stamp.className="stamp warn";
     body.textContent="次日计划未下发（未判定），不以演示计划填充。";return}
-  var picked=Array.isArray(np.plan?.picked)?np.plan.picked:[];
-  stamp.textContent=(np.applyDate||np.date||"日期未判定")+" 适用";stamp.className="stamp "+(picked.length?"ready":"warn");
-  body.textContent="生成 "+(np.date||"未判定")+(np.time?" "+np.time:"")+" · 候选 "+(np.cand??"未判定")
-    +" 只 · 主推 "+picked.length+" 只"
-    +(picked.length?"："+picked.slice(0,3).map(function(x){
-      return (x.name||"未命名")+" "+(x.code||"")+(x.entry!=null?" 进场 "+x.entry:"")+(x.stop!=null?" 失效 "+x.stop:"")}).join("；"):"（无主推，不凑数）");
+  const {issue,picked,apply,sourceDay}=TianShuAPI.checkPlanSummary(np);
+  if(issue){stamp.textContent="未判定";stamp.className="stamp warn";body.textContent=issue;return}
+  const checked=picked.map(x=>({x,reference:TianShuAPI.planReference(x,apply)}));
+  const prices=checked.filter(v=>v.reference);
+  stamp.textContent=apply?apply+" 适用":"适用日待核验";
+  stamp.className="stamp "+(prices.length&&prices.length===picked.length?"ready":"warn");
+  const time=typeof np.time==="string"&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(np.time)?" "+np.time:"";
+  const rows=checked.slice(0,3).map(({x,reference:r})=>
+    (x.name||"未命名")+" "+x.code+(r?" 进场 "+r.entry.join(" ～ ")+" 失效 "+r.stop:" · 仅查阅，价位待核"));
+  body.textContent="生成 "+sourceDay+time+" · 候选 "+(np.cand??"未判定")+" 只 · "+
+    (prices.length===picked.length&&picked.length?"主推 "+picked.length+" 只（生成时参考）":
+     picked.length?"原名单 "+picked.length+" 只，参与条件待核":"有接力记录，需单独核验")+
+    (rows.length?"："+rows.join("；"):"");
 }
 function renderSentiment(){
   if(isLive())renderStateDisclosures(currentReceipt);
