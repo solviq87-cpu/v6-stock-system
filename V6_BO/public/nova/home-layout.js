@@ -64,13 +64,21 @@ function opportunityLists(state,picks,session,editor){
  return {ranked:select(picks),auction:opening,movement,'relay-first':relay};
 }
 
+// Keep the unit intact on narrow cards without rounding the source value.
+function marketValue(value){
+ const parts=value.match(/^([\d,.]+\s*)(家|万亿元?|亿元?|元)$/);
+ return parts?h('strong',{},parts[1],h('small',{},parts[2])):h('strong',{},value);
+}
+function marketBasis(text){
+ return h('p',{},(text||'').split(' · ').map(part=>h('span',{},part)));
+}
+
 export function createTradingHome(ctx,accountPanel,brief){
  const indexHost=h('div',{class:'fy-home-indices fy-terminal-index'}),climate=h('div',{class:'fy-home-climate'});
- const coverage=h('p',{class:'fy-muted'});
  const stamp=h('small',{class:'fy-home-stamp'});
  const command=h('div',{class:'fy-home-command','aria-label':'首页指挥台'});
  const market=h('section',{class:'fy-home-section fy-home-market','aria-label':'大盘一眼看'},
-  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate,command,coverage);
+  h('header',{},h('h2',{},'大盘一眼看'),stamp),indexHost,climate,command);
  const detail=h('div',{class:'fy-home-opportunity-detail'}),tabList=h('div',{class:'fy-home-tabs',role:'group','aria-label':'机会类型'});
  // View memory belongs to this mounted route, not whichever route is active later.
  const memory=ctx.viewMemory;
@@ -146,7 +154,6 @@ export function createTradingHome(ctx,accountPanel,brief){
   if(!live())return;
   lastPaint=[state,picks,hasAccount,positions];
   const session=sessionOf(state),parts=marketOverviewParts(state,{homeDay:session.day});
-  coverage.textContent=listingLabel(state.exchangeListing);
   stamp.textContent=[session.label,session.day].filter(Boolean).join(' · ');
   stamp.dataset.marketPhase=session.phase;
   stamp.dataset.dataDay=session.day||'';
@@ -170,12 +177,17 @@ export function createTradingHome(ctx,accountPanel,brief){
   updateReadout(riskFacts,parts.hasRisk?parts.risk:homeEmpty('市场风险','本期暂无可核对指标',parts.risk));
   const cmd=homeCommandReadout(state,{role:ctx.role,positions});
   updateReadout(command,
-   h('p',{class:'fy-home-command-headline','data-home-headline':''},h('strong',{},cmd.headline)),
-   h('div',{class:'fy-count-strip fy-home-command-cells'},cmd.cells.map(([label,value,detail])=>
-    h('div',{'data-home-cell':label},h('span',{},label),h('strong',{},value),h('small',{},detail)))),
+   h('p',{class:'fy-home-command-headline','data-home-headline':''},h('strong',{},cmd.headlineSummary)),
+   h('div',{class:'fy-count-strip fy-home-command-cells'},cmd.cells.map(([label,value])=>
+    h('div',{'data-home-cell':label},h('span',{},label),marketValue(value)))),
+   h('div',{class:'fy-home-market-basis'},marketBasis(cmd.marketBasis),marketBasis(cmd.amountBasis)),
+   h('details',{class:'fy-home-market-diagnostics','data-fy-professional':'true'},h('summary',{},'统计口径与数据来源'),
+    ...[...new Set(cmd.cells.map(([,,detail])=>detail))].map(text=>h('p',{},text)),
+    h('p',{},cmd.headline),h('p',{},'重点跟踪 · '+cmd.focused.detail),
+    h('p',{},listingLabel(state.exchangeListing))),
    h('div',{class:'fy-grid two'},
     h('article',{class:'fy-item','data-home-focused':''},h('h3',{},'重点跟踪'),
-     h('p',{},cmd.focused.count===null?'未判定':'共 '+cmd.focused.count+' 只',' · ',cmd.focused.detail),
+     h('p',{},cmd.focused.count===null?cmd.focused.detail:'共 '+cmd.focused.count+' 只'),
      cmd.focused.names.length?h('p',{class:'fy-muted'},cmd.focused.names.join('、')):
       h('p',{class:'fy-muted'},'当前名单未返回可展示名称'),
      button('查看重点跟踪名单',()=>{if(live())ctx.navigate('opportunities','focused');},'quiet')),
@@ -195,7 +207,7 @@ export function createTradingHome(ctx,accountPanel,brief){
   rankedScope=!!session.day&&picks?.day===session.day&&Array.isArray(picks.items)&&picks.items.length>0&&picks.items.length===lastLists.ranked.length&&lastLists.ranked.some(item=>item.row.pickSource==='V6 策略命中');
   // Index evidence expires even if there are no selected stocks and no new response.
   expiry.watch([...Object.values(lastLists).flat().map(item=>item.readout?.quoteAt),
-   ...quotes.filter(q=>!q.conflict&&q.kind?.startsWith('今日盘中报价')).map(q=>q.originalAt)].filter(Number.isSafeInteger).map(at=>at+15001).concat(auctionDeadlines(state.auctionObservations)));
+   ...quotes.filter(q=>!q.conflict&&q.kind?.startsWith('今日盘中报价')).map(q=>q.originalAt)].filter(Number.isSafeInteger).map(at=>at+15001).concat(auctionDeadlines(state.auctionObservations),cmd.deadlines||[]));
   const selected=lastLists.ranked.filter(item=>item.row.pickSource==='V6 策略命中');
   updateReadout(featured,h('h3',{},rankedScope?'系统精选 · '+selected.length+' 只 ':'系统精选 · 待核验 ',
     h('abbr',{class:'fy-term',tabindex:'0',title:'评分用于比较候选排序，最高展示三只。','aria-label':'什么是精选评分','data-help':'评分用于比较候选排序，最高展示三只。'},'?')),
