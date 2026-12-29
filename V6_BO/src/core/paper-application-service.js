@@ -12,7 +12,7 @@ const {atomicWrite}=require('./market-data-center');
 const {applySettlement,inspectSettlementAmounts,cents,requireNewEntitlement}=require('./corporate-settlements');
 const {createRejectionAudit}=require('./rejection-audit');
 const {resolveEvidence,planEvidenceImport}=require('./imported-risk-evidence');
-const {createFillEvidence,fillEvidenceOf,requireConsistentExecutionQuote,requireExecutionWindow}=require('./paper-fill-evidence');
+const {createFillEvidence,declaresUnadjustedBasis,fillEvidenceOf,requireConsistentExecutionQuote,requireExecutionWindow}=require('./paper-fill-evidence');
 const {projectPaperPositionReadout}=require('./paper-account-readout');
 const {accountRuleExplanation}=require('./research-trading-rule-evidence');
 const {directoryHandle,sameEntry}=require('./private-output-directory');
@@ -373,7 +373,7 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   requireKnownTimeInForce(order);
   const {boardOf,priceToTickCents}=require('./a-share-price-limit');
   // C06 retains legacy research precision when no price basis was supplied.
-  if(boardOf(String(order.symbol))&&['priceBasis','adjustment','adjust','priceAdjustment'].some(k=>order[k]==='unadjusted')&&
+  if(boardOf(String(order.symbol))&&declaresUnadjustedBasis(order)&&
      !(priceToTickCents(order.limitPrice)>0))throw Error('未复权限价不符合股票最小报价单位');
   const {tradeDate:budgetDay,checkedAt}=reservationClock();
   if(orderExpired(order,null,checkedAt)||order.expiresAt!==undefined&&(!Number.isSafeInteger(order.expiresAt)||order.expiresAt<=checkedAt))throw Error('委托已过期或到期时间无效');
@@ -423,7 +423,8 @@ function createPaperApplicationService({file,clock=Date.now,maxParticipationPct=
   const capacity=quote.volume*maxParticipationPct/100-used;const quantity=item.order.side==='sell'&&item.order.liquidateOddLot===true&&capacity>=item.state.remainingQuantity?item.state.remainingQuantity:Math.min(item.state.remainingQuantity,Math.floor(capacity/100)*100);if(quantity<=0)throw Error('成交量参与率不足');
   const entryRisk=checkRisk(s,{...item.order,tradeDate:quote.tradeDate,quantity,limitPrice:quote.price},quote.riskContext||{observedAt:quote.timestamp,marks:quote.marks||{}},orderId);
   const feeEvidence=feeFor(s,side,quantity,quote.price,quote.tradeDate,item.events.filter(e=>e.type==='fill')),fee=feeEvidence.total;
-  const fillEvidence=createFillEvidence(quote,{executionAt:now,executionKind:'research-manual',symbol:item.order.symbol,tradeDate:quote.tradeDate,price:quote.price,limitPrice:item.order.limitPrice});
+  const fillEvidence=createFillEvidence(quote,{executionAt:now,executionKind:'research-manual',symbol:item.order.symbol,tradeDate:quote.tradeDate,
+   price:quote.price,limitPrice:item.order.limitPrice,unadjustedOrder:declaresUnadjustedBasis(item.order)});
   evidenceFormat(s);
   const event={eventId,orderId,sequence:item.events.length+1,type:'fill',quantity,price:quote.price,fee,date:quote.tradeDate,requestHash,feeEvidence,entryRisk,accountRevision:s.revision+1,timestamp:now,fillEvidence};
   const events=[...item.events,event],state=reducePaperOrderEvents(item.order,events);

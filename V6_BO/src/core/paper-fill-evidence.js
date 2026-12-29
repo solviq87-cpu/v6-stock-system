@@ -51,6 +51,7 @@ const executionStatusFields = ['state','status','quoteStatus','feedStatus','evid
 const receiptStatusFields = [...executionStatusFields,'tradeStatus','tradingStatus','result'];
 const unusableStatus=/^(?:blocked|failed|rejected|pending|partial|invalid|halt|halted|suspended|停牌|暂停交易|不可交易|incomplete|missing|unavailable|unknown|future|stale|delay(?:ed)?|withdrawn|revoked|expired|conflict(?:ing)?)$/i;
 const basisKeys=['priceBasis','adjustment','adjust','priceAdjustment'];
+const declaresUnadjustedBasis=part=>basisKeys.some(k=>part?.[k]==='unadjusted');
 function executionQuoteLayers(quote) {
   return [quote,quote?.quality,quote?.feed,quote?.feed?.quality,quote?.sourceReceipt,quote?.sourceReceipt?.quality]
     .filter(part=>part!=null);
@@ -147,7 +148,7 @@ function requireExecutionWindow(quote, now) {
   }
 }
 
-function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDate, price, limitPrice} = {}) {
+function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDate, price, limitPrice, unadjustedOrder=false} = {}) {
   // Do not relabel an explicitly different security or market day with the
   // order's identity. Legacy rows without these aliases retain compatibility.
   if ([quote?.symbol,quote?.code].some(id=>id!=null&&id!==symbol) ||
@@ -166,10 +167,10 @@ function createFillEvidence(quote, {executionAt, executionKind, symbol, tradeDat
      basisKeys.some(k=>quote[k]!=null&&quote[k]!=='unadjusted'))
     throw Error('成交报价证据来源、口径或原时点冲突');
   requireExecutionWindow(quote,executionAt);
-  // Only a new explicitly unadjusted A-share receipt claims this stock-cent
-  // unit. Keep ETF/other identities and undeclared historical mathematics on
-  // their existing research contracts; stored receipts remain readable.
-  if(boardOf(String(symbol||''))&&executionQuoteLayers(quote).some(part=>basisKeys.some(k=>part[k]==='unadjusted'))&&
+  // The verified original order can require stock-cent ticks even if a later
+  // quote omits its basis. Keep the quote, ETF units and undeclared research
+  // inputs intact. Existing receipts are replayed before this new-fill check.
+  if(boardOf(String(symbol||''))&&(unadjustedOrder || executionQuoteLayers(quote).some(declaresUnadjustedBasis))&&
      [price,quote.price,quote.upperLimit,quote.lowerLimit,...(limitPrice===undefined?[]:[limitPrice])].some(value=>!(priceToTickCents(value)>0)))
     throw Error('明确未复权A股的成交、委托和涨跌停价格须为安全整数分');
   // timestamp is the existing validated quote clock. Do not borrow a later clock.
@@ -208,4 +209,4 @@ function executionTimeOf(event) {
   return timestamp(at) && (!date || aShareCalendarDate(at) === date) ? at : null;
 }
 
-module.exports = {executionQuoteLayers, requireConsistentExecutionQuote, requireExecutionWindow, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};
+module.exports = {executionQuoteLayers, declaresUnadjustedBasis, requireConsistentExecutionQuote, requireExecutionWindow, createFillEvidence, validateFillEvidence, fillEvidenceOf, executionTimeOf};

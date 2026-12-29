@@ -111,3 +111,59 @@ test('ACT15 same order ID in A/B with different terms matches each account on bo
   }
  }
 });
+
+test('ACT15 original A/B limit declarations still bind partial fills when the later quote omits its basis',{timeout:45000},async t=>{
+ const dir=directory(t),clockFile=path.join(dir,'now');
+ fs.writeFileSync(clockFile,String(at(day)));
+ const f=await createFixture({count:1,clockFile});
+ t.after(()=>f.close());
+ const route='/api/research/order-account';
+ for(const [side,date,aliases,limitPrice] of [
+  ['buy',day,['priceBasis','adjustment'],10.10],['sell',next,['adjust','priceAdjustment'],10.15]]){
+  if(side==='sell'){
+   fs.writeFileSync(clockFile,String(at(next)));
+   const login=await f.relogin('studio-fixture-admin','fixture-admin');
+   assert.equal(login.status,200);f.token=login.body.token;
+  }
+  for(const [i,accountId] of ['pool','pre'].entries()){
+   const post=(action,body)=>f.request(route,'POST',{action,accountId,...body},f.token);
+   const ok=async(action,body)=>{
+    const r=await post(action,body);
+    assert.equal(r.status,200,r.body?.error);assert.equal(r.body.accountId,accountId);
+    assert.equal(r.body.paperOnly,true);assert.equal(r.body.brokerConnected,false);
+    return r.body.result;
+   };
+   const file=path.join(f.tmp,'data/order-accounts',accountId+'.json'),orderId=side+'-limit';
+   const intent={orderId,symbol,side,limitPrice,tradeDate:date,quantity:300,timeInForce:'DAY',[aliases[i]]:'unadjusted'};
+   await ok('submit',{order:intent});
+   const q=quote(date,at(date),limitPrice,10000);delete q.priceBasis;
+   const first={orderId,eventId:side+'-part',quote:q};
+   const partial=await ok('fill',first),original=fs.readFileSync(file);
+   assert.equal(partial.orders[orderId].state.remainingQuantity,200);
+   assert.deepEqual(partial.orders[orderId].order,intent);
+   for(const [field,value] of [['price',side==='buy'?10.001:10.201],['lowerLimit',9.001],['upperLimit',11.001]]){
+    const r=await post('fill',{orderId,eventId:side+'-'+field,quote:{...q,volume:30000,[field]:value}});
+    assert.equal(r.status,400,accountId+' '+side+' '+field);
+    assert.match(r.body.error,/整数分/);
+    assert.deepEqual(fs.readFileSync(file),original);
+   }
+   assert.equal((await ok('fill',first)).revision,partial.revision);
+   assert.deepEqual(fs.readFileSync(file),original);
+   const final=await ok('fill',{orderId,eventId:side+'-rest',quote:{...q,volume:30000}});
+   assert.equal(final.orders[orderId].state.status,'filled');
+   assert.equal(final.account.events.at(-1).price,limitPrice);
+   assert.equal(final.account.events.at(-1).fillEvidence.verifiedLive,false);
+  }
+ }
+});
+
+test('ACT15 an explicit ETF order keeps its mill tick when the quote omits its basis',t=>{
+ const file=path.join(directory(t),'etf.json'),symbol='510300';
+ const app=createPaperApplicationService({file,clock:()=>at(day),calendar:{isOpen:d=>d===day}});
+ app.initialize(100000);
+ app.submit({...order,symbol,quantity:100,limitPrice:1.002});
+ const q={...quote(day,at(day),1.001,10000),symbol,lowerLimit:.901,upperLimit:1.101};delete q.priceBasis;
+ const filled=app.fill('intent','etf',q);
+ assert.equal(filled.account.events[0].price,1.001);
+ assert.equal(filled.account.events[0].fillEvidence.verifiedLive,false);
+});
