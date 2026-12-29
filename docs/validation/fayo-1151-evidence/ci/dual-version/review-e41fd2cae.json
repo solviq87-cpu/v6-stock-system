@@ -1,0 +1,3 @@
+[
+  ["src/server/settings-paths.js", "52699f685ccda7c38c940cd1b9ead802df9213c0d73d9d1a8e807f4231bff3c9", "7d421d2dc410fd4c42a9d05b5a838d9df5c24b2761b15efc99bffb5638f02eb8", "SYS22、REPORT09。仅持仓主文件和变更流水可在私有备份核对后、替换读回后及回滚前调用成对提交检查。保留原文件校验、写前授权、持久化、回滚和清理规则。配置、认证及其他设置不传该选项。"]
+]
