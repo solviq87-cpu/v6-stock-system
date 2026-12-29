@@ -1,0 +1,38 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -7029,4 +7029,12 @@
+ document.addEventListener("keydown",function(e){if(e.key==="Escape")setDrawer(false)});
+
++function renderStockClock(c){
++    var stockAt=currentStock&&currentStock.quoteAt;
++    if(isLive()&&(!Number.isSafeInteger(stockAt)||stockAt<1e12||stockAt>Date.now()))stockAt=null;
++    if(isLive())TianShuAPI.renderVolume(currentStock);
++    const recentStock=isLive()&&TianShuAPI.focusClock(currentStock,_mkt,Date.now())!==null;
++    $("#stockStamp").textContent=isLive()?(stockAt?"报价 "+timeText(stockAt)+(recentStock?"":Date.now()-stockAt>15000?" · 历史":" · 未确认即时性"):"原始报价时点未知"):"报价 "+Math.floor(c.age)+" 秒前"+(c.age>15?" · 已过期":"");
++    $("#stockStamp").className="stamp "+(isLive()&&!recentStock?"warn":"ready");
++}
+ function chanRender(c){
+   c.count.textContent=c.fetching?"…":Math.ceil(c.left);
+@@ -7088,9 +7096,5 @@
+       (isLive()?_mkt.trading===true&&(c.age>15||TianShuAPI.indexExpired(_mkt,Date.now())):c.age>15));
+     c.el.classList.toggle("failed",c.fails>0);
+-    var stockAt=currentStock&&currentStock.quoteAt;
+-    if(isLive()&&(!Number.isSafeInteger(stockAt)||stockAt<1e12||stockAt>Date.now()))stockAt=null;
+-    if(isLive())TianShuAPI.renderVolume(currentStock);
+-    const recentStock=isLive()&&TianShuAPI.focusClock(currentStock,_mkt,Date.now())!==null;
+-    $("#stockStamp").textContent=isLive()?(stockAt?"报价 "+timeText(stockAt)+(recentStock?"":Date.now()-stockAt>15000?" · 历史":" · 未确认即时性"):"原始报价时点未知"):"报价 "+Math.floor(c.age)+" 秒前"+(c.age>15?" · 已过期":"");
++    renderStockClock(c);
+     var ss=$("#semSource"),sc2=$("#semCollect");
+     if(ss&&isLive()&&!c.lastOk){
+@@ -7099,5 +7103,4 @@
+     }
+     if(ss&&c.lastOk){ss.textContent=isLive()?(_mkt.quoteAt?timeText(_mkt.quoteAt):"未核实"):clock(c.lastOk)+"（演示原始时点）";sc2.textContent=isLive()&&c.lastOk.getTime()>Date.now()?"收件时点异常":"成功 "+clock(c.lastOk)+(c.fails>0?(paused?" · 当前失败，重试已暂停":" · 当前失败重试中"):"")}
+-    $("#stockStamp").className="stamp "+(isLive()&&!recentStock?"warn":"ready");
+     $("#radarStamp").textContent=paused?"本地展示已暂停":!isLive()?"盯盘中 · "+c.period+" 秒":
+       c.fails?"读取失败 · 等待重试":currentIndexSession()!=="盘中"?"非实时 · 仅供回看":"页面读取间隔 "+c.period+" 秒";
+@@ -8491,4 +8494,5 @@
+   sq.className="num "+pctCls(currentStock.pct);sq.style.fontSize="19px";sq.style.fontWeight="600";
+   if(isLive())TianShuAPI.renderQuoteConflict(currentStock);
++  if(isLive())renderStockClock(chKey);
+   setDiagStamp(currentStock,env.data.partialErrors);
+   showStockNews(currentStock);

@@ -1,0 +1,82 @@
+{
+  "sha": "62173e76e5444f167160ac534e5da738b634b6b8",
+  "fixtureOnly": true,
+  "patched": true,
+  "roleCache": [
+    {
+      "seconds": 0,
+      "fromCache": "leader",
+      "fromGroup": "leader"
+    },
+    {
+      "seconds": 5,
+      "fromCache": "follow",
+      "fromGroup": "follow"
+    },
+    {
+      "seconds": 60,
+      "fromCache": "follow",
+      "fromGroup": "follow"
+    },
+    {
+      "seconds": 61,
+      "fromCache": "follow",
+      "fromGroup": "follow"
+    }
+  ],
+  "auctionDOM": {
+    "stamp": "未判定",
+    "text": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 已运行，判定范围或输入不完整 · 【主板+创业板】扫描 5 只，候选数待核实；规则排除 0 只，未达筛选条件 0 只，缺少输入未判定 5 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。"
+  },
+  "chartDOM": {
+    "day": {
+      "status": null,
+      "inputCount": 240,
+      "meta": "日K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "text": "最新一根 2026-12-29 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（日K · 复权口径待核实）",
+      "drawn": true
+    },
+    "week": {
+      "status": null,
+      "inputCount": 240,
+      "meta": "周K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "text": "最新一根 2026-12-28 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-12-28 至 2026-12-29（2 根日线））",
+      "drawn": true
+    },
+    "month": {
+      "status": null,
+      "inputCount": 240,
+      "meta": "月K · 复权口径待核实 · 单位：元 · 策略标记待核",
+      "text": "最新一根 2026-12 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-12-01 至 2026-12-29（29 根日线））",
+      "drawn": true
+    },
+    "5m": {
+      "status": "no-closed-session",
+      "inputCount": 0,
+      "meta": "error · 未接通",
+      "text": "2026-12-29 暂无已确认的收盘记录。当前分钟线仅读取收盘归档，盘中请先查看日K。",
+      "drawn": false
+    },
+    "15m": {
+      "status": "no-closed-session",
+      "inputCount": 0,
+      "meta": "error · 未接通",
+      "text": "2026-12-29 暂无已确认的收盘记录。当前分钟线仅读取收盘归档，盘中请先查看日K。",
+      "drawn": false
+    },
+    "30m": {
+      "status": "no-closed-session",
+      "inputCount": 0,
+      "meta": "error · 未接通",
+      "text": "2026-12-29 暂无已确认的收盘记录。当前分钟线仅读取收盘归档，盘中请先查看日K。",
+      "drawn": false
+    },
+    "60m": {
+      "status": "no-closed-session",
+      "inputCount": 0,
+      "meta": "error · 未接通",
+      "text": "2026-12-29 暂无已确认的收盘记录。当前分钟线仅读取收盘归档，盘中请先查看日K。",
+      "drawn": false
+    }
+  }
+}

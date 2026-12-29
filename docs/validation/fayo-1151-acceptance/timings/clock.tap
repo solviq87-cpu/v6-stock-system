@@ -1,0 +1,490 @@
+TAP version 13
+# Subtest: A股日期在北京时间午夜切换，不依赖运行机器时区
+ok 1 - A股日期在北京时间午夜切换，不依赖运行机器时区
+  ---
+  duration_ms: 2.103943
+  type: 'test'
+  ...
+# Subtest: 进口历史数据允许北京时间已到当日但拒绝下一日或北京时间未到
+ok 2 - 进口历史数据允许北京时间已到当日但拒绝下一日或北京时间未到
+  ---
+  duration_ms: 7.983645
+  type: 'test'
+  ...
+# Subtest: 市场宽度的快照交易日与分析asOf使用相同北京时间口径
+ok 3 - 市场宽度的快照交易日与分析asOf使用相同北京时间口径
+  ---
+  duration_ms: 2.679046
+  type: 'test'
+  ...
+# Subtest: 东方财富采样日期使用A股所在市场日，不改变数据来源的未认证标记
+ok 4 - 东方财富采样日期使用A股所在市场日，不改变数据来源的未认证标记
+  ---
+  duration_ms: 9.690082
+  type: 'test'
+  ...
+# Subtest: 两套K线适配器拒绝未来日和未收盘当日K线，尊重24小时缓存限制
+ok 5 - 两套K线适配器拒绝未来日和未收盘当日K线，尊重24小时缓存限制
+  ---
+  duration_ms: 40.100132
+  type: 'test'
+  ...
+# Subtest: 市场覆盖率阈值必须为有限数，NaN不能绕过低覆盖率门禁
+ok 6 - 市场覆盖率阈值必须为有限数，NaN不能绕过低覆盖率门禁
+  ---
+  duration_ms: 5.871256
+  type: 'test'
+  ...
+# Subtest: 东方财富缺失市场代码或空白涨跌幅不得被静默当作有效零值
+ok 7 - 东方财富缺失市场代码或空白涨跌幅不得被静默当作有效零值
+  ---
+  duration_ms: 0.779801
+  type: 'test'
+  ...
+# Subtest: 东方财富采集超时参数必须有限且在有界范围内
+ok 8 - 东方财富采集超时参数必须有限且在有界范围内
+  ---
+  duration_ms: 1.990435
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index late-deadline
+ok 9 - MD36 C03 direct no index late-deadline
+  ---
+  duration_ms: 147.74079
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index late-base
+ok 10 - MD36 C03 direct no index late-base
+  ---
+  duration_ms: 75.14889
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index on-time
+ok 11 - MD36 C03 direct no index on-time
+  ---
+  duration_ms: 55.704471
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index withdrawal
+ok 12 - MD36 C03 direct no index withdrawal
+  ---
+  duration_ms: 24.856541
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index no-change
+ok 13 - MD36 C03 direct no index no-change
+  ---
+  duration_ms: 20.112487
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index late-deadline
+ok 14 - MD36 C03 direct with index late-deadline
+  ---
+  duration_ms: 61.939914
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index late-base
+ok 15 - MD36 C03 direct with index late-base
+  ---
+  duration_ms: 52.811773
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index on-time
+ok 16 - MD36 C03 direct with index on-time
+  ---
+  duration_ms: 45.055226
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index withdrawal
+ok 17 - MD36 C03 direct with index withdrawal
+  ---
+  duration_ms: 23.304008
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index no-change
+ok 18 - MD36 C03 direct with index no-change
+  ---
+  duration_ms: 39.010784
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index late-deadline
+ok 19 - MD36 C03 digest no index late-deadline
+  ---
+  duration_ms: 59.682102
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index late-base
+ok 20 - MD36 C03 digest no index late-base
+  ---
+  duration_ms: 35.872734
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index on-time
+ok 21 - MD36 C03 digest no index on-time
+  ---
+  duration_ms: 88.022276
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index withdrawal
+ok 22 - MD36 C03 digest no index withdrawal
+  ---
+  duration_ms: 85.91702
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index no-change
+ok 23 - MD36 C03 digest no index no-change
+  ---
+  duration_ms: 95.806267
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index late-deadline
+ok 24 - MD36 C03 digest with index late-deadline
+  ---
+  duration_ms: 88.416111
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index late-base
+ok 25 - MD36 C03 digest with index late-base
+  ---
+  duration_ms: 79.572358
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index on-time
+ok 26 - MD36 C03 digest with index on-time
+  ---
+  duration_ms: 52.094878
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index withdrawal
+ok 27 - MD36 C03 digest with index withdrawal
+  ---
+  duration_ms: 87.21762
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index no-change
+ok 28 - MD36 C03 digest with index no-change
+  ---
+  duration_ms: 72.617811
+  type: 'test'
+  ...
+# Subtest: MD36 direct a dated close can show an archive time without validating the index
+ok 29 - MD36 direct a dated close can show an archive time without validating the index
+  ---
+  duration_ms: 112.540158
+  type: 'test'
+  ...
+# Subtest: MD36 digest a dated close can show an archive time without validating the index
+ok 30 - MD36 digest a dated close can show an archive time without validating the index
+  ---
+  duration_ms: 110.893662
+  type: 'test'
+  ...
+# Subtest: MD36 direct index control
+ok 31 - MD36 direct index control
+  ---
+  duration_ms: 214.333901
+  type: 'test'
+  ...
+# Subtest: MD36 direct index shortTTL
+ok 32 - MD36 direct index shortTTL
+  ---
+  duration_ms: 13.480805
+  type: 'test'
+  ...
+# Subtest: MD36 direct index revoked
+ok 33 - MD36 direct index revoked
+  ---
+  duration_ms: 36.811832
+  type: 'test'
+  ...
+# Subtest: MD36 direct index missing
+ok 34 - MD36 direct index missing
+  ---
+  duration_ms: 19.239531
+  type: 'test'
+  ...
+# Subtest: MD36 digest index control
+ok 35 - MD36 digest index control
+  ---
+  duration_ms: 10.819945
+  type: 'test'
+  ...
+# Subtest: MD36 digest index shortTTL
+ok 36 - MD36 digest index shortTTL
+  ---
+  duration_ms: 39.936356
+  type: 'test'
+  ...
+# Subtest: MD36 digest index revoked
+ok 37 - MD36 digest index revoked
+  ---
+  duration_ms: 24.731041
+  type: 'test'
+  ...
+# Subtest: MD36 digest index missing
+ok 38 - MD36 digest index missing
+  ---
+  duration_ms: 12.867379
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"revoked":true} or veto an independent source
+ok 39 - MD36 a duplicate cannot mask {"revoked":true} or veto an independent source
+  ---
+  duration_ms: 15.604206
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quoteSourceConflict":true} or veto an independent source
+ok 40 - MD36 a duplicate cannot mask {"quoteSourceConflict":true} or veto an independent source
+  ---
+  duration_ms: 3.070594
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quoteMode":"delayed"} or veto an independent source
+ok 41 - MD36 a duplicate cannot mask {"quoteMode":"delayed"} or veto an independent source
+  ---
+  duration_ms: 0.742637
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quality":{"revoked":true}} or veto an independent source
+ok 42 - MD36 a duplicate cannot mask {"quality":{"revoked":true}} or veto an independent source
+  ---
+  duration_ms: 1.003736
+  type: 'test'
+  ...
+# Subtest: MD36 a shorter deadline cannot suppress the existing fallback at the next legal interval
+ok 43 - MD36 a shorter deadline cannot suppress the existing fallback at the next legal interval
+  ---
+  duration_ms: 6.858089
+  type: 'test'
+  ...
+# Subtest: MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=false
+ok 44 - MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=false
+  ---
+  duration_ms: 2.279433
+  type: 'test'
+  ...
+# Subtest: MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=true
+ok 45 - MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=true
+  ---
+  duration_ms: 1.027059
+  type: 'test'
+  ...
+# Subtest: MD36 repeated supplier pull shortens but cannot extend or redate an existing tick
+ok 46 - MD36 repeated supplier pull shortens but cannot extend or redate an existing tick
+  ---
+  duration_ms: 1.431969
+  type: 'test'
+  ...
+# Subtest: MD36 direct device uses earliest index limit without an additional read
+ok 47 - MD36 direct device uses earliest index limit without an additional read
+  ---
+  duration_ms: 6.810716
+  type: 'test'
+  ...
+# Subtest: MD36 digest device uses earliest index limit without an additional read
+ok 48 - MD36 digest device uses earliest index limit without an additional read
+  ---
+  duration_ms: 10.436737
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f3 only retires its displayed measure
+ok 49 - C03 POOL01 invalid wire f3 only retires its displayed measure
+  ---
+  duration_ms: 3.101767
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f5 only retires its displayed measure
+ok 50 - C03 POOL01 invalid wire f5 only retires its displayed measure
+  ---
+  duration_ms: 0.835974
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f6 only retires its displayed measure
+ok 51 - C03 POOL01 invalid wire f6 only retires its displayed measure
+  ---
+  duration_ms: 2.637593
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f8 only retires its displayed measure
+ok 52 - C03 POOL01 invalid wire f8 only retires its displayed measure
+  ---
+  duration_ms: 1.625848
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f21 only retires its displayed measure
+ok 53 - C03 POOL01 invalid wire f21 only retires its displayed measure
+  ---
+  duration_ms: 0.693341
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f3 only retires its displayed measure
+ok 54 - C03 POOL01 invalid conflict f3 only retires its displayed measure
+  ---
+  duration_ms: 0.45426
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f5 only retires its displayed measure
+ok 55 - C03 POOL01 invalid conflict f5 only retires its displayed measure
+  ---
+  duration_ms: 1.884114
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f6 only retires its displayed measure
+ok 56 - C03 POOL01 invalid conflict f6 only retires its displayed measure
+  ---
+  duration_ms: 0.633388
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f8 only retires its displayed measure
+ok 57 - C03 POOL01 invalid conflict f8 only retires its displayed measure
+  ---
+  duration_ms: 0.426149
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f21 only retires its displayed measure
+ok 58 - C03 POOL01 invalid conflict f21 only retires its displayed measure
+  ---
+  duration_ms: 0.462184
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f3 only retires its displayed measure
+ok 59 - C03 POOL01 invalid status f3 only retires its displayed measure
+  ---
+  duration_ms: 0.428929
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f5 only retires its displayed measure
+ok 60 - C03 POOL01 invalid status f5 only retires its displayed measure
+  ---
+  duration_ms: 18.328611
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f6 only retires its displayed measure
+ok 61 - C03 POOL01 invalid status f6 only retires its displayed measure
+  ---
+  duration_ms: 0.388554
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f8 only retires its displayed measure
+ok 62 - C03 POOL01 invalid status f8 only retires its displayed measure
+  ---
+  duration_ms: 0.294336
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f21 only retires its displayed measure
+ok 63 - C03 POOL01 invalid status f21 only retires its displayed measure
+  ---
+  duration_ms: 0.325838
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 valid zero, estimate and original total caps keep their own meanings
+ok 64 - C03 POOL01 valid zero, estimate and original total caps keep their own meanings
+  ---
+  duration_ms: 0.790225
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct control focus and selection fields remain independent
+ok 65 - C03 POOL10 direct control focus and selection fields remain independent
+  ---
+  duration_ms: 10.39348
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct wire focus and selection fields remain independent
+ok 66 - C03 POOL10 direct wire focus and selection fields remain independent
+  ---
+  duration_ms: 26.826444
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct conflict focus and selection fields remain independent
+ok 67 - C03 POOL10 direct conflict focus and selection fields remain independent
+  ---
+  duration_ms: 27.26813
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct status focus and selection fields remain independent
+ok 68 - C03 POOL10 direct status focus and selection fields remain independent
+  ---
+  duration_ms: 44.440685
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest control focus and selection fields remain independent
+ok 69 - C03 POOL10 digest control focus and selection fields remain independent
+  ---
+  duration_ms: 9.988553
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest wire focus and selection fields remain independent
+ok 70 - C03 POOL10 digest wire focus and selection fields remain independent
+  ---
+  duration_ms: 19.070857
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest conflict focus and selection fields remain independent
+ok 71 - C03 POOL10 digest conflict focus and selection fields remain independent
+  ---
+  duration_ms: 18.822885
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest status focus and selection fields remain independent
+ok 72 - C03 POOL10 digest status focus and selection fields remain independent
+  ---
+  duration_ms: 22.868378
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct no-index ignores one invalid focus measurement and restores it on a new print
+ok 73 - C03 POOL10 direct no-index ignores one invalid focus measurement and restores it on a new print
+  ---
+  duration_ms: 38.997529
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest no-index ignores one invalid focus measurement and restores it on a new print
+ok 74 - C03 POOL10 digest no-index ignores one invalid focus measurement and restores it on a new print
+  ---
+  duration_ms: 27.563204
+  type: 'test'
+  ...
+# Subtest: MD36 C03 state and digest display close the morning at the first millisecond of 11:30
+ok 75 - MD36 C03 state and digest display close the morning at the first millisecond of 11:30
+  ---
+  duration_ms: 39.623831
+  type: 'test'
+  ...
+# Subtest: MD36 C03 display store never accepts a live slot during the first lunch minute
+ok 76 - MD36 C03 display store never accepts a live slot during the first lunch minute
+  ---
+  duration_ms: 0.267944
+  type: 'test'
+  ...
+# Subtest: MD36 C03 first lunch minute keeps today, schedules 13:00 and never freezes an end-of-day card
+ok 77 - MD36 C03 first lunch minute keeps today, schedules 13:00 and never freezes an end-of-day card
+  ---
+  duration_ms: 2.136937
+  type: 'test'
+  ...
+# Subtest: MD36 STATE01 an empty live display expires on the same boundary and accepts a fresh lunch receipt
+ok 78 - MD36 STATE01 an empty live display expires on the same boundary and accepts a fresh lunch receipt
+  ---
+  duration_ms: 8.280842
+  type: 'test'
+  ...
+# Subtest: STATE01 C03 paused index receipt cannot name a new session without a new state or digest
+ok 79 - STATE01 C03 paused index receipt cannot name a new session without a new state or digest
+  ---
+  duration_ms: 1.165594
+  type: 'test'
+  ...
+# Subtest: STATE01 retained index dates cannot satisfy the C02 current clock after a session boundary
+ok 80 - STATE01 retained index dates cannot satisfy the C02 current clock after a session boundary
+  ---
+  duration_ms: 0.670486
+  type: 'test'
+  ...
+1..80
+# tests 80
+# suites 0
+# pass 80
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3776.227043

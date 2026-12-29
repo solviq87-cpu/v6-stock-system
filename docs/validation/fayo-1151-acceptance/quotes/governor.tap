@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: a quote that was future at reception cannot become usable just because publication waited
+ok 1 - a quote that was future at reception cannot become usable just because publication waited
+  ---
+  duration_ms: 86.206479
+  type: 'test'
+  ...
+# Subtest: live batch publication does not cross the Beijing trading date even inside 15 seconds
+ok 2 - live batch publication does not cross the Beijing trading date even inside 15 seconds
+  ---
+  duration_ms: 9.161827
+  type: 'test'
+  ...
+# Subtest: duplicate and unexpected provider rows keep one latest complete row per requested stock
+ok 3 - duplicate and unexpected provider rows keep one latest complete row per requested stock
+  ---
+  duration_ms: 8.231881
+  type: 'test'
+  ...
+# Subtest: a stale successful primary cannot occupy the symbol and block a fresh secondary
+ok 4 - a stale successful primary cannot occupy the symbol and block a fresh secondary
+  ---
+  duration_ms: 12.719024
+  type: 'test'
+  ...
+# Subtest: a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+ok 5 - a later Tencent batch failure preserves previous valid rows and continues after the failed batch
+  ---
+  duration_ms: 171.247201
+  type: 'test'
+  ...
+# Subtest: a first Tencent batch failure does not prevent later stocks from succeeding
+ok 6 - a first Tencent batch failure does not prevent later stocks from succeeding
+  ---
+  duration_ms: 3.927863
+  type: 'test'
+  ...
+# Subtest: Tencent all-batch failure remains an error after all bounded batches have been attempted
+ok 7 - Tencent all-batch failure remains an error after all bounded batches have been attempted
+  ---
+  duration_ms: 9.139118
+  type: 'test'
+  ...
+# Subtest: a 6000-stock Tencent outage stops after four consecutive request failures
+ok 8 - a 6000-stock Tencent outage stops after four consecutive request failures
+  ---
+  duration_ms: 7.411872
+  type: 'test'
+  ...
+# Subtest: HTTP 429 stops retries, aliases and curl within the restricted family; independent sources keep their own budget
+ok 9 - HTTP 429 stops retries, aliases and curl within the restricted family; independent sources keep their own budget
+  ---
+  duration_ms: 75.867541
+  type: 'test'
+  ...
+# Subtest: HTTP 403 stops retries, aliases and curl within the restricted family; independent sources keep their own budget
+ok 10 - HTTP 403 stops retries, aliases and curl within the restricted family; independent sources keep their own budget
+  ---
+  duration_ms: 9.790782
+  type: 'test'
+  ...
+# Subtest: ordinary network retries each consume the same provider budget and stop after three attempts
+ok 11 - ordinary network retries each consume the same provider budget and stop after three attempts
+  ---
+  duration_ms: 16.254478
+  type: 'test'
+  ...
+# Subtest: a sustained full-market 503 stops the sweep before reopening all missing pages
+ok 12 - a sustained full-market 503 stops the sweep before reopening all missing pages
+  ---
+  duration_ms: 9.681471
+  type: 'test'
+  ...
+# Subtest: waiting for the budget preserves source quote time and records the actual later reception
+ok 13 - waiting for the budget preserves source quote time and records the actual later reception
+  ---
+  duration_ms: 43.630534
+  type: 'test'
+  ...
+# Subtest: daily EM half-open propagates restrictions, releases waiters and respects the governor cooldown
+ok 14 - daily EM half-open propagates restrictions, releases waiters and respects the governor cooldown
+  ---
+  duration_ms: 22.584201
+  type: 'test'
+  ...
+# Subtest: D06 equal-time contradictory primary observations require independently sourced fallback
+ok 15 - D06 equal-time contradictory primary observations require independently sourced fallback
+  ---
+  duration_ms: 42.338727
+  type: 'test'
+  ...
+# Subtest: D06 a wrong source label cannot establish primary recovery
+ok 16 - D06 a wrong source label cannot establish primary recovery
+  ---
+  duration_ms: 22.308552
+  type: 'test'
+  ...
+# Subtest: D07 a strictly newer valid primary tick can supersede an older contradictory pair
+ok 17 - D07 a strictly newer valid primary tick can supersede an older contradictory pair
+  ---
+  duration_ms: 2.939374
+  type: 'test'
+  ...
+# Subtest: D06 conflicting same-time notification rights cannot pick a more permissive main copy
+ok 18 - D06 conflicting same-time notification rights cannot pick a more permissive main copy
+  ---
+  duration_ms: 4.032451
+  type: 'test'
+  ...
+# Subtest: 429 rejects queued and new requests across the supplier family, and never sends them after cooldown
+ok 19 - 429 rejects queued and new requests across the supplier family, and never sends them after cooldown
+  ---
+  duration_ms: 5.453898
+  type: 'test'
+  ...
+# Subtest: queue capacity and the 30s deadline bound work even if the active request hangs
+ok 20 - queue capacity and the 30s deadline bound work even if the active request hangs
+  ---
+  duration_ms: 1.008406
+  type: 'test'
+  ...
+# Subtest: an overdue dispatch timer discards expired work after an event-loop stall
+ok 21 - an overdue dispatch timer discards expired work after an event-loop stall
+  ---
+  duration_ms: 0.810272
+  type: 'test'
+  ...
+# Subtest: HTTP 429 cooldown survives a new governor and expires without rewriting state
+ok 22 - HTTP 429 cooldown survives a new governor and expires without rewriting state
+  ---
+  duration_ms: 12.517903
+  type: 'test'
+  ...
+# Subtest: HTTP 403 cooldown survives a new governor and expires without rewriting state
+ok 23 - HTTP 403 cooldown survives a new governor and expires without rewriting state
+  ---
+  duration_ms: 4.098246
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 533.526947

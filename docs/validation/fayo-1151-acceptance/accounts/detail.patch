@@ -1,0 +1,24 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -8847,7 +8847,9 @@
+   var s=declaredStock(h);
+   var pl=isLive()?h.floatPct:(typeof h.floatPct==="number")?h.floatPct:
+     (typeof s.price==="number"&&typeof h.cost==="number"&&h.cost>0)?((s.price-h.cost)/h.cost*100):null;
+-  return "<tr><td><b>"+esc(s.name)+"</b> <span class='muted num'>"+s.code+"</span>"+(isLive()&&Number.isSafeInteger(h.shares)?" · "+h.shares+" 股":"")+"</td>"+
++  var name=isLive()&&Number.isSafeInteger(h.s)&&STOCKS[h.s]?.code===h.code?
++    "<button class='btn small' type='button' data-stock='"+h.s+"'>"+esc(s.name)+"</button>":"<b>"+esc(s.name)+"</b>";
++  return "<tr><td>"+name+" <span class='muted num'>"+s.code+"</span>"+(isLive()&&Number.isSafeInteger(h.shares)?" · "+h.shares+" 股":"")+"</td>"+
+    "<td class='r num'>"+fmtPrice(h.cost)+"</td><td class='r num hide-m'>"+fmtPrice(h.sel)+"</td><td class='r num'>"+fmtPrice(s.price)+"</td>"+
+    "<td class='r num "+pctCls(pl)+"'>"+fmtPct(pl,1)+"</td>"+
+    "<td><span class='tag "+h.tag+"'>"+esc(h.state)+"</span></td></tr>";
+@@ -10346,7 +10348,9 @@
+     var known=Number.isSafeInteger(watchLimit);
+     $("#selfSubList").innerHTML=(known?"编辑自选 "+selfSubs.length+" / "+watchLimit+" 只":"自选监控待核，请重新读取")+
+       selfSubs.map(function(x,i){
+-        return "<div class='list-item'><div style='flex:1'><b>"+esc(x.name)+"</b><div class='small muted'>"+
++        var pos=STOCKS.findIndex(s=>s?.code===x.code);
++        var name=pos<0?"<b>"+esc(x.name)+"</b>":"<button type='button' class='btn small' data-stock='"+pos+"'>"+esc(x.name)+"</button>";
++        return "<div class='list-item'><div style='flex:1'>"+name+"<div class='small muted'>"+
+           esc(x.cond)+"</div></div><button class='btn small' data-selfsub-del='"+i+"'>删除</button></div>";
+       }).join("");
+     return;

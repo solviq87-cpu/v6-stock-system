@@ -1,0 +1,785 @@
+{
+  "includesPostCommitFocus": true,
+  "scenario": "full",
+  "source": "synthetic only; no network; real Node timers, concurrent governor, pricing parser, batch checks, temporary snapshot commit. History unavailable; no external signals.",
+  "node": "v22.23.4",
+  "origin": 1798510201000,
+  "N": 5584,
+  "focusMode": true,
+  "blocked": [],
+  "statsMs": {
+    "round": 71647.38900000001,
+    "dispatchToResponse": {
+      "n": 56,
+      "min": 44.716,
+      "median": 45.8095,
+      "p95": 48.829,
+      "max": 55.425
+    },
+    "pageWithQueue": {
+      "n": 56,
+      "min": 54,
+      "median": 5984.5,
+      "p95": 7002,
+      "max": 7034
+    },
+    "work": {
+      "n": 56,
+      "min": 8,
+      "median": 26.5,
+      "p95": 83,
+      "max": 98
+    },
+    "firstDecision": {
+      "n": 56,
+      "min": 5,
+      "median": 18,
+      "p95": 59,
+      "max": 72
+    },
+    "receiptToMarketBroadcast": {
+      "n": 56,
+      "min": 3381.292,
+      "median": 37959.792,
+      "p95": 69553.292,
+      "max": 71563.292
+    },
+    "srcAgeAtBroadcast": {
+      "n": 5584,
+      "min": 4683.292,
+      "median": 39683.292,
+      "p95": 70683.292,
+      "max": 72683.292
+    },
+    "focusReceiptGap": {
+      "n": 14,
+      "min": 4996,
+      "median": 5007.5,
+      "p95": 6441,
+      "max": 6441
+    },
+    "focusTickGap": {
+      "n": 14,
+      "min": 5000,
+      "median": 5000,
+      "p95": 6000,
+      "max": 6000
+    },
+    "focusStartedGap": {
+      "n": 14,
+      "min": 5000.071,
+      "median": 5001.365,
+      "p95": 6626.311,
+      "max": 6626.311
+    },
+    "focusAge": {
+      "n": 330,
+      "min": 1166,
+      "median": 1268,
+      "p95": 1771,
+      "max": 1771
+    },
+    "focusEndToEnd": {
+      "n": 15,
+      "min": 92.447,
+      "median": 209.757,
+      "p95": 276.918,
+      "max": 276.918
+    },
+    "heartbeatGap50": {
+      "n": 1319,
+      "min": 41.15,
+      "median": 50.188,
+      "p95": 56.523,
+      "max": 3430.611
+    },
+    "cache": {
+      "n": 30,
+      "min": 0.013,
+      "median": 0.015,
+      "p95": 0.138,
+      "max": 0.18
+    }
+  },
+  "phases": {
+    "fullPriceCacheMs": 346.29499999999825,
+    "commitStartMs": 69775.79,
+    "commitEndMs": 71683.181,
+    "beforeRadarMs": 71683.248
+  },
+  "broadcasts": [
+    {
+      "name": "market",
+      "ms": 71683.292
+    }
+  ],
+  "coverage": [
+    {
+      "afterMs": 0,
+      "baseEligible": 5584,
+      "notify": 884,
+      "displayMoodRows": 884,
+      "breadthExclusions": {
+        "duplicate": 0,
+        "identity": 0,
+        "invalidChange": 0,
+        "untraded": 0,
+        "stale": 200,
+        "conflict": 0,
+        "unqualified": 4500
+      }
+    },
+    {
+      "afterMs": 16000,
+      "baseEligible": 5584,
+      "notify": 0,
+      "displayMoodRows": 0,
+      "breadthExclusions": {
+        "duplicate": 0,
+        "identity": 0,
+        "invalidChange": 0,
+        "untraded": 0,
+        "stale": 1084,
+        "conflict": 0,
+        "unqualified": 4500
+      }
+    },
+    {
+      "afterMs": 300000,
+      "baseEligible": 5584,
+      "notify": 0,
+      "displayMoodRows": 0,
+      "breadthExclusions": {
+        "duplicate": 0,
+        "identity": 0,
+        "invalidChange": 0,
+        "untraded": 0,
+        "stale": 1084,
+        "conflict": 0,
+        "unqualified": 4500
+      }
+    },
+    {
+      "afterMs": 600001,
+      "baseEligible": 0,
+      "notify": 0,
+      "displayMoodRows": 0,
+      "breadthExclusions": {
+        "duplicate": 0,
+        "identity": 0,
+        "invalidChange": 0,
+        "untraded": 0,
+        "stale": 1084,
+        "conflict": 0,
+        "unqualified": 4500
+      }
+    }
+  ],
+  "differentClocks": {
+    "baseRowsOlderThanFocus": 22,
+    "example": {
+      "code": "600000",
+      "base": {
+        "price": 10.1,
+        "at": 1798510200000
+      },
+      "focus": {
+        "price": 9.9,
+        "at": 1798510276000
+      }
+    }
+  },
+  "acquisition": {
+    "batches": 56,
+    "errors": 0,
+    "assessedInBatches": 5584,
+    "completed": 0,
+    "insufficient": 5584,
+    "excluded": 0,
+    "cadence": {
+      "baseMs": 600000,
+      "focusMs": 5000,
+      "focusMaxGapMs": 10000,
+      "instantMaxAgeMs": 15000,
+      "elapsedMs": 69720,
+      "publicationGapMs": null,
+      "withinBudget": true,
+      "rosterComplete": true,
+      "missing": 0
+    },
+    "listings": {
+      "day": "2026-12-29",
+      "receivedAt": 1798510141000,
+      "expected": 5584,
+      "covered": 5584,
+      "missing": 0
+    },
+    "fullMarketCertified": false,
+    "first": {
+      "firstQuoteAt": 1798510200000,
+      "lastQuoteAt": 1798510200000,
+      "outcome": "returned",
+      "attemptEndedAt": 1798510201120,
+      "sourceRows": 100,
+      "provider": "eastmoney",
+      "page": 1,
+      "requested": null,
+      "returned": 100,
+      "startedAt": 1798510201066,
+      "receivedAt": 1798510201120,
+      "enqueuedAt": 1798510201138,
+      "workStartedAt": 1798510201139,
+      "historyStartedAt": 1798510201161,
+      "historyCompletedAt": 1798510201161,
+      "historyGroups": 1,
+      "strategyReadAt": 1798510201162,
+      "firstDecisionAt": 1798510201164,
+      "firstHistoryDecisionAt": null,
+      "completedAt": 1798510201181,
+      "pressure": {
+        "waitingReads": 0,
+        "activeResearch": 0,
+        "backgroundActive": 0,
+        "backgroundLimit": 2,
+        "riskActive": 0,
+        "riskLimit": 1
+      },
+      "admittedAtRead": 100,
+      "screening": "read"
+    },
+    "last": {
+      "firstQuoteAt": 1798510268000,
+      "lastQuoteAt": 1798510268000,
+      "outcome": "returned",
+      "attemptEndedAt": 1798510269302,
+      "sourceRows": 84,
+      "provider": "eastmoney",
+      "page": 56,
+      "requested": null,
+      "returned": 84,
+      "startedAt": 1798510263333,
+      "receivedAt": 1798510269302,
+      "enqueuedAt": 1798510269345,
+      "workStartedAt": 1798510269346,
+      "historyStartedAt": 1798510269368,
+      "historyCompletedAt": 1798510269368,
+      "historyGroups": 1,
+      "strategyReadAt": 1798510269368,
+      "firstDecisionAt": 1798510269368,
+      "firstHistoryDecisionAt": null,
+      "completedAt": 1798510269428,
+      "pressure": {
+        "waitingReads": 0,
+        "activeResearch": 0,
+        "backgroundActive": 0,
+        "backgroundLimit": 2,
+        "riskActive": 0,
+        "riskLimit": 1
+      },
+      "admittedAtRead": 84,
+      "screening": "read"
+    }
+  },
+  "coalesced": 1,
+  "focus": [
+    {
+      "scheduledMs": 5036.68,
+      "receivedMs": 5185.167,
+      "rows": 22,
+      "quoteAt": 1798510205000,
+      "receivedAt": 1798510206166
+    },
+    {
+      "scheduledMs": 10044.827,
+      "receivedMs": 10183.002,
+      "rows": 22,
+      "quoteAt": 1798510210000,
+      "receivedAt": 1798510211174
+    },
+    {
+      "scheduledMs": 15045.552,
+      "receivedMs": 15186.81,
+      "rows": 22,
+      "quoteAt": 1798510215000,
+      "receivedAt": 1798510216181
+    },
+    {
+      "scheduledMs": 20046.456,
+      "receivedMs": 20243.705,
+      "rows": 22,
+      "quoteAt": 1798510220000,
+      "receivedAt": 1798510221236
+    },
+    {
+      "scheduledMs": 25047.586,
+      "receivedMs": 25254.639,
+      "rows": 22,
+      "quoteAt": 1798510225000,
+      "receivedAt": 1798510226247
+    },
+    {
+      "scheduledMs": 30049.208,
+      "receivedMs": 30258.965,
+      "rows": 22,
+      "quoteAt": 1798510230000,
+      "receivedAt": 1798510231253
+    },
+    {
+      "scheduledMs": 35050.303,
+      "receivedMs": 35263.391,
+      "rows": 22,
+      "quoteAt": 1798510235000,
+      "receivedAt": 1798510236259
+    },
+    {
+      "scheduledMs": 40050.374,
+      "receivedMs": 40279.042,
+      "rows": 22,
+      "quoteAt": 1798510240000,
+      "receivedAt": 1798510241268
+    },
+    {
+      "scheduledMs": 45051.065,
+      "receivedMs": 45278.594,
+      "rows": 22,
+      "quoteAt": 1798510245000,
+      "receivedAt": 1798510246275
+    },
+    {
+      "scheduledMs": 50052.644,
+      "receivedMs": 50328.82,
+      "rows": 22,
+      "quoteAt": 1798510250000,
+      "receivedAt": 1798510251304
+    },
+    {
+      "scheduledMs": 55054.013,
+      "receivedMs": 55330.931,
+      "rows": 22,
+      "quoteAt": 1798510255000,
+      "receivedAt": 1798510256323
+    },
+    {
+      "scheduledMs": 60055.824,
+      "receivedMs": 60332.63,
+      "rows": 22,
+      "quoteAt": 1798510260000,
+      "receivedAt": 1798510261325
+    },
+    {
+      "scheduledMs": 65057.185,
+      "receivedMs": 65333.504,
+      "rows": 22,
+      "quoteAt": 1798510265000,
+      "receivedAt": 1798510266330
+    },
+    {
+      "scheduledMs": 71683.496,
+      "receivedMs": 71777.485,
+      "rows": 22,
+      "quoteAt": 1798510271000,
+      "receivedAt": 1798510272771
+    },
+    {
+      "scheduledMs": 76684.989,
+      "receivedMs": 76777.436,
+      "rows": 22,
+      "quoteAt": 1798510276000,
+      "receivedAt": 1798510277767
+    }
+  ],
+  "batch": [
+    [
+      1,
+      120,
+      139,
+      164,
+      181
+    ],
+    [
+      2,
+      1119,
+      1131,
+      1146,
+      1165
+    ],
+    [
+      3,
+      2130,
+      2152,
+      2189,
+      2235
+    ],
+    [
+      4,
+      3127,
+      3148,
+      3171,
+      3245
+    ],
+    [
+      5,
+      4131,
+      4141,
+      4148,
+      4181
+    ],
+    [
+      6,
+      6133,
+      6144,
+      6151,
+      6165
+    ],
+    [
+      7,
+      7137,
+      7167,
+      7190,
+      7218
+    ],
+    [
+      8,
+      8136,
+      8154,
+      8177,
+      8224
+    ],
+    [
+      9,
+      9138,
+      9152,
+      9167,
+      9180
+    ],
+    [
+      10,
+      11141,
+      11152,
+      11159,
+      11176
+    ],
+    [
+      11,
+      12146,
+      12157,
+      12169,
+      12179
+    ],
+    [
+      12,
+      13145,
+      13165,
+      13171,
+      13183
+    ],
+    [
+      13,
+      14148,
+      14153,
+      14158,
+      14167
+    ],
+    [
+      14,
+      16150,
+      16155,
+      16158,
+      16165
+    ],
+    [
+      15,
+      17201,
+      17241,
+      17273,
+      17281
+    ],
+    [
+      16,
+      18199,
+      18207,
+      18224,
+      18242
+    ],
+    [
+      17,
+      19199,
+      19202,
+      19206,
+      19212
+    ],
+    [
+      18,
+      21201,
+      21209,
+      21214,
+      21225
+    ],
+    [
+      19,
+      22203,
+      22209,
+      22216,
+      22228
+    ],
+    [
+      20,
+      23206,
+      23216,
+      23233,
+      23239
+    ],
+    [
+      21,
+      24210,
+      24218,
+      24224,
+      24235
+    ],
+    [
+      22,
+      26213,
+      26221,
+      26225,
+      26230
+    ],
+    [
+      23,
+      27224,
+      27235,
+      27250,
+      27274
+    ],
+    [
+      24,
+      28216,
+      28230,
+      28249,
+      28268
+    ],
+    [
+      25,
+      29217,
+      29229,
+      29242,
+      29257
+    ],
+    [
+      26,
+      31220,
+      31223,
+      31226,
+      31235
+    ],
+    [
+      27,
+      32222,
+      32227,
+      32233,
+      32249
+    ],
+    [
+      28,
+      33223,
+      33228,
+      33231,
+      33241
+    ],
+    [
+      29,
+      34224,
+      34226,
+      34230,
+      34235
+    ],
+    [
+      30,
+      36225,
+      36228,
+      36231,
+      36237
+    ],
+    [
+      31,
+      37227,
+      37233,
+      37239,
+      37264
+    ],
+    [
+      32,
+      38229,
+      38232,
+      38236,
+      38248
+    ],
+    [
+      33,
+      39231,
+      39236,
+      39249,
+      39262
+    ],
+    [
+      34,
+      41236,
+      41240,
+      41256,
+      41269
+    ],
+    [
+      35,
+      42240,
+      42247,
+      42260,
+      42283
+    ],
+    [
+      36,
+      43240,
+      43243,
+      43247,
+      43252
+    ],
+    [
+      37,
+      44241,
+      44248,
+      44257,
+      44274
+    ],
+    [
+      38,
+      46247,
+      46255,
+      46271,
+      46282
+    ],
+    [
+      39,
+      47246,
+      47254,
+      47264,
+      47288
+    ],
+    [
+      40,
+      48254,
+      48267,
+      48282,
+      48330
+    ],
+    [
+      41,
+      49253,
+      49266,
+      49281,
+      49337
+    ],
+    [
+      42,
+      51271,
+      51278,
+      51284,
+      51310
+    ],
+    [
+      43,
+      52278,
+      52284,
+      52298,
+      52336
+    ],
+    [
+      44,
+      53277,
+      53286,
+      53295,
+      53311
+    ],
+    [
+      45,
+      54279,
+      54289,
+      54299,
+      54311
+    ],
+    [
+      46,
+      56287,
+      56290,
+      56307,
+      56325
+    ],
+    [
+      47,
+      57287,
+      57290,
+      57296,
+      57313
+    ],
+    [
+      48,
+      58289,
+      58294,
+      58300,
+      58307
+    ],
+    [
+      49,
+      59289,
+      59291,
+      59294,
+      59299
+    ],
+    [
+      50,
+      61291,
+      61295,
+      61298,
+      61305
+    ],
+    [
+      51,
+      62291,
+      62299,
+      62318,
+      62333
+    ],
+    [
+      52,
+      63292,
+      63295,
+      63300,
+      63306
+    ],
+    [
+      53,
+      64294,
+      64297,
+      64300,
+      64305
+    ],
+    [
+      54,
+      66304,
+      66308,
+      66319,
+      66352
+    ],
+    [
+      55,
+      67304,
+      67318,
+      67325,
+      67339
+    ],
+    [
+      56,
+      68302,
+      68346,
+      68368,
+      68428
+    ]
+  ]
+}

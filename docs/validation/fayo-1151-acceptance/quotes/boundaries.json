@@ -1,0 +1,249 @@
+{
+  "source": "synthetic; no independent marketDistribution, flows, board quality or international indices",
+  "ttl": [
+    {
+      "name": "15000ms",
+      "base": true,
+      "baseReason": null,
+      "trade": true,
+      "notify": true,
+      "instantReason": null
+    },
+    {
+      "name": "15001ms",
+      "base": true,
+      "baseReason": null,
+      "trade": false,
+      "notify": false,
+      "instantReason": "stale-original-time"
+    },
+    {
+      "name": "600000ms",
+      "base": true,
+      "baseReason": null,
+      "trade": false,
+      "notify": false,
+      "instantReason": "stale-original-time"
+    },
+    {
+      "name": "600001ms",
+      "base": false,
+      "baseReason": "base-window-expired",
+      "trade": false,
+      "notify": false,
+      "instantReason": "stale-original-time"
+    },
+    {
+      "name": "missing source clock",
+      "base": false,
+      "baseReason": "invalid-original-clock",
+      "trade": false,
+      "notify": false,
+      "instantReason": "missing-original-time"
+    },
+    {
+      "name": "wrong trade date",
+      "base": false,
+      "baseReason": "conflicting-quote-evidence",
+      "trade": false,
+      "notify": false,
+      "instantReason": "conflicting-quote-evidence"
+    },
+    {
+      "name": "previous day",
+      "base": false,
+      "baseReason": "different-trade-date",
+      "trade": false,
+      "notify": false,
+      "instantReason": "stale-original-time"
+    },
+    {
+      "name": "future clock",
+      "base": false,
+      "baseReason": "invalid-original-clock",
+      "trade": false,
+      "notify": false,
+      "instantReason": "future-original-time"
+    },
+    {
+      "name": "missing price",
+      "base": false,
+      "baseReason": "invalid-price-or-source",
+      "trade": false,
+      "notify": false,
+      "instantReason": "invalid-price"
+    },
+    {
+      "name": "source conflict",
+      "base": false,
+      "baseReason": "conflicting-quote-evidence",
+      "trade": false,
+      "notify": false,
+      "instantReason": "conflicting-quote-evidence"
+    },
+    {
+      "name": "expired supplier deadline",
+      "base": false,
+      "baseReason": "observation-only-source",
+      "trade": false,
+      "notify": false,
+      "instantReason": "observation-only-source"
+    }
+  ],
+  "session": [
+    {
+      "local": "09:29:59",
+      "slotStart": null,
+      "closedDay": null
+    },
+    {
+      "local": "09:30:00",
+      "slotStart": "09:30:00",
+      "closedDay": null
+    },
+    {
+      "local": "09:39:59",
+      "slotStart": "09:30:00",
+      "closedDay": null
+    },
+    {
+      "local": "09:40:00",
+      "slotStart": "09:40:00",
+      "closedDay": null
+    },
+    {
+      "local": "11:29:59",
+      "slotStart": "11:20:00",
+      "closedDay": null
+    },
+    {
+      "local": "11:30:00",
+      "slotStart": null,
+      "closedDay": null
+    },
+    {
+      "local": "12:59:59",
+      "slotStart": null,
+      "closedDay": null
+    },
+    {
+      "local": "13:00:00",
+      "slotStart": "13:00:00",
+      "closedDay": null
+    },
+    {
+      "local": "14:56:59",
+      "slotStart": "14:50:00",
+      "closedDay": null
+    },
+    {
+      "local": "14:57:00",
+      "slotStart": null,
+      "closedDay": null
+    },
+    {
+      "local": "15:00:00",
+      "slotStart": null,
+      "closedDay": null
+    },
+    {
+      "local": "15:00:01",
+      "slotStart": null,
+      "closedDay": null
+    }
+  ],
+  "sample": [
+    {
+      "name": "both fresh",
+      "readDelayMs": 0,
+      "rows": 2,
+      "base": 2,
+      "up": 1,
+      "down": 1,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": {
+        "up": 1,
+        "down": 1,
+        "pct": 50,
+        "observed": 2
+      }
+    },
+    {
+      "name": "one stale",
+      "readDelayMs": 14000,
+      "rows": 2,
+      "base": 2,
+      "up": 0,
+      "down": 1,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": {
+        "up": 0,
+        "down": 1,
+        "pct": 0,
+        "observed": 1
+      }
+    },
+    {
+      "name": "both stale",
+      "readDelayMs": 16000,
+      "rows": 2,
+      "base": 2,
+      "up": null,
+      "down": null,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": null
+    },
+    {
+      "name": "five minutes",
+      "readDelayMs": 300000,
+      "rows": 2,
+      "base": 2,
+      "up": null,
+      "down": null,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": null
+    },
+    {
+      "name": "expired",
+      "readDelayMs": 600001,
+      "rows": 2,
+      "base": 0,
+      "up": null,
+      "down": null,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": null
+    },
+    {
+      "name": "missing price",
+      "readDelayMs": 0,
+      "rows": 2,
+      "base": 1,
+      "up": 1,
+      "down": 0,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": {
+        "up": 1,
+        "down": 0,
+        "pct": 100,
+        "observed": 1
+      }
+    },
+    {
+      "name": "empty",
+      "readDelayMs": 0,
+      "rows": 0,
+      "base": 0,
+      "up": null,
+      "down": null,
+      "quoteWindowMs": 15000,
+      "mood": "未判定",
+      "homepage": null
+    }
+  ]
+}

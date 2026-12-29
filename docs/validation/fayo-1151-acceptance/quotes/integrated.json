@@ -1,0 +1,586 @@
+{
+  "source": "synthetic; original server ingest, dashboard, independent card projection and UI selectors, no transport",
+  "tests": 36,
+  "failed": 0,
+  "out": [
+    {
+      "caseName": "original",
+      "readAt": 1798509720000,
+      "dashboardPrice": 10,
+      "dashboardAt": 1798509719000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 10.00 · tencent · 10:01:59 · 未完成多源核验"
+          },
+          "current": 10,
+          "currentAt": 1798509719000,
+          "base": null,
+          "reason": null,
+          "expected": 10,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 10.00 · tencent · 10:01:59 · 未完成多源核验"
+          },
+          "current": 10,
+          "currentAt": 1798509719000,
+          "base": null,
+          "reason": null,
+          "expected": 10,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 10.00 · tencent · 10:01:59 · 未完成多源核验"
+          },
+          "current": 10,
+          "currentAt": 1798509719000,
+          "base": null,
+          "reason": null,
+          "expected": 10,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "newFocus",
+      "readAt": 1798509725000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509724000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "expiredBaseTick",
+      "readAt": 1798509740000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509739000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:19 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509739000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:19 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509739000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:19 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509739000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "lateOlder",
+      "readAt": 1798509725000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509724000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "focusConflict",
+      "readAt": 1798509725000,
+      "dashboardPrice": null,
+      "dashboardAt": null,
+      "veto": "conflict",
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "sameTickConflict",
+      "readAt": 1798509725000,
+      "dashboardPrice": null,
+      "dashboardAt": null,
+      "veto": "conflict",
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "reader",
+      "readAt": 1798509725000,
+      "dashboardPrice": 10,
+      "dashboardAt": 1798509719000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "base": "10 分钟基础价 · 仅供观察10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价 · 10 分钟基础价 10.00 · tencent · 10:01:59 · 仅供观察"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": 10,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "base": "10 分钟基础价 · 仅供观察10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价 · 10 分钟基础价 10.00 · tencent · 10:01:59 · 仅供观察"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": 10,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "base": "10 分钟基础价 · 仅供观察10.000.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价 · 10 分钟基础价 10.00 · tencent · 10:01:59 · 仅供观察"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": 10,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "snapshot",
+      "readAt": 1798509725000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509724000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "otherGeneration",
+      "readAt": 1798509725000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509724000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "cachedFocus",
+      "readAt": 1798509725000,
+      "dashboardPrice": 9.9,
+      "dashboardAt": 1798509724000,
+      "veto": null,
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情9.90-1.00%",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "独立观察 9.90 · tencent · 10:02:04 · 未完成多源核验"
+          },
+          "current": 9.9,
+          "currentAt": 1798509724000,
+          "base": null,
+          "reason": null,
+          "expected": 9.9,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "cachedFocusConflict",
+      "readAt": 1798509725000,
+      "dashboardPrice": null,
+      "dashboardAt": null,
+      "veto": "conflict",
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    },
+    {
+      "caseName": "cachedSameTickConflict",
+      "readAt": 1798509725000,
+      "dashboardPrice": null,
+      "dashboardAt": null,
+      "veto": "conflict",
+      "projected": {
+        "quant": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "auction": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        },
+        "intraday": {
+          "rendered": {
+            "current": "当前行情待核验",
+            "record": "原记录价（非当前行情）10.000.00%",
+            "tianshu": "尚无独立当前源端报价"
+          },
+          "current": null,
+          "currentAt": null,
+          "base": null,
+          "reason": "尚无独立当前源端报价",
+          "expected": null,
+          "pass": true
+        }
+      }
+    }
+  ]
+}

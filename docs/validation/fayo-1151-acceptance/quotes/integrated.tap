@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: MD36 pace only a new verified public monitor response in the current continuous window
+ok 1 - MD36 pace only a new verified public monitor response in the current continuous window
+  ---
+  duration_ms: 167.435277
+  type: 'test'
+  ...
+# Subtest: MD36 a joined wire cannot set a second monitor deadline
+ok 2 - MD36 a joined wire cannot set a second monitor deadline
+  ---
+  duration_ms: 25.045468
+  type: 'test'
+  ...
+# Subtest: MD10 MD13 MD36 22 focus quotes use fair slots while five Eastmoney page workers share the same budget
+ok 3 - MD10 MD13 MD36 22 focus quotes use fair slots while five Eastmoney page workers share the same budget
+  ---
+  duration_ms: 513.457895
+  type: 'test'
+  ...
+# Subtest: C03 FD182 FD191 a veto quarantines an open pool and every reread, then only a newer authorized focus appears
+ok 4 - C03 FD182 FD191 a veto quarantines an open pool and every reread, then only a newer authorized focus appears
+  ---
+  duration_ms: 340.488666
+  type: 'test'
+  ...
+# Subtest: C03 FD182 FD191 both display windows obey the shortest limit when a repeated tick arrives after the scan
+ok 5 - C03 FD182 FD191 both display windows obey the shortest limit when a repeated tick arrives after the scan
+  ---
+  duration_ms: 51.31474
+  type: 'test'
+  ...
+# Subtest: C03 same-generation duplicate or missing dashboard evidence cannot override an independent quote
+ok 6 - C03 same-generation duplicate or missing dashboard evidence cannot override an independent quote
+  ---
+  duration_ms: 10.478554
+  type: 'test'
+  ...
+# Subtest: C03 withdrawal cannot reappear as a 10-minute base after a newer valid focus print
+ok 7 - C03 withdrawal cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 36.81137
+  type: 'test'
+  ...
+# Subtest: C03 shortened cannot reappear as a 10-minute base after a newer valid focus print
+ok 8 - C03 shortened cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 19.00208
+  type: 'test'
+  ...
+# Subtest: C03 volumeConflict cannot reappear as a 10-minute base after a newer valid focus print
+ok 9 - C03 volumeConflict cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 26.015551
+  type: 'test'
+  ...
+# Subtest: C03 priceConflict cannot reappear as a 10-minute base after a newer valid focus print
+ok 10 - C03 priceConflict cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 48.240348
+  type: 'test'
+  ...
+# Subtest: C03 closing auction with no base keeps the veto and the shortest current-only receipt
+ok 11 - C03 closing auction with no base keeps the veto and the shortest current-only receipt
+  ---
+  duration_ms: 75.747451
+  type: 'test'
+  ...
+# Subtest: C03 non-dashboard withdrawal invalidates only the matching open receipt, with no price or private fields
+ok 12 - C03 non-dashboard withdrawal invalidates only the matching open receipt, with no price or private fields
+  ---
+  duration_ms: 27.932085
+  type: 'test'
+  ...
+# Subtest: STR06 C03 only sourceTradeDate may use an exact same-day compact provider date
+ok 13 - STR06 C03 only sourceTradeDate may use an exact same-day compact provider date
+  ---
+  duration_ms: 29.557362
+  type: 'test'
+  ...
+# Subtest: STR06 C03 mixed outer and nested source dates must agree before a receipt can confirm or withdraw an earlier tick
+ok 14 - STR06 C03 mixed outer and nested source dates must agree before a receipt can confirm or withdraw an earlier tick
+  ---
+  duration_ms: 152.270727
+  type: 'test'
+  ...
+# Subtest: STR06 C03 malformed dates, conflicts and expired or unauthorized receipts still veto a compact same-day claim
+ok 15 - STR06 C03 malformed dates, conflicts and expired or unauthorized receipts still veto a compact same-day claim
+  ---
+  duration_ms: 59.834172
+  type: 'test'
+  ...
+# Subtest: STR06 C03 a same-day compact withdrawal blocks an older tick only for the original provider and day
+ok 16 - STR06 C03 a same-day compact withdrawal blocks an older tick only for the original provider and day
+  ---
+  duration_ms: 25.707619
+  type: 'test'
+  ...
+# Subtest: C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+ok 17 - C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+  ---
+  duration_ms: 10.516045
+  type: 'test'
+  ...
+# Subtest: C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+ok 18 - C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+  ---
+  duration_ms: 6.75616
+  type: 'test'
+  ...
+# Subtest: C02 retains a separate distribution when only the local risk clock is invalid
+ok 19 - C02 retains a separate distribution when only the local risk clock is invalid
+  ---
+  duration_ms: 14.463291
+  type: 'test'
+  ...
+# Subtest: MD36 a slow wire followed by a fast wire cannot compress two scheduled receipts
+ok 20 - MD36 a slow wire followed by a fast wire cannot compress two scheduled receipts
+  ---
+  duration_ms: 4.068408
+  type: 'test'
+  ...
+# Subtest: MD36 no evidence, invalid ages, late callbacks and a stalled producer cannot extend a subsequent round
+ok 21 - MD36 no evidence, invalid ages, late callbacks and a stalled producer cannot extend a subsequent round
+  ---
+  duration_ms: 2.388334
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1580.442102

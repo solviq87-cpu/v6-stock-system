@@ -1,0 +1,16 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -7323,10 +7323,11 @@
+ function ztFollowOf(code) {
+   if (!code) return null;
+   const now = Date.now(), ds = (typeof todayStr === 'function') ? todayStr() : '';
+-  if (!_ztRoleCache.map || now - _ztRoleCache.t > 60000 || _ztRoleCache.day !== ds) {
++  if (!_ztRoleCache.map || now - _ztRoleCache.t > 60000 || _ztRoleCache.day !== ds ||
++      _ztRoleCache.groups !== S.ztBySector || _ztRoleCache.sourceDay !== S.ztDay) {
+     let m = null;
+     try { m = buildZTRoleMap(); } catch (e) { m = null; }
+-    _ztRoleCache = { t: now, day: ds, map: m };
++    _ztRoleCache = { t: now, day: ds, map: m, groups: S.ztBySector, sourceDay: S.ztDay };
+   }
+   const r = _ztRoleCache.map && _ztRoleCache.map.get(code);
+   if (!r) return null;                          // 不在今日涨停池：与跟风无关，不拦

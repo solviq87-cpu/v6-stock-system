@@ -1,0 +1,342 @@
+[
+  {
+    "width": 390,
+    "phase": 150,
+    "base": 3300,
+    "old": "3200.00",
+    "current": "3300.00",
+    "sourceAgeAtAck": 485,
+    "elapsed": 4738,
+    "ackToStateRequest": 4141,
+    "timing": {
+      "requestToEnd": 137,
+      "endToFrame": 150
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 4100,
+    "base": 3301,
+    "old": "3300.00",
+    "current": "3301.00",
+    "sourceAgeAtAck": 461,
+    "elapsed": 1036,
+    "ackToStateRequest": 389,
+    "timing": {
+      "requestToEnd": 120,
+      "endToFrame": 180
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 2300,
+    "base": 3302,
+    "old": "3301.00",
+    "current": "3302.00",
+    "sourceAgeAtAck": 461,
+    "elapsed": 2583,
+    "ackToStateRequest": 2109,
+    "timing": {
+      "requestToEnd": 122,
+      "endToFrame": 79
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 900,
+    "base": 3303,
+    "old": "3302.00",
+    "current": "3303.00",
+    "sourceAgeAtAck": 455,
+    "elapsed": 3956,
+    "ackToStateRequest": 3675,
+    "timing": {
+      "requestToEnd": 35,
+      "endToFrame": 103
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 3500,
+    "base": 3304,
+    "old": "3303.00",
+    "current": "3304.00",
+    "sourceAgeAtAck": 455,
+    "elapsed": 1560,
+    "ackToStateRequest": 1255,
+    "timing": {
+      "requestToEnd": 27,
+      "endToFrame": 117
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 4500,
+    "base": 3305,
+    "old": "3304.00",
+    "current": "3305.00",
+    "sourceAgeAtAck": 463,
+    "elapsed": 553,
+    "ackToStateRequest": 317,
+    "timing": {
+      "requestToEnd": 51,
+      "endToFrame": 63
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 1100,
+    "base": 3306,
+    "old": "3305.00",
+    "current": "3306.00",
+    "sourceAgeAtAck": 461,
+    "elapsed": 3915,
+    "ackToStateRequest": 3717,
+    "timing": {
+      "requestToEnd": 37,
+      "endToFrame": 61
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 2900,
+    "base": 3307,
+    "old": "3306.00",
+    "current": "3307.00",
+    "sourceAgeAtAck": 459,
+    "elapsed": 2269,
+    "ackToStateRequest": 1941,
+    "timing": {
+      "requestToEnd": 37,
+      "endToFrame": 88
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 500,
+    "base": 3308,
+    "old": "3307.00",
+    "current": "3308.00",
+    "sourceAgeAtAck": 466,
+    "elapsed": 4459,
+    "ackToStateRequest": 4186,
+    "timing": {
+      "requestToEnd": 36,
+      "endToFrame": 73
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 390,
+    "phase": 3200,
+    "base": 3309,
+    "old": "3308.00",
+    "current": "3309.00",
+    "sourceAgeAtAck": 465,
+    "elapsed": 1882,
+    "ackToStateRequest": 1544,
+    "timing": {
+      "requestToEnd": 46,
+      "endToFrame": 97
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 150,
+    "base": 3300,
+    "old": "3200.00",
+    "current": "3300.00",
+    "sourceAgeAtAck": 456,
+    "elapsed": 5208,
+    "ackToStateRequest": 4377,
+    "timing": {
+      "requestToEnd": 46,
+      "endToFrame": 132
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 4100,
+    "base": 3301,
+    "old": "3300.00",
+    "current": "3301.00",
+    "sourceAgeAtAck": 460,
+    "elapsed": 1831,
+    "ackToStateRequest": 175,
+    "timing": {
+      "requestToEnd": 147,
+      "endToFrame": 790
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 2300,
+    "base": 3302,
+    "old": "3301.00",
+    "current": "3302.00",
+    "sourceAgeAtAck": 465,
+    "elapsed": 2123,
+    "ackToStateRequest": 1051,
+    "timing": {
+      "requestToEnd": 40,
+      "endToFrame": 273
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 900,
+    "base": 3303,
+    "old": "3302.00",
+    "current": "3303.00",
+    "sourceAgeAtAck": 460,
+    "elapsed": 4032,
+    "ackToStateRequest": 3050,
+    "timing": {
+      "requestToEnd": 50,
+      "endToFrame": 223
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 3500,
+    "base": 3304,
+    "old": "3303.00",
+    "current": "3304.00",
+    "sourceAgeAtAck": 457,
+    "elapsed": 2417,
+    "ackToStateRequest": 549,
+    "timing": {
+      "requestToEnd": 51,
+      "endToFrame": 1035
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 4500,
+    "base": 3305,
+    "old": "3304.00",
+    "current": "3305.00",
+    "sourceAgeAtAck": 470,
+    "elapsed": 4568,
+    "ackToStateRequest": 3719,
+    "timing": {
+      "requestToEnd": 53,
+      "endToFrame": 233
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 1100,
+    "base": 3306,
+    "old": "3305.00",
+    "current": "3306.00",
+    "sourceAgeAtAck": 459,
+    "elapsed": 4651,
+    "ackToStateRequest": 3073,
+    "timing": {
+      "requestToEnd": 57,
+      "endToFrame": 750
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 2900,
+    "base": 3307,
+    "old": "3306.00",
+    "current": "3307.00",
+    "sourceAgeAtAck": 464,
+    "elapsed": 1173,
+    "ackToStateRequest": 596,
+    "timing": {
+      "requestToEnd": 30,
+      "endToFrame": 65
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 500,
+    "base": 3308,
+    "old": "3307.00",
+    "current": "3308.00",
+    "sourceAgeAtAck": 456,
+    "elapsed": 4822,
+    "ackToStateRequest": 3890,
+    "timing": {
+      "requestToEnd": 38,
+      "endToFrame": 468
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "width": 1280,
+    "phase": 3200,
+    "base": 3309,
+    "old": "3308.00",
+    "current": "3309.00",
+    "sourceAgeAtAck": 465,
+    "elapsed": 1978,
+    "ackToStateRequest": 888,
+    "timing": {
+      "requestToEnd": 101,
+      "endToFrame": 707
+    },
+    "failure": null,
+    "errors": [],
+    "blocked": []
+  }
+]

@@ -1,0 +1,695 @@
+{
+  "patched": false,
+  "sha": "b2704df11009c71d2f2a99e7f50339cf87352e5b",
+  "type": "isolated application, no network providers or real messages",
+  "scenario": "2026-12-29 10:17 Asia/Shanghai",
+  "planEmpty": {
+    "ok": true,
+    "date": null,
+    "applyDate": null,
+    "time": null,
+    "cand": 0,
+    "universeN": 0,
+    "missKline": 0,
+    "plan": null,
+    "text": null,
+    "message": "═══ 🗓️ 次日作战计划 · 下一交易日 ═══\n研究条件场景；价位为生成时输入，适用日现价与成交资格须重新核实。\n今日无可操作标的：候选 0 只里没有一只达到 55 分门槛。\n宁可空仓，也不凑数。\n生成于 - - · 适用于 下一交易日（候选0只 · K线充足0只）"
+  },
+  "private": {
+    "settings": {
+      "ok": true,
+      "revision": 0,
+      "private": {
+        "configured": true,
+        "ownerBound": true,
+        "masked": "[masked]",
+        "hasSecret": false,
+        "status": "configured"
+      },
+      "diagnostics": {
+        "private": {
+          "source": "environment",
+          "reason": "configured-unverified",
+          "secretSource": "none",
+          "connection": "not-verified",
+          "deviceReceipt": "unknown"
+        }
+      },
+      "continuity": {
+        "strictRequired": false,
+        "explicitDirectory": true
+      }
+    },
+    "cache": "no-store",
+    "viewerSettings": 403,
+    "viewerLogs": 403,
+    "projected": [
+      {
+        "title": "隔离记录0",
+        "status": "queued",
+        "deliveryStatus": "queued",
+        "receiverConfirmed": false
+      },
+      {
+        "title": "隔离记录1",
+        "status": "⚠️ 送达结果未知(私密)",
+        "deliveryStatus": "unconfirmed",
+        "receiverConfirmed": false
+      },
+      {
+        "title": "隔离记录2",
+        "status": "✅ 已送达(私密)",
+        "deliveryStatus": "gateway-accepted",
+        "receiverConfirmed": false
+      },
+      {
+        "title": "隔离记录3",
+        "status": "🔒 私密未送达·不外发",
+        "deliveryStatus": "not-sent",
+        "receiverConfirmed": false
+      }
+    ],
+    "acceptedOnly": [
+      "隔离记录2"
+    ],
+    "prefs": [
+      {
+        "name": "prefLevel",
+        "value": "全部信号",
+        "disabled": false
+      },
+      {
+        "name": "prefQuiet",
+        "value": "夜间静默（00:30–08:30）",
+        "disabled": false
+      },
+      {
+        "name": "prefCap",
+        "value": "15",
+        "disabled": false
+      },
+      {
+        "name": "prefDigest",
+        "value": "冷却 30 分钟",
+        "disabled": false
+      }
+    ],
+    "card": "C25\n私密飞书状态\n配置版本 0\n折叠\n私密飞书\n已配置 · 所有者绑定已核验\n所有者绑定\n已核验\n签名\n未设置\n配置来源\n部署环境\n连接状态\n已读取配置，尚无本次连接验证\n今日外发与普通提醒上限\n今日外发 2（含结果未知） · 普通提醒 上限 15 条/天\n设置明细 · 版本 0 · 可写\n重新读取通道状态\n\n仅显示状态，通道由私有部署环境管理。\n\n技术详情（数据入口 / 编号）",
+    "logs": "2026-12-29 10:16:55 北京时间\t隔离记录0\n隔离记录0\n\t飞书·私密\t已排队 · 尚未取得网关回执\t\n2026-12-29 10:16:54 北京时间\t隔离记录1\n隔离记录1\n\t飞书·私密\t投递状态未知 · 设备未确认\t\n2026-12-29 10:16:53 北京时间\t隔离记录2\n隔离记录2\n\t飞书·私密\t服务商已接收 · 设备未确认\t\n2026-12-29 10:16:52 北京时间\t隔离记录3\n隔离记录3\n\t飞书·私密\t已拦截 · 未外发\t"
+  },
+  "review": {
+    "sameDay": {
+      "http": 200,
+      "requested": "2026-11-20",
+      "day": "2026-11-20",
+      "status": "selected",
+      "rows": 1,
+      "ok": true,
+      "matchesSaved": true,
+      "matchesFreeze": true,
+      "canTrade": false,
+      "canNotify": false
+    },
+    "wrongDirectory": {
+      "http": 200,
+      "requested": "2026-11-23",
+      "day": "2026-11-23",
+      "status": "unavailable",
+      "rows": 0,
+      "ok": true,
+      "matchesSaved": false,
+      "matchesFreeze": false,
+      "canTrade": false,
+      "canNotify": false
+    },
+    "workspace": {
+      "status": 422,
+      "ok": false,
+      "error": "研究查询、输入或私有档案校验失败，原档案保留"
+    }
+  },
+  "news": [
+    {
+      "asOf": 1798510614000,
+      "total": 0,
+      "hits600000": 0,
+      "hits600001": 0,
+      "futureRejected": true,
+      "rows": []
+    },
+    {
+      "asOf": 1798510615000,
+      "total": 1,
+      "hits600000": 1,
+      "hits600001": 0,
+      "futureRejected": true,
+      "rows": [
+        {
+          "id": "REF",
+          "source": "fixture-source",
+          "publishedAt": "2026-12-29 10:16:52 北京时间",
+          "receivedAt": "2026-12-29 10:16:55 北京时间",
+          "important": true,
+          "url": null
+        }
+      ]
+    },
+    {
+      "asOf": 1798510618000,
+      "total": 2,
+      "hits600000": 0,
+      "hits600001": 1,
+      "futureRejected": true,
+      "rows": [
+        {
+          "id": "REF",
+          "source": "fixture-source",
+          "publishedAt": "2026-12-29 10:16:52 北京时间",
+          "receivedAt": "2026-12-29 10:16:58 北京时间",
+          "important": true,
+          "url": null
+        }
+      ]
+    }
+  ],
+  "browser": {
+    "name": "Chromium",
+    "version": "156.0.8078.79",
+    "width": 375
+  },
+  "errors": [],
+  "blocked": [],
+  "defaultHome": {
+    "path": "/m",
+    "visible": true,
+    "text": "次日计划\n未判定\n折叠\n次日计划未下发（未判定），不以演示计划填充。\n决策中心\n按交易日复盘",
+    "style": "stamp warn"
+  },
+  "cards": [
+    {
+      "id": "C23",
+      "scenario": "",
+      "ms": 804,
+      "trace": [
+        [
+          "/api/learn-status",
+          200,
+          233
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          235
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          235
+        ],
+        [
+          "/api/decision-center",
+          200,
+          240
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          249
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200,
+          610
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          762
+        ]
+      ],
+      "text": "学习流水日期（仅切换历史学习记录，样本统计和影子状态仍为本次读取值） \n当日（默认）\n2026-12-29\n部分未接通\n服务未接受本次读取，请核对查询条件\n原始复盘\n复盘日 2026-12-28\n原始复盘\n冻结状态 no-freeze\n原始复盘\n查阅截至 2026/12/29 10:17:00（北京时间 · 1798510620000）\n入选\n当日没有冻结名单，入选数量未知\n独立发布\n当日未取得独立发布档案\n学习进度\n暂无已登记学习记录\n总记录\n0\n待回验\n0\n已成熟记录\n0\n无效证据\n0\n历史回测\n0\n事后样本\n0\n统计范围\n成熟标签不代表实际收益或交易依据\n查阅范围\n以下为当前状态，不计入冻结日表现\n只读提示\n只读呈现：本卡只读取决策与复盘档案，不下单、不改账户、不发通知；券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）。\n决策中心\n2026-12-29 · 计算 2026/12/29 10:17:00 · 非交易时段\n市场环境\n谨慎 · 市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。 · 不可考虑参与 · 仓位上限 0.0% · 缺项 同日市场宽度、同日同口径涨跌停家数、同日封板率\n当期入选\n已休市，等待有效决策时段 · 入选数未知\n扫描回执\n状态 unconfirmed · 结果 session-closed\n决策说明\n当前不在已确认的连续竞价时段，历史行情保留在研究区。；市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。；当前没有源端策略候选。\n账户摘要\n读于 2026/12/29 10:17:00（北京时间）\n确认成交持仓\n0 个持仓期 · 最近成交时点未知\n精选模拟账本\n已核现存 0 条\n预选模拟账本\n已核现存 0 条\n私密通知\n回执不可读（未知）\n选股复盘摘要\n2026-12-28 · 状态 no-freeze · 入选数未知\n券商到账\n券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）\n学习日报 · 有效样本\n已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数\n学习日报 · 剔除情况\n纳入 0 · 无效 0 · 作废 0 · 事后 0 · 退役 0 · 待成熟 0\n学习日报 · 当前规律（非今日新增）\n未取得规律榜单 · 今日新增/掉出规律未判定 · 待后台补齐\n学习日报 · 当日新增样本\n未判定 · 尚无处理记录，不计入当日新增\n学习日报 · 因子衰减与淘汰\n未判定 · 待后台补齐\n学习日报 · 候选验证\n历史频率校验（非独立样本外验证）· 融合样本 0 · 就绪 否 · 候选级验证明细未判定 · 待后台补齐\n学习日报 · 学习完成时间\n尚无处理记录 · 学习完成时间未判定 · 全市场学习入库日 未判定 · 落盘 未判定\n学习日报 · 可切换日期\n2026-12-29（仅 learnHistory 已有记录的日期；按日日报存档实体未判定 · 待后台补齐）\n学习日报 · 历史学习记录（2026-12-29）\n2026-12-29 隔离 可用学习流水\nlearnall\n未知\nfused.ok\ntrue\nfused.report.rows\n5 项\nfused.report.fusedN\n0\nfused.report.ready\nfalse\nfused.report.target\nup3Next\nfused.report.asOf\n1798510620000\nfused.report.kin",
+      "showsHistory": true
+    },
+    {
+      "id": "C23",
+      "scenario": "fail",
+      "ms": 334,
+      "trace": [
+        [
+          "/api/decision-center/pick-review",
+          503,
+          85
+        ],
+        [
+          "/api/learn-status",
+          200,
+          110
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          111
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          111
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          111
+        ],
+        [
+          "/api/decision-center",
+          200,
+          122
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          308
+        ]
+      ],
+      "text": "服务暂不可用，请稍后再试",
+      "showsHistory": false
+    },
+    {
+      "id": "C23",
+      "scenario": "denied",
+      "ms": 322,
+      "trace": [
+        [
+          "/api/decision-center/pick-review",
+          403,
+          81
+        ],
+        [
+          "/api/learn-status",
+          200,
+          125
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          127
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          127
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          127
+        ],
+        [
+          "/api/decision-center",
+          200,
+          127
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          305
+        ]
+      ],
+      "text": "当前身份无权读取这项数据，其他页面仍可使用",
+      "showsHistory": false
+    },
+    {
+      "id": "C23",
+      "scenario": "slow",
+      "ms": 1286,
+      "trace": [
+        [
+          "/api/learn-status",
+          200,
+          123
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          137
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          138
+        ],
+        [
+          "/api/decision-center",
+          200,
+          146
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200,
+          474
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          607
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          1266
+        ]
+      ],
+      "text": "学习流水日期（仅切换历史学习记录，样本统计和影子状态仍为本次读取值） \n当日（默认）\n2026-12-29\n部分未接通\n服务未接受本次读取，请核对查询条件\n原始复盘\n复盘日 2026-12-28\n原始复盘\n冻结状态 no-freeze\n原始复盘\n查阅截至 2026/12/29 10:17:00（北京时间 · 1798510620000）\n入选\n当日没有冻结名单，入选数量未知\n独立发布\n当日未取得独立发布档案\n学习进度\n暂无已登记学习记录\n总记录\n0\n待回验\n0\n已成熟记录\n0\n无效证据\n0\n历史回测\n0\n事后样本\n0\n统计范围\n成熟标签不代表实际收益或交易依据\n查阅范围\n以下为当前状态，不计入冻结日表现\n只读提示\n只读呈现：本卡只读取决策与复盘档案，不下单、不改账户、不发通知；券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）。\n决策中心\n2026-12-29 · 计算 2026/12/29 10:17:00 · 非交易时段\n市场环境\n谨慎 · 市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。 · 不可考虑参与 · 仓位上限 0.0% · 缺项 同日市场宽度、同日同口径涨跌停家数、同日封板率\n当期入选\n已休市，等待有效决策时段 · 入选数未知\n扫描回执\n状态 unconfirmed · 结果 session-closed\n决策说明\n当前不在已确认的连续竞价时段，历史行情保留在研究区。；市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。；当前没有源端策略候选。\n账户摘要\n读于 2026/12/29 10:17:00（北京时间）\n确认成交持仓\n0 个持仓期 · 最近成交时点未知\n精选模拟账本\n已核现存 0 条\n预选模拟账本\n已核现存 0 条\n私密通知\n回执不可读（未知）\n选股复盘摘要\n2026-12-28 · 状态 no-freeze · 入选数未知\n券商到账\n券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）\n学习日报 · 有效样本\n已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数\n学习日报 · 剔除情况\n纳入 0 · 无效 0 · 作废 0 · 事后 0 · 退役 0 · 待成熟 0\n学习日报 · 当前规律（非今日新增）\n未取得规律榜单 · 今日新增/掉出规律未判定 · 待后台补齐\n学习日报 · 当日新增样本\n未判定 · 尚无处理记录，不计入当日新增\n学习日报 · 因子衰减与淘汰\n未判定 · 待后台补齐\n学习日报 · 候选验证\n历史频率校验（非独立样本外验证）· 融合样本 0 · 就绪 否 · 候选级验证明细未判定 · 待后台补齐\n学习日报 · 学习完成时间\n尚无处理记录 · 学习完成时间未判定 · 全市场学习入库日 未判定 · 落盘 未判定\n学习日报 · 可切换日期\n2026-12-29（仅 learnHistory 已有记录的日期；按日日报存档实体未判定 · 待后台补齐）\n学习日报 · 历史学习记录（2026-12-29）\n2026-12-29 隔离 可用学习流水\nlearnall\n未知\nfused.ok\ntrue\nfused.report.rows\n5 项\nfused.report.fusedN\n0\nfused.report.ready\nfalse\nfused.report.target\nup3Next\nfused.report.asOf\n1798510620000\nfused.report.kin",
+      "showsHistory": true
+    },
+    {
+      "id": "C19",
+      "ms": 170,
+      "trace": [
+        [
+          "/api/research/news-evidence",
+          200,
+          102
+        ],
+        [
+          "/api/research/deep/capital-policy",
+          200,
+          102
+        ],
+        [
+          "/api/holdings",
+          200,
+          102
+        ]
+      ],
+      "text": "C19\n政策事件与新闻公告\n已结构化读取 · 2026-12-29 10:17:00 北京时间\n折叠\n筛选公告 · 证券、标题、来源、范围、日期、类型\n\n档案截至 2026-12-29 10:17:00 北京时间 · 已读 2/2 版 · 匹配当前事件 1 条 · 已读事件最近接收 2026-12-29 10:16:58 北京时间。仅筛已读范围，未命中不代表无风险。标题分类仅供核对，未认证行业关联、适用交易日或实时覆盖。\n\n重点核对 · 股权变动 · 隔离公告·减持\n\n政策阶段与证据覆盖\n\n证据范围 · 版本记录 2 条 · 当前事件 1 · 已撤回 0 · 未知 1\n\n可作研究支持 · 0 条 · 独立来源未核验（同文转载不重复计数）\n\n文本覆盖 · 合格声明 0 · 不同原文 0 · 重复声明 0\n\n时点完整性 · 发布时间/接收时点未知 0 条 · 政策分类未判定 · 实时检出未判定\n\n用途边界 · 仅研究证据 · 不交易 · 不通知 · 不训练\n\n政策阶段 · 暂无已归档政策阶段证据（取得原文、可知时间与关联证券后展示）\n\n重读政策与新闻证据读取时点 2026-12-29 10:17:00 北京时间\n技术详情（数据入口 / 编号）"
+    },
+    {
+      "id": "C37",
+      "scenario": "",
+      "ms": 1072,
+      "trace": [
+        [
+          "/api/learn-status",
+          200,
+          193
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          195
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          197
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          198
+        ],
+        [
+          "/api/decision-center",
+          200,
+          202
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200,
+          647
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          992
+        ]
+      ],
+      "text": "部分未接通\n服务未接受本次读取，请核对查询条件\n原始复盘\n复盘日 2026-12-28\n原始复盘\n冻结状态 no-freeze\n原始复盘\n查阅截至 2026/12/29 10:17:00（北京时间 · 1798510620000）\n入选\n当日没有冻结名单，入选数量未知\n独立发布\n当日未取得独立发布档案\n查阅范围\n以下为当前状态，不计入冻结日表现\n只读提示\n只读呈现：本卡只读取决策与复盘档案，不下单、不改账户、不发通知；券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）。\n决策中心\n2026-12-29 · 计算 2026/12/29 10:17:00 · 非交易时段\n市场环境\n谨慎 · 市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。 · 不可考虑参与 · 仓位上限 0.0% · 缺项 同日市场宽度、同日同口径涨跌停家数、同日封板率\n当期入选\n已休市，等待有效决策时段 · 入选数未知\n扫描回执\n状态 unconfirmed · 结果 session-closed\n决策说明\n当前不在已确认的连续竞价时段，历史行情保留在研究区。；市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。；当前没有源端策略候选。\n账户摘要\n读于 2026/12/29 10:17:00（北京时间）\n确认成交持仓\n0 个持仓期 · 最近成交时点未知\n精选模拟账本\n已核现存 0 条\n预选模拟账本\n已核现存 0 条\n私密",
+      "showsHistory": true
+    },
+    {
+      "id": "C20",
+      "scenario": "",
+      "ms": 621,
+      "trace": [
+        [
+          "/api/strategy/dashboard",
+          200,
+          107
+        ],
+        [
+          "/api/reference-strategy-stats",
+          200,
+          108
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          110
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200,
+          597
+        ]
+      ],
+      "text": "原始候选归属 · 不推测缺失标注\n十四条待独立归属\n八字口诀待独立归属\nGPT 五策略待独立归属\nPython 三轮待独立归属\n归属批次\n没有可核对的原批次标注\n原始交易日\n未知\n候选扫描完成\n日期未知\n统计读取\n2026/12/29 10:17:00\n取样行数\n0\n候选池原行数\n0\n抽取范围\n全部候选记录\n已归属去重证券\n未知\n未归属或身份无效\n0\n来源\n候选池的原策略标注\n\n暂无四套策略的可核验独立归属。\n\n策略与因子评价 · 正式/影子权重与审批\n独立发布范围已读分组 0/0 · 2026-12-29 10:17:00 北京时间\n策略评价未判定 · 待后台补齐（未取得策略成熟证据）\n正式权重（现行评分）未判定 · 待后台补齐\n影子候选权重未判定 · 待后台补齐（仅有候选状态，无权重数值；未经验证不修改正式策略）\n权重变更前后与原因未判定 · 待后台补齐\n审批状态未自动晋级 · 真实审批流未判定 · 待后台补齐\n因子评价未判定 · 待后台补齐（命中/样本/胜率/收益/回撤/排名/环境适用性均无真实字段）\n本地因子表入口历史K线样本因子表（训练样本/胜率95%区间/盈亏比/大亏比例/研究权重）为本地导入计算、非后台因子评价层；入口 /nova/index.html#/lab/learning（历史K线样本），导入 CSV 后在本机计算，不发送服务器\n市场环境未判定\n策略引擎 · 未校准分值不代表胜率\n读取时点\n2026/12/29 10:17:00\n原始指标时点\n未知\n市场状态",
+      "showsHistory": false
+    },
+    {
+      "id": "C21",
+      "scenario": "",
+      "ms": 286,
+      "trace": [
+        [
+          "/api/research/agent-status",
+          200,
+          150
+        ],
+        [
+          "/api/research/capabilities",
+          200,
+          154
+        ],
+        [
+          "/api/research/learning-runtime",
+          200,
+          276
+        ]
+      ],
+      "text": "研究预检\n读取时间 · 2026/12/29 10:17:00\n研究预检\n研究试验 · 私有研究任务未配置\n研究预检\n本地模型 · 未启用\n研究预检\n推理验证 · 未验证\n研究预检\n生产就绪 · 未验证\n研究预检\n最近研究周期 · 无记录\n研究预检\n本次服务进程内上次通过预检 · 无记录\n研究预检\n研究后台工作进程 · 当前 0，准入上限 2 · 单次检查的 V8 老生代限额 192 MiB\n研究预检\n下一步 · 配置私有研究任务\n样本外验证\n未取得与本次输入和模型对应的验证报告\n公开因子注册表 · 20日收益与量变相关\nid qlib_cord20 · 版本 1.0.0 · 公式 PearsonCorr20(close/lag(close), log(1+volume/lag(volume))) · 最少日线 21 · 所需字段 close、volume · 单位 correlation · 方向 unverified（未验证不作信号） · 许可 MIT\n公开因子注册表 · 20日成交量增减平衡\nid qlib_vsumd20 · 版本 1.0.0 · 公式 sum20(volume-lag(volume))/sum20(abs(volume-lag(volume))) · 最少日线 21 · 所需字段 volume · 单位 ratio · 方向 unverified（未验证不作信号） · 许可 MIT\n公开因子注册表 · 20日量加权绝对收益离散度\nid qlib_wvma",
+      "showsHistory": false
+    },
+    {
+      "id": "C24",
+      "scenario": "",
+      "ms": 164,
+      "trace": [],
+      "text": "请先从机会池或搜索打开个股",
+      "showsHistory": false
+    },
+    {
+      "id": "C23",
+      "scenario": "no-market",
+      "ms": 865,
+      "trace": [
+        [
+          "/api/learn-status",
+          200,
+          116
+        ],
+        [
+          "/api/learnall-status",
+          200,
+          120
+        ],
+        [
+          "/api/learn-fused",
+          200,
+          124
+        ],
+        [
+          "/api/decision-center",
+          200,
+          134
+        ],
+        [
+          "/api/research/agent-status",
+          200,
+          137
+        ],
+        [
+          "/api/decision-center/pick-review",
+          200,
+          582
+        ],
+        [
+          "/api/decision-center/account-summary",
+          200,
+          828
+        ]
+      ],
+      "text": "部分未接通\n服务未接受本次读取，请核对查询条件\n原始复盘\n复盘日 2026-12-28\n原始复盘\n冻结状态 no-freeze\n原始复盘\n查阅截至 2026/12/29 10:17:00（北京时间 · 1798510620000）\n入选\n当日没有冻结名单，入选数量未知\n独立发布\n当日未取得独立发布档案\n学习进度\n暂无已登记学习记录\n总记录\n0\n待回验\n0\n已成熟记录\n0\n无效证据\n0\n历史回测\n0\n事后样本\n0\n统计范围\n成熟标签不代表实际收益或交易依据\n查阅范围\n以下为当前状态，不计入冻结日表现\n只读提示\n只读呈现：本卡只读取决策与复盘档案，不下单、不改账户、不发通知；券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）。\n决策中心\n2026-12-29 · 计算 2026/12/29 10:17:00 · 非交易时段\n市场环境\n谨慎 · 市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。 · 不可考虑参与 · 仓位上限 0.0% · 缺项 同日市场宽度、同日同口径涨跌停家数、同日封板率\n当期入选\n已休市，等待有效决策时段 · 入选数未知\n扫描回执\n状态 unconfirmed · 结果 session-closed\n决策说明\n当前不在已确认的连续竞价时段，历史行情保留在研究区。；市场依据待核验：缺少同日市场宽度、同日同口径涨跌停家数、同日封板率，暂不形成买入候选。；当前没有源端策略候选。\n账户摘要\n读于 2026/12/29 10:17:00（北京时间）\n确认成交持仓\n0 个持仓期 · 最近成交时点未知\n精选模拟账本\n已核现存 0 条\n预选模拟账本\n已核现存 0 条\n私密通知\n回执不可读（未知）\n选股复盘摘要\n2026-12-28 · 状态 no-freeze · 入选数未知\n券商到账\n券商实际到账未知（未取得原始券商回执，恒未知；不以人工记录或模拟账本替代）\n学习日报 · 有效样本\n已成熟 0 条记录 · 待回验 0 · 总记录 0 · 未核独立样本数\n学习日报 · 剔除情况\n纳入 0 · 无效 0 · 作废 0 · 事后 0 · 退役 0 · 待成熟 0\n学习日报 · 当前规律（非今日新增）\n未取得规律榜单 · 今日新增/掉出规律未判定 · 待后台补齐\n学习日报 · 当日新增样本\n未判定 · 尚无处理记录，不计入当日新增\n学习日报 · 因子衰减与淘汰\n未判定 · 待后台补齐\n学习日报 · 候选验证\n历史频率校验（非独立样本外验证）· 融合样本 0 · 就绪 否 · 候选级验证明细未判定 · 待后台补齐\n学习日报 · 学习完成时间\n尚无处理记录 · 学习完成时间未判定 · 全市场学习入库日 未判定 · 落盘 未判定\n学习日报 · 可切换日期\nlearnHistory 无可识别日期记录（按日日报存档未判定 · 待后台补齐）\n学习日报 · 历史学习记录（2026-12-29）\n2026-12-29 暂无记录（按日日报存档未判定 · 待后台补齐）\nlearnall\n未知\nfused.ok\ntrue\nfused.report.rows\n5 项\nfused.report.fusedN\n0\nfused.report.ready\nfalse\nfused.report.target\nup3Next\nfused.report.asOf\n1798510620000\nfused.report.kind\nhistorical-event-frequency\nfused.report.calibrationC",
+      "showsHistory": false
+    }
+  ],
+  "plans": [
+    {
+      "kind": "ok",
+      "input": {
+        "date": "2026-12-28",
+        "applyDate": "2026-12-29",
+        "cand": 1,
+        "plan": {
+          "picked": [
+            {
+              "name": "隔离标的",
+              "code": "600000",
+              "entry": [
+                9,
+                10
+              ],
+              "stop": 8
+            }
+          ]
+        }
+      },
+      "mobile": {
+        "path": "/m",
+        "visible": true,
+        "text": "次日计划\n2026-12-29 适用\n折叠\n生成 2026-12-28 · 候选 1 只 · 主推 1 只：隔离标的 600000 进场 9,10 失效 8\n决策中心\n按交易日复盘",
+        "style": "stamp ready"
+      },
+      "nova": {
+        "overview": {
+          "summary": "生成日 2026-12-28 · 适用 2026-12-29 · 计划 1 只：隔离标的 600000",
+          "invalid": "失效位（原计划参考）：8.00 元"
+        },
+        "detail": "生成日 2026-12-28 · 适用 2026-12-29隔离标的 600000主计划 · 评分 未判定 · 板块 未判定 / 资金 未判定 / 量比 未判定 / 技术 未判定 / 纪律 未判定候选研究身份未判定 · 后端未返回 candidateFactor / promotionEligible / shadowWorkerEligible，不推断为正式策略生成时状态 · 未核验历史参考区间 9.00 ～ 10.00 · 失效参考 8.00 · 目标参考 —依据：未返回风险：未返回风险，不代表无风险确认条件：未返回失效条件：未返回展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。"
+      }
+    },
+    {
+      "kind": "conflict",
+      "input": {
+        "date": "2026-12-28",
+        "applyDate": "2026-12-29",
+        "cand": 1,
+        "plan": {
+          "picked": [
+            {
+              "name": "隔离标的",
+              "code": "600000",
+              "entry": [
+                9,
+                10
+              ],
+              "stop": 8,
+              "symbol": "600001",
+              "participationPlan": {
+                "code": "600001"
+              }
+            }
+          ]
+        }
+      },
+      "mobile": {
+        "path": "/m",
+        "visible": true,
+        "text": "次日计划\n2026-12-29 适用\n折叠\n生成 2026-12-28 · 候选 1 只 · 主推 1 只：隔离标的 600000 进场 9,10 失效 8\n决策中心\n按交易日复盘",
+        "style": "stamp ready"
+      },
+      "nova": {
+        "overview": {
+          "summary": "生成日 2026-12-28 · 适用 2026-12-29 · 计划 1 只：隔离标的 600000",
+          "invalid": "失效位（原计划参考）：8.00 元"
+        },
+        "detail": "生成日 2026-12-28 · 适用 2026-12-29证券编号缺失或冲突，不展示该条计划。展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。"
+      }
+    },
+    {
+      "kind": "wrongDay",
+      "input": {
+        "date": "2026-12-28",
+        "applyDate": "2026-12-27",
+        "cand": 1,
+        "plan": {
+          "picked": [
+            {
+              "name": "隔离标的",
+              "code": "600000",
+              "entry": [
+                9,
+                10
+              ],
+              "stop": 8
+            }
+          ]
+        }
+      },
+      "mobile": {
+        "path": "/m",
+        "visible": true,
+        "text": "次日计划\n2026-12-27 适用\n折叠\n生成 2026-12-28 · 候选 1 只 · 主推 1 只：隔离标的 600000 进场 9,10 失效 8\n决策中心\n按交易日复盘",
+        "style": "stamp ready"
+      },
+      "nova": {
+        "overview": {
+          "summary": "生成日 2026-12-28 · 适用 2026-12-27 · 计划 1 只：隔离标的 600000",
+          "invalid": "失效位（原计划参考）：8.00 元"
+        },
+        "detail": "计划日期冲突，暂停展示，待核对原计划。"
+      }
+    },
+    {
+      "kind": "missing",
+      "input": {
+        "date": "2026-12-28",
+        "plan": null
+      },
+      "mobile": {
+        "path": "/m",
+        "visible": true,
+        "text": "次日计划\n2026-12-28 适用\n折叠\n生成 2026-12-28 · 候选 未判定 只 · 主推 0 只（无主推，不凑数）\n决策中心\n按交易日复盘",
+        "style": "stamp warn"
+      },
+      "nova": {
+        "overview": {
+          "summary": "生成日 2026-12-28 · 适用 下一交易日（日期待核验） · 计划 0 只（未列入选或未返回名单，待核验）",
+          "invalid": "失效条件未判定 · 原计划未提供条件或价位，仍需注意风险"
+        },
+        "detail": "生成日 2026-12-28 · 适用 下一交易日（日期待核验）◌缺少可核验计划，不能判定为零命中展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。"
+      }
+    },
+    {
+      "kind": "zero",
+      "input": {
+        "date": "2026-12-28",
+        "applyDate": "2026-12-29",
+        "cand": 1,
+        "plan": {
+          "picked": []
+        }
+      },
+      "mobile": {
+        "path": "/m",
+        "visible": true,
+        "text": "次日计划\n2026-12-29 适用\n折叠\n生成 2026-12-28 · 候选 1 只 · 主推 0 只（无主推，不凑数）\n决策中心\n按交易日复盘",
+        "style": "stamp warn"
+      },
+      "nova": {
+        "overview": {
+          "summary": "生成日 2026-12-28 · 适用 2026-12-29 · 计划 0 只（未列入选或未返回名单，待核验）",
+          "invalid": "失效条件未判定 · 原计划未提供条件或价位，仍需注意风险"
+        },
+        "detail": "生成日 2026-12-28 · 适用 2026-12-29◌本次记录未列入选股票，需核实扫描范围展示现有模型计划，价位为生成时参考；需结合下一交易日新行情确认，未确认时不执行。"
+      }
+    }
+  ],
+  "noMarketWithPlan": {
+    "path": "/m",
+    "visible": true,
+    "text": "次日计划\n未判定\n折叠\n次日计划未下发（未判定），不以演示计划填充。\n决策中心\n按交易日复盘",
+    "style": "stamp warn"
+  }
+}

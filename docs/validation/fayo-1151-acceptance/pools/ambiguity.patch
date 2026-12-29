@@ -1,0 +1,56 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -22664,13 +22664,28 @@
+   // 连板高度：涨停池≥1板；扩展的题材强势股显式0板（未涨停但带动性强，同样可评龙一/龙二/中军）
+   const lbOf = boardHeight;
+   if (arr.some(x=>lbOf(x)===null)) return {map, leader:null, mid:null, deputy:null, incomplete:true};
+-  const sorted = [...arr].sort((a, b) =>
+-    lbOf(b) - lbOf(a) || (b.amount || 0) - (a.amount || 0));
+-  const leader = sorted[0];
+-  const deputy = sorted.slice(1).find(x => lbOf(x) >= 2) || null; // 龙二：除龙头外最高连板且≥2板
+-  const rest = sorted.slice(1).filter(x => x !== deputy);
+-  const mid = rest.sort((a, b) => (b.amount || 0) - (a.amount || 0))[0] || null;
+-  for (const x of arr) map.set(x.code, x === leader ? 'leader' : (x === deputy ? 'deputy' : (x === mid ? 'mid' : 'follow')));
++  // Ordering in the provider response is not a measure of sector leadership.
++  function uniqueBest(rows, byHeight) {
++    if (!rows.length) return null;
++    const height = byHeight ? Math.max(...rows.map(lbOf)) : null;
++    const peers = byHeight ? rows.filter(x => lbOf(x) === height) : rows;
++    if (peers.length === 1) return peers[0];
++    if (peers.some(x => !Number.isFinite(x.amount) || x.amount <= 0)) return null;
++    const max = Math.max(...peers.map(x => x.amount));
++    const winners = peers.filter(x => x.amount === max);
++    return winners.length === 1 ? winners[0] : null;
++  }
++  const leader = uniqueBest(arr, true);
++  if (!leader) return {map, leader, mid:null, deputy:null, incomplete:true};
++  map.set(leader.code, 'leader');
++  const seconds = arr.filter(x => x !== leader && lbOf(x) >= 2);
++  const deputy = uniqueBest(seconds, true);
++  if (seconds.length && !deputy) return {map, leader, mid:null, deputy, incomplete:true};
++  if (deputy) map.set(deputy.code, 'deputy');
++  const rest = arr.filter(x => x !== leader && x !== deputy);
++  const mid = uniqueBest(rest, false);
++  if (rest.length && !mid) return {map, leader, mid, deputy, incomplete:true};
++  for (const x of rest) map.set(x.code, x === mid ? 'mid' : 'follow');
+   return { map, leader, mid, deputy };
+ }
+ // 板块强势股扩展（题材带动性评定）：未涨停但涨幅≥2%或主力净流入>0 的成分股，limitUpCount=0 参与角色评定
+@@ -23066,7 +23081,7 @@
+       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
+       sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
+       breakCount: z.breakCount ?? null, sealAmount: observedSeal,
+-      turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
++      turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role ?? null,
+       ..._funds,
+       prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
+       probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,
+@@ -23284,7 +23299,7 @@
+       pct: (z.pct != null && isFinite(Number(z.pct))) ? +Number(z.pct).toFixed(1) : null,
+         sector: z.sector, sectorZT, sealRatio: observedRatio==null?null:+observedRatio.toFixed(2), sealStrength,
+         breakCount: z.breakCount ?? null, sealAmount: observedSeal,
+-        turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role || 'follow',
++        turnover: z.turnover ?? null, floatCap: z.floatCap ?? null, role: role ?? null,
+         ..._funds,
+         prob, fused: useProb, delta: _fz.delta, src: _fz.src || '',
+         probKind: _fz.modelKind, fusedKind: _fz.valueKind, eventTarget: _fz.target, calibrationCertified: false, _fz,

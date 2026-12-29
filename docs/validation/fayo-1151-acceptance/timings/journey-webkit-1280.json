@@ -1,0 +1,2374 @@
+{
+  "engine": "webkit",
+  "width": 1280,
+  "hubs": [
+    {
+      "hub": "home",
+      "elapsed": 389
+    },
+    {
+      "hub": "opp",
+      "elapsed": 442
+    },
+    {
+      "hub": "stock",
+      "elapsed": 712
+    },
+    {
+      "hub": "push",
+      "elapsed": 382
+    },
+    {
+      "hub": "assets",
+      "elapsed": 226
+    },
+    {
+      "hub": "detect",
+      "elapsed": 682
+    },
+    {
+      "hub": "account",
+      "elapsed": 413
+    },
+    {
+      "hub": "research",
+      "elapsed": 637
+    },
+    {
+      "hub": "advanced",
+      "elapsed": 287
+    }
+  ],
+  "cards": [
+    {
+      "id": "C01",
+      "view": "home",
+      "name": "刷新与时点状态胶囊",
+      "elapsed": 91,
+      "dom": {
+        "visible": true,
+        "buttons": [
+          [
+            "✕",
+            true
+          ],
+          [
+            "立即读取后台行情",
+            true
+          ],
+          [
+            "暂停本地展示",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C02",
+      "view": "home",
+      "name": "市场脉冲",
+      "elapsed": 165,
+      "dom": {
+        "visible": true,
+        "stamp": "行情 · 指数报价已过期",
+        "buttons": [
+          [
+            "指数图 ›",
+            true
+          ],
+          [
+            "上证3200.00+0.00%",
+            true
+          ],
+          [
+            "深成3201.00+1.00%",
+            true
+          ],
+          [
+            "创业板3202.00+2.00%",
+            true
+          ],
+          [
+            "科创503203.00+3.00%",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C03",
+      "view": "opp",
+      "name": "机会池（22池）",
+      "anchor": "catalog-C03",
+      "elapsed": 106,
+      "dom": {
+        "visible": true,
+        "stamp": "未判定",
+        "buttons": [
+          [
+            "精选",
+            true
+          ],
+          [
+            "盘中命中",
+            true
+          ],
+          [
+            "趋势",
+            true
+          ],
+          [
+            "连板接力",
+            true
+          ],
+          [
+            "系统精选",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C04",
+      "view": "opp",
+      "name": "竞价复盘",
+      "anchor": "catalog-C04",
+      "elapsed": 106,
+      "dom": {
+        "visible": true,
+        "stamp": "竞价复盘 · 真实接口",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "重读竞价复盘",
+            true
+          ],
+          [
+            "竞价强势预览（dry，不发送）",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C05",
+      "view": "stock",
+      "name": "全局搜索",
+      "elapsed": 103,
+      "dom": {
+        "visible": true,
+        "buttons": []
+      },
+      "requests": []
+    },
+    {
+      "id": "C06",
+      "view": "stock",
+      "name": "个股详情",
+      "elapsed": 264,
+      "dom": {
+        "visible": true,
+        "stamp": "原始报价时点未知",
+        "buttons": [
+          [
+            "← 返回列表",
+            true
+          ],
+          [
+            "日K",
+            true
+          ],
+          [
+            "周K",
+            true
+          ],
+          [
+            "月K",
+            true
+          ],
+          [
+            "年K",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C07",
+      "view": "push",
+      "name": "自动推送偏好与实发",
+      "anchor": "catalog-C07",
+      "elapsed": 225,
+      "dom": {
+        "visible": true,
+        "stamp": "自动推送已关闭",
+        "buttons": [
+          [
+            "保存推送偏好",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C08",
+      "view": "assets",
+      "name": "持仓资产簿",
+      "anchor": "catalog-C08",
+      "elapsed": 165,
+      "dom": {
+        "visible": true,
+        "stamp": "真实持仓登记",
+        "buttons": [
+          [
+            "新增持仓",
+            true
+          ],
+          [
+            "静默 · 锁仓",
+            true
+          ],
+          [
+            "清空持仓…",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C09",
+      "view": "assets",
+      "name": "风控巡检",
+      "anchor": "catalog-C09",
+      "elapsed": 119,
+      "dom": {
+        "visible": true,
+        "stamp": "风控状态 · live",
+        "buttons": [
+          [
+            "立即巡检并提醒",
+            true
+          ],
+          [
+            "重读风控与交叉风险",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C10",
+      "view": "assets",
+      "name": "模拟盘",
+      "anchor": "catalog-C10",
+      "elapsed": 216,
+      "dom": {
+        "visible": true,
+        "stamp": "A 跟踪已开启 · B 跟踪已开启",
+        "buttons": [
+          [
+            "暂停 / 继续",
+            true
+          ],
+          [
+            "重置 / 改本金…",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C11",
+      "view": "push",
+      "name": "推送记录与回执",
+      "anchor": "catalog-C11",
+      "elapsed": 68,
+      "dom": {
+        "visible": true,
+        "stamp": "自动触发 · 投递追踪",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "全部",
+            true
+          ],
+          [
+            "网关受理",
+            true
+          ],
+          [
+            "失败或未发",
+            true
+          ],
+          [
+            "结果未知",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C12",
+      "view": "detect",
+      "name": "检测中心",
+      "anchor": "catalog-C12",
+      "elapsed": 248,
+      "dom": {
+        "visible": true,
+        "stamp": "live 只读检测",
+        "buttons": [
+          [
+            "一键全面检测",
+            true
+          ],
+          [
+            "刷新同批",
+            true
+          ],
+          [
+            "刷新同批",
+            true
+          ],
+          [
+            "刷新同批",
+            true
+          ],
+          [
+            "刷新同批",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C13",
+      "view": "account",
+      "name": "身份与访问",
+      "anchor": "catalog-C13",
+      "elapsed": 272,
+      "dom": {
+        "visible": true,
+        "stamp": "所有者",
+        "buttons": [
+          [
+            "重读身份",
+            true
+          ],
+          [
+            "退出当前会话",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/lock/devices",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C14",
+      "view": "account",
+      "name": "口令安全（修改密码）",
+      "anchor": "catalog-C14",
+      "elapsed": 32,
+      "dom": {
+        "visible": true,
+        "stamp": "高敏感",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "发送验证码",
+            true
+          ],
+          [
+            "确认修改所有者口令（模拟）",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/lock/devices",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C15",
+      "view": "account",
+      "name": "设备授权与管理",
+      "anchor": "catalog-C15",
+      "elapsed": 149,
+      "dom": {
+        "visible": true,
+        "stamp": "已授权 1 台",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "生成授权码",
+            true
+          ],
+          [
+            "撤销",
+            true
+          ],
+          [
+            "清理旧设备…",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/lock/devices",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C16",
+      "view": "account",
+      "name": "找回手机",
+      "anchor": "catalog-C16",
+      "elapsed": 201,
+      "dom": {
+        "visible": true,
+        "stamp": "未绑定",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "更换手机号…",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/lock/devices",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C17",
+      "view": "opp",
+      "name": "板块主线与指数",
+      "anchor": "catalog-C17",
+      "elapsed": 599,
+      "load": 1354,
+      "text": "数据不完整 未留存 2026-12-29 带来源、人民币单位与实际取得时间的板块快照；本次读取不触发补采 无可核验的同日板块主力净额 同日腾讯指数已核对 0 / 4，缺项未使用其他交易日补齐 核验交易日 2026-12-29",
+      "dom": {
+        "visible": true,
+        "stamp": "60 秒周期",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "按行业关键词查公告",
+            true
+          ],
+          [
+            "查看板块联动与参考指数",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/state",
+        "/api/strategy/dashboard",
+        "/api/reference-indexes",
+        "/api/decision-sector-context"
+      ]
+    },
+    {
+      "id": "C18",
+      "view": "opp",
+      "name": "ETF 及大资金",
+      "anchor": "catalog-C18",
+      "elapsed": 497,
+      "dom": {
+        "visible": true,
+        "stamp": "只读研究",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C19",
+      "view": "opp",
+      "name": "政策事件与新闻公告",
+      "anchor": "catalog-C19",
+      "elapsed": 199,
+      "dom": {
+        "visible": true,
+        "stamp": "部分未判定 · boot",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "重读政策与新闻证据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C20",
+      "view": "research",
+      "name": "策略竞争",
+      "anchor": "catalog-C20",
+      "elapsed": 271,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C21",
+      "view": "research",
+      "name": "AI 研究与因子",
+      "anchor": "catalog-C21",
+      "elapsed": 136,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C22",
+      "view": "research",
+      "name": "历史回测",
+      "anchor": "catalog-C22",
+      "elapsed": 507,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/state"
+      ]
+    },
+    {
+      "id": "C23",
+      "view": "research",
+      "name": "复盘进化与学习",
+      "anchor": "catalog-C23",
+      "elapsed": 61,
+      "load": 1228,
+      "text": "学习流水日期（仅切换历史学习记录，样本统计和影子状态仍为本次读取值） 当日（默认） 2026-12-29 部分未接通 服务未接受本次读取，请核对查询条件 原始复盘 复盘日 2026-12-28 原始复盘 冻结状态 no-freeze 原始复盘 查阅截至 2026/12/29 10:17:37（北京时间 · 1798510657041） 入选 当日没",
+      "dom": {
+        "visible": true,
+        "stamp": "部分未接通 · 2026-12-29 10:17:37 北京时间",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ],
+          [
+            "打开次日成绩单",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/decision-center/pick-review",
+        "/api/decision-center",
+        "/api/decision-center/account-summary",
+        "/api/learn-status",
+        "/api/learnall-status",
+        "/api/learn-fused",
+        "/api/research/agent-status"
+      ]
+    },
+    {
+      "id": "C24",
+      "view": "research",
+      "name": "研究档案",
+      "anchor": "catalog-C24",
+      "elapsed": 825,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C25",
+      "view": "push",
+      "name": "私密飞书状态",
+      "anchor": "catalog-C25",
+      "elapsed": 200,
+      "dom": {
+        "visible": true,
+        "stamp": "配置版本 0",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "重新读取通道状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C26",
+      "view": "research",
+      "name": "数据采集与研究证据",
+      "anchor": "catalog-C26",
+      "elapsed": 178,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "运行决策链",
+            true
+          ],
+          [
+            "读取市场宽度",
+            true
+          ],
+          [
+            "读取板块关联目录",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C27",
+      "view": "advanced",
+      "name": "权威账本",
+      "anchor": "catalog-C27",
+      "elapsed": 148,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C28",
+      "view": "advanced",
+      "name": "风险证据导入",
+      "anchor": "catalog-C28",
+      "elapsed": 221,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C29",
+      "view": "advanced",
+      "name": "36 规则",
+      "anchor": "catalog-C29",
+      "elapsed": 295,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 中",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C30",
+      "view": "advanced",
+      "name": "自适应与完整实验",
+      "anchor": "catalog-C30",
+      "elapsed": 177,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 中高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C31",
+      "view": "advanced",
+      "name": "缓存磁盘实验",
+      "anchor": "catalog-C31",
+      "elapsed": 365,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C32",
+      "view": "advanced",
+      "name": "模型运行与容量检测",
+      "anchor": "catalog-C32",
+      "elapsed": 319,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 中",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C33",
+      "view": "advanced",
+      "name": "系统就绪与版本",
+      "anchor": "catalog-C33",
+      "elapsed": 475,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 中",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C34",
+      "view": "advanced",
+      "name": "受控源码",
+      "anchor": "catalog-C34",
+      "elapsed": 324,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C35",
+      "view": "advanced",
+      "name": "发布收件箱",
+      "anchor": "catalog-C35",
+      "elapsed": 322,
+      "dom": {
+        "visible": true,
+        "stamp": "危险级别 高",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实状态",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C36",
+      "view": "account",
+      "name": "外观与本机偏好",
+      "anchor": "catalog-C36",
+      "elapsed": 66,
+      "dom": {
+        "visible": true,
+        "stamp": "仅本机",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "跟随系统",
+            true
+          ],
+          [
+            "浅色 · 冷白纸面",
+            true
+          ],
+          [
+            "深色 · 深空蓝黑（默认）",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/lock/devices",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C37",
+      "view": "home",
+      "name": "决策中心与每日选股复盘",
+      "anchor": "catalog-C37",
+      "elapsed": 461,
+      "load": 917,
+      "text": "部分未接通 服务未接受本次读取，请核对查询条件 原始复盘 复盘日 2026-12-28 原始复盘 冻结状态 no-freeze 原始复盘 查阅截至 2026/12/29 10:18:03（北京时间 · 1798510683733） 入选 当日没有冻结名单，入选数量未知 独立发布 当日未取得独立发布档案 查阅范围 以下为当前状态，不计入冻结日表现 只",
+      "dom": {
+        "visible": true,
+        "stamp": "部分未接通 · 2026-12-29 10:18:04 北京时间",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取决策与复盘",
+            true
+          ],
+          [
+            "按交易日复盘",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/decision-center/pick-review",
+        "/api/decision-center",
+        "/api/decision-center/account-summary",
+        "/api/learn-status",
+        "/api/learnall-status",
+        "/api/learn-fused",
+        "/api/research/agent-status"
+      ]
+    },
+    {
+      "id": "C38",
+      "view": "home",
+      "name": "机会雷达与异动盯盘",
+      "anchor": "catalog-C38",
+      "elapsed": 123,
+      "load": 949,
+      "text": "数据不完整 该交易日没有留存雷达快照 异动行情未返回 异动状态 已取得 · 2026-12-29 10:18:06 北京时间 命中 / 已判定 0 / 6 · 本页 0 只 · 展示 0 只 判定覆盖 6 / 6 · 缺日线 0 · 未处理 0 行情快照时点 2026-12-29 10:17:01 北京时间 回包说明 近 3 个交易日累计涨幅，候选",
+      "dom": {
+        "visible": true,
+        "stamp": "数据不完整 · 10:18:06",
+        "buttons": [
+          [
+            "查看雷达快照与接收记录",
+            true
+          ]
+        ]
+      },
+      "requests": [
+        "/api/opportunity-radar",
+        "/api/fast-stock-moves",
+        "/api/opportunity-radar/receiver",
+        "/api/abnormal-move"
+      ]
+    },
+    {
+      "id": "C39",
+      "view": "research",
+      "name": "投资助手",
+      "anchor": "catalog-C39",
+      "elapsed": 289,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    },
+    {
+      "id": "C40",
+      "view": "research",
+      "name": "证据工作台与深度研究",
+      "anchor": "catalog-C40",
+      "elapsed": 92,
+      "dom": {
+        "visible": true,
+        "stamp": "待读取",
+        "buttons": [
+          [
+            "折叠",
+            true
+          ],
+          [
+            "读取真实数据",
+            true
+          ]
+        ]
+      },
+      "requests": []
+    }
+  ],
+  "pools": [
+    {
+      "cycle": 0,
+      "key": "ranked",
+      "elapsed": 272,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 2026-12-29 · 系统精选数量待核验，收盘观察不计入策略入选",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "quant",
+      "elapsed": 627,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "收到 6 行，已评估 0 只，扫描范围未齐，条件5未参与判定，无效报价 6 行。命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/quant-picks"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "matches",
+      "elapsed": 579,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "量化六条件扫描快照尚未发布，命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/v6/matches"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "scan",
+      "elapsed": 247,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "conditions",
+      "elapsed": 277,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "intraday",
+      "elapsed": 452,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/intraday-strong"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "auction",
+      "elapsed": 330,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/auction-resonance"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "preseal",
+      "elapsed": 1032,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "当日涨停池待确认 · 保留记录，待复核 读取结果 · 未核实 · 2026-12-29 未判定 · 未取得完整扫描回执 · 2026-12-29 · 当日涨停池尚未确认",
+      "rows": 0,
+      "requests": [
+        "/api/preseal"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "shortline",
+      "elapsed": 1537,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 回执不完整或记录冲突 · 20261229 · 没有可核对的同批精选或预选记录，入选数量待核验。",
+      "rows": 0,
+      "requests": [
+        "/api/shortline"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "movement",
+      "elapsed": 574,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "focused",
+      "elapsed": 350,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "trend",
+      "elapsed": 227,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "wash",
+      "elapsed": 386,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+      "rows": 0,
+      "requests": [
+        "/api/wash-trend"
+      ]
+    },
+    {
+      "cycle": 0,
+      "key": "steady",
+      "elapsed": 223,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "smallyang",
+      "elapsed": 11,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "ztpre",
+      "elapsed": 249,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "pre",
+      "elapsed": 209,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "relay-first",
+      "elapsed": 269,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "relay-second",
+      "elapsed": 216,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "relay-next",
+      "elapsed": 253,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "buzhang",
+      "elapsed": 341,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 0,
+      "key": "limits",
+      "elapsed": 196,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "ranked",
+      "elapsed": 165,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 2026-12-29 · 系统精选数量待核验，收盘观察不计入策略入选",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "quant",
+      "elapsed": 328,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "收到 6 行，已评估 0 只，扫描范围未齐，条件5未参与判定，无效报价 6 行。命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/quant-picks"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "matches",
+      "elapsed": 394,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "量化六条件扫描快照尚未发布，命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/v6/matches"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "scan",
+      "elapsed": 297,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "conditions",
+      "elapsed": 183,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "intraday",
+      "elapsed": 594,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/intraday-strong"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "auction",
+      "elapsed": 617,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/auction-resonance"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "preseal",
+      "elapsed": 466,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "当日涨停池待确认 · 保留记录，待复核 读取结果 · 未核实 · 2026-12-29 未判定 · 未取得完整扫描回执 · 2026-12-29 · 当日涨停池尚未确认",
+      "rows": 0,
+      "requests": [
+        "/api/preseal"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "shortline",
+      "elapsed": 508,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 回执不完整或记录冲突 · 20261229 · 没有可核对的同批精选或预选记录，入选数量待核验。",
+      "rows": 0,
+      "requests": [
+        "/api/shortline"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "movement",
+      "elapsed": 10,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "focused",
+      "elapsed": 243,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "trend",
+      "elapsed": 304,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "wash",
+      "elapsed": 594,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+      "rows": 0,
+      "requests": [
+        "/api/wash-trend"
+      ]
+    },
+    {
+      "cycle": 1,
+      "key": "steady",
+      "elapsed": 237,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "smallyang",
+      "elapsed": 267,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "ztpre",
+      "elapsed": 13,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "pre",
+      "elapsed": 207,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "relay-first",
+      "elapsed": 12,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "relay-second",
+      "elapsed": 146,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "relay-next",
+      "elapsed": 228,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "buzhang",
+      "elapsed": 298,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 1,
+      "key": "limits",
+      "elapsed": 416,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "ranked",
+      "elapsed": 264,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 2026-12-29 · 系统精选数量待核验，收盘观察不计入策略入选",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "quant",
+      "elapsed": 958,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "收到 6 行，已评估 0 只，扫描范围未齐，条件5未参与判定，无效报价 6 行。命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/quant-picks",
+        "/api/state"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "matches",
+      "elapsed": 1062,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "量化六条件扫描快照尚未发布，命中数未知",
+      "rows": 0,
+      "requests": [
+        "/api/v6/matches",
+        "/api/state"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "scan",
+      "elapsed": 324,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "conditions",
+      "elapsed": 552,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "intraday",
+      "elapsed": 773,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/intraday-strong"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "auction",
+      "elapsed": 796,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "行情未就绪",
+      "rows": 0,
+      "requests": [
+        "/api/auction-resonance"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "preseal",
+      "elapsed": 1300,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "当日涨停池待确认 · 保留记录，待复核 读取结果 · 未核实 · 2026-12-29 未判定 · 未取得完整扫描回执 · 2026-12-29 · 当日涨停池尚未确认",
+      "rows": 0,
+      "requests": [
+        "/api/preseal"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "shortline",
+      "elapsed": 1471,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 回执不完整或记录冲突 · 20261229 · 没有可核对的同批精选或预选记录，入选数量待核验。",
+      "rows": 0,
+      "requests": [
+        "/api/shortline"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "movement",
+      "elapsed": 803,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "focused",
+      "elapsed": 497,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "trend",
+      "elapsed": 767,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "wash",
+      "elapsed": 884,
+      "ariaSelected": "true",
+      "status": "未发布",
+      "text": "尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+      "rows": 0,
+      "requests": [
+        "/api/wash-trend"
+      ]
+    },
+    {
+      "cycle": 2,
+      "key": "steady",
+      "elapsed": 986,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "smallyang",
+      "elapsed": 504,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "ztpre",
+      "elapsed": 774,
+      "ariaSelected": "true",
+      "status": "未运行",
+      "text": "本批次未运行（本次服务启动后）",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "pre",
+      "elapsed": 373,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "relay-first",
+      "elapsed": 846,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "relay-second",
+      "elapsed": 921,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "relay-next",
+      "elapsed": 584,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "buzhang",
+      "elapsed": 765,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执 · 后端未下发该池字段",
+      "rows": 0,
+      "requests": []
+    },
+    {
+      "cycle": 2,
+      "key": "limits",
+      "elapsed": 719,
+      "ariaSelected": "true",
+      "status": "未判定",
+      "text": "未判定 · 未取得完整扫描回执",
+      "rows": 0,
+      "requests": []
+    }
+  ],
+  "stocks": [
+    {
+      "code": "600000",
+      "search": 191,
+      "detail": 2231,
+      "chart": 2432,
+      "facts": {
+        "stockCode": "600000",
+        "stockPrice": "10.40",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "search": 192,
+      "detail": 567,
+      "chart": 883,
+      "facts": {
+        "stockCode": "600001",
+        "stockPrice": "10.41",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "search": 369,
+      "detail": 507,
+      "chart": 802,
+      "facts": {
+        "stockCode": "600002",
+        "stockPrice": "10.42",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间 · 历史",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "search": 151,
+      "detail": 556,
+      "chart": 730,
+      "facts": {
+        "stockCode": "600000",
+        "stockPrice": "10.40",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间 · 历史",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "search": 183,
+      "detail": 743,
+      "chart": 982,
+      "facts": {
+        "stockCode": "600001",
+        "stockPrice": "10.41",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间 · 历史",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "search": 149,
+      "detail": 872,
+      "chart": 1124,
+      "facts": {
+        "stockCode": "600002",
+        "stockPrice": "10.42",
+        "stockMeta": "行情时点随重点行情更新 · 证据时点 未知 · 来源时点 2026-12-29T02:18:55.028Z",
+        "stockStamp": "报价 2026-12-29 10:18:55 北京时间 · 历史",
+        "stockVolume": "tencent 报价成交量 15000 股 · 换手率 6% · 五日基准待核",
+        "stockRiskLine": "风险：快讯覆盖或证据不足，当前风险待核验 失效：以后端证据为准"
+      },
+      "requests": [
+        "/api/search",
+        "/api/analyze",
+        "/api/kline-marks",
+        "/api/stock-news-risk",
+        "/api/kline"
+      ]
+    }
+  ],
+  "charts": [
+    {
+      "code": "600000",
+      "key": "week",
+      "elapsed": 572,
+      "candles": 35,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-28 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-12-28 至 2026-12-29（2 根日线））",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "month",
+      "elapsed": 598,
+      "candles": 8,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-12-01 至 2026-12-29（29 根日线））",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "5m",
+      "elapsed": 610,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整5分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "15m",
+      "elapsed": 566,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整15分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "30m",
+      "elapsed": 494,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整30分钟区间，请点周期重试",
+      "requests": [
+        "/api/state",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "60m",
+      "elapsed": 496,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整60分钟区间，请点周期重试",
+      "requests": [
+        "/api/state",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600000",
+      "key": "day",
+      "elapsed": 444,
+      "candles": 60,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-29 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（日K · 复权口径待核实）",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "week",
+      "elapsed": 600,
+      "candles": 35,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-28 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-12-28 至 2026-12-29（2 根日线））",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "month",
+      "elapsed": 819,
+      "candles": 8,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-12-01 至 2026-12-29（29 根日线））",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "5m",
+      "elapsed": 443,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整5分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "15m",
+      "elapsed": 465,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整15分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "30m",
+      "elapsed": 128,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整30分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "60m",
+      "elapsed": 407,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整60分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600002",
+      "key": "day",
+      "elapsed": 463,
+      "candles": 60,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-29 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（日K · 复权口径待核实）",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "week",
+      "elapsed": 488,
+      "candles": 35,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-28 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-12-28 至 2026-12-29（2 根日线））",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "month",
+      "elapsed": 420,
+      "candles": 8,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-12-01 至 2026-12-29（29 根日线））",
+      "requests": [
+        "/api/state",
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "5m",
+      "elapsed": 524,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整5分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "15m",
+      "elapsed": 540,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整15分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "30m",
+      "elapsed": 279,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整30分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "60m",
+      "elapsed": 394,
+      "candles": 0,
+      "px": null,
+      "kb": "0px",
+      "readout": "2026-12-29 缺少完整60分钟区间，请点周期重试",
+      "requests": [
+        "/api/kline"
+      ]
+    },
+    {
+      "code": "600001",
+      "key": "day",
+      "elapsed": 338,
+      "candles": 60,
+      "px": 12.01,
+      "kb": "0px",
+      "readout": "最新一根 2026-12-29 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（日K · 复权口径待核实）",
+      "requests": [
+        "/api/kline"
+      ]
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "boot": {
+    "entry": "/",
+    "interactive": 3105,
+    "firstIndex": 3105,
+    "modules": 85,
+    "http": [
+      [
+        "/api/lock/status",
+        1433,
+        1435,
+        1435
+      ],
+      [
+        "/api/strategy/dashboard",
+        1465,
+        1631,
+        1631
+      ],
+      [
+        "/api/holdings",
+        1465,
+        1647,
+        1647
+      ],
+      [
+        "/api/state",
+        1465,
+        1702,
+        1708
+      ],
+      [
+        "/api/holdings/ops",
+        1466,
+        1666,
+        1666
+      ],
+      [
+        "/api/paper",
+        1466,
+        1697,
+        1701
+      ],
+      [
+        "/api/paper/ledger",
+        1466,
+        1702,
+        1703
+      ],
+      [
+        "/api/paper/execution-report",
+        1466,
+        1723,
+        1724
+      ],
+      [
+        "/api/decision-center",
+        1466,
+        1800,
+        1801
+      ],
+      [
+        "/api/learn-status",
+        1466,
+        1802,
+        1802
+      ],
+      [
+        "/api/learnall-status",
+        1466,
+        1803,
+        1804
+      ],
+      [
+        "/api/learn-fused",
+        1466,
+        1806,
+        1806
+      ],
+      [
+        "/api/research/agent-status",
+        1466,
+        1807,
+        1807
+      ],
+      [
+        "/api/research/risk-center",
+        1466,
+        2087,
+        2087
+      ],
+      [
+        "/api/risk-workbench",
+        1466,
+        2160,
+        2164
+      ],
+      [
+        "/api/paper/execution-score",
+        1466,
+        2174,
+        2174
+      ],
+      [
+        "/api/decision-center/pick-review",
+        1466,
+        2562,
+        2562
+      ],
+      [
+        "/api/decision-center/account-summary",
+        1466,
+        2704,
+        2705
+      ],
+      [
+        "/api/push-log",
+        1488,
+        1809,
+        1812
+      ],
+      [
+        "/api/config",
+        1489,
+        1819,
+        1819
+      ],
+      [
+        "/api/fast-stock-moves/watch",
+        1489,
+        1820,
+        1820
+      ],
+      [
+        "/api/diag",
+        1489,
+        1829,
+        1829
+      ],
+      [
+        "/api/system/readiness",
+        1489,
+        1843,
+        1843
+      ],
+      [
+        "/api/research/capabilities",
+        1489,
+        1845,
+        1848
+      ],
+      [
+        "/api/research/learning-runtime",
+        1489,
+        2052,
+        2053
+      ],
+      [
+        "/api/auction-log",
+        1489,
+        2059,
+        2060
+      ],
+      [
+        "/api/research/news-evidence",
+        1489,
+        2062,
+        2063
+      ],
+      [
+        "/api/quant-picks",
+        1788,
+        2102,
+        2102
+      ],
+      [
+        "/api/settings/feishu",
+        1788,
+        2108,
+        2108
+      ]
+    ],
+    "longTasks": null
+  },
+  "returned": "view-home",
+  "longTasks": [],
+  "summary": {
+    "pools": {
+      "n": 66,
+      "median": 373,
+      "p95": 1062,
+      "max": 1537
+    },
+    "charts": {
+      "n": 21,
+      "median": 488,
+      "p95": 610,
+      "max": 819
+    },
+    "cards": {
+      "n": 40,
+      "median": 200,
+      "p95": 507,
+      "max": 825
+    },
+    "search": {
+      "n": 6,
+      "median": 183,
+      "p95": 369,
+      "max": 369
+    },
+    "detail": {
+      "n": 6,
+      "median": 567,
+      "p95": 2231,
+      "max": 2231
+    }
+  }
+}

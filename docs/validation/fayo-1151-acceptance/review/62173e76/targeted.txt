@@ -1,0 +1,95 @@
+targeted
+ok 1 - C19 declaration linkage is local to the current Beijing day and to a complete declaration
+ok 2 - C19 uses each /api/holdings declared read even when no market quote is available
+ok 3 - C19 current-stock association uses the recorded code, never title text, suffix or index identity
+ok 4 - C19 same Beijing day applies to the archive cut, never backdating newly received evidence
+ok 5 - C19 follows the frozen page chain and the effective revision, without resurrecting removed securities
+ok 6 - C19 rejects malformed securities, permission drift and invalid publication clocks
+ok 7 - A reused list row cannot override an index or historical analysis receipt
+ok 8 - Show the most recent eligible bounded provider attempt, never a later successful request
+ok 9 - C19 首次接收只能来自同一来源公告的已读首版，不得用修订时间填补
+ok 10 - EV06 FD157 a different same-day analysis archive cannot authenticate the saved outcome
+ok 11 - C23 C37 misplaced complete journals cannot introduce a selected symbol or denominator
+ok 12 - FD155 FD156 FD157 the same symbol and freeze hash under a different day cannot return prices or outcomes
+ok 13 - C37 a misplaced journal cannot receive another outcome, even with a valid write guard
+ok 14 - C23 C37 valid event checksums cannot override conflicting original quote, market or outcome dates
+ok 15 - C23 C37 a relabelled response or inconsistent freeze and quote dates invalidate the selected table
+ok 16 - C23 completion requires a successful operation, independent of the historical diagnostic clock
+ok 17 - C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+ok 18 - authoritative gateway acceptance is distinct from device receipt and raw success text
+ok 19 - queued, blocked, not sent, failed, unknown and explicit internal records remain separate
+ok 20 - C11 distinguishes gateway rejection and exact timeouts without changing receipt filters or disclosing errors
+ok 21 - log time is not event, generation, send or receipt time, and dates are Shanghai dates
+ok 22 - notification time rejects normalized impossible civil dates and times instead of changing their day
+ok 23 - current private route requires a valid separate settings response; replicas never become writable
+ok 24 - private route overview never upgrades historical acceptance or unavailable settings to current connection or device proof
+ok 25 - configuration health signals a mismatch without replacing authoritative readiness or inferring delivery
+ok 26 - private configuration requires confirmed owner binding regardless of historical receipts or public flags
+ok 27 - latest read wins even if an aborted transport resolves late, and lower revisions cannot restore stale status
+ok 28 - session invalidation clears prior reads and updates subscribers after a new read
+ok 29 - failed configuration read cannot retain prior configured data or classify missing
+ok 30 - independent runtime failure withdraws only runtime evidence; successful settings stay visible
+ok 31 - old runtime readiness cannot establish owner binding after losing settings access
+ok 32 - re-entering after an unavailable read retries without waiting for the polling interval
+ok 33 - returning to a configuration view reads the latest revision even when the old read was ready
+ok 34 - leaving the last configuration view rejects a pending read from that view
+ok 35 - synchronous invalidation during loading cannot leave a dead flight blocking a normal retry
+ok 36 - leaving the last view during loading cancels the read before transport begins
+ok 37 - a consumer detached during initial paint does not start a request
+ok 38 - a throwing initial paint does not block a healthy subscriber or break cleanup
+ok 39 - reentrant forced refresh during loading keeps latest request deduplicated
+ok 40 - unfiltered channel diagnostics stay independent of the server-filtered sent list
+ok 41 - malformed and unavailable diagnostic/list slices fail independently without inventing empty history
+ok 42 - push receipt counters distinguish a filtered empty list from inconsistent evidence
+ok 43 - scoped plan detail requires the original delivery, trigger and matching observation
+ok 44 - channel card renders only private owner status and never displays a credential or mask
+ok 45 - plan detail cross-checks current and historical clocks, context and precheck state
+ok 46 - only the exact private Feishu endpoint is recognized without whitespace or redirects
+ok 47 - old public channel cannot be enabled or used for a private delivery
+ok 48 - legacy success projects gateway acceptance without rewriting durable dedup identity or asserting receipt
+ok 49 - uncertain, queued and locally blocked records retain different truthful delivery states
+ok 50 - plain log text, viewer state and unverified receiver labels cannot fabricate device confirmation
+ok 51 - original private self-test receipt fields recover accepted and unknown history without rewriting it
+ok 52 - private self-test success text cannot override missing, malformed or contradictory gateway evidence
+ok 53 - three-state sample counts reconcile and unknown is never counted as delivered
+ok 54 - historical fields and nested provider messages are sanitized on a copy only
+# tests 54
+# pass 54
+# fail 0
+# skipped 0
+# duration_ms 5516.037603
+
+more
+ok 1 - C37 SYS06 a source notification veto preserves the observation but creates no private trigger
+ok 2 - C37 receipt expiry is checked at commit and queue recheck, without rewriting the recorded trigger
+ok 3 - C37 conditional-order notification ownership preserves denials and rechecks after persistence
+ok 4 - C37 replaying the same print after restart cannot drop a veto or lengthen a deadline
+ok 5 - C23 preserves the two percentages emitted by mineRules, including rates below 1%
+ok 6 - C23 distinguishes a valid 0% from missing, invalid and denominator-free rates
+ok 7 - C23 keeps both historical targets visible in the five-rule summary
+ok 8 - stockCard fields show only present flow/caps and label the rest
+ok 9 - stockCard missing fields stay 未判定, never fabricated
+ok 10 - home command: same-day distribution beside labelled turnover
+ok 11 - home command missing data stays 未判定
+ok 12 - pool group folding persists via localStorage-shaped storage
+ok 13 - wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+# tests 13
+# pass 13
+# fail 0
+# skipped 0
+# duration_ms 2033.363121
+
+after
+ok 1 - C23 completion requires a successful operation, independent of the historical diagnostic clock
+ok 2 - C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+ok 3 - stockCard fields show only present flow/caps and label the rest
+ok 4 - stockCard missing fields stay 未判定, never fabricated
+ok 5 - home command: same-day distribution beside labelled turnover
+ok 6 - home command missing data stays 未判定
+ok 7 - pool group folding persists via localStorage-shaped storage
+ok 8 - wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+# tests 8
+# pass 8
+# fail 0
+# skipped 0
+# duration_ms 653.295397

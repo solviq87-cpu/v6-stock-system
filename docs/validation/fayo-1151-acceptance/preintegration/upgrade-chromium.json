@@ -1,0 +1,141 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "width": 390,
+  "before": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+  "files": [
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/nova/execution-evidence.mjs",
+    "V6_BO/public/nova/focus-receipt.mjs",
+    "V6_BO/public/nova/market-evidence.js",
+    "V6_BO/public/nova/market.js",
+    "V6_BO/public/nova/operations.js",
+    "V6_BO/public/nova/risk-workbench-read-scope.mjs",
+    "V6_BO/public/nova/risk-workbench-view.mjs",
+    "V6_BO/public/nova/tianshu-session.mjs",
+    "V6_BO/public/nova/tianshu.html",
+    "V6_BO/public/sw.js"
+  ],
+  "errors": [],
+  "old": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-cb97452c7e11"
+    ],
+    "entries": 138,
+    "api": []
+  },
+  "onControllerChange": [
+    "quant-dashboard-m-20261217ao-h-cb97452c7e11",
+    "quant-dashboard-m-20261217ao-h-69cab5d5aa69"
+  ],
+  "new": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-69cab5d5aa69"
+    ],
+    "entries": 135,
+    "api": []
+  },
+  "upgradeMs": 2177,
+  "reloadMs": 1500,
+  "controlled": true,
+  "index": "3278.00",
+  "fromReload": "b5444e5de67f95b8d78d82064cf3de67aa45d9a77e37032d7965fcc66e0ed2d0",
+  "local": "b5444e5de67f95b8d78d82064cf3de67aa45d9a77e37032d7965fcc66e0ed2d0",
+  "checks": [
+    {
+      "uri": "/nova/daily-pick-review.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 15
+    },
+    {
+      "uri": "/nova/execution-evidence.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 11
+    },
+    {
+      "uri": "/nova/focus-receipt.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 11
+    },
+    {
+      "uri": "/nova/market-evidence.js",
+      "current": true,
+      "cached": true,
+      "readMs": 12
+    },
+    {
+      "uri": "/nova/market.js",
+      "current": true,
+      "cached": true,
+      "readMs": 17
+    },
+    {
+      "uri": "/nova/operations.js",
+      "current": true,
+      "cached": true,
+      "readMs": 11
+    },
+    {
+      "uri": "/nova/risk-workbench-read-scope.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 10
+    },
+    {
+      "uri": "/nova/risk-workbench-view.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 12
+    },
+    {
+      "uri": "/nova/tianshu-session.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 9
+    },
+    {
+      "uri": "/nova/tianshu.html",
+      "current": true,
+      "cached": true,
+      "readMs": 36
+    }
+  ],
+  "cacheReadMs": [
+    3.5,
+    2.4,
+    2,
+    2.5,
+    2.2,
+    2.9,
+    2.3,
+    2.3,
+    2.1,
+    2.8,
+    2,
+    1.8,
+    1.8,
+    4.2,
+    1.9,
+    1.8,
+    1.9,
+    1.8,
+    2,
+    1.8
+  ],
+  "afterReload": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-69cab5d5aa69"
+    ],
+    "entries": 144,
+    "api": []
+  },
+  "privateCached": false,
+  "offline": {
+    "status": 503,
+    "ok": false
+  },
+  "recovered": 200
+}

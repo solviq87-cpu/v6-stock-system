@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: market mood does not count NaN, coercible changes or untraded rows as flat
+ok 1 - market mood does not count NaN, coercible changes or untraded rows as flat
+  ---
+  duration_ms: 39.904912
+  type: 'test'
+  ...
+# Subtest: a valid but unbound or biased small sample cannot produce a market-wide mood
+ok 2 - a valid but unbound or biased small sample cannot produce a market-wide mood
+  ---
+  duration_ms: 5.851163
+  type: 'test'
+  ...
+# Subtest: a roster-bound complete publication keeps its original market mood path
+ok 3 - a roster-bound complete publication keeps its original market mood path
+  ---
+  duration_ms: 17.120006
+  type: 'test'
+  ...
+# Subtest: daily breadth leaves the size-effect unknown unless every roster member has a capital field
+ok 4 - daily breadth leaves the size-effect unknown unless every roster member has a capital field
+  ---
+  duration_ms: 41.217572
+  type: 'test'
+  ...
+# Subtest: fresh acquisition time cannot make an old quote or a conflicting identity current
+ok 5 - fresh acquisition time cannot make an old quote or a conflicting identity current
+  ---
+  duration_ms: 1.241939
+  type: 'test'
+  ...
+# Subtest: same-code duplicates cannot count twice or select one side of contradictory evidence
+ok 6 - same-code duplicates cannot count twice or select one side of contradictory evidence
+  ---
+  duration_ms: 1.074126
+  type: 'test'
+  ...
+# Subtest: historical source pools cannot supply current downside counts and a valid zero is retained
+ok 7 - historical source pools cannot supply current downside counts and a valid zero is retained
+  ---
+  duration_ms: 2.886677
+  type: 'test'
+  ...
+# Subtest: no qualified quotes preserves missing counts without a neutral invented observation
+ok 8 - no qualified quotes preserves missing counts without a neutral invented observation
+  ---
+  duration_ms: 1.006819
+  type: 'test'
+  ...
+# Subtest: an unlimited-listing return above 100 percent is not discarded as invalid data
+ok 9 - an unlimited-listing return above 100 percent is not discarded as invalid data
+  ---
+  duration_ms: 24.88959
+  type: 'test'
+  ...
+# Subtest: EV context does not reuse a historical or expired breadth observation
+ok 10 - EV context does not reuse a historical or expired breadth observation
+  ---
+  duration_ms: 2.432579
+  type: 'test'
+  ...
+# Subtest: board quality does not turn empty strings, booleans or negative counts into hard boards
+ok 11 - board quality does not turn empty strings, booleans or negative counts into hard boards
+  ---
+  duration_ms: 1.253313
+  type: 'test'
+  ...
+# Subtest: the existing view expiry queue tracks the independent current quote beside an old selection record
+ok 12 - the existing view expiry queue tracks the independent current quote beside an old selection record
+  ---
+  duration_ms: 24.479995
+  type: 'test'
+  ...
+# Subtest: market cards preserve the current and archival price roles around a verified base quote
+ok 13 - market cards preserve the current and archival price roles around a verified base quote
+  ---
+  duration_ms: 124.601997
+  type: 'test'
+  ...
+# Subtest: a historical drawer still expires its separate current quote without replacing the historical observation
+ok 14 - a historical drawer still expires its separate current quote without replacing the historical observation
+  ---
+  duration_ms: 5.746986
+  type: 'test'
+  ...
+# Subtest: the existing quote index tolerates partial rows and does not retain a replaced quote object
+ok 15 - the existing quote index tolerates partial rows and does not retain a replaced quote object
+  ---
+  duration_ms: 0.314265
+  type: 'test'
+  ...
+# Subtest: MD36 FD182 FD191 FD200 FD209 FD229 FD238 keep the earliest supplier deadline on identical copies
+ok 16 - MD36 FD182 FD191 FD200 FD209 FD229 FD238 keep the earliest supplier deadline on identical copies
+  ---
+  duration_ms: 76.607106
+  type: 'test'
+  ...
+# Subtest: MD36 no new quote can retroactively belong to an earlier stock publication
+ok 17 - MD36 no new quote can retroactively belong to an earlier stock publication
+  ---
+  duration_ms: 3.556721
+  type: 'test'
+  ...
+# Subtest: MD36 display-only quotes reject malformed deadlines, retain records and never extend either age window
+ok 18 - MD36 display-only quotes reject malformed deadlines, retain records and never extend either age window
+  ---
+  duration_ms: 8.680008
+  type: 'test'
+  ...
+# Subtest: MD36 a focus tick carries a short deadline through the actual price cache and display projection
+ok 19 - MD36 a focus tick carries a short deadline through the actual price cache and display projection
+  ---
+  duration_ms: 87.661529
+  type: 'test'
+  ...
+# Subtest: MD36 a shortened receipt on the same tick bounds both display slots without repainting an old price as current
+ok 20 - MD36 a shortened receipt on the same tick bounds both display slots without repainting an old price as current
+  ---
+  duration_ms: 3.291608
+  type: 'test'
+  ...
+# Subtest: MD36 offline current slots retire at lunch and close, keeping the record and closing auction
+ok 21 - MD36 offline current slots retire at lunch and close, keeping the record and closing auction
+  ---
+  duration_ms: 4.952667
+  type: 'test'
+  ...
+# Subtest: MD36 no off-session print becomes a current quote across a trading boundary
+ok 22 - MD36 no off-session print becomes a current quote across a trading boundary
+  ---
+  duration_ms: 0.52282
+  type: 'test'
+  ...
+# Subtest: public research quotes reuse the candidate projector without disclosing the universe or altering the scan
+ok 23 - public research quotes reuse the candidate projector without disclosing the universe or altering the scan
+  ---
+  duration_ms: 32.264332
+  type: 'test'
+  ...
+# Subtest: reject old, future, invalid, conflicted and uncommitted source receipts; keep private and closed payloads unchanged
+ok 24 - reject old, future, invalid, conflicted and uncommitted source receipts; keep private and closed payloads unchanged
+  ---
+  duration_ms: 6.694966
+  type: 'test'
+  ...
+# Subtest: dashboard and research cards show an original ten-minute basic quote without restoring realtime or rewriting a record
+ok 25 - dashboard and research cards show an original ten-minute basic quote without restoring realtime or rewriting a record
+  ---
+  duration_ms: 9.56174
+  type: 'test'
+  ...
+# Subtest: basic quotes reject clocks outside the published session, contradictions and unsupported sources
+ok 26 - basic quotes reject clocks outside the published session, contradictions and unsupported sources
+  ---
+  duration_ms: 14.417216
+  type: 'test'
+  ...
+# Subtest: card refuses superseded, contradictory or expired observations without overwriting historical prices
+ok 27 - card refuses superseded, contradictory or expired observations without overwriting historical prices
+  ---
+  duration_ms: 16.738193
+  type: 'test'
+  ...
+# Subtest: card, detail and batch evaluator refer to the same original receipt without extending freshness
+ok 28 - card, detail and batch evaluator refer to the same original receipt without extending freshness
+  ---
+  duration_ms: 135.29498
+  type: 'test'
+  ...
+# Subtest: arrival order cannot revive older stock prices across card and dashboard publications
+ok 29 - arrival order cannot revive older stock prices across card and dashboard publications
+  ---
+  duration_ms: 1.540069
+  type: 'test'
+  ...
+# Subtest: a partial tick cannot hide two conflicting measurements at one source instant
+ok 30 - a partial tick cannot hide two conflicting measurements at one source instant
+  ---
+  duration_ms: 6.839025
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 939.657389

@@ -1,0 +1,1124 @@
+[
+  {
+    "engine": "webkit",
+    "width": 375,
+    "theme": "light",
+    "route": "/mobile.html",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.48,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 319
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 70,
+        "h": 29,
+        "client": 70,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 31,
+        "h": 93,
+        "client": 29,
+        "scroll": 29,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 28,
+        "h": 11,
+        "client": 28,
+        "scroll": 43,
+        "text": "10:17:10",
+        "clipped": true
+      },
+      "decision": {
+        "w": 97,
+        "h": 76,
+        "client": 97,
+        "scroll": 97,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 325,
+        "h": 308,
+        "client": 325,
+        "scroll": 325,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "theme": "dark",
+    "route": "/m",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.48,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 319
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 70,
+        "h": 29,
+        "client": 70,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 31,
+        "h": 93,
+        "client": 29,
+        "scroll": 29,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 28,
+        "h": 11,
+        "client": 28,
+        "scroll": 43,
+        "text": "10:17:18",
+        "clipped": true
+      },
+      "decision": {
+        "w": 97,
+        "h": 76,
+        "client": 97,
+        "scroll": 97,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 325,
+        "h": 308,
+        "client": 325,
+        "scroll": 325,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "route": "/mobile.html",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 93
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.67,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 330
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 74,
+        "h": 29,
+        "client": 74,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 31,
+        "h": 93,
+        "client": 29,
+        "scroll": 29,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 33,
+        "h": 11,
+        "client": 33,
+        "scroll": 43,
+        "text": "10:17:25",
+        "clipped": true
+      },
+      "decision": {
+        "w": 102,
+        "h": 76,
+        "client": 102,
+        "scroll": 102,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 340,
+        "h": 308,
+        "client": 340,
+        "scroll": 340,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "dark",
+    "route": "/m",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 93
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.67,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 330
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 74,
+        "h": 29,
+        "client": 74,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 31,
+        "h": 93,
+        "client": 29,
+        "scroll": 29,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 33,
+        "h": 11,
+        "client": 33,
+        "scroll": 43,
+        "text": "10:17:35",
+        "clipped": true
+      },
+      "decision": {
+        "w": 102,
+        "h": 76,
+        "client": 102,
+        "scroll": 102,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 340,
+        "h": 308,
+        "client": 340,
+        "scroll": 340,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "theme": "light",
+    "route": "/mobile.html",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.88,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 342
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 76,
+        "h": 29,
+        "client": 76,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 38,
+        "h": 93,
+        "client": 36,
+        "scroll": 36,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 37,
+        "h": 11,
+        "client": 37,
+        "scroll": 43,
+        "text": "10:17:45",
+        "clipped": true
+      },
+      "decision": {
+        "w": 106,
+        "h": 76,
+        "client": 106,
+        "scroll": 106,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 352,
+        "h": 308,
+        "client": 352,
+        "scroll": 352,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 402,
+    "theme": "dark",
+    "route": "/m",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 5.88,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 342
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 76,
+        "h": 29,
+        "client": 76,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 38,
+        "h": 93,
+        "client": 36,
+        "scroll": 36,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 37,
+        "h": 11,
+        "client": 37,
+        "scroll": 43,
+        "text": "10:17:52",
+        "clipped": true
+      },
+      "decision": {
+        "w": 106,
+        "h": 76,
+        "client": 106,
+        "scroll": 106,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 352,
+        "h": 308,
+        "client": 352,
+        "scroll": 352,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "theme": "light",
+    "route": "/mobile.html",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 6.36,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 370
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 82,
+        "h": 29,
+        "client": 82,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 60,
+        "h": 43,
+        "client": 58,
+        "scroll": 58,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 43,
+        "h": 11,
+        "client": 43,
+        "scroll": 43,
+        "text": "10:18:02",
+        "clipped": false
+      },
+      "decision": {
+        "w": 114,
+        "h": 50,
+        "client": 114,
+        "scroll": 114,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 380,
+        "h": 285,
+        "client": 380,
+        "scroll": 380,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "theme": "dark",
+    "route": "/m",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          25,
+          19
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 49
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 6.36,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 370
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 82,
+        "h": 29,
+        "client": 82,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": true
+      },
+      "favorite": {
+        "w": 60,
+        "h": 43,
+        "client": 58,
+        "scroll": 58,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 43,
+        "h": 11,
+        "client": 43,
+        "scroll": 43,
+        "text": "10:18:10",
+        "clipped": false
+      },
+      "decision": {
+        "w": 114,
+        "h": 50,
+        "client": 114,
+        "scroll": 114,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 380,
+        "h": 285,
+        "client": 380,
+        "scroll": 380,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "theme": "light",
+    "route": "/",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "active",
+          34,
+          44
+        ],
+        [
+          "",
+          34,
+          44
+        ],
+        [
+          "",
+          34,
+          44
+        ],
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": true,
+    "drawerGap": -13,
+    "chart": {
+      "axisPx": 7.75,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 451
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 86,
+        "h": 29,
+        "client": 86,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:18:18",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 327,
+        "h": 460,
+        "client": 327,
+        "scroll": 327,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1024,
+    "theme": "dark",
+    "route": "/",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "active",
+          34,
+          44
+        ],
+        [
+          "",
+          34,
+          44
+        ],
+        [
+          "",
+          34,
+          44
+        ],
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": true,
+    "drawerGap": -13,
+    "chart": {
+      "axisPx": 7.75,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 451
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 86,
+        "h": 29,
+        "client": 86,
+        "scroll": 86,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:18:29",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 327,
+        "h": 460,
+        "client": 327,
+        "scroll": 327,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1280,
+    "theme": "light",
+    "route": "/",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 10.63,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 618
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 100,
+        "h": 33,
+        "client": 100,
+        "scroll": 100,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:18:37",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 448,
+        "h": 170,
+        "client": 448,
+        "scroll": 448,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1280,
+    "theme": "dark",
+    "route": "/",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": false,
+    "drawerGap": null,
+    "chart": {
+      "axisPx": 10.63,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 618
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 100,
+        "h": 33,
+        "client": 100,
+        "scroll": 100,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:18:48",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 448,
+        "h": 170,
+        "client": 448,
+        "scroll": 448,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "light",
+    "route": "/",
+    "home": {
+      "theme": "light",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": true,
+    "drawerGap": -13,
+    "chart": {
+      "axisPx": 12.43,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 723
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 112,
+        "h": 37,
+        "client": 112,
+        "scroll": 112,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:18:57",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 524,
+        "h": 147,
+        "client": 524,
+        "scroll": 524,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  },
+  {
+    "engine": "webkit",
+    "width": 1440,
+    "theme": "dark",
+    "route": "/",
+    "home": {
+      "theme": "dark",
+      "overflow": 0,
+      "internal": [],
+      "covered": [],
+      "sizes": [
+        [
+          "modePill",
+          113,
+          27
+        ]
+      ],
+      "stamp": "行情 · 盘中 · 公开报价待核验",
+      "index": "3200.00",
+      "top": 67
+    },
+    "opened": true,
+    "drawerGap": -13,
+    "chart": {
+      "axisPx": 12.43,
+      "overflow": 0,
+      "kb": "0px",
+      "focus": "",
+      "code": "600000",
+      "chartWidth": 723
+    },
+    "nova": {
+      "overflow": 0,
+      "title": {
+        "w": 112,
+        "h": 37,
+        "client": 112,
+        "scroll": 112,
+        "text": "决策首页",
+        "clipped": false
+      },
+      "favorite": {
+        "w": 75,
+        "h": 28,
+        "client": 73,
+        "scroll": 73,
+        "text": "收藏工作区",
+        "clipped": false
+      },
+      "status": {
+        "w": 50,
+        "h": 12,
+        "client": 50,
+        "scroll": 50,
+        "text": "10:19:07",
+        "clipped": false
+      },
+      "decision": {
+        "w": 212,
+        "h": 25,
+        "client": 212,
+        "scroll": 212,
+        "text": "后台正式决策与多策略共振",
+        "clipped": false
+      },
+      "cells": {
+        "w": 524,
+        "h": 147,
+        "client": 524,
+        "scroll": 524,
+        "text": "上涨\n未判定\n未取得同口径同日分布记录，不拼接不同来源\n下跌\n未判定\n",
+        "clipped": false
+      },
+      "headerMinHeight": 32
+    },
+    "errors": [],
+    "blocked": []
+  }
+]

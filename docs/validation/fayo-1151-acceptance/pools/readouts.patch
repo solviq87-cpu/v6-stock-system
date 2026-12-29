@@ -1,0 +1,22 @@
+--- a/V6_BO/server.js
++++ b/V6_BO/server.js
+@@ -16897,7 +16897,7 @@
+       sectorView,
+       screening,
+       ...(screening.unjudged?{completeForScope:false}:{}),
+-      note: `【${boardLabel}】扫描 ${stocks.length} 只，候选 ${candidates.length} 只，展示 TOP ${top.length}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
++      note: `【${boardLabel}】扫描 ${stocks.length} 只，${screening.unjudged && !candidates.length ? '候选数待核实' : `候选 ${candidates.length} 只，展示 TOP ${top.length}`}；规则排除 ${screening.policy} 只，未达筛选条件 ${screening.outside} 只，缺少输入未判定 ${screening.unjudged} 只。评分仅计已取得的证据。`+
+         (baseResearch?'板块视图按原始行情筛选未封板样本，仅供观察。':'板块视图（lf）：先看板块竞价强度，再取板块内未封板可买票。')
+     };
+     if(!inputsCurrent()||!batchCurrent())return awaitingBatch();
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -4318,6 +4318,8 @@
+           var d=env.data;
+           if(!closeStock.stockReceiptMatches(d,code)||d.day!==day)
+             return envelope(null,"error",{message:"分时证券或交易日不符，已隔离"});
++          if(d.status==="no-closed-session")
++            return envelope(null,"error",{message:day+" 暂无已确认的收盘记录。当前分钟线仅读取收盘归档，盘中请先查看日K。"});
+           var series=chartPeriods.stockMinutePeriod(d.minuteBars,{code:code,day:day,period:period});
+           if(d.status!=="observed"||!series.rows.length)
+             return envelope(null,"error",{message:day+" 缺少完整"+parseInt(period,10)+"分钟区间，请点周期重试"});

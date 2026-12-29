@@ -1,0 +1,1126 @@
+TAP version 13
+# Subtest: MD36 C03 direct no index late-deadline
+ok 1 - MD36 C03 direct no index late-deadline
+  ---
+  duration_ms: 91.059113
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index late-base
+ok 2 - MD36 C03 direct no index late-base
+  ---
+  duration_ms: 16.373023
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index on-time
+ok 3 - MD36 C03 direct no index on-time
+  ---
+  duration_ms: 13.966647
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index withdrawal
+ok 4 - MD36 C03 direct no index withdrawal
+  ---
+  duration_ms: 11.190129
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct no index no-change
+ok 5 - MD36 C03 direct no index no-change
+  ---
+  duration_ms: 11.810618
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index late-deadline
+ok 6 - MD36 C03 direct with index late-deadline
+  ---
+  duration_ms: 27.528653
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index late-base
+ok 7 - MD36 C03 direct with index late-base
+  ---
+  duration_ms: 17.636381
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index on-time
+ok 8 - MD36 C03 direct with index on-time
+  ---
+  duration_ms: 18.80859
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index withdrawal
+ok 9 - MD36 C03 direct with index withdrawal
+  ---
+  duration_ms: 18.76367
+  type: 'test'
+  ...
+# Subtest: MD36 C03 direct with index no-change
+ok 10 - MD36 C03 direct with index no-change
+  ---
+  duration_ms: 17.154325
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index late-deadline
+ok 11 - MD36 C03 digest no index late-deadline
+  ---
+  duration_ms: 16.495596
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index late-base
+ok 12 - MD36 C03 digest no index late-base
+  ---
+  duration_ms: 10.387243
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index on-time
+ok 13 - MD36 C03 digest no index on-time
+  ---
+  duration_ms: 11.80001
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index withdrawal
+ok 14 - MD36 C03 digest no index withdrawal
+  ---
+  duration_ms: 12.168638
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest no index no-change
+ok 15 - MD36 C03 digest no index no-change
+  ---
+  duration_ms: 13.015294
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index late-deadline
+ok 16 - MD36 C03 digest with index late-deadline
+  ---
+  duration_ms: 12.481159
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index late-base
+ok 17 - MD36 C03 digest with index late-base
+  ---
+  duration_ms: 15.60299
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index on-time
+ok 18 - MD36 C03 digest with index on-time
+  ---
+  duration_ms: 19.818462
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index withdrawal
+ok 19 - MD36 C03 digest with index withdrawal
+  ---
+  duration_ms: 8.656441
+  type: 'test'
+  ...
+# Subtest: MD36 C03 digest with index no-change
+ok 20 - MD36 C03 digest with index no-change
+  ---
+  duration_ms: 9.385346
+  type: 'test'
+  ...
+# Subtest: MD36 direct a dated close can show an archive time without validating the index
+ok 21 - MD36 direct a dated close can show an archive time without validating the index
+  ---
+  duration_ms: 26.116386
+  type: 'test'
+  ...
+# Subtest: MD36 digest a dated close can show an archive time without validating the index
+ok 22 - MD36 digest a dated close can show an archive time without validating the index
+  ---
+  duration_ms: 33.141222
+  type: 'test'
+  ...
+# Subtest: MD36 direct index control
+ok 23 - MD36 direct index control
+  ---
+  duration_ms: 15.228495
+  type: 'test'
+  ...
+# Subtest: MD36 direct index shortTTL
+ok 24 - MD36 direct index shortTTL
+  ---
+  duration_ms: 8.27894
+  type: 'test'
+  ...
+# Subtest: MD36 direct index revoked
+ok 25 - MD36 direct index revoked
+  ---
+  duration_ms: 6.80343
+  type: 'test'
+  ...
+# Subtest: MD36 direct index missing
+ok 26 - MD36 direct index missing
+  ---
+  duration_ms: 8.206969
+  type: 'test'
+  ...
+# Subtest: MD36 digest index control
+ok 27 - MD36 digest index control
+  ---
+  duration_ms: 7.542612
+  type: 'test'
+  ...
+# Subtest: MD36 digest index shortTTL
+ok 28 - MD36 digest index shortTTL
+  ---
+  duration_ms: 13.894248
+  type: 'test'
+  ...
+# Subtest: MD36 digest index revoked
+ok 29 - MD36 digest index revoked
+  ---
+  duration_ms: 6.026328
+  type: 'test'
+  ...
+# Subtest: MD36 digest index missing
+ok 30 - MD36 digest index missing
+  ---
+  duration_ms: 6.092415
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"revoked":true} or veto an independent source
+ok 31 - MD36 a duplicate cannot mask {"revoked":true} or veto an independent source
+  ---
+  duration_ms: 5.000973
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quoteSourceConflict":true} or veto an independent source
+ok 32 - MD36 a duplicate cannot mask {"quoteSourceConflict":true} or veto an independent source
+  ---
+  duration_ms: 0.822335
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quoteMode":"delayed"} or veto an independent source
+ok 33 - MD36 a duplicate cannot mask {"quoteMode":"delayed"} or veto an independent source
+  ---
+  duration_ms: 0.747163
+  type: 'test'
+  ...
+# Subtest: MD36 a duplicate cannot mask {"quality":{"revoked":true}} or veto an independent source
+ok 34 - MD36 a duplicate cannot mask {"quality":{"revoked":true}} or veto an independent source
+  ---
+  duration_ms: 1.752757
+  type: 'test'
+  ...
+# Subtest: MD36 a shorter deadline cannot suppress the existing fallback at the next legal interval
+ok 35 - MD36 a shorter deadline cannot suppress the existing fallback at the next legal interval
+  ---
+  duration_ms: 3.371674
+  type: 'test'
+  ...
+# Subtest: MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=false
+ok 36 - MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=false
+  ---
+  duration_ms: 1.458611
+  type: 'test'
+  ...
+# Subtest: MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=true
+ok 37 - MD36 same index instant keeps earlier supplier expiry through restore and close, reverse=true
+  ---
+  duration_ms: 1.492563
+  type: 'test'
+  ...
+# Subtest: MD36 repeated supplier pull shortens but cannot extend or redate an existing tick
+ok 38 - MD36 repeated supplier pull shortens but cannot extend or redate an existing tick
+  ---
+  duration_ms: 1.425562
+  type: 'test'
+  ...
+# Subtest: MD36 direct device uses earliest index limit without an additional read
+ok 39 - MD36 direct device uses earliest index limit without an additional read
+  ---
+  duration_ms: 5.629333
+  type: 'test'
+  ...
+# Subtest: MD36 digest device uses earliest index limit without an additional read
+ok 40 - MD36 digest device uses earliest index limit without an additional read
+  ---
+  duration_ms: 6.082962
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f3 only retires its displayed measure
+ok 41 - C03 POOL01 invalid wire f3 only retires its displayed measure
+  ---
+  duration_ms: 1.527677
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f5 only retires its displayed measure
+ok 42 - C03 POOL01 invalid wire f5 only retires its displayed measure
+  ---
+  duration_ms: 0.505295
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f6 only retires its displayed measure
+ok 43 - C03 POOL01 invalid wire f6 only retires its displayed measure
+  ---
+  duration_ms: 0.592889
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f8 only retires its displayed measure
+ok 44 - C03 POOL01 invalid wire f8 only retires its displayed measure
+  ---
+  duration_ms: 0.543073
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid wire f21 only retires its displayed measure
+ok 45 - C03 POOL01 invalid wire f21 only retires its displayed measure
+  ---
+  duration_ms: 0.545477
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f3 only retires its displayed measure
+ok 46 - C03 POOL01 invalid conflict f3 only retires its displayed measure
+  ---
+  duration_ms: 0.60488
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f5 only retires its displayed measure
+ok 47 - C03 POOL01 invalid conflict f5 only retires its displayed measure
+  ---
+  duration_ms: 0.41755
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f6 only retires its displayed measure
+ok 48 - C03 POOL01 invalid conflict f6 only retires its displayed measure
+  ---
+  duration_ms: 0.630221
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f8 only retires its displayed measure
+ok 49 - C03 POOL01 invalid conflict f8 only retires its displayed measure
+  ---
+  duration_ms: 0.477057
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid conflict f21 only retires its displayed measure
+ok 50 - C03 POOL01 invalid conflict f21 only retires its displayed measure
+  ---
+  duration_ms: 0.484021
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f3 only retires its displayed measure
+ok 51 - C03 POOL01 invalid status f3 only retires its displayed measure
+  ---
+  duration_ms: 0.639872
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f5 only retires its displayed measure
+ok 52 - C03 POOL01 invalid status f5 only retires its displayed measure
+  ---
+  duration_ms: 0.440508
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f6 only retires its displayed measure
+ok 53 - C03 POOL01 invalid status f6 only retires its displayed measure
+  ---
+  duration_ms: 0.971173
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f8 only retires its displayed measure
+ok 54 - C03 POOL01 invalid status f8 only retires its displayed measure
+  ---
+  duration_ms: 0.351654
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 invalid status f21 only retires its displayed measure
+ok 55 - C03 POOL01 invalid status f21 only retires its displayed measure
+  ---
+  duration_ms: 0.372662
+  type: 'test'
+  ...
+# Subtest: C03 POOL01 valid zero, estimate and original total caps keep their own meanings
+ok 56 - C03 POOL01 valid zero, estimate and original total caps keep their own meanings
+  ---
+  duration_ms: 1.186267
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct control focus and selection fields remain independent
+ok 57 - C03 POOL10 direct control focus and selection fields remain independent
+  ---
+  duration_ms: 7.222195
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct wire focus and selection fields remain independent
+ok 58 - C03 POOL10 direct wire focus and selection fields remain independent
+  ---
+  duration_ms: 15.703736
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct conflict focus and selection fields remain independent
+ok 59 - C03 POOL10 direct conflict focus and selection fields remain independent
+  ---
+  duration_ms: 15.873699
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct status focus and selection fields remain independent
+ok 60 - C03 POOL10 direct status focus and selection fields remain independent
+  ---
+  duration_ms: 24.687075
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest control focus and selection fields remain independent
+ok 61 - C03 POOL10 digest control focus and selection fields remain independent
+  ---
+  duration_ms: 13.655031
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest wire focus and selection fields remain independent
+ok 62 - C03 POOL10 digest wire focus and selection fields remain independent
+  ---
+  duration_ms: 34.039218
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest conflict focus and selection fields remain independent
+ok 63 - C03 POOL10 digest conflict focus and selection fields remain independent
+  ---
+  duration_ms: 38.012175
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest status focus and selection fields remain independent
+ok 64 - C03 POOL10 digest status focus and selection fields remain independent
+  ---
+  duration_ms: 21.031619
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 direct no-index ignores one invalid focus measurement and restores it on a new print
+ok 65 - C03 POOL10 direct no-index ignores one invalid focus measurement and restores it on a new print
+  ---
+  duration_ms: 25.305262
+  type: 'test'
+  ...
+# Subtest: C03 POOL10 digest no-index ignores one invalid focus measurement and restores it on a new print
+ok 66 - C03 POOL10 digest no-index ignores one invalid focus measurement and restores it on a new print
+  ---
+  duration_ms: 20.796096
+  type: 'test'
+  ...
+# Subtest: MD36 C03 state and digest display close the morning at the first millisecond of 11:30
+ok 67 - MD36 C03 state and digest display close the morning at the first millisecond of 11:30
+  ---
+  duration_ms: 8.853305
+  type: 'test'
+  ...
+# Subtest: MD36 C03 display store never accepts a live slot during the first lunch minute
+ok 68 - MD36 C03 display store never accepts a live slot during the first lunch minute
+  ---
+  duration_ms: 0.278405
+  type: 'test'
+  ...
+# Subtest: MD36 C03 first lunch minute keeps today, schedules 13:00 and never freezes an end-of-day card
+ok 69 - MD36 C03 first lunch minute keeps today, schedules 13:00 and never freezes an end-of-day card
+  ---
+  duration_ms: 1.490128
+  type: 'test'
+  ...
+# Subtest: MD36 STATE01 an empty live display expires on the same boundary and accepts a fresh lunch receipt
+ok 70 - MD36 STATE01 an empty live display expires on the same boundary and accepts a fresh lunch receipt
+  ---
+  duration_ms: 7.542572
+  type: 'test'
+  ...
+# Subtest: STATE01 C03 paused index receipt cannot name a new session without a new state or digest
+ok 71 - STATE01 C03 paused index receipt cannot name a new session without a new state or digest
+  ---
+  duration_ms: 1.147773
+  type: 'test'
+  ...
+# Subtest: STATE01 retained index dates cannot satisfy the C02 current clock after a session boundary
+ok 72 - STATE01 retained index dates cannot satisfy the C02 current clock after a session boundary
+  ---
+  duration_ms: 0.286822
+  type: 'test'
+  ...
+# Subtest: C03 FD182 FD191 a veto quarantines an open pool and every reread, then only a newer authorized focus appears
+ok 73 - C03 FD182 FD191 a veto quarantines an open pool and every reread, then only a newer authorized focus appears
+  ---
+  duration_ms: 67.555979
+  type: 'test'
+  ...
+# Subtest: C03 FD182 FD191 both display windows obey the shortest limit when a repeated tick arrives after the scan
+ok 74 - C03 FD182 FD191 both display windows obey the shortest limit when a repeated tick arrives after the scan
+  ---
+  duration_ms: 18.024184
+  type: 'test'
+  ...
+# Subtest: C03 same-generation duplicate or missing dashboard evidence cannot override an independent quote
+ok 75 - C03 same-generation duplicate or missing dashboard evidence cannot override an independent quote
+  ---
+  duration_ms: 3.718486
+  type: 'test'
+  ...
+# Subtest: C03 withdrawal cannot reappear as a 10-minute base after a newer valid focus print
+ok 76 - C03 withdrawal cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 7.314377
+  type: 'test'
+  ...
+# Subtest: C03 shortened cannot reappear as a 10-minute base after a newer valid focus print
+ok 77 - C03 shortened cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 7.587835
+  type: 'test'
+  ...
+# Subtest: C03 volumeConflict cannot reappear as a 10-minute base after a newer valid focus print
+ok 78 - C03 volumeConflict cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 7.191512
+  type: 'test'
+  ...
+# Subtest: C03 priceConflict cannot reappear as a 10-minute base after a newer valid focus print
+ok 79 - C03 priceConflict cannot reappear as a 10-minute base after a newer valid focus print
+  ---
+  duration_ms: 10.228335
+  type: 'test'
+  ...
+# Subtest: C03 closing auction with no base keeps the veto and the shortest current-only receipt
+ok 80 - C03 closing auction with no base keeps the veto and the shortest current-only receipt
+  ---
+  duration_ms: 34.069895
+  type: 'test'
+  ...
+# Subtest: C03 non-dashboard withdrawal invalidates only the matching open receipt, with no price or private fields
+ok 81 - C03 non-dashboard withdrawal invalidates only the matching open receipt, with no price or private fields
+  ---
+  duration_ms: 9.853585
+  type: 'test'
+  ...
+# Subtest: C23 completion requires a successful operation, independent of the historical diagnostic clock
+ok 82 - C23 completion requires a successful operation, independent of the historical diagnostic clock
+  ---
+  duration_ms: 1.851886
+  type: 'test'
+  ...
+# Subtest: C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+ok 83 - C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+  ---
+  duration_ms: 0.416452
+  type: 'test'
+  ...
+# Subtest: C01 a verified local gap allows one timely boundary read without treating the index as received
+ok 84 - C01 a verified local gap allows one timely boundary read without treating the index as received
+  ---
+  duration_ms: 23.82145
+  type: 'test'
+  ...
+# Subtest: C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+ok 85 - C02 advances the accepted distribution on stale and rolled-back indices without advancing the quote clock
+  ---
+  duration_ms: 3.119642
+  type: 'test'
+  ...
+# Subtest: C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+ok 86 - C02 drops a local sample on rollback ahead of the last constituent or the recorded snapshot
+  ---
+  duration_ms: 2.015408
+  type: 'test'
+  ...
+# Subtest: C02 retains a separate distribution when only the local risk clock is invalid
+ok 87 - C02 retains a separate distribution when only the local risk clock is invalid
+  ---
+  duration_ms: 5.293069
+  type: 'test'
+  ...
+# Subtest: events during an in-flight read coalesce into exactly one later read; periodic tick is not queued
+ok 88 - events during an in-flight read coalesce into exactly one later read; periodic tick is not queued
+  ---
+  duration_ms: 10.984944
+  type: 'test'
+  ...
+# Subtest: event in throttle window is delayed, not discarded
+ok 89 - event in throttle window is delayed, not discarded
+  ---
+  duration_ms: 0.653511
+  type: 'test'
+  ...
+# Subtest: hidden invalidations survive until visible full read
+ok 90 - hidden invalidations survive until visible full read
+  ---
+  duration_ms: 1.045261
+  type: 'test'
+  ...
+# Subtest: manual refresh retains success intent and bypasses automatic throttle
+ok 91 - manual refresh retains success intent and bypasses automatic throttle
+  ---
+  duration_ms: 2.790775
+  type: 'test'
+  ...
+# Subtest: abort clears queued work and timers, and old completion cannot launch more reads
+ok 92 - abort clears queued work and timers, and old completion cannot launch more reads
+  ---
+  duration_ms: 0.737658
+  type: 'test'
+  ...
+# Subtest: failed read still releases the gate and retains queued invalidation
+ok 93 - failed read still releases the gate and retains queued invalidation
+  ---
+  duration_ms: 0.912293
+  type: 'test'
+  ...
+# Subtest: heartbeat and event name alone do not invalidate; split CRLF and multiline data do
+ok 94 - heartbeat and event name alone do not invalidate; split CRLF and multiline data do
+  ---
+  duration_ms: 0.43008
+  type: 'test'
+  ...
+# Subtest: oversized unfinished event is rejected without dispatch
+ok 95 - oversized unfinished event is rejected without dispatch
+  ---
+  duration_ms: 0.371344
+  type: 'test'
+  ...
+# Subtest: HTTP 503, 403, and wrong content type all retry; reconnect requests full state
+ok 96 - HTTP 503, 403, and wrong content type all retry; reconnect requests full state
+  ---
+  duration_ms: 22.266346
+  type: 'test'
+  ...
+# Subtest: failed partial frame is discarded and reconnection reconciles state
+ok 97 - failed partial frame is discarded and reconnection reconciles state
+  ---
+  duration_ms: 1.365851
+  type: 'test'
+  ...
+# Subtest: aborted connection cannot invalidate after a late open
+ok 98 - aborted connection cannot invalidate after a late open
+  ---
+  duration_ms: 0.446088
+  type: 'test'
+  ...
+# Subtest: configuration invalidation survives coalescing with ordinary market events
+ok 99 - configuration invalidation survives coalescing with ordinary market events
+  ---
+  duration_ms: 2.330481
+  type: 'test'
+  ...
+# Subtest: SSE event type is a bounded routing hint; data is never handed to consumers
+ok 100 - SSE event type is a bounded routing hint; data is never handed to consumers
+  ---
+  duration_ms: 0.252335
+  type: 'test'
+  ...
+# Subtest: repeated failed stream opens use bounded retry intervals
+ok 101 - repeated failed stream opens use bounded retry intervals
+  ---
+  duration_ms: 1.432537
+  type: 'test'
+  ...
+# Subtest: header timeout aborts only the current connection and permits a retry
+ok 102 - header timeout aborts only the current connection and permits a retry
+  ---
+  duration_ms: 0.431579
+  type: 'test'
+  ...
+# Subtest: a silent established stream is cancelled after the heartbeat deadline
+ok 103 - a silent established stream is cancelled after the heartbeat deadline
+  ---
+  duration_ms: 3.622022
+  type: 'test'
+  ...
+# Subtest: foreground recovery explicitly requests full state despite a pending lightweight read
+ok 104 - foreground recovery explicitly requests full state despite a pending lightweight read
+  ---
+  duration_ms: 1.603385
+  type: 'test'
+  ...
+# Subtest: the original durable config commit emits only a private revision invalidation after success
+ok 105 - the original durable config commit emits only a private revision invalidation after success
+  ---
+  duration_ms: 15.558579
+  type: 'test'
+  ...
+# Subtest: frozen or backward wall clock cannot starve pending invalidations
+ok 106 - frozen or backward wall clock cannot starve pending invalidations
+  ---
+  duration_ms: 1.269628
+  type: 'test'
+  ...
+# Subtest: manual waiters settle unsuccessfully on session stop, even if old work is still in flight
+ok 107 - manual waiters settle unsuccessfully on session stop, even if old work is still in flight
+  ---
+  duration_ms: 0.48037
+  type: 'test'
+  ...
+# Subtest: manual completion is false on rejected or explicitly failed authoritative read
+ok 108 - manual completion is false on rejected or explicitly failed authoritative read
+  ---
+  duration_ms: 0.255178
+  type: 'test'
+  ...
+# Subtest: newest pool request owns cache publication, even after it has finished
+ok 109 - newest pool request owns cache publication, even after it has finished
+  ---
+  duration_ms: 0.140667
+  type: 'test'
+  ...
+# Subtest: actual app pool reader rejects superseded results and cannot republish after route/session cancellation
+ok 110 - actual app pool reader rejects superseded results and cannot republish after route/session cancellation
+  ---
+  duration_ms: 2.716143
+  type: 'test'
+  ...
+# Subtest: scoped subscriptions never register after cancellation and explicit unsubscribe removes the abort hook
+ok 111 - scoped subscriptions never register after cancellation and explicit unsubscribe removes the abort hook
+  ---
+  duration_ms: 0.288995
+  type: 'test'
+  ...
+# Subtest: synchronous and asynchronous listener failures do not block other listeners or escape the dispatch
+ok 112 - synchronous and asynchronous listener failures do not block other listeners or escape the dispatch
+  ---
+  duration_ms: 1.023133
+  type: 'test'
+  ...
+# Subtest: a subscriber removed during dispatch is skipped and a cancelled async error is not reported to a new session
+ok 113 - a subscriber removed during dispatch is skipped and a cancelled async error is not reported to a new session
+  ---
+  duration_ms: 0.654781
+  type: 'test'
+  ...
+# Subtest: logout inside a notification stops dispatch to the remaining consumers
+ok 114 - logout inside a notification stops dispatch to the remaining consumers
+  ---
+  duration_ms: 0.170183
+  type: 'test'
+  ...
+# Subtest: array-shaped transport response cannot replace the retained market state
+ok 115 - array-shaped transport response cannot replace the retained market state
+  ---
+  duration_ms: 0.197644
+  type: 'test'
+  ...
+# Subtest: actual app state reader preserves a successful transport read when component rendering fails
+ok 116 - actual app state reader preserves a successful transport read when component rendering fails
+  ---
+  duration_ms: 9.258106
+  type: 'test'
+  ...
+# Subtest: SSE parser accepts optional versioned IDs without carrying an ID into the next event
+ok 117 - SSE parser accepts optional versioned IDs without carrying an ID into the next event
+  ---
+  duration_ms: 0.442705
+  type: 'test'
+  ...
+# Subtest: bounded dedupe suppresses only an exact identified event and falls back on conflicting types
+ok 118 - bounded dedupe suppresses only an exact identified event and falls back on conflicting types
+  ---
+  duration_ms: 0.187317
+  type: 'test'
+  ...
+# Subtest: existing event scope hints and unknown/recovery events retain the full authority read
+ok 119 - existing event scope hints and unknown/recovery events retain the full authority read
+  ---
+  duration_ms: 0.165064
+  type: 'test'
+  ...
+# Subtest: identified duplicate frames across reconnect do not suppress full resync or later legacy events
+ok 120 - identified duplicate frames across reconnect do not suppress full resync or later legacy events
+  ---
+  duration_ms: 0.801014
+  type: 'test'
+  ...
+# Subtest: hidden skips fast read
+ok 121 - hidden skips fast read
+  ---
+  duration_ms: 2.988394
+  type: 'test'
+  ...
+# Subtest: logged out skips fast read
+ok 122 - logged out skips fast read
+  ---
+  duration_ms: 0.673713
+  type: 'test'
+  ...
+# Subtest: full read busy skips fast read
+ok 123 - full read busy skips fast read
+  ---
+  duration_ms: 0.843046
+  type: 'test'
+  ...
+# Subtest: throttled skips fast read
+ok 124 - throttled skips fast read
+  ---
+  duration_ms: 0.663655
+  type: 'test'
+  ...
+# Subtest: offline uses full read
+ok 125 - offline uses full read
+  ---
+  duration_ms: 0.825565
+  type: 'test'
+  ...
+# Subtest: queued full read uses full read
+ok 126 - queued full read uses full read
+  ---
+  duration_ms: 0.815759
+  type: 'test'
+  ...
+# Subtest: closed market uses full read
+ok 127 - closed market uses full read
+  ---
+  duration_ms: 0.720748
+  type: 'test'
+  ...
+# Subtest: different route uses full read
+ok 128 - different route uses full read
+  ---
+  duration_ms: 0.669247
+  type: 'test'
+  ...
+# Subtest: drawer open uses full read
+ok 129 - drawer open uses full read
+  ---
+  duration_ms: 0.654147
+  type: 'test'
+  ...
+# Subtest: no snapshot uses full read
+ok 130 - no snapshot uses full read
+  ---
+  duration_ms: 0.57697
+  type: 'test'
+  ...
+# Subtest: stale snapshot uses full read
+ok 131 - stale snapshot uses full read
+  ---
+  duration_ms: 0.548499
+  type: 'test'
+  ...
+# Subtest: valid fast frame publishes once
+ok 132 - valid fast frame publishes once
+  ---
+  duration_ms: 0.793902
+  type: 'test'
+  ...
+# Subtest: a second fast tick is skipped
+ok 133 - a second fast tick is skipped
+  ---
+  duration_ms: 0.682468
+  type: 'test'
+  ...
+# Subtest: full read cancellation rejects late fast result
+ok 134 - full read cancellation rejects late fast result
+  ---
+  duration_ms: 0.960364
+  type: 'test'
+  ...
+# Subtest: route abort rejects late fast result
+ok 135 - route abort rejects late fast result
+  ---
+  duration_ms: 0.667245
+  type: 'test'
+  ...
+# Subtest: session abort rejects late fast result
+ok 136 - session abort rejects late fast result
+  ---
+  duration_ms: 0.705051
+  type: 'test'
+  ...
+# Subtest: new session identity rejects late fast result
+ok 137 - new session identity rejects late fast result
+  ---
+  duration_ms: 0.564903
+  type: 'test'
+  ...
+# Subtest: new route identity rejects late fast result
+ok 138 - new route identity rejects late fast result
+  ---
+  duration_ms: 0.584453
+  type: 'test'
+  ...
+# Subtest: invalid fast schema safely falls back
+ok 139 - invalid fast schema safely falls back
+  ---
+  duration_ms: 0.657087
+  type: 'test'
+  ...
+# Subtest: network failure falls back but cancellation does not
+ok 140 - network failure falls back but cancellation does not
+  ---
+  duration_ms: 1.252317
+  type: 'test'
+  ...
+# Subtest: the entry installs one viewport observer before its initial session restoration
+ok 141 - the entry installs one viewport observer before its initial session restoration
+  ---
+  duration_ms: 0.477039
+  type: 'test'
+  ...
+# Subtest: duplicate automatic restore requests are coalesced
+ok 142 - duplicate automatic restore requests are coalesced
+  ---
+  duration_ms: 0.941941
+  type: 'test'
+  ...
+# Subtest: manual login or a newer gate supersedes old restore even if transport returns late
+ok 143 - manual login or a newer gate supersedes old restore even if transport returns late
+  ---
+  duration_ms: 2.932492
+  type: 'test'
+  ...
+# Subtest: unknown server role cannot fall through to editor
+ok 144 - unknown server role cannot fall through to editor
+  ---
+  duration_ms: 0.858785
+  type: 'test'
+  ...
+# Subtest: network recovery cannot interrupt a manual authentication action
+ok 145 - network recovery cannot interrupt a manual authentication action
+  ---
+  duration_ms: 0.515657
+  type: 'test'
+  ...
+# Subtest: revision hint triggers read only, debounces repeated differences and retries after cooldown
+ok 146 - revision hint triggers read only, debounces repeated differences and retries after cooldown
+  ---
+  duration_ms: 0.600739
+  type: 'test'
+  ...
+# Subtest: background config persistence broadcasts only after original durable success
+ok 147 - background config persistence broadcasts only after original durable success
+  ---
+  duration_ms: 19.766806
+  type: 'test'
+  ...
+# Subtest: a new configuration invalidation supersedes an older automatic read
+ok 148 - a new configuration invalidation supersedes an older automatic read
+  ---
+  duration_ms: 7.56022
+  type: 'test'
+  ...
+# Subtest: a completed local receipt prevents an earlier automatic read overwriting a clean form
+ok 149 - a completed local receipt prevents an earlier automatic read overwriting a clean form
+  ---
+  duration_ms: 15.142949
+  type: 'test'
+  ...
+# Subtest: draft changes during a read remain pending until the form is clean
+ok 150 - draft changes during a read remain pending until the form is clean
+  ---
+  duration_ms: 2.55685
+  type: 'test'
+  ...
+# Subtest: configuration read completion after route abort cannot repaint or restart
+ok 151 - configuration read completion after route abort cannot repaint or restart
+  ---
+  duration_ms: 2.478651
+  type: 'test'
+  ...
+# Subtest: failed automatic settings read retains previous view and cannot bypass cooldown via repeated invalidations
+ok 152 - failed automatic settings read retains previous view and cannot bypass cooldown via repeated invalidations
+  ---
+  duration_ms: 2.139884
+  type: 'test'
+  ...
+# Subtest: local form edits alone do not create extra settings requests
+ok 153 - local form edits alone do not create extra settings requests
+  ---
+  duration_ms: 1.752037
+  type: 'test'
+  ...
+# Subtest: an invalidation while the form is blocked resumes after focus leaves
+ok 154 - an invalidation while the form is blocked resumes after focus leaves
+  ---
+  duration_ms: 4.988339
+  type: 'test'
+  ...
+# Subtest: security preview exposes only a masked status to the editor and no private reads to the viewer
+ok 155 - security preview exposes only a masked status to the editor and no private reads to the viewer
+  ---
+  duration_ms: 6.52434
+  type: 'test'
+  ...
+# Subtest: security binding reports success only for matching masked receipts with explicit unverified ownership
+ok 156 - security binding reports success only for matching masked receipts with explicit unverified ownership
+  ---
+  duration_ms: 14.283707
+  type: 'test'
+  ...
+# Subtest: only a verified owner can read private channel status, without any save, probe or alternate target
+ok 157 - only a verified owner can read private channel status, without any save, probe or alternate target
+  ---
+  duration_ms: 14.132698
+  type: 'test'
+  ...
+# Subtest: manual status reload cancels an older read, stale replies cannot repaint or change owner binding
+ok 158 - manual status reload cancels an older read, stale replies cannot repaint or change owner binding
+  ---
+  duration_ms: 3.536836
+  type: 'test'
+  ...
+# Subtest: late private status never repaints after abort
+ok 159 - late private status never repaints after abort
+  ---
+  duration_ms: 1.984719
+  type: 'test'
+  ...
+# Subtest: late private status never repaints after revoke
+ok 160 - late private status never repaints after revoke
+  ---
+  duration_ms: 1.775328
+  type: 'test'
+  ...
+# Subtest: private status refuses error and permits an explicit new read
+ok 161 - private status refuses error and permits an explicit new read
+  ---
+  duration_ms: 2.586358
+  type: 'test'
+  ...
+# Subtest: private status refuses public-only and permits an explicit new read
+ok 162 - private status refuses public-only and permits an explicit new read
+  ---
+  duration_ms: 3.50575
+  type: 'test'
+  ...
+# Subtest: private status refuses malformed and permits an explicit new read
+ok 163 - private status refuses malformed and permits an explicit new read
+  ---
+  duration_ms: 2.172965
+  type: 'test'
+  ...
+# Subtest: first stream resync shares initial authority read, later events remain independent
+ok 164 - first stream resync shares initial authority read, later events remain independent
+  ---
+  duration_ms: 0.322158
+  type: 'test'
+  ...
+# Subtest: offline or slow stream does not prevent startup and a closed session cannot read
+ok 165 - offline or slow stream does not prevent startup and a closed session cannot read
+  ---
+  duration_ms: 0.379099
+  type: 'test'
+  ...
+# Subtest: late fast replies cannot replace newer sampler rounds or full reads
+ok 166 - late fast replies cannot replace newer sampler rounds or full reads
+  ---
+  duration_ms: 1.918055
+  type: 'test'
+  ...
+# Subtest: stockCard fields show only present flow/caps and label the rest
+ok 167 - stockCard fields show only present flow/caps and label the rest
+  ---
+  duration_ms: 19.850147
+  type: 'test'
+  ...
+# Subtest: stockCard missing fields stay 未判定, never fabricated
+ok 168 - stockCard missing fields stay 未判定, never fabricated
+  ---
+  duration_ms: 0.535069
+  type: 'test'
+  ...
+# Subtest: home command: same-day distribution beside labelled turnover
+ok 169 - home command: same-day distribution beside labelled turnover
+  ---
+  duration_ms: 3.376707
+  type: 'test'
+  ...
+# Subtest: home command missing data stays 未判定
+ok 170 - home command missing data stays 未判定
+  ---
+  duration_ms: 0.378724
+  type: 'test'
+  ...
+# Subtest: pool group folding persists via localStorage-shaped storage
+ok 171 - pool group folding persists via localStorage-shaped storage
+  ---
+  duration_ms: 0.433995
+  type: 'test'
+  ...
+# Subtest: wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+ok 172 - wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+  ---
+  duration_ms: 5.226123
+  type: 'test'
+  ...
+# Subtest: home distinguishes a sourced zero, stale turnover and an expired distribution without another network read
+ok 173 - home distinguishes a sourced zero, stale turnover and an expired distribution without another network read
+  ---
+  duration_ms: 1.996925
+  type: 'test'
+  ...
+# Subtest: home stops the morning statistic at the session boundary and labels retained counts separately
+ok 174 - home stops the morning statistic at the session boundary and labels retained counts separately
+  ---
+  duration_ms: 1.19774
+  type: 'test'
+  ...
+# Subtest: TianShu candidate list sizes do not claim a strategy hit and keep verified zeros
+ok 175 - TianShu candidate list sizes do not claim a strategy hit and keep verified zeros
+  ---
+  duration_ms: 6.595002
+  type: 'test'
+  ...
+# Subtest: 95-stock review covers the tail and exposes coverage to downstream relay selection
+ok 176 - 95-stock review covers the tail and exposes coverage to downstream relay selection
+  ---
+  duration_ms: 48.207627
+  type: 'test'
+  ...
+# Subtest: large review remains bounded, reports deferred structure and resumes on next cycle
+ok 177 - large review remains bounded, reports deferred structure and resumes on next cycle
+  ---
+  duration_ms: 74.55107
+  type: 'test'
+  ...
+# Subtest: one failing K-line does not discard the other review candidates or the existing linkage
+ok 178 - one failing K-line does not discard the other review candidates or the existing linkage
+  ---
+  duration_ms: 14.630507
+  type: 'test'
+  ...
+# Subtest: in-flight pool or data-day replacement cannot publish a mixed review or trigger relay
+ok 179 - in-flight pool or data-day replacement cannot publish a mixed review or trigger relay
+  ---
+  duration_ms: 11.866029
+  type: 'test'
+  ...
+# Subtest: unknown board levels never become first-board candidates and known stages stay separate
+ok 180 - unknown board levels never become first-board candidates and known stages stay separate
+  ---
+  duration_ms: 9.227827
+  type: 'test'
+  ...
+# Subtest: equal-ranked relay candidates remain deterministic across provider ordering
+ok 181 - equal-ranked relay candidates remain deterministic across provider ordering
+  ---
+  duration_ms: 9.256495
+  type: 'test'
+  ...
+# Subtest: review excludes a conflicted witness but retains an observed zero main percentage
+ok 182 - review excludes a conflicted witness but retains an observed zero main percentage
+  ---
+  duration_ms: 4.295922
+  type: 'test'
+  ...
+# Subtest: review reuses a settled matching archive and cannot shrink a wider receipt while awaiting a fallback
+ok 183 - review reuses a settled matching archive and cannot shrink a wider receipt while awaiting a fallback
+  ---
+  duration_ms: 13.765052
+  type: 'test'
+  ...
+# Subtest: missing, malformed or conflicting pool day never stamps retained relay rows with today
+ok 184 - missing, malformed or conflicting pool day never stamps retained relay rows with today
+  ---
+  duration_ms: 5.270465
+  type: 'test'
+  ...
+# Subtest: historical relay uses the supplied batch and never consults current beta or current bars
+ok 185 - historical relay uses the supplied batch and never consults current beta or current bars
+  ---
+  duration_ms: 5.079052
+  type: 'test'
+  ...
+# Subtest: undated cold-start rows remain non-actionable in memory without creating a dated record
+ok 186 - undated cold-start rows remain non-actionable in memory without creating a dated record
+  ---
+  duration_ms: 4.540305
+  type: 'test'
+  ...
+1..186
+# tests 186
+# suites 0
+# pass 186
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2507.569846

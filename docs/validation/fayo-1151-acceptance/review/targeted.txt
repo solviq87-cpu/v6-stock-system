@@ -1,0 +1,35 @@
+new-before
+ok 1 - C23 completion requires a successful operation, independent of the historical diagnostic clock
+ok 2 - C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+ok 3 - stockCard fields show only present flow/caps and label the rest
+ok 4 - stockCard missing fields stay 未判定, never fabricated
+ok 5 - home command: same-day distribution beside labelled turnover
+ok 6 - home command missing data stays 未判定
+ok 7 - pool group folding persists via localStorage-shaped storage
+ok 8 - wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+ok 9 - home distinguishes a sourced zero, stale turnover and an expired distribution without another network read
+ok 10 - home stops the morning statistic at the session boundary and labels retained counts separately
+ok 11 - TianShu candidate list sizes do not claim a strategy hit and keep verified zeros
+# tests 11
+# pass 11
+# fail 0
+# skipped 0
+# duration_ms 1808.609259
+
+new-after
+ok 1 - C23 completion requires a successful operation, independent of the historical diagnostic clock
+ok 2 - C23 no report, invalid counts, future store date and absent fusion readiness do not imply zero, completion or failure
+ok 3 - stockCard fields show only present flow/caps and label the rest
+ok 4 - stockCard missing fields stay 未判定, never fabricated
+ok 5 - home command: same-day distribution beside labelled turnover
+ok 6 - home command missing data stays 未判定
+ok 7 - pool group folding persists via localStorage-shaped storage
+ok 8 - wiring: home cards, owner-only pools, review date, drawer MA/nine-axis
+ok 9 - home distinguishes a sourced zero, stale turnover and an expired distribution without another network read
+ok 10 - home stops the morning statistic at the session boundary and labels retained counts separately
+ok 11 - TianShu candidate list sizes do not claim a strategy hit and keep verified zeros
+# tests 11
+# pass 11
+# fail 0
+# skipped 0
+# duration_ms 2396.263272

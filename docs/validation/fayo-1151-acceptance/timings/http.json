@@ -1,0 +1,1488 @@
+{
+  "measurements": [
+    {
+      "i": 0,
+      "url": "/api/state",
+      "status": 200,
+      "total": 383.49,
+      "service": 369.63,
+      "bytes": 72677,
+      "fields": {}
+    },
+    {
+      "i": 0,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 10.97,
+      "service": 9.55,
+      "bytes": 52880,
+      "fields": {}
+    },
+    {
+      "i": 0,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 4.36,
+      "service": 2.55,
+      "bytes": 1601,
+      "fields": {
+        "ok": true,
+        "items": {
+          "length": 1
+        }
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 1263.55,
+      "service": 1263.62,
+      "bytes": 7613,
+      "fields": {
+        "ok": true,
+        "code": "600000",
+        "tradeDate": "2026-12-29",
+        "price": 10.4,
+        "asOf": "2026-12-29"
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 66.75,
+      "service": 55.43,
+      "bytes": 95866,
+      "fields": {
+        "ok": true,
+        "code": "600000",
+        "asOf": "2026-12-29"
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 6.23,
+      "service": 55.43,
+      "bytes": 111,
+      "fields": {
+        "ok": true,
+        "code": "600000",
+        "status": "no-closed-session"
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 8.85,
+      "service": 4.53,
+      "bytes": 10415,
+      "fields": {
+        "ok": true
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 29.94,
+      "service": 26.71,
+      "bytes": 1194,
+      "fields": {
+        "asOf": 1798510623228,
+        "board": "all",
+        "completeForScope": false,
+        "status": "unavailable",
+        "ok": false,
+        "count": null,
+        "error": "暂无可判定的量化样本，请核查行情、选股范围和日线覆盖",
+        "note": "收到 6 行，未能判定命中数量",
+        "items": []
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 7.69,
+      "service": 4.2,
+      "bytes": 426,
+      "fields": {
+        "asOf": 1798510623259,
+        "board": "all",
+        "status": "unavailable",
+        "completeForScope": false,
+        "note": "行情未就绪",
+        "items": []
+      }
+    },
+    {
+      "i": 0,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 4.24,
+      "service": 4.06,
+      "bytes": 481,
+      "fields": {
+        "asOf": 1798510623265,
+        "board": "all",
+        "count": null,
+        "total": null,
+        "invalidQuote": 6,
+        "stockSnapshotAt": 1798510621311,
+        "status": "unavailable",
+        "completeForScope": false,
+        "note": "行情未就绪",
+        "items": []
+      }
+    },
+    {
+      "i": 1,
+      "url": "/api/state",
+      "status": 200,
+      "total": 24.88,
+      "service": 21.67,
+      "bytes": 72677
+    },
+    {
+      "i": 1,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 15.23,
+      "service": 11.23,
+      "bytes": 52878
+    },
+    {
+      "i": 1,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 8.21,
+      "service": 0.84,
+      "bytes": 1607
+    },
+    {
+      "i": 1,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 772.46,
+      "service": 769.71,
+      "bytes": 7613
+    },
+    {
+      "i": 1,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 95.73,
+      "service": 93.84,
+      "bytes": 95890
+    },
+    {
+      "i": 1,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 9.02,
+      "service": 6.12,
+      "bytes": 111
+    },
+    {
+      "i": 1,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 7.21,
+      "service": 3.09,
+      "bytes": 10426
+    },
+    {
+      "i": 1,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 10.15,
+      "service": 7.51,
+      "bytes": 1194
+    },
+    {
+      "i": 1,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 11.08,
+      "service": 2.89,
+      "bytes": 426
+    },
+    {
+      "i": 1,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 22.15,
+      "service": 5.4,
+      "bytes": 481
+    },
+    {
+      "i": 2,
+      "url": "/api/state",
+      "status": 200,
+      "total": 30.78,
+      "service": 25.14,
+      "bytes": 72677
+    },
+    {
+      "i": 2,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 20.02,
+      "service": 17.3,
+      "bytes": 52878
+    },
+    {
+      "i": 2,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 5.66,
+      "service": 1.5,
+      "bytes": 1603
+    },
+    {
+      "i": 2,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 27.88,
+      "service": 13.51,
+      "bytes": 7603
+    },
+    {
+      "i": 2,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 71.26,
+      "service": 66.01,
+      "bytes": 95885
+    },
+    {
+      "i": 2,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 7.48,
+      "service": 0.48,
+      "bytes": 111
+    },
+    {
+      "i": 2,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 18.63,
+      "service": 1.87,
+      "bytes": 10428
+    },
+    {
+      "i": 2,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 14.23,
+      "service": 6.75,
+      "bytes": 1194
+    },
+    {
+      "i": 2,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 13.89,
+      "service": 11.79,
+      "bytes": 426
+    },
+    {
+      "i": 2,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 7.42,
+      "service": 5.82,
+      "bytes": 481
+    },
+    {
+      "i": 3,
+      "url": "/api/state",
+      "status": 200,
+      "total": 66.13,
+      "service": 55.9,
+      "bytes": 72677
+    },
+    {
+      "i": 3,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 41.88,
+      "service": 34.24,
+      "bytes": 52878
+    },
+    {
+      "i": 3,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 4.77,
+      "service": 2.63,
+      "bytes": 1603
+    },
+    {
+      "i": 3,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 23.08,
+      "service": 15.88,
+      "bytes": 7603
+    },
+    {
+      "i": 3,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 45.39,
+      "service": 40.69,
+      "bytes": 95885
+    },
+    {
+      "i": 3,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.83,
+      "service": 0.47,
+      "bytes": 111
+    },
+    {
+      "i": 3,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 4.4,
+      "service": 2.48,
+      "bytes": 10428
+    },
+    {
+      "i": 3,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 6.1,
+      "service": 5.35,
+      "bytes": 1194
+    },
+    {
+      "i": 3,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 5.65,
+      "service": 3.17,
+      "bytes": 426
+    },
+    {
+      "i": 3,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 3.29,
+      "service": 2.8,
+      "bytes": 481
+    },
+    {
+      "i": 4,
+      "url": "/api/state",
+      "status": 200,
+      "total": 25.91,
+      "service": 22.66,
+      "bytes": 72677
+    },
+    {
+      "i": 4,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 18.72,
+      "service": 18.16,
+      "bytes": 52878
+    },
+    {
+      "i": 4,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 2.82,
+      "service": 0.87,
+      "bytes": 1607
+    },
+    {
+      "i": 4,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 10.3,
+      "service": 9.5,
+      "bytes": 7611
+    },
+    {
+      "i": 4,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 50.5,
+      "service": 45.47,
+      "bytes": 95889
+    },
+    {
+      "i": 4,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 4.58,
+      "service": 2.02,
+      "bytes": 111
+    },
+    {
+      "i": 4,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 22.22,
+      "service": 17.5,
+      "bytes": 10428
+    },
+    {
+      "i": 4,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 8.19,
+      "service": 3.25,
+      "bytes": 1194
+    },
+    {
+      "i": 4,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 3.76,
+      "service": 3.18,
+      "bytes": 426
+    },
+    {
+      "i": 4,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 4.74,
+      "service": 3.56,
+      "bytes": 481
+    },
+    {
+      "i": 5,
+      "url": "/api/state",
+      "status": 200,
+      "total": 24.35,
+      "service": 16.27,
+      "bytes": 72677
+    },
+    {
+      "i": 5,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 37.96,
+      "service": 34.71,
+      "bytes": 52878
+    },
+    {
+      "i": 5,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 3.73,
+      "service": 4.11,
+      "bytes": 1607
+    },
+    {
+      "i": 5,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 7.87,
+      "service": 10.04,
+      "bytes": 7611
+    },
+    {
+      "i": 5,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 52.3,
+      "service": 48.9,
+      "bytes": 95889
+    },
+    {
+      "i": 5,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 33.29,
+      "service": 0.52,
+      "bytes": 111
+    },
+    {
+      "i": 5,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 3.66,
+      "service": 3.28,
+      "bytes": 10428
+    },
+    {
+      "i": 5,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 7.46,
+      "service": 5.97,
+      "bytes": 1194
+    },
+    {
+      "i": 5,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 9.59,
+      "service": 4.65,
+      "bytes": 426
+    },
+    {
+      "i": 5,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 8.81,
+      "service": 9.02,
+      "bytes": 481
+    },
+    {
+      "i": 6,
+      "url": "/api/state",
+      "status": 200,
+      "total": 66.81,
+      "service": 73.98,
+      "bytes": 72677
+    },
+    {
+      "i": 6,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 25.69,
+      "service": 26.87,
+      "bytes": 52878
+    },
+    {
+      "i": 6,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 28.45,
+      "service": 3.8,
+      "bytes": 1607
+    },
+    {
+      "i": 6,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 22.96,
+      "service": 21.17,
+      "bytes": 7611
+    },
+    {
+      "i": 6,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 95.81,
+      "service": 92.61,
+      "bytes": 95889
+    },
+    {
+      "i": 6,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.78,
+      "service": 0.49,
+      "bytes": 111
+    },
+    {
+      "i": 6,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 4.54,
+      "service": 3.56,
+      "bytes": 10428
+    },
+    {
+      "i": 6,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 4.36,
+      "service": 3.19,
+      "bytes": 1194
+    },
+    {
+      "i": 6,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 5.65,
+      "service": 5.27,
+      "bytes": 426
+    },
+    {
+      "i": 6,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 3.41,
+      "service": 4.97,
+      "bytes": 481
+    },
+    {
+      "i": 7,
+      "url": "/api/state",
+      "status": 200,
+      "total": 42.56,
+      "service": 39.64,
+      "bytes": 72677
+    },
+    {
+      "i": 7,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 19.55,
+      "service": 17.29,
+      "bytes": 52878
+    },
+    {
+      "i": 7,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 2.4,
+      "service": 1,
+      "bytes": 1607
+    },
+    {
+      "i": 7,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 6.06,
+      "service": 5.6,
+      "bytes": 7611
+    },
+    {
+      "i": 7,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 33.66,
+      "service": 33.38,
+      "bytes": 95889
+    },
+    {
+      "i": 7,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 18.94,
+      "service": 0.54,
+      "bytes": 111
+    },
+    {
+      "i": 7,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 4.66,
+      "service": 3.22,
+      "bytes": 10428
+    },
+    {
+      "i": 7,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 3.09,
+      "service": 1.54,
+      "bytes": 1194
+    },
+    {
+      "i": 7,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 8.24,
+      "service": 6.97,
+      "bytes": 426
+    },
+    {
+      "i": 7,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 3.17,
+      "service": 1.97,
+      "bytes": 481
+    },
+    {
+      "i": 8,
+      "url": "/api/state",
+      "status": 200,
+      "total": 19.76,
+      "service": 19.56,
+      "bytes": 72677
+    },
+    {
+      "i": 8,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 10.16,
+      "service": 7.97,
+      "bytes": 52878
+    },
+    {
+      "i": 8,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 2.04,
+      "service": 0.85,
+      "bytes": 1607
+    },
+    {
+      "i": 8,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 7.57,
+      "service": 7.05,
+      "bytes": 7611
+    },
+    {
+      "i": 8,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 72.88,
+      "service": 69.33,
+      "bytes": 95889
+    },
+    {
+      "i": 8,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 6.59,
+      "service": 3.23,
+      "bytes": 111
+    },
+    {
+      "i": 8,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 6.2,
+      "service": 5.46,
+      "bytes": 10428
+    },
+    {
+      "i": 8,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 9.07,
+      "service": 6.98,
+      "bytes": 1194
+    },
+    {
+      "i": 8,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 35.68,
+      "service": 32.17,
+      "bytes": 426
+    },
+    {
+      "i": 8,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 7.73,
+      "service": 2.45,
+      "bytes": 481
+    },
+    {
+      "i": 9,
+      "url": "/api/state",
+      "status": 200,
+      "total": 22.75,
+      "service": 18,
+      "bytes": 72677
+    },
+    {
+      "i": 9,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 15.69,
+      "service": 15.58,
+      "bytes": 52878
+    },
+    {
+      "i": 9,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 5.44,
+      "service": 0.79,
+      "bytes": 1607
+    },
+    {
+      "i": 9,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 6.12,
+      "service": 5.12,
+      "bytes": 7611
+    },
+    {
+      "i": 9,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 34.7,
+      "service": 33.18,
+      "bytes": 95889
+    },
+    {
+      "i": 9,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 2.95,
+      "service": 0.47,
+      "bytes": 111
+    },
+    {
+      "i": 9,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 9.11,
+      "service": 3.04,
+      "bytes": 10428
+    },
+    {
+      "i": 9,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 3.03,
+      "service": 2,
+      "bytes": 1194
+    },
+    {
+      "i": 9,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 5.39,
+      "service": 3.02,
+      "bytes": 426
+    },
+    {
+      "i": 9,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 2.07,
+      "service": 1.62,
+      "bytes": 481
+    },
+    {
+      "i": 10,
+      "url": "/api/state",
+      "status": 200,
+      "total": 16.83,
+      "service": 15.03,
+      "bytes": 72677
+    },
+    {
+      "i": 10,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 12.45,
+      "service": 9.5,
+      "bytes": 52878
+    },
+    {
+      "i": 10,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 1.33,
+      "service": 2.23,
+      "bytes": 1607
+    },
+    {
+      "i": 10,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 6.19,
+      "service": 4.55,
+      "bytes": 7611
+    },
+    {
+      "i": 10,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 13.98,
+      "service": 12.28,
+      "bytes": 95889
+    },
+    {
+      "i": 10,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.09,
+      "service": 0.39,
+      "bytes": 111
+    },
+    {
+      "i": 10,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 2.06,
+      "service": 1.2,
+      "bytes": 10428
+    },
+    {
+      "i": 10,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 1.85,
+      "service": 1.15,
+      "bytes": 1194
+    },
+    {
+      "i": 10,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 2.1,
+      "service": 1.46,
+      "bytes": 426
+    },
+    {
+      "i": 10,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 1.91,
+      "service": 1.1,
+      "bytes": 481
+    },
+    {
+      "i": 11,
+      "url": "/api/state",
+      "status": 200,
+      "total": 8.33,
+      "service": 6.83,
+      "bytes": 72677
+    },
+    {
+      "i": 11,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 6.79,
+      "service": 5.14,
+      "bytes": 52878
+    },
+    {
+      "i": 11,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 1.79,
+      "service": 0.66,
+      "bytes": 1607
+    },
+    {
+      "i": 11,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 3.38,
+      "service": 2.71,
+      "bytes": 7611
+    },
+    {
+      "i": 11,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 14.19,
+      "service": 12.2,
+      "bytes": 95889
+    },
+    {
+      "i": 11,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.24,
+      "service": 0.32,
+      "bytes": 111
+    },
+    {
+      "i": 11,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 1.95,
+      "service": 1.19,
+      "bytes": 10428
+    },
+    {
+      "i": 11,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 1.77,
+      "service": 1.16,
+      "bytes": 1194
+    },
+    {
+      "i": 11,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 2.34,
+      "service": 1.5,
+      "bytes": 426
+    },
+    {
+      "i": 11,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 1.71,
+      "service": 1.06,
+      "bytes": 481
+    },
+    {
+      "i": 12,
+      "url": "/api/state",
+      "status": 200,
+      "total": 8.69,
+      "service": 6.87,
+      "bytes": 72677
+    },
+    {
+      "i": 12,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 6.59,
+      "service": 5.2,
+      "bytes": 52878
+    },
+    {
+      "i": 12,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 1.19,
+      "service": 0.56,
+      "bytes": 1607
+    },
+    {
+      "i": 12,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 3.88,
+      "service": 2.92,
+      "bytes": 7611
+    },
+    {
+      "i": 12,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 26.7,
+      "service": 21.52,
+      "bytes": 95889
+    },
+    {
+      "i": 12,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 6.59,
+      "service": 0.81,
+      "bytes": 111
+    },
+    {
+      "i": 12,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 6.16,
+      "service": 2.67,
+      "bytes": 10428
+    },
+    {
+      "i": 12,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 11.81,
+      "service": 6.43,
+      "bytes": 1194
+    },
+    {
+      "i": 12,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 5.81,
+      "service": 3.9,
+      "bytes": 426
+    },
+    {
+      "i": 12,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 79.81,
+      "service": 26.3,
+      "bytes": 481
+    },
+    {
+      "i": 13,
+      "url": "/api/state",
+      "status": 200,
+      "total": 139.77,
+      "service": 125.78,
+      "bytes": 72677
+    },
+    {
+      "i": 13,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 17.34,
+      "service": 8.48,
+      "bytes": 52878
+    },
+    {
+      "i": 13,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 2.03,
+      "service": 1.1,
+      "bytes": 1607
+    },
+    {
+      "i": 13,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 7.46,
+      "service": 6.65,
+      "bytes": 7611
+    },
+    {
+      "i": 13,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 23.19,
+      "service": 18.64,
+      "bytes": 95889
+    },
+    {
+      "i": 13,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.7,
+      "service": 0.72,
+      "bytes": 111
+    },
+    {
+      "i": 13,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 5.26,
+      "service": 1.43,
+      "bytes": 10428
+    },
+    {
+      "i": 13,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 4.49,
+      "service": 1.4,
+      "bytes": 1194
+    },
+    {
+      "i": 13,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 3.12,
+      "service": 2.04,
+      "bytes": 426
+    },
+    {
+      "i": 13,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 2.31,
+      "service": 1.46,
+      "bytes": 481
+    },
+    {
+      "i": 14,
+      "url": "/api/state",
+      "status": 200,
+      "total": 15.86,
+      "service": 11.65,
+      "bytes": 72677
+    },
+    {
+      "i": 14,
+      "url": "/api/mobile-digest",
+      "status": 200,
+      "total": 16.85,
+      "service": 9.37,
+      "bytes": 52878
+    },
+    {
+      "i": 14,
+      "url": "/api/search?q=600000",
+      "status": 200,
+      "total": 1.78,
+      "service": 0.83,
+      "bytes": 1607
+    },
+    {
+      "i": 14,
+      "url": "/api/analyze?code=600000",
+      "status": 200,
+      "total": 5.83,
+      "service": 4.62,
+      "bytes": 7611
+    },
+    {
+      "i": 14,
+      "url": "/api/kline?code=600000&n=600",
+      "status": 200,
+      "total": 18.11,
+      "service": 16.07,
+      "bytes": 95889
+    },
+    {
+      "i": 14,
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "status": 200,
+      "total": 1.31,
+      "service": 0.46,
+      "bytes": 111
+    },
+    {
+      "i": 14,
+      "url": "/api/diag",
+      "status": 200,
+      "total": 3.08,
+      "service": 1.82,
+      "bytes": 10428
+    },
+    {
+      "i": 14,
+      "url": "/api/quant-picks?board=all&max=50",
+      "status": 200,
+      "total": 6.41,
+      "service": 5.57,
+      "bytes": 1194
+    },
+    {
+      "i": 14,
+      "url": "/api/auction-resonance?board=all&max=50",
+      "status": 200,
+      "total": 6.88,
+      "service": 6.02,
+      "bytes": 426
+    },
+    {
+      "i": 14,
+      "url": "/api/intraday-strong?board=all&max=50",
+      "status": 200,
+      "total": 3.35,
+      "service": 2.26,
+      "bytes": 481
+    }
+  ],
+  "summary": [
+    {
+      "url": "/api/state",
+      "service": {
+        "n": 15,
+        "median": 21.67,
+        "p95": 369.63,
+        "max": 369.63
+      },
+      "total": {
+        "n": 15,
+        "median": 24.88,
+        "p95": 383.49,
+        "max": 383.49
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/mobile-digest",
+      "service": {
+        "n": 15,
+        "median": 11.23,
+        "p95": 34.71,
+        "max": 34.71
+      },
+      "total": {
+        "n": 15,
+        "median": 16.85,
+        "p95": 41.88,
+        "max": 41.88
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/search?q=600000",
+      "service": {
+        "n": 15,
+        "median": 1,
+        "p95": 4.11,
+        "max": 4.11
+      },
+      "total": {
+        "n": 15,
+        "median": 2.82,
+        "p95": 28.45,
+        "max": 28.45
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/analyze?code=600000",
+      "service": {
+        "n": 15,
+        "median": 7.05,
+        "p95": 1263.62,
+        "max": 1263.62
+      },
+      "total": {
+        "n": 15,
+        "median": 7.57,
+        "p95": 1263.55,
+        "max": 1263.55
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/kline?code=600000&n=600",
+      "service": {
+        "n": 15,
+        "median": 40.69,
+        "p95": 93.84,
+        "max": 93.84
+      },
+      "total": {
+        "n": 15,
+        "median": 45.39,
+        "p95": 95.81,
+        "max": 95.81
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/kline?code=600000&period=minute&day=2026-12-29",
+      "service": {
+        "n": 15,
+        "median": 0.52,
+        "p95": 55.43,
+        "max": 55.43
+      },
+      "total": {
+        "n": 15,
+        "median": 4.58,
+        "p95": 33.29,
+        "max": 33.29
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/diag",
+      "service": {
+        "n": 15,
+        "median": 3.04,
+        "p95": 17.5,
+        "max": 17.5
+      },
+      "total": {
+        "n": 15,
+        "median": 5.26,
+        "p95": 22.22,
+        "max": 22.22
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/quant-picks?board=all&max=50",
+      "service": {
+        "n": 15,
+        "median": 5.35,
+        "p95": 26.71,
+        "max": 26.71
+      },
+      "total": {
+        "n": 15,
+        "median": 6.41,
+        "p95": 29.94,
+        "max": 29.94
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/auction-resonance?board=all&max=50",
+      "service": {
+        "n": 15,
+        "median": 3.9,
+        "p95": 32.17,
+        "max": 32.17
+      },
+      "total": {
+        "n": 15,
+        "median": 5.81,
+        "p95": 35.68,
+        "max": 35.68
+      },
+      "status": [
+        200
+      ]
+    },
+    {
+      "url": "/api/intraday-strong?board=all&max=50",
+      "service": {
+        "n": 15,
+        "median": 2.8,
+        "p95": 26.3,
+        "max": 26.3
+      },
+      "total": {
+        "n": 15,
+        "median": 3.41,
+        "p95": 79.81,
+        "max": 79.81
+      },
+      "status": [
+        200
+      ]
+    }
+  ],
+  "noQuotes": {
+    "/api/quant-picks?board=all&max=50": {
+      "status": 200,
+      "fields": {
+        "asOf": 1798510626549,
+        "board": "all",
+        "completeForScope": false,
+        "status": "unavailable",
+        "ok": false,
+        "count": null,
+        "error": "暂无可判定的量化样本，请核查行情、选股范围和日线覆盖",
+        "note": "收到 0 行，未能判定命中数量",
+        "items": []
+      }
+    },
+    "/api/auction-resonance?board=all&max=50": {
+      "status": 200,
+      "fields": {
+        "asOf": 1798510626552,
+        "board": "all",
+        "status": "unavailable",
+        "completeForScope": false,
+        "note": "行情未就绪",
+        "items": []
+      }
+    },
+    "/api/intraday-strong?board=all&max=50": {
+      "status": 200,
+      "fields": {
+        "asOf": 1798510626555,
+        "board": "all",
+        "count": null,
+        "total": null,
+        "invalidQuote": 0,
+        "stockSnapshotAt": 0,
+        "status": "unavailable",
+        "completeForScope": false,
+        "note": "行情未就绪",
+        "items": []
+      }
+    }
+  },
+  "collectionAttempt": false
+}

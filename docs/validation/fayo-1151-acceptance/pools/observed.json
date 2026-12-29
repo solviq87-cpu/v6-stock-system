@@ -1,0 +1,998 @@
+{
+  "sha": "b2704df11009c71d2f2a99e7f50339cf87352e5b",
+  "fixtureOnly": true,
+  "patched": false,
+  "now": 1798510620000,
+  "roles": {
+    "same": {
+      "601001": "leader",
+      "601002": "mid",
+      "601003": "follow",
+      "601004": "follow"
+    },
+    "reversed": {
+      "601001": "follow",
+      "601002": "follow",
+      "601003": "mid",
+      "601004": "leader"
+    },
+    "normal": {
+      "601001": "leader",
+      "601002": "deputy",
+      "601003": "mid",
+      "601004": "follow"
+    },
+    "unknownHeight": {},
+    "samples": [
+      {
+        "seconds": 0,
+        "fromCache": "leader",
+        "fromGroup": "leader"
+      },
+      {
+        "seconds": 5,
+        "fromCache": "leader",
+        "fromGroup": "follow"
+      },
+      {
+        "seconds": 60,
+        "fromCache": "leader",
+        "fromGroup": "follow"
+      },
+      {
+        "seconds": 61,
+        "fromCache": "follow",
+        "fromGroup": "follow"
+      }
+    ],
+    "mainline": [
+      {
+        "sector": "隔离行业",
+        "count": 4,
+        "lbSum": 7,
+        "inflow": null
+      },
+      {
+        "sector": "隔离行业乙",
+        "count": 1,
+        "lbSum": 5,
+        "inflow": null
+      }
+    ],
+    "missing": "连续板位不全，主线排名待核验"
+  },
+  "scanners": {
+    "caps": [
+      {
+        "code": "600001",
+        "mktcap": 4500000000,
+        "mktcapUnit": "CNY",
+        "floatCap": 4000000000
+      },
+      {
+        "code": "600002",
+        "mktcap": 5000000000,
+        "mktcapUnit": "CNY",
+        "floatCap": 4000000000
+      },
+      {
+        "code": "600003",
+        "mktcap": 30000000000,
+        "mktcapUnit": "CNY",
+        "floatCap": 4000000000
+      },
+      {
+        "code": "600004",
+        "mktcap": 50100000000,
+        "mktcapUnit": "CNY",
+        "floatCap": 4000000000
+      },
+      {
+        "code": "600005",
+        "mktcap": 7200000000,
+        "mktcapUnit": "CNY",
+        "floatCap": 2900000000
+      }
+    ],
+    "controls": {
+      "quant": {
+        "expected": 100,
+        "evaluated": 100,
+        "complete": "zero-hit",
+        "incomplete": "unjudged"
+      },
+      "matches": {
+        "expected": 100,
+        "evaluated": 100,
+        "complete": "zero-hit",
+        "incomplete": "unjudged"
+      }
+    },
+    "archive": {
+      "5m": {
+        "complete": 48,
+        "omitFirst": 47,
+        "wrongSecurity": 0
+      },
+      "15m": {
+        "complete": 16,
+        "omitFirst": 15,
+        "wrongSecurity": 0
+      },
+      "30m": {
+        "complete": 8,
+        "omitFirst": 7,
+        "wrongSecurity": 0
+      },
+      "60m": {
+        "complete": 4,
+        "omitFirst": 3,
+        "wrongSecurity": 0
+      }
+    },
+    "momentum": {
+      "day": "2026-11-26",
+      "items": [
+        "600001",
+        "600002",
+        "600003",
+        "600004"
+      ],
+      "excludedBy": {
+        "pct": 0,
+        "speed": 0,
+        "turnover": 0,
+        "amount": 0,
+        "floatCap": 1
+      }
+    },
+    "wash": {
+      "day": "2026-11-30",
+      "items": [
+        "600001",
+        "600002",
+        "600003",
+        "600004"
+      ],
+      "belowCap": 1
+    },
+    "breakdown": {
+      "allExcluded": {
+        "input": {
+          "pct": 8
+        },
+        "status": "empty",
+        "items": [],
+        "count": 0,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 1,
+          "speed": 0,
+          "turnover": 0,
+          "amount": 0,
+          "floatCap": 0
+        },
+        "undetermined": 0,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 0,
+        "outcome": {
+          "state": "unjudged",
+          "label": "未判定 · 未取得完整扫描回执"
+        }
+      },
+      "missingSpeed": {
+        "input": {
+          "speed": null
+        },
+        "status": "unavailable",
+        "items": [],
+        "count": null,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 0,
+          "speed": 0,
+          "turnover": 0,
+          "amount": 0,
+          "floatCap": 0
+        },
+        "undetermined": 1,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 1,
+        "outcome": {
+          "state": "unjudged",
+          "label": "未判定 · 未取得完整扫描回执"
+        }
+      },
+      "negativeSpeed": {
+        "input": {
+          "speed": -0.1
+        },
+        "status": "empty",
+        "items": [],
+        "count": 0,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 0,
+          "speed": 1,
+          "turnover": 0,
+          "amount": 0,
+          "floatCap": 0
+        },
+        "undetermined": 0,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 0,
+        "outcome": {
+          "state": "unjudged",
+          "label": "未判定 · 未取得完整扫描回执"
+        }
+      },
+      "lowAmount": {
+        "input": {
+          "amount": 100000000
+        },
+        "status": "empty",
+        "items": [],
+        "count": 0,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 0,
+          "speed": 0,
+          "turnover": 0,
+          "amount": 1,
+          "floatCap": 0
+        },
+        "undetermined": 0,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 0,
+        "outcome": {
+          "state": "unjudged",
+          "label": "未判定 · 未取得完整扫描回执"
+        }
+      },
+      "lowTurnover": {
+        "input": {
+          "turnover": 1
+        },
+        "status": "empty",
+        "items": [],
+        "count": 0,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 0,
+          "speed": 0,
+          "turnover": 1,
+          "amount": 0,
+          "floatCap": 0
+        },
+        "undetermined": 0,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 0,
+        "outcome": {
+          "state": "unjudged",
+          "label": "未判定 · 未取得完整扫描回执"
+        }
+      },
+      "good": {
+        "input": {},
+        "status": "ready",
+        "items": [
+          "600009"
+        ],
+        "count": 1,
+        "completeForScope": false,
+        "excludedBy": {
+          "pct": 0,
+          "speed": 0,
+          "turnover": 0,
+          "amount": 0,
+          "floatCap": 0
+        },
+        "undetermined": 0,
+        "zeroHitsVerified": false,
+        "expectedListed": 1,
+        "receivedRows": 1,
+        "missingInputs": 0
+      }
+    },
+    "moderate": [
+      {
+        "pct": 3.1,
+        "turnover": 6,
+        "hit": false
+      },
+      {
+        "pct": 7,
+        "turnover": 6,
+        "hit": false
+      },
+      {
+        "pct": 4,
+        "turnover": 4.5,
+        "hit": false
+      },
+      {
+        "pct": 4,
+        "turnover": 10,
+        "hit": false
+      },
+      {
+        "pct": 4,
+        "turnover": 6,
+        "hit": true
+      }
+    ]
+  },
+  "api": {
+    "sameSnapshot": true,
+    "scope": {
+      "receivedRows": 5,
+      "evaluated": 5,
+      "reportedHits": 5,
+      "completeForScope": false,
+      "missingVolumeHistory": 5,
+      "zeroHitsVerified": false,
+      "fullMarketCertified": false
+    },
+    "rows": [
+      {
+        "code": "600000",
+        "price": 10.4,
+        "pct": 4,
+        "turnover": 6,
+        "turnoverRatio": 1,
+        "quoteAt": 1798510619000,
+        "receivedAt": 1798510619500,
+        "hit": [
+          {
+            "id": 3,
+            "text": "条件3：涨幅4.00%·换手率倍数1·换手6.00%"
+          }
+        ],
+        "canTrade": false,
+        "canNotify": false,
+        "volumeShares": null,
+        "amountYuan": null,
+        "missingVolume": "缺少成交量或明确单位",
+        "prior5": [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "ma": {
+          "ma5": 10.08,
+          "ma10": 10.04,
+          "ma20": 10.02,
+          "ma60": 10.0067
+        },
+        "lastDay": "2026-12-29",
+        "verifiedLive": false
+      },
+      {
+        "code": "600001",
+        "price": 10.4,
+        "pct": 4,
+        "turnover": 6,
+        "turnoverRatio": 1,
+        "quoteAt": 1798510619000,
+        "receivedAt": 1798510619500,
+        "hit": [
+          {
+            "id": 3,
+            "text": "条件3：涨幅4.00%·换手率倍数1·换手6.00%"
+          }
+        ],
+        "canTrade": false,
+        "canNotify": false,
+        "volumeShares": null,
+        "amountYuan": null,
+        "missingVolume": "缺少成交量或明确单位",
+        "prior5": [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "ma": {
+          "ma5": 10.08,
+          "ma10": 10.04,
+          "ma20": 10.02,
+          "ma60": 10.0067
+        },
+        "lastDay": "2026-12-29",
+        "verifiedLive": false
+      },
+      {
+        "code": "600002",
+        "price": 10.4,
+        "pct": 4,
+        "turnover": 6,
+        "turnoverRatio": 1,
+        "quoteAt": 1798510619000,
+        "receivedAt": 1798510619500,
+        "hit": [
+          {
+            "id": 3,
+            "text": "条件3：涨幅4.00%·换手率倍数1·换手6.00%"
+          }
+        ],
+        "canTrade": false,
+        "canNotify": false,
+        "volumeShares": null,
+        "amountYuan": null,
+        "missingVolume": "缺少成交量或明确单位",
+        "prior5": [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "ma": {
+          "ma5": 10.08,
+          "ma10": 10.04,
+          "ma20": 10.02,
+          "ma60": 10.0067
+        },
+        "lastDay": "2026-12-29",
+        "verifiedLive": false
+      },
+      {
+        "code": "600003",
+        "price": 10.4,
+        "pct": 4,
+        "turnover": 6,
+        "turnoverRatio": 1,
+        "quoteAt": 1798510619000,
+        "receivedAt": 1798510619500,
+        "hit": [
+          {
+            "id": 3,
+            "text": "条件3：涨幅4.00%·换手率倍数1·换手6.00%"
+          }
+        ],
+        "canTrade": false,
+        "canNotify": false,
+        "volumeShares": null,
+        "amountYuan": null,
+        "missingVolume": "缺少成交量或明确单位",
+        "prior5": [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "ma": {
+          "ma5": 10.08,
+          "ma10": 10.04,
+          "ma20": 10.02,
+          "ma60": 10.0067
+        },
+        "lastDay": "2026-12-29",
+        "verifiedLive": false
+      },
+      {
+        "code": "600004",
+        "price": 10.4,
+        "pct": 4,
+        "turnover": 6,
+        "turnoverRatio": 1,
+        "quoteAt": 1798510619000,
+        "receivedAt": 1798510619500,
+        "hit": [
+          {
+            "id": 3,
+            "text": "条件3：涨幅4.00%·换手率倍数1·换手6.00%"
+          }
+        ],
+        "canTrade": false,
+        "canNotify": false,
+        "volumeShares": null,
+        "amountYuan": null,
+        "missingVolume": "缺少成交量或明确单位",
+        "prior5": [
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "ma": {
+          "ma5": 10.08,
+          "ma10": 10.04,
+          "ma20": 10.02,
+          "ma60": 10.0067
+        },
+        "lastDay": "2026-12-29",
+        "verifiedLive": false
+      }
+    ],
+    "auction": {
+      "candidateCount": 0,
+      "count": 0,
+      "screening": {
+        "policy": 0,
+        "unjudged": 5,
+        "outside": 0
+      },
+      "completeForScope": false,
+      "note": "【主板+创业板】扫描 5 只，候选 0 只，展示 TOP 0；规则排除 0 只，未达筛选条件 0 只，缺少输入未判定 5 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。"
+    },
+    "intraday": {
+      "count": null,
+      "status": "unavailable",
+      "note": "行情、必需指标或名册覆盖不完整，未能确认命中数"
+    },
+    "minute": {
+      "code": "600001",
+      "day": "2026-12-29",
+      "status": "no-closed-session",
+      "minuteBars": []
+    }
+  },
+  "app": {
+    "pathname": "/m",
+    "pools": [
+      {
+        "id": "ranked",
+        "name": "系统精选",
+        "route": "state:pool",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "note": "系统精选数量待核验，收盘观察不计入策略入选",
+        "items": []
+      },
+      {
+        "id": "quant",
+        "name": "量化候选",
+        "route": "/api/quant-picks",
+        "status": "ok",
+        "outcome": null,
+        "note": "收到 5 行，实际判定 5 只，样本内命中 5 只。 5 只量能历史不足或同日量价未核齐，缺证条件不作命中。 行情按原始时点用于基础研究，仅供观察。 存在未判定的股票或字段。 ⚠️ 条件5（板块热度前5）本轮判不出：主线板块未产出，该条未参与判定 —— 是\"没判\"，不是\"都不满足\"。",
+        "items": [
+          {
+            "code": "600000",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600001",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600002",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600003",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600004",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "auction",
+        "name": "竞价共振",
+        "route": "/api/auction-resonance",
+        "status": "empty",
+        "outcome": "未判定 · 已运行，判定范围或输入不完整",
+        "note": "【主板+创业板】扫描 5 只，候选 0 只，展示 TOP 0；规则排除 0 只，未达筛选条件 0 只，缺少输入未判定 5 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。",
+        "items": []
+      },
+      {
+        "id": "intraday",
+        "name": "盘中强势",
+        "route": "/api/intraday-strong",
+        "status": "error",
+        "outcome": "行情、必需指标或名册覆盖不完整，未能确认命中数",
+        "items": []
+      },
+      {
+        "id": "relay-first",
+        "name": "一进二",
+        "route": "state:yierList",
+        "status": "ok",
+        "outcome": null,
+        "items": [
+          {
+            "code": "601001",
+            "price": 11,
+            "pct": 10,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "relay-second",
+        "name": "二进三",
+        "route": "state:lianbanList",
+        "status": "ok",
+        "outcome": null,
+        "items": [
+          {
+            "code": "601021",
+            "price": null,
+            "pct": null,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "relay-next",
+        "name": "连板接力",
+        "route": "state:lianbanList",
+        "status": "ok",
+        "outcome": null,
+        "items": [
+          {
+            "code": "601021",
+            "price": null,
+            "pct": null,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "601022",
+            "price": null,
+            "pct": null,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "movement",
+        "name": "异动轨迹",
+        "route": "state:abMove",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "note": "后端未下发该池字段",
+        "items": []
+      },
+      {
+        "id": "conditions",
+        "name": "十四条件",
+        "route": "state:myrules",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "items": []
+      },
+      {
+        "id": "focused",
+        "name": "重点跟踪",
+        "route": "state:focused",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "items": []
+      },
+      {
+        "id": "matches",
+        "name": "全部命中",
+        "route": "/api/v6/matches",
+        "status": "ok",
+        "outcome": null,
+        "note": null,
+        "items": [
+          {
+            "code": "600000",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600001",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600002",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600003",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "600004",
+            "price": 10.4,
+            "pct": 4,
+            "why": "条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%",
+            "quoteAt": 1798510619000,
+            "quoteSource": "tencent",
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 6.00%",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "trend",
+        "name": "趋势轨道",
+        "route": "state:trendPool",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "items": []
+      },
+      {
+        "id": "ztpre",
+        "name": "形态前沿",
+        "route": "state:ztPre",
+        "status": "empty",
+        "outcome": "本批次未运行（本次服务启动后）",
+        "items": []
+      },
+      {
+        "id": "scan",
+        "name": "全市场扫描",
+        "route": "state:trendScan",
+        "status": "empty",
+        "outcome": "本批次未运行（本次服务启动后）",
+        "items": []
+      },
+      {
+        "id": "steady",
+        "name": "稳态上行",
+        "route": "state:steadyUp",
+        "status": "empty",
+        "outcome": "本批次未运行（本次服务启动后）",
+        "items": []
+      },
+      {
+        "id": "smallyang",
+        "name": "小阳线",
+        "route": "state:smallyang",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "note": "后端未下发该池字段",
+        "items": []
+      },
+      {
+        "id": "pre",
+        "name": "蓄势池",
+        "route": "state:pre",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "items": []
+      },
+      {
+        "id": "buzhang",
+        "name": "补涨链",
+        "route": "state:buzhang",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "note": "后端未下发该池字段",
+        "items": []
+      },
+      {
+        "id": "limits",
+        "name": "涨停图谱",
+        "route": "state:ztPool",
+        "status": "ok",
+        "outcome": null,
+        "items": [
+          {
+            "code": "601001",
+            "price": 11,
+            "pct": 10,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "601002",
+            "price": 11,
+            "pct": 10,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "601003",
+            "price": 11,
+            "pct": 10,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          },
+          {
+            "code": "601004",
+            "price": 11,
+            "pct": 10,
+            "why": null,
+            "quoteAt": null,
+            "quoteSource": null,
+            "pickMeasures": "成交量 待核 · 成交额 待核 · 换手 待核",
+            "invalid": null,
+            "risk": null
+          }
+        ]
+      },
+      {
+        "id": "wash",
+        "name": "洗盘趋势",
+        "route": "/api/wash-trend",
+        "status": "error",
+        "outcome": "尚无同批次洗盘观察结果，等待后台发布，未触发扫描或通知",
+        "items": []
+      },
+      {
+        "id": "preseal",
+        "name": "封板前哨",
+        "route": "/api/preseal",
+        "status": "empty",
+        "outcome": "未判定 · 未取得完整扫描回执",
+        "note": "当日涨停池尚未确认",
+        "items": []
+      },
+      {
+        "id": "shortline",
+        "name": "短线速览",
+        "route": "/api/shortline",
+        "status": "empty",
+        "outcome": "未判定 · 回执不完整或记录冲突",
+        "note": "没有可核对的同批精选或预选记录，入选数量待核验。",
+        "items": []
+      }
+    ],
+    "board": "隔离行业涨停 4 只龙头 分组测试1 · 1板中军 分组测试2 · 1板跟风 分组测试3 · 1板跟风 分组测试4 · 1板",
+    "auctionDOM": {
+      "stamp": "未判定",
+      "text": "读取结果 · 全部市场 · 交易日待核验\n未判定 · 已运行，判定范围或输入不完整 · 【主板+创业板】扫描 5 只，候选 0 只，展示 TOP 0；规则排除 0 只，未达筛选条件 0 只，缺少输入未判定 5 只。评分仅计已取得的证据。板块视图按原始行情筛选未封板样本，仅供观察。"
+    },
+    "quoteDOM": "隔离测试1600001条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%10.40+4.00%研究候选 · 不发正式通知入选 量化候选池量比 未知证据分 24证据 未知研究命中 · 非即时确认2026-12-29 10:16:59 北京时间 · tencent原记录价 · 非即时确认尚无独立当前源端报价左滑看选中证据 ›",
+    "cardDOM": "隔离测试1600001条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%10.40+4.00%研究候选 · 不发正式通知入选 量化候选池量比 未知证据分 24证据 未知研究命中 · 非即时确认2026-12-29 10:16:59 北京时间 · tencent原记录价 · 非即时确认尚无独立当前源端报价左滑看选中证据 ›选中证据入选 量化候选池证据分 24✓条件 3 · 条件3：涨幅4.00%·换手率倍数1·换手6.00%量比未知板块共振板块未知因子排名因子未知成交量 待核 · 成交额 待核 · 换手 6.00%入选价 未知 · 策略版本 未提供条件判定见上方规则 · 证据时点 未知 · 来源：真实接口 量化候选池证据分是排序依据，不是收益概率，也不是正式通知许可。反证 / 失效条件：失效条件以后端证据为准风险与操作观察价位（后端）风险：风险字段后端未提供支撑参考未知压力参考未知静音这只特别关注个股详情",
+    "chartDOM": {
+      "day": {
+        "status": null,
+        "inputCount": 240,
+        "meta": "日K · 复权口径待核实 · 单位：元 · 策略标记待核",
+        "text": "最新一根 2026-12-29 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（日K · 复权口径待核实）",
+        "drawn": true
+      },
+      "week": {
+        "status": null,
+        "inputCount": 240,
+        "meta": "周K · 复权口径待核实 · 单位：元 · 策略标记待核",
+        "text": "最新一根 2026-12-28 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（周K · 复权口径待核实 · 样本 2026-12-28 至 2026-12-29（2 根日线））",
+        "drawn": true
+      },
+      "month": {
+        "status": null,
+        "inputCount": 240,
+        "meta": "月K · 复权口径待核实 · 单位：元 · 策略标记待核",
+        "text": "最新一根 2026-12 · 开 10.00 高 10.60 低 9.90 收 10.40 元 · 成交量未知（月K · 复权口径待核实 · 样本 2026-12-01 至 2026-12-29（29 根日线））",
+        "drawn": true
+      },
+      "5m": {
+        "status": "no-closed-session",
+        "inputCount": 0,
+        "meta": "K 线读取失败",
+        "text": "2026-12-29 缺少完整5分钟区间，请点周期重试",
+        "drawn": false
+      },
+      "15m": {
+        "status": "no-closed-session",
+        "inputCount": 0,
+        "meta": "K 线读取失败",
+        "text": "2026-12-29 缺少完整15分钟区间，请点周期重试",
+        "drawn": false
+      },
+      "30m": {
+        "status": "no-closed-session",
+        "inputCount": 0,
+        "meta": "K 线读取失败",
+        "text": "2026-12-29 缺少完整30分钟区间，请点周期重试",
+        "drawn": false
+      },
+      "60m": {
+        "status": "no-closed-session",
+        "inputCount": 0,
+        "meta": "K 线读取失败",
+        "text": "2026-12-29 缺少完整60分钟区间，请点周期重试",
+        "drawn": false
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "reads": [
+    {
+      "id": "C04",
+      "clicked": true,
+      "text": "C04 竞价复盘 暂无竞价记录 折叠 竞价标的 竞价涨幅 次日表现 竞价复盘为空或未接通，不以演示竞价表填充。 重读竞价复盘 读取时点 10:17:07 · 来源时点 未提供 竞价强势预览（dry，不发送） 真实补发将真实发送到飞书，请到编辑工作区确认。 口径：2026-12-11 竞价（9:25）入选价 → 次一交易日 2026-次日收盘价的毛价格变化，未扣费用、不代表可成交收益。竞价时段此卡显示距 9:25 倒计时，竞价快照约 12 秒一轮，与重点行情 5 秒分开标注。 技术详情（数据入口 / 编号）",
+      "requests": [
+        "/api/research/deep/capital-policy",
+        "/api/auction-log"
+      ]
+    },
+    {
+      "id": "C18",
+      "clicked": false,
+      "text": "C18 ETF 及大资金 只读研究 折叠 研究模式 capital-policy-readout-v1 核对时间 2026-12-29 10:17:07 北京时间 用途 仅研究 通知 禁止 交易 禁止 深交所月报 暂无可比的相邻月份 五分钟成交窗口 暂无可核实记录 深交所月报仅反映二级市场成交额，原始发布时间未知，不能推断净申赎。 查看来源与成交窗口 技术详情（数据入口 / 编号）",
+      "requests": []
+    },
+    {
+      "id": "C24",
+      "clicked": true,
+      "text": "C24 研究档案 暂无适用结果 折叠 档案分页 / 回放 / 导出，复核、偏好、模板、预测封存；冲突有提示。 共享选股条件模板 当前个股 600000 读取真实数据 600000 暂无封存研究记录 研究档案 600000 暂无已封存的研究记录，未生成价格或通知凭证。 短线研究（独立工作台）.ok true 短线研究（独立工作台）.state.scope live 短线研究（独立工作台）.state.revision 0 短线研究（独立工作台）.state.schemaVersion 1 短线研究（独立工作台）.state.researchOnly true 短线研究（独立工作台）.state.canTrade false 短线研究（独立工作台）.state.canNotify false 摘要完整性 已截断：显示 7 / 共 22 项（深度≤2、数组展开前3项口径） · 数组另有 92 项未展开 · 另有 8 个深层分支未展开 打开该股研究档案、复",
+      "requests": [
+        "/api/research/workspace",
+        "/api/research/shortline",
+        "/api/research/evidence-workbench",
+        "/api/state"
+      ]
+    },
+    {
+      "id": "C33",
+      "clicked": true,
+      "text": "C33 系统就绪与版本 已读取 · 10:17:10 折叠 readiness 诊断、版本与资源状态、服务健康。 读取真实状态 当前会话 所有者 所有者口令 已设置 找回手机 未配置 服务端版本 20261217ao 页面版本 20261217ao 部署提交 未知 组件状态 组件回执 18 项 · 正常 1、缺数据 1、未配置 1、失败 0、历史快照 0、未核实 15 · 2026-12-29T02:17:10.001Z（UTC，仅核对本次回执） · 运行回执：问题诊断 待核验、计时分解 已观察 · 未观察不等于正常，不构成交易或通知依据 readiness.ok true readiness.result.schemaVersion 1 readiness.result.protocol fayo-system-readiness-v1 readiness.result.asOf 1798510630001 readiness.result.ve",
+      "requests": [
+        "/api/system/readiness",
+        "/api/lock/status"
+      ]
+    },
+    {
+      "id": "C39",
+      "clicked": true,
+      "text": "C39 投资助手 已读取 · 10:17:10 折叠 汇总新闻、个股、板块、模拟盘与复盘的生产者输出，给出带证据的建议草稿。 读取真实数据 发送条件与历史覆盖 只读预览 · 设置版本 0 发送条件与历史覆盖 尚未启用投资助理摘要 发送条件与历史覆盖 正式审核条件尚未完整接通 发送条件与历史覆盖 原始事实与审核输入尚未接通 发送条件与历史覆盖 尚无绑定最终摘要的来源、策略及独立风险审核 发送条件与历史覆盖 消息有效期批准记录仍待核验 发送条件与历史覆盖 主实例、当前授权或私密通道尚未就绪 发送条件与历史覆盖 已保存历史区间 · 0 条原记录 · 归档起点前未知 历史分页 已保存区间匹配 0 条 · 本页 1—0 · 更早历史完整性未知 · 手机接收未确认 历史覆盖区间 2026-12-29 10:17:01 北京时间 至 2026-12-29 10:17:01 北京时间（归档起点之前未知） 保存入口 订阅设置保存请到编辑工作区（inbox/assis",
+      "requests": [
+        "/api/investment-assistant",
+        "/api/investment-assistant/history"
+      ]
+    },
+    {
+      "id": "C40",
+      "clicked": true,
+      "text": "C40 证据工作台与深度研究 部分未接通 · 10:17:12 折叠 信号证据、收盘复盘证据、自动证据与深度研究，证据链可追溯。 共享选股条件模板 当前个股 600000 · 交易日 2026-12-29 读取真实数据 部分未接通 该股暂无封存研究记录 服务未接受本次读取，请核对查询条件 未找到请求的记录或服务 该股当日暂无冻结信号 封存研究档案 · 股票 600000（字段 workbench.symbol） 封存研究档案 · 证据时点 1798510631761（字段 workbench.asOf） 封存研究档案 · 状态 unavailable（字段 workbench.status） 封存研究档案 · 运行编号 runId 未判定 · 回包未提供 封存研究档案 · 来源 未判定 · 回包未提供 封存研究档案 · 评分 未判定 · 回包未提供 封存研究档案 · 阈值 未判定 · 回包未提供 封存研究档案 · 反证 未判定 · 回包未提供 封存",
+      "requests": [
+        "/api/research/evidence-workbench",
+        "/api/research/deep",
+        "/api/research/automatic-evidence",
+        "/api/close-review-evidence",
+        "/api/signals/evidence"
+      ]
+    }
+  ],
+  "errors": [],
+  "blocked": []
+}

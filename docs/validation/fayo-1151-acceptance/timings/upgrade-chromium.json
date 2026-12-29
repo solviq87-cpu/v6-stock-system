@@ -1,0 +1,190 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "width": 390,
+  "before": "554b66550c9ab3e52bdbde89db7db4b74081f179",
+  "files": [
+    "V6_BO/public/nova/app.js",
+    "V6_BO/public/nova/daily-pick-review.mjs",
+    "V6_BO/public/nova/decision-brief.css",
+    "V6_BO/public/nova/decision-view.mjs",
+    "V6_BO/public/nova/execution-evidence.mjs",
+    "V6_BO/public/nova/focus-receipt.mjs",
+    "V6_BO/public/nova/home-layout.js",
+    "V6_BO/public/nova/market-evidence.js",
+    "V6_BO/public/nova/market.js",
+    "V6_BO/public/nova/operations.js",
+    "V6_BO/public/nova/opportunity-radar.js",
+    "V6_BO/public/nova/product-shell.css",
+    "V6_BO/public/nova/research.js",
+    "V6_BO/public/nova/risk-workbench-read-scope.mjs",
+    "V6_BO/public/nova/risk-workbench-view.mjs",
+    "V6_BO/public/nova/tianshu-session.mjs",
+    "V6_BO/public/nova/tianshu.html",
+    "V6_BO/public/sw.js"
+  ],
+  "errors": [],
+  "old": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-cb97452c7e11"
+    ],
+    "entries": 138,
+    "api": []
+  },
+  "onControllerChange": [
+    "quant-dashboard-m-20261217ao-h-cb97452c7e11",
+    "quant-dashboard-m-20261217ao-h-9dcc8aad57bb"
+  ],
+  "new": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-9dcc8aad57bb"
+    ],
+    "entries": 135,
+    "api": []
+  },
+  "upgradeMs": 3898,
+  "reloadMs": 1741,
+  "controlled": true,
+  "index": "3278.00",
+  "fromReload": "507c192fc254b49649f55927f3e7ef9f8e1c6fa721733c00c0c623e94dcb8dd8",
+  "local": "507c192fc254b49649f55927f3e7ef9f8e1c6fa721733c00c0c623e94dcb8dd8",
+  "checks": [
+    {
+      "uri": "/nova/app.js",
+      "current": true,
+      "cached": true,
+      "readMs": 14
+    },
+    {
+      "uri": "/nova/daily-pick-review.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 22
+    },
+    {
+      "uri": "/nova/decision-brief.css",
+      "current": true,
+      "cached": true,
+      "readMs": 17
+    },
+    {
+      "uri": "/nova/decision-view.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 17
+    },
+    {
+      "uri": "/nova/execution-evidence.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 27
+    },
+    {
+      "uri": "/nova/focus-receipt.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 28
+    },
+    {
+      "uri": "/nova/home-layout.js",
+      "current": true,
+      "cached": true,
+      "readMs": 49
+    },
+    {
+      "uri": "/nova/market-evidence.js",
+      "current": true,
+      "cached": true,
+      "readMs": 53
+    },
+    {
+      "uri": "/nova/market.js",
+      "current": true,
+      "cached": true,
+      "readMs": 92
+    },
+    {
+      "uri": "/nova/operations.js",
+      "current": true,
+      "cached": true,
+      "readMs": 22
+    },
+    {
+      "uri": "/nova/opportunity-radar.js",
+      "current": true,
+      "cached": true,
+      "readMs": 12
+    },
+    {
+      "uri": "/nova/product-shell.css",
+      "current": true,
+      "cached": true,
+      "readMs": 19
+    },
+    {
+      "uri": "/nova/research.js",
+      "current": true,
+      "cached": true,
+      "readMs": 16
+    },
+    {
+      "uri": "/nova/risk-workbench-read-scope.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 10
+    },
+    {
+      "uri": "/nova/risk-workbench-view.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 11
+    },
+    {
+      "uri": "/nova/tianshu-session.mjs",
+      "current": true,
+      "cached": true,
+      "readMs": 79
+    },
+    {
+      "uri": "/nova/tianshu.html",
+      "current": true,
+      "cached": true,
+      "readMs": 40
+    }
+  ],
+  "cacheReadMs": [
+    2.7,
+    2.4,
+    4.7,
+    2.6,
+    2.4,
+    2.6,
+    3.4,
+    2.4,
+    1.8,
+    1.9,
+    2,
+    1.9,
+    2,
+    1.9,
+    4.1,
+    2,
+    3.3,
+    4.7,
+    1.9,
+    2.1
+  ],
+  "afterReload": {
+    "names": [
+      "quant-dashboard-m-20261217ao-h-9dcc8aad57bb"
+    ],
+    "entries": 146,
+    "api": []
+  },
+  "privateCached": false,
+  "offline": {
+    "status": 503,
+    "ok": false
+  },
+  "recovered": 200
+}

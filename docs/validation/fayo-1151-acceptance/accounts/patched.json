@@ -1,0 +1,219 @@
+{
+  "sha": "b2704df11009c71d2f2a99e7f50339cf87352e5b",
+  "patched": true,
+  "fixtureOnly": true,
+  "inputs": {
+    "holdings": {
+      "capital": 100000,
+      "maxPosPct": 70,
+      "stopPct": -8,
+      "reducePct": -4,
+      "takePct": 15,
+      "items": [
+        {
+          "code": "600001",
+          "name": "隔离乙",
+          "shares": 1000,
+          "cost": 10,
+          "locked": true,
+          "mute": true
+        },
+        {
+          "code": "600009",
+          "name": "缺价样本",
+          "shares": 300,
+          "cost": 9.8,
+          "locked": false,
+          "mute": false
+        }
+      ]
+    },
+    "watch": {
+      "schemaVersion": 1,
+      "items": [
+        {
+          "code": "600001",
+          "name": "隔离乙"
+        },
+        {
+          "code": "600002",
+          "name": "隔离自选",
+          "condition": {
+            "direction": "above",
+            "price": 11.2,
+            "approachDistance": 0.05,
+            "expiresAt": 1798527480000
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "screen": "view-home",
+      "focus": "机会池重点池入口 · 重点 1 只，点开看重点跟踪标的与证据",
+      "home": "隔离乙600001 已锁仓 · 估值待核对 · 浮动盈亏 未知 未知 未知 研究候选 · 不发正式通知 入选 持仓 量比 未知 证据分 未知 证据 未知 已锁仓 · 估值待核对 未知 · 报价来源未知 左滑看选中证据 › 选中证据 入选 持仓 证据分 未知 量比 未知 板块共振 板块未知 "
+    },
+    {
+      "screen": "view-opp",
+      "pool": "已读取",
+      "body": "隔离乙600001 入选依据未提供 10.20 +2.00% 研究候选 · 不发正式通知 入选 重点跟踪池 量比 未知 证据分 未知 证据 未知 2026-12-29 10:17:02 北京时间 · tencent 原记录价 · 非即时确认 独立观察 10.20 · tencent · 2026-12-29 10:17:02 北京时间 · 未完成多源核验 左滑看选中证据 › 选中证据 入选 重点跟踪池 证据分 未知 量比 未知 板块共振 板块未知 因子排名 因子未知 成交量 150手 · 成交额 15.30 万元 · 换手 1.30% 入选价 未知 · 策略版本 未提供 条件判定见上"
+    },
+    {
+      "screen": "view-stock",
+      "code": "600001"
+    },
+    {
+      "back": "view-opp"
+    },
+    {
+      "screen": "view-assets",
+      "rows": "隔离乙 600001 · 1000 股 10.00 未知 未知 已锁仓 · 估值待核对 缺价样本 600009 · 300 股 9.80 未知 未知 估值待核对",
+      "terms": "手工申报 · 总资金 100000 元 · 总仓位上限 70% · 止损 -8% · 减仓预警 -4% · 止盈 15% · 未经券商核验 · 不可交易",
+      "mute": "600001 已暂停申报持仓提醒 · 600009 未单独静音",
+      "capital": "¥ 100,000",
+      "cap": "70%",
+      "exposure": "估值不完整，仓位未知",
+      "read": "读取时点：2026-12-29 10:17:07 北京时间",
+      "center": "交叉风险证据（只读研究，不生成交易/通知） · 生成 2026-12-29 10:17:06 北京时间 已有观察 0 项 冲突与限制 2 项 近期报价及可选来源均未完成独立认证，近期不等于安全；来源声明、标题词与历史利好利空分类不等于已确认消息或风险方向 缺失证据 8 项 行情来源尚未完成核验；人民币汇率证据未接通；跨市场会话与交易日历尚未完成联合核验；板块"
+    },
+    {
+      "from": "view-assets",
+      "detail": "view-stock",
+      "code": "600001"
+    },
+    {
+      "back": "view-assets"
+    },
+    {
+      "screen": "view-assets",
+      "rows": "隔离乙 600001 · 1000 股 10.00 10.20 +2.0% 已锁仓 · 持有 缺价样本 600009 · 300 股 9.80 未知 未知 估值待核对",
+      "terms": "手工申报 · 总资金 100000 元 · 总仓位上限 70% · 止损 -8% · 减仓预警 -4% · 止盈 15% · 未经券商核验 · 不可交易",
+      "mute": "600001 已暂停申报持仓提醒 · 600009 未单独静音",
+      "capital": "¥ 100,000",
+      "cap": "70%",
+      "exposure": "估值不完整，仓位未知",
+      "read": "读取时点：2026-12-29 10:17:12 北京时间",
+      "center": "交叉风险证据（只读研究，不生成交易/通知） · 生成 2026-12-29 10:17:12 北京时间 已有观察 0 项 冲突与限制 2 项 近期报价及可选来源均未完成独立认证，近期不等于安全；来源声明、标题词与历史利好利空分类不等于已确认消息或风险方向 缺失证据 8 项 行情来源尚未完成核验；人民币汇率证据未接通；跨市场会话与交易日历尚未完成联合核验；板块"
+    },
+    {
+      "homeDetail": "view-stock",
+      "code": "600001"
+    },
+    {
+      "back": "view-home"
+    },
+    {
+      "screen": "view-push",
+      "watch": "编辑自选 2 / 20 只 隔离乙 600001 仅自选，未设价格条件 删除 隔离自选 600002 不低于 11.2 元 · 接近差值 0.05 元 · 截止 2026-12-29 14:58:00 北京时间 删除"
+    },
+    {
+      "from": "view-push",
+      "detail": "view-stock",
+      "code": "600001"
+    },
+    {
+      "back": "view-push"
+    }
+  ],
+  "unauthenticated": [
+    {
+      "url": "/api/holdings?view=declared",
+      "status": 200,
+      "ok": false,
+      "privateData": false
+    },
+    {
+      "url": "/api/fast-stock-moves/watch",
+      "status": 200,
+      "ok": false,
+      "privateData": false
+    },
+    {
+      "url": "/api/risk-workbench?account=pool",
+      "status": 200,
+      "ok": false,
+      "privateData": false
+    }
+  ],
+  "receipts": {
+    "watch": {
+      "ok": true,
+      "items": [
+        {
+          "code": "600001",
+          "name": "隔离乙"
+        },
+        {
+          "code": "600002",
+          "name": "隔离自选",
+          "condition": {
+            "direction": "above",
+            "price": 11.2,
+            "approachDistance": 0.05,
+            "expiresAt": 1798527480000
+          }
+        }
+      ],
+      "limit": 20
+    },
+    "declared": {
+      "ok": true,
+      "valuationStatus": "incomplete",
+      "level": "unknown",
+      "error": null,
+      "summary": {
+        "capital": 100000,
+        "market": null,
+        "profit": null,
+        "floatPct": null,
+        "positionPct": null,
+        "dayPnl": null
+      },
+      "config": {
+        "maxPosPct": 70
+      },
+      "items": [
+        {
+          "code": "600001",
+          "shares": 1000,
+          "cost": 10,
+          "price": 10.2,
+          "profitAmt": 200,
+          "floatPct": 2,
+          "weight": null,
+          "muted": true,
+          "locked": true,
+          "canTrade": false,
+          "brokerVerified": false,
+          "valuationOnly": false
+        },
+        {
+          "code": "600009",
+          "shares": 300,
+          "cost": 9.8,
+          "price": null,
+          "profitAmt": null,
+          "floatPct": null,
+          "weight": null,
+          "muted": false,
+          "locked": false,
+          "canTrade": false,
+          "brokerVerified": false,
+          "valuationOnly": true
+        }
+      ]
+    }
+  },
+  "blocked": [],
+  "errors": [],
+  "paths": [
+    "/api/holdings",
+    "/api/holdings/ops",
+    "/api/risk-workbench",
+    "/api/research/risk-center",
+    "/api/fast-stock-moves/watch",
+    "/api/analyze",
+    "/api/stock-news-risk"
+  ]
+}

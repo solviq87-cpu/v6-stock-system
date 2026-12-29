@@ -1,0 +1,80 @@
+{
+  "source": "controlled only; round1-3, in-run intervals only, 22 focus rows share one stamp per batch",
+  "method": "median of samples and nearest rank P95; round summaries n=3 describe these runs only",
+  "statsMs": {
+    "fullRound": {
+      "n": 3,
+      "median": 71682.456,
+      "p95": 73595.456,
+      "max": 73595.456
+    },
+    "firstDecisionAfterReceipt": {
+      "n": 168,
+      "median": 16,
+      "p95": 53,
+      "max": 98
+    },
+    "batchCompletionAfterReceipt": {
+      "n": 168,
+      "median": 31,
+      "p95": 90,
+      "max": 196
+    },
+    "toMarketBroadcast": {
+      "n": 168,
+      "median": 37687.33,
+      "p95": 69484.767,
+      "max": 73488.767
+    },
+    "syncCommit": {
+      "n": 3,
+      "median": 2797.726,
+      "p95": 3520.259,
+      "max": 3520.259
+    },
+    "cacheWrite": {
+      "n": 3,
+      "median": 129.62,
+      "p95": 337.255,
+      "max": 337.255
+    },
+    "worstHeartbeatGapByRun": {
+      "n": 3,
+      "median": 3271.744,
+      "p95": 5245.016,
+      "max": 5245.016
+    },
+    "focusStartGap": {
+      "n": 36,
+      "median": 5001.085,
+      "p95": 5003.629,
+      "max": 5011.702
+    },
+    "focusReceiptGap": {
+      "n": 36,
+      "median": 5014.5,
+      "p95": 5051,
+      "max": 5052
+    },
+    "focusProviderGap": {
+      "n": 36,
+      "median": 5000,
+      "p95": 5000,
+      "max": 5000
+    },
+    "focusAgeAtReceipt": {
+      "n": 39,
+      "median": 1315,
+      "p95": 1510,
+      "max": 1529
+    },
+    "focusScheduleToCache": {
+      "n": 39,
+      "median": 267.756,
+      "p95": 418.355,
+      "max": 429.686
+    }
+  },
+  "overOneSecondBeforeMarketBroadcast": 168,
+  "overTenSecondsBetweenFocusResponses": 0
+}

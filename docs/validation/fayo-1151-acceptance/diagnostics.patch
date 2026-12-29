@@ -1,0 +1,65 @@
+--- a/V6_BO/public/nova/tianshu.html
++++ b/V6_BO/public/nova/tianshu.html
+@@ -4846,5 +4846,5 @@
+       });
+     },
+-    bootstrap: async function(){
++    bootstrap: async function(deferDiagnostics=false){
+       // The demo is a display option for an authenticated owner. It must not
+       // bypass the login gate or turn a missing credential into an identity.
+@@ -4862,10 +4862,13 @@
+         return API.opportunities("quant",state);
+       });
++      // Keep one authorized diagnostic read, independent of first market paint.
++      const pendingDiagnostics=deferDiagnostics&&CFG.mode==="live"
++        ?API.diagnostics(auth.data.identity).catch(()=>null):null;
+       return Promise.all([market,firstPool,API.holdings(),
+         API.risk(auth.data.identity),API.review(),API.pushLog(false,true),API.pushPrefs(market),
+-        API.diagnostics(auth.data.identity),auth,API.auctionReview(),API.research.news()])
++        pendingDiagnostics?null:API.diagnostics(auth.data.identity),auth,API.auctionReview(),API.research.news()])
+         .then(function(r){
+           return { market: r[0], opportunities: r[1], holdings: r[2], risk: r[3],
+-            review: r[4], pushLog: r[5], pushPrefs: r[6], diagnostics: r[7], auth: r[8],
++            review: r[4], pushLog: r[5], pushPrefs: r[6], diagnostics: r[7], pendingDiagnostics, auth: r[8],
+             auction: r[9], news: r[10] };
+         });
+@@ -6319,5 +6322,5 @@
+ await TianShuAPI.prepareMarket();
+ const receiptOk=TianShuAPI.receiptOk;
+-var boot = await TianShuAPI.bootstrap();
++var boot = await TianShuAPI.bootstrap(true);
+ // A locked/expired bootstrap can clear the view before navigation commits.
+ if(!bootView || !bootView.isConnected)return;
+@@ -8914,5 +8917,5 @@
+ // order, a lost endpoint or a new provider cannot inherit another row's state.
+ var detecting=false;
+-async function refreshDiagnostics(){
++async function refreshDiagnostics(pending){
+   if(detecting)return;
+   detecting=true;
+@@ -8926,6 +8929,7 @@
+   renderDetects();
+   try{
+-    var env=await TianShuAPI.diagnosticsRun();
+-    if(env.status==="error"||!env.data.detects.length)throw Error("诊断快照不可用");
++    var env=await (pending||TianShuAPI.diagnosticsRun());
++    if(!bootView.isConnected)return;
++    if(!env||env.status==="error"||!env.data.detects.length)throw Error("诊断快照不可用");
+     DETECTS=env.data.detects;
+     showDiagnosticReceipt(env.data.raw);
+@@ -8933,7 +8937,9 @@
+     $("#detectStamp").textContent=env.data.partialErrors.length?"部分接口不可用":"已读取 · 见逐项状态";
+   }catch(err){
++    if(!bootView.isConnected)return;
+     DETECTS=[{name:"检测中心",obj:"/api/diag",result:"unk",why:"本次读取失败，请重试"}];
+     $("#detectStamp").textContent="读取失败";
+   }finally{
++    if(!bootView.isConnected)return;
+     var time=clock(new Date()),dur=((Date.now()-t)/1000).toFixed(1)+"s";
+     detectState=DETECTS.map(function(d){return {st:d.result,time:time,dur:dur}});
+@@ -11459,4 +11465,5 @@
+ document.body.classList.remove("booting");
+ $("#bootStatus").remove();
++if(boot.pendingDiagnostics)void refreshDiagnostics(boot.pendingDiagnostics);
+ syncTopbarHeight();
+ fitAllTracks();

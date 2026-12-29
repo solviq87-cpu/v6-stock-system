@@ -1,0 +1,93 @@
+{
+  "source": "controlled; six public batches of 22, separate from full sweep, noteReceipt enabled",
+  "node": "v22.23.4",
+  "latency": [
+    1100,
+    80,
+    900,
+    80,
+    1200,
+    80
+  ],
+  "blocked": [],
+  "statsMs": {
+    "startInterval": {
+      "n": 5,
+      "min": 5089.953,
+      "median": 5907.034,
+      "p95": 6211.791,
+      "max": 6211.791
+    },
+    "receiptInterval": {
+      "n": 5,
+      "min": 5085,
+      "median": 5117,
+      "p95": 6212,
+      "max": 6212
+    },
+    "providerInterval": {
+      "n": 5,
+      "min": 5000,
+      "median": 5000,
+      "p95": 6000,
+      "max": 6000
+    },
+    "sourceAgeAtReceipt": {
+      "n": 6,
+      "min": 1275,
+      "median": 1390.5,
+      "p95": 1686,
+      "max": 1686
+    }
+  },
+  "focus": [
+    {
+      "notedMs": 38,
+      "scheduledMs": 5158.17,
+      "receivedMs": 6338.541,
+      "rows": 22,
+      "quoteAt": 1798510206000,
+      "receivedAt": 1798510207275
+    },
+    {
+      "notedMs": 20,
+      "scheduledMs": 11293.137,
+      "receivedMs": 11417.394,
+      "rows": 22,
+      "quoteAt": 1798510211000,
+      "receivedAt": 1798510212392
+    },
+    {
+      "notedMs": 23,
+      "scheduledMs": 16392.909,
+      "receivedMs": 17337.291,
+      "rows": 22,
+      "quoteAt": 1798510217000,
+      "receivedAt": 1798510218298
+    },
+    {
+      "notedMs": 24,
+      "scheduledMs": 22299.943,
+      "receivedMs": 22415.709,
+      "rows": 22,
+      "quoteAt": 1798510222000,
+      "receivedAt": 1798510223389
+    },
+    {
+      "notedMs": 18,
+      "scheduledMs": 27389.896,
+      "receivedMs": 28620.351,
+      "rows": 22,
+      "quoteAt": 1798510228000,
+      "receivedAt": 1798510229601
+    },
+    {
+      "notedMs": 10,
+      "scheduledMs": 33601.687,
+      "receivedMs": 33704.764,
+      "rows": 22,
+      "quoteAt": 1798510233000,
+      "receivedAt": 1798510234686
+    }
+  ]
+}

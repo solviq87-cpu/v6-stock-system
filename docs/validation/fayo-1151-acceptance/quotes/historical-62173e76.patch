@@ -1,0 +1,24 @@
+--- a/V6_BO/public/nova/market.js
++++ b/V6_BO/public/nova/market.js
+@@ -447,6 +447,21 @@
+  }
+  if(sharedAt>publishedAt)return shared;
+  if(sharedAt===publishedAt&&dashboard?.snapshotVersion&&dashboard.snapshotVersion!==snapshotVersion)return null;
++ // Owner focus observations and conflicts can change between publications.
++ // Stay within the same security, generation and independent base record.
++ if(sharedAt===publishedAt&&dashboard?.snapshotVersion===snapshotVersion&&Array.isArray(dashboard.rows)){
++  const match=dashboard.rows.find(item=>item?.code===row.code);
++  if(match?.quoteReview?.status==='conflict')return {code:row.code,quoteSourceConflict:true};
++  if(shared?.focus===true){
++   const base=batch.baseQuote;
++   if(base?.code!==row.code||base.publishedAt!==publishedAt||!base.quoteRecordId||
++      base.quoteRecordId!==match?.baseQuote?.quoteRecordId||base.tradeDate!==shared.tradeDate||
++      base.priceBasis!==shared.priceBasis||!(shared.quoteAt>base.quoteAt)||
++      quote&&(!usable||quote.quoteRecordId!==base.quoteRecordId||!(shared.quoteAt>quote.quoteAt))||
++      shared.quoteUse!=='display-only'||shared.canTrade!==false||shared.canNotify!==false||shared.verifiedLive!==false)return null;
++   return shared;
++  }
++ }
+  if(!usable)return null;
+  if(shared?.publishedAt===publishedAt&&!['price','pct','quoteAt','receivedAt','tradeDate','quoteSource','priceBasis','quoteRecordId'].every(key=>shared[key]===quote[key]))return null;
+  return quote;

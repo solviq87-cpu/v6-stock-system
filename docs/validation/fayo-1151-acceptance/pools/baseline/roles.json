@@ -1,0 +1,548 @@
+{
+  "sha": "62173e76e5444f167160ac534e5da738b634b6b8",
+  "fixtureOnly": true,
+  "baseline": {
+    "missing": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "equal": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "secondary": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 74,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "deputy",
+          "localScore": 73,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "mid",
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 70,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "follow",
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "deputy",
+          "localScore": 73,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "leader",
+          "localScore": 74,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "known": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "knownLeader": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    }
+  },
+  "proposed": {
+    "missing": {
+      "before": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "equal": {
+      "before": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "secondary": {
+      "before": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 70,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "known": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": "mid",
+          "localScore": 81,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": "follow",
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    },
+    "knownLeader": {
+      "before": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ],
+      "after": [
+        {
+          "code": "600000",
+          "role": "leader",
+          "localScore": 84,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600001",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600002",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        },
+        {
+          "code": "600003",
+          "role": null,
+          "localScore": 79,
+          "fixtureFused": 80
+        }
+      ]
+    }
+  }
+}
