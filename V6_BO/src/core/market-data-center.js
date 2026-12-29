@@ -13,12 +13,7 @@ const {withAccountLock}=require('./account-process-lock');
 const researchStore=require('./research-workspace-store');
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 const stable=x=>JSON.stringify(x);
-function atomicWrite(file,content,{beforeRename}={}){
- const dest=path.resolve(file),dir=path.dirname(dest);fs.mkdirSync(dir,{recursive:true});
- // The same verified atomic writer serves the original account and data paths.
- // A failed directory sync/readback must preserve the previous valid snapshot.
- return require('../server/settings-paths').writePrivateSettings(dest,content,{beforeRename});
-}
+const {atomicWrite}=require('./atomic-write');
 function validateSourceUrl(value){
  const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.hash||u.port&&u.port!=='443')throw Error('外部行情接口必须是无凭据的标准 HTTPS 地址');
  if(!u.hostname.includes('.')||u.hostname==='localhost'||/^(?:\d{1,3}\.){3}\d{1,3}$/.test(u.hostname)||u.hostname.endsWith('.local'))throw Error('行情地址必须是公网域名');

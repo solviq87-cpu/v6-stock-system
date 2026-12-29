@@ -5,7 +5,7 @@
 const {isAShareCalendarDate,aShareCalendarDate,MAX_MARKET_INSTANT}=require('./a-share-calendar');
 const LOT=100, MAX_DIFFERENCE=3*LOT;
 function shares(value,unit,sharesPerLot=LOT){
- return require('./quote-observation-view').quoteMeasureFields({volume:value,volumeUnit:unit,sharesPerLot}).volumeShares??null;
+ return require('./quote-evidence').quoteMeasureFields({volume:value,volumeUnit:unit,sharesPerLot}).volumeShares??null;
 }
 function compareVolumes(a,b,{sensitive=false,unchanged}={}){
  const absent=reason=>({accepted:false,reason,selected:null});

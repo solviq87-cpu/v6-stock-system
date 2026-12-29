@@ -8,7 +8,7 @@ const { ASSISTANT_REPORTS } = require('../core/investment-assistant-preferences'
 const {
   normalizeAssistantDispatchPolicy,
   normalizeAssistantDispatchSourceRefs
-} = require('./investment-assistant-runtime');
+} = require('./assistant-dispatch-policy');
 
 const RECORD_FIELDS = Object.freeze(['schemaVersion', 'eventId', 'messageId', 'reportKey', 'day',
   'createdAt', 'at', 'expiresAt', 'sourceRefs', 'policy', 'gatewayAccepted', 'receiverConfirmed',

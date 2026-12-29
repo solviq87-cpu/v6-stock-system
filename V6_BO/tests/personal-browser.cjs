@@ -1,0 +1,170 @@
+'use strict';
+// Usage: node tests/personal-browser.cjs /path/to/fresh/app /new/screenshot/directory
+// Never starts a service in an existing app directory or reads operator settings.
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
+const {spawn}=require('node:child_process'),{randomBytes}=require('node:crypto');
+const {chromium}=require('playwright'),{createServer}=require('node:net');
+const {setTimeout:sleep}=require('node:timers/promises');
+const {childEnvironment}=require('../deploy/windows-host/host-runtime');
+const source=path.resolve(process.argv[2]),out=path.resolve(process.argv[3]);
+assert(fs.statSync(path.join(source,'server.js')).isFile());
+process.umask(0o077);fs.mkdirSync(out);
+const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'personal-browser-'));
+const app=path.join(tmp,'app'),guard=path.join(tmp,'guard.cjs'),deny=path.join(tmp,'network');
+const secret=()=>randomBytes(24).toString('hex'),setupToken=secret();
+const report={engine:process.version,display:'Chromium CSS viewport',views:[],screens:[],extraGeometry:[]};
+let browser,server;
+async function simulate(){
+ fs.mkdirSync(app);
+ for(const name of fs.readdirSync(source)){
+  if(!/^[\w-]+\.(?:js|cjs|mjs)$/.test(name)&&!['package.json','src','strategies','config','public'].includes(name))continue;
+  fs.cpSync(path.join(source,name),path.join(app,name),{recursive:true});
+ }
+ fs.writeFileSync(path.join(app,'config.json'),JSON.stringify({pushRole:'replica',syncUpstream:{enabled:false}}),{flag:'wx'});
+ fs.writeFileSync(guard,`const fs=require('fs');
+ function forbidden(){fs.appendFileSync(process.env.HOME+'/network','denied\\n');throw Error('isolated test')}
+ require('net').Socket.prototype.connect=forbidden;
+ require('tls').connect=global.fetch=forbidden;
+ `);
+ const probe=createServer();
+ await new Promise(r=>probe.listen(0,'127.0.0.1',r));
+ const port=probe.address().port,host='http://127.0.0.1:'+port;
+ await new Promise(r=>probe.close(r));
+ server=spawn(process.execPath,['-r',guard,'server.js'],{cwd:app,env:{
+  ...childEnvironment({PATH:process.env.PATH},port,false),HOME:tmp,QD_SETUP_TOKEN:setupToken,V6_LOCAL_READONLY_MARKET:'1'
+ },stdio:'ignore'});
+ let ready=false;
+ for(let i=0;i<160;i++){
+  try{if((await fetch(host+'/api/lock/status')).ok){ready=true;break;}}catch{}
+  if(server.exitCode!=null)break;
+  await sleep(60);
+ }
+ assert(ready,'local service failed to start');
+ browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',
+  args:['--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+ const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'zh-CN',colorScheme:'dark',permissions:['clipboard-read','clipboard-write'],hasTouch:true});
+ const faults=[];
+ await ctx.route('**/*',route=>{
+  if(new URL(route.request().url()).origin===host)return route.continue();
+  faults.push('external request');return route.abort();
+ });
+ const p=await ctx.newPage();
+ p.on('pageerror',e=>{faults.push(e.message);console.error(e.message);});
+ p.setDefaultTimeout(12000);
+ const capture=async name=>{
+  await p.locator('#toast.show').waitFor({state:'detached'});
+  await p.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});report.screens.push(name);
+ };
+ const go=async key=>p.locator('[data-go="'+key+'"]:visible').first().click();
+ const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'horizontal overflow');
+ // Stale public cache upgrade. Do not seed credentials, API payloads or private data.
+ await p.goto(host+'/manifest.json');
+ await p.evaluate(async()=>{const stale=await caches.open('quant-dashboard-m-old-shell');await stale.put('/',new Response('old shell'));});
+ await p.goto(host+'/');
+ await p.locator('[name=setupToken]').waitFor();
+ await capture('login-390');
+ await p.locator('[name=password]').fill(secret());await p.locator('[name=setupToken]').fill(setupToken);
+ await p.locator('form button[type=submit]').click();
+ const stock=p.locator('#poolList [data-code="600007"]');
+ await stock.waitFor();
+ assert.match(await stock.innerText(),/中国国贸/);
+ assert.match(await stock.innerText(),/人民币成交额/);
+ assert.equal(await p.locator('#sessionDay').inputValue(),'2026-12-25');
+ for(const [width,height] of [[320,568],[393,852],[1536,864],[1920,1080]]){
+  await p.setViewportSize({width,height});
+  await p.waitForSelector(width<760?'.mobi':'.desk');
+  for(const key of ['home','strategies','push','review','account']){
+   await go(key);await fit();
+  }
+  report.extraGeometry.push(width);
+ }
+ for(const [width,height] of [[375,812],[390,844],[402,874],[430,932],[1366,900]]){
+  await p.setViewportSize({width,height});
+  await p.waitForSelector(width<760?'.mobi':'.desk');
+  await go('home');await fit();await capture('daily-'+width);
+  await p.locator('#searchBtn').tap();await p.locator('#searchInput').fill('中国国贸');
+  const found=p.locator('#searchResults .stock-link');
+  assert.equal(await found.count(),1);await found.tap();
+  await stock.locator('.copy').tap();assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'600007');
+  await stock.locator('summary').click();assert.match(await stock.innerText(),/策略版本/);
+  await go('strategies');await fit();
+  await p.locator('#ruleList button').first().click();
+  await p.locator('#ruleFilter button').click();
+  await go('review');await fit();
+  assert.match(await p.locator('#reviewList [data-code="600007"]').innerText(),/21\.00 → 21\.24/);
+  if(width===390||width===1366)await capture('review-'+width);
+  await go('account');await fit();
+  await go('push');await fit();report.views.push(width);
+ }
+ await go('home');
+ await stock.locator('.star').click();
+ await go('push');await p.locator('#watchList [data-code="600007"]').waitFor();
+ await go('home');await p.locator('#poolTabs button').nth(1).click();
+ await p.locator('#poolList .warn').first().waitFor();await capture('risk-1366');
+ await p.locator('#prevDay').click();
+ await stock.waitFor();assert.match(await stock.innerText(),/2026-12-24/);
+ assert.match(await stock.innerText(),/21\.24/);
+ // One actual bar from the pinned archive cannot produce a full scan.
+ const rows=require(path.join(app,'src/server/personal-daily-store')).archiveBook(Date.now()).stocks.get('600007');
+ const csv=list=>'code,date,open,high,low,close,volumeShares\n'+list.map(r=>['600007',r.date,r.open,r.high,r.low,r.close,r.volume].join(',')).join('\n');
+ async function ingest(list){
+  await p.locator('#importBtn').click();
+  await p.locator('#dailyFiles').setInputFiles({name:'archive.csv',mimeType:'text/csv',buffer:Buffer.from(csv(list))});
+  await p.locator('#authorizedImport').check();await p.locator('#saveFiles').click();
+  await p.locator('#sourceDialog').waitFor({state:'hidden'});
+ }
+ await ingest(rows.slice(-1));await p.locator('#dataNotice').filter({hasText:'资料不足'}).waitFor();
+ await capture('missing-1366');
+ await ingest(rows.slice(0,-1));await stock.waitFor();
+ assert.match(await p.locator('#scanNote').innerText(),/本人导入/);
+ // Find a true 0 in a complete one-stock scope using the same published evaluator.
+ const local=require(path.join(app,'src/server/personal-daily')).createPersonalDaily(path.join(app,'data/personal-daily.json'));
+ const day=rows.slice(-25).map(r=>r.date).find(d=>local.read({day:d}).count===0);
+ assert(day);await p.selectOption('#sessionDay',day);
+ await p.locator('#poolList').filter({hasText:'形态观察 0 只'}).waitFor();
+ report.zeroDay=day;await capture('zero-1366');
+ await go('account');await p.locator('#devicePanel summary').click();
+ await p.locator('#deviceRows').filter({hasText:'我的设备'}).waitFor();
+ const revoked=await p.evaluate(async()=>{
+  const token=localStorage.getItem('qd_device'),headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
+  const {items}=await (await fetch('/api/lock/devices',{headers})).json();
+  if(items?.length!==1)return false;
+  const result=await (await fetch('/api/lock/revoke',{method:'POST',headers,body:JSON.stringify({id:items[0].id,confirm:true,token})})).json();
+  return result.ok&&result.revoked===1;
+ });
+ assert.equal(revoked,true);
+ await p.evaluate(()=>document.querySelector('#reload')?.click()).catch(()=>{});
+ await p.locator('[name=password]').waitFor();
+ assert.equal(await p.locator('#poolList').count(),0);
+ const {code}=require(path.join(app,'src/server/owner-recovery')).enroll(path.join(app,'access.json'),'reset-password');
+ await p.getByText('找回访问口令',{exact:true}).click();await p.getByText('应急恢复',{exact:true}).click();
+ await p.locator('details details input[type=password]').fill(code);
+ const replacement=secret();
+ for(const f of await p.locator('[autocomplete=new-password]').all())await f.fill(replacement);
+ await p.getByRole('button',{name:'重设口令'}).click();
+ await stock.waitFor();await go('push');await p.locator('#watchList [data-code="600007"]').waitFor();
+ await go('account');p.once('dialog',d=>d.accept());await p.locator('#logout').click();await p.locator('[name=password]').waitFor();
+ report.recovery='revoked, recovered, logged out';
+ report.cache=await p.evaluate(()=>caches.keys());
+ assert(!report.cache.includes('quant-dashboard-m-old-shell'));
+ assert.equal(await p.evaluate(async()=>{
+  for(const key of await caches.keys()){
+   const cache=await caches.open(key);
+   if((await cache.keys()).some(req=>new URL(req.url).pathname.startsWith('/api/')))return true;
+  }
+  return false;
+ }),false,'private API cached');
+ const worker=fs.readFileSync(path.join(app,'public/sw.js'),'utf8');
+ const suffix=/APP_VER \+ '(-h-[a-f0-9]{12})'/.exec(worker);
+ assert(suffix);
+ assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.2'+suffix[1]]);
+ assert.deepEqual(faults,[]);
+ assert(!fs.existsSync(deny),'server attempted external access');
+ fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));
+ console.log(report);
+}
+simulate().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{
+ await browser?.close();
+ if(server&&server.exitCode==null){server.kill('SIGTERM');await new Promise(r=>server.once('exit',r));}
+ fs.rmSync(tmp,{force:true,recursive:true});
+});

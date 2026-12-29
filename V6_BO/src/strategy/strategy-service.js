@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('fs'), path=require('path');
+const {loadPack}=require('./strategy-pack');
 const {createHash}=require('node:crypto');
 const {normalizeStock}=require('./snapshot-normalizer');
 const {createHistoricalIndicatorContext,releaseHistoricalIndicatorContext}=require('./historical-indicators');
@@ -9,9 +9,6 @@ const {scoreExtendedFactors,mergeLegacyAndExtended}=require('./extended-factor-e
 const {evaluatePlaybooks}=require('./research-playbook-engine');
 const {validateFeed}=require('./feed-quality');
 
-function loadPack(file=path.join(__dirname,'../../strategies/a-share-strategy-pack.json')){
-  return JSON.parse(fs.readFileSync(file,'utf8'));
-}
 function evaluateCandidate({stock={},market={},strategies,factorOptions,researchContext,indicatorContext}={}){
   const ownedContext=indicatorContext===undefined;
   if(ownedContext)indicatorContext=createHistoricalIndicatorContext();
@@ -62,7 +59,7 @@ function evaluateCandidate({stock={},market={},strategies,factorOptions,research
     riskFilter:risk,
     ...(opts.requireFeedValidation?{feedQuality}:{}),
     playbookAnalysis,
-    ...(opts.includeResearch36?{research36:require('./research36').evaluateResearch36({
+    ...(opts.includeResearch36?{research36:require('./research36-evaluation').evaluateResearch36({
       stock:{code:String(stock.code||stock.symbol||''),bars:stock.bars,features:stock.research36Features},
       asOf:opts.asOf??Date.now(),config:opts.research36Config||{}
     })}:{}),

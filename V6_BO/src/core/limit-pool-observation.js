@@ -51,7 +51,7 @@ function memberReceipt(z,state,day,now,{closed=false}={}){
     original.tradeDate!==day||original.receivedAt!==at||!sameResearchBatch(z,original))return null;
  if(derived){
   if(!z.quoteSource||original.source!==z.quoteSource||!stamp(z.quoteAt,day,at))return null;
-  if(!require('./limit-up-supplement').eligibleSupplementRows([z],day,closed?now:at).length)return null;
+  if(!require('./limit-supplement-evidence').eligibleSupplementRows([z],day,closed?now:at).length)return null;
   // Independently retained provider evidence may date the seal, but a
   // missing/wrong auxiliary record cannot supply a time for a derived row.
   const until=cutoff(z,original),seal=firstSealReceipt(z,day,now);
@@ -75,7 +75,7 @@ function memberReceipt(z,state,day,now,{closed=false}={}){
  return until<now?null:{derived:false,receivedAt:at,until,seal};
 }
 function presealPool(state,day,now){
- if(!require('./learning-outcome-integrity').tradeDay(day)||!sameDay(state.ztDay,day)||
+ if(!require('./settled-calendar').tradeDay(day)||!sameDay(state.ztDay,day)||
     !Array.isArray(state.ztPool)||!state.ztPool.length)return null;
  const members=new Map(),seals=new Map(),sources=new Set();
  const generation=[];

@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="application-version" content="20261229-personal">
-<meta name="frontend-revision" content="personal-daily">
+<meta name="application-version" content="20261229-personal.2">
+<meta name="frontend-revision" content="personal-daily.2">
 <link rel="manifest" href="/manifest.json">
 <title>绯曜 FAYO · 个人策略选股工作台</title>
 <link rel="icon" href="/nova/mark.svg" type="image/svg+xml">
@@ -70,11 +70,6 @@ main{padding-top:26px;min-width:0}
 @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.view.active{animation:none} html{scroll-behavior:auto}}
 
-.view-head{margin-bottom:20px}
-.view-head h1{font-family:var(--serif);font-weight:900;font-size:clamp(25px,3.6vw,34px);line-height:1.15;letter-spacing:.02em}
-.view-head h1 em{font-style:normal;color:var(--accent)}
-.view-head p{color:var(--muted);margin-top:8px;max-width:760px}
-.rule{height:2px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--violet) 55%,transparent) 46%,var(--line-soft));margin:13px 0 0;position:relative;border-radius:2px}
 .grid{display:grid;gap:16px}
 .grid.cols-2{grid-template-columns:repeat(2,1fr)}
 .grid.cols-3{grid-template-columns:repeat(3,1fr)}
@@ -179,14 +174,6 @@ body.desk .topbar{margin-left:218px}
 body.desk .brandrow{max-width:none;padding:8px 22px}
 body.desk .shell{margin-left:218px;max-width:none;padding:0 22px 52px}
 body.desk .bottomnav{display:none!important}
-.stock-summary{padding:16px 18px;margin-bottom:12px}
-.stock-summary .ss-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.stock-summary .ss-name{font-family:var(--serif);font-weight:900;font-size:24px}
-.stock-summary .ss-price{font-family:var(--mono);font-size:36px;font-weight:600;line-height:1}
-.stock-summary .ss-meta{font-size:12.5px;color:var(--muted);margin-top:6px}
-.stock-summary .ss-reason{margin-top:10px;font-size:14px}
-.stock-summary .ss-risk{margin-top:4px;font-size:13px;color:var(--muted)}
-.stock-summary .ss-risk b{color:var(--amber)}
 .icon-btn,.drawer-close{width:44px;height:44px;min-width:44px;min-height:44px}
 </style>
 <link rel="stylesheet" href="/nova/personal.css">
@@ -196,24 +183,22 @@ body.desk .bottomnav{display:none!important}
 <div id="bootStatus" role="status">正在核验本人会话…</div>
 <header class="topbar">
  <div class="brandrow">
-  <div class="brand-wrap"><div class="brand">绯<b>曜</b></div><div class="brand-sub">FAYO</div></div>
+  <div class="brand-wrap"><img src="/nova/mark.svg" alt="" width="32" height="32"><div class="brand">绯<b>曜</b></div><div class="brand-sub">FAYO</div></div>
   <button class="search-launch" id="searchBtn" aria-label="搜索股票" aria-haspopup="dialog"><span data-icon="search"></span>代码或名称<kbd>⌘ K</kbd></button>
   <span class="spacer"></span>
   <button class="icon-btn" id="reload" aria-label="刷新本机数据" title="刷新本机数据" data-icon="refresh"></button>
-  <button class="icon-btn" id="menuBtn" data-go="account" aria-label="账户与设置" title="账户与设置" data-icon="user"></button>
  </div>
 </header>
 <aside class="desk-side" aria-label="桌面导航">
-  <div class="desk-brand"><div class="brand">绯<b>曜</b></div><div class="brand-sub">FAYO</div></div>
+  <div class="desk-brand"><img src="/nova/mark.svg" alt="" width="40" height="40"><div class="brand">绯<b>曜</b></div><div class="brand-sub">FAYO</div></div>
   <nav class="desk-nav" aria-label="工作台">
-    <button data-go="home"><span class="ic" data-icon="pulse"></span><span class="lb">收盘行情</span></button>
-    <button data-go="opp"><span class="ic" data-icon="spark"></span><span class="lb">策略选股</span></button>
-    <button data-go="stock"><span class="ic" data-icon="stock"></span><span class="lb">个股详情</span></button>
-    <button data-go="push"><span class="ic" data-icon="watch"></span><span class="lb">自选与持仓</span></button>
-    <button data-go="review"><span class="ic" data-icon="review"></span><span class="lb">复盘与学习</span></button>
+    <button data-go="home"><span data-icon="pulse"></span>今日选股</button>
+    <button data-go="strategies"><span data-icon="lab"></span>策略管理</button>
+    <button data-go="push"><span data-icon="watch"></span>重点跟踪</button>
+    <button data-go="review"><span data-icon="review"></span>复盘学习</button>
   </nav>
   <div class="desk-side-foot">
-    <button class="btn ghost" data-go="account"><span data-icon="settings"></span>账户与设置</button>
+    <button class="btn ghost" data-go="account"><span data-icon="user"></span>账户与设置</button>
   </div>
 </aside>
 <div class="shell">
@@ -229,105 +214,39 @@ body.desk .bottomnav{display:none!important}
   </div>
   <div id="dataNotice" class="notice" role="status" hidden></div>
   <section class="view active" id="view-home">
-   <div class="mkt-head"><h1>收盘行情</h1><span class="stamp warn" id="pulseStamp">待核实</span></div>
-   <article class="card hero" id="idxStripCard">
-    <div class="breadth-row" id="breadthCounts" aria-label="样本涨跌及扫描进度"></div>
-    <div id="sentBar" aria-hidden="true"></div>
-    <div class="small muted" id="homeBreadthNote"></div>
-   </article>
-   <div class="grid home-top">
-    <article class="card" id="marketCard">
-     <div class="card-head"><h2 class="card-title">日线行情</h2><span id="marketSource" class="small muted"></span>
-      <select id="marketSort" class="compact" aria-label="行情排序"><option value="changePct">涨跌幅 ↓</option><option value="asc">涨跌幅 ↑</option><option value="volumeRatio">量比 ↓</option><option value="code">代码 ↑</option></select>
-     </div>
-     <div class="quote-grid quote-heading" aria-hidden="true"><span>股票</span><span>收盘价</span><span>涨跌幅</span><span>量比</span><span>成交额</span></div>
-     <div id="homeStocks" class="list"></div>
-    </article>
-    <article class="card" id="homeExtras">
-     <div class="card-head"><h2 class="card-title">策略观察</h2><button class="text-btn" data-go="opp">查看选股 ›</button></div>
-     <div id="homeSignals" class="list"></div>
-     <div class="card-head divided"><h2 class="card-title">我的自选</h2><button class="text-btn" data-go="push">跟踪 ›</button></div>
-     <div id="homeWatch"></div>
-    </article>
-   </div>
+   <div class="mkt-head"><h1>今日选股</h1><span class="stamp" id="scanState"></span></div>
+   <p id="scanNote" class="muted"></p>
+   <div class="tabs" id="poolTabs" role="group" aria-label="按筛选状态查看"></div>
+   <div id="ruleFilter" hidden></div>
+   <div id="poolList"></div>
   </section>
-  <section class="view" id="view-opp">
-   <div class="mkt-head"><h1>策略选股</h1><span id="oppCount" class="stamp"></span></div>
-   <article class="card">
-    <p class="small muted" id="scanNote"></p>
-    <div class="tabs" id="poolTabs" aria-label="按命中依据筛选"></div>
-    <div id="poolList"></div>
-   </article>
-  </section>
-  <section class="view" id="view-stock">
-    <!-- 首屏：当前股摘要前置（名称/现价/时点/信号/理由/风险），搜索默认收起 -->
-    <article class="card hero stock-summary">
-      <div class="ss-top">
-        <span class="ss-name" id="stockName"></span>
-        <span class="tag num" id="stockCode"></span>
-        <span class="tag amber" id="stockSignal"></span>
-        <span class="stamp" id="stockStamp"></span>
-        <button class="btn small ghost" id="stockBack" style="margin-left:auto">← 返回列表</button>
-      </div>
-      <div class="ss-top" style="margin-top:8px">
-        <span class="ss-price" id="stockPrice"></span>
-        <span class="num" id="stockPct" style="font-size:19px;font-weight:600"></span>
-        <button class="btn" id="starThis" disabled>自选待核实</button>
-      </div>
-      <div class="ss-meta" id="stockMeta"></div>
-      <div id="stockVolume" class="ss-meta"></div>
-      <p class="ss-reason" id="stockReason"></p>
-      <p class="ss-risk" id="stockRiskLine"></p>
-    </article>
-
-
+  <section class="view" id="view-strategies">
+   <div class="mkt-head"><h1>策略管理</h1></div>
    <div class="grid home-top">
-    <article class="card hero" id="chartCard">
-     <div class="card-head"><h2 class="card-title">K 线与量价</h2><span class="small muted" id="kMeta"></span></div>
-     <div class="tabs" id="kTabs" aria-label="图表周期">
-      <button data-k="day" class="active">日 K</button><button data-k="week">周 K</button><button data-k="month">月 K</button><button data-k="year">年 K</button>
-     </div>
-     <div id="kline" aria-live="polite"></div>
-     <div id="chartReadout" class="small muted"></div>
-     <details class="tech-detail"><summary>分时与分钟线 · 未开放</summary>
-      <p class="small muted">尚未核实今日的合法分钟数据。分时和 5、15、30、60 分钟线均不使用零散报价补画。</p></details>
+    <article class="card">
+     <div class="card-head"><h2 class="card-title">按命中依据查看</h2></div>
+     <p class="small muted">仅筛选显示结果。同一只股票可命中多条规则，保留原评分和风控条件。</p>
+     <div id="ruleList" class="list"></div>
     </article>
-    <div class="evidence-rail">
-     <article class="card" id="evidenceRail">
-      <div class="card-head"><h2 class="card-title">入选依据与风险</h2><span id="evRailScore" class="small muted"></span></div>
-      <div id="evRailBody"></div>
-     </article>
-     <details class="fold" id="stockNewsFold">
-      <summary>公告与风险记录</summary><div class="fold-body small muted" id="stockNewsDigest"></div>
-     </details>
-    </div>
+    <article class="card"><h2 class="card-title">连续收涨</h2><div id="steady"></div>
+     <p class="small muted">按原规则核对至少 25 根已结算日线、证券资格、价格、连涨幅度、均线、量能与流通市值。总市值 50 至 300 亿元仅为偏好。</p></article>
    </div>
   </section>
   <section class="view" id="view-push">
-   <div class="mkt-head"><h1>我的跟踪</h1><span id="watchCount" class="stamp"></span></div>
-   <div class="grid cols-2">
-    <article class="card"><div class="card-head"><h2 class="card-title">重点自选</h2><button id="addWatch" class="text-btn">搜索添加 ＋</button></div>
-     <div id="watchList"></div></article>
-    <article class="card" id="card-C08"><div class="card-head"><h2 class="card-title">持仓记录</h2>
-     <button class="text-btn" id="recordHolding">记一笔 ＋</button></div>
-     <p class="small muted">仅供本人记录和风险判断。按所选日收盘价试算，不代表当时的真实持仓。</p>
-     <div id="positionSummary"></div><div id="holdingRows"></div>
-     <details id="bookHistory"><summary>变更与备份</summary><div id="holdingOps"></div></details>
-    </article>
-   </div>
-   <details class="fold" id="privatePanel"><summary>本人私密飞书与投递记录</summary><div id="privateStatus" class="fold-body"></div></details>
+   <div class="mkt-head"><h1>重点跟踪</h1><button id="addWatch" class="text-btn">搜索添加 ＋</button></div>
+   <p id="watchCount" class="muted"></p><div id="watchList"></div>
   </section>
   <section class="view" id="view-review">
-   <div class="mkt-head"><h1>复盘与学习</h1><span id="reviewStamp" class="stamp"></span></div>
+   <div class="mkt-head"><h1>复盘学习</h1></div>
    <div class="grid home-top">
-    <article class="card" id="reviewArchive">
-     <div class="tabs" id="reviewTabs"><button data-review="previous">上日入选</button><button data-review="selected">所选日入选</button></div>
+    <article class="card">
+     <div class="tabs" id="reviewTabs"><button data-review="previous">上一交易日</button><button data-review="selected">所选交易日</button></div>
      <div id="reviewStats"></div><div id="reviewList"></div>
     </article>
-    <div class="evidence-rail">
-     <article class="card"><h2 class="card-title">次日观察</h2><div id="nextWatch"></div><div id="homeNextPlan"></div></article>
-     <article class="card" id="card-C23"><h2 class="card-title">每日学习</h2><div id="dayLearning"></div><div id="learningStatus"></div></article>
-    </div>
+    <article class="card"><h2 class="card-title">策略学习</h2>
+     <p>历史档案和本人导入只供回看，不计入正式学习样本。</p>
+     <div id="learningStatus" class="muted"></div>
+    </article>
    </div>
   </section>
   <section class="view" id="view-account">
@@ -336,7 +255,10 @@ body.desk .bottomnav{display:none!important}
     <article class="card"><div class="card-head"><h2 class="card-title">本人账户</h2><span class="stamp ready">已登录</span></div>
      <div id="accountInfo"></div>
      <details id="devicePanel"><summary>已授权设备</summary><div id="deviceRows"></div></details>
-     <details><summary>密码与应急恢复</summary><div id="recoveryGuide"></div></details>
+     <details><summary>口令与应急恢复</summary>
+      <p>退出将清除本浏览器保存的登录凭据。再次登录需要私密飞书验证，或在本机通过一次性凭证重设口令。</p>
+      <p>在本机应用目录的交互终端运行 <code>node scripts/issue-owner-recovery.js reset-password</code>，在登录页选择「找回访问口令」中的「应急恢复」。</p></details>
+     <details id="privatePanel"><summary>私密飞书与投递记录</summary><div id="privateStatus"></div></details>
      <button class="btn" id="logout">退出本机登录</button>
     </article>
     <article class="card"><h2 class="card-title">显示与数据</h2>
@@ -349,11 +271,11 @@ body.desk .bottomnav{display:none!important}
  </main>
 </div>
 <nav class="bottomnav" aria-label="底部导航">
-    <button data-go="home"><span class="ic" data-icon="pulse"></span><span class="lb">行情</span></button>
-    <button data-go="opp"><span class="ic" data-icon="spark"></span><span class="lb">选股</span></button>
-    <button data-go="stock"><span class="ic" data-icon="stock"></span><span class="lb">个股</span></button>
-    <button data-go="push"><span class="ic" data-icon="watch"></span><span class="lb">跟踪</span></button>
-    <button data-go="review"><span class="ic" data-icon="review"></span><span class="lb">复盘</span></button>
+    <button data-go="home"><span data-icon="pulse"></span>选股</button>
+    <button data-go="strategies"><span data-icon="lab"></span>策略</button>
+    <button data-go="push"><span data-icon="watch"></span>跟踪</button>
+    <button data-go="review"><span data-icon="review"></span>复盘</button>
+    <button data-go="account"><span data-icon="user"></span>账户</button>
 </nav>
 <dialog id="searchFold" aria-label="搜索股票">
  <div class="card-head"><h2 class="card-title">搜索股票</h2><button class="icon-btn" data-dismiss aria-label="关闭搜索" data-icon="close"></button></div>
@@ -370,22 +292,9 @@ body.desk .bottomnav{display:none!important}
   <button id="template" class="text-btn">下载 CSV 模板</button>
   <input type="file" id="dailyFiles" multiple accept=".csv,.day" aria-label="选择日线文件">
   <label class="checkline"><input type="checkbox" id="authorizedImport">本人有权使用，已收盘、未复权，量为股、金额为元</label>
-  <button id="saveFiles" class="btn primary">导入并选股</button>
+  <button id="saveFiles" class="btn primary">导入并查看</button>
  </section>
  <div class="small" id="importStatus" role="status"></div>
-</dialog>
-<dialog id="recordDialog" aria-labelledby="recordTitle">
- <div class="card-head"><h2 id="recordTitle" class="card-title">持仓记录</h2><button class="icon-btn" data-dismiss aria-label="关闭记录" data-icon="close"></button></div>
- <form id="recordForm" class="stack">
-  <label>股票代码<input id="positionCode" class="input" inputmode="numeric" pattern="[0-9]{6}" required maxlength="6"></label>
-  <div class="form-row">
-   <label>每股成本（元）<input id="positionCost" class="input" type="number" min="0.001" step="any" required></label>
-   <label>数量（股）<input id="positionShares" class="input" type="number" min="1" step="1" required></label>
-  </div>
-  <label>备注<input id="positionNote" class="input" maxlength="80"></label>
-  <div id="recordNote" class="small warn" role="status"></div>
-  <button class="btn primary" type="submit">保存本人记录</button>
- </form>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 <noscript>请启用 JavaScript 以读取本人的日线数据。</noscript>

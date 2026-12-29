@@ -1,7 +1,7 @@
 'use strict';
 // Pure views over one published tick and its own daily history. No provider,
 // wall-clock refresh, signal eligibility, or write is owned by this module.
-const {quoteTurnoverPercent,quoteChangePercent,quoteFloatCapCny,providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-observation-view');
+const {quoteTurnoverPercent,quoteChangePercent,quoteFloatCapCny,providerQuoteEvidence,BASE_QUOTE_MAX_AGE_MS,amountReadout,dailyMeasureFields,quoteRecordId,quoteMeasureFields,quoteObservationView,retainableQuote}=require('./quote-evidence');
 const {aShareCalendarDate,isAShareCalendarDate,assessDailyBarFinality}=require('./a-share-calendar');
 const {dailySecurityIdentity,dailyEvidenceAvailable,dailyKlineMetadataValid,dailyKlineResearchEvidenceValid,chartPercent,sameQuotedPrice}=require('./kline-source-continuity');
 const {computeLevels,calcProfitRatio}=require('../../analysis');
@@ -226,7 +226,7 @@ function levelsAt(prior,price,reference,aligned){
 // a tick time, an execution permission, or an intraday measurement by inference.
 function analysisBarPrice(code,history,now,session){
  const row=history?.rows?.at(-1);
- const quality=require('./quote-observation-view').klineObservation(history,history?.rows,{now,expectedCode:code,session});
+ const quality=require('./quote-evidence').klineObservation(history,history?.rows,{now,expectedCode:code,session});
  const usable=quality.securityIdentity==='matched'&&quality.tradeDate&&rawDay(quality.receivedAt)&&rawDay(quality.receivedAt)>=quality.tradeDate&&
   dailyEvidenceAvailable(history,quality.receivedAt)&&dailyEvidenceAvailable(row,quality.receivedAt)&&
   !contaminated(history,code,now)&&!contaminated(row,code,now)&&hasPrices(row)&&
@@ -327,7 +327,7 @@ function measureAt(row,history,now,session,withLevels,cutoff){
  }
  const result={...data,quoteRecordId:priceRecordId,measuredAt:now,sourceFields,volRatio,volumeRatio:volRatio,volumeStats};
  if(valid&&row.quoteSource==='tencent'){
-  const check=require('./quote-observation-view').tencentQuoteCheck(row,now,volRatio);
+  const check=require('./quote-evidence').tencentQuoteCheck(row,now,volRatio);
   if(check)result.tencentFieldCheck=check;
  }
  if(withLevels){
@@ -443,7 +443,7 @@ module.exports={closingBasisReview,profitEvidence,dailyBar,analysisBarPrice,stoc
 function closedPosition(history,code,now,session){
  const rows=history?.rows;
  if(!Array.isArray(rows)||!rows.length||typeof session!=='function')return null;
- const q=require('./quote-observation-view').klineObservation(history,rows,{expectedCode:code,now,session});
+ const q=require('./quote-evidence').klineObservation(history,rows,{expectedCode:code,now,session});
  if(!q.learningEligible||q.receivedAt>now||q.priceBasis!=='qfq')return null;
  const tail=rows.slice(-121),last=tail.at(-1);
  if(!tail.every(hasPrices))return null;

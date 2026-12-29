@@ -2,9 +2,10 @@
   "name": "stock-dashboard",
   "version": "1.0.0",
   "private": true,
-  "description": "量化看盘平台 - 精选池/涨停归因/题材分类/资金监控/双通道推送",
+  "description": "绯曜 FAYO · 个人策略选股工作台",
   "main": "server.js",
   "scripts": {
+    "check:personal": "node scripts/personal-architecture.cjs && node scripts/sw-cache-version.js --check && node --test tests/personal-*.test.*",
     "skills:all": "node scripts/skills-manager.js all",
     "skills:doctor": "node scripts/system-governance.js status",
     "governance:status": "node scripts/system-governance.js status",

@@ -1,4 +1,4 @@
-import {receiptOk} from './muse-wiring-state.mjs';
+import {receiptOk} from './access-state.mjs';
 const owner = role => role === 'edit';
 const isSession = value => typeof value === 'string' && /^[A-Za-z0-9._~-]{8,256}$/.test(value);
 

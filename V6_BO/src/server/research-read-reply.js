@@ -1,7 +1,7 @@
 'use strict';
 // A response adapter for the original editor gate and role authority. It grants
 // no permissions, starts no work and owns no research/account state.
-const {noticeAuthorityVersion}=require('../research/shortline-notice-scheduler');
+const {noticeAuthorityVersion}=require('../core/notice-authority');
 const DENIED=JSON.stringify({ok:false,locked:true,readOnly:true,error:'研究授权或实例角色已变化，请重新读取'});
 const FAILED=JSON.stringify({ok:false,error:'研究结果暂不可用，原档案保留'});
 function createResearchReadReply(res,authenticate,{preserveConflictStatus=false}={}){

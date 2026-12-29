@@ -3,7 +3,7 @@
 const {evaluateOne,DEFAULTS}=require('../../myrules');
 const {projectNativeTechnicalPatterns}=require('../core/native-technical-pattern-evidence');
 const bazi=require('../../bazi');
-const {loadPack}=require('./strategy-service');
+const {loadPack}=require('./strategy-pack');
 const {isAShareCalendarDate}=require('../core/a-share-calendar');
 const OWN=Object.prototype.hasOwnProperty;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);

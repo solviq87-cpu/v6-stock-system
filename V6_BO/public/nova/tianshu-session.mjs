@@ -1,4 +1,4 @@
-import {readableSection} from './muse-wiring-state.mjs';
+import {readableSection} from './access-state.mjs';
 import {ApiError,createClient,createNetworkStream,createStateRefreshQueue,deviceId,followStateStream,getSession,saveSession} from './client.js';
 
 export const TIANSHU_AUTH_ENTRY='/nova/index.html?fayoReturn=tianshu';
@@ -97,14 +97,14 @@ export function createTianshuSession({onExpired, ...options}={}){
    },
    invalidate:(type,partial)=>{
     if(streamSignal.aborted||!active())return;
-    if(['watch','holding'].includes(type)){readPersonal?.(type);return;}
+    if(type==='watch'){readPersonal?.(type);return;}
     if(partial&&type==='market'&&preview?.()===true)return;
     if(['market','close-snapshot','auction','resync','disconnect'].includes(type))void reload();
    }
   })});
   return ()=>owner.abort();
  }
- return {api,end:expire,observeMarket};
+ return {api,end:expire,observeMarket,active:()=>!retired&&!client.changed()};
 }
 
 // Only the original shell's accepted authority snapshot can complete this handoff.

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const {withAccountLock}=require('./account-process-lock');
-const {atomicWrite}=require('./market-data-center');
+const {atomicWrite}=require('./atomic-write');
 const {performance}=require('node:perf_hooks');
 const MAX=8*1024*1024;
 const hash=x=>crypto.createHash('sha256').update(typeof x==='string'||Buffer.isBuffer(x)?x:JSON.stringify(x)).digest('hex');

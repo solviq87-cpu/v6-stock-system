@@ -45,14 +45,13 @@ function showGate(message='') {
  const signal=gateController.signal,active=()=>!signal.aborted&&turn===gateGeneration;
  const fp=deviceId();
  const settingUp=authInfo?.hasPassword===false;
- const password=h('input',{type:'password',name:'password',autocomplete:settingUp?'new-password':'current-password',required:true,maxlength:200});
+ const password=h('input',{type:'password',minlength:4,name:'password',autocomplete:settingUp?'new-password':'current-password',required:true,maxlength:200});
  const setupToken=h('input',{type:'password',name:'setupToken',required:true,autocomplete:'off',maxlength:256});
  const name=h('input',{name:'device-name',autocomplete:'off',placeholder:'例如：我的手机',maxlength:80,value:'我的设备'});
  const status=note(message||(settingUp?
-  '首次设置请使用安装器显示的本人初始化凭证。也可在本机 Ubuntu 中读取 ~/.tian-shu-local/run/owner-setup-token。':
+  '首次设置请使用安装时提供的本人初始化凭证。':
   '请使用本人访问口令。新设备需要私密飞书验证或本机应急恢复。'));
- const submit=formButton(settingUp?'创建口令并进入绯曜':'进入绯曜');
- const trust=settingUp?null:h('button',{type:'submit',class:'fy-button quiet'},'信任本设备并登录');
+ const submit=formButton(settingUp?'创建口令并进入绯曜':'验证并登录本设备');
  const code=h('input',{type:'password',inputmode:'numeric',autocomplete:'one-time-code',maxlength:6});
  const newPassword=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
  const repeat=h('input',{type:'password',autocomplete:'new-password',minlength:4,maxlength:200,required:true});
@@ -78,7 +77,7 @@ function showGate(message='') {
  };
  const withGate=async run=>{
    if(busy||!active())return;
-   cancelRestore();gateActionBusy=true;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;if(trust)trust.disabled=true;
+   cancelRestore();gateActionBusy=true;busy=true;submit.disabled=redeem.disabled=reset.disabled=true;
    try{await run();}
    catch(error){
      if(active()){
@@ -91,7 +90,7 @@ function showGate(message='') {
          password.value=code.value='';
          resetOtp.clear();resetOtp.element.hidden=true;
          status.textContent='本机副本无法发送私密飞书验证码。请在本机完成应急恢复，重设本机口令并授权当前浏览器。';
-         recoveryHelp.replaceChildren('请在安装时使用的 Ubuntu 账户中进入应用目录（默认为 ~/.tian-shu-local/app），在交互终端运行 ',
+         recoveryHelp.replaceChildren('请在安装时使用的账户中进入应用目录，在交互终端运行 ',
            h('code',{},'node scripts/issue-owner-recovery.js reset-password'),
            '。一次性凭据只填写在下方，30 分钟内有效。此操作仅恢复本机账户。');
          recovery.open=emergency.open=true;
@@ -99,11 +98,11 @@ function showGate(message='') {
        }else status.textContent=error.message||'请求失败';
        status.className='fy-note error';
      }
-   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;if(trust)trust.disabled=false;}}
+   }finally{busy=false;if(active()){gateActionBusy=false;submit.disabled=redeem.disabled=reset.disabled=false;}}
  };
  const form=h('form',{onSubmit:event=>{
    event.preventDefault();
-   const path=settingUp?'/api/lock/setup':event.submitter===trust?'/api/lock/trust':'/api/lock/unlock';
+   const path=settingUp?'/api/lock/setup':'/api/lock/unlock';
    void withGate(async()=>{
      const grant=deviceOtp.take();
      const body={password:password.value,role:'edit',fp,name:name.value||'绯曜设备',
@@ -126,7 +125,7 @@ function showGate(message='') {
        showGate('服务器已有访问口令，请重新登录以核验身份。');
      }
    });
- }},field('访问口令',password),settingUp&&field('私有初始化凭证',setupToken),field('这台设备的名称',name),submit,trust);
+ }},field('访问口令',password),settingUp&&field('私有初始化凭证',setupToken),field('这台设备的名称',name),submit);
  const redeem=button('兑换并登录',()=>withGate(async()=>{
    if(!/^\d{6}$/.test(code.value))throw Error('请输入六位设备授权码');
    const grant=deviceOtp.take();
@@ -149,8 +148,8 @@ function showGate(message='') {
  const recovery=h('details',{class:'fy-details'},h('summary',{},'找回访问口令'),resetOtp.element,emergency,field('新口令',newPassword),field('再次输入新口令',repeat),reset);
  recovery.addEventListener('toggle',()=>{if(!recovery.open){resetOtp.clear();emergencyKey.value=newPassword.value=repeat.value='';}});
  const content=h('section',{class:'fy-gate-form fy-stack'},h('img',{src:brandMark,width:56,height:56,alt:''}),h('h1',{},'绯曜 · 本人登录'),
-   form,status,deviceOtp.element,codePanel,recovery);
- root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:brandMark,width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'看行情 · 选股票 · 跟踪复盘')),content));
+   form,status,deviceOtp.element,!settingUp&&codePanel,!settingUp&&recovery);
+ root.replaceChildren(h('main',{class:'fy-gate'},h('div',{class:'fy-gate-art'},h('img',{src:brandMark,width:88,height:88,alt:''}),h('strong',{},'绯曜'),h('span',{},'FAYO'),h('p',{},'策略选股 · 跟踪复盘')),content));
 }
 addEventListener('online',()=>{if(!role&&getSession())void restoreSession();});
 async function restoreSession(){

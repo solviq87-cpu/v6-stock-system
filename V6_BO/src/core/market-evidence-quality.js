@@ -73,7 +73,7 @@ function flowMetadataOK(row,provider='eastmoney'){
 }
 function flowLayerOK(row,provider){
  if(!row||typeof row!=='object'||Array.isArray(row))return false;
- const {invalidated,unsupportedSource,declaredUnknown}=require('./quote-observation-view').fundsSourceDeclarations(row,provider);
+ const {invalidated,unsupportedSource,declaredUnknown}=require('./funds-declarations').fundsSourceDeclarations(row,provider);
  if(invalidated||unsupportedSource||declaredUnknown||marketEvidenceAdverse(row)||row.usable===false||row.fresh===false||row.stale===true||
     ['status','state','feedStatus','evidenceStatus'].some(k=>typeof row[k]==='string'&&/^(?:unknown|unavailable|missing|stale|invalid|revoked|retracted|withdrawn|invalidated|superseded|expired|conflict(?:ing)?|simulation|simulated|mock|synthetic|fixture)$/i.test(row[k].trim())))return false;
  if(row.fundsConflict===true||row.fundsSourceConflict===true||

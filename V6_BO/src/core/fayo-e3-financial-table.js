@@ -245,7 +245,7 @@ function reviewFinancialReport(options){
  const matched=cash&&profit&&JSON.stringify(cash.period)===JSON.stringify(profit.period);
  const ratio=matched&&Number(profit.valueCnyDecimal)>0?Number(cash.valueCnyDecimal)/Number(profit.valueCnyDecimal):null;
  const usable=Number.isFinite(ratio);
- const engine=require('../strategy/research36');
+ const engine=require('../strategy/research36-evaluation');
  const age=engine.getCatalog().strategies.find(s=>s.id==='cashflow').rules.find(r=>r.field==='operatingCashToProfit').maxAgeMs;
  // Receiving an old report today must not renew its accounting period. The
  // expiry lower bound is a conservative date-derived policy, not a source clock.

@@ -68,10 +68,7 @@ export function planReference(row,apply){
   (!p||p.targets?.[0]?.high===row.target)?row.target:null};
 }
 
-import {h,format,percent} from './ui.js';
-import {historicalCandleChart} from './historical-candle-chart.mjs';
-import {historicalStockPeriod,validDailyChartPage} from './stock-chart-periods.mjs';
-
+import {format,percent} from './ui.js';
 const validDay=d=>typeof d==='string'&&poolArchiveDate(d)===d&&Date.parse(d+'T15:00:00+08:00')<=Date.now();
 const validCode=s=>typeof s==='string'&&/^\d{6}$/.test(s);
 const goodPrice=p=>Number.isFinite(p)&&p>0;
@@ -80,14 +77,14 @@ const dated=(d,s)=>d?.ok===true&&d.kind===s.kind&&d.day===s.day&&d.version===s.v
 export function checkedDay(data,wanted={}){
  const reject=()=>{throw Error('日线范围、日期或证券对应关系无法核实');};
  if(!data||data.ok!==true||!['archive','local'].includes(data.kind)||!validDay(data.day)||
-   wanted.kind&&wanted.kind!==data.kind||wanted.day&&wanted.day!==data.day||
+   wanted.version&&wanted.version!==data.version||wanted.kind&&wanted.kind!==data.kind||wanted.day&&wanted.day!==data.day||
    !/^[a-f0-9]{64}$/.test(data.version)||data.fullMarket!==false||data.canTrade!==false||
-   data.canNotify!==false||data.learningEligible!==false||data.priceBasis!=='unadjusted'||
+   data.canRecommend!==false||data.canNotify!==false||data.learningEligible!==false||data.priceBasis!=='unadjusted'||
    !Array.isArray(data.market)||!Array.isArray(data.days)||!Array.isArray(data.signalCodes)||
    !Array.isArray(data.missing)||data.days.some((d,i)=>!validDay(d)||i&&data.days[i-1]>=d)||
    !Number.isSafeInteger(data.scope)||data.scope!==data.market.length+data.missing.length||
    !['complete','partial','insufficient','unavailable'].includes(data.status))reject();
- const rows=new Map();
+ const rows=new Map(),signals=new Set();
  let assessed=0,hits=0;
  for(const r of data.market){
   if(!validCode(r?.code)||r.symbol!=null&&r.symbol!==r.code||rows.has(r.code)||r.day!==data.day||
@@ -97,15 +94,22 @@ export function checkedDay(data,wanted={}){
     (r.previousClose==null?r.changePct!==null:!Number.isFinite(r.changePct)||
      Math.abs((r.price/r.previousClose-1)*100-r.changePct)>0.000051))reject();
   if(r.signal){
-   if(!['none','observe','pattern','risk'].includes(r.signal.stage)||
-      !['reasons','risks','invalidation'].every(k=>Array.isArray(r.signal[k])))reject();
-   assessed++;
+   if(!/^[a-f0-9]{64}$/.test(r.signal.signalId)||signals.has(r.signal.signalId)||
+      !Array.isArray(r.signal.matchedStrategies)||r.signal.priceBasis!==data.priceBasis||
+      r.signal.canRecommend!==false||r.signal.canNotify!==false||r.signal.learningEligible!==false||
+      !['none','observe','pattern','risk'].includes(r.signal.stage)||
+      !['reasons','risks','invalidation'].every(k=>Array.isArray(r.signal[k]))||
+      r.signal.reasons.some(r=>typeof r?.id!=='string'||typeof r.label!=='string')||
+      [...r.signal.risks,...r.signal.invalidation].some(v=>typeof v!=='string'))reject();
+   signals.add(r.signal.signalId);assessed++;
    if(positive(r))hits++;
   }
   rows.set(r.code,r);
  }
  const complete=data.status==='complete',ids=new Set(data.signalCodes);
- if(assessed!==data.assessed||complete&&(!assessed||assessed!==data.scope||data.count!==hits)||
+ if((!data.market.length)!==(data.status==='unavailable')||data.status==='insufficient'&&assessed||
+    data.status==='partial'&&(!assessed||assessed>=data.scope)||
+    assessed!==data.assessed||complete&&(!assessed||assessed!==data.scope||data.count!==hits)||
     !complete&&data.count!==null||data.market.length&&!data.days.includes(data.day)||
     new Set(data.missing).size!==data.missing.length||data.missing.some(c=>!validCode(c)||rows.has(c))||
     ids.size!==data.signalCodes.length||data.signalCodes.some(c=>!rows.has(c))||
@@ -121,58 +125,28 @@ export function identity(s){return new URLSearchParams({kind:s.kind,day:s.day,ve
 export function checkedReview(d,s){
  const bad=()=>{throw Error('复盘日期、历史价格或股票无法对应');};
  if(!dated(d,s)||d.selected?.day!==s.day||d.previous&&(d.previous.next!==s.day||d.previous.day>=s.day))bad();
+ const outcomes=new Map(),ids=new Set(),selected=new Set(s.signalCodes);
  for(const group of [d.previous,d.selected].filter(Boolean)){
   const seen=new Set();
   if(!validDay(group.day)||group.next!=null&&(!poolArchiveDate(group.next)||group.next<=group.day)||
      !Array.isArray(group.comparisons))bad();
   for(const r of group.comparisons){
-   if(!validCode(r?.code)||seen.has(r.code)||r.day!==group.day||r.next!==group.next||
+   if(!validCode(r?.code)||seen.has(r.code)||typeof r.name!=='string'||!Array.isArray(r.reasons)||
+      !/^[a-f0-9]{64}$/.test(r.signalId)||ids.has(r.signalId)||r.learningEligible!==false||
+      !['risk','observe','pattern'].includes(r.stage)||r.day!==group.day||r.next!==group.next||
       !goodPrice(r.price)||!present(r.close,goodPrice)||!present(r.open,goodPrice)||
-      group===d.selected&&s.rows.get(r.code)?.price!==r.price||
+      group===d.selected&&(s.rows.get(r.code)?.price!==r.price||!selected.has(r.code)||
+       s.rows.get(r.code).signal.stage!==r.stage||
+       s.rows.get(r.code).signal.signalId!==r.signalId||s.rows.get(r.code).name!==r.name)||
+      group===d.previous&&s.rows.has(r.code)&&s.rows.get(r.code).name!==r.name||
       group===d.previous&&r.close!=null&&s.rows.get(r.code)?.price!==r.close)bad();
    for(const [price,value] of [[r.close,r.changePct],[r.open,r.openGapPct]])
     if(price==null?value!==null:!validDay(group.next)||!Number.isFinite(value)||
        Math.abs((price/r.price-1)*100-value)>0.000051)bad();
-   seen.add(r.code);
+   seen.add(r.code);ids.add(r.signalId);
+   if(group===d.selected)outcomes.set(r.code,r);
   }
+  if(group===d.selected&&seen.size!==s.signalCodes.length)bad();
  }
- return d;
-}
-export function checkedChart(data,s,r){
- const last=data?.rows?.at?.(-1);
- if(!dated(data,s)||data.code!==r.code||data.name!==r.name||r.day!==s.day||data.period!=='day'||
-   data.dataQuality?.learningEligible!==false||data.dataQuality?.priceBasis!=='unadjusted'||
-   data.dataQuality?.securityIdentity!=='matched'||!validDailyChartPage(data.rows,data.dataQuality,r.code)||
-   last.date!==s.day||last.close!==r.price||last.volume!==r.volume||last.open!==r.open||
-   last.high!==r.high||last.low!==r.low||(last.amount??null)!==r.amount||
-   data.rows.some(row=>row.code!==r.code||row.volumeUnit!=='shares'||row.volumeShares!==row.volume||
-     !Number.isSafeInteger(row.volume)||row.volume<=0||row.priceBasis!=='unadjusted'))
-  throw Error('图表与当前股票或收盘记录不一致，已停止显示');
- return data;
-}
-export function drawKline(data,period,host,readout,active){
- const rows=historicalStockPeriod(data.rows,period);
- if(!active()||!rows.length)return;
- const original=new Map(data.rows.map(b=>[b.date,b]));
- const update=date=>{
-  if(!active())return;
-  const bar=original.get(date),extra=data.indicators;
-  const lines=[];
-  if(period==='day'&&bar)lines.push('成交额 '+(Number.isFinite(bar.amount)?fmt(bar.amount)+' 元':'未提供'));
-  if(period!=='day')lines.push('按已收盘交易日汇总，首尾区间可能不完整');
-  if(data.gapBefore)lines.push('更早记录有缺口，仅显示连续区间');
-  readout.replaceChildren(h('p',{},lines.join(' · ')));
-  if(period==='day'&&extra?.ready&&date===data.day){
-   readout.append(h('p',{},'MA5 / 10 / 20  '+[extra.ma5,extra.ma10,extra.ma20].map(x=>fmt(x)).join(' / ')),
-    h('p',{},'MACD  '+fmt(extra.macd?.hist,3)+'  ·  RSI14  '+fmt(extra.rsi14)+'  ·  K / D / J  '+
-     [extra.kdj?.k,extra.kdj?.d,extra.kdj?.j].map(x=>fmt(x,1)).join(' / ')));
-  }
- };
- const chart=historicalCandleChart(rows,[],null,{active,volumeUnit:'shares',onSelect:update,containerWidth:host.clientWidth});
- if(!active())return;
- chart.dataset.code=data.code;
- chart.dataset.day=data.day;
- chart.dataset.period=period;
- host.replaceChildren(chart);
- update(rows.at(-1).date);
+ return {...d,outcomes};
 }

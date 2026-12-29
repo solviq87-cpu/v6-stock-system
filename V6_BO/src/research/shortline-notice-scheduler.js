@@ -4,24 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {privateRoot}=require('../core/research-workspace-store');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {readReviewNoticeConfiguration,reviewNoticeMatches}=require('./shortline-review-notice-policy');
-const activeLeases=new Set();
-const activeReviewLeases=new Set();
-let authorityVersion=0;
-
-// Called synchronously by the configuration writer on demotion. A worker
-// retains the original, permanently revoked lease across a rapid re-promotion.
-function revokeNoticeAuthority(){
-  authorityVersion++;
-  for(const flag of activeLeases)Atomics.store(flag,0,0);
-}
-// Public recovery shares the same primary-role revocation boundary. Returning
-// to primary must not resurrect work started before the revocation.
-function noticeAuthorityVersion(){return authorityVersion;}
-// A saved assistant change revokes only ordinary review notices. It must not
-// cancel factor-risk notifications or the original research/primary epoch.
-function revokeReviewNoticeAuthority(){
-  for(const flag of activeReviewLeases)Atomics.store(flag,0,0);
-}
+const {revokeNoticeAuthority,revokeReviewNoticeAuthority,noticeAuthorityVersion,registerNoticeLease}=require('../core/notice-authority');
 function noticeBooks(root){
   const base=privateRoot(root),books=[{book:'main',dir:base}],directory=path.join(base,'books');
   let handle;
@@ -37,7 +20,8 @@ function noticeBooks(root){
   return books.sort((a,b)=>a.book.localeCompare(b.book));
 }
 function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,clock=Date.now,listBooks=noticeBooks,hasDue,readConfiguration,sendPrivate}){
-  let pending=false,nextScan=0,latch=null,reviewLatch=null,cursor='',daySeen='',seenConfigured=false;
+  let release,releaseReview;
+    let pending=false,nextScan=0,latch=null,reviewLatch=null,cursor='',daySeen='',seenConfigured=false;
   const failures=new Map();
   const allowed=at=>{
     if(isPrimary()!==true||!Number.isSafeInteger(at))return null;
@@ -56,7 +40,7 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
     if(review.configured===true)seenConfigured=true;
     // Register before the first await, so an off/on save during module loading
     // cannot give this same tick a new ordinary notification authority.
-    reviewLatch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(reviewLatch,0,review.allowed?1:0);activeReviewLeases.add(reviewLatch);
+    reviewLatch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(reviewLatch,0,review.allowed?1:0);releaseReview=registerNoticeLease(reviewLatch,true);
     const checkReview=()=>{
       if(!Atomics.load(reviewLatch,0))return;
       const current=readReviewNoticeConfiguration(readConfiguration,seenConfigured);
@@ -88,7 +72,7 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
         }
         if(!ready)continue;
         if(!latch){
-          latch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(latch,0,1);activeLeases.add(latch);
+          latch=new Int32Array(new SharedArrayBuffer(4));Atomics.store(latch,0,1);release=registerNoticeLease(latch);
           watch=setInterval(()=>{try{if(allowed(clock())!==day)Atomics.store(latch,0,0);}catch{Atomics.store(latch,0,0);}checkReview();},250);
           watch.unref();
         }
@@ -138,8 +122,8 @@ function createShortlineNoticeScheduler({root,getMarketSession,isPrimary,runJob,
       return {scheduled};
     }finally{
       clearInterval(watch);
-      if(latch){Atomics.store(latch,0,0);activeLeases.delete(latch);latch=null;}
-      if(reviewLatch){Atomics.store(reviewLatch,0,0);activeReviewLeases.delete(reviewLatch);reviewLatch=null;}
+      if(latch){release();latch=null;}
+      if(reviewLatch){releaseReview();reviewLatch=null;}
       pending=false;
     }
   };
