@@ -15259,7 +15259,9 @@ function marketDisplaySession(now=Date.now()) {
   const minute=china.getUTCHours()*60+china.getUTCMinutes();
   const day=String(year)+String(month+1).padStart(2,'0')+String(date).padStart(2,'0');
   const openDay=isTradeDay(new Date(year,month,date,12));
-  return {day,minute,openDay,trading:openDay&&((minute>=555&&minute<=690)||(minute>=780&&minute<900))};
+  // Display follows the 11:30 break immediately. Keep the afternoon
+  // closing auction visible without extending any execution window.
+  return {day,minute,openDay,trading:openDay&&((minute>=555&&minute<690)||(minute>=780&&minute<900))};
 }
 function sessionAuctionDisplay(session,closedDay,recovery){
   const day=closedDay||require('./src/core/limit-reason-evidence').normalizeDay(session.day);

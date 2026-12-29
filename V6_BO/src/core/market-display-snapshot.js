@@ -30,7 +30,7 @@ const validDay = day => typeof day === 'string' && /^\d{8}$/.test(day) &&
 function beforeClose(now) {
   const d = new Date(now + 28800000),
     m = d.getUTCHours() * 60 + d.getUTCMinutes();
-  return (m >= 555 && m <= 690) || (m >= 780 && m < 900);
+  return (m >= 555 && m < 690) || (m >= 780 && m < 900);
 }
 function normalizedDay(v){
  const raw=typeof v==='string'?v:Number.isSafeInteger(v)&&v>=10000000&&v<=99999999?String(v):'';

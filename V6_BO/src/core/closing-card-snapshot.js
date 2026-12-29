@@ -137,7 +137,7 @@ function nextMarketOpenAt(session,nextDay){
   const day=session.day.replace(/^(\d{4})(\d{2})(\d{2})$/,'$1-$2-$3');
   if(!isAShareCalendarDate(day))return null;
   if(session.openDay&&session.minute<555)return Date.parse(day+'T09:15:00+08:00');
-  if(session.openDay&&session.minute>690&&session.minute<780)return Date.parse(day+'T13:00:00+08:00');
+  if(session.openDay&&session.minute>=690&&session.minute<780)return Date.parse(day+'T13:00:00+08:00');
   const next=typeof nextDay==='function'?nextDay(day):null;
   return isAShareCalendarDate(next)&&next>day
     ? Date.parse(next+'T09:15:00+08:00') : null;
