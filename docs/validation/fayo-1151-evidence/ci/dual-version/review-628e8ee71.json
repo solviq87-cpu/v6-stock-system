@@ -1,0 +1,5 @@
+[
+  ["server.js", "04bb126119f21fe939005e4e6aff120e150f0c187156c578a8196cdc566d7bb8", "e294d476cc8e98b3af7f815cef10c96d20c9092054a67344d820bbf472a95a4f", "MD36、C03、FD182、FD191。只有定时重点股刷新接收本次公开、有效回包的耗时信息，手动请求和非交易时段不能推进采集。股票池展示按同源同刻的撤回或冲突停用报价，只有已认证编辑者接收同批撤回标识。未动授权、服务器时钟、通知和账户。"],
+  ["src/core/quote-observation-view.js", "ab9c119dda1ff50636fb1b02ac75e58d278f9c1f3d89cde0dde09d908b26aae3", "2c539bc4e9d9519e50de15df00f2238ca04f94a213c33c2e726ce12f560356be", "STR06、EV05。各层来源交易日必须与原报价上海日相符。仅 sourceTradeDate 按既有模拟成交规范同时接受短横线和精确八位字符串。tradeDate 仍严格按原格式核实。拒绝跨日、撤回、未授权或同刻冲突。"],
+  ["src/core/refresh-cadence.js", "bfead6a8eda589e4f4c2f3917e287e6b011363aacbbb9689b2fea6f37c2b38b8", "64ffd835988092c178120dbaae19e94c96ab18fde2d2ac77eb882ffcbcc920e9", "MD36。仅对本次派发的有效连续竞价回包校正下一次发起时间，使用单调时钟和原十秒上界。无有效回包保留原发起间隔，不重写报价或接收时点，不并发追赶。"]
+]
