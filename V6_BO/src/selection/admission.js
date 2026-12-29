@@ -13,7 +13,7 @@ const {reviewRecommendationEvidence,readDailyPublication}=require('../core/recom
 const {verifyPlanIntegrity}=require('../core/participation-plan');
 const {conflictsWithObservation,historicalInput}=require('../server/personal-risk');
 const {closeAt,security}=require('../server/personal-daily-store');
-const {liveRules,liveEligible,liveProof}=require('./admission-live');
+const {liveRules,liveBlock,liveEligible,liveProof,riskBlock}=require('./admission-live');
 const dated={
  'relay-first':{module:'yier',minute:930,max:5},
  'relay-next':{module:'lianban',minute:930,max:5},
@@ -95,7 +95,7 @@ function sameSignal(raw,item,day,now){
   instant(item.receivedAt)&&item.receivedAt===(raw.receivedAt??e?.receivedAt)&&
   instant(item.selectedAt)&&item.receivedAt<=item.selectedAt&&item.selectedAt<=now&&
   aShareCalendarDate(item.receivedAt)===day&&valid(item.validUntil,now)&&valid(raw.validUntil,now)&&
-  !adverse(item)&&!adverse(raw)&&!candidateRiskVeto(raw)&&!candidateRiskVeto(item)&&
+  !riskBlock(item)&&!riskBlock(raw)&&!adverse(item)&&!adverse(raw)&&!candidateRiskVeto(raw)&&!candidateRiskVeto(item)&&
   Number.isFinite(raw.price)&&raw.price>0&&item.entry?.price===raw.price;
 }
 function datedValid(id,row,item,day,now,plan){
@@ -128,8 +128,8 @@ function checked(view,packet,now,requiresNews){
  const {id,day,rows,ids,at}=packet;
  const date=Object.hasOwn(dated,id),rule=date?dated[id]:liveRules[id];
  if(!date&&!Object.hasOwn(liveRules,id)||!rule||!instant(at)||!instant(now)||day!==view.day||day!==aShareCalendarDate(at)||!tradeDay(day)||
-   now<at||aShareCalendarDate(now)!==day||adverse(view)||adverse(packet)||
-   date&&minute(at)<rule.minute||requiresNews&&at>view.completedAt)return null;
+   now<at||aShareCalendarDate(now)!==day||adverse(view)||adverse(packet)||riskBlock(view)||riskBlock(packet)||
+   date&&minute(at)<rule.minute||requiresNews&&(!instant(view.completedAt)||at>view.completedAt||view.completedAt>now))return null;
  const list=displayed(id,view,now);
  if(!list?.length||packet.checksum!==fingerprint(packet,list)||list.length!==rows.length||rows.length!==ids.length||
    new Set(ids).size!==ids.length||new Set(rows.map(r=>r.code)).size!==rows.length)return null;
@@ -159,28 +159,37 @@ function checked(view,packet,now,requiresNews){
  return {id,rows:lines,module:rule.module,live:!date,kind:'dated-stock-observation',
   title:id==='plan'?'次日计划 · 适用 '+view.plans.applyDate:directory.find(d=>d.id===id).label};
 }
-function admission(view,results,plans,state,now){
+function admission(view,results,plans,state,now,trace){
  const out=[];
  let quotes;
- if(!state||adverse(state)||state.day!==view.day||!tradeDay(view.day))return out;
+ if(!state||adverse(state)||riskBlock(state)||riskBlock(view)||state.day!==view.day||!tradeDay(view.day))return out;
  for(const id of [...Object.keys(dated),...Object.keys(liveRules)]){
+  // Diagnostics exist in this worker only. A projected row cannot carry
+  // permissions back into the producer or into the transport review.
+  const mark=(reason,item)=>trace?.set(item?id+'/'+item.signalId:id,reason);
   try{
    const rows=sourceRows(id,view,results,plans,state,now);
-   if(!rows?.length||!cleanSources(id,rows,state,now))continue;
+   if(!rows?.length){mark('producer-incomplete');continue;}
+   if(!cleanSources(id,rows,state,now)){mark('original-input-invalid');continue;}
    const list=displayed(id,view,now);
-   if(!list)continue;
+   if(!list){mark('publication-incomplete');continue;}
    const packet={id,day:view.day,at:now,rows,ids:list.map(r=>r.signalId)};
    if(Object.hasOwn(liveRules,id)){
-    if(!rows.some(r=>r.canNotify===true))continue;
+    if(!rows.some(r=>r.canNotify===true)){mark('producer-use-denied');continue;}
     if(!quotes){
      quotes=new Map();
      for(const q of state.stocks??[])quotes.set(q.code,quotes.has(q.code)?null:q);
     }
-    packet.proofs=rows.map(r=>liveEligible(id,r,state.day,now)?liveProof(r,quotes.get(r.code),state.sectors,now):null);
+    packet.proofs=rows.map((r,i)=>{
+     const reason=liveBlock(id,r,state.day,now);
+     if(reason){mark(reason,list[i]);return null;}
+     return liveProof(r,quotes.get(r.code),state.sectors,now,reason=>mark(reason,list[i]));
+    });
    }
    packet.checksum=fingerprint(packet,list);
    if(checked(view,packet,now,false))out.push(packet);
-  }catch{ /* A malformed original can never nominate its projected card. */ }
+   else mark('original-review-denied');
+  }catch{mark('original-invalid');}
  }
  return out;
 }
@@ -188,10 +197,17 @@ function reviewPacket(view,packet,now){
  try{return checked(view,packet,now,true);}
  catch{return null;}
 }
+// Before completion only a set of nominated IDs can leave this bridge.
+// Re-run the same validation when reading the packet, including the cap,
+// sort order, expiry and fingerprint. This is never a sendable batch.
+function nominatedIds(view,packet,now){
+ try{return checked(view,packet,now,false)?.rows.map(r=>r.signalId)??[];}
+ catch{return [];}
+}
 function steadySource(scan,state,now){
  try{
   if(!scan?.items?.length)return scan;
   return !adverse(state)&&!adverse(scan)&&cleanSources('steady',scan.items,state,now)?scan:null;
  }catch{return null;}
 }
-module.exports={admission,reviewPacket,steadySource,adverse};
+module.exports={admission,reviewPacket,steadySource,adverse,nominatedIds};

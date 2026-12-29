@@ -5,7 +5,8 @@ const {aShareCalendarDate}=require('../core/a-share-calendar');
 const {tradeDay,nextDay}=require('../core/settled-calendar');
 const {quoteNumbers,contaminated}=require('../core/quote-comparison');
 const {chartPercent,createSettledDailyResearchFilter}=require('../core/kline-source-continuity');
-const {baseQuoteEligibility,closePublicationWindow,BASE_QUOTE_MAX_AGE_MS}=require('../core/quote-evidence');
+const {baseQuoteEligibility,closePublicationWindow,BASE_QUOTE_MAX_AGE_MS,quoteConstraints,quoteConstraintsBlock}=require('../core/quote-evidence');
+const {auctionSourceRows}=require('../core/auction-source-rows');
 const {continuousDeadline}=require('../core/market-snapshot-quote-time');
 const {security}=require('../server/personal-daily-store');
 const {settledSeries}=require('./daily-models');
@@ -30,16 +31,22 @@ function projection(row,state,now){
  const bad=status=>({...base,status});
  const receipt=baseQuoteEligibility(row,now);
  const end=continuousDeadline(quoteAt);
+ // The last matched price is fixed for five minutes. Use the same provider
+ // gate as the auction producer. Indicative prices do not enter the book.
+ const start=close-330*60000;
+ const opening=now>=start-300000&&now<start&&clock(state.stocksAt)&&state.stocksAt<=now&&
+  auctionSourceRows([row],3,state.stocksAt).length===1&&!quoteConstraintsBlock(quoteConstraints(row),now);
  const closed=quoteAt>=close&&closePublicationWindow(row,state.stocksAt);
  const lunch=now>=close-210*60000&&now<close-120*60000&&quoteAt>=close-210*60000&&
     quoteAt<close-209*60000&&row.closed!==false;
- if(!closed&&!lunch&&!receipt.eligible)return bad(now-quoteAt>BASE_QUOTE_MAX_AGE_MS?'expired':'unknown');
+ if(!opening&&!closed&&!lunch&&!receipt.eligible)return bad(now-quoteAt>BASE_QUOTE_MAX_AGE_MS?'expired':'unknown');
  if(lunch&&!require('../core/quote-evidence').retainableQuote(row))return bad('unknown');
  const {price,preClose,pct,change}=quoteNumbers(row);
  const computed=preClose?chartPercent(price,preClose,preClose):null;
  if(computed!=null&&(row.pct!=null&&(pct==null||Math.abs(pct-computed)>.005001)||
    row.change!=null&&(!Number.isFinite(row.change)||Math.abs(row.change-change)>.000001)))return bad('conflict');
- const expiresAt=closed?null:lunch?close-120*60000:Math.min(end+1,quoteAt+BASE_QUOTE_MAX_AGE_MS+1,receipt.validUntil??Infinity);
+ const expiresAt=closed?null:lunch?close-120*60000:opening?Math.min(start,quoteConstraints(row).validUntil??Infinity):
+  Math.min(end+1,quoteAt+BASE_QUOTE_MAX_AGE_MS+1,receipt.validUntil??Infinity);
  return {...base,status:closed?'close':lunch?'lunch':'base',price,preClose,
   change:computed==null?null:change,changePct:computed,expiresAt};
 }
@@ -47,7 +54,7 @@ function priceBook(state,now,marks=[],prior=null){
  const {day}=state,byCode=new Map();
  if(day!==aShareCalendarDate(now))return [];
  const close=Date.parse(day+'T15:00:00+08:00');
- if(!tradeDay(day)||now<close-345*60000){
+ if(!tradeDay(day)||now<close-335*60000){
   if(prior?.day!==lastSession(day))return [];
   return (prior.prices||[]).filter(r=>r.status==='close'&&r.day===prior.day&&r.quoteAt<=now);
  }

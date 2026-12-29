@@ -5,7 +5,7 @@
 const {continuousDeadline}=require('../core/market-snapshot-quote-time');
 const {reviewRecommendationEvidence}=require('../core/recommendation-evidence-review');
 const {currentSectorReceipt,currentBigMoneyProof,sectorFlowReceipt}=require('../core/candidate-fund-evidence');
-const {QUOTE_NOTIFY_MAX_AGE_MS,quoteRecordId,mainFlowAtTick}=require('../core/quote-evidence');
+const {QUOTE_NOTIFY_MAX_AGE_MS,quoteRecordId,mainFlowAtTick,quoteReceiptLayers}=require('../core/quote-evidence');
 const {notificationDenied}=require('../core/quote-publication-constraints');
 const {evaluateParticipationPlan}=require('../core/participation-plan');
 const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
@@ -16,15 +16,50 @@ const liveRules={
  wash:{module:'wash',max:3},buzhang:{module:'buzhang',max:4},
  pre:{module:'pre',max:5,compare:(a,b)=>b.ztP-a.ztP||(b._fz?.prob||b.prob)-(a._fz?.prob||a.prob)}
 };
+// The older observation contract permits omitted verification fields.
+// A negative declaration on any original is a veto, even if a projection
+// elsewhere retained canNotify. Absence never certifies a live source.
+function riskBlock(row){
+ if(row?.marketRisk?.blocked===true)return 'market-risk-blocked';
+ if(row?.riskReview?.blocked===true)return 'stock-risk-blocked';
+ return null;
+}
+function sourceBlock(row){
+ const layers=quoteReceiptLayers(row);
+ if(!layers)return 'invalid-source-receipt';
+ for(const {part} of layers){
+  const risk=riskBlock(part);
+  if(risk)return risk;
+  if(part.researchOnly!=null&&part.researchOnly!==false||part.quoteUse==='base-research-only')return 'research-only';
+  if(part.verifiedLive!==undefined&&part.verifiedLive!==true)return 'source-unverified';
+  if(['authorized','providerAuthenticated','sourceVerified','decisionUsable','currentSourceConfirmed']
+    .some(k=>part[k]!==undefined&&part[k]!==true))return 'source-permission-denied';
+  if(historicalInput(part)||marketEvidenceAdverse(part))return 'source-adverse';
+ }
+ return null;
+}
+function quoteBlock(row,now){
+ const review=reviewRecommendationEvidence(row,{purpose:'intraday-recommendation',now});
+ if(review.canRecommend)return null;
+ return review.quote.missingReason||review.contra[0]?.code||review.missing[0]?.code||'quote-use-denied';
+}
+function liveBlock(id,row,day,now){
+ const denied=sourceBlock(row);
+ if(denied)return denied;
+ if(!Object.hasOwn(liveRules,id))return 'no-original-trigger';
+ if(row.canNotify!==true||row.canRecommend===false||row.canTrade===false)return 'producer-use-denied';
+ if(row.boardRiskEvidence?.blocked)return 'board-risk-blocked';
+ if(row.fundsProof&&!currentBigMoneyProof(row,now))return 'funds-proof-invalid';
+ return quoteBlock(row,now)||(trigger(id,row,day,now)?null:'original-trigger-not-met');
+}
 function liveEligible(id,row,day,now){
- if(!Object.hasOwn(liveRules,id)||row.canNotify!==true||row.canRecommend===false||
-   row.canTrade===false||row.quoteUse==='base-research-only'||row.boardRiskEvidence?.blocked||
-   row.fundsProof&&!currentBigMoneyProof(row,now)||
-   !reviewRecommendationEvidence(row,{purpose:'intraday-recommendation',now}).canRecommend)return false;
+ return !liveBlock(id,row,day,now);
+}
+function trigger(id,row,day,now){
  const minute=Math.floor(now/60000+480)%1440;
  if(id==='auction'){
   const p=row.openingEvidence;
-  return minute>=565&&minute<570&&p?.code===row.code&&['eastmoney','tencent'].includes(p.source)&&
+  return minute>=565&&minute<570&&p?.code===row.code&&!sourceBlock(p)&&['eastmoney','tencent'].includes(p.source)&&
    Number.isFinite(p.price)&&p.price>0&&Number.isFinite(p.amount)&&p.amount>0&&
    Number.isSafeInteger(p.quoteAt)&&Number.isSafeInteger(p.receivedAt)&&
    p.quoteAt>=Date.parse(day+'T09:25:00+08:00')&&p.quoteAt<=p.receivedAt&&p.receivedAt<=now;
@@ -49,22 +84,30 @@ function frozenFlow(q){
 }
 // Supply only independent originals from the worker generation. A later
 // read for the same code cannot fill a missing sector or revise an amount.
-function liveProof(row,quote,sectors,now){
- if(!quote||!Array.isArray(sectors)||!row.sector||row.sector==='未知'||!quoteRecordId(row)||
-    quoteRecordId(quote)!==quoteRecordId(row)||quote.name!==row.name||
-    !reviewRecommendationEvidence(quote,{purpose:'intraday-recommendation',now}).canRecommend||
-    !mainFlowAtTick(quote,now))return null;
+function liveProof(row,quote,sectors,now,report){
+ const reject=reason=>{report?.(reason);return null;};
+ if(!quote)return reject('missing-or-duplicate-quote');
+ const denied=sourceBlock(row)||sourceBlock(quote);
+ if(denied)return reject(denied);
+ const id=quoteRecordId(row);
+ if(!id||quoteRecordId(quote)!==id||quote.name!==row.name)return reject('quote-record-mismatch');
+ const blocked=quoteBlock(quote,now);
+ if(blocked)return reject(blocked);
+ if(!mainFlowAtTick(quote,now))return reject('funds-not-at-tick');
+ if(!Array.isArray(sectors)||!row.sector||row.sector==='未知')return reject('sector-missing');
  const matches=sectors.filter(s=>s?.name===row.sector);
- if(matches.length!==1||[matches[0],quote].some(r=>historicalInput(r)||marketEvidenceAdverse(r)||r.researchOnly))return null;
+ if(matches.length!==1)return reject('sector-missing-or-ambiguous');
+ if(sourceBlock(matches[0]))return reject('sector-source-denied');
  const f=row.sectorFlowReceipt??sectorFlowReceipt(matches[0],now);
- if(!f||f.code!==matches[0].code||!currentSectorReceipt(f,sectors,now))return null;
+ if(!f||f.code!==matches[0].code||!currentSectorReceipt(f,sectors,now))return reject('sector-flow-invalid');
  return {sector:f,flow:frozenFlow(quote)};
 }
 // Require current provider receipts from the independent authority. A later
 // tick may veto a frozen quote, never supply a missing input or refresh its age.
 function reviewLive(id,row,v,now){
  const q=v.quote,current=v.lastPx?.get?.(row.code);
- if(current?.priceConflict&&current.quoteAt>=row.quoteAt||
+ if(riskBlock(v)||riskBlock(current)||riskBlock(current?.wireQuote)||riskBlock(v.signal)||riskBlock(v.riskFacts)||
+    current?.priceConflict&&current.quoteAt>=row.quoteAt||
     current?.wireQuote?.quoteAt>=row.quoteAt&&current.wireQuote.price!==row.price)return false;
  if(!liveEligible(id,row,row.day,now)||!(v.lastPx instanceof Map)||notificationDenied(v.lastPx,row,now)||
    !row.liveProof||JSON.stringify(liveProof(row,q,v.sectors,now))!==JSON.stringify(row.liveProof))return false;
@@ -77,4 +120,4 @@ function reviewLive(id,row,v,now){
   !v.previousCodes.includes(row.code);
  return true;
 }
-module.exports={liveRules,liveEligible,liveProof,reviewLive};
+module.exports={liveRules,liveEligible,liveProof,reviewLive,liveBlock,sourceBlock,riskBlock};

@@ -5,6 +5,7 @@ const {evaluateRelay,observedPool}=require('./relay');
 const {groupLimits}=require('./relay-theme');
 const {evaluateRanked}=require('./ranked');
 const {evaluateAuction}=require('./auction');
+const {prepareAuction}=require('./auction-session');
 const {evaluateBoards}=require('./boards');
 const {conditions,nextPlanUniverse}=require('./conditions');
 const {plans}=require('./plans');
@@ -21,7 +22,7 @@ function shortline(S,now){
  if(!S.shortlinePacket)return {status:'unavailable',items:[],missing};
  const r=shortlineResult(S,S.day,S.shortlinePrior,S.shortlinePacket,now);
  const done=r.completeForScope&&!r.sourceErrors.length;
- return {status:done?'complete':r.candidates.length?'partial':'insufficient',
+ return {status:done?'complete':r.candidates.length?'partial':'insufficient',timing:r.timing,cycle:r.cycle,
   items:r.candidates,missing:done?[]:missing};
 }
 function steady(S,now){
@@ -48,6 +49,7 @@ function runProducers(input,now,onFailure=()=>{}){
   if(source)S=groupLimits(base,now);
   return evaluateRelay(S,now,source);
  });
+ try{S=prepareAuction(S,now);}catch(error){onFailure(['auction'],error);}
  run(['ranked','quant','matches','trend','smallyang'],()=>evaluateRanked(S,now));
  const ranked=results.ranked;
  results.focused={...ranked,items:ranked.items.filter(x=>x.focused===true)};
@@ -66,6 +68,6 @@ function runProducers(input,now,onFailure=()=>{}){
  });
  try{if(candidates?.length)plan=plans(shared,now,candidates);}
  catch(error){onFailure(['plans'],error);}
- return {results,plans:plan,context:require('./context').context(S,results,now)};
+ return {results,plans:plan,riskState:S,context:require('./context').context(S,results,now)};
 }
 module.exports={runProducers};

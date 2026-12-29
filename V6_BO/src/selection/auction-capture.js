@@ -268,7 +268,15 @@ function captureAuction(S,now,publishedAt=now){
 
   // Finalize the original theme factors before sealing the in-memory witness.
   inferZTProb({...S,auction},now);
-  if(!S.recovered)rememberOpeningScope(auction,valid);
+  // Replaying a persisted page cannot create the process-local scope
+  // witness. An in-process complete round still has to pass every original
+  // per-security gate and match the roster in auctionCountComplete.
+  const round=S.round;
+  if(!S.recovered&&!round||round?.active===true&&round.complete===true&&round.disputed===0&&
+    round.receivedAt===now&&round.total===round.received&&round.total===valid.length&&
+    Number.isSafeInteger(round.startedAt)&&round.startedAt<=now&&
+    valid.every(r=>r.receivedAt>=round.startedAt&&r.receivedAt<=now))
+   rememberOpeningScope(auction,valid);
   return auction;
 }
 module.exports={captureAuction,auctionPhase,auctionTrapOf,auctionScoreOf};

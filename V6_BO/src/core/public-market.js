@@ -3,7 +3,8 @@ const {validateSnapshot,analyze}=require('./parallel-market');
 const {hasQuoteRedirect}=require('./public-quote-redirect-policy');
 const IDS=['tencent','eastmoney','sina'];
 function security(code){if(typeof code!=='string'||!/^(?:60|68|00|30)\d{4}$/.test(code))throw Error('仅支持沪深A股代码');return {code,exchange:code.startsWith('6')?'SH':'SZ',prefix:code.startsWith('6')?'sh':'sz'};}
-function timestamp(s){if(!/^\d{14}$/.test(s))throw Error('报价时间无效');const iso=s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':'+s.slice(12,14)+'+08:00',n=Date.parse(iso);if(!Number.isFinite(n)||new Date(n+28800000).toISOString().replace(/[-:T]/g,'').slice(0,14)!==s)throw Error('报价日期无效');return n;}
+const {timestamp,matchesIndexLabel,matchesTencentIndex,indexTarget,parseIndices,
+ boundedQuoteBody,BodyLimitError}=require('./index-quote-protocol');
 const {tencentVolumeUnit}=require('./tencent-volume-unit');
 // Field 37 is already converted from 万元 to CNY. The observed 920
 // close carries two decimals in 万元. Match its exact published step,
@@ -57,24 +58,6 @@ function quoteClock(clock){
  if(typeof clock!=='function')throw Error('检查时钟无效');
  let high=0,failed=false;
  return {read(){try{const now=clock();if(!safeClock(now)||now<high)throw Error('检查时钟倒退或无效');high=now;return now;}catch(e){failed=true;throw e;}},get failed(){return failed;}};
-}
-// Only the local reader can prove that its size limit was exceeded.
-class BodyLimitError extends Error {}
-async function boundedQuoteBody(response,limit){
- const header=response.headers?.get?.('content-length');
- const length=header==null?null:Number(header);
- if(header!=null&&(typeof header!=='string'||!/^\d+$/.test(header)||!Number.isSafeInteger(length)))throw Error('invalid-response');
- if(length!==null&&length>limit)throw new BodyLimitError('body-too-large');
- if(!response.body||typeof response.body[Symbol.asyncIterator]!=='function')throw Error('invalid-response');
- const chunks=[];let size=0;
- for await(const part of response.body){
-  if(!(part instanceof Uint8Array))throw Error('invalid-response');
-  size+=part.byteLength;if(size>limit)throw new BodyLimitError('body-too-large');chunks.push(Buffer.from(part));
- }
- const encoding=response.headers?.get?.('content-encoding');
- if(encoding!=null&&typeof encoding!=='string')throw Error('invalid-response');
- if(length!==null&&(!encoding||encoding.toLowerCase()==='identity')&&size!==length)throw Error('invalid-response');
- return Buffer.concat(chunks);
 }
 function decodeQuote(id,raw){return new TextDecoder(id==='eastmoney'?'utf-8':'gb18030',{fatal:true}).decode(raw);}
 // The built-in fetch path shares the server supplier budget. Explicit test
@@ -163,18 +146,6 @@ function createPublicMarket({code,fetchImpl=globalThis.fetch,clock=Date.now,time
   }finally{busy=false;}
  }};
 }
-// Exchange-qualified symbols are authoritative. Tencent also sends a
-// six-digit inner code. Its label can be absent on compact responses.
-const indexNames={
-  sh000001:['上证指数','上证综指','上证'],sz399001:['深证成指','深成指','深成'],
-  sz399006:['创业板指','创业板指数','创业板'],sh000688:['科创50','科创50指数']
-};
-function matchesIndexLabel(symbol,name){
-  return Object.hasOwn(indexNames,symbol)&&indexNames[symbol].includes(String(name).replace(/\s/g,''));
-}
-function matchesTencentIndex(symbol,fields){
-  return fields[2]===symbol.slice(2)&&(!fields[1]||fields[1]==='0'||matchesIndexLabel(symbol,fields[1]));
-}
 // An auction minute and a matched opening print consume the same dated
 // supplier envelope. Validate its declarations before discarding any layers.
 function auctionPacketMatches(provider,packet,code,day,receivedAt,quoteAt,symbol,referenceAt=quoteAt){
@@ -219,4 +190,4 @@ function auctionPacketMatches(provider,packet,code,day,receivedAt,quoteAt,symbol
     return clocks.every((v,i)=>Number.isSafeInteger(v)&&v>0&&(!i||clocks[i-1]<=v));
   });
 }
-module.exports={auctionPacketMatches,sameTencentCloseAmount,matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};
+module.exports={indexTarget,parseIndices,auctionPacketMatches,sameTencentCloseAmount,matchesIndexLabel,matchesTencentIndex,readPublicQuote,tencentVolumeUnit,createPublicMarket,parse,address,timestamp,quoteTransportFailureKind,summarizePublicQuoteFailure,safeClock,quoteClock,boundedQuoteBody,decodeQuote,BodyLimitError};

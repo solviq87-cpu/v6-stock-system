@@ -3502,32 +3502,10 @@ async function fetchGlobal() {
 //    指数是秒级的，两路各标各的数据时刻，谁也不冒充谁。
 //    取不到返回 []（调用方按「没有实时」处理，⛔ 不拿旧值顶替）。
 async function fetchIdxRt() {
-  const symbols = { sh000001: '1.000001', sz399001: '0.399001', sz399006: '0.399006', sh000688: '1.000688' };
-  const NAME = { '1.000001': '上证', '0.399001': '深成', '0.399006': '创业板', '1.000688': '科创50' };
+  const {indexTarget,parseIndices}=require('./src/core/public-market');
   try {
-    const {bytes:buf,receivedAt}=await requestQuoteBytes(`https://qt.gtimg.cn/q=${Object.keys(symbols).join(',')}`,{withReceipt:true});
-    const text = new TextDecoder('gbk').decode(buf);
-    const re = /v_((?:sh|sz)\d{6})="([^"]*)"/g;
-    const out = [], rejected = new Set();
-    const {matchesTencentIndex}=require('./src/core/public-market');
-    let m;
-    while ((m = re.exec(text))) {
-      const f = m[2].split('~');
-      if(!matchesTencentIndex(m[1],f)){rejected.add(symbols[m[1]]);continue;}
-      const code = symbols[m[1]], price = /^[+]?(?:\d+\.?\d*|\.\d+)$/.test(f[3]) ? Number(f[3]) : null;
-      if (f.length > 32 && Number.isFinite(price) && price > 0 && code) {
-        let quoteAt=null;
-        try { quoteAt=require('./src/core/public-market').timestamp(f[30]||''); } catch {}
-        const observation=batchQuoteAtPublication({price,quoteSource:'tencent-index',quoteAt,receivedAt,canTrade:false},receivedAt);
-        const pct = /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(f[32]) && Number.isFinite(Number(f[32])) ? Number(f[32]) : null;
-        // Tencent's price/volume/turnover triplet reports exchange turnover in yuan.
-        const amount = /^\d+$/.test(f[35]?.split('/')[2]||'') ? Number(f[35].split('/')[2]) : null;
-        const turnoverAmountYuan=Number.isSafeInteger(amount)&&amount>0?amount:null;
-        out.push({code,name:NAME[code],pct,turnoverAmountYuan,...observation,quoteMode:'index-observation',canNotify:false,
-          tradeDate:quoteAt?new Date(quoteAt+28800000).toISOString().slice(0,10):null});
-      }
-    }
-    return out.filter(row=>!rejected.has(row.code));
+    const {bytes,receivedAt}=await requestQuoteBytes(indexTarget,{withReceipt:true});
+    return parseIndices(bytes,receivedAt,batchQuoteAtPublication);
   } catch (e) { if (e && e.code === 'MARKET_RESTRICTED') throw e; return []; }
 }
 

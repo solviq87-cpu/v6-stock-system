@@ -133,7 +133,7 @@ function restoreBoards(S,industry,boards,now){
 
 // 4814–4831 and 14477–14609. A recovered copy cannot acquire the
 // in-memory opening coverage witness. Legacy reduced ticks omit quoteAt.
-function restoreAuction(S,root,archive,now){
+function restoreOpening(S,archive,now){
  const day=S.day.replaceAll('-','');
  if(eligible(archive)&&sameDay(archive.at,S.day,now)&&S.stocksAt){
   const auction=restoredAuctionClock(archive,now);
@@ -143,9 +143,20 @@ function restoreAuction(S,root,archive,now){
      stamp(auction.signalObservedAt)&&auction.signalObservedAt<=archive.at&&
      (auction.publishedAt==null||auction.publishedAt<=archive.at)){
    const {rows,disputed}=auctionScreenRows(auction,basis,archive.at);
-   if(!disputed.size&&rows.size===auction.strong.length)S.auction=auction;
+   if(!disputed.size&&rows.size===auction.strong.length)return auction;
   }
-  if(!S.auction)S.inputWarnings.push('竞价快照日期、阶段或逐股回执不齐');
+ }
+ return null;
+}
+function restoreAuction(S,root,archive,now){
+ // The incremental intake may be the only stock publication in this
+ // installation. Validate against its actual clock once available.
+ if(eligible(archive)&&sameDay(archive.at,S.day,now)){
+  if(!S.stocksAt)S.openingArchive=archive;
+  else{
+   S.auction=restoreOpening(S,archive,now);
+   if(!S.auction)S.inputWarnings.push('竞价快照日期、阶段或逐股回执不齐');
+  }
  }
  try{
   const result=readAuctionArchive(logs.map(f=>path.join(root,f)),{privateOnly:true});
@@ -198,4 +209,4 @@ function loadInputs(root,now=Date.now()){
  }
  return S;
 }
-module.exports={loadInputs,files};
+module.exports={loadInputs,files,restoreOpening};

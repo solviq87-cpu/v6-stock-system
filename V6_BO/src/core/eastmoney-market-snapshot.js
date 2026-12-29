@@ -65,7 +65,7 @@ async function requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,phys
  const request=async receipt=>{
    // Queue time counts toward the sampling span, but never consumes a wire
    // timeout. Recheck after waiting so an expired snapshot sends no new page.
-   verifyClock();
+   const startedAt=verifyClock();
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
    try{
     // Report the physical native-fetch dispatch and its observed HTTP status to
@@ -81,9 +81,10 @@ async function requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,phys
      throw Error('行情网关HTTP '+(response?.status??'未知'));
     if(!original)return {page:parsePage(await response.json())};
     const raw=Buffer.from(await response.arrayBuffer());
+    const receivedAt=verifyClock();
     if(raw.length>4*1024*1024)throw Error('行情原件过大');
     const envelope=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
-    return {page:parsePage(envelope),original:raw.toString('base64')};
+    return {page:parsePage(envelope),startedAt,receivedAt,original:raw.toString('base64')};
    }finally{clearTimeout(timer);controller.abort();}
   };
   return (governed?governor.run(target,request):request());
@@ -97,13 +98,15 @@ async function fetchFocusPage(codes,{check,clock=Date.now,fetchImpl=globalThis.f
  const target='https://push2.eastmoney.com/api/qt/ulist.np/get?secids='+secids+'&fltt=2&invt=2&np=1&fields='+FIELDS;
  const start=clock();
  const verifyClock=()=>{
-  if(!check()||clock()<start||clock()-start>5000)throw Error('重点行情时点或权限失效');
+  const at=clock();
+  if(!check()||at<start||at-start>5000)throw Error('重点行情时点或权限失效');
+  return at;
  };
- const {page,original}=await requestPage(target,{verifyClock,timeoutMs:2500,governor:requestGovernor,
+ const {page,original,startedAt,receivedAt}=await requestPage(target,{verifyClock,timeoutMs:2500,governor:requestGovernor,
    fetchImpl,physicalFetch:fetchImpl===globalThis.fetch,governed:true,original:true});
  verifyClock();
  if(page.items.some(r=>!codes.includes(r.f12))||page.total!==page.items.length)throw Error('重点股回显异常');
- return {original,receivedAt:clock(),requested:codes,target};
+ return {original,startedAt,receivedAt,requested:codes,target};
 }
 async function fetchEastmoneySnapshot(options){
  if(options!==undefined)return collectEastmoneySnapshot(options);
@@ -146,7 +149,7 @@ async function collectEastmoneySnapshot(options){
   url.searchParams.set('po','1');url.searchParams.set('np','1');url.searchParams.set('fltt','2');
   url.searchParams.set('fid','f3');url.searchParams.set('fs',includeBeijing?BEIJING_FS:DEFAULT_FS);url.searchParams.set('fields',FIELDS);
   const target=url.toString();
-  const {page:data,original}=await requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,physicalFetch,
+  const {page:data,original,startedAt,receivedAt:wireAt}=await requestPage(target,{verifyClock,timeoutMs,governor,fetchImpl,physicalFetch,
    governed:physicalFetch||options.requestGovernor,original:!!options.onBatch});
   if(total===null){
    total=data.total;
@@ -168,7 +171,7 @@ async function collectEastmoneySnapshot(options){
   }
   pages++;
   const receivedAt=verifyClock();
-  if(options.onBatch)await options.onBatch({target,original,receivedAt,pn,total,last:pn*pageSize>=total});
+  if(options.onBatch)await options.onBatch({target,original,startedAt,receivedAt:wireAt,pn,total,last:pn*pageSize>=total});
   if(pn*pageSize>=total)break;
  }
  if(pages*pageSize<total)throw Error('行情分页未完整抓取');

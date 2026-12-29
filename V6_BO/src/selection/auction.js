@@ -4,13 +4,11 @@
 // remain the responsibility of the single owner scheduler.
 const A=require('../../analysis');
 const {aShareCalendarDate}=require('../core/a-share-calendar');
-const {marketEvidenceAdverse}=require('../core/market-evidence-quality');
 const {verifiedBoardCoverage,reconcile,policyNames}=require('./ranked-roster');
-const {tradeDay}=require('../core/settled-calendar');
 const {continuousDeadline}=require('../core/market-snapshot-quote-time');
 const {annotateSignalConditions}=require('./relay-factors');
 const {buildZTRoleMap}=require('./relay-theme');
-const {captureAuction,auctionPhase}=require('./auction-capture');
+const {prepareAuction,validBatch}=require('./auction-session');
 const {capTooSmall,sectorOfStock,reviewSnapshotFields,scoreSmoothOf}=require('./auction-common');
 const {scanAbnormalMove,intradayStrongScan,enrich}=require('./auction-intraday');
 const blocked=reason=>({status:'unavailable',missing:[reason],count:null,items:[]});
@@ -197,7 +195,8 @@ function auctionResonanceScan(S,now){
         code, name,
         sector,
         auctionPct: auc ? auc.auctionPct : null,
-        risk: Array.isArray(auc?.risk)?auc.risk.slice():[],
+        risk: [...(Array.isArray(auc?.risk)?auc.risk:[]),
+          ...(!auc?['仅命中盘中板块条件，缺少同股竞价证据']:!opening?['竞价指示或快照未经撮合确认']:[])],
         factors: Array.isArray(auc?.factors)?auc.factors.slice():[],
         auctionScore:auc?.score??null,
         ...conditionMetadata,
@@ -278,22 +277,19 @@ function auctionResonanceScan(S,now){
     if(top.some(r=>r.selectionRisk))missing.push('板块强度或资金序列不齐');
     if(top.some(r=>r.risk.includes('竞价资金证据待核验')))missing.push('缺竞价大单资金确认');
     if(top.some(r=>!r.openingEvidence))missing.push('部分证券未确认竞价开盘字段');
+    for(const row of top)if(row.selectionRisk)row.risk.push(row.selectionRisk);
     return {asOf:now,stockSnapshotAt:sourceAt,stockSnapshotVersion:sourceVersion,
-     status:missing.length?'partial':'complete',missing,items:top,auctionEvidence,sectorView,
+     status:missing.length?'partial':'complete',missing,items:top,auctionEvidence,sectorView,digest:S.auctionDigest,
      count:missing.length?null:top.length,candidateCount:candidates.length||(!missing.length&&complete?0:null),
      validUntil:Number.isFinite(validUntil)?validUntil:null,totalScanned:stocks.length,screening};
 }
 
 function evaluateAuction(state,now=Date.now()){
   const time=state?.stocksAt;
-  if(state?.imported||state?.readOnlyBackup||marketEvidenceAdverse(state)||!Number.isSafeInteger(now)||now<=0||now>8e15||!tradeDay(state?.day)||
-      state.day!==aShareCalendarDate(now)||!Number.isSafeInteger(time)||time<=0||time>now||
-      aShareCalendarDate(time)!==state.day||!Array.isArray(state.stocks)||!state.stocks.length||
-      !/^[a-f0-9]{64}$/.test(state.stocksVersion)){
+  if(!validBatch(state,now)){
     return {auction:blocked('缺已核交易日和竞价批次'),intraday:blocked('缺同批量价、涨速和资金'),
       movement:blocked('缺连续日线和原始行情批次')};
   }
-  const current=auctionPhase(now);
   const continuous=continuousDeadline(now)!=null;
   const roster=verifiedBoardCoverage(state.roster,time)?state.roster:null;
   const listing=reconcile(roster,state.stocks,state.day,time);
@@ -308,15 +304,9 @@ function evaluateAuction(state,now=Date.now()){
     }catch{return blocked(label+'原始依据异常，未完成计算');}
   }
   const auction=isolate(()=>{
-    // Only the actual in-session source packet may originate a capture.
-    // A post-open refresh cannot recreate the opening observation.
-    if(current&&current===auctionPhase(time)&&(!S.auction||S.auction.phase!==current||
-       S.auction.signalObservedAt<time)){
-      const captured=captureAuction(S,time,now);
-      if(captured)S.auction=captured;
-    }
-    if(!S.auction&&!continuous)return blocked('缺当日竞价指示或 9:25 开盘原件');
-    return auctionResonanceScan(S,now);
+    const inputs=prepareAuction(S,now);
+    if(!inputs.auction&&!continuous)return {...blocked('缺当日竞价指示或 9:25 开盘原件'),digest:inputs.auctionDigest};
+    return auctionResonanceScan(inputs,now);
   },'竞价');
   return {auction,
     intraday:continuous?isolate(()=>intradayStrongScan(S,now),'盘中动量'):blocked('非连续竞价时段'),

@@ -14,7 +14,8 @@ const {verifiedBoardCoverage}=require('./ranked-roster');
 const {chartPercent}=require('../core/kline-source-continuity');
 const {digest,options}=require('./checkpoint');
 const location='data/personal-market.json';
-function permitted(catalog){
+function permitted(catalog,id='eastmoney'){
+ if(!['eastmoney','tencent'].includes(id))return false;
  // Re-read on dispatch and commitment. An installed policy may be revoked
  // while a request is waiting in the original provider governor.
  if(catalog===undefined){
@@ -23,8 +24,8 @@ function permitted(catalog){
  }
  const sources=catalog?.sources;
  if(catalog?.scope!=='private-research'||catalog.schemaVersion!==1||!Array.isArray(sources))return false;
- const rows=sources.filter(r=>r?.id==='eastmoney');
- return rows.length===1&&rows[0].upstream==='eastmoney'&&rows[0].adapter==='public-quotes'&&
+ const rows=sources.filter(r=>r?.id===id);
+ return rows.length===1&&rows[0].upstream===id&&rows[0].adapter==='public-quotes'&&
    rows[0].access==='enabled-private-research';
 }
 function originalPage(batch,day,now){
@@ -59,13 +60,21 @@ function originalPage(batch,day,now){
    quoteSource:'eastmoney',quoteMode:'public-live-unverified',baseAnalysisAllowed:true,
    open:stock.open,volume:stock.volumeLots,volumeUnit:'lots',sharesPerLot:100,amount:stock.amount,amountUnit:'CNY',
    turnover:stock.turnoverPct,floatCap:stock.floatMarketValue,mktcap:stock.totalMarketValue,
+   eastmoneyMarketId:Number(item.f13),speedStatus:stock.speed==null?'missing':'reported',
    speed:stock.speed,volumeRatio:stock.volumeRatio,fiveMinuteChangePct:stock.fiveMinuteChangePct,
    mainInflow:stock.mainNetInflow,mainPct:stock.mainNetInflowPct,fundsSource:'eastmoney',
    fundsRetrievedAt:receivedAt,fundsSourceTimestamp:null,fundsUnit:'CNY',researchOnly:true,verifiedLive:false});
  }
  return rows;
 }
-function mergeRound(S,packet,now){
+function segment(now){
+ const t=now%86400000;
+ if(t>=5100000&&t<5400000)return 'matched';
+ if(t>=5400000&&t<=12600000)return 'morning';
+ if(t>=18000000&&t<=25200000)return 'afternoon';
+ return null;
+}
+function mergeRound(S,packet,now,active=false){
  const {day,base,focus}=packet;
  if(day!==S.day||!Array.isArray(base)||base.length>30||!verifiedBoardCoverage(S.dailyRoster,now))return S;
  const rows=new Map(S.stocks.map(r=>[r.code,r])),conflicts=new Set(),members=new Set();
@@ -82,23 +91,29 @@ function mergeRound(S,packet,now){
    const old=rows.get(code);
    const status=decision(old&&{...old,facts:executionFacts(old)},r);
    if(status==='conflict')conflicts.add(code);
-   if(status==='replace')rows.set(code,r);
+   if(status==='replace'||status==='same'&&r.receivedAt>old.receivedAt&&old.quoteSource===r.quoteSource&&
+      old.researchOnly===true&&old.verifiedLive===false)rows.set(code,r);
   }
  }
  for(const code of conflicts)rows.delete(code);
  const stocks=[...rows.values()];
  const complete=!!base.at(-1)?.last&&members.size===base[0].total&&!conflicts.size&&members.size===S.dailyRoster.names.size;
- const round={pages:base.length,total:base[0]?.total??null,received,complete,disputed:conflicts.size};
+ const startedAt=base[0]?.startedAt??null,receivedAt=base.at(-1)?.receivedAt??null;
+ const current=active===true&&!!segment(now)&&base.length>0&&base.every((b,i)=>
+  Number.isSafeInteger(b.startedAt)&&b.startedAt>0&&b.startedAt<=b.receivedAt&&
+  segment(b.startedAt)===segment(now)&&aShareCalendarDate(b.startedAt)===day&&
+  (!i||b.startedAt>=base[i-1].receivedAt)&&b.receivedAt>=S.dailyRoster.receivedAt);
+ const round={startedAt,receivedAt,active:current,pages:base.length,total:base[0]?.total??null,received,complete,disputed:conflicts.size};
  if(!stocks.length||!at)return {...S,round};
  return {...S,round,stocks,stocksAt:at,stocksVersion:snapshotVersionOf({at,rows:stocks}),roster:S.dailyRoster,
   stockCoverage:{received:stocks.length+conflicts.size,accepted:stocks.length,excluded:conflicts.size}};
 }
-function intake(root,state,now){
+function intake(root,state,now,activeDigest){
  if(!permitted()||process.env.V6_LOCAL_READONLY_MARKET==='1')return state;
  try{
   const {packet,sha256}=readBoundedJson(path.join(root,location),options);
   if(sha256!==digest(packet))throw Error('批次原件异常');
-  return mergeRound(state,packet,now);
+  return mergeRound(state,packet,now,sha256===activeDigest);
  }catch(e){if(e.code!=='ENOENT')state.inputWarnings.push('增量行情批次不可核实');return state;}
 }
-module.exports={permitted,location,intake,originalPage,mergeRound};
+module.exports={permitted,location,segment,intake,originalPage,mergeRound};
