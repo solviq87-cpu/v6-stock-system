@@ -394,7 +394,7 @@ function selectCardQuote(rows,project){
  if(selected&&until!==Infinity)selected.q.validUntil=until;
  return selected;
 }
-function currentCardQuotes(state,items,now,session=state.measureSession){
+function currentCardQuotes(state,items,now,session=state.measureSession,priceOnly=false){
  const wanted=new Set(items.map(r=>r?.code).filter(isCode)),latest=new Map(),result=new Map();
  const publishedAt=publishedAtFor(state,now);
  // A current display quote belongs to the last published market batch, not
@@ -412,10 +412,13 @@ function currentCardQuotes(state,items,now,session=state.measureSession){
   const current=selectCardQuote(rows,row=>originalCardQuote(row,publishedAt,now));
   const base=selectCardQuote(rows,row=>baseCardQuote(row,publishedAt,now,session));
   if(!current&&!base)continue;
-  result.set(code,{
-   currentQuote:current?{...current.q,...stockMeasurements(current.row,state.klines?.get?.(code),{now,session})}:null,
-   baseQuote:base?{...quoteNumbers(base.row),...base.q,quoteRecordId:quoteRecordId(base.row)}:null
-  });
+  const baseQuote=base?{...quoteNumbers(base.row),...base.q,quoteRecordId:quoteRecordId(base.row)}:null;
+  // A price lookup has no daily chart to measure. Preserve the same
+  // provider percentage and receipt ID without deriving unused indicators.
+  const fields=!current?null:priceOnly?
+   {quoteRecordId:current.row===base?.row?baseQuote.quoteRecordId:quoteRecordId(current.row)}:
+   stockMeasurements(current.row,state.klines?.get?.(code),{now,session});
+  result.set(code,{currentQuote:current?{...current.q,...fields}:null,baseQuote});
  }
  return result;
 }
@@ -527,6 +530,18 @@ function detailFocusRow(state,display,code,now,session){
  const tick=state.lastPx.get(code);
  return {...tick.display,...tick.wireQuote};
 }
+// Reuse the dashboard's same-tick vetoes and independent base/focus
+// lifetimes. Never project a provider payload, history or private watch.
+function ownerDisplayPair(rows,publishedAt,lastPx,now,day){
+ const code=rows[0].code,session=value=>value===day;
+ const state={stocks:rows,stocksAt:publishedAt,lastPx};
+ const pair=currentCardQuotes(state,[{code}],now,session,true).get(code);
+ if(!pair)return emptyCardQuotes;
+ // Only the monitor's exact public receipts enter rows. lastPx can veto
+ // them, but an unrelated holding-only tick cannot supply a new price.
+ const card=applyDisplayTick({code,tradeDate:day,...pair},state,now,session,day,false);
+ return withoutWithdrawnQuote(card,publicationDenials(state,now,true));
+}
 // Decorate only already-returned public research rows. Scan output, archives,
 // policy use, private cards and the complete market universe are untouched.
 function projectMarketCardQuotes(kind,value,state,now=Date.now()){
@@ -633,4 +648,4 @@ function dashboardView(state,mood=null,now=Date.now(),meta={}){
    pushes,
    rows};
 }
-module.exports={dashboardView,projectMarketCardQuotes,projectDashboardFocus,detailFocusRow};
+module.exports={dashboardView,projectMarketCardQuotes,projectDashboardFocus,detailFocusRow,ownerDisplayPair};

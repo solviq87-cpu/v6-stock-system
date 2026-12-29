@@ -65,10 +65,17 @@ async function headerActions(p,mobile,state){
   await geometry(p,'pulse/overview');
  }
  const refresh=button('刷新云端数据'),updated=p.locator('.fy-topbar-updated');
+ // Restoring the temporary favorite can cause a successful state SSE read.
+ // Drain only replies already accepted before injecting the failure. The
+ // failed request must never be compared with a superseded success stamp.
+ state.fail=true;
+ await Promise.all([...state.inFlight]);
+ await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  const lastRead=await updated.innerText();
  assert.match(lastRead,/^读取 \d{2}:\d{2}:\d{2}$/);
- state.fail=true;
+ const refused=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/state'&&r.status()===503);
  await refresh.click();
+ assert.equal((await refused).status(),503);
  await p.locator('.fy-topbar-market[data-state=offline]').waitFor();
  assert.equal(await updated.innerText(),lastRead);
  await geometry(p,'pulse/overview');
@@ -136,7 +143,7 @@ async function run(browser,fixture,engine,width,scheme){
   colorScheme:scheme,serviceWorkers:'block',reducedMotion:'reduce'});
  const name=engine+'-'+width+'-'+scheme,errors=[],external=[];
  try{
-  const state={name,fail:false};
+  const state={name,fail:false,inFlight:new Set()};
   await c.route('**/*',async r=>{
    const url=new URL(r.request().url());
    if(actions&&url.origin===origin){
@@ -149,6 +156,9 @@ async function run(browser,fixture,engine,width,scheme){
     }
     if(url.pathname==='/api/state'){
      if(state.fail)return r.fulfill({status:503,json:{error:'隔离读取失败'}});
+     const delivered=p.waitForEvent('requestfinished',{predicate:req=>req===request});
+     state.inFlight.add(delivered);
+     delivered.then(()=>state.inFlight.delete(delivered),()=>{});
      const response=await r.fetch(),data=await response.json();
      data.learnHistory=state.emptyHistory?[]:[{date:'20261228',item:'样本甲'},{date:'2026-12-25',item:'样本乙'},{date:'2026-02-30',item:'无效日期样本'}];
      data.goodNews={items:[{title:'隔离资讯样本',source:'临时测试',codes:['600000']}]};
@@ -268,6 +278,7 @@ async function run(browser,fixture,engine,width,scheme){
  const fixture=await createFixture({count:12}),report=[];
  try{
   for(const [engine,type,executablePath] of [['chromium',chromium,process.env.V6_UI_BROWSER||'/usr/bin/chromium'],['webkit',webkit,process.env.V6_UI_WEBKIT]]){
+   if(process.argv.includes('--chromium')&&engine!=='chromium')continue;
    const b=await type.launch({executablePath});
    try{
     for(const width of widths)for(const scheme of ['light','dark']){

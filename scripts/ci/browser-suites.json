@@ -9,6 +9,14 @@
     "scripts/tianshu-live-browser-check.cjs"
   ],
   [
+    "scripts/fayo-responsive-browser.cjs",
+    "--chromium"
+  ],
+  [
+    "scripts/tianshu-responsive-browser-check.cjs",
+    "chromium"
+  ],
+  [
     "scripts/fayo-browser-check.js"
   ],
   [

@@ -1,5 +1,6 @@
 import {verifyAccessReceipt,verifyLoginReceipt} from './access-receipts.mjs';
 import {returnToTianshu} from './tianshu-session.mjs';
+import {attachMarketDisplay} from './market-display.mjs';
 import {createRadarNotifier} from './opportunity-radar.js';
 import {PRODUCT_GROUPS,visibleProductRows,activeProduct,distinctDestinations,workspaceSubLabel,researchNavigationIntent,createResearchNavigation} from './product-workspaces.mjs';
 import {createQuoteTrail} from './stock-timeline.js';
@@ -816,6 +817,8 @@ async function readState({manual,showSuccess,config=false,domains,invalidate=fal
   domains=undefined;
  }
  state=next;lastRead=Date.now();lastReadMonotonic=performance.now();online=true;
+ if(bootChanged)controller.quotes?.clear();
+ controller.quotes?.request(!requestedInvalidation||manual);
  if(returnToTianshu({url:location.href,snapshot:incoming}))return true;
  // A missed event can be repaired by the next ordinary authority snapshot.
  if(!config&&role==='edit'&&revisionHints.shouldRead(incoming.configRevisionHint,favoritesRevision))syncConfig();
@@ -891,7 +894,8 @@ async function enter(nextRole) {
  channelReader=createChannelStatusReader({active:()=>role==='edit'&&navigator.onLine!==false&&!controller.signal.aborted,read:options=>client.api('/api/settings/feishu',options)});
  // An offline browser hint does not prove the authenticated same-origin backend
  // is unreachable (for example a local Windows/WSL deployment). Read it once.
- configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
+ configReads=role==='edit'?createSessionRead({signal:controller.signal,read:signal=>client.api('/api/config',{signal})}):null;refreshQueue=createStateRefreshQueue({signal:controller.signal,interval:250,visible:()=>document.visibilityState==='visible'&&navigator.onLine!==false,read:(job,current)=>readState(job,controller,current)});createFrame();main.replaceChildren(h('div',{class:'fy-loading',role:'status'},'正在读取你的云端状态…'));
+ controller.quotes=attachMarketDisplay({api,signal:controller.signal,receipt:()=>state});
  await initialSnapshot({signal:controller.signal,online:navigator.onLine!==false,
   subscribe:first=>subscribeChanges(controller,first),
   read:sync=>refresh(true,{showSuccess:false,config:sync,invalidate:sync})});
@@ -919,6 +923,7 @@ function subscribeChanges(controller,first) {
   }},
   invalidate:type=>{
    if(!role||controller!==sessionController||controller.signal.aborted||streamSignal.aborted||first(type))return;
+   if(type==='market')controller.quotes?.request(true);
    void refresh(false,stateEventReadOptions(type)).catch(reportReadFailure('stream refresh'));},
   open:signal=>{
    const token=getSession();
@@ -1077,7 +1082,7 @@ function paintSearchQuote(node,row){
  if(pct>0)node.classList.add('fy-up');
  if(pct<0)node.classList.add('fy-down');
  const change=pct===null?'涨跌幅缺失':(pct>0?'+':'')+pct.toFixed(2)+'%';
- node.textContent='¥'+price.toFixed(2)+' · '+change+' · 未核实 · '+scrubSensitiveString(source)+' · '+dateTime(quoteAt);
+ node.textContent=(row.currentQuote?.priorObservation?'上轮 · ':'')+'¥'+price.toFixed(2)+' · '+change+' · 未核实 · '+scrubSensitiveString(source)+' · '+dateTime(quoteAt);
  node.title='源端 '+dateTime(quoteAt)+' · 接收 '+dateTime(receivedAt);
 }
 
@@ -1151,7 +1156,10 @@ function openSearch() {
     if(rows.length)results.prepend(h('div',{class:'fy-list'},rows.map(row=>{
      const quote=h('span',{style:'max-width:100%;white-space:normal;overflow-wrap:anywhere'});
      quotes.push({row,node:quote});
-     const choice=button([h('span',{class:'fy-search-main'},h('span',{class:'fy-search-name'},row.name),h('span',{class:'fy-search-code'},row.code)),quote],()=>{
+     const display=row.historicalOnly?null:h('small',{class:'fy-search-quote',hidden:true,
+      'data-batch-code':row.code,'data-record-at':row.currentQuote?.quoteAt??0,
+      'data-record-price':row.currentQuote?.price??''});
+     const choice=button([h('span',{class:'fy-search-main'},h('span',{class:'fy-search-name'},row.name),h('span',{class:'fy-search-code'},row.code)),quote,display],()=>{
       if(turn!==epoch||controller.signal.aborted)return;
       close();selectStock(row.code,searchSelection(row));
      },'quiet');
@@ -1159,7 +1167,7 @@ function openSearch() {
     })));
     paintQuotes();
    }catch(error){if(turn===epoch&&!controller.signal.aborted)status.textContent=error.message;}
-  },250);
+  },/^\d{6}$/.test(query)?0:90);
  });
  showDestinations();document.body.append(layer);input.focus();
 }

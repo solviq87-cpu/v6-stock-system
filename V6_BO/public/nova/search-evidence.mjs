@@ -61,11 +61,18 @@ export function searchObservation(row,now=Date.now()){
  const q=row?.currentQuote,unavailable=reason=>({current:null,reason});
  if(row?.historicalOnly===true)return unavailable('历史收盘记录');
  if(!q)return unavailable('缺少报价时点');
+ if(q.priorObservation!==undefined&&(q.priorObservation!==true||q.focus!==true||q.incremental!==false||
+    q.quoteUse!=='display-only'||!Number.isSafeInteger(q.validUntil)||q.validUntil>q.quoteAt+15000))
+   return unavailable('上轮报价口径待核');
  if(q.code!==row.code||q.canTrade!==false||q.canNotify!==false||q.verifiedLive!==false||
     q.source!==q.quoteSource||q.price!==row.price||q.pct!==row.pct||q.freshness!==q.quoteStatus)return unavailable('报价口径待核');
  if(q.quoteStatus==='stale'||(Number.isSafeInteger(q.quoteAt)&&now-q.quoteAt>15000))
   return unavailable('报价已过期');
- if(q.priceBasis!=='unadjusted'||q.mode!=='public-unverified'||
+ const pageQuote=q.mode==='public-live-unverified'&&q.quoteUse==='display-only'&&
+    ['tencent','eastmoney'].includes(q.source)&&/^[a-f0-9]{64}$/.test(q.quoteRecordId)&&
+    Number.isSafeInteger(q.publishedAt)&&q.receivedAt<=q.publishedAt&&q.publishedAt<=q.measuredAt&&
+    Number.isSafeInteger(q.validUntil)&&q.validUntil<=q.quoteAt+15000;
+ if(q.priceBasis!=='unadjusted'||q.mode!=='public-unverified'&&!pageQuote||
     q.quoteProvider!=null&&q.quoteProvider!==q.quoteSource)return unavailable('报价口径待核');
  if(row[futureAtRead]||q.missingReason!==null||!Number.isSafeInteger(q.measuredAt)||q.measuredAt>now||
     q.measuredAt<q.receivedAt||q.quoteAgeMs!==q.measuredAt-q.quoteAt||

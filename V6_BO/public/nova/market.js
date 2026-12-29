@@ -543,7 +543,13 @@ export function stockPriceReadout(row,ctx,showBase=true){
  const proof=x=>[x.day||'交易日未知',x.quoteAt?dateTime(x.quoteAt):'源端报价时间未知',x.source||(x===r&&row.limitMapRecord?'东方财富涨停池':'来源未知'),
   x.receivedAt?'取得 '+dateTime(x.receivedAt):'采集时间未知',
   ({unadjusted:'未复权口径',qfq:'前复权口径',hfq:'后复权口径',unknown:'价格口径待核验'})[x.priceBasis]||null,x.status].filter(Boolean).join(' · ');
+ const allowBatch=!archived&&!row.historicalClose&&!row.historicalOnly&&!row.closeSnapshotId&&
+   !row.valuationQuote&&!row.decisionPlan&&!row.sourceConflict&&!row.quoteSourceConflict&&
+   !row.withdrawn&&!row.retracted&&row.quoteReview?.status!=='conflict'&&
+   (!row.tradeDate||reviewDate(row.tradeDate)===ctx.state?.marketClock?.day);
  return h('div',{class:'fy-stock-prices'},
+  allowBatch&&h('small',{hidden:true,class:'fy-quote-time','data-batch-code':row.code,
+    'data-record-at':q?.quoteAt??base?.quoteAt??r.quoteAt??0,'data-record-price':q?.price??base?.price??r.price??''}),
   !archived&&h('div',{class:'fy-stock-meta','data-price-role':'current'},h('small',{},'当前行情'),
    q?h('strong',{class:direction(q.pct)},format(q.price)):h('strong',{},'待核验'),
    q&&Number.isFinite(q.pct)?h('span',{class:direction(q.pct)},percent(q.pct)):null),
@@ -3814,6 +3820,7 @@ export function createStockDrawer(ctx) {
    armExpiry();
   }else if(displayedObservation&&!meta.hidden)meta.textContent=quotePrefix+quoteLabel(displayedObservation);
  }
+ const batchPrice=h('small',{class:'fy-quote-time',hidden:true});
  const conflictProof=h('details',{class:'fy-details',hidden:true,'data-stock-conflict':true});
  const shortline=h('section',{class:'fy-drawer-shortline',hidden:true,'aria-live':'polite','aria-label':'短线校验'});
  let newsExpiry;
@@ -3822,6 +3829,7 @@ export function createStockDrawer(ctx) {
   clearTimeout(newsExpiry);
   expiry.watch([]);
   shortline.replaceChildren();shortline.hidden=true;
+  batchPrice.hidden=true;batchPrice.textContent='';batchPrice.removeAttribute('data-batch-code');
   generation++;controller?.abort();stockRisk.clear();drawer.hidden=true;overlay.hidden=true;document.body.classList.remove('fy-drawer-open');
   // A shared-state refresh may replace the originating opportunity while the
   // drawer is open. Restore the same stock in the current DOM in that case.
@@ -3844,7 +3852,7 @@ export function createStockDrawer(ctx) {
   button('查看同股冻结复盘',()=>ctx.navigateResearch?.('assets/daily-review',{code,day:chartDay}),'quiet'),
   button('五维历史相似研究',()=>ctx.navigateResearch?.('lab/evolution',{code,day:chartDay}),'quiet'));
  const researchScope=h('small',{class:'fy-muted'});
- drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),quote,meta,conflictProof,overview,decisionLinks,stockRisk,decisionRadarWrap,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer fy-stock-research-footer'},researchScope,researchActions));
+ drawer.append(h('header',{class:'fy-drawer-header'},h('div',{},h('span',{class:'fy-eyebrow'},'FAYO / STOCK LENS'),title,sectorChip),closeButton),batchPrice,quote,meta,conflictProof,overview,decisionLinks,stockRisk,decisionRadarWrap,tabNav,body,shortline,h('footer',{class:'fy-drawer-footer fy-stock-research-footer'},researchScope,researchActions));
  overlay.addEventListener('click',close);
  drawer.addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();close();}
@@ -4234,6 +4242,7 @@ export function createStockDrawer(ctx) {
  function quarantineQuote(stamp,review){
   if(displayedQuoteAt>stamp)return;
   displayedQuoteAt=stamp;displayedObservation=null;
+  batchPrice.hidden=true;batchPrice.textContent='';batchPrice.removeAttribute('data-batch-code');
   ctx.quoteTrail?.quarantine?.(code,stamp);
   const slot=new Date(stamp+28800000).toISOString();
   if(slot.slice(0,10)===chartDay)for(const points of livePoints.values()){
@@ -4264,6 +4273,10 @@ export function createStockDrawer(ctx) {
    if(!drawer.hidden&&tab==='chart')updateReadout(minuteSlot,intraday());
   }
   displayedQuoteAt=stamp;
+  if(batchPrice.dataset?.batchCode===code){
+   batchPrice.dataset.recordPrice=String(observation.price);
+   batchPrice.dataset.recordAt=String(stamp);
+  }
   displayedObservation={...observation};quotePrefix='原记录/源端观测 · 非实时认证 · ';
   quote.hidden=false;meta.hidden=false;
   quote.replaceChildren(h('strong',{class:direction(observation.pct)},format(observation.price)),...(Number.isFinite(observation.pct)?[h('span',{class:direction(observation.pct)},percent(observation.pct))]:[]));
@@ -4397,6 +4410,13 @@ export function createStockDrawer(ctx) {
   if(!row.historicalClose&&quote.hidden&&baseline?.code===nextCode){
    displayQuote(baseline);
    if(!quote.hidden){quotePrefix='同标的独立报价 · ';refreshQuoteLabel();}
+  }
+  batchPrice.hidden=true;batchPrice.textContent='';batchPrice.removeAttribute('data-batch-code');
+  if(!row.historicalClose&&!row.historicalOnly&&!row.closeSnapshotId&&!row.decisionPlan&&
+     !row.historicalStrategyArchive&&!row.valuationQuote&&row.quoteReview?.status!=='conflict'){
+   batchPrice.dataset.recordAt=String(displayedQuoteAt||0);
+   batchPrice.dataset.recordPrice=String(displayedObservation?.price??'');
+   batchPrice.dataset.batchCode=nextCode;
   }
   overlay.hidden=false;drawer.hidden=false;document.body.classList.add('fy-drawer-open');paint();tabNav.scrollLeft=0;drawer.scrollTop=0;drawer.focus({preventScroll:true});loadHistory();void loadMinutes();
   stockRisk.clear();if(!row.historicalClose)void stockRisk.refresh({code:nextCode,signal:controller.signal});

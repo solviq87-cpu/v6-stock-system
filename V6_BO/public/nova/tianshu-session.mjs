@@ -1,5 +1,5 @@
 import {readableSection} from './muse-wiring-state.mjs';
-import {ApiError,createClient,saveSession} from './client.js';
+import {ApiError,createClient,createNetworkStream,createStateRefreshQueue,deviceId,followStateStream,getSession,saveSession} from './client.js';
 
 export const TIANSHU_AUTH_ENTRY='/nova/index.html?fayoReturn=tianshu';
 export const TIANSHU_LIVE_ENTRY='/nova/tianshu.html?live=1';
@@ -15,10 +15,11 @@ function ownerReceipt(value){
 
 // Keep the original same-origin token, revocation and in-flight identity guards.
 export function createTianshuSession({onExpired, ...options}={}){
- let client,retired=false;
+ let client,retired=false,changes=null;
  const expire=()=>{
   if(retired)return;
   retired=true;
+  changes?.abort();
   client?.invalidate();
   saveSession('','');
   if(onExpired){onExpired();return;}
@@ -29,6 +30,7 @@ export function createTianshuSession({onExpired, ...options}={}){
  const retire=()=>{
   if(retired)return;
   retired=true;
+  changes?.abort();
   client.invalidate();
   // Preserve the new session. Require a fresh bootstrap, without replaying
   // a pending write or looping reloads on conflicting authority snapshots.
@@ -69,7 +71,36 @@ export function createTianshuSession({onExpired, ...options}={}){
   }
   return result;
  }
- return {api,end:expire};
+ // Use the same authenticated transport, duplicate gate and read queue as
+ // Nova. A frame can request a read, never supply quotes or permission.
+ function observeMarket({read,visible}){
+  changes?.abort();
+  if(retired||client.changed())return;
+  const owner=changes=new AbortController(),signal=owner.signal;
+  const active=()=>!retired&&!signal.aborted&&!client.changed()&&visible();
+  const queue=createStateRefreshQueue({signal,visible:active,interval:250,
+   read:()=>active()?read():false});
+  const reload=()=>queue.request({invalidate:true,showSuccess:false}).catch(()=>{});
+  createNetworkStream({signal,run:streamSignal=>followStateStream({
+   signal:streamSignal,
+   open:async pending=>{
+    const token=getSession();
+    if(retired||client.changed(token)||!token)throw new DOMException('身份已更新','AbortError');
+    if(!/^[A-Za-z0-9._~-]{8,256}$/.test(token)){expire();throw new DOMException('授权需重读','AbortError');}
+    const query=new URLSearchParams({dev:deviceId(),dname:'绯曜设备'});
+    const response=await fetch('/api/stream?'+query,{signal:pending,credentials:'same-origin',cache:'no-store',
+     headers:{Accept:'text/event-stream',Authorization:'Bearer '+token,'X-QD-Token':token}});
+    if(!pending.aborted&&!retired&&!client.changed()&&response.status===401)expire();
+    return response;
+   },
+   invalidate:type=>{
+    if(streamSignal.aborted||!active())return;
+    if(['market','close-snapshot','auction','resync','disconnect'].includes(type))void reload();
+   }
+  })});
+  return ()=>owner.abort();
+ }
+ return {api,end:expire,observeMarket};
 }
 
 // Only the original shell's accepted authority snapshot can complete this handoff.

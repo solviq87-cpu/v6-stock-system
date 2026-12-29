@@ -83,13 +83,20 @@ function scheduleFocus(run,period,{now=()=>performance.now(),later=setTimeout}={
   if(start<due)return later(dispatch,Math.ceil(due-start));
   due=start+period;
   let active=true;
-  const noteReceipt=ageMs=>{
+  const noteReceipt=(ageMs,primaryAgeMs,reserveMs)=>{
    if(!active||!Number.isSafeInteger(ageMs)||ageMs<0)return;
-   const arrival=now()-ageMs;
+   const at=now(),arrival=at-ageMs;
    if(arrival<=start)return;
    // Bound any deferral. A blocked/overdue callback still resumes at once
    // on settlement, without overlapping or queueing missed ticks.
-   due=Math.max(due,Math.min(arrival+period,start+REFRESH_LAYERS.focus.maxGapMs));
+   const limit=REFRESH_LAYERS.focus.maxGapMs;
+   let latest=start+limit;
+   if(Number.isSafeInteger(primaryAgeMs)&&primaryAgeMs>ageMs&&
+      Number.isSafeInteger(reserveMs)&&reserveMs>0&&reserveMs<=limit-period){
+    const first=at-primaryAgeMs;
+    if(first>=start)latest=Math.min(latest,first+limit-reserveMs);
+   }
+   due=Math.max(due,Math.min(arrival+period,latest));
   };
   try{await run(noteReceipt);}
   catch{/* The enclosing scheduled trace records the failed callback. */}

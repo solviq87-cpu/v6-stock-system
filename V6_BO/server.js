@@ -4884,12 +4884,18 @@ function marketSweepFocus(day,roster,now){
 function marketSnapshotRuntime() {
   if(_stocksSnapshotRuntime)return _stocksSnapshotRuntime;
   const pending=new WeakMap();
+  const preview=require('./src/server/market-preview').createMarketPreview({
+    clock:()=>Date.now(),priceCache:()=>S.lastPx,
+    active:()=>typeof isContinuousTrading==='function'&&isContinuousTrading()&&typeof isReplica==='function'&&!isReplica(),
+    notify:()=>sseSend('market',{changed:true,incremental:true})
+  });
   let offset=0;
-  return (_stocksSnapshotRuntime = require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
+  const runtime=require('./src/server/market-snapshot-runtime').createMarketSnapshotRuntime({
     file: STOCKS_SNAP_FILE, fetchRows: async () => {
       const now=Date.now(),day=new Date(now+28800000).toISOString().slice(0,10);
       const roster=exchangeRoster.forDay(day);
       const {focus,poolFocus}=marketSweepFocus(day,roster,now);
+      const receive=preview.begin(roster,now);
       const work=require('./src/core/market-batch-evidence').createMarketBatchEvidence({
         scanPressure:require('./src/server/worker-admission-budget').scanPressure,
         clock:()=>Date.now(),sessionAt:at=>marketDisplaySession(at),
@@ -4916,6 +4922,9 @@ function marketSnapshotRuntime() {
       const options={incremental:true,roster,focus,poolFocus,offset,onPrimary:work.onPrimary,
         onBatch:(batch,meta)=>{
           if(meta?.provider==='tencent'&&meta.outcome==='restricted')supplementBlocked=true;
+          // Display before awaiting optional history, without releasing a
+          // page to any publication, scan, trade or notification consumer.
+          try{receive?.(batch,meta);}catch{/* A display failure cannot reject the acquisition. */}
           return work.onBatch(batch,meta);
         }};
       const prior=S.marketAcquisition,listing=prior?.listings;
@@ -4927,7 +4936,9 @@ function marketSnapshotRuntime() {
         if(covered.size===listing.covered)options.priorCovered=covered;
       }
       offset=(offset+600)%Math.max(1,roster?.codes?.size||6000);
-      const rows=await em.fetchAllStocks(options);
+      let rows;
+      try{rows=await em.fetchAllStocks(options);}
+      finally{receive?.finish();}
       await work.finish();
       const completedAt=Date.now(),current=exchangeRoster.forDay(new Date(completedAt+28800000).toISOString().slice(0,10));
       const result=supplementBlocked?rows:await supplementMarketListings(current,rows,em.fetchBatchSnapshotTx,completedAt);
@@ -4956,6 +4967,7 @@ function marketSnapshotRuntime() {
       try { ingestPx(rows); } catch (error) { S.lastPx = previousPx; throw error; }
       const changed=S.stocksVersion!==version;
       S.stocks = rows; S.stocksAt = at; S.stocksVersion = version;
+      preview.committed();
       if(typeof bigMoneyPublicationChanged==='function')bigMoneyPublicationChanged();
       let staged;
       if(changed){
@@ -4972,7 +4984,9 @@ function marketSnapshotRuntime() {
       if(changed)try{observeQuoteAnomalies(rows,at,version);}catch{/* The committed market generation remains authoritative. */}
       if(changed)try{sseSend('market',{changed:true});}catch{/* Committed quotes remain authoritative. */}
     }
-  }));
+  });
+  runtime.preview=preview;
+  return (_stocksSnapshotRuntime=runtime);
 }
 function refreshAllStocks() {
   const runtime=marketSnapshotRuntime(),at=Date.now();
@@ -8078,7 +8092,7 @@ async function tick() {
   if (S.loop.running) {root.mark('skipped','ALREADY_RUNNING');return;}
   const strategies=trace.batch('strategy.evaluate');
   S.loop.running = true;
-  let finishSector;
+  let finishSector,closeFocus;
   try {
     // ⛔ 2026-10-09 修（用户"板块强势股一个没推 / 盘中不推优质票"）：原监控池只有精选池前100只，
     //    板块强势股（龙一）根本不在监控集 → 盘中大单/趋势/涨停检测永远扫不到它们。
@@ -8139,12 +8153,25 @@ async function tick() {
       focus.rows=new Promise(resolve=>{finishSector=rows=>{focus.pending=false;resolve(rows);};});
     }
     const rejected=new Map(),conflictTicks=[],dispatches=new WeakMap();
+    let focusDisplay;
+    // A public price can be displayed while an unrelated repair is pending.
+    // The original aggregate remains the only input to monitoring and orders.
+    try{
+      if(plan.marketCodes.length&&process.env.V6_LOCAL_READONLY_MARKET!=='1'&&
+         typeof isContinuousTrading==='function'&&isContinuousTrading()&&
+         typeof isReplica==='function'&&!isReplica()&&typeof exchangeRoster!=='undefined')
+        focusDisplay=require('./src/server/public-focus-preview').beginPublicFocus({
+          plan,roster:exchangeRoster.forDay(aShareCalendarDate(startedAt)),
+          preview:marketSnapshotRuntime().preview,state:S,startedAt,dispatches
+        });
+      if(focusDisplay)closeFocus=focusDisplay.finish;
+    }catch{/* An unavailable display or roster never blocks the patrol. */}
     let snaps;
     try { snaps = await trace.async('market.snapshot',async span=>{
       const visibleCodes=new Set(codes);
       const disputesEndpoint=row=>visibleCodes.has(row.code)&&
         (observeFastStockMoves.disputesEndpoint(row)||observeMarketFastStockMoves.disputesEndpoint(row));
-      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,dispatches,privateOnly,disputesEndpoint,
+      const load=(symbols,privateOnly)=>em.fetchBatchSnapshot(symbols,{monitor:true,rejected,conflictTicks,dispatches,privateOnly,disputesEndpoint,focusDisplay,
         noteReceipt:typeof noteReceipt==='function'?noteReceipt:undefined});
       try {
         const rows=owner?await owner.collectFocus(codes,personal,load):await load(codes,[]);
@@ -8206,6 +8233,7 @@ async function tick() {
     const returnedCodes = new Set(snaps.map(row => row.code));
     for (const code of requestedCodes) if (!returnedCodes.has(code)) S.inflowHistory.delete(code);
     ingestPx(snaps); // 5秒级tick价并入全市场价表（模拟盘成交/估值用最新价）
+    try{focusDisplay?.finish(snaps);}catch{/* Display only. */}
     if(typeof finishSector==='function'){finishSector(snaps);finishSector=null;}
     const alerts = [];let watchChanged=false;
     // The provider await may outlive a user edit/removal. Re-read the original
@@ -8598,6 +8626,7 @@ async function tick() {
     root.fail(e);
     S.loop.lastError = String(e && e.message || e);
   } finally {
+    try{closeFocus?.();}catch{/* Also clear aborted previews. */}
     finishSector?.([]);
     strategies.end();
     S.loop.running = false;
@@ -9145,6 +9174,7 @@ function withLocalCloseReview(result) {
 async function analysisQuoteRows(code,owner=false) {
   const original=detailQuoteRows(code);
   if(isReplica()||!isContinuousTrading()||original!==S.stocks||!Array.isArray(original))return original;
+  if(owner&&(_stocksSnapshotRuntime?.status().inFlight||hasPreviewCode(marketLookup(Date.now()).preview,code)))return original;
   const {latestQuote}=require('./src/core/stock-measurements');
   const {quoteObservationView}=require('./src/core/quote-observation-view');
   const at=Date.now(),prior=latestQuote(original,code,at);
@@ -9169,6 +9199,62 @@ async function analysisQuoteRows(code,owner=false) {
 function ownerDetailFocus(code,now){
   if(!S.lastPx?.has(code)||!S.candidatePool?.some(row=>row?.code===code)||!marketDisplaySession(now).trading)return null;
   return require('./src/core/dashboard-view').detailFocusRow(S,marketDisplayState(),code,now,measureSession);
+}
+// Small, authenticated display reads share the in-progress acquisition.
+// No quote adapter is called and no partial batch enters the saved state.
+function marketLookup(now){
+  const {openDay,trading}=marketDisplaySession(now),day=aShareCalendarDate(now);
+  const roster=trading?exchangeRoster.forDay(day):null;
+  const preview=trading?_stocksSnapshotRuntime?.preview?.read(roster,now):null;
+  const status=_stocksSnapshotRuntime?.status();
+  // A recovered file, replica or unversioned array cannot supply a new
+  // intraday observation. Keep its existing historical read path intact.
+  const live=status?.consumerKind==='live-collection'&&status.consumerVersion===S.stocksVersion&&
+    status.acceptedRows===S.stocks?.length&&!isReplica()&&process.env.V6_LOCAL_READONLY_MARKET!=='1';
+  if(preview?.summary)preview.summary.status=status.inFlight?'collecting':'incomplete';
+  return {state:live?S:{lastPx:S.lastPx},now,roster,preview,marketClock:{day,openDay,trading}};
+}
+function hasPreviewCode(preview,code){
+  return preview&&(preview.rows.has(code)||preview.focus?.has(code)||preview.receipts?.has(code));
+}
+function decorateMarketPage(items,now,analysis=false){
+  const lookup=marketLookup(now);
+  if(!lookup.preview)return items;
+  const codes=items.filter(item=>!item.historicalOnly&&!item.closeSnapshotId&&
+    (hasPreviewCode(lookup.preview,item.code)||lookup.preview.limitOf?.(item.currentQuote)!=null)).map(item=>item.code);
+  if(!codes.length)return items;
+  const batch=require('./src/server/market-preview').displayBatch({...lookup,codes});
+  const visible=new Map(batch.items.map(item=>[item.code,item]));
+  return items.map(item=>{
+    const display=visible.get(item.code);
+    if(!display)return item;
+    const {currentQuote,baseQuote,quoteReview}=display;
+    const at=Math.max(currentQuote?.quoteAt||0,baseQuote?.quoteAt||0,quoteReview?.quoteAt||0,
+      lookup.preview.limitOf?.(item.currentQuote)!=null?item.currentQuote.quoteAt:0,
+      lookup.preview.rows.get(item.code)?.quoteAt||0,lookup.preview.focus?.get(item.code)?.quoteAt||0);
+    if(!at||at<(item.currentQuote?.quoteAt||0)||at<=(item.quoteReview?.quoteAt||0))return item;
+    // Ordinary search retains its strict 15-row schema. The independent
+    // ten-minute projection is only available in the batch and detail reads.
+    if(!analysis)return {code:item.code,name:item.name,price:currentQuote?.price??null,pct:currentQuote?.pct??null,currentQuote};
+    const out={...item,baseQuote};
+    delete out.quoteReview;
+    if(quoteReview)out.quoteReview=quoteReview;
+    if(currentQuote&&item.currentQuote?.quoteRecordId===currentQuote.quoteRecordId){
+      out.currentQuote={...item.currentQuote,...currentQuote};
+      return out;
+    }
+    // Drop the old mirrored measurement fields as a unit. A new display
+    // price never inherits a previous tick's indicators or an adjusted bar.
+    for(const key of Object.keys(item.currentQuote||{})){
+      if(key!=='code'&&key!=='name'&&out[key]===item.currentQuote[key])delete out[key];
+    }
+    out.currentQuote=currentQuote;
+    if(currentQuote)return {...out,...currentQuote,priceSource:currentQuote.quoteSource,
+      priceAsOf:currentQuote.tradeDate,pctBasis:null,adjustedPreviousClose:null};
+    if(!item.currentQuote)return out;
+    return {...out,price:null,pct:null,quoteAt:null,priceBasis:null,priceSource:null,priceAsOf:null,
+      quoteStatus:quoteReview?'conflict':'unavailable',canTrade:false,canNotify:false,verifiedLive:false};
+  });
 }
 function detailQuote(code,history,now,review,quotes,owner=false) {
   const {latestQuote,stockMeasurements,closingBasisReview}=require('./src/core/stock-measurements');
@@ -14850,9 +14936,26 @@ const readAuctionDisplay=require('./src/research/auction-display').createAuction
   directory:auctionObservationDirectory,listingForDay:day=>exchangeRoster.forDay(day),canPersist:()=>!isReplica(),readIndicative:em.fetchAuctionTicks
 });
 const closingCardSnapshots=require('./src/core/closing-card-snapshot').createClosingCardSnapshot({file:path.join(__dirname,'data','closing-card-snapshots.json'),onError:code=>console.error('[closing-cards] '+code)});
-function marketCardContext(){const session=marketDisplaySession();return {session,sourceDay:marketDisplayState().meta.snapshotDay};}
+function marketCardContext(value){
+  const now=Date.now(),session=marketDisplaySession(now),dash=value?.dashboard;
+  // Both synchronous builders just selected this exact publication. Only
+  // the source day is needed here. Recheck the session, version and an
+  // original unexpired receipt instead of selecting the universe twice.
+  const at=value?.baseStockObservation?.quoteAt;
+  if(session.trading&&session.openDay&&value?.trading===true&&value.isSnapshot===false&&
+     !value.marketFrozen&&!value.snapshotRetained&&value.snapshotDay===session.day&&
+     dash?.snapshotDay===session.day&&dash.baseStockObservation===value.baseStockObservation&&
+     Number.isSafeInteger(value.now)&&value.now<=now&&Number.isSafeInteger(at)&&at<=value.now&&
+     /^[a-f0-9]{64}$/.test(dash.snapshotVersion)&&dash.snapshotVersion===S.stocksVersion&&
+     dash.observedAt===S.stocksAt&&S.stocksAt<=value.now&&Array.isArray(S.stocks)){
+    const {baseQuoteEligibility}=require('./src/core/quote-observation-view');
+    if(S.stocks.some(row=>row?.quoteAt===at&&baseQuoteEligibility(row,now,S.stocksAt).eligible))
+      return {session,sourceDay:value.snapshotDay};
+  }
+  return {session,sourceDay:marketDisplayState().meta.snapshotDay};
+}
 function marketCardState(kind,value){
-  const context=marketCardContext();
+  const context=marketCardContext(value);
   if(kind!=='state')return closingCardSnapshots.project(kind,value,context);
   // Keep the authenticated overlay outside the shared cache, including on close.
   const {privateFastStockMoves,...shared}=value;
@@ -15385,6 +15488,10 @@ function sharedMarketRead(kind,edit) {
   state.sessionRole=edit?'edit':null;
   state.snapshotSchemaVersion=1;
   delete state.localMarket;
+  if(edit===true&&session.trading&&!day&&_stocksSnapshotRuntime?.preview){
+    const page=marketLookup(Date.now()).preview;
+    if(page?.summary)state.marketPreview=page.summary;
+  }
   // Readiness belongs to the current runtime, not a frozen market card.
   if(edit){
     state.pushLogRevision={boot:RUNNING_RELEASE.capturedAt,revision:PUSH_LOG.readRevision||0};
@@ -28319,6 +28426,18 @@ function handle(req, res, u, body) {
   //   ⛔ 搜索只读行情、原复盘身份和已核实证券名册，不含任何私密数据；
   //      分析接口的模拟盘层仍按 isEditorReq 裁剪（与 K线面板同源口径）。
   if (p === '/api/search' && req.method === 'GET') {
+    if(u.searchParams.has('codes')){
+      if(!isEditorReq(req,req.__tok||'')||roleOf(req.__tok,clientIp(req))!=='edit'){
+        res.writeHead(403,{'Content-Type':'application/json; charset=utf-8'});
+        return res.end(JSON.stringify({ok:false,locked:true,error:'请验证本人身份'}));
+      }
+      const lookup=require('./src/server/market-preview'),codes=lookup.parseDisplayCodes(u.searchParams);
+      if(!codes){
+        res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
+        return res.end(JSON.stringify({ok:false,error:'请选择不超过 50 个不重复的六位证券代码'}));
+      }
+      return json(res,lookup.displayBatch({...marketLookup(Date.now()),codes}),req);
+    }
     const queries=u.searchParams.getAll('q');
     if (queries.length>1 || /[\x00-\x1f\x7f]/.test(queries[0]||'')) {
       res.writeHead(400,{'Content-Type':'application/json; charset=utf-8'});
@@ -28392,7 +28511,9 @@ function handle(req, res, u, body) {
         }
       }
     }
-    return json(res, { ok: true, items }, req);
+    const visible=items.length&&typeof isEditorReq==='function'&&isEditorReq(req,req.__tok||'')&&
+      roleOf(req.__tok,clientIp(req))==='edit'?decorateMarketPage(items,Date.now()):items;
+    return json(res, { ok: true, items:visible }, req);
   }
   function chartFocus(history,day,code,archive=null){
     const rows=history.rows.filter(r=>r.date<=day);
@@ -28432,8 +28553,11 @@ function handle(req, res, u, body) {
     const identity=rows.length?require('./src/core/kline-source-continuity').dailySecurityIdentity(history,code):null;
     if(identity!=='matched'){
       const currentQuote=detailQuote(code,history,Date.now(),review,quotes,canPaper&&!archived);
-      if(!rows.length&&!currentQuote&&review.status!=='conflict')
-        return {ok:false,error:'暂无K线和可核验的行情',code};
+      if(!rows.length&&!currentQuote&&review.status!=='conflict'){
+        const view=canPaper&&!archived&&decorateMarketPage([{code,name}],Date.now(),true)[0];
+        if(!view?.currentQuote&&!view?.baseQuote&&!view?.quoteReview)
+          return {ok:false,error:'暂无K线和可核验的行情',code};
+      }
       const reason=!rows.length?'没有可用日线':
         identity==='missing'?'日线缺少可核对的证券标识':'日线证券标识冲突';
       return {...(currentQuote||{price:null,pct:null,priceAsOf:null,priceSource:null,priceBasis:null,
@@ -28506,7 +28630,9 @@ function handle(req, res, u, body) {
           process.env.V6_LOCAL_READONLY_MARKET==='1'&&closeScanRuntime?.localHistory(code,params.get('day'));
         if(params.has('day')&&!archived&&process.env.V6_LOCAL_READONLY_MARKET==='1')
           throw Error('指定日期没有可核验的本地日线');
-        json(res, await analyzeStock(code, isEditorReq(req, tok),archived));
+        const editor=isEditorReq(req,tok),analysis=await analyzeStock(code,editor,archived);
+        const live=editor&&!archived&&!params.has('day')&&analysis?.ok===true&&roleOf(req.__tok,clientIp(req))==='edit';
+        json(res,live?decorateMarketPage([analysis],Date.now(),true)[0]:analysis);
       }
       catch (e) { json(res, { ok: false, error: (e && e.message) || String(e), code }); }
     })();

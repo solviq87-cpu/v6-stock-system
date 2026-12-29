@@ -74,8 +74,13 @@ async function service(t,start,wall=false,count=2){
    setInterval(async()=>{
     if(!fs.existsSync('next-round'))return;
     fs.unlinkSync('next-round');
-    try{await driveFocus();fs.writeFileSync('complete','ok');}
-    catch(e){fs.writeFileSync('complete',e.name+' '+String(e.message).slice(0,80));}
+    // The reader polls from another process. Publish the entire receipt
+    // before exposing its filename, including a failure from driveFocus.
+    let receipt;
+    try{await driveFocus();receipt='ok';}
+    catch(e){receipt=e.name+' '+String(e.message).slice(0,80);}
+    fs.writeFileSync('complete.pending',receipt);
+    fs.renameSync('complete.pending','complete');
    },10).unref();`;
  const output=wall?`fs.appendFileSync('wall.jsonl',JSON.stringify({at:now,ticks:snaps.map(r=>[r.quoteAt,r.receivedAt]),
    ids:snaps.map(r=>r.code),sources:snaps.map(r=>r.quoteSource)})+'\\n');`:
