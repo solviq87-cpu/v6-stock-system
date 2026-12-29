@@ -162,4 +162,4 @@ function createTurnoverCrowding(){
  }
  return {observe};
 }
-module.exports={createTurnoverCrowding};
+module.exports={createTurnoverCrowding,liquidityView};

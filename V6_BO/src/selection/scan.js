@@ -20,7 +20,9 @@ const {dailyCoverage}=require('./daily-coverage');
 const {priceBook,lastSession}=require('./prices');
 const supply=require('./supply');
 const {intake,location}=require('./market-intake');
-const files=[...new Set([location,'data/auction-observations','stats.json','data/signal-evidence',...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
+const tracking=require('./risk-tracking');
+const market=require('./market-risk');
+const files=[...new Set([...tracking.files,...(market.files??[]),'config/data-source-catalog.json',location,'data/auction-observations','stats.json','data/signal-evidence',...marketFiles,...limitFiles,...historyFiles,'learnall.json','ztpre.json',
  '.kline_cache','data/news-evidence'])];
 const privateFile={requireMode600:true,localOnly:true,rejectPublic:true,maxBytes:4*1024*1024};
 function model(root,name,reader,now){
@@ -77,9 +79,11 @@ function quoteOrder(S,previous=[]){
  }
  return [...marks];
 }
-function scan(root,now){
+function scan(root,now,activeDigest,indexPacket){
  const day=aShareCalendarDate(now);
- const raw=intake(root,loadInputs(root,now),now);
+ const raw=intake(root,loadInputs(root,now),now,activeDigest);
+ if(indexPacket&&require('./market-intake').permitted(undefined,'tencent')&&process.env.V6_LOCAL_READONLY_MARKET!=='1')
+  raw.idxRt=require('../core/session-index-quote').indices(indexPacket,day,now);
  const existing=readCheckpoint(path.join(root,'data'),day);
  const quotes=quoteOrder(raw,existing?.quotes);
  const state=attachLimits(raw,root,now);
@@ -102,37 +106,55 @@ function scan(root,now){
   for(const row of state.stocks)if(state.flowByCode.has(row.code))check(row);
   inputs.newsRisk=reviews;
  }
- const output=publication(inputs,now,retained(root,now));
- for(const p of [...output.view.pools,...(output.view.plans?[{items:[...output.view.plans.main,...output.view.plans.relay]}]:[])]){
-  if(p.status==='retained')continue;
-  for(const row of p.items){
-   const receipt=check(row);
-   row.newsStatus=receipt?.status??'unknown';
-   if(row.newsStatus!=='available')row.risks.push(row.newsStatus==='blocked'?'原资讯审核拦截':'当日资讯风险尚未核实');
-   row.riskReviewedAt=receipt?.checkedAt??null;
-   const refs=[...(receipt?.matches||[]),...(receipt?.issuerDisclosureReview?.documents||[])];
-   row.references=refs.filter(r=>/^[a-f0-9]{64}$/.test(r.eventHash)&&Number.isSafeInteger(r.knownAt)&&r.knownAt<=now)
-     .slice(0,12).map(r=>({hash:r.eventHash,at:r.knownAt,kind:r.sourceRevisionId?'公告':'资讯'}));
-  }
+ const prior=previousDay(day),last=lastSession(day);
+ let priorView,reviewUnavailable=false,report,learning,learningUnavailable=false,alerts;
+ if(last){
+  try{priorView=savedView(path.join(root,'data'),last);}catch{reviewUnavailable=true;}
  }
- try{output.learning=require('./learning').learningBatch(root,inputs,now);}
- catch{output.view.learningUnavailable=true;}
+ const registry=tracking.registrations(root,inputs,now,last),trace=new Map();
+ try{require('./learning').learningBatch(root,inputs,now,registry.verified,r=>{report=r;});}
+ catch{learningUnavailable=true;}
+ function review(view,S,results,plans){
+  view.auctionDigest=S.auctionDigest??null;
+  view.prices=priceBook(inputs,now,quotes,priorView);
+  view.marketRisk=market.marketRisk(S,results,now,existing?.view?.marketRisk,priorView?.marketRisk);
+  for(const p of [...view.pools,...(view.plans?[{items:[...view.plans.main,...view.plans.relay]}]:[])]){
+   if(p.status==='retained')continue;
+   for(const row of p.items){
+    const receipt=check(row);
+    row.newsStatus=receipt?.status??'unknown';
+    if(row.newsStatus!=='available')row.risks.push(row.newsStatus==='blocked'?'原资讯审核拦截':'当日资讯风险尚未核实');
+    row.riskReviewedAt=receipt?.checkedAt??null;
+    const refs=[...(receipt?.matches||[]),...(receipt?.issuerDisclosureReview?.documents||[])];
+    row.references=refs.filter(r=>/^[a-f0-9]{64}$/.test(r.eventHash)&&Number.isSafeInteger(r.knownAt)&&r.knownAt<=now)
+      .slice(0,12).map(r=>({hash:r.eventHash,at:r.knownAt,kind:r.sourceRevisionId?'公告':'资讯'}));
+   }
+  }
+  alerts=tracking.evaluate({root,state:S,results,plans,view,now,lastView:priorView,previous:existing?.view,check,
+   registered:registry.rows});
+ }
+ const output=publication(inputs,now,retained(root,now),undefined,review,trace);
+ output.view.qualification=require('./qualification').qualification(inputs,output.view,output.admission,now,trace);
+ if(report){
+  try{
+   // Link reviewed changes without putting them in the scoring denominator.
+   const changes=output.view.riskChanges;
+   const risks=changes.length?{stock:changes.filter(x=>x.scope==='stock').length,
+    market:changes.filter(x=>x.scope==='market').length,ids:changes.map(x=>x.id),learningEligible:false}:null;
+   learning=require('./learning-history').stageHistory(root,{...report,risks});
+  }catch{learningUnavailable=true;}
+ }
+ if(learningUnavailable)output.view.learningUnavailable=true;
+ if(reviewUnavailable)output.view.reviewUnavailable=true;
  require('./learning-observations').rememberFirst(output.view,existing?.view,now);
  try{output.view.research=require('./research').researchSummary(inputs,output.view,now);}
  catch{output.view.research=null;}
- const prior=previousDay(day);
- let priorView;
- const last=lastSession(day);
- if(last){
-  try{priorView=savedView(path.join(root,'data'),last);}catch{output.view.reviewUnavailable=true;}
- }
- output.view.prices=priceBook(inputs,now,quotes,priorView);
  output.view.coverage={round:inputs.round??null,quotes:inputs.stockCoverage??null,completeDaily:inputs.dailyCoverageComplete===true,
    warnings:inputs.inputWarnings.slice(0,12),roster:inputs.dailyRoster?.names?.size??null};
  if(prior){
   try{output.view.followUp=followUp(output.view,priorView,inputs,now);}
   catch{output.view.reviewUnavailable=true;}
  }
- return {...output,quotes};
+ return {...output,quotes,learning,alerts};
 }
 module.exports={files,scan,bars};

@@ -11,7 +11,7 @@ if(!isMainThread&&workerData?.role==='owner-daily'){
  const daily=require('./personal-daily').createPersonalDaily(workerData.file,{restore:restoreFor(workerData.file,workerData.engine)});
  parentPort.on('message',({id,query})=>{
   try{parentPort.postMessage({id,status:200,result:query.operation==='pools'
-    ?require('../selection/scan').scan(rootOf(workerData.file),query.now):daily.read(query)});}
+    ?require('../selection/scan').scan(rootOf(workerData.file),query.now,query.activeDigest,query.indices):daily.read(query)});}
   catch(error){
    const supplied=error instanceof DailyInputError;
    parentPort.postMessage({id,status:supplied?422:503,
@@ -20,9 +20,9 @@ if(!isMainThread&&workerData?.role==='owner-daily'){
  });
 }
 
-function createDailyRoute(file,{engine='personal.5',onChange,interval,consume,binding,marketOwner}={}){
+function createDailyRoute(file,{engine='personal.6',onChange,interval,consume,binding,marketOwner}={}){
  const inbox=require('./personal-inbox').createInbox(file,binding);
- const pools=createPools({file,engine,read,consume,onChange});
+ const pools=createPools({file,engine,read,consume,onChange,activeDigest:()=>market.activeDigest(),index:()=>market.index()});
  const market=require('./personal-market').marketCycle(rootOf(file),{owner:marketOwner,focus:()=>pools.focus()});
  const scheduler=createDailyScheduler({file,engine,read,market,onChange,interval,consume,inbox,pools,updated:()=>epoch++});
  let worker,id=0,epoch=0;
@@ -71,7 +71,11 @@ function createDailyRoute(file,{engine='personal.5',onChange,interval,consume,bi
    if(u.pathname==='/api/selection/pools'){
     if(req.method!=='GET')return reply(405,{ok:false});
     check(!q.size,'选股批次不接受外部参数');
-    const {firstObservations,...published}=pools.view(scheduler.primary);
+    const {firstObservations,riskBasis,...published}=pools.view(scheduler.primary);
+    if(published.marketRisk){
+     const {turnoverHistory,...summary}=published.marketRisk;
+     published.marketRisk=summary;
+    }
     // Keep departed records private. Only the original entry for the
     // same pool and security can supply a same-day price comparison.
     const first=new Map((firstObservations||[]).map(r=>[r.poolId+'|'+r.code,r]));

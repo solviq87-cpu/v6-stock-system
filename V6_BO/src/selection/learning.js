@@ -78,7 +78,7 @@ function outcome(s,k,same,now){
    open:b.open,openGap:+pct(b.open).toFixed(2),oneLine:A.isOneLineBoard(s.code,s.name,base,b),
    integrity:{version:'calendar-final-ohlcv-v1',targetDate:pair.target,receivedAt:k.receivedAt}};
 }
-function classify(root,s,klines,now){
+function classify(root,s,klines,now,verified){
  const category=integrity.statusCategory(s,now);
  if(!['pending','matured'].includes(category))return {reason:category};
  const target=targetFor(s.type);
@@ -86,6 +86,7 @@ function classify(root,s,klines,now){
     [s,s.nd,s.resolved].some(veto))return {reason:'ineligible'};
  const e=original(root,s,target,now);
  if(!e)return {reason:'unverified'};
+ verified?.(s,e);
  const same=target==='ztToday',field=same?'resolved':'nd',prior=s[field];
  const day=same?iso(s.date):nextDay(s.date);
  if(!day||Date.parse(day+'T15:10:00+08:00')>now)return {pending:true};
@@ -117,7 +118,7 @@ function classify(root,s,klines,now){
  return {row:{signalId,code,name,price,type,strategyVersion,ts,event:label(target),source:k.src,
    sourceAt:k.sourceAt,result,hit:target==='up3Next'?result.hit:result.limitUp,factors:[...factors.values()]}};
 }
-function learningBatch(root,state,now){
+function learningBatch(root,state,now,verified,onReview){
  const samples=readSamples(path.join(root,'stats.json'));
  if(!samples||!samples.data.signals.length)return null;
  if(state.day!==aShareCalendarDate(now))throw Error('学习日期不一致');
@@ -129,13 +130,15 @@ function learningBatch(root,state,now){
  let pending=0;
  for(const signal of learn.signals){
   let entry;
-  try{entry=classify(root,signal,state.klines,now);}
+  try{entry=classify(root,signal,state.klines,now,verified);}
   catch{entry={reason:'unverified'};}
   if(entry.pending)pending++;
   else if(entry.reason)reasons[entry.reason]=(reasons[entry.reason]||0)+1;
   else rows.push(entry.row);
  }
- return stageHistory(root,{day:state.day,asOf:now,sourceHash:samples.sourceHash,
-   rows,reasons,pending,excluded:total-rows.length-pending});
+ const report={day:state.day,asOf:now,sourceHash:samples.sourceHash,
+   rows,reasons,pending,excluded:total-rows.length-pending};
+ if(onReview)return onReview(report);
+ return stageHistory(root,report);
 }
 module.exports={learningBatch};

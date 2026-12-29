@@ -48,3 +48,9 @@ restore="$HOME/fayo-restore-$(date +%s)"
 test ! -e "$restore" && cp -a "$backup" "$restore" && diff -qr "$backup" "$restore" &&
   sh start.sh --home "$restore" && sh check.sh --home "$restore" --entry
 ```
+
+## 风险与开盘核验
+
+今日选股顶部显示大盘风险及缺项。每张股票卡分别显示原信号依据、风险、失效条件和可核实价位。已离池的首次记录仍可在重点跟踪中复核。风险事件只用于追溯，不能提升为学习样本或修改权重。
+
+在应用根目录执行 `node scripts/personal-opening.cjs --preflight` 可只读检查交易日、名册和来源许可。交易日北京时间 09:10 至 09:45 执行 `--observe` 可跟随已有实例，`--summary` 复核当日私有原件。此工具不启动采集、不提升权限、不发消息。私有原件位于 data/personal-opening 下，含跟踪范围，请勿对外上传。本机只读副本不会因运行工具变成采集主实例。

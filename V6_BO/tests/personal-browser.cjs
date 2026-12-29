@@ -136,6 +136,7 @@ async function simulate(){
  report.rules=36;
  // Browser-only presentation checks. No fixture is posted to an API or
  // written to a producer, checkpoint or learning journal.
+ assert.match(await p.locator('#marketRisk').textContent(),/暂无法判断/);
  async function priceFixture(){
   await p.evaluate(()=>{
    const original=window.fetch;
@@ -147,6 +148,8 @@ async function simulate(){
    const at=Date.now()-1500,day=new Date(at+28800000).toISOString().slice(0,10);
    const demo=[['600007','隔离上涨',10.4],['688981','隔离下跌',9.8],['600000','隔离平盘',10]];
    body.status='partial';body.day=day;body.completedAt=at+500;
+   body.marketRisk={day,checkedAt:at+500,sourceAt:at,expiresAt:at+15000,level:'high',blocked:true,
+    impact:'隔离界面样例，拦截机会提醒',coverage:'非真实行情',reasons:['仅验证风险显示'],missing:[]};
    body.prices=demo.map(([code,name,price])=>({code,name,price,preClose:10,day,quoteAt:at,change:+(price-10).toFixed(2),
     changePct:Math.round((price-10)*10),status:'base',expiresAt:at+600000}));
    for(const pool of body.pools){
@@ -154,6 +157,11 @@ async function simulate(){
     pool.items=demo.map(([code,name],i)=>({code,name,signalId:(i+1).toString().repeat(64),day,selectedAt:at-10000,
      entry:{price:10.1,changePct:1},sourceAt:at-11500,receivedAt:at-11000,score:70,scoreBasis:['隔离显示'],
      canNotify:false,canTrade:false,canRecommend:false,reasons:['验证价格分时点显示'],risks:['非真实信号'],invalidation:['仅用于界面测试']}));
+    const first=pool.items[0];
+    first.riskReview={day,signalId:first.signalId,name:first.name,code:first.code,
+     level:'high',blocked:true,reasons:['隔离风险提示'],invalidation:['样例条件失效'],missing:[],
+     levels:[{label:'样例下限',price:9.96,at}],events:[{at}],checkedAt:at+500,quoteAt:at,
+     canTrade:false,canNotify:false,canRecommend:false};
    }
    return Response.json(body);
    };
@@ -166,6 +174,9 @@ async function simulate(){
   catch(e){console.error(await p.locator('#selectionPools').innerText(),faults);throw e;}
   for(const width of [375,390,402,430,1366]){
    await p.setViewportSize({width,height:900});await fit();
+   assert.match(await p.locator('#marketRisk').innerText(),/高风险.*已拦截/);
+   assert.match(await panel.innerText(),/已拦截 · 高风险/);
+   assert.match(await panel.innerText(),/样例下限 9.96 元/);
    assert.match(await panel.innerText(),/涨 \+4\.00% · \+0\.40 元/);
    assert.match(await panel.innerText(),/跌 -2\.00% · -0\.20 元/);
    assert.match(await panel.innerText(),/平 0\.00% · 0\.00 元/);
@@ -182,6 +193,7 @@ async function simulate(){
   await p.evaluate(()=>window.restoreTestFetch());await go('home');await p.locator('#reload').click();
   await panel.locator('.price-line').first().waitFor({state:'detached'});
   report.priceDisplay='isolated response in browser only';
+  report.riskDisplay='isolated market and individual veto, no gateway';
  }
  await priceFixture();
 
@@ -253,7 +265,7 @@ async function simulate(){
  const worker=fs.readFileSync(path.join(app,'public/sw.js'),'utf8');
  const suffix=/APP_VER \+ '(-h-[a-f0-9]{12})'/.exec(worker);
  assert(suffix);
- assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.5'+suffix[1]]);
+ assert.deepEqual(report.cache,['quant-dashboard-m-20261229-personal.6'+suffix[1]]);
  assert.deepEqual(faults,[]);
  assert(!fs.existsSync(deny),'server attempted external access');
  fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(report,null,2));

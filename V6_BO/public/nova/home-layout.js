@@ -171,9 +171,8 @@ function resultCard(row){
    h('span',{},row.day||scan?.day||'日期待核'),s&&h('strong',{class:'score'},Number.isFinite(s.score)?s.score+' 分':'未评分')),
   s?h('p',{class:'reason'},[...new Set(s.reasons.map(x=>x.label))].join(' · ')||'当日未命中观察规则'):
    line(row.unavailable||'所选日缺少这只股票的日线','muted'),
-  !s&&line('策略与因子评分未核实 · 风险待核实','warn'),
-  s&&line('风险 · '+(s.risks.join('、')||'仍需核实公告和风险资料'),'warn'),
-  s&&line('失效 · '+(s.invalidation.slice(0,s.invalidation[0]?.length>10?1:3).join('、')||'条件未提供'),'muted'),
+  !s&&line('策略与因子评分未核实','warn'),
+  pools.riskPanel(row),
   s&&s.stage!=='none'&&line(change?.close!=null?'次日收盘 '+fmt(change.close)+' 元 · 未复权变化 '+pct(change.changePct):'次日表现待核实','muted'),
   s&&details);
 }
@@ -181,8 +180,11 @@ function renderWatch(){
  text('watchCount',watchItems?'共 '+watchItems.size+' 只':'跟踪名单暂时无法核实');
  $('watchList').replaceChildren(...[...(watchItems?.values()||[])].map(r=>{
   const q=pools.view()?.prices.get(r.code);
-  return pools.watchCard(r.code)||resultCard(scan?.rows.get(r.code)||(q?{code:q.code,name:q.name}:r));
+  const historical=scan?.rows.get(r.code);
+  return pools.watchCard(r.code,r.name)||resultCard(historical&&(!r.name||historical.name===r.name)?historical:
+   q&&(!r.name||q.name===r.name)?{code:q.code,name:q.name}:r);
  }));
+ pools.monitored();
 }
 function renderResults(){
  if(!scan)return;
@@ -280,10 +282,9 @@ function searchDetails(row,hit){
  const historical=!hit&&!!row.day;
  const reasons=hit?row.reasons:s?.reasons?.map(x=>x.label);
  const score=hit?row.score:s?.score;
- const risks=hit?row.risks:s?.risks;
  return h('div',{class:'search-detail'},pools.prices(row,historical),
-  line((Number.isFinite(score)?score+' 分':'未评分')+' · '+(reasons?.join('、')||'无已核实命中')),
-  line('风险 · '+(risks?.join('、')||'待核实'),'warn'));
+  pools.riskPanel(row),
+  line((Number.isFinite(score)?score+' 分':'未评分')+' · '+(reasons?.join('、')||'无已核实命中')));
 }
 function renderSearch(){
  const keyword=$('searchInput').value.replace(/\s/g,'').toUpperCase();

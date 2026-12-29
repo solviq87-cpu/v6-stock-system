@@ -60,7 +60,7 @@ function stageHistory(root,batch){
  // A quote-only update can wake the scheduler repeatedly. Do not rewrite
  // an unchanged report or refresh its clock without new review evidence.
  if(day===prior?.day&&batch.sourceHash===prior.sourceHash&&pending===prior.pending&&
-   excluded===prior.excluded&&digest([rows,reasons])===digest([prior.rows,prior.reasons]))return null;
+   excluded===prior.excluded&&digest([rows,reasons,batch.risks])===digest([prior.rows,prior.reasons,prior.risks]))return null;
  const firstSeen=prior?.firstSeen??{};
  for(const row of rows)firstSeen[row.signalId]??=day;
  const entrants=rows.filter(row=>firstSeen[row.signalId]===day),added=entrants.length;
@@ -70,7 +70,7 @@ function stageHistory(root,batch){
  if(history.at(-1)?.day===day)history.pop();
  const {factors,strategies}=aggregate(rows);
 
- history.push({day,added,excluded,pending,matured:rows.length,reasons,weightsChanged:false,
+ history.push({day,added,excluded,pending,matured:rows.length,reasons,weightsChanged:false,...(batch.risks?{risks:batch.risks}:{}),
    ...(entrants.length===rows.length?{factors,strategies}:aggregate(entrants))});
  const payload={version:1,...batch,firstSeen,added,matured:rows.length,history,factors,strategies,
    weightsChanged:false,canPromote:false,independentlyVerified:false};

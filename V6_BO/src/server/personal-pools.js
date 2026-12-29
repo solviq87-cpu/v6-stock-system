@@ -35,7 +35,7 @@ function fingerprint(root,names,deep){
  }
  return hash.digest('hex');
 }
-function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
+function createPools({file,engine,read,consume,activeDigest=()=>null,index=()=>null,onChange=()=>{},clock=Date.now}){
  const root=rootOf(file),watchers=new Map();
  let result=null,signature=null,closed=false,working=false,revision=0,failed=false;
  const dir=path.dirname(file);
@@ -69,10 +69,14 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
    }catch{ /* The scheduler reconciles missing watcher paths. */ }
   }
  }
- const mark=(now,names)=>digest([aShareCalendarDate(now),slot(now),revision,fingerprint(root,names,false)]);
+ const mark=(now,names)=>digest([aShareCalendarDate(now),slot(now),revision,activeDigest(),index(),fingerprint(root,names,false)]);
  const expired=(p,now)=>p.validUntil!=null&&p.validUntil<=now;
  function current(view,now){
   if(!view||view.day!==aShareCalendarDate(now)||view.completedAt>now)return null;
+  if(view.marketRisk?.expiresAt!=null&&view.marketRisk.expiresAt<=now){
+   view={...view,marketRisk:{level:'unknown',day:view.day,expiresAt:null,checkedAt:now,
+    reasons:[],missing:['同日大盘风险依据已过期'],impact:'等待同批行情复核',triggered:false}};
+  }
   const plans=view.plans&&[...view.plans.main,...view.plans.relay].some(p=>expired(p,now))?null:view.plans;
   if(!view.pools.some(p=>expired(p,now))&&plans===view.plans)return view;
   const pools=view.pools.map(p=>expired(p,now)?{...p,status:'expired',validUntil:null,items:[],count:null,
@@ -91,12 +95,12 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
    const expected=mark(now,names);
    if(result&&expected===signature&&current(result,now)===result)return;
    working=true;
-   const versionAt=()=>digest([engine,day,slot(now),fingerprint(root,names,true)]);
+   const versionAt=()=>digest([engine,day,slot(now),activeDigest(),index(),fingerprint(root,names,true)]);
    const version=versionAt();
    const valid=()=>!closed&&primary()&&clock()>=now&&mark(clock(),names)===expected;
    let next=restore(version,now),batch;
    if(!next){
-    const reply=await read({operation:'pools',now,version});
+    const reply=await read({operation:'pools',now,version,activeDigest:activeDigest(),indices:index()});
     if(reply.status!==200)throw Error('选股未完成');
     batch=reply.result;
     const target=targetFor(dir,day);
@@ -108,7 +112,7 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
     const steadyEligible=pool?.status==='complete'&&pool.items.length>0&&
      pool.items.every((r,i)=>r.signalId===batch.steadyUp?.items[i]?.signalId&&r.newsStatus==='available');
     if(!steadyEligible)batch.steadyUp=null;
-    batch.eligible=steadyEligible||batch.admission?.length>0;
+    batch.eligible=steadyEligible||batch.admission?.length>0||batch.alerts?.length>0;
     next.deliveryReview=batch.eligible?'pending':'blocked';
     if(!valid()||versionAt()!==version){void changed();return;}
     batch.persist=view=>{
@@ -120,6 +124,8 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
     try{if(batch.learning)require('./personal-review').saveLearning(root,batch.learning,valid);}
     catch{next.learningUnavailable=true;}
     batch.persist(next);
+    try{require('./personal-evidence').record(root,next,activeDigest(),valid);}
+    catch{console.error('[selection] 本轮时点凭证未保存');}
    }
    if(!valid())return;
    const update=result?.completedAt!==next.completedAt||result?.version!==version;
@@ -130,7 +136,7 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
     let outcome;
     try{
      outcome=await consume?.({...structuredClone(next),kind:batch.eligible?'provider':'observation',
-      steadyUp:batch.steadyUp,admission:batch.admission});
+      steadyUp:batch.steadyUp,admission:batch.admission,alerts:batch.alerts});
     }catch{console.error('[selection] 通知审核异常，保留原观察，不自动重发');}
     // Only a pending *review* is recomputed on restart. The original
     // delivery ledger independently vetoes any uncertain reservation.
@@ -161,8 +167,15 @@ function createPools({file,engine,read,consume,onChange=()=>{},clock=Date.now}){
  function close(){closed=true;for(const {w} of watchers.values())w.close();watchers.clear();}
  function focus(){
   const currentView=current(result,clock());
-  return currentView?.pools.filter(p=>['ranked','auction','movement','focused','preseal','shortline'].includes(p.id)&&
-    ['partial','complete'].includes(p.status)).flatMap(p=>p.items.map(r=>r.code))??[];
+  if(!currentView)return [];
+  const list=currentView.pools.filter(p=>['partial','complete'].includes(p.status));
+  const monitors=currentView.riskMonitors??[];
+  return [...new Set([
+   ...list.filter(p=>p.id==='movement').flatMap(p=>p.items.map(r=>r.code)),
+   ...monitors.filter(r=>r.poolId==='registered'||r.triggered).map(r=>r.code),
+   ...list.filter(p=>['auction','focused','preseal','shortline','ranked'].includes(p.id)).flatMap(p=>p.items.map(r=>r.code)),
+   ...monitors.map(r=>r.code)
+  ])];
  }
  return {poll,view,close,focus};
 }

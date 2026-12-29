@@ -150,9 +150,19 @@ function createDailyScheduler({file,engine,read,consume,inbox,pools,updated,onCh
    if(wasReady)onChange();
   }
  }
- const run=guard(key,async()=>{
+ let draining;
+ const drain=guard(key,async()=>{
   do{dirty=false;await scan();if(primary())await pools?.poll(primary,changed);}while(dirty&&!closed);
  });
+ // Producers await the entire drain, even if fs.watch woke it first.
+ // A late change after the final iteration starts a new drain.
+ function run(){
+  if(!draining)draining=drain().finally(()=>{
+   draining=null;
+   if(dirty&&!closed)return run();
+  });
+  return draining;
+ }
  function start(){
   if(timer||closed)return;
   timer=setInterval(()=>{if(primary())market?.poll(primary,changed);void run();},interval);

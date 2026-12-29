@@ -8,8 +8,8 @@ const root=path.resolve(__dirname,'..');
 // it from a shared quote, identity or strategy helper.
 const retired=/^(?:src\/core\/(?:paper-|research-workspace-|research-job-|research-curl-|public-stock-financials\.|stock-measurements\.)|src\/strategy\/rule-comparison\.|public\/nova\/(?:terminal-workbench|linked-stock-chart|stock-chart-periods)\.)/;
 const layer={
- 'personal-pools':['personal-review'],
- 'personal-market':[],
+ 'personal-pools':['personal-review','personal-evidence'],
+ 'personal-market':['personal-evidence'],'personal-evidence':[],
  'personal-daily-route':['personal-market','personal-delivery','personal-pools','personal-inbox','personal-daily-store','personal-daily-scheduler','personal-daily'],
  'personal-daily':['personal-daily-store','personal-steady','personal-risk','personal-review'],
  'personal-steady':['personal-daily-store','personal-risk'],
@@ -84,7 +84,7 @@ function analyze(entries,base=root){
 }
 function check(){
  const shell=require('../src/server/personal-shell');
- const result=analyze(['server.js','scripts/issue-owner-recovery.js','public/nova/home-layout.js','public/nova/app.js','public/sw.js']);
+ const result=analyze(['server.js','scripts/issue-owner-recovery.js','scripts/personal-opening.cjs','public/nova/home-layout.js','public/nova/app.js','public/sw.js']);
  for(const name of shell.files.filter(x=>/\.m?js$/.test(x)))
   if(!result.files.includes('public/'+name))result.errors.push('unused shell '+name);
  for(const file of result.files.filter(x=>x.startsWith('public/')))

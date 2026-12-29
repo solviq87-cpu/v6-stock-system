@@ -235,3 +235,23 @@ html[data-fy-keyboard] #searchFold{margin:0 auto;top:var(--fy-visible-top);max-h
 #preferences input{inline-size:18px;block-size:18px}
 #researchRules,#dailyLearning,#deliveryRows,#marketBrief{overflow-wrap:anywhere}
 #researchPanel,#deliveryPanel,#view-review>details{margin-block:12px}
+
+/* Shared risk annotation within the current stock, watch and review cards. */
+#marketRisk,.risk-readout,.risk-record{min-width:0;max-width:100%;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#marketRisk{margin:0 0 12px}
+#marketRisk p,.risk-readout p,.risk-record p{margin:3px 0}
+.risk-readout{margin:9px 0;padding:2px 0 2px 10px;border-inline-start:2px solid var(--line)}
+.risk-verdict{color:var(--muted)}
+[data-risk-level="elevated"] .risk-verdict{color:var(--amber)}
+[data-risk-level="elevated"].risk-readout{border-color:var(--amber)}
+[data-risk-level="high"] .risk-verdict{color:#ff878b}
+[data-risk-level="high"].risk-readout{border-color:var(--scarlet)}
+[data-theme="light"] [data-risk-level="high"] .risk-verdict{color:var(--scarlet)}
+.risk-readout summary{padding:5px 0;font-size:13px;color:var(--muted)}
+.risk-record{border-top:1px solid var(--line-soft);padding-block:10px}
+#riskMonitors{margin-block:14px}
+#riskMonitors h2{margin-bottom:10px}
+@media(max-width:760px){
+ .risk-readout summary,.pick-row .risk-readout summary{min-height:40px;padding-block:10px}
+ .risk-readout{font-size:13.5px}
+}

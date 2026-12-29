@@ -94,8 +94,8 @@ function projectPlans(plan,state,now){
     missing?.length&&!main.length&&!relay.length)return null;
  return {day,applyDate,main,relay,missing:words(missing),...restrictions};
 }
-function publication(state,now,archives={},onFailure){
- const {results,plans,context}=runProducers(state,now,onFailure);
+function publication(state,now,archives={},onFailure,review,trace){
+ const {results,plans,context,riskState}=runProducers(state,now,onFailure);
  const out={...empty(state.day),...context};
  out.pools=directory.map(def=>{
   try{return pool(def,results[def.id],archives[def.id],state,now);}
@@ -109,6 +109,7 @@ function publication(state,now,archives={},onFailure){
  out.status=progress.every(s=>s==='complete')?'ready':
   progress.some(s=>['complete','partial','retained'].includes(s))||out.plans?'partial':
   progress.includes('error')?'error':progress.includes('expired')?'expired':'unavailable';
- return {view:out,steadyUp:require('./admission').steadySource(results.steady,state,now),admission:require('./admission').admission(out,results,plans,state,now)};
+ review?.(out,riskState??state,results,plans);
+ return {view:out,steadyUp:require('./admission').steadySource(results.steady,state,now),admission:require('./admission').admission(out,results,plans,state,now,trace)};
 }
 module.exports={publication};

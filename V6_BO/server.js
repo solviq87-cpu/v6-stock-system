@@ -36,7 +36,7 @@ function _clampInt(v, lo, hi, dflt) {
   if (!Number.isFinite(n)) return dflt;
   return Math.max(lo, Math.min(hi, Math.round(n)));
 }
-const APP_VER = '20261229-personal.5';
+const APP_VER = '20261229-personal.6';
 const RUNNING_RELEASE = require('./src/core/release-provenance').captureRunningRelease({appRoot:__dirname,appVersion:APP_VER});
 const { userSettingsFile } = require('./src/server/settings-paths');
 const { openUserConfigStore } = require('./src/server/user-config-store');

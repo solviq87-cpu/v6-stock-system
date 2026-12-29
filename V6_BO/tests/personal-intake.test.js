@@ -46,3 +46,67 @@ test('catalog, primary, ten-minute base, five-second focus, first page publishes
  now=start+600000;await tick();assert.equal(requests.length,7);
  primary=false;now+=600000;await tick();assert.equal(requests.length,7);
 });
+
+test('auction refresh and retry keep the real dispatch clock and do not confuse the indicative period',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-session-'));
+ fs.mkdirSync(path.join(root,'data'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ let now=Date.parse(day+'T09:24:59+08:00'),count=0;
+ const m=marketCycle(root,{owner:()=>true,clock:()=>now,permission:()=>true,indexPermission:()=>false,
+   baseRead:async opts=>{count++;if(count<3)throw Error('isolated unavailable');
+    await opts.onBatch({pn:1,total:1,last:true,startedAt:now,receivedAt:now});
+   }});
+ async function tick(t){now=Date.parse(day+'T'+t+'+08:00');m.poll(()=>true,()=>{});await m.settled();}
+ await tick('09:24:59');assert.equal(count,0);
+ await tick('09:25:00');assert.equal(count,1);
+ await tick('09:25:05');assert.equal(count,1);
+ await tick('09:25:10');assert.equal(count,2);
+ await tick('09:25:20');assert.equal(count,3);
+ await tick('09:25:40');assert.equal(count,3);
+ await tick('09:26:00');assert.equal(count,4);
+ await tick('09:30:00');assert.equal(count,5);
+ await tick('09:39:59');assert.equal(count,5);
+ await tick('09:40:00');assert.equal(count,6);
+ assert.equal(m.activeDigest(),JSON.parse(fs.readFileSync(path.join(root,location))).sha256);
+ await tick('11:35:00');assert.equal(m.activeDigest(),null);
+});
+test('focus completion cannot replace the first page before its asynchronous worker acknowledges it',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'fayo-order-'));
+ fs.mkdirSync(path.join(root,'data'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const observed=[];
+ let completeFocus;
+ const m=marketCycle(root,{owner:()=>true,clock:()=>start,permission:()=>true,indexPermission:()=>false,
+  focus:()=>['600007'],focusRead:codes=>new Promise(resolve=>{completeFocus=()=>resolve({requested:codes,receivedAt:start});}),
+  baseRead:async({onBatch})=>{
+   await onBatch({pn:1,receivedAt:start});
+   await onBatch({pn:2,receivedAt:start});
+  }});
+ m.poll(()=>true,async()=>{
+  const before=m.activeDigest();
+  if(!observed.length)completeFocus();
+  await new Promise(resolve=>setImmediate(resolve));
+  const {packet,sha256}=JSON.parse(fs.readFileSync(path.join(root,location)));
+  observed.push([packet.base.length,!!packet.focus,before===sha256]);
+ });
+ await m.settled();
+ assert.deepEqual(observed,[[1,false,true],[1,true,true],[2,true,true]]);
+});
+test('four index originals stay observations, and a reversed, missing or mismatched receipt is unusable',async()=>{
+ const {indices,collectIndices}=require('../src/core/session-index-quote');
+ const bytes=['sh000001','sz399001','sz399006','sh000688'].map(symbol=>{
+  const f=Array(36).fill('');
+  f[2]=symbol.slice(2);f[3]='3000';f[30]='20261225100000';f[32]='-1.2';f[35]='2/3/4134523600';
+  return 'v_'+symbol+'="'+f.join('~')+'";';
+ });
+ let calls=0;
+ const opts={check:()=>true,clock:()=>start,governor:{run:(_,f)=>f(),checkResponse(){}},
+  fetchImpl:async()=>{calls++;return new Response(bytes.join('\n'));}};
+ await assert.rejects(collectIndices({...opts,check:()=>false}));assert.equal(calls,0);
+ const sample=await collectIndices(opts);
+ const batch=indices(sample,day,start);
+ assert.equal(batch.items.length,4);
+ assert(batch.items.every(i=>!i.canNotify&&!i.canTrade&&i.quoteAt===start));
+ assert.equal(indices(sample,day,start+15001),null);
+ assert.equal(indices({...sample,startedAt:start+1},day,start),null);
+ for(const raw of [bytes.slice(1),[...bytes,bytes[0]],bytes.map(v=>v.replace('v_sh000001','v_sz000001'))])
+  assert.equal(indices({...sample,original:Buffer.from(raw.join('\n')).toString('base64')},day,start),null);
+});

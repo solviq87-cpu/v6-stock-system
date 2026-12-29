@@ -256,3 +256,68 @@ test('private intraday rehearsal requires a matching governance reservation and 
  options.clock=()=>tick+15001;
  assert.equal((await run(publication)).status,'blocked');
 });
+
+// Offline transport contracts only. Nothing here issues a market-data grant.
+function riskFixture(t,market=false){
+ const x=isolated(t),{digest}=require('../src/selection/checkpoint');
+ const now=at(-260),sourceAt=now-1000,expiresAt=now+14000;
+ const base={day,at:sourceAt,level:'high',recordedAt:now,learningEligible:false};
+ const code='600007',name=security(code).name,signalId=key(),trigger='watch:crossed';
+ const id=market?digest([day,'market','high',sourceAt]):digest([day,code,name,signalId,trigger]);
+ const event={id:trigger,at:sourceAt,reason:'触及本人跟踪下限',level:'high',triggered:true};
+ const fields={code,name,signalId,day,price:10,changePct:-1.2,quoteAt:sourceAt,expiresAt};
+ const scope={...fields,poolId:'watch',label:'本人重点跟踪',selectedAt:null,originalReasons:['本人跟踪条件']};
+ const marketRisk={day,triggered:true,level:'high',sourceAt,expiresAt,blocked:true,transition:'strong-defense',
+  reasons:['原防守条件触发'],coverage:'隔离范围',impact:'拦截机会提醒'};
+ const record=market?{...base,id,scope:'market',reason:marketRisk.reasons[0]}:
+  {...base,...scope,id,scope:'stock',reason:event.reason};
+ const alert=market?{scope:'market',id,market:marketRisk}:{...record,trigger,receivedAt:now};
+ const view={kind:'provider',day,completedAt:now,alerts:[alert],pools:[],marketRisk:market?marketRisk:null,
+  riskChanges:[record],prices:[{...fields,status:'base'}],riskMonitors:[{...scope,events:[event],triggered:true}]};
+ const auth=x.options.authority;
+ x.options.clock=()=>now;
+ x.options.authority=()=>({...auth(),riskAuthorized:true});
+ x.options.review=(r,tick)=>({...fields,current:true,revalidated:true,checkedAt:tick,alertId:id,
+  reviewHash:digest(market?marketRisk:{...alert,sourceAt})});
+ x.options.reserve=job=>({ok:true,module:job.module,governedIds:job.rows.map(r=>r.signalId),valid:()=>true,settle:()=>{}});
+ return {...x,view,alert,now,expiresAt,signalId};
+}
+test('risk warnings use the same private reservation, original identity, trigger, price and durable restart veto',async t=>{
+ for(const market of [false,true]){
+  const x=riskFixture(t,market);
+  assert.equal((await x.run(x.view)).status,'accepted');
+  assert.equal((await x.run(x.view)).status,'duplicate');
+  assert.equal(x.calls.length,1);
+  assert.equal(x.calls[0].text.includes('推荐'),false);
+  if(market)assert.match(x.calls[0].text,/大盘风险变化.*\n原防守条件触发.*\n范围.*\n影响/);
+  else{
+   assert.match(x.calls[0].text,/中国国贸 600007 · 10 元 · -1.20%/);
+   assert.ok(x.calls[0].text.includes(x.signalId));
+   assert.match(x.calls[0].text,/触及本人跟踪下限.*\n本人重点跟踪 · 本人跟踪条件/);
+  }
+  assert.equal(readDeliveryHistory(x.file)[0].ownerReceivedAt,null);
+ }
+});
+test('revocation, stale, swapped, unaudited, or changed risks do not reach even the offline simulator',async t=>{
+ for(const mutate of [
+  x=>x.view.prices[0].name='不符',x=>x.alert.reason='变更',x=>x.view.riskChanges[0].signalId=key(),
+  x=>x.view.riskMonitors[0].events[0].triggered=false,x=>x.options.clock=()=>x.expiresAt,
+  x=>{const auth=x.options.authority;x.options.authority=()=>({...auth(),riskAuthorized:false});},
+  x=>{const review=x.options.review;let i=0;x.options.review=(...a)=>({...review(...a),current:++i===1});},
+  x=>x.options.transport.offline=false]){
+  const x=riskFixture(t);
+  mutate(x);
+  assert.equal((await x.run(x.view)).status,'blocked');
+  assert.equal(x.calls.length,0);
+ }
+});
+test('original cold market uplift, lower preselection ceiling and halved message limits require matching governed IDs',()=>{
+ const {coldReservation}=require('../src/server/personal-delivery');
+ const id=key(),p={minimum:50,totalCap:9,used:3,categoryCap:5,categoryUsed:1,category:'竞价共振',fused:[{signalId:id,prob:58}]};
+ const ok=(patch,pool='auction')=>coldReservation({...p,...patch},pool,[id]);
+ assert(ok({}));assert(!ok({used:4}));assert(!ok({categoryUsed:2}));
+ assert(!ok({fused:[{signalId:id,prob:57}]}));
+ assert(!ok({fused:[{signalId:key(),prob:100}]}));
+ assert(ok({preMinimum:48,fused:[{signalId:id,prob:48}]},'pre'));
+ assert(ok({minimum:0,fused:[{signalId:id,prob:1}]}));
+});

@@ -15,6 +15,33 @@ const time=(t,now)=>t===null||Number.isSafeInteger(t)&&t>0&&t<=now;
 const distinct=(values,key)=>new Set(values.map(r=>r[key])).size===values.length;
 const allowed=r=>r?.canNotify===false&&r.canRecommend===false&&r.canTrade!==true&&
  !r.withdrawn&&!r.revoked&&!r.conflict&&!r.invalid;
+const known=(t,now)=>Number.isSafeInteger(t)&&t>0&&t<=now;
+const riskLabels={high:'高风险',elevated:'风险偏高',unknown:'风险待核实'};
+const distinctText=(...lists)=>[...new Set(lists.filter(words).flat())];
+const currentDay=(day,t)=>day===new Date(t+28800000).toISOString().slice(0,10);
+function checkedRisk(r,day,now){
+ return allowed(r)&&r.day===day&&text(r.name)&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&
+  text(r.signalId)&&Object.hasOwn(riskLabels,r.level)&&typeof r.blocked==='boolean'&&
+  known(r.checkedAt,now)&&currentDay(day,r.checkedAt)&&time(r.quoteAt,r.checkedAt)&&
+  [r.reasons,r.invalidation,r.missing].every(words)&&Array.isArray(r.levels)&&Array.isArray(r.events);
+}
+// Never infer risk from a score or attach a different signal's price levels.
+export function stockRiskView(row,review,now=Date.now()){
+ const ok=checkedRisk(review,review?.day,now)&&review.code===row.code&&review.name===row.name&&
+  (row.signalId==null||review.signalId===row.signalId);
+ const expired=ok&&(!currentDay(review.day,now)||review.expiresAt!=null&&
+  (!Number.isSafeInteger(review.expiresAt)||review.expiresAt<=now));
+ const r=ok?review:null;
+ const level=expired?'unknown':r?.level??'unknown';
+ const label=(expired?'复核已过期 · ':r?.blocked?'已拦截 · ':'')+riskLabels[level];
+ const prices=(r&&!expired?r.levels:[]).filter(v=>text(v?.label)&&Number.isFinite(v.price)&&v.price>0&&
+  (v.at==null||known(v.at,r.checkedAt))&&(v.expiresAt==null||Number.isSafeInteger(v.expiresAt)&&v.expiresAt>now))
+  .map(v=>v.label+' '+v.price+' 元');
+ const reasons=distinctText(r?.reasons,ok||review==null?row.risks:null,row.signal?.risks);
+ const invalidation=distinctText(r?.invalidation,row.invalidation,row.signal?.invalidation);
+ const at=r?.events.reduce((last,e)=>known(e?.at,r.checkedAt)&&e.at>last?e.at:last,0);
+ return {level,label,expired,reasons,prices,invalidation,missing:r?.missing??[],at,checkedAt:r?.checkedAt};
+}
 function checkedItems(rows,day,now){
  return Array.isArray(rows)&&rows.every(r=>allowed(r)&&typeof r.code==='string'&&/^\d{6}$/.test(r.code)&&
   (r.symbol==null||r.symbol===r.code)&&text(r.name)&&r.day===day&&text(r.signalId)&&
@@ -67,7 +94,11 @@ export function checkedPools(data,now=Date.now()){
    ['observed','unknown','absent'].includes(r.state)&&(!r.comparison||
    [r.comparison.close,r.comparison.before].every(x=>Number.isFinite(x)&&x>0)&&
    Number.isFinite(r.comparison.changePct)&&time(r.comparison.receivedAt,now))):[];
+ // Owner watches and market evidence can arrive before a pool is ready.
+ const monitors=Array.isArray(data.riskMonitors)?data.riskMonitors.filter(r=>
+  checkedRisk(r,day,now)&&text(r.poolId)&&text(r.label)&&words(r.originalReasons)&&time(r.selectedAt,now)):[];
  return {day,prices:priceIndex(data.prices,day,now),market:data.market,coverage:data.coverage,research:data.research,auction:data.auction,completedAt:data.completedAt,status,active:published,pools:rows,followUp,
+  monitors,marketRisk:data.marketRisk,qualification:data.qualification,riskChanges:data.riskChanges,
   plans:published?checkedPlans(data.plans,day,now):{issue:'当前批次未确认，暂无适用计划。'}};
 }
 export function resultLabel(pool){
@@ -89,38 +120,75 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
  let snapshot=null,selected=null,generation=0,limit=4;
  let expiry;
  const prices=(row,history=false)=>pricePanel(row,snapshot?.prices??new Map(),stamp,history);
+ function riskPanel(row,review=row.riskReview){
+  const v=stockRiskView(row,review);
+  const brief=describe(v.reasons);
+  return h('div',{class:'risk-readout',dataset:{riskLevel:v.level}},
+   h('div',{class:'risk-verdict'},h('strong',{},v.label),brief&&(v.expired?' · 上次记录 ':' · ')+brief),
+   line('关键价位 · '+(describe(v.prices)||'待核实'),'small'),
+   line('失效 · '+(describe(v.invalidation)||'条件待核实'),'small muted'),
+   v.checkedAt&&line((v.at?'风险依据 '+stamp(v.at)+' · ':'')+'复核 '+stamp(v.checkedAt),'small muted'),
+   v.missing.length>0&&h('details',{},h('summary',{},'待核实 '+v.missing.length+' 项'),line(describe(v.missing),'small muted')));
+ }
  function expire(){
   clearTimeout(expiry);
   if(!snapshot||!active())return;
-  const times=[...snapshot.prices.values()].map(q=>q.expiresAt).filter(t=>Number.isSafeInteger(t)&&t>Date.now());
+  const reviews=[...snapshot.monitors,...snapshot.pools.flatMap(p=>p.items.map(i=>i.riskReview))].filter(Boolean);
+  const times=[snapshot.marketRisk?.expiresAt,...[...snapshot.prices.values()].map(q=>q.expiresAt),
+   ...reviews.flatMap(r=>[r.expiresAt,...(Array.isArray(r.levels)?r.levels.map(v=>v?.expiresAt):[])])]
+    .filter(t=>Number.isSafeInteger(t)&&t>Date.now());
   if(times.length)expiry=setTimeout(()=>{if(active()){renderDetail();onPrices();expire();}},Math.max(1,Math.min(...times)-Date.now()+1));
  }
- function card(item,label){
+ function card(item,label,review=item.riskReview){
+  const watch=review?.poolId==='watch'&&item.selectedAt==null;
   const score=item.score==null?'评分待核实':item.score+' 分';
   return h('article',{class:'card pick-row',dataset:{code:item.code,signalId:item.signalId}},
    h('div',{class:'pool-head'},symbol(item),copyButton(item.code),watchButton(item.code)),
    prices(item),
-   h('div',{class:'badges'},h('span',{class:'tag'},label),item.day,h('strong',{class:'score'},score)),
-   line(describe(item.reasons)||'入选依据待核实','reason'),
-   line('风险 · '+(describe(item.risks)||'风险资料待核实'),'warn'),
-   line('失效 · '+(describe(item.invalidation)||'条件待核实'),'muted'),
-   line('观察入池 · '+stamp(item.selectedAt),'small muted'),
-   h('details',{},h('summary',{},'评分依据与数据时间'),
+   riskPanel(item,review),
+   h('div',{class:'badges'},h('span',{class:'tag'},label),item.day,!watch&&h('strong',{class:'score'},score)),
+   !watch&&line(describe(item.reasons)||'入选依据待核实','reason'),
+   !watch&&line('观察入池 · '+stamp(item.selectedAt),'small muted'),
+   !watch&&h('details',{},h('summary',{},'评分依据与数据时间'),
     line(describe(item.scoreBasis)||'评分依据待核实'),
     line('源端时间 · '+stamp(item.sourceAt)+'（北京时间）'),
     line('后台接收 · '+stamp(item.receivedAt),'small muted'),
     line('信号编号 '+item.signalId,'small muted'),
     ...(item.references||[]).map(ref=>line(ref.kind+' · '+stamp(ref.at)+' · '+ref.hash,'small muted'))));
  }
- function watchCard(code){
-  if(!snapshot?.active)return null;
+ function monitorRow(r){
+  return {code:r.code,name:r.name,signalId:r.signalId,day:r.originDay||r.day,selectedAt:r.selectedAt,
+   score:Number.isFinite(r.score)?r.score:null,entry:r.entry,scoreBasis:words(r.scoreBasis)?r.scoreBasis:[],
+   reasons:r.originalReasons,risks:[],invalidation:r.invalidation,riskReview:r};
+ }
+ function watchCard(code,name){
+  if(!snapshot)return null;
+  const watch=snapshot.monitors.find(r=>r.poolId==='watch'&&r.code===code&&(!name||r.name===name));
   for(const pool of snapshot.pools){
    if(!hasRows(pool))continue;
-   const row=pool.items.find(r=>r.code===code);
-   if(row)return card(row,pool.label);
+   const row=pool.items.find(r=>r.code===code&&(!name||r.name===name));
+   if(row){
+    const el=card(row,pool.label);
+    if(watch?.name===row.name&&watch.levels.some(v=>v?.basis==='watch'))
+     el.append(h('div',{class:'small muted'},watch.label),riskPanel(monitorRow(watch)));
+    return el;
+   }
   }
-  return null;
+  return watch?card(monitorRow(watch),watch.label):null;
  }
+ function monitored(){
+  const host=$('riskMonitors');
+  const shown=new Set(snapshot?.pools.filter(hasRows).flatMap(p=>p.items.map(i=>i.signalId))??[]);
+  const extra=(snapshot?.monitors??[]).filter(r=>r.poolId!=='watch'&&!shown.has(r.signalId));
+  host.hidden=!extra.length;
+  if(!extra.length){host.replaceChildren();return;}
+  const critical=r=>r.blocked||r.level!=='unknown';
+  const ordered=extra.sort((a,b)=>Number(critical(b))-Number(critical(a)));
+  updateReadout(host,h('h2',{class:'card-title'},'原信号跟踪 · '+extra.length),
+   h('div',{class:'selection-list'},ordered.slice(0,watchLimit).map(r=>h('div',{},card(monitorRow(r),r.label)))),
+   ...(watchLimit<extra.length?[action('继续查看 · 剩余 '+(extra.length-watchLimit)+' 条',()=>{watchLimit+=8;monitored();})]:[]));
+ }
+ let watchLimit=4;
  function searchable(){
   const entries=new Map();
   for(const pool of snapshot?.pools||[]){
@@ -136,6 +204,12 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
      return true;
     }});
    }
+  }
+  for(const r of snapshot?.monitors??[]){
+   if(!entries.has(r.code))entries.set(r.code,{row:monitorRow(r),label:r.label,show(){
+    if(!active()||!snapshot?.monitors.includes(r))return false;
+    navigate('push');return true;
+   }});
   }
   for(const q of snapshot?.prices.values()??[]){
    if(!entries.has(q.code))entries.set(q.code,{quoteOnly:true,row:{name:q.name,code:q.code},label:'无已核实命中'});
@@ -258,5 +332,5 @@ export function createSelectionPools({api,active,$,navigate,action,symbol,copyBu
   }
   render();review();onPrices();expire();
  }
- return {read,prices,watchCard,searchable,view:()=>snapshot,showPlan:()=>select('plan')};
+ return {read,prices,riskPanel,watchCard,monitored,searchable,view:()=>snapshot,showPlan:()=>select('plan')};
 }

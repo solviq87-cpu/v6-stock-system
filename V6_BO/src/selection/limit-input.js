@@ -63,7 +63,7 @@ function latestCapture(bundles){
     const refs=b.sourceRefs.filter(r=>r.source==='eastmoney:sealed');
     if(!refs.length)continue;
     if(refs.length!==1)return null;
-    candidates.push({ref:refs[0],market:b.marketContext,decisionAt:b.decisionAt,hash:b.hash,
+    candidates.push({ref:refs[0],sourceRefs:b.sourceRefs,market:b.marketContext,decisionAt:b.decisionAt,hash:b.hash,
       archiveRecordedAt:b.recordedAt});
   }
   candidates.sort((a,b)=>b.ref.receivedAt-a.ref.receivedAt);
@@ -231,6 +231,7 @@ function attachLimits(S,root,now=Date.now()){
       isStrategyExcluded:r=>!A.countsInZtTally(r.name),isRecommendationExcluded:r=>A.isJunkName(r.name)});
     const ztPool=A.ztTallyOf(rows),removed=A.ztDroppedOf(rows),ztDay=day.replaceAll('-','');
     const next={...S,ztPool,ztDay,ztDayProbed:true,ztPoolFetchOk:true,ztPoolFetchedAt:receivedAt,
+      brokenPool:require('./market-risk-boards').brokenPool(root,capture,day,now,readResponse),
       ztPoolSourceStatus:{status:'ready',sourceTradeDate:day,requestedTradeDate:day,receivedAt,
         rawHash:capture.ref.sha256,evidenceHash:capture.hash,...restrictions},
       ztReviewPool:review.rows,ztReviewPoolMeta:review.meta,ztCodes:new Set(ztPool.map(r=>r.code)),

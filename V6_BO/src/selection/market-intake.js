@@ -67,12 +67,11 @@ function originalPage(batch,day,now){
  }
  return rows;
 }
-function segment(now){
- const t=now%86400000;
- if(t>=5100000&&t<5400000)return 'matched';
- if(t>=5400000&&t<=12600000)return 'morning';
- if(t>=18000000&&t<=25200000)return 'afternoon';
- return null;
+function segment(at){
+ const window=require('../core/market-snapshot-quote-time').chinaMarketWindowHint(at);
+ const minute=Math.floor(at/60000+480)%1440;
+ if(minute>=9*60+25&&minute<9*60+30)return 'matched';
+ return window.continuousTradingWindowHint?window.window:null;
 }
 function mergeRound(S,packet,now,active=false){
  const {day,base,focus}=packet;
