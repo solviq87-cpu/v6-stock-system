@@ -31,6 +31,12 @@ export function reviewPathText(path){
 // original observation, even when a label still says observed. Older
 // receipts can omit optional declarations. Never repair a contradictory one.
 const reviewDay=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+function matchesFreezeDay(row,day){
+ const dated=t=>Number.isSafeInteger(t)&&t>0&&t<8e15&&new Date(t+28800000).toISOString().slice(0,10)===day;
+ return !!row&&[row.day,row.market?.day,row.tradeDate].every(v=>v==null||v===day)&&
+  [row.at,row.quoteAt].every(t=>t===undefined||dated(t))&&
+  !(row.quoteAt>row.at);
+}
 function windowSourceProblem(row,w,asOf){
  const clock=t=>Number.isSafeInteger(t)&&t>0&&t<8e15;
  const end=asOf===undefined?Date.now():asOf;
@@ -113,6 +119,7 @@ export function frozenReviewCounts(result){
  // Never promote an unverified row or mutate the saved totals. Summary-only
  // reads have no row-level recheck; label that boundary in the panel below.
  for(const row of Array.isArray(result.rows)?result.rows:[]){
+  if(row?.role==='selected'&&!matchesFreezeDay(row,result.day))return null;
   if(row?.role!=='selected'||!Array.isArray(row.windows))continue;
   const w=byDays(row,1);
   if(row.windows.filter(item=>item?.days===1).length!==1)return null;
@@ -147,6 +154,7 @@ export function reviewIdentityLines({day,status,asOf}){
 }
 export function selectedCardRows(result,requested){
  const day=result?.day,rows=result?.rows;
+ if(result?.status==='unavailable')return null;
  if(!requested&&day===null&&result.status==='calendar-unknown'&&result.counts===null&&Array.isArray(rows)&&!rows.length)return [];
  if(!Array.isArray(rows)||!/^\d{4}-\d{2}-\d{2}$/.test(day)||
     !Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day||
@@ -156,7 +164,7 @@ export function selectedCardRows(result,requested){
  if(result.status!=='selected'||result.counts?.selected!==selected.length||
     new Set(selected.map(row=>row.code)).size!==selected.length||
     selected.some(row=>typeof row.code!=='string'||!/^\d{6}$/.test(row.code)||
-      row.day!=null&&row.day!==day||!validFreeze(row.freezeHash)||
+      !matchesFreezeDay(row,day)||!validFreeze(row.freezeHash)||
       !Array.isArray(row.versions)||row.versions[0]!==row.freezeHash))return null;
  return selected.map(row=>{
   const price=Number.isFinite(row.price)&&row.price>0?row.price:null;
@@ -199,6 +207,7 @@ export function selectedDistributions(rows){
 function validFreeze(value){return typeof value==='string'&&/^[0-9a-f]{64}$/.test(value);}
 export function matchingRevision(result,day,row,revision){
  return result?.status==='observed'&&result.day===day&&result.code===row.code&&result.role===row.role&&
+   matchesFreezeDay(result,day)&&matchesFreezeDay(row,day)&&
    validFreeze(revision)&&result.revision===revision&&row.versions.includes(revision)&&
    Number.isFinite(result.price)&&result.price>0;
 }
@@ -858,7 +867,7 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
     const entries=[['已冻结入选',c.selected,'selected'],['T+1 已回验',c.observed,'observed'],['上涨',c.up,'up'],['下跌',c.down,'down'],['持平',c.flat,'flat'],['未知',c.unknown,'unknown'],['待收盘',c.pending,'pending']];
     summary.replaceChildren(h('span',{class:'fy-review-count-scope'},(c.selected===null?'扫描覆盖不完整，入选总数未知；':'')+(fullRead?'':'已保存的回验摘要，展开后复核原档案。')+'T+1 统计仅限原冻结入选名单及留存时段，不代表交易收益。涨跌相对入选价，逐股另列较昨收变化。'),
      ...entries.map(([label,value,kind])=>h('span',{class:'fy-review-count','data-review-count':kind},h('span',{},label+' '),h('strong',{},value===null?'未知':String(value)))));
-   }else summary.textContent=(data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'后台正式决策当日没有冻结名单，入选数未知；独立策略发布在下方分别回验。')+
+   }else summary.textContent=(data.status==='unavailable'?'冻结档案与交易日不一致，入选数和复盘结果待核验。':data.counts?'冻结统计口径待核验，数量未知':data.status==='calendar-unknown'?'所属交易日历缺失':'后台正式决策当日没有冻结名单，入选数未知；独立策略发布在下方分别回验。')+
     (data.accountReview||data.decisionLedger||data.strategyEvaluation||data.producerReview?
      '已取得的总账、账务与评估在下方分别展示，不因入选为空或待核而隐藏。':'');
    redraw();
@@ -875,7 +884,10 @@ export function createDailyPickReview(ctx,{embedded=false,linked=ctx.researchLin
    const query=params.toString(),response=await ctx.api('/api/decision-center/pick-review'+(query?'?'+query:''),{signal:ctx.signal});
    if(id!==sequence||ctx.signal?.aborted||ctx.role!=='edit')return;
    if(response?.ok!==true||!response.result||requested&&response.result.day!==requested)throw Error();
-   data=response.result;fullRead=true;
+   data=response.result;
+   if(Array.isArray(data.rows)&&data.rows.some(row=>row?.role==='selected'&&!matchesFreezeDay(row,data.day)))
+    data={day:data.day,status:'unavailable',counts:null,rows:[],accountReview:data.accountReview};
+   fullRead=true;
    paint();
   }catch(error){
    if(id!==sequence||ctx.signal?.aborted)return;

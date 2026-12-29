@@ -21,8 +21,22 @@ const dayDir=(root,day)=>{
  if(!validDay(day))throw Error('名单日期无效');
  return path.join(store.privateRoot(root),day);
 };
+// A valid journal chain can be restored under the wrong directory. Bind
+// admissions to their Shanghai day before reading or extending the chain.
+// A later outcome belongs to that selection day, not its own write date.
+function matchesReviewDay(events,day){
+ return events.every(({data:d,recordedAt})=>{
+  if(d.type==='daily-pick-outcomes')return d.day===day;
+  if(d.type!=='daily-pick-freeze')return true;
+  return d.day===day&&clock(d.at)&&d.at<=recordedAt&&aShareCalendarDate(d.at)===day&&
+   (d.market?.day==null||d.market.day===day)&&Array.isArray(d.selected)&&Array.isArray(d.controls)&&
+   d.selected.every(row=>clock(row?.quoteAt)&&row.quoteAt<=d.at&&aShareCalendarDate(row.quoteAt)===day&&
+    (row.day==null||row.day===day)&&(row.tradeDate==null||row.tradeDate===day));
+ });
+}
 function appendChanged(root,day,type,key,value,authorize,now,priorKey){
  const dir=dayDir(root,day),events=store.readEvents(dir),last=events.filter(e=>e.data.type===type).at(-1);
+ if(!matchesReviewDay(events,day))throw Error('冻结名单与交易日不一致，未写入');
  // A visible link can survive an earlier directory-fsync failure. Replay the
  // existing request through the journal's locked readback and fsync boundary.
  const repeat=last?.data.key===key||Boolean(last&&priorKey&&(last.data.inputKeyVersion===undefined||
@@ -30,7 +44,7 @@ function appendChanged(root,day,type,key,value,authorize,now,priorKey){
   Array.isArray(last.data.selected)&&Array.isArray(last.data.controls)&&priorKey(last.data)===key);
  return store.appendEvent(dir,'diagnostic',repeat?last.data:{type,day,key,...value},{
   requestId:repeat?last.requestId:store.digest([day,type,last?.hash||null,key]),now,beforeCommit:authorize,
-  beforeCommitLocked:({events:locked})=>locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
+  beforeCommitLocked:({events:locked})=>matchesReviewDay(locked,day)&&locked.filter(e=>e.data.type===type).at(-1)?.hash===last?.hash
  });
 }
 // Both empty outcomes expose a count of zero. The saved label alone is
@@ -368,6 +382,7 @@ function dateList(root){
 function frozenRevision({root,day,code,revision,now=Date.now()}){
  if(!hash(revision)||!/^\d{6}$/.test(code)||!validDay(day))throw Error('冻结版本身份无效');
  const events=store.readEvents(dayDir(root,day),{asOf:now});
+ if(!matchesReviewDay(events,day))return {status:'unavailable',day,code};
  const event=events.find(e=>e.hash===revision&&e.data.type==='daily-pick-freeze');
  const registered=event&&[...event.data.selected,...event.data.controls].filter(r=>r.code===code),row=registered?.[0];
  if(!row)return {status:'unavailable',day,code};
@@ -401,6 +416,10 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  // its outcome hash, or the five-window performance denominator.
  const account=includeAccountReview&&!summaryOnly?{accountReview:require('./daily-trade-review').dailyAccountReview({manualRoot,executionRoot,day,now})}:{};
  const events=store.readEvents(dayDir(root,day),{asOf:now});
+ if(!matchesReviewDay(events,day)){
+  if(save)throw Error('冻结名单与交易日不一致，未写入');
+  return {status:'unavailable',reason:'review-day-mismatch',day,rows:[],counts:null,...account};
+ }
  // Keep just the selected day's outcome references, never the entire 40-day archive.
  if(snapshot&&!snapshot.receipts)snapshot.receipts=events.filter(e=>e.data.type==='daily-pick-outcomes');
  const producerReview=centralOnly?null:require('./pick-producer-freeze').reviewProducerPublications({root,workspaceRoot,calendarFile,day,now,events,save,authorize,summaryOnly},snapshot?.history),frozen=events.filter(e=>e.data.type==='daily-pick-freeze').map(e=>
@@ -580,7 +599,8 @@ function reviewDay({root,workspaceRoot,day,now=Date.now(),calendarFile,indexSeri
  }
  const status=picked.length?'selected':frozen.some(e=>e.data.status==='unavailable')?'coverage-incomplete':frozen.every(e=>e.data.status==='risk-blocked')?'risk-blocked':'screened-empty';
  const priorDay=calendar.tradeDates.filter(d=>d<day).at(-1);
- const prior=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}).filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
+ const earlier=save&&priorDay?store.readEvents(dayDir(root,priorDay),{asOf:now}):null;
+ const prior=earlier&&matchesReviewDay(earlier,priorDay)?earlier.filter(e=>e.data.type==='daily-pick-outcomes').at(-1)?.data.health:null;
  const diagnostics=require('./pick-review-diagnostics').dailyDiagnostics(frozen,rows,save?prior:latest?.data.priorHealth,now,revisionOutcomes);
  const decisionLedger=validateDecisionLedger(last.data);
  const result={day,status,counts,rows,diagnostics,freezeCount:frozen.length,lastFreezeHash:last.hash,fullSessionCertified:false,producerReview,
@@ -612,6 +632,16 @@ function researchWindows(row,day,sessions,events,now,indexSeries,{bounded,includ
    return {...windowBase(h,target),status:'conflict'};
   if(problem||!bounded)return {...windowBase(h,target),status:problem||'source-unavailable'};
   const w=stockWindow(row,sessions,h,events,now,includePath);
+  // A second workspace can contain plausible bars for the same code and
+  // dates. Verify the exact saved receipt as well as the current history.
+  if(saved.status==='observed'&&w.status==='observed'){
+   const original=events.find(e=>e.hash===saved.archiveHash);
+   if(!original)return {...windowBase(h,target),status:'source-unavailable'};
+   const proof=w.archiveHash===saved.archiveHash?w:stockWindow(row,sessions,h,[original],now);
+   if(proof.status!=='observed'||proof.observationHash!==saved.observationHash||
+      proof.receivedAt!==saved.receivedAt||store.digest(proof.ohlc)!==store.digest(saved.ohlc))
+    return {...windowBase(h,target),status:'conflict'};
+  }
   return {...w,benchmark:benchmark.closingIndex(row.benchmarkAnchor,target,indexSeries,now,saved.benchmark)};
  });
 }
@@ -644,6 +674,7 @@ function readPickReviewResearch(options={}){
  const result=reviewDay({...options,now,save:false},snapshot);
  if(!result.day)return result;
  result.asOf=now;
+ if(result.status==='unavailable')return result;
  const historyReceipts=snapshot.receipts;
  result.reviewHistory={total:historyReceipts.length,limit:50,earlierOmitted:Math.max(0,historyReceipts.length-50),
   rows:historyReceipts.slice(-50).reverse().map(e=>({reviewHash:e.hash,recordedAt:e.recordedAt,lastFreezeHash:e.data.lastFreezeHash}))};
