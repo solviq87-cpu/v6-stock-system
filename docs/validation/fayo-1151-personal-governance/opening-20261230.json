@@ -1,0 +1,97 @@
+{
+  "issue": 168,
+  "date": "2026-12-30",
+  "timeZone": "Asia/Shanghai",
+  "calendar": "open",
+  "outcome": "已完成只读时点核对。未取得本机授权实例和有效供数凭证，无法核验正式盘中选股、风险预警或送达。",
+  "candidate": {
+    "branchHeadAtStart": "4f6ce9c0234a28cc45fc39bcb9825c72f4760048",
+    "runtime": "b13e4d3f24557a894e712d15c09202dd024c0896",
+    "version": "20261229-personal.6",
+    "verifiedBundleFiles": 303,
+    "observerNode": "22.24.0"
+  },
+  "observation": {
+    "preflight": "2026-12-30T09:12:36.203+08:00",
+    "checks": [
+      {
+        "checkpoint": "start",
+        "checkedAt": "2026-12-30T09:12:44.334+08:00",
+        "hostCheckStarted": "2026-12-30T09:13:41.183+08:00",
+        "hostCheckEnded": "2026-12-30T09:13:42.583+08:00"
+      },
+      {
+        "checkpoint": "09:15:00",
+        "checkedAt": "2026-12-30T09:15:00.013+08:00",
+        "hostCheckStarted": "2026-12-30T09:15:00.000+08:00",
+        "hostCheckEnded": "2026-12-30T09:15:01.218+08:00"
+      },
+      {
+        "checkpoint": "09:25:20",
+        "checkedAt": "2026-12-30T09:25:20.020+08:00",
+        "hostCheckStarted": "2026-12-30T09:25:20.000+08:00",
+        "hostCheckEnded": "2026-12-30T09:25:21.949+08:00"
+      },
+      {
+        "checkpoint": "09:30:00",
+        "checkedAt": "2026-12-30T09:30:00.040+08:00",
+        "hostCheckStarted": "2026-12-30T09:30:00.000+08:00",
+        "hostCheckEnded": "2026-12-30T09:30:01.388+08:00"
+      },
+      {
+        "checkpoint": "09:40:00",
+        "checkedAt": "2026-12-30T09:40:00.017+08:00",
+        "hostCheckStarted": "2026-12-30T09:40:00.001+08:00",
+        "hostCheckEnded": "2026-12-30T09:40:02.121+08:00"
+      },
+      {
+        "checkpoint": "09:45:00",
+        "checkedAt": "2026-12-30T09:45:00.045+08:00",
+        "hostCheckStarted": "2026-12-30T09:45:00.001+08:00",
+        "hostCheckEnded": "2026-12-30T09:45:01.291+08:00"
+      }
+    ],
+    "summary": "2026-12-30T09:45:04.305+08:00",
+    "scope": "仅本次云工作区可见的宿主。09:10 至观察器实际开始前无本次观察记录。没有注册镜像窗口，检查点只证明当时执行了复核。",
+    "host": "独立核对安装清单、启动记录、进程与原宿主 check --entry。两个默认路径均未初始化，旧测试安装停机，另有不完整测试目录。未发现可核验的运行入口。未用 ownerInstance 空值判断主机状态。",
+    "receiptPresenceChecks": [
+      "2026-12-30T09:30:20.491+08:00",
+      "2026-12-30T09:40:07.568+08:00",
+      "2026-12-30T09:45:04.359+08:00"
+    ],
+    "stockSource": "not-permitted",
+    "indexSource": "not-permitted",
+    "verifiedRosterCount": null,
+    "mirroredMarketOrScanRecords": 0,
+    "mirroredIndexRecords": 0
+  },
+  "stages": {
+    "indicative": "09:15–09:25 竞价指示未独立取证。09:15 为心跳。",
+    "matched": "09:25 至 09:30 前撮合无可用记录，09:25:20 仅复核。",
+    "continuous": "09:30–09:40 已跨越完整十分钟时窗，至 09:45 无首批、末页或扫描配对凭证，不能判断命中数。",
+    "risk": "无有效指数、广度、板块、成交及个股审核凭证，大盘与个股风险均无法判断。",
+    "notice": "无信号、审核、网关或本人收件凭证。未试发。"
+  },
+  "samples": {
+    "focusRequestGaps": 0,
+    "focusReceiptGaps": 0,
+    "focusSourceAdvancingGaps": 0,
+    "sourceTimestampComparisons": 0,
+    "duplicateSourceTimestampCount": null,
+    "pairedScanCompletionAges": 0,
+    "observedMovementToFreshReceipt": 0
+  },
+  "unmeasured": {
+    "universeCoverage": null,
+    "completeRounds": null,
+    "rawResponseAt": null,
+    "receiptToScanMs": null,
+    "fractionAtMost15sOldAtScanCompletion": null,
+    "p50Ms": null,
+    "p95Ms": null,
+    "requestTimeoutRatio": null,
+    "delivery": null
+  },
+  "interpretation": "样本数仅指本次可复核凭证。无源时点可比较，重复数未知。null 表示未测。观察器不统计请求超时率及用户端送达。异动验证仅限本地已见事件。",
+  "gates": "原全市场周期 10 分钟，重点股目标 5 秒、上限 10 秒。正式即时信号需同批扫描完成时源龄不超过 15 秒，且来源、证券身份、资金同刻、板块、公告风险与私密投递审核合格。此版本东财自动报价限研究观察。"
+}
